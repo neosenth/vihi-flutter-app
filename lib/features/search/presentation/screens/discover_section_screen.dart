@@ -116,9 +116,31 @@ class DiscoverSectionScreen extends ConsumerWidget {
                         onTap: () => context.push(
                           AppRoutes.viewProfileWithUser(user.id),
                         ),
+                        onMessageTap: () => context.push(
+                          AppRoutes.chat,
+                          extra: {
+                            'otherUserId': user.id,
+                            'userName': user.displayName.trim().isNotEmpty
+                                ? user.displayName.trim()
+                                : user.username.trim(),
+                          },
+                        ),
+                        onFollowToggle: () =>
+                            sectionNotifier.toggleFollow(user.id),
                       ),
                     ),
-                  if (section.hashtags.isNotEmpty)
+                  if (section.hashtags.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Text(
+                        'Trending Hashtags',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
                     ...section.hashtags.map(
                       (topic) => DiscoverHashtagTile(
                         hashtag: topic,
@@ -132,6 +154,33 @@ class DiscoverSectionScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                  ],
+                  if (section.searchQueries.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Text(
+                        'Trending Searches',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    ...section.searchQueries.map(
+                      (query) => DiscoverTrendingSearchTile(
+                        query: query,
+                        onTap: () => context.push(
+                          AppRoutes.discoverSearchOverlay,
+                          extra: DiscoverSearchOverlayArgs(
+                            initialQuery: query.query,
+                            initialTab: DiscoverTab.videos,
+                            submitOnOpen: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (sectionState.isLoadingMore)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),

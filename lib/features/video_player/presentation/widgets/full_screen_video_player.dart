@@ -2,20 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../app.dart';
 
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
-import '../../../../core/config/app_config.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
@@ -24,7 +20,6 @@ import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
-import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
 import '../../core/video_playback_preload_service.dart';
@@ -33,9 +28,9 @@ import '../../../feed/domain/content_comment.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../interaction/presentation/content_behavioral_tracker.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
-import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../../../search/domain/entities/discover_home_data.dart';
 import '../../../search/presentation/discover_route_args.dart';
+import '../../../interaction/presentation/widgets/unified_share_sheet.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_playback_preload_provider.dart';
 import 'content_comments_bottom_sheet.dart'
@@ -1449,7 +1444,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   if (!context.mounted) {
                     return;
                   }
-                  _showShareOptions(context, video, effectiveOnShare);
+                  _showShareOptions(context, video);
                 }
               : null,
           onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
@@ -1832,34 +1827,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  void _showShareOptions(
-    BuildContext context,
-    FeedContent video,
-    void Function(FeedContent) onShareLink,
-  ) {
-    final shareBase = ref.read(appConfigProvider).shareLinkBaseUrl;
-    final videoUrl = '$shareBase/v/${video.contentId}';
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => _ShareSheet(
-        video: video,
-        videoUrl: videoUrl,
-        onCopyLink: () {
-          Navigator.of(ctx).pop();
-          onShareLink(video);
-        },
-        onSendToChat: () {
-          Navigator.of(ctx).pop();
-          context.push('${AppRoutes.inbox}?shareContentId=${video.contentId}');
-        },
-        onShareToApps: () async {
-          await SharePlus.instance.share(ShareParams(uri: Uri.parse(videoUrl)));
-        },
-      ),
-    );
+  void _showShareOptions(BuildContext context, FeedContent video) {
+    UnifiedShareSheet.showForContent(context, video: video);
   }
 
   Widget _buildVideoPlaceholder(BuildContext context, FeedContent video) {
@@ -1984,362 +1953,6 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── Share Sheet ──────────────────────────────────────────────────────────────
-
-class _ShareSheet extends ConsumerStatefulWidget {
-  const _ShareSheet({
-    required this.video,
-    required this.videoUrl,
-    required this.onCopyLink,
-    required this.onSendToChat,
-    required this.onShareToApps,
-  });
-
-  final FeedContent video;
-  final String videoUrl;
-  final VoidCallback onCopyLink;
-  final VoidCallback onSendToChat;
-  final Future<void> Function() onShareToApps;
-
-  @override
-  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
-}
-
-class _ShareSheetState extends ConsumerState<_ShareSheet> {
-  final _searchController = TextEditingController();
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _searchController.addListener(() {
-      setState(() => _query = _searchController.text.trim().toLowerCase());
-    });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<Map<String, dynamic>> _contacts(MergedInboxData data) {
-    // Prefer pre-formatted disk-cache snapshot (has name, avatarUrl, etc.)
-    final raw =
-        data.restoredListItems ??
-        data.sortedConversations.map((c) {
-          final p = c.participants.isNotEmpty ? c.participants.first : null;
-          final name = (p?.username.isNotEmpty == true)
-              ? p!.username
-              : (p?.userId.isNotEmpty == true
-                    ? p!.userId
-                    : context.l10n.userLabel);
-          return <String, dynamic>{
-            'name': name,
-            'avatarUrl': p?.avatarUrl ?? '',
-            'conversationId': c.id,
-            'otherUserId': p?.userId ?? '',
-          };
-        }).toList();
-    if (_query.isEmpty) return raw;
-    return raw
-        .where((m) => (m['name'] as String).toLowerCase().contains(_query))
-        .toList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final inboxAsync = ref.watch(inboxMergedProvider);
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ── Drag handle ──
-          const SizedBox(height: 12),
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // ── Search bar ──
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              height: 44,
-              child: TextField(
-                controller: _searchController,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-                decoration: InputDecoration(
-                  hintText: context.l10n.searchHint,
-                  hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.4),
-                  ),
-                  prefixIcon: Icon(
-                    Iconsax.search_normal_copy,
-                    color: Colors.white.withValues(alpha: 0.45),
-                    size: 24 - 4,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFF2C2C2C),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 1,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      width: 1,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // ── Contact grid ──
-          inboxAsync.when(
-            data: (data) {
-              final contacts = _contacts(data);
-              if (contacts.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: screenHeight * 0.4),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 20,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 0.75,
-                  ),
-                  itemCount: contacts.length,
-                  itemBuilder: (ctx, i) {
-                    final contact = contacts[i];
-                    final name =
-                        contact['name'] as String? ?? context.l10n.userLabel;
-                    final avatarUrl = contact['avatarUrl'] as String? ?? '';
-                    final otherUserId = contact['otherUserId'] as String? ?? '';
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).pop();
-                        context.push(
-                          AppRoutes.chat,
-                          extra: {
-                            'otherUserId': otherUserId,
-                            'userName': name,
-                            'userAvatar': avatarUrl,
-                            'shareContentId': widget.video.contentId,
-                          },
-                        );
-                      },
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircleAvatar(
-                            radius: 41,
-                            backgroundColor: const Color(0xFF3A3A3A),
-                            backgroundImage: avatarUrl.isNotEmpty
-                                ? VihiImage.provider(avatarUrl)
-                                : null,
-                            child: avatarUrl.isEmpty
-                                ? Text(
-                                    name.isNotEmpty
-                                        ? name[0].toUpperCase()
-                                        : '?',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(color: Colors.white),
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.4,
-                                  letterSpacing: 0.6,
-                                ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white38,
-                ),
-              ),
-            ),
-            error: (e, s) => const SizedBox.shrink(),
-          ),
-
-          // ── Divider ──
-          const Divider(color: Colors.white12, height: 1),
-
-          // ── Bottom app-icon row ──
-          SizedBox(
-            height: 110 + bottomPadding,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Copy link
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.link_copy,
-                    label: context.l10n.copyLinkLabel,
-                    color: const Color(0xFF3A3A3A),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      await Clipboard.setData(
-                        ClipboardData(text: widget.videoUrl),
-                      );
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(context.l10n.linkCopiedMessage),
-                            duration: const Duration(seconds: 2),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 20),
-                  // WhatsApp
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.whatsapp_copy,
-                    label: context.l10n.whatsappLabel,
-                    color: const Color(0xFF25D366),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final encoded = Uri.encodeComponent(widget.videoUrl);
-                      final uri = Uri.parse('whatsapp://send?text=$encoded');
-                      if (!await launchUrl(
-                        uri,
-                        mode: LaunchMode.externalApplication,
-                      )) {
-                        await SharePlus.instance.share(
-                          ShareParams(uri: Uri.parse(widget.videoUrl)),
-                        );
-                      }
-                    },
-                  ),
-                  const SizedBox(width: 20),
-                  // SMS
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.sms_copy,
-                    label: context.l10n.smsLabel,
-                    color: const Color(0xFF34B7F1),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final encoded = Uri.encodeComponent(widget.videoUrl);
-                      await launchUrl(
-                        Uri.parse('sms:?body=$encoded'),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 20),
-                  // Facebook
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.facebook_copy,
-                    label: context.l10n.facebookLabel,
-                    color: const Color(0xFF1877F2),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final encoded = Uri.encodeComponent(widget.videoUrl);
-                      final fb = Uri.parse(
-                        'https://www.facebook.com/sharer/sharer.php?u=$encoded',
-                      );
-                      await launchUrl(fb, mode: LaunchMode.externalApplication);
-                    },
-                  ),
-                  const SizedBox(width: 20),
-                  // Threads
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.instagram_copy,
-                    label: context.l10n.threadsLabel,
-                    color: const Color(0xFF101010),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      final encoded = Uri.encodeComponent(widget.videoUrl);
-                      final threads = Uri.parse(
-                        'https://www.threads.net/intent/post?text=$encoded',
-                      );
-                      await launchUrl(
-                        threads,
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 20),
-                  // More (system share)
-                  PlaybackBottomSheetAppButton(
-                    icon: Iconsax.more_copy,
-                    label: context.l10n.moreShareLabel,
-                    color: const Color(0xFF3A3A3A),
-                    onTap: () async {
-                      HapticFeedback.lightImpact();
-                      await widget.onShareToApps();
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../feed/domain/feed_content.dart';
 import 'hashtag_search_result.dart';
+import 'trending_search_query.dart';
 import 'user_search_result.dart';
 
 enum DiscoverTab { videos, people, topics }
@@ -28,6 +29,7 @@ class DiscoverHomeSectionData {
     this.feedItems = const [],
     this.creators = const [],
     this.hashtags = const [],
+    this.searchQueries = const [],
   });
 
   final feedv1.DiscoverSectionType type;
@@ -36,16 +38,37 @@ class DiscoverHomeSectionData {
   final List<FeedContent> feedItems;
   final List<UserSearchResult> creators;
   final List<HashtagSearchResult> hashtags;
+  final List<TrendingSearchQuery> searchQueries;
 
   bool get hasContent =>
-      feedItems.isNotEmpty || creators.isNotEmpty || hashtags.isNotEmpty;
+      feedItems.isNotEmpty ||
+      creators.isNotEmpty ||
+      hashtags.isNotEmpty ||
+      searchQueries.isNotEmpty;
+
+  DiscoverHomeSectionData copyWith({
+    feedv1.DiscoverSectionType? type,
+    String? title,
+    bool? hasMore,
+    List<FeedContent>? feedItems,
+    List<UserSearchResult>? creators,
+    List<HashtagSearchResult>? hashtags,
+    List<TrendingSearchQuery>? searchQueries,
+  }) {
+    return DiscoverHomeSectionData(
+      type: type ?? this.type,
+      title: title ?? this.title,
+      hasMore: hasMore ?? this.hasMore,
+      feedItems: feedItems ?? this.feedItems,
+      creators: creators ?? this.creators,
+      hashtags: hashtags ?? this.hashtags,
+      searchQueries: searchQueries ?? this.searchQueries,
+    );
+  }
 }
 
 class DiscoverHomeData {
-  const DiscoverHomeData({
-    this.sections = const [],
-    this.notice,
-  });
+  const DiscoverHomeData({this.sections = const [], this.notice});
 
   final List<DiscoverHomeSectionData> sections;
   final DiscoverNoticeData? notice;

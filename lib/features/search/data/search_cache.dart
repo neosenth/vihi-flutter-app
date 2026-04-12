@@ -12,6 +12,7 @@ import '../domain/entities/content_search_result.dart';
 import '../domain/entities/discover_home_data.dart';
 import '../domain/entities/discover_result_item.dart';
 import '../domain/entities/hashtag_search_result.dart';
+import '../domain/entities/trending_search_query.dart';
 import '../domain/entities/user_search_result.dart';
 import 'repositories/search_repository.dart';
 
@@ -481,6 +482,9 @@ Map<String, dynamic> _encodeDiscoverSectionSnapshot(
               'firstName': creator.firstName,
               'lastName': creator.lastName,
               'avatarUrl': creator.avatarUrl,
+              'isFollowing': creator.isFollowing,
+              'followsViewer': creator.followsViewer,
+              'isFollowLoading': creator.isFollowLoading,
             },
           )
           .toList(growable: false),
@@ -492,6 +496,9 @@ Map<String, dynamic> _encodeDiscoverSectionSnapshot(
               'useCount': hashtag.useCount,
             },
           )
+          .toList(growable: false),
+      'searchQueries': snapshot.section.searchQueries
+          .map((query) => {'query': query.query, 'useCount': query.useCount})
           .toList(growable: false),
     },
     'page': snapshot.page,
@@ -548,6 +555,9 @@ DiscoverSectionCacheSnapshot _decodeDiscoverSectionSnapshot(
               firstName: entry['firstName'] as String? ?? '',
               lastName: entry['lastName'] as String? ?? '',
               avatarUrl: entry['avatarUrl'] as String?,
+              isFollowing: entry['isFollowing'] as bool? ?? false,
+              followsViewer: entry['followsViewer'] as bool? ?? false,
+              isFollowLoading: entry['isFollowLoading'] as bool? ?? false,
             ),
           )
           .where((entry) => entry.id.isNotEmpty)
@@ -564,6 +574,18 @@ DiscoverSectionCacheSnapshot _decodeDiscoverSectionSnapshot(
           )
           .where((entry) => entry.id.isNotEmpty)
           .toList(growable: false),
+      searchQueries:
+          (sectionJson['searchQueries'] as List<dynamic>? ?? const [])
+              .whereType<Map>()
+              .map((entry) => entry.cast<String, dynamic>())
+              .map(
+                (entry) => TrendingSearchQuery(
+                  query: entry['query'] as String? ?? '',
+                  useCount: (entry['useCount'] as num?)?.toInt() ?? 0,
+                ),
+              )
+              .where((entry) => entry.query.trim().isNotEmpty)
+              .toList(growable: false),
     ),
     page: (payload['page'] as num?)?.toInt() ?? 1,
     hasMore: (payload['hasMore'] as bool?) ?? false,

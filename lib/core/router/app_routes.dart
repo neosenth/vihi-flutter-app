@@ -97,6 +97,11 @@ class AppRoutes {
   static const String videoSharePath = '/v/:contentId';
   static String videoShareWith(String contentId) => '/v/$contentId';
 
+  /// Deep link: shared profile by username (e.g. https://vihi.neosenth.com/u/:username).
+  static const String sharedProfilePath = '/u/:username';
+  static String sharedProfileWith(String username) =>
+      '/u/${Uri.encodeComponent(username)}';
+
   /// User profile videos full-screen player. Pass [userId] and [initialIndex] via [userVideosWith].
   /// Extra: {'initialIndex': int}.
   static const String userVideosPath = '/user/:userId/videos';

@@ -31,6 +31,9 @@ class ChatRouteArgs {
   /// When set (e.g. from "Share to ViHi chat"), send one CONTENT_SHARE message on load.
   final String? shareContentId;
 
+  /// When set, send one PROFILE_SHARE message on load.
+  final String? shareProfileUserId;
+
   /// When set (from gig flow), enables gig actions: Cancel hiring, Complete gig.
   final String? gigId;
 
@@ -40,6 +43,7 @@ class ChatRouteArgs {
     this.hintDisplayName,
     this.hintAvatarUrl,
     this.shareContentId,
+    this.shareProfileUserId,
     this.gigId,
   }) : assert(
          conversationId != null || otherUserId != null,
@@ -51,6 +55,8 @@ class ChatRouteArgs {
       'ChatRouteArgs('
       'conversationId: $conversationId, '
       'otherUserId: $otherUserId, '
-      'hintDisplayName: $hintDisplayName'
+      'hintDisplayName: $hintDisplayName, '
+      'shareContentId: $shareContentId, '
+      'shareProfileUserId: $shareProfileUserId'
       ')';
 }

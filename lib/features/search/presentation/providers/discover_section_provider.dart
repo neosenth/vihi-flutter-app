@@ -11,6 +11,8 @@ import '../../../feed/data/repositories/feed_repository.dart';
 import '../../data/search_cache.dart';
 import '../../domain/discover_mappers.dart';
 import '../../domain/entities/discover_home_data.dart';
+import '../../domain/entities/user_search_result.dart';
+import 'discover_follow_support.dart';
 
 class DiscoverSectionListState {
   const DiscoverSectionListState({
@@ -145,6 +147,53 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
     await _loadPage(page: state.page + 1, replace: false);
   }
 
+  Future<void> toggleFollow(String userId) async {
+    final generation = _generation;
+    final viewerId = _viewerId;
+    final section = state.section;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId) ||
+        section == null) {
+      return;
+    }
+
+    UserSearchResult? target;
+    for (final creator in section.creators) {
+      if (creator.id == userId) {
+        target = creator;
+        break;
+      }
+    }
+    if (target == null || target.isFollowLoading) {
+      return;
+    }
+
+    final nextFollowing = !target.isFollowing;
+    _patchCreator(
+      userId,
+      (user) =>
+          user.copyWith(isFollowing: nextFollowing, isFollowLoading: true),
+    );
+
+    final error = await executeDiscoverFollowMutation(
+      ref,
+      viewerId: viewerId,
+      userId: userId,
+      isCurrentlyFollowing: target.isFollowing,
+    );
+
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+
+    _patchCreator(
+      userId,
+      (user) => user.copyWith(
+        isFollowing: error == null ? nextFollowing : target!.isFollowing,
+        isFollowLoading: false,
+      ),
+    );
+  }
+
   Future<void> _loadPage({required int page, required bool replace}) async {
     final generation = _generation;
     final viewerId = _viewerId;
@@ -203,6 +252,10 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
             ],
             creators: [...state.section!.creators, ...mapped.section.creators],
             hashtags: [...state.section!.hashtags, ...mapped.section.hashtags],
+            searchQueries: [
+              ...state.section!.searchQueries,
+              ...mapped.section.searchQueries,
+            ],
           );
     state = state.copyWith(
       section: mergedSection,
@@ -255,6 +308,25 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
       return 'none';
     }
     return '${location.latitude.toStringAsFixed(2)}:${location.longitude.toStringAsFixed(2)}';
+  }
+
+  void _patchCreator(
+    String userId,
+    UserSearchResult Function(UserSearchResult user) transform,
+  ) {
+    final section = state.section;
+    if (section == null) {
+      return;
+    }
+    state = state.copyWith(
+      section: section.copyWith(
+        creators: section.creators
+            .map(
+              (creator) => creator.id == userId ? transform(creator) : creator,
+            )
+            .toList(growable: false),
+      ),
+    );
   }
 }
 

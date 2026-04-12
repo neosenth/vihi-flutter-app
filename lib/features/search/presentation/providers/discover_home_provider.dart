@@ -8,6 +8,8 @@ import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../domain/discover_mappers.dart';
 import '../../domain/entities/discover_home_data.dart';
+import '../../domain/entities/user_search_result.dart';
+import 'discover_follow_support.dart';
 
 class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
   int _generation = 0;
@@ -46,19 +48,64 @@ class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
     );
   }
 
+  Future<void> toggleFollow(String userId) async {
+    final generation = _generation;
+    final viewerId = _viewerId;
+    final current = state.value;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId) ||
+        current == null) {
+      return;
+    }
+
+    final creator = _findCreator(current, userId);
+    if (creator == null || creator.isFollowLoading) {
+      return;
+    }
+
+    final nextFollowing = !creator.isFollowing;
+    _patchCreator(
+      userId,
+      (user) =>
+          user.copyWith(isFollowing: nextFollowing, isFollowLoading: true),
+    );
+
+    final error = await executeDiscoverFollowMutation(
+      ref,
+      viewerId: viewerId,
+      userId: userId,
+      isCurrentlyFollowing: creator.isFollowing,
+    );
+
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+
+    _patchCreator(
+      userId,
+      (user) => user.copyWith(
+        isFollowing: error == null ? nextFollowing : creator.isFollowing,
+        isFollowLoading: false,
+      ),
+    );
+  }
+
   Future<DiscoverHomeData> _load({
     required int generation,
     required String viewerId,
   }) async {
-    final viewerLocationCoordinator = ref.read(viewerLocationCoordinatorProvider);
+    final viewerLocationCoordinator = ref.read(
+      viewerLocationCoordinatorProvider,
+    );
     await viewerLocationCoordinator.ensureFreshLocationForFeed();
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return const DiscoverHomeData();
     }
 
-    final result = await ref.read(feedRepositoryProvider).getDiscoverHome(
-      userLocation: viewerLocationCoordinator.freshLocationProtoForFeed(),
-    );
+    final result = await ref
+        .read(feedRepositoryProvider)
+        .getDiscoverHome(
+          userLocation: viewerLocationCoordinator.freshLocationProtoForFeed(),
+        );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return const DiscoverHomeData();
     }
@@ -83,6 +130,43 @@ class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
     final authState = ref.read(authStateProvider).value;
     if (authState?.status != AuthStatus.authenticated) return false;
     return (authState?.user?.id.trim() ?? '') == viewerId;
+  }
+
+  void _patchCreator(
+    String userId,
+    UserSearchResult Function(UserSearchResult user) transform,
+  ) {
+    final current = state.value;
+    if (current == null) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(
+        sections: current.sections
+            .map(
+              (section) => section.copyWith(
+                creators: section.creators
+                    .map(
+                      (creator) =>
+                          creator.id == userId ? transform(creator) : creator,
+                    )
+                    .toList(growable: false),
+              ),
+            )
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  UserSearchResult? _findCreator(DiscoverHomeData home, String userId) {
+    for (final section in home.sections) {
+      for (final creator in section.creators) {
+        if (creator.id == userId) {
+          return creator;
+        }
+      }
+    }
+    return null;
   }
 }
 

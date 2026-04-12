@@ -63,11 +63,15 @@ class SearchRepository {
     required String query,
     int page = 1,
     int pageSize = 20,
+    List<SearchType> types = const [],
+    bool skipAnalytics = false,
   }) async {
     final result = await searchPage(
       query: query,
       page: page,
       pageSize: pageSize,
+      types: types,
+      skipAnalytics: skipAnalytics,
     );
     if (!result.isSuccess || result.data == null) {
       return SearchResult.failure(result.error);
@@ -81,6 +85,7 @@ class SearchRepository {
     int pageSize = 20,
     List<SearchType> types = const [],
     bool includeAllTypeSummary = false,
+    bool skipAnalytics = false,
   }) async {
     var trimmed = query.trim();
     if (trimmed.isEmpty) {
@@ -97,6 +102,7 @@ class SearchRepository {
         types: types,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         includeAllTypeSummary: includeAllTypeSummary,
+        skipAnalytics: skipAnalytics,
       );
       final response = await _client.search(req);
       final items = <DiscoverResultItem>[];

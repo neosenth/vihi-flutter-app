@@ -8,6 +8,7 @@ import 'package:world_countries/world_countries.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/search/v1/search.pbenum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -739,7 +740,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   Future<void> _searchHashtags(String query, int requestGeneration) async {
     final result = await ref
         .read(searchRepositoryProvider)
-        .search(query: query);
+        .search(
+          query: query,
+          pageSize: 10,
+          types: const [SearchType.SEARCH_TYPE_HASHTAGS],
+          skipAnalytics: true,
+        );
     if (!mounted ||
         _isExitingScreen ||
         requestGeneration != _suggestionRequestGeneration) {

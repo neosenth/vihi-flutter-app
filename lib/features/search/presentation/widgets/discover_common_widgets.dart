@@ -13,6 +13,7 @@ import '../../../gig/domain/gig_type.dart';
 import '../../../video_player/presentation/feed_distance_badge.dart';
 import '../../domain/entities/content_search_result.dart';
 import '../../domain/entities/hashtag_search_result.dart';
+import '../../domain/entities/trending_search_query.dart';
 import '../../domain/entities/user_search_result.dart';
 
 String? discoverDistanceLabelForFeedContent(
@@ -140,11 +141,15 @@ class DiscoverUserTile extends StatelessWidget {
     required this.user,
     required this.onTap,
     this.trailing,
+    this.onFollowToggle,
+    this.onMessageTap,
   });
 
   final UserSearchResult user;
   final VoidCallback onTap;
   final Widget? trailing;
+  final VoidCallback? onFollowToggle;
+  final VoidCallback? onMessageTap;
 
   @override
   Widget build(BuildContext context) {
@@ -154,50 +159,75 @@ class DiscoverUserTile extends StatelessWidget {
             user.firstName,
             user.lastName,
           ].where((value) => value.trim().isNotEmpty).join(' ');
+    final action = _discoverUserPrimaryAction(user);
+    final actionHandler = switch (action) {
+      _DiscoverUserPrimaryAction.follow ||
+      _DiscoverUserPrimaryAction.followBack => onFollowToggle,
+      _DiscoverUserPrimaryAction.message => onMessageTap,
+    };
 
     return VihiPressable(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          _CircularAvatar(
-            imageUrl: user.avatarUrl,
-            fallbackIcon: Iconsax.user_copy,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        fullName.isNotEmpty ? fullName : '@${user.username}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '@${user.username}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            _CircularAvatar(
+              imageUrl: user.avatarUrl,
+              fallbackIcon: Iconsax.user_copy,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fullName.isNotEmpty ? fullName : '@${user.username}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '@${user.username}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 12),
+              trailing!,
+            ] else if (actionHandler != null) ...[
+              const SizedBox(width: 12),
+              _DiscoverUserActionButton(
+                action: action,
+                isLoading: user.isFollowLoading,
+                onPressed: actionHandler,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -217,41 +247,92 @@ class DiscoverHashtagTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return VihiPressable(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            radius: 24,
-            backgroundColor: Color(0xFF67737D),
-            child: Icon(Iconsax.hashtag_copy, color: Colors.white, size: 26),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '#${hashtag.name}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.postsCountLabel(discoverCompactCount(hashtag.useCount)),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFF67737D),
+              child: Icon(Iconsax.hashtag_copy, color: Colors.white, size: 26),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '#${hashtag.name}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            _SoftStatPill(
+              label: AppLocalizations.of(
+                context,
+              )!.postsCountLabel(discoverCompactCount(hashtag.useCount)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DiscoverTrendingSearchTile extends StatelessWidget {
+  const DiscoverTrendingSearchTile({
+    super.key,
+    required this.query,
+    required this.onTap,
+  });
+
+  final TrendingSearchQuery query;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFF3F4F6),
+              child: Icon(
+                Iconsax.search_normal_copy,
+                color: AppColors.textPrimary,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                query.query,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            if (query.useCount > 0)
+              _SoftStatPill(label: discoverCompactCount(query.useCount)),
+          ],
+        ),
       ),
     );
   }
@@ -277,24 +358,36 @@ class DiscoverSearchVideoTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: thumbUrl != null
-                ? VihiImage(
-                    url: thumbUrl,
-                    width: 92,
-                    height: 110,
-                    fit: BoxFit.cover,
-                  )
-                : Container(
-                    width: 92,
-                    height: 110,
-                    color: AppColors.backgroundSecondary,
-                    child: const Icon(
-                      Iconsax.video_circle_copy,
-                      color: AppColors.textSecondary,
-                    ),
+          SizedBox(
+            width: 92,
+            height: 110,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: thumbUrl != null
+                        ? VihiImage(
+                            url: thumbUrl,
+                            width: 92,
+                            height: 110,
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                            width: 92,
+                            height: 110,
+                            color: AppColors.backgroundSecondary,
+                            child: const Icon(
+                              Iconsax.video_circle_copy,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                   ),
+                ),
+                if (_isGigContentType(video.contentType))
+                  const Positioned(top: 8, right: 8, child: _GigPill()),
+              ],
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -374,24 +467,36 @@ class DiscoverFeedVideoTile extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: thumbUrl != null
-                ? VihiImage(
-                    url: thumbUrl,
-                    width: 92,
-                    height: 110,
-                    fit: BoxFit.cover,
-                  )
-                : Container(
-                    width: 92,
-                    height: 110,
-                    color: AppColors.backgroundSecondary,
-                    child: const Icon(
-                      Iconsax.video_circle_copy,
-                      color: AppColors.textSecondary,
-                    ),
+          SizedBox(
+            width: 92,
+            height: 110,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: thumbUrl != null
+                        ? VihiImage(
+                            url: thumbUrl,
+                            width: 92,
+                            height: 110,
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                            width: 92,
+                            height: 110,
+                            color: AppColors.backgroundSecondary,
+                            child: const Icon(
+                              Iconsax.video_circle_copy,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
                   ),
+                ),
+                if (video.isGigPost)
+                  const Positioned(top: 8, right: 8, child: _GigPill()),
+              ],
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -511,6 +616,8 @@ class DiscoverRailCard extends StatelessWidget {
                       : Iconsax.location_copy,
                 ),
               ),
+            if (video.isGigPost)
+              const Positioned(top: 10, right: 10, child: _GigPill()),
             const Positioned.fill(
               child: Center(
                 child: CircleAvatar(
@@ -593,28 +700,7 @@ class DiscoverGridVideoTile extends StatelessWidget {
             ),
           ),
           if (video.isGigPost)
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  AppLocalizations.of(context)!.gigLabel,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
+            const Positioned(top: 10, right: 10, child: _GigPill()),
           if (badgeText != null)
             Positioned(
               top: 10,
@@ -711,4 +797,132 @@ class _BadgePill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GigPill extends StatelessWidget {
+  const _GigPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.gigLabel,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _SoftStatPill extends StatelessWidget {
+  const _SoftStatPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF1E8),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+enum _DiscoverUserPrimaryAction { follow, followBack, message }
+
+_DiscoverUserPrimaryAction _discoverUserPrimaryAction(UserSearchResult user) {
+  if (user.isFollowing) {
+    return _DiscoverUserPrimaryAction.message;
+  }
+  if (user.followsViewer) {
+    return _DiscoverUserPrimaryAction.followBack;
+  }
+  return _DiscoverUserPrimaryAction.follow;
+}
+
+class _DiscoverUserActionButton extends StatelessWidget {
+  const _DiscoverUserActionButton({
+    required this.action,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final _DiscoverUserPrimaryAction action;
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (action) {
+      _DiscoverUserPrimaryAction.follow => AppLocalizations.of(context)!.follow,
+      _DiscoverUserPrimaryAction.followBack => AppLocalizations.of(
+        context,
+      )!.alertActionFollowBack,
+      _DiscoverUserPrimaryAction.message => 'Message',
+    };
+    final filled =
+        action == _DiscoverUserPrimaryAction.follow ||
+        action == _DiscoverUserPrimaryAction.followBack;
+
+    return SizedBox(
+      height: 40,
+      child: OutlinedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: filled ? Colors.white : AppColors.textPrimary,
+          backgroundColor: filled ? AppColors.primary : Colors.white,
+          side: BorderSide(
+            color: filled
+                ? AppColors.primary
+                : AppColors.border.withValues(alpha: 0.9),
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+        ),
+        child: isLoading
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    filled ? Colors.white : AppColors.primary,
+                  ),
+                ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+bool _isGigContentType(String contentType) {
+  return contentType.trim().toLowerCase() == 'gig_post';
 }

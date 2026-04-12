@@ -72,4 +72,49 @@ void main() {
     expect(find.text('Anuj Upadhyay'), findsOneWidget);
     expect(find.byIcon(Icons.verified_rounded), findsNothing);
   });
+
+  testWidgets(
+    'DiscoverUserTile shows Follow back for reverse-only follow state',
+    (tester) async {
+      await pumpLocalized(
+        tester,
+        DiscoverUserTile(
+          user: const UserSearchResult(
+            id: 'user-2',
+            username: 'rachel.plu',
+            displayName: 'Rachel',
+            followsViewer: true,
+          ),
+          onTap: () {},
+          onFollowToggle: () {},
+        ),
+      );
+
+      expect(find.text('Follow back'), findsOneWidget);
+      expect(find.text('Message'), findsNothing);
+    },
+  );
+
+  testWidgets('DiscoverUserTile shows Message when already following', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      DiscoverUserTile(
+        user: const UserSearchResult(
+          id: 'user-3',
+          username: 'soham.singh',
+          displayName: 'Soham',
+          isFollowing: true,
+        ),
+        onTap: () {},
+        onMessageTap: _noop,
+      ),
+    );
+
+    expect(find.text('Message'), findsOneWidget);
+    expect(find.text('Follow back'), findsNothing);
+  });
 }
+
+void _noop() {}

@@ -246,6 +246,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE once conversation is ready.
   String? _pendingShareContentId;
+  String? _pendingShareProfileUserId;
 
   /// Display name, userId, and avatar of the other participant — set in build() via ref.watch.
   /// All methods that need the peer details access these instead of calling ref.read.
@@ -331,6 +332,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _pendingShareContentId = shareId != null && shareId.isNotEmpty
         ? shareId
         : null;
+    final profileShareUserId = widget.args.shareProfileUserId?.trim();
+    _pendingShareProfileUserId =
+        profileShareUserId != null && profileShareUserId.isNotEmpty
+        ? profileShareUserId
+        : null;
     _textController.addListener(_onTextChanged);
     _itemPositionsListener.itemPositions.addListener(_handleViewportChange);
 
@@ -364,6 +370,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _flushPendingShareContent();
+        _flushPendingShareProfile();
       });
     }
   }
@@ -379,6 +386,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         '',
         type: MessageType.contentShare,
         contentShareId: contentId,
+      ),
+    );
+  }
+
+  void _flushPendingShareProfile() {
+    final userId = _pendingShareProfileUserId;
+    if (userId == null || userId.isEmpty) return;
+    final otherUserId = widget.args.otherUserId?.trim() ?? '';
+    if (_effectiveConversationId == null && otherUserId.isEmpty) return;
+    _pendingShareProfileUserId = null;
+    unawaited(
+      _sendMessage(
+        '',
+        type: MessageType.profileShare,
+        profileShareUserId: userId,
       ),
     );
   }
@@ -2806,6 +2828,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   : null,
             );
         _flushPendingShareContent();
+        _flushPendingShareProfile();
       }
       if (prev != null && next.messages.length > prev.messages.length) {
         if (prev.messages.isNotEmpty &&

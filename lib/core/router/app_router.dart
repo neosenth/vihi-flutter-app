@@ -45,6 +45,7 @@ import '../../features/search/presentation/screens/discover_section_screen.dart'
 import '../../features/search/presentation/discover_route_args.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
 import '../../features/profile/presentation/screens/gig_history_screen.dart';
 import '../../features/profile/presentation/screens/quote_history_screen.dart';
@@ -884,6 +885,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.sharedProfilePath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final username = state.pathParameters['username'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: SharedProfileRouteScreen(username: username),
+          );
+        },
+      ),
       // Gig detail (view gig, place quote)
       GoRoute(
         path: AppRoutes.gigDetailPath,
@@ -1110,6 +1123,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               hintDisplayName: extra['userName'] as String?,
               hintAvatarUrl: extra['userAvatar'] as String?,
               shareContentId: extra['shareContentId'] as String?,
+              shareProfileUserId: extra['shareProfileUserId'] as String?,
               gigId: extra['gigId'] as String?,
             );
           } else {

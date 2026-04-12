@@ -5,6 +5,7 @@ import GoogleMaps
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   private let configChannelName = "com.neosenth.vihi/app_config"
+  private let shareTargetsChannelName = "com.neosenth.vihi/share_targets"
   private let videoExportChannelName = "com.neosenth.vihi/video_export"
   private let videoExportProgressChannelName = "com.neosenth.vihi/video_export_progress"
   private let mediaProcessingChannelName = "com.neosenth.vihi/media_processing"
@@ -36,6 +37,18 @@ import GoogleMaps
         let apiKey = (Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String)?
           .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         result(apiKey)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    let shareTargetsChannel = FlutterMethodChannel(name: shareTargetsChannelName, binaryMessenger: controller.binaryMessenger)
+    shareTargetsChannel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "getShareTargets":
+        result([])
+      case "shareTextToTarget":
+        result(false)
       default:
         result(FlutterMethodNotImplemented)
       }

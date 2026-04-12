@@ -9,6 +9,10 @@ void main() {
     final response = feedv1.GetDiscoverHomeResponse(
       sections: [
         feedv1.DiscoverSection(
+          type: feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED,
+          title: 'Recommended',
+        ),
+        feedv1.DiscoverSection(
           type: feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
           title: 'People',
           creators: [
@@ -17,6 +21,8 @@ void main() {
               username: 'sarah_styles',
               displayName: 'Sarah Sharma',
               avatarUrl: 'https://example.com/avatar.png',
+              isFollowing: true,
+              followsViewer: true,
             ),
           ],
         ),
@@ -28,6 +34,12 @@ void main() {
               id: 'tag-1',
               name: 'Tools',
               useCount: $fixnum.Int64(12),
+            ),
+          ],
+          searchQueries: [
+            feedv1.SearchQuerySummary(
+              query: 'plumber near me',
+              useCount: $fixnum.Int64(7),
             ),
           ],
         ),
@@ -43,8 +55,16 @@ void main() {
 
     final mapped = discoverHomeFromProto(response);
 
-    expect(mapped.sections, hasLength(2));
+    expect(mapped.sections, hasLength(3));
     expect(mapped.notice?.title, 'Location stale');
+    expect(
+      mapped
+          .sectionFor(
+            feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED,
+          )
+          ?.title,
+      'Recommended',
+    );
     expect(
       mapped
           .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE)
@@ -55,11 +75,35 @@ void main() {
     );
     expect(
       mapped
+          .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE)
+          ?.creators
+          .first
+          .isFollowing,
+      isTrue,
+    );
+    expect(
+      mapped
+          .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE)
+          ?.creators
+          .first
+          .followsViewer,
+      isTrue,
+    );
+    expect(
+      mapped
           .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS)
           ?.hashtags
           .first
           .name,
       'Tools',
+    );
+    expect(
+      mapped
+          .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS)
+          ?.searchQueries
+          .first
+          .query,
+      'plumber near me',
     );
   });
 }

@@ -13,6 +13,7 @@ import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/hashtag_search_result.dart';
+import '../../domain/entities/trending_search_query.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../discover_route_args.dart';
 import '../providers/discover_home_provider.dart';
@@ -50,72 +51,218 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _DiscoverTabs(
-              activeTab: _activeTab,
-              onChanged: (tab) => setState(() {
-                _activeTab = tab;
-              }),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: homeAsync.when(
-              data: _buildLoadedBody,
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-              error: (error, _) => _DiscoverErrorState(
-                message: error.toString(),
-                onRetry: () =>
-                    ref.read(discoverHomeProvider.notifier).refresh(),
-              ),
-            ),
-          ),
-        ],
+      body: homeAsync.when(
+        data: _buildLoadedBody,
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+        error: (error, _) => _DiscoverErrorState(
+          message: error.toString(),
+          onRetry: () => ref.read(discoverHomeProvider.notifier).refresh(),
+        ),
       ),
     );
   }
 
   Widget _buildLoadedBody(DiscoverHomeData home) {
+    final notice = _effectiveNotice(home);
+    final recommendedSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED,
+    );
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: [
+          if (notice != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: DiscoverNoticeCard(
+                  title: notice.title,
+                  message: notice.message,
+                ),
+              ),
+            ),
+          if (recommendedSection != null &&
+              recommendedSection.feedItems.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                child: _RecommendedRail(
+                  title: recommendedSection.title.isNotEmpty
+                      ? recommendedSection.title
+                      : 'Recommended',
+                  items: recommendedSection.feedItems,
+                  onSeeAll: () => _openSection(
+                    DiscoverSectionRouteArgs(
+                      sectionType: recommendedSection.type,
+                      title: recommendedSection.title.isNotEmpty
+                          ? recommendedSection.title
+                          : 'Recommended',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _DiscoverTabsHeaderDelegate(
+              minExtent: 70,
+              maxExtent: 70,
+              child: Container(
+                color: AppColors.background,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: _DiscoverTabs(
+                  activeTab: _activeTab,
+                  onChanged: (tab) => setState(() => _activeTab = tab),
+                ),
+              ),
+            ),
+          ),
+          ..._buildTabSlivers(home),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildTabSlivers(DiscoverHomeData home) {
     switch (_activeTab) {
       case DiscoverTab.videos:
-        return _DiscoverVideosTab(
-          home: home,
-          notice: _effectiveNotice(home),
-          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
-          onSearchTap: _openSearchOverlay,
-        );
+        return _buildVideoSlivers(home);
       case DiscoverTab.people:
-        return _DiscoverPeopleTab(
-          home: home,
-          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
-          onTapUser: _openProfile,
-          onSeeAll: () => _openSection(
-            DiscoverSectionRouteArgs(
-              sectionType:
-                  feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
-              title: context.l10n.peopleTabLabel,
-            ),
-          ),
-        );
+        return _buildPeopleSlivers(home);
       case DiscoverTab.topics:
-        return _DiscoverTopicsTab(
-          home: home,
-          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
-          onTapTopic: _openTopic,
-          onSeeAll: () => _openSection(
-            DiscoverSectionRouteArgs(
-              sectionType:
-                  feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
-              title: context.l10n.topicsTabLabel,
-            ),
-          ),
-        );
+        return _buildTopicSlivers(home);
     }
+  }
+
+  List<Widget> _buildVideoSlivers(DiscoverHomeData home) {
+    final videosSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_VIDEOS,
+    );
+    final items = videosSection?.feedItems ?? const <FeedContent>[];
+    if (items.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _DiscoverEmptyState(
+            message: context.l10n.discoverEmptyStateMessage,
+            onAction: () => _openSearchOverlay(),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        sliver: SliverGrid(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final video = items[index];
+            return DiscoverGridVideoTile(
+              video: video,
+              onTap: () => _openVideo(context, video),
+            );
+          }, childCount: items.length),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.74,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildPeopleSlivers(DiscoverHomeData home) {
+    final peopleSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
+    );
+    final people = peopleSection?.creators ?? const <UserSearchResult>[];
+    if (people.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: VihiScrollableEmptyState(
+            title: context.l10n.discoverPeopleEmptyMessage,
+            icon: Iconsax.search_normal_copy,
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final user = people[index];
+          return DiscoverUserTile(
+            user: user,
+            onTap: () => _openProfile(user),
+            onMessageTap: () => _openChat(user),
+            onFollowToggle: () =>
+                ref.read(discoverHomeProvider.notifier).toggleFollow(user.id),
+          );
+        }, childCount: people.length),
+      ),
+      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+    ];
+  }
+
+  List<Widget> _buildTopicSlivers(DiscoverHomeData home) {
+    final topicsSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
+    );
+    final hashtags = topicsSection?.hashtags ?? const <HashtagSearchResult>[];
+    final searches =
+        topicsSection?.searchQueries ?? const <TrendingSearchQuery>[];
+
+    if (hashtags.isEmpty && searches.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: VihiScrollableEmptyState(
+            title: context.l10n.discoverTopicsEmptyMessage,
+            icon: Iconsax.search_normal_copy,
+          ),
+        ),
+      ];
+    }
+
+    final children = <Widget>[
+      if (hashtags.isNotEmpty) ...[
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: _InlineSectionLabel(label: 'Trending Hashtags'),
+        ),
+        ...hashtags.map(
+          (topic) => DiscoverHashtagTile(
+            hashtag: topic,
+            onTap: () => _openTopic(topic),
+          ),
+        ),
+      ],
+      if (searches.isNotEmpty) ...[
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
+          child: _InlineSectionLabel(label: 'Trending Searches'),
+        ),
+        ...searches.map(
+          (query) => DiscoverTrendingSearchTile(
+            query: query,
+            onTap: () => _openTrendingSearch(query.query),
+          ),
+        ),
+      ],
+      const SizedBox(height: 24),
+    ];
+
+    return [SliverList(delegate: SliverChildListDelegate(children))];
   }
 
   DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
@@ -161,6 +308,20 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     context.push(AppRoutes.viewProfileWithUser(userId));
   }
 
+  void _openChat(UserSearchResult user) {
+    final userId = user.id.trim();
+    if (userId.isEmpty) {
+      return;
+    }
+    final displayName = user.displayName.trim().isNotEmpty
+        ? user.displayName.trim()
+        : user.username.trim();
+    context.push(
+      AppRoutes.chat,
+      extra: {'otherUserId': userId, 'userName': displayName},
+    );
+  }
+
   void _openTopic(HashtagSearchResult hashtag) {
     _openSearchOverlay(
       args: DiscoverSearchOverlayArgs(
@@ -170,145 +331,39 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       ),
     );
   }
-}
 
-class _DiscoverVideosTab extends StatelessWidget {
-  const _DiscoverVideosTab({
-    required this.home,
-    required this.notice,
-    required this.onRefresh,
-    required this.onSearchTap,
-  });
-
-  final DiscoverHomeData home;
-  final DiscoverNoticeData? notice;
-  final Future<void> Function() onRefresh;
-  final void Function({DiscoverSearchOverlayArgs args}) onSearchTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final urgentSection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_URGENT_GIGS,
-    );
-    final nearbySection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_NEARBY_GIGS,
-    );
-    final remoteHybridSection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_REMOTE_AND_HYBRID_GIGS,
-    );
-    final videosSection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_VIDEOS,
-    );
-
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: onRefresh,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          if (notice != null) ...[
-            DiscoverNoticeCard(title: notice!.title, message: notice!.message),
-            const SizedBox(height: 20),
-          ],
-          if (urgentSection != null && urgentSection.feedItems.isNotEmpty) ...[
-            _ContentRailSection(
-              title: urgentSection.title.isNotEmpty
-                  ? urgentSection.title
-                  : context.l10n.urgentJobsTitle,
-              sectionArgs: DiscoverSectionRouteArgs(
-                sectionType: urgentSection.type,
-                title: urgentSection.title.isNotEmpty
-                    ? urgentSection.title
-                    : context.l10n.urgentJobsTitle,
-              ),
-              items: urgentSection.feedItems,
-            ),
-            const SizedBox(height: 24),
-          ],
-          if (nearbySection != null && nearbySection.feedItems.isNotEmpty) ...[
-            _ContentRailSection(
-              title: nearbySection.title.isNotEmpty
-                  ? nearbySection.title
-                  : context.l10n.nearbyJobsTitle,
-              sectionArgs: DiscoverSectionRouteArgs(
-                sectionType: nearbySection.type,
-                title: nearbySection.title.isNotEmpty
-                    ? nearbySection.title
-                    : context.l10n.nearbyJobsTitle,
-              ),
-              items: nearbySection.feedItems,
-            ),
-            const SizedBox(height: 24),
-          ],
-          if (remoteHybridSection != null &&
-              remoteHybridSection.feedItems.isNotEmpty) ...[
-            _ContentRailSection(
-              title: remoteHybridSection.title.isNotEmpty
-                  ? remoteHybridSection.title
-                  : context.l10n.remoteHybridJobsTitle,
-              sectionArgs: DiscoverSectionRouteArgs(
-                sectionType: remoteHybridSection.type,
-                title: remoteHybridSection.title.isNotEmpty
-                    ? remoteHybridSection.title
-                    : context.l10n.remoteHybridJobsTitle,
-              ),
-              items: remoteHybridSection.feedItems,
-            ),
-            const SizedBox(height: 24),
-          ],
-          if (videosSection != null && videosSection.feedItems.isNotEmpty) ...[
-            DiscoverSectionHeader(
-              title: videosSection.title.isNotEmpty
-                  ? videosSection.title
-                  : context.l10n.videosTabLabel,
-              onSeeAll: () => context.push(
-                AppRoutes.discoverSection,
-                extra: DiscoverSectionRouteArgs(
-                  sectionType: videosSection.type,
-                  title: videosSection.title.isNotEmpty
-                      ? videosSection.title
-                      : context.l10n.videosTabLabel,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            _VideoGridSection(items: videosSection.feedItems),
-          ],
-          if ((urgentSection?.feedItems.isEmpty ?? true) &&
-              (nearbySection?.feedItems.isEmpty ?? true) &&
-              (remoteHybridSection?.feedItems.isEmpty ?? true) &&
-              (videosSection?.feedItems.isEmpty ?? true))
-            _DiscoverEmptyState(
-              message: context.l10n.discoverEmptyStateMessage,
-              onAction: () => onSearchTap(),
-            ),
-        ],
+  void _openTrendingSearch(String query) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    _openSearchOverlay(
+      args: DiscoverSearchOverlayArgs(
+        initialQuery: trimmed,
+        initialTab: DiscoverTab.videos,
+        submitOnOpen: true,
       ),
     );
   }
 }
 
-class _ContentRailSection extends StatelessWidget {
-  const _ContentRailSection({
+class _RecommendedRail extends StatelessWidget {
+  const _RecommendedRail({
     required this.title,
-    required this.sectionArgs,
     required this.items,
+    required this.onSeeAll,
   });
 
   final String title;
-  final DiscoverSectionRouteArgs sectionArgs;
   final List<FeedContent> items;
+  final VoidCallback onSeeAll;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DiscoverSectionHeader(
-          title: title,
-          onSeeAll: () =>
-              context.push(AppRoutes.discoverSection, extra: sectionArgs),
-        ),
+        DiscoverSectionHeader(title: title, onSeeAll: onSeeAll),
         const SizedBox(height: 12),
         SizedBox(
           height: 210,
@@ -326,139 +381,6 @@ class _ContentRailSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _VideoGridSection extends StatelessWidget {
-  const _VideoGridSection({required this.items});
-
-  final List<FeedContent> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final previewItems = items.take(18).toList(growable: false);
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: previewItems.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 0.78,
-      ),
-      itemBuilder: (context, index) {
-        final video = previewItems[index];
-        return DiscoverGridVideoTile(
-          video: video,
-          onTap: () => _openVideo(context, video),
-        );
-      },
-    );
-  }
-}
-
-class _DiscoverPeopleTab extends StatelessWidget {
-  const _DiscoverPeopleTab({
-    required this.home,
-    required this.onRefresh,
-    required this.onTapUser,
-    required this.onSeeAll,
-  });
-
-  final DiscoverHomeData home;
-  final Future<void> Function() onRefresh;
-  final ValueChanged<UserSearchResult> onTapUser;
-  final VoidCallback onSeeAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final peopleSection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
-    );
-    final people = peopleSection?.creators ?? const <UserSearchResult>[];
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: onRefresh,
-      child: people.isEmpty
-          ? VihiScrollableEmptyState(
-              title: context.l10n.discoverPeopleEmptyMessage,
-              icon: Iconsax.search_normal_copy,
-            )
-          : ListView(
-              padding: const EdgeInsets.only(top: 4, bottom: 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: DiscoverSectionHeader(
-                    title: peopleSection?.title.isNotEmpty == true
-                        ? peopleSection!.title
-                        : context.l10n.peopleTabLabel,
-                    onSeeAll: onSeeAll,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ...people.map(
-                  (user) => DiscoverUserTile(
-                    user: user,
-                    onTap: () => onTapUser(user),
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-class _DiscoverTopicsTab extends StatelessWidget {
-  const _DiscoverTopicsTab({
-    required this.home,
-    required this.onRefresh,
-    required this.onTapTopic,
-    required this.onSeeAll,
-  });
-
-  final DiscoverHomeData home;
-  final Future<void> Function() onRefresh;
-  final ValueChanged<HashtagSearchResult> onTapTopic;
-  final VoidCallback onSeeAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final topicsSection = home.sectionFor(
-      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
-    );
-    final topics = topicsSection?.hashtags ?? const <HashtagSearchResult>[];
-    return RefreshIndicator(
-      color: AppColors.primary,
-      onRefresh: onRefresh,
-      child: topics.isEmpty
-          ? VihiScrollableEmptyState(
-              title: context.l10n.discoverTopicsEmptyMessage,
-              icon: Iconsax.search_normal_copy,
-            )
-          : ListView(
-              padding: const EdgeInsets.only(top: 4, bottom: 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: DiscoverSectionHeader(
-                    title: topicsSection?.title.isNotEmpty == true
-                        ? topicsSection!.title
-                        : context.l10n.topicsTabLabel,
-                    onSeeAll: onSeeAll,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ...topics.map(
-                  (topic) => DiscoverHashtagTile(
-                    hashtag: topic,
-                    onTap: () => onTapTopic(topic),
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }
@@ -580,6 +502,64 @@ class _DiscoverTabButton extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DiscoverTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _DiscoverTabsHeaderDelegate({
+    required this.minExtent,
+    required this.maxExtent,
+    required this.child,
+  });
+
+  @override
+  final double minExtent;
+
+  @override
+  final double maxExtent;
+
+  final Widget child;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        border: Border(
+          bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _DiscoverTabsHeaderDelegate oldDelegate) {
+    return oldDelegate.minExtent != minExtent ||
+        oldDelegate.maxExtent != maxExtent ||
+        oldDelegate.child != child;
+  }
+}
+
+class _InlineSectionLabel extends StatelessWidget {
+  const _InlineSectionLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textSecondary,
       ),
     );
   }
