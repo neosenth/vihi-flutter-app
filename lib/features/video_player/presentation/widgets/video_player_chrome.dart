@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../gig/domain/gig_urgency.dart';
+import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
 import '../controllers/video_player_pool.dart';
@@ -14,6 +16,42 @@ import 'closed_caption_bottom_sheet.dart';
 import 'video_actions_column.dart';
 import 'video_player_default_overlay.dart';
 import 'video_scrubber.dart';
+
+enum GigPlaybackCtaMode { viewDetails, quoteHistory, quote, unavailable }
+
+GigPlaybackCtaMode resolveGigPlaybackCtaMode({
+  required FeedContent video,
+  required bool hasGigTarget,
+  required String viewerUserId,
+}) {
+  if (!hasGigTarget || video.gigSummary == null) {
+    return GigPlaybackCtaMode.unavailable;
+  }
+
+  final normalizedViewerUserId = viewerUserId.trim();
+  final normalizedCreatorId = video.creatorId.trim();
+  final isOwner =
+      normalizedViewerUserId.isNotEmpty &&
+      normalizedCreatorId.isNotEmpty &&
+      normalizedViewerUserId == normalizedCreatorId;
+
+  if (isOwner) {
+    return GigPlaybackCtaMode.viewDetails;
+  }
+  if (video.gigSummary!.hasQuote) {
+    return GigPlaybackCtaMode.quoteHistory;
+  }
+  if (video.gigSummary!.canQuote) {
+    return GigPlaybackCtaMode.quote;
+  }
+  return GigPlaybackCtaMode.unavailable;
+}
+
+bool gigPlaybackCtaUsesTransparentStyle(GigPlaybackCtaMode mode) {
+  return mode == GigPlaybackCtaMode.viewDetails ||
+      mode == GigPlaybackCtaMode.quoteHistory ||
+      mode == GigPlaybackCtaMode.unavailable;
+}
 
 /// Shared player chrome for platform videos (feed/profile/shared).
 /// Includes right actions, bottom-left creator/caption overlay, optional gig CTA,
@@ -68,8 +106,13 @@ class VideoPlayerChrome extends ConsumerWidget {
     final hasGigCta = showOverlay && video.isGigPost;
     final hasGigTarget =
         video.gigSummary != null && video.gigSummary!.gigId.isNotEmpty;
-    final hasQuote = hasGigTarget && video.gigSummary!.hasQuote;
-    final canQuote = hasGigTarget && video.gigSummary!.canQuote;
+    final viewerUserId = ref.watch(authStateProvider).value?.user?.id ?? '';
+    final gigCtaMode = resolveGigPlaybackCtaMode(
+      video: video,
+      hasGigTarget: hasGigTarget,
+      viewerUserId: viewerUserId,
+    );
+    final isTransparentGigCta = gigPlaybackCtaUsesTransparentStyle(gigCtaMode);
     final overlayBottomOffset =
         scrubberTopOffset +
         chromeGapAboveScrubber +
@@ -87,6 +130,36 @@ class VideoPlayerChrome extends ConsumerWidget {
                 onProfileTap: onProfileTap,
                 onHashtagTap: onHashtagTap,
               ));
+    final gigCtaLabel = switch (gigCtaMode) {
+      GigPlaybackCtaMode.viewDetails =>
+        context.l10n.quotesViewDetails.toUpperCase(),
+      GigPlaybackCtaMode.quoteHistory => 'QUOTE SENT !',
+      GigPlaybackCtaMode.quote => context.l10n.gigQuoteAction,
+      GigPlaybackCtaMode.unavailable => context.l10n.gigQuoteUnavailable,
+    };
+    final gigCtaOnPressed = switch (gigCtaMode) {
+      GigPlaybackCtaMode.viewDetails =>
+        hasGigTarget
+            ? () => GigDetailScreen.showSheet(
+                context,
+                video.gigSummary!.gigId,
+                forceDarkMode: true,
+              )
+            : null,
+      GigPlaybackCtaMode.quoteHistory =>
+        hasGigTarget ? () => context.push(AppRoutes.quoteHistory) : null,
+      GigPlaybackCtaMode.quote =>
+        hasGigTarget
+            ? () => showPlaceQuoteBottomSheet(
+                context,
+                ref,
+                video.gigSummary!.gigId,
+                contentId: video.contentId,
+                recipientName: video.username,
+              )
+            : null,
+      GigPlaybackCtaMode.unavailable => null,
+    };
 
     return Stack(
       fit: StackFit.expand,
@@ -208,23 +281,11 @@ class VideoPlayerChrome extends ConsumerWidget {
             child: SizedBox(
               height: 44.0,
               child: FilledButton(
-                onPressed: !hasGigTarget
-                    ? null
-                    : hasQuote
-                    ? () => context.push(AppRoutes.quoteHistory)
-                    : canQuote
-                    ? () => showPlaceQuoteBottomSheet(
-                        context,
-                        ref,
-                        video.gigSummary!.gigId,
-                        contentId: video.contentId,
-                        recipientName: video.username,
-                      )
-                    : null,
+                onPressed: gigCtaOnPressed,
                 style: FilledButton.styleFrom(
-                  backgroundColor: (hasQuote || canQuote)
-                      ? Theme.of(context).primaryColor
-                      : Colors.white.withValues(alpha: 0.24),
+                  backgroundColor: isTransparentGigCta
+                      ? Colors.white.withValues(alpha: 0.24)
+                      : Theme.of(context).primaryColor,
                   disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
                   foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white70,
@@ -243,13 +304,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      !hasGigTarget
-                          ? context.l10n.gigQuoteUnavailable
-                          : hasQuote
-                          ? 'QUOTE SENT !'
-                          : canQuote
-                          ? context.l10n.gigQuoteAction
-                          : context.l10n.gigQuoteUnavailable,
+                      gigCtaLabel,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

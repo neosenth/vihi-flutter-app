@@ -114,6 +114,74 @@ chatpb.ConversationWorkflowView _completedInformationalView(String workflowId) {
   );
 }
 
+chatpb.ConversationWorkflowView _workflowViewWithMedia(
+  String workflowId, {
+  required String mediaUrl,
+  required String contentId,
+}) {
+  return chatpb.ConversationWorkflowView(
+    conversationId: 'conv-1',
+    workflowInstanceId: workflowId,
+    gigId: 'gig-1',
+    quoteId: 'quote-1',
+    viewerId: 'viewer-1',
+    workflowVersion: Int64(1),
+    updatedAt: Int64(1700000000000),
+    ribbonItem: gigpb.WorkflowRibbonItem(
+      workflowInstanceId: workflowId,
+      gigId: 'gig-1',
+      quoteId: 'quote-1',
+      conversationId: 'conv-1',
+      title: 'Washing machine repair',
+      description: 'Current ribbon description',
+      mediaUrl: mediaUrl,
+      contentId: contentId,
+    ),
+    detailCard: gigpb.WorkflowCard(
+      workflowInstanceId: workflowId,
+      gigId: 'gig-1',
+      quoteId: 'quote-1',
+      conversationId: 'conv-1',
+      title: 'Washing machine repair',
+      gigTitle: 'Washing machine repair',
+      body: 'Current detail body',
+      mediaUrl: mediaUrl,
+      contentId: contentId,
+      version: Int64(1),
+    ),
+  );
+}
+
+chatpb.ConversationWorkflowView _workflowViewWithoutMedia(String workflowId) {
+  return chatpb.ConversationWorkflowView(
+    conversationId: 'conv-1',
+    workflowInstanceId: workflowId,
+    gigId: 'gig-1',
+    quoteId: 'quote-1',
+    viewerId: 'viewer-1',
+    workflowVersion: Int64(1),
+    updatedAt: Int64(1700000001000),
+    ribbonItem: gigpb.WorkflowRibbonItem(
+      workflowInstanceId: workflowId,
+      gigId: 'gig-1',
+      quoteId: 'quote-1',
+      conversationId: 'conv-1',
+      title: 'Washing machine repair',
+      description: 'Fresh ribbon description',
+    ),
+    detailCard: gigpb.WorkflowCard(
+      workflowInstanceId: workflowId,
+      gigId: 'gig-1',
+      quoteId: 'quote-1',
+      conversationId: 'conv-1',
+      title: 'Washing machine repair',
+      gigTitle: 'Washing machine repair',
+      body: 'Fresh detail body',
+      version: Int64(1),
+    ),
+  );
+}
+
 chatpb.Message _workflowEventMessage(String workflowId) {
   return chatpb.Message(
     id: 'event-$workflowId',
@@ -421,6 +489,39 @@ void main() {
       expect(gigRepository.snapshotRequests, equals(['wf-1']));
       expect(state.workflowViews, hasLength(1));
       expect(state.workflowViews.single.workflowInstanceId, equals('wf-1'));
+    },
+  );
+
+  test(
+    'same-version workflow merge preserves existing media context when refresh payload omits it',
+    () async {
+      final harness = _buildContainer(chatRepository: _FakeChatRepository());
+      final container = harness.container;
+      addTearDown(container.dispose);
+      final provider = chatSessionNotifierProvider('c:conv-1');
+      final subscription = container.listen(provider, (previous, next) {});
+      addTearDown(subscription.close);
+
+      final notifier = container.read(provider.notifier);
+      notifier.mergeWorkflowView(
+        _workflowViewWithMedia(
+          'wf-media',
+          mediaUrl: 'https://cdn.example.com/thumb.jpg',
+          contentId: 'content-123',
+        ),
+      );
+
+      notifier.mergeWorkflowView(_workflowViewWithoutMedia('wf-media'));
+
+      final state = container.read(provider);
+      expect(state.workflowViews, hasLength(1));
+      final view = state.workflowViews.single;
+      expect(view.ribbonItem.mediaUrl, 'https://cdn.example.com/thumb.jpg');
+      expect(view.ribbonItem.contentId, 'content-123');
+      expect(view.detailCard.mediaUrl, 'https://cdn.example.com/thumb.jpg');
+      expect(view.detailCard.contentId, 'content-123');
+      expect(view.ribbonItem.description, 'Fresh ribbon description');
+      expect(view.detailCard.body, 'Fresh detail body');
     },
   );
 

@@ -160,7 +160,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('₹1000'), findsOneWidget);
+      expect(find.text('₹10'), findsOneWidget);
+      expect(find.byIcon(Icons.open_in_new_rounded), findsOneWidget);
       expect(find.text('Hire'), findsOneWidget);
       expect(find.text('Reject'), findsOneWidget);
 

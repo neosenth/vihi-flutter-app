@@ -1,11 +1,14 @@
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/presentation/widgets/gig_ribbon.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(Widget child) {
-  return MaterialApp(home: Scaffold(body: child));
+  return ProviderScope(
+    child: MaterialApp(home: Scaffold(body: child)),
+  );
 }
 
 void main() {

@@ -5,10 +5,14 @@ import 'entities/discover_home_data.dart';
 import 'entities/hashtag_search_result.dart';
 import 'entities/user_search_result.dart';
 
-DiscoverHomeData discoverHomeFromProto(feedv1.GetDiscoverHomeResponse response) {
+DiscoverHomeData discoverHomeFromProto(
+  feedv1.GetDiscoverHomeResponse response,
+) {
   return DiscoverHomeData(
     sections: response.sections.map(discoverSectionFromProto).toList(),
-    notice: response.hasNotice() ? discoverNoticeFromProto(response.notice) : null,
+    notice: response.hasNotice()
+        ? discoverNoticeFromProto(response.notice)
+        : null,
   );
 }
 
@@ -19,11 +23,15 @@ DiscoverSectionPageData discoverSectionPageFromProto(
     section: discoverSectionFromProto(response.section),
     page: response.pagination.page.toInt(),
     hasMore: response.pagination.hasNext,
-    notice: response.hasNotice() ? discoverNoticeFromProto(response.notice) : null,
+    notice: response.hasNotice()
+        ? discoverNoticeFromProto(response.notice)
+        : null,
   );
 }
 
-DiscoverHomeSectionData discoverSectionFromProto(feedv1.DiscoverSection section) {
+DiscoverHomeSectionData discoverSectionFromProto(
+  feedv1.DiscoverSection section,
+) {
   return DiscoverHomeSectionData(
     type: section.type,
     title: section.title,
@@ -49,7 +57,6 @@ UserSearchResult discoverCreatorFromProto(feedv1.CreatorSummary creator) {
     displayName: creator.displayName,
     firstName: creator.displayName,
     avatarUrl: creator.avatarUrl.isNotEmpty ? creator.avatarUrl : null,
-    isVerified: creator.isVerified,
   );
 }
 

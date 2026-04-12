@@ -808,7 +808,6 @@ class ProfileRepository {
           username: u.username,
           displayName: u.displayName.isNotEmpty ? u.displayName : null,
           avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
-          isVerified: u.isVerified,
         );
       }
       return ProfileResult.success(map);

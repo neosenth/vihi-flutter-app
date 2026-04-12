@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:iconsax_flutter/iconsax_flutter.dart';
-
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -247,37 +245,6 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      const Icon(
-                        Iconsax.music_copy,
-                        color: Colors.white,
-                        size: 12,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          '${context.l10n.originalSoundLabel} - ${video.username.isEmpty ? context.l10n.creatorLabel : video.username}',
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: 0.6,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.3),
-                                    offset: const Offset(0, 1),
-                                    blurRadius: 2,
-                                  ),
-                                ],
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
@@ -392,9 +359,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       if (video.caption.length > 55 || _captionExpanded) {
         spans.add(toggleSpan);
       }
-      return TextSpan(
-        children: spans,
-      );
+      return TextSpan(children: spans);
     }
 
     if (caption.startsWith(title)) {
@@ -411,9 +376,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       if (combinedText.length > 55 || _captionExpanded) {
         spans.add(toggleSpan);
       }
-      return TextSpan(
-        children: spans,
-      );
+      return TextSpan(children: spans);
     }
 
     final spans = <InlineSpan>[

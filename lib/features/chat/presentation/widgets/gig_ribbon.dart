@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../feed/domain/feed_content.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/domain/gig_urgency.dart';
 import 'workflow_surface_presentation.dart';
 
@@ -29,6 +33,7 @@ class GigRibbon extends StatefulWidget {
 
 class _GigRibbonState extends State<GigRibbon> {
   late PageController _pageController;
+  int? _pendingPageSyncIndex;
 
   @override
   void initState() {
@@ -45,21 +50,43 @@ class _GigRibbonState extends State<GigRibbon> {
   void didUpdateWidget(covariant GigRibbon oldWidget) {
     super.didUpdateWidget(oldWidget);
     final nextIndex = _effectiveIndex;
-    final page = _pageController.hasClients
-        ? _pageController.page?.round()
-        : null;
-    if (page != nextIndex) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_pageController.hasClients) return;
-        _pageController.jumpToPage(nextIndex);
-      });
+    final previousIndex = oldWidget.items.isEmpty
+        ? 0
+        : oldWidget.currentIndex.clamp(0, oldWidget.items.length - 1).toInt();
+    if (previousIndex != nextIndex) {
+      _syncPageController(nextIndex);
     }
   }
 
   @override
   void dispose() {
+    _pendingPageSyncIndex = null;
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _syncPageController(int targetIndex) {
+    if (!mounted) return;
+    if (_pageController.hasClients) {
+      final currentPage = _pageController.page?.round();
+      if (currentPage != targetIndex) {
+        _pageController.jumpToPage(targetIndex);
+      }
+      _pendingPageSyncIndex = null;
+      return;
+    }
+
+    if (_pendingPageSyncIndex == targetIndex) return;
+    _pendingPageSyncIndex = targetIndex;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _pendingPageSyncIndex != targetIndex) return;
+      _pendingPageSyncIndex = null;
+      if (!_pageController.hasClients) return;
+      final currentPage = _pageController.page?.round();
+      if (currentPage != targetIndex) {
+        _pageController.jumpToPage(targetIndex);
+      }
+    });
   }
 
   @override
@@ -239,17 +266,35 @@ class _RibbonPage extends StatelessWidget {
   }
 }
 
-class _RibbonThumb extends StatelessWidget {
+class _RibbonThumb extends ConsumerWidget {
   const _RibbonThumb({required this.item, required this.accent});
 
   final gigv1.WorkflowRibbonItem item;
   final Color accent;
 
   @override
-  Widget build(BuildContext context) {
-    final child = item.mediaUrl.isNotEmpty
+  Widget build(BuildContext context, WidgetRef ref) {
+    final normalizedContentId = item.contentId.trim();
+    final previewAsync = normalizedContentId.isNotEmpty
+        ? ref.watch(singleVideoForShareProvider(normalizedContentId))
+        : const AsyncValue.data(<FeedContent>[]);
+    final previewThumbnail = previewAsync.maybeWhen(
+      data: (videos) {
+        if (videos.isEmpty) return null;
+        final thumbnailUrl = videos.first.thumbnailUrl;
+        if (thumbnailUrl == null || thumbnailUrl.isEmpty) return null;
+        return SafeUrl.sanitizeNetworkUrl(thumbnailUrl);
+      },
+      orElse: () => null,
+    );
+    final fallbackUrl = item.mediaUrl.trim().isEmpty
+        ? null
+        : SafeUrl.sanitizeNetworkUrl(item.mediaUrl.trim());
+    final displayUrl = previewThumbnail ?? fallbackUrl;
+
+    final child = displayUrl != null
         ? VihiImage(
-            url: item.mediaUrl,
+            url: displayUrl,
             fit: BoxFit.cover,
             placeholder: (context, url) =>
                 _RibbonThumbFallback(accent: accent, state: item.workflowState),

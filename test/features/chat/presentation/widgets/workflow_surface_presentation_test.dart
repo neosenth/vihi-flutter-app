@@ -80,4 +80,9 @@ void main() {
     expect(blue.ribbonBackground, const Color(0xFF1976F3));
     expect(green.ribbonBackground, const Color(0xFF2BAA45));
   });
+
+  test('workflowPriceLabel uses catalog-backed currency symbols', () {
+    expect(workflowPriceLabel(1000, 'inr'), '₹10');
+    expect(workflowPriceLabel(1000, 'usd'), '\$10');
+  });
 }

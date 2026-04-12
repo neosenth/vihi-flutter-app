@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/util/currency_format.dart';
+import '../../../../core/util/currency_catalog.dart';
 import '../../../../core/util/user_display_name.dart';
 
 String workflowPeerFirstName(String displayName, {String? userId}) {
@@ -259,7 +259,7 @@ String workflowPriceLabel(int amount, String currency) {
   if (amount <= 0) {
     return '—';
   }
-  return formatMinorCurrencyAmount(amount, currency);
+  return formatMinorCurrencyAmountWithCatalog(amount, currency);
 }
 
 String _sanitizeWorkflowFallback(

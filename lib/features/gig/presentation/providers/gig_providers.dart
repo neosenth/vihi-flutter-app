@@ -11,6 +11,18 @@ import '../../../quotes/data/quotes_cache.dart';
 final gigDetailProvider = FutureProvider.autoDispose
     .family<GigResult<gigv1.GetGigResponse>?, String>((ref, gigId) async {
       if (gigId.isEmpty) return null;
+      final keepAliveLink = ref.keepAlive();
+      Timer? disposeTimer;
+      ref.onCancel(() {
+        disposeTimer = Timer(const Duration(minutes: 5), keepAliveLink.close);
+      });
+      ref.onResume(() {
+        disposeTimer?.cancel();
+        disposeTimer = null;
+      });
+      ref.onDispose(() {
+        disposeTimer?.cancel();
+      });
       final repo = ref.watch(gigRepositoryProvider);
       return repo.getGig(gigId);
     });

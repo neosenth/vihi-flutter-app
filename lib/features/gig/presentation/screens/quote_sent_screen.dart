@@ -103,7 +103,7 @@ class QuoteSentSheetBody extends StatelessWidget {
               width: 200,
               height: 200,
               child: Lottie.asset(
-                'assets/animations/contact-email.json',
+                'assets/animations/contact-email.lottie',
                 fit: BoxFit.contain,
                 repeat: true,
                 animate: true,

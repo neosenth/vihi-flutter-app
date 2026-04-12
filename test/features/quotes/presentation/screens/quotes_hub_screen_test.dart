@@ -44,6 +44,9 @@ class _FakeGigRepository extends GigRepository {
   gigv1.ReceivedQuoteGigState? lastReceivedFilter;
   int myQuotesCalls = 0;
   final List<int> myQuotesPageSizes = [];
+  List<gigv1.Quote> placedQuotes = const [];
+  int placedQuotesTotalCount = 1200;
+  Duration getGigDelay = Duration.zero;
 
   @override
   Future<GigResult<gigv1.GetMyQuoteQuotaResponse>> getMyQuoteQuota() async {
@@ -64,9 +67,10 @@ class _FakeGigRepository extends GigRepository {
     myQuotesPageSizes.add(pageSize);
     return GigResult.success(
       gigv1.GetMyQuotesResponse(
+        quotes: placedQuotes,
         pagination: commonv1.PaginationResponse(
           hasNext: false,
-          totalItems: Int64(1200),
+          totalItems: Int64(placedQuotesTotalCount),
         ),
       ),
     );
@@ -100,6 +104,9 @@ class _FakeGigRepository extends GigRepository {
 
   @override
   Future<GigResult<gigv1.GetGigResponse>> getGig(String gigId) async {
+    if (getGigDelay > Duration.zero) {
+      await Future<void>.delayed(getGigDelay);
+    }
     return GigResult.success(
       gigv1.GetGigResponse(
         gig: gigv1.Gig(
@@ -321,6 +328,57 @@ void main() {
 
     expect(find.text('quotes hub route'), findsOneWidget);
   });
+
+  testWidgets(
+    'placed quotes use a skeleton instead of raw gig ids while details load',
+    (tester) async {
+      final repo = _FakeGigRepository()
+        ..placedQuotes = [
+          gigv1.Quote(
+            id: 'quote-placed-1',
+            gigId: 'gig-abcdef123456',
+            amount: Int64(1000),
+            currency: 'INR',
+            status: gigv1.QuoteStatus.QUOTE_STATUS_PENDING,
+            createdAt: Int64(1712732400),
+          ),
+        ]
+        ..placedQuotesTotalCount = 1
+        ..getGigDelay = const Duration(milliseconds: 250);
+      final router = GoRouter(
+        initialLocation: AppRoutes.quotesHub,
+        routes: [
+          GoRoute(
+            path: AppRoutes.quotesHub,
+            builder: (context, state) => const QuotesHubScreen(),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
+      await _pumpUntilFound(tester, find.text('Quotes Received'));
+
+      await tester.tap(find.text('Quotes Placed'));
+      await tester.pump();
+      await _pumpUntilFound(
+        tester,
+        find.byKey(
+          const ValueKey('placed-quote-card-skeleton-title-quote-placed-1'),
+        ),
+      );
+
+      expect(
+        find.textContaining('Gig gig-'),
+        findsNothing,
+        reason: 'raw ids should never flash into the card title',
+      );
+
+      await tester.pump(const Duration(milliseconds: 300));
+      await _pumpUntilFound(tester, find.text('Sink Repair Job'));
+
+      expect(find.text('Sink Repair Job'), findsOneWidget);
+    },
+  );
 
   testWidgets('received quotes flow opens gig screen and quote detail route', (
     tester,

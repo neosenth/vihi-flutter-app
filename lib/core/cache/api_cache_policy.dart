@@ -64,16 +64,19 @@ class ApiCachePolicies {
   static const discoverSectionPage = ApiCachePolicy(
     namespace: 'discover.section_page',
     ttl: Duration(minutes: 5),
+    version: 2,
   );
 
   static const searchOverlayResults = ApiCachePolicy(
     namespace: 'search.overlay.results',
     ttl: Duration(minutes: 5),
+    version: 2,
   );
 
   static const searchMixedResults = ApiCachePolicy(
     namespace: 'search.query.results',
     ttl: Duration(minutes: 10),
+    version: 2,
   );
 
   static const searchAutocomplete = ApiCachePolicy(

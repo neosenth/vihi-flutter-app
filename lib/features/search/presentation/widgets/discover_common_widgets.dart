@@ -183,15 +183,6 @@ class DiscoverUserTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (user.isVerified)
-                      const Padding(
-                        padding: EdgeInsets.only(left: 6),
-                        child: Icon(
-                          Icons.verified_rounded,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 4),

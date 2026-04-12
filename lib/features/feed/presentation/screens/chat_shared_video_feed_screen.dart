@@ -158,15 +158,6 @@ class _ChatSharedTopBar extends StatelessWidget {
                 ),
                 onPressed: onBack,
               ),
-              const SizedBox(width: 4),
-              const Text(
-                'Shared',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ],
           ),
           if (showRetry)

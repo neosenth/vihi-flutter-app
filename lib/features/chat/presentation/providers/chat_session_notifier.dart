@@ -1128,7 +1128,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         view,
         allowSameVersionReplacement: allowSameVersionReplacement,
       )) {
-        next[index] = view;
+        next[index] = _mergeWorkflowViewForReplacement(next[index], view);
       }
     } else {
       next.add(view);
@@ -1269,6 +1269,108 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     _setMessagesAndPersist(next);
     return true;
   }
+}
+
+chatpb.ConversationWorkflowView _mergeWorkflowViewForReplacement(
+  chatpb.ConversationWorkflowView current,
+  chatpb.ConversationWorkflowView incoming,
+) {
+  final merged = incoming.deepCopy();
+  merged.conversationId = _preferNonEmpty(
+    incoming.conversationId,
+    current.conversationId,
+  );
+  merged.gigId = _preferNonEmpty(incoming.gigId, current.gigId);
+  merged.quoteId = _preferNonEmpty(incoming.quoteId, current.quoteId);
+  merged.viewerId = _preferNonEmpty(incoming.viewerId, current.viewerId);
+
+  if (incoming.hasRibbonItem() || current.hasRibbonItem()) {
+    merged.ribbonItem = _mergeWorkflowRibbonItem(
+      current.hasRibbonItem() ? current.ribbonItem : null,
+      incoming.hasRibbonItem() ? incoming.ribbonItem : null,
+    );
+  }
+  if (incoming.hasDetailCard() || current.hasDetailCard()) {
+    merged.detailCard = _mergeWorkflowCard(
+      current.hasDetailCard() ? current.detailCard : null,
+      incoming.hasDetailCard() ? incoming.detailCard : null,
+    );
+  }
+  return merged;
+}
+
+gigpb.WorkflowRibbonItem _mergeWorkflowRibbonItem(
+  gigpb.WorkflowRibbonItem? current,
+  gigpb.WorkflowRibbonItem? incoming,
+) {
+  final merged = (incoming ?? current ?? gigpb.WorkflowRibbonItem()).deepCopy();
+  if (current == null) return merged;
+
+  merged.workflowInstanceId = _preferNonEmpty(
+    incoming?.workflowInstanceId,
+    current.workflowInstanceId,
+  );
+  merged.gigId = _preferNonEmpty(incoming?.gigId, current.gigId);
+  merged.quoteId = _preferNonEmpty(incoming?.quoteId, current.quoteId);
+  merged.conversationId = _preferNonEmpty(
+    incoming?.conversationId,
+    current.conversationId,
+  );
+  merged.title = _preferNonEmpty(incoming?.title, current.title);
+  merged.description = _preferNonEmpty(
+    incoming?.description,
+    current.description,
+  );
+  merged.truncatedDescription = _preferNonEmpty(
+    incoming?.truncatedDescription,
+    current.truncatedDescription,
+    current.description,
+  );
+  merged.stateLabel = _preferNonEmpty(incoming?.stateLabel, current.stateLabel);
+  merged.currency = _preferNonEmpty(incoming?.currency, current.currency);
+  merged.mediaUrl = _preferNonEmpty(incoming?.mediaUrl, current.mediaUrl);
+  merged.contentId = _preferNonEmpty(incoming?.contentId, current.contentId);
+  merged.locationName = _preferNonEmpty(
+    incoming?.locationName,
+    current.locationName,
+  );
+  if (merged.price.toInt() <= 0 && current.price.toInt() > 0) {
+    merged.price = current.price;
+  }
+  if (merged.scheduledTime.toInt() <= 0 && current.scheduledTime.toInt() > 0) {
+    merged.scheduledTime = current.scheduledTime;
+  }
+  return merged;
+}
+
+gigpb.WorkflowCard _mergeWorkflowCard(
+  gigpb.WorkflowCard? current,
+  gigpb.WorkflowCard? incoming,
+) {
+  final merged = (incoming ?? current ?? gigpb.WorkflowCard()).deepCopy();
+  if (current == null) return merged;
+
+  merged.workflowInstanceId = _preferNonEmpty(
+    incoming?.workflowInstanceId,
+    current.workflowInstanceId,
+  );
+  merged.gigId = _preferNonEmpty(incoming?.gigId, current.gigId);
+  merged.quoteId = _preferNonEmpty(incoming?.quoteId, current.quoteId);
+  merged.conversationId = _preferNonEmpty(
+    incoming?.conversationId,
+    current.conversationId,
+  );
+  merged.gigTitle = _preferNonEmpty(incoming?.gigTitle, current.gigTitle);
+  merged.title = _preferNonEmpty(incoming?.title, current.title);
+  merged.body = _preferNonEmpty(incoming?.body, current.body);
+  merged.stateLabel = _preferNonEmpty(incoming?.stateLabel, current.stateLabel);
+  merged.currency = _preferNonEmpty(incoming?.currency, current.currency);
+  merged.mediaUrl = _preferNonEmpty(incoming?.mediaUrl, current.mediaUrl);
+  merged.contentId = _preferNonEmpty(incoming?.contentId, current.contentId);
+  if (merged.price.toInt() <= 0 && current.price.toInt() > 0) {
+    merged.price = current.price;
+  }
+  return merged;
 }
 
 String _preferNonEmpty(

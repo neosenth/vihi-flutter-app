@@ -17,7 +17,6 @@ void main() {
               username: 'sarah_styles',
               displayName: 'Sarah Sharma',
               avatarUrl: 'https://example.com/avatar.png',
-              isVerified: true,
             ),
           ],
         ),
@@ -34,7 +33,8 @@ void main() {
         ),
       ],
       notice: feedv1.DiscoverHomeNotice(
-        type: feedenum.DiscoverHomeNoticeType
+        type: feedenum
+            .DiscoverHomeNoticeType
             .DISCOVER_HOME_NOTICE_TYPE_LOCATION_STALE,
         title: 'Location stale',
         message: 'Refresh location for nearby jobs.',
@@ -45,14 +45,21 @@ void main() {
 
     expect(mapped.sections, hasLength(2));
     expect(mapped.notice?.title, 'Location stale');
-    expect(mapped.sectionFor(
-      feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
-    )?.creators.first.displayName, 'Sarah Sharma');
-    expect(mapped.sectionFor(
-      feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
-    )?.creators.first.isVerified, isTrue);
-    expect(mapped.sectionFor(
-      feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
-    )?.hashtags.first.name, 'Tools');
+    expect(
+      mapped
+          .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE)
+          ?.creators
+          .first
+          .displayName,
+      'Sarah Sharma',
+    );
+    expect(
+      mapped
+          .sectionFor(feedenum.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS)
+          ?.hashtags
+          .first
+          .name,
+      'Tools',
+    );
   });
 }

@@ -2168,6 +2168,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       stateLabel: card.stateLabel,
       price: card.price,
       currency: card.currency,
+      mediaUrl: card.mediaUrl,
+      contentId: card.contentId,
       primaryAction: primaryAction,
       secondaryActions: secondaryActions,
       requiresAttention: card.requiresAttention,

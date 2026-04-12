@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/search/domain/entities/content_search_result.dart';
+import 'package:vihi/features/search/domain/entities/user_search_result.dart';
 import 'package:vihi/features/search/presentation/widgets/discover_common_widgets.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 
 void main() {
-  Future<void> pumpLocalized(
-    WidgetTester tester,
-    Widget child,
-  ) async {
+  Future<void> pumpLocalized(WidgetTester tester, Widget child) async {
     await tester.pumpWidget(
       MaterialApp(
         supportedLocales: AppLocalizations.supportedLocales,
@@ -54,5 +52,24 @@ void main() {
     );
 
     expect(find.text('2 km away'), findsOneWidget);
+  });
+
+  testWidgets('DiscoverUserTile does not render a verified badge', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      DiscoverUserTile(
+        user: const UserSearchResult(
+          id: 'user-1',
+          username: 'sacred_banda',
+          displayName: 'Anuj Upadhyay',
+        ),
+        onTap: () {},
+      ),
+    );
+
+    expect(find.text('Anuj Upadhyay'), findsOneWidget);
+    expect(find.byIcon(Icons.verified_rounded), findsNothing);
   });
 }

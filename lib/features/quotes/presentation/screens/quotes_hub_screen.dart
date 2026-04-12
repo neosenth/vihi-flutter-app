@@ -431,9 +431,11 @@ class _ReceivedGigCard extends StatelessWidget {
                             ? 'Untitled Gig'
                             : summary.gigTitle,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
                         style: context.appTypography.h5.copyWith(
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
+                          height: 1.3,
                           color: AppColors.textPrimary,
                         ),
                       ),

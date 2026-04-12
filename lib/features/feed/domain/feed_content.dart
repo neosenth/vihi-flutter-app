@@ -10,14 +10,12 @@ class CreatorSummary {
     this.username = '',
     this.displayName,
     this.avatarUrl,
-    this.isVerified = false,
   });
 
   final String id;
   final String username;
   final String? displayName;
   final String? avatarUrl;
-  final bool isVerified;
 }
 
 /// Gig summary for a gig post shown in the feed. From feed API GigSummary.

@@ -6,7 +6,6 @@ class UserSearchResult {
   final String firstName;
   final String lastName;
   final String? avatarUrl;
-  final bool isVerified;
 
   const UserSearchResult({
     required this.id,
@@ -15,6 +14,5 @@ class UserSearchResult {
     this.firstName = '',
     this.lastName = '',
     this.avatarUrl,
-    this.isVerified = false,
   });
 }

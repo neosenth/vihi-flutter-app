@@ -328,7 +328,6 @@ Map<String, dynamic> encodeDiscoverResultItemForCache(DiscoverResultItem item) {
       'firstName': item.user.firstName,
       'lastName': item.user.lastName,
       'avatarUrl': item.user.avatarUrl,
-      'isVerified': item.user.isVerified,
     };
   }
   if (item is DiscoverResultVideo) {
@@ -377,7 +376,6 @@ DiscoverResultItem? decodeDiscoverResultItemFromCache(
           firstName: map['firstName'] as String? ?? '',
           lastName: map['lastName'] as String? ?? '',
           avatarUrl: map['avatarUrl'] as String?,
-          isVerified: map['isVerified'] as bool? ?? false,
         ),
       );
     case 'video':
@@ -483,7 +481,6 @@ Map<String, dynamic> _encodeDiscoverSectionSnapshot(
               'firstName': creator.firstName,
               'lastName': creator.lastName,
               'avatarUrl': creator.avatarUrl,
-              'isVerified': creator.isVerified,
             },
           )
           .toList(growable: false),
@@ -551,7 +548,6 @@ DiscoverSectionCacheSnapshot _decodeDiscoverSectionSnapshot(
               firstName: entry['firstName'] as String? ?? '',
               lastName: entry['lastName'] as String? ?? '',
               avatarUrl: entry['avatarUrl'] as String?,
-              isVerified: entry['isVerified'] as bool? ?? false,
             ),
           )
           .where((entry) => entry.id.isNotEmpty)

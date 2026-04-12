@@ -177,7 +177,6 @@ class _WorkflowCardRenderer extends StatelessWidget {
                     if (card.price.toInt() > 0) ...[
                       const SizedBox(height: 12),
                       _PricePill(
-                        accent: palette.accent,
                         label: workflowPriceLabel(
                           card.price.toInt(),
                           card.currency,
@@ -231,12 +230,10 @@ class _CardTitleRow extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      style: TextStyle(
+      style: const TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w800,
-        color: const Color(0xFF1C2738),
-        decoration: onTap == null ? null : TextDecoration.underline,
-        decorationColor: const Color(0xFF1C2738),
+        color: Color(0xFF1C2738),
       ),
     );
 
@@ -265,7 +262,18 @@ class _CardTitleRow extends StatelessWidget {
                     horizontal: 4,
                     vertical: 2,
                   ),
-                  child: titleText,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: titleText),
+                      const SizedBox(width: 6),
+                      const Icon(
+                        Icons.open_in_new_rounded,
+                        size: 16,
+                        color: Color(0xFF1C2738),
+                      ),
+                    ],
+                  ),
                 ),
         ),
       ],
@@ -301,9 +309,8 @@ class _StageIllustration extends StatelessWidget {
 }
 
 class _PricePill extends StatelessWidget {
-  const _PricePill({required this.accent, required this.label});
+  const _PricePill({required this.label});
 
-  final Color accent;
   final String label;
 
   @override
@@ -313,13 +320,7 @@ class _PricePill extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: const Color(0xFFDDEEE2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -332,10 +333,10 @@ class _PricePill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: accent == AppColors.success ? accent : AppColors.success,
+              color: AppColors.success,
             ),
           ),
         ],

@@ -557,6 +557,8 @@ class _QuoteCard extends ConsumerWidget {
     final gig = (gigResult != null && gigResult.isSuccess)
         ? gigResult.data?.gig
         : null;
+    final isGigLoading =
+        quote.gigId.isNotEmpty && gig == null && (gigAsync?.isLoading ?? false);
     final showAcceptedPrice =
         (quote.status == gigv1.QuoteStatus.QUOTE_STATUS_HIRED ||
             quote.status == gigv1.QuoteStatus.QUOTE_STATUS_ACCEPTED) &&
@@ -570,11 +572,7 @@ class _QuoteCard extends ConsumerWidget {
       quote.currency.isNotEmpty ? quote.currency : (gig?.currency ?? ''),
     );
     final contentId = (gig?.contentId ?? '').trim();
-    final title = (gig?.title ?? '').trim().isNotEmpty
-        ? gig!.title
-        : (quote.gigId.isEmpty
-              ? 'Gig'
-              : 'Gig ${quote.gigId.length > 8 ? quote.gigId.substring(0, 8) : quote.gigId}');
+    final title = (gig?.title ?? '').trim().isNotEmpty ? gig!.title : 'Gig';
     final thumbAsync = contentId.isEmpty
         ? null
         : ref.watch(singleVideoForShareProvider(contentId));
@@ -588,6 +586,11 @@ class _QuoteCard extends ConsumerWidget {
       },
       orElse: () => null,
     );
+    final isThumbnailLoading =
+        !isGigLoading &&
+        contentId.isNotEmpty &&
+        thumbnailUrl == null &&
+        (thumbAsync?.isLoading ?? false);
 
     return Container(
       decoration: BoxDecoration(
@@ -626,25 +629,33 @@ class _QuoteCard extends ConsumerWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (thumbnailUrl != null)
-                          VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
-                        else
-                          Container(color: const Color(0xFFE9ECEF)),
-                        Center(
-                          child: Container(
-                            height: 22,
-                            width: 22,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.65),
-                              shape: BoxShape.circle,
+                        if (isGigLoading || isThumbnailLoading)
+                          _QuoteCardThumbnailSkeleton(
+                            key: ValueKey(
+                              'placed-quote-card-skeleton-thumb-${quote.id}',
                             ),
-                            child: Icon(
-                              Iconsax.play,
-                              color: Colors.white,
-                              size: 14,
+                          )
+                        else ...[
+                          if (thumbnailUrl != null)
+                            VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
+                          else
+                            Container(color: const Color(0xFFE9ECEF)),
+                          Center(
+                            child: Container(
+                              height: 22,
+                              width: 22,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.65),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Iconsax.play,
+                                color: Colors.white,
+                                size: 14,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -656,23 +667,29 @@ class _QuoteCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily:
-                                  context.appFontScheme.headingFontFamily,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF1A1A1A),
-                              height: 1.5,
-                              letterSpacing: 0.18,
-                            ),
-                          ),
+                          child: isGigLoading
+                              ? _QuoteCardTextSkeleton(
+                                  key: ValueKey(
+                                    'placed-quote-card-skeleton-title-${quote.id}',
+                                  ),
+                                )
+                              : Text(
+                                  title,
+                                  maxLines: 2,
+                                  softWrap: true,
+                                  style: TextStyle(
+                                    fontFamily:
+                                        context.appFontScheme.headingFontFamily,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF1A1A1A),
+                                    height: 1.35,
+                                    letterSpacing: 0.18,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 8),
                         Container(
@@ -752,7 +769,7 @@ class _QuoteCard extends ConsumerWidget {
                     decoration: TextDecoration.underline,
                   ),
                 ),
-                onPressed: () => onViewDetails?.call(gig),
+                onPressed: gig == null ? null : () => onViewDetails?.call(gig),
                 child: Text(context.l10n.quotesViewDetails),
               ),
               const Spacer(),
@@ -864,6 +881,46 @@ class _StatusUi {
   final String label;
   final Color background;
   final Color foreground;
+}
+
+class _QuoteCardThumbnailSkeleton extends StatelessWidget {
+  const _QuoteCardThumbnailSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFE9ECEF),
+      child: Center(
+        child: Container(
+          height: 22,
+          width: 22,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.7),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuoteCardTextSkeleton extends StatelessWidget {
+  const _QuoteCardTextSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        height: 18,
+        width: 180,
+        decoration: BoxDecoration(
+          color: AppColors.shimmer.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+    );
+  }
 }
 
 class _QuoteDetailsDialog extends ConsumerStatefulWidget {

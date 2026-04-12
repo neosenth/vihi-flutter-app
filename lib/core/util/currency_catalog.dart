@@ -11,6 +11,34 @@ final Map<String, CurrencyCatalogEntry> _currencyCatalogByCode = {
 List<CurrencyCatalogEntry> currencyCatalogEntries() =>
     List.unmodifiable(_currencyCatalogEntries);
 
+String formatMinorCurrencyAmountWithCatalog(int minorUnits, String currency) {
+  final code = canonicalCurrencyCode(currency);
+  if (code.isEmpty) {
+    return minorUnits.toString();
+  }
+  final entry = currencyCatalogEntryForCode(code);
+  if (entry == null || entry.symbol.isEmpty) {
+    return formatMinorCurrencyAmount(minorUnits, code);
+  }
+
+  final digits = currencyMinorUnitDigits(code);
+  final factor = _minorUnitFactor(digits);
+  final absoluteValue = minorUnits.abs();
+  final whole = factor <= 1
+      ? absoluteValue.toString()
+      : (absoluteValue ~/ factor).toString();
+  final remainder = factor <= 1 ? 0 : absoluteValue % factor;
+  final fraction = digits == 0
+      ? ''
+      : remainder
+            .toString()
+            .padLeft(digits, '0')
+            .replaceFirst(RegExp(r'0+$'), '');
+  final amountText = fraction.isEmpty ? whole : '$whole.$fraction';
+  final sign = minorUnits < 0 ? '-' : '';
+  return '$sign${entry.symbol}$amountText';
+}
+
 CurrencyCatalogEntry? currencyCatalogEntryForCode(String? value) {
   final code = canonicalCurrencyCode(value);
   if (code.isEmpty) {
@@ -20,10 +48,8 @@ CurrencyCatalogEntry? currencyCatalogEntryForCode(String? value) {
 }
 
 class CurrencyCatalogEntry {
-  CurrencyCatalogEntry({
-    required this.currency,
-    required this.countries,
-  }) : searchIndex = _buildSearchIndex(currency, countries);
+  CurrencyCatalogEntry({required this.currency, required this.countries})
+    : searchIndex = _buildSearchIndex(currency, countries);
 
   final FiatCurrency currency;
   final List<WorldCountry> countries;
@@ -41,7 +67,8 @@ class CurrencyCatalogEntry {
     return value;
   }
 
-  WorldCountry? get primaryCountry => countries.isEmpty ? null : countries.first;
+  WorldCountry? get primaryCountry =>
+      countries.isEmpty ? null : countries.first;
 
   String get leadingText {
     final country = primaryCountry;
@@ -87,10 +114,12 @@ class CurrencyCatalogEntry {
 
 List<CurrencyCatalogEntry> _buildCurrencyCatalogEntries() {
   final countryMap = FiatCurrency.list.byCountryMap();
-  final entries = FiatCurrency.list.map((currency) {
-    final countries = countryMap[currency] ?? const <WorldCountry>[];
-    return CurrencyCatalogEntry(currency: currency, countries: countries);
-  }).toList(growable: false);
+  final entries = FiatCurrency.list
+      .map((currency) {
+        final countries = countryMap[currency] ?? const <WorldCountry>[];
+        return CurrencyCatalogEntry(currency: currency, countries: countries);
+      })
+      .toList(growable: false);
 
   entries.sort((left, right) {
     final byName = left.currencyName.toLowerCase().compareTo(
@@ -102,4 +131,12 @@ List<CurrencyCatalogEntry> _buildCurrencyCatalogEntries() {
     return left.code.compareTo(right.code);
   });
   return entries;
+}
+
+int _minorUnitFactor(int digits) {
+  var factor = 1;
+  for (var i = 0; i < digits; i++) {
+    factor *= 10;
+  }
+  return factor;
 }
