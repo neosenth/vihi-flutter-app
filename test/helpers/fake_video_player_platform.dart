@@ -134,12 +134,20 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   @override
   Widget buildViewWithOptions(VideoViewOptions options) {
     calls.add('buildViewWithOptions');
+    _assertActivePlayer(options.playerId);
     return const SizedBox.expand();
   }
 
   @override
   Widget buildView(int playerId) {
     calls.add('buildView');
+    _assertActivePlayer(playerId);
     return const SizedBox.expand();
+  }
+
+  void _assertActivePlayer(int playerId) {
+    if (!_eventControllers.containsKey(playerId)) {
+      throw StateError('No active player with ID $playerId.');
+    }
   }
 }

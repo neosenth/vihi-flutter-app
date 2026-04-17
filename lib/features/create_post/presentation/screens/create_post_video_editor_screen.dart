@@ -189,6 +189,10 @@ class _CreatePostVideoEditorScreenState
         .discardDraftAndCleanupEverything();
     ref.read(aiPostAnalysisProvider.notifier).cancel();
     if (!mounted) return;
+    _returnToPreviousRouteOrFeed();
+  }
+
+  void _returnToPreviousRouteOrFeed() {
     if (context.canPop()) {
       context.pop();
     } else {
@@ -211,7 +215,7 @@ class _CreatePostVideoEditorScreenState
           backgroundColor: Colors.black,
           leading: IconButton(
             icon: const Icon(Icons.close, color: Colors.white),
-            onPressed: () => context.pop(),
+            onPressed: _returnToPreviousRouteOrFeed,
           ),
         ),
         body: Center(

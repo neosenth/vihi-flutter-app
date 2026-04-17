@@ -65,23 +65,36 @@ class ReceivedQuoteGigsState {
 class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
   static const int _pageSize = 20;
   int _requestEpoch = 0;
+  bool _disposed = false;
 
   @override
   ReceivedQuoteGigsState build() {
-    Future.microtask(_bootstrap);
+    _disposed = false;
+    ref.onDispose(() {
+      _disposed = true;
+      _requestEpoch++;
+    });
+    Future.microtask(() {
+      if (!_disposed) {
+        unawaited(_bootstrap());
+      }
+    });
     return const ReceivedQuoteGigsState(isLoading: true);
   }
 
   Future<void> _bootstrap() async {
+    if (_disposed) return;
     final token = ++_requestEpoch;
-    await _restoreFromCache(filter: state.selectedFilter, token: token);
-    if (token != _requestEpoch) {
+    final filter = state.selectedFilter;
+    await _restoreFromCache(filter: filter, token: token);
+    if (_isStale(token)) {
       return;
     }
     await refresh();
   }
 
   Future<void> refresh() async {
+    if (_disposed) return;
     final token = ++_requestEpoch;
     final hasVisibleData = state.gigs.isNotEmpty;
     state = state.copyWith(
@@ -97,11 +110,12 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
   }
 
   Future<void> switchFilter(QuotesHubReceivedFilter filter) async {
+    if (_disposed) return;
     if (filter == state.selectedFilter) return;
     final token = ++_requestEpoch;
     state = state.copyWith(selectedFilter: filter, clearError: true);
     final restored = await _restoreFromCache(filter: filter, token: token);
-    if (token != _requestEpoch) {
+    if (_isStale(token)) {
       return;
     }
     if (!restored) {
@@ -119,10 +133,12 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
   }
 
   Future<void> loadMore() async {
+    if (_disposed) return;
     if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
     final token = _requestEpoch;
+    final page = state.page;
     state = state.copyWith(isLoadingMore: true, clearError: true);
-    await _loadPage(page: state.page, replace: false, token: token);
+    await _loadPage(page: page, replace: false, token: token);
   }
 
   Future<void> _loadPage({
@@ -130,13 +146,15 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
     required bool replace,
     required int token,
   }) async {
+    if (_isStale(token)) return;
     final repo = ref.read(gigRepositoryProvider);
+    final filter = state.selectedFilter;
     final result = await repo.listMyReceivedQuoteGigs(
-      stateFilter: _filterToProto(state.selectedFilter),
+      stateFilter: _filterToProto(filter),
       page: page,
       pageSize: _pageSize,
     );
-    if (token != _requestEpoch) return;
+    if (_isStale(token)) return;
 
     if (result.isSuccess && result.data != null) {
       final response = result.data!;
@@ -157,12 +175,17 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
         clearError: true,
       );
       await _persistSnapshot(
+        token: token,
+        filterKey: filter.name,
+        gigs: merged.take(_pageSize).toList(growable: false),
         totalGigCount: response.totalGigCount.toInt(),
         pendingGigCount: response.pendingGigCount,
+        hasMore: hasNext || response.totalGigCount.toInt() > _pageSize,
       );
       return;
     }
 
+    if (_isStale(token)) return;
     state = state.copyWith(
       isLoading: false,
       isRefreshing: false,
@@ -200,14 +223,16 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
     required QuotesHubReceivedFilter filter,
     required int token,
   }) async {
-    final viewerId = await _viewerId;
+    if (_isStale(token)) return false;
+    final viewerId = await _viewerId(token);
+    if (_isStale(token)) return false;
     if (viewerId.isEmpty) {
       return false;
     }
     final cached = await ref
         .read(quotesCacheProvider)
         .getReceivedQuoteGigs(viewerId: viewerId, filterKey: filter.name);
-    if (token != _requestEpoch || cached == null) {
+    if (_isStale(token) || cached == null) {
       return false;
     }
     final restored = cached.value.gigs.toList(growable: false)
@@ -228,10 +253,16 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
   }
 
   Future<void> _persistSnapshot({
+    required int token,
+    required String filterKey,
+    required List<gigv1.ReceivedQuoteGigSummary> gigs,
     required int totalGigCount,
     required int pendingGigCount,
+    required bool hasMore,
   }) async {
-    final viewerId = await _viewerId;
+    if (_isStale(token)) return;
+    final viewerId = await _viewerId(token);
+    if (_isStale(token)) return;
     if (viewerId.isEmpty) {
       return;
     }
@@ -239,26 +270,30 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
         .read(quotesCacheProvider)
         .putReceivedQuoteGigs(
           viewerId: viewerId,
-          filterKey: state.selectedFilter.name,
+          filterKey: filterKey,
           snapshot: ReceivedQuoteGigsCacheSnapshot(
-            gigs: state.gigs.take(_pageSize).toList(growable: false),
+            gigs: gigs,
             totalGigCount: totalGigCount,
             pendingGigCount: pendingGigCount,
             page: 2,
-            hasMore: state.hasMore || totalGigCount > _pageSize,
+            hasMore: hasMore,
           ),
         );
   }
 
-  Future<String> get _viewerId async {
+  Future<String> _viewerId(int token) async {
+    if (_isStale(token)) return '';
     final authState =
         ref.read(authStateProvider).value ??
         await ref.read(authStateProvider.future);
+    if (_isStale(token)) return '';
     if (authState?.status != AuthStatus.authenticated) {
       return '';
     }
     return authState?.user?.id.trim() ?? '';
   }
+
+  bool _isStale(int token) => _disposed || token != _requestEpoch;
 }
 
 int _compareReceivedGigSummaries(

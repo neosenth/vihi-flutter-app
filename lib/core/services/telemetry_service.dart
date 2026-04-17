@@ -4,6 +4,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_shutdown_coordinator.dart';
+import 'camera_cleanup_error_classifier.dart';
 
 class TelemetryService {
   TelemetryService._();
@@ -135,6 +136,10 @@ class TelemetryService {
   }
 
   bool _shouldSuppressExpectedGlobalError(Object error) {
+    if (isExpectedCameraXPreviewSurfaceDisposeError(error)) {
+      return true;
+    }
+
     if (_isExpectedRealtimeLocalCancellation(error)) {
       return true;
     }

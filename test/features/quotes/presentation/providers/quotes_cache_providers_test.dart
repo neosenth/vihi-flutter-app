@@ -43,6 +43,8 @@ class _FakeGigRepository extends GigRepository {
   final Completer<GigResult<gigv1.ListMyReceivedQuoteGigsResponse>>
   receivedCompleter;
   final Completer<GigResult<gigv1.GetMyQuotesResponse>> myQuotesCompleter;
+  int receivedCalls = 0;
+  int myQuotesCalls = 0;
 
   @override
   Future<GigResult<gigv1.ListMyReceivedQuoteGigsResponse>>
@@ -51,6 +53,7 @@ class _FakeGigRepository extends GigRepository {
     int page = 1,
     int pageSize = 20,
   }) {
+    receivedCalls++;
     return receivedCompleter.future;
   }
 
@@ -60,6 +63,7 @@ class _FakeGigRepository extends GigRepository {
     int page = 1,
     int pageSize = 20,
   }) {
+    myQuotesCalls++;
     return myQuotesCompleter.future;
   }
 }
@@ -68,6 +72,14 @@ Future<void> _drain() async {
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(const Duration(milliseconds: 10));
+}
+
+Future<void> _waitUntil(bool Function() condition) async {
+  for (var i = 0; i < 100; i++) {
+    if (condition()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  fail('timed out waiting for condition');
 }
 
 void main() {
@@ -228,120 +240,173 @@ void main() {
     },
   );
 
-  test('received quote gigs overwrite stale cache when refresh returns empty', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    final cacheService = SqliteApiCacheService(database: database);
-    final repo = _FakeGigRepository();
-    final container = ProviderContainer(
-      overrides: [
-        authStateProvider.overrideWith(_StaticAuthNotifier.new),
-        gigRepositoryProvider.overrideWithValue(repo),
-        sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
-      ],
-    );
-    addTearDown(() async {
-      container.dispose();
-      await database.close();
-    });
-
-    await container.read(quotesCacheProvider).putReceivedQuoteGigs(
-      viewerId: 'viewer-1',
-      filterKey: QuotesHubReceivedFilter.all.name,
-      snapshot: ReceivedQuoteGigsCacheSnapshot(
-        gigs: [
-          gigv1.ReceivedQuoteGigSummary(
-            gigId: 'cached-gig',
-            gigTitle: 'Cached gig',
-            latestQuoteAt: Int64(10),
-          ),
+  test(
+    'received quote gigs overwrite stale cache when refresh returns empty',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final cacheService = SqliteApiCacheService(database: database);
+      final repo = _FakeGigRepository();
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(_StaticAuthNotifier.new),
+          gigRepositoryProvider.overrideWithValue(repo),
+          sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
         ],
-        totalGigCount: 1,
-        pendingGigCount: 1,
-        page: 2,
-        hasMore: false,
-      ),
-    );
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
 
-    final sub = container.listen(receivedQuoteGigsProvider, (prev, next) {});
-    addTearDown(sub.close);
-    await _drain();
+      await container
+          .read(quotesCacheProvider)
+          .putReceivedQuoteGigs(
+            viewerId: 'viewer-1',
+            filterKey: QuotesHubReceivedFilter.all.name,
+            snapshot: ReceivedQuoteGigsCacheSnapshot(
+              gigs: [
+                gigv1.ReceivedQuoteGigSummary(
+                  gigId: 'cached-gig',
+                  gigTitle: 'Cached gig',
+                  latestQuoteAt: Int64(10),
+                ),
+              ],
+              totalGigCount: 1,
+              pendingGigCount: 1,
+              page: 2,
+              hasMore: false,
+            ),
+          );
 
-    repo.receivedCompleter.complete(
-      GigResult.success(
-        gigv1.ListMyReceivedQuoteGigsResponse(
-          gigs: const [],
-          pagination: commonv1.PaginationResponse(hasNext: false),
-          totalGigCount: Int64(0),
-          pendingGigCount: 0,
-        ),
-      ),
-    );
-    await _drain();
+      final sub = container.listen(receivedQuoteGigsProvider, (prev, next) {});
+      addTearDown(sub.close);
+      await _drain();
 
-    final cached = await container.read(quotesCacheProvider).getReceivedQuoteGigs(
-      viewerId: 'viewer-1',
-      filterKey: QuotesHubReceivedFilter.all.name,
-    );
-    expect(cached, isNotNull);
-    expect(cached!.value.gigs, isEmpty);
-    expect(cached.value.totalGigCount, 0);
-  });
-
-  test('placed quotes overwrite stale cache when refresh returns empty', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    final cacheService = SqliteApiCacheService(database: database);
-    final repo = _FakeGigRepository();
-    final container = ProviderContainer(
-      overrides: [
-        authStateProvider.overrideWith(_StaticAuthNotifier.new),
-        gigRepositoryProvider.overrideWithValue(repo),
-        sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
-      ],
-    );
-    addTearDown(() async {
-      container.dispose();
-      await database.close();
-    });
-
-    await container.read(quotesCacheProvider).putPlacedQuotes(
-      viewerId: 'viewer-1',
-      snapshot: PlacedQuotesCacheSnapshot(
-        quotes: [
-          gigv1.Quote(
-            id: 'cached-quote',
-            gigId: 'gig-1',
-            createdAt: Int64(100),
-            status: gigv1.QuoteStatus.QUOTE_STATUS_PENDING,
-          ),
-        ],
-        totalCount: 1,
-        page: 2,
-        hasMore: false,
-      ),
-    );
-
-    final sub = container.listen(myQuotesProvider, (prev, next) {});
-    addTearDown(sub.close);
-    await _drain();
-
-    repo.myQuotesCompleter.complete(
-      GigResult.success(
-        gigv1.GetMyQuotesResponse(
-          quotes: const [],
-          pagination: commonv1.PaginationResponse(
-            hasNext: false,
-            totalItems: Int64(0),
+      repo.receivedCompleter.complete(
+        GigResult.success(
+          gigv1.ListMyReceivedQuoteGigsResponse(
+            gigs: const [],
+            pagination: commonv1.PaginationResponse(hasNext: false),
+            totalGigCount: Int64(0),
+            pendingGigCount: 0,
           ),
         ),
-      ),
-    );
-    await _drain();
+      );
+      await _drain();
 
-    final cached = await container.read(quotesCacheProvider).getPlacedQuotes(
-      viewerId: 'viewer-1',
-    );
-    expect(cached, isNotNull);
-    expect(cached!.value.quotes, isEmpty);
-    expect(cached.value.totalCount, 0);
-  });
+      final cached = await container
+          .read(quotesCacheProvider)
+          .getReceivedQuoteGigs(
+            viewerId: 'viewer-1',
+            filterKey: QuotesHubReceivedFilter.all.name,
+          );
+      expect(cached, isNotNull);
+      expect(cached!.value.gigs, isEmpty);
+      expect(cached.value.totalGigCount, 0);
+    },
+  );
+
+  test(
+    'placed quotes overwrite stale cache when refresh returns empty',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final cacheService = SqliteApiCacheService(database: database);
+      final repo = _FakeGigRepository();
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(_StaticAuthNotifier.new),
+          gigRepositoryProvider.overrideWithValue(repo),
+          sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      await container
+          .read(quotesCacheProvider)
+          .putPlacedQuotes(
+            viewerId: 'viewer-1',
+            snapshot: PlacedQuotesCacheSnapshot(
+              quotes: [
+                gigv1.Quote(
+                  id: 'cached-quote',
+                  gigId: 'gig-1',
+                  createdAt: Int64(100),
+                  status: gigv1.QuoteStatus.QUOTE_STATUS_PENDING,
+                ),
+              ],
+              totalCount: 1,
+              page: 2,
+              hasMore: false,
+            ),
+          );
+
+      final sub = container.listen(myQuotesProvider, (prev, next) {});
+      addTearDown(sub.close);
+      await _drain();
+
+      repo.myQuotesCompleter.complete(
+        GigResult.success(
+          gigv1.GetMyQuotesResponse(
+            quotes: const [],
+            pagination: commonv1.PaginationResponse(
+              hasNext: false,
+              totalItems: Int64(0),
+            ),
+          ),
+        ),
+      );
+      await _drain();
+
+      final cached = await container
+          .read(quotesCacheProvider)
+          .getPlacedQuotes(viewerId: 'viewer-1');
+      expect(cached, isNotNull);
+      expect(cached!.value.quotes, isEmpty);
+      expect(cached.value.totalCount, 0);
+    },
+  );
+
+  test(
+    'received quote gigs ignores pending bootstrap load after provider disposal',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final cacheService = SqliteApiCacheService(database: database);
+      final repo = _FakeGigRepository();
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(_StaticAuthNotifier.new),
+          gigRepositoryProvider.overrideWithValue(repo),
+          sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
+        ],
+      );
+
+      final sub = container.listen(receivedQuoteGigsProvider, (prev, next) {});
+      await _waitUntil(() => repo.receivedCalls == 1);
+
+      sub.close();
+      container.dispose();
+
+      repo.receivedCompleter.complete(
+        GigResult.success(
+          gigv1.ListMyReceivedQuoteGigsResponse(
+            gigs: [
+              gigv1.ReceivedQuoteGigSummary(
+                gigId: 'late-gig',
+                latestQuoteAt: Int64(100),
+              ),
+            ],
+            pagination: commonv1.PaginationResponse(hasNext: false),
+            totalGigCount: Int64(1),
+            pendingGigCount: 1,
+          ),
+        ),
+      );
+
+      await _drain();
+      await database.close();
+    },
+  );
 }

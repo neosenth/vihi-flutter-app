@@ -24,6 +24,17 @@ Future<void> _waitUntil(bool Function() condition) async {
   fail('timed out waiting for video player pool state');
 }
 
+void _addPoolTearDown(
+  VideoPlayerPool pool,
+  VideoPlayerPlatform originalPlatform,
+) {
+  addTearDown(() async {
+    await pool.shutdown();
+    pool.dispose();
+    VideoPlayerPlatform.instance = originalPlatform;
+  });
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final shutdownCoordinator = AppShutdownCoordinator.instance;
@@ -37,10 +48,9 @@ void main() {
       final originalPlatform = VideoPlayerPlatform.instance;
       final fakePlatform = FakeVideoPlayerPlatform();
       VideoPlayerPlatform.instance = fakePlatform;
-      addTearDown(() => VideoPlayerPlatform.instance = originalPlatform);
 
       final pool = VideoPlayerPool();
-      addTearDown(pool.dispose);
+      _addPoolTearDown(pool, originalPlatform);
 
       final feedFile = await _createTempVideoFile('feed');
       final profileFile = await _createTempVideoFile('profile');
@@ -165,6 +175,146 @@ void main() {
   );
 
   test(
+    'replacing an active entry lets widgets detach before native player disposal',
+    () async {
+      final originalPlatform = VideoPlayerPlatform.instance;
+      final fakePlatform = FakeVideoPlayerPlatform();
+      VideoPlayerPlatform.instance = fakePlatform;
+
+      final pool = VideoPlayerPool();
+      _addPoolTearDown(pool, originalPlatform);
+
+      final firstFile = await _createTempVideoFile('replace-first');
+      final secondFile = await _createTempVideoFile('replace-second');
+      final firstVideo = FeedContent(
+        id: 'replace-first-video',
+        localFilePath: firstFile.path,
+        isResolved: true,
+      );
+      final secondVideo = FeedContent(
+        id: 'replace-second-video',
+        localFilePath: secondFile.path,
+        isResolved: true,
+      );
+
+      expect(pool.acquireOwner('feed'), isTrue);
+      pool.assign(<FeedContent>[firstVideo], 0, ownerId: 'feed');
+
+      await _waitUntil(() {
+        final value = pool.getControllerValueForPageIndex(
+          0,
+          expectedVideo: firstVideo,
+          ownerId: 'feed',
+        );
+        return value?.isInitialized ?? false;
+      });
+
+      final oldController = pool.getControllerForPageIndex(
+        0,
+        expectedVideo: firstVideo,
+        ownerId: 'feed',
+      );
+      expect(oldController, isNotNull);
+      final staleController = oldController!;
+
+      expect(
+        () => fakePlatform.buildViewWithOptions(
+          VideoViewOptions(playerId: staleController.playerId),
+        ),
+        returnsNormally,
+      );
+
+      var notifications = 0;
+      void countNotification() => notifications++;
+
+      pool.addListener(countNotification);
+
+      final disposeCallsBefore = fakePlatform.calls
+          .where((call) => call == 'dispose')
+          .length;
+
+      pool.assign(<FeedContent>[secondVideo], 0, ownerId: 'feed');
+
+      expect(
+        () => fakePlatform.buildViewWithOptions(
+          VideoViewOptions(playerId: staleController.playerId),
+        ),
+        returnsNormally,
+      );
+
+      expect(notifications, greaterThan(0));
+      expect(
+        fakePlatform.calls.where((call) => call == 'dispose').length,
+        disposeCallsBefore,
+      );
+
+      await _waitUntil(
+        () =>
+            fakePlatform.calls.where((call) => call == 'dispose').length ==
+            disposeCallsBefore + 1,
+      );
+      pool.removeListener(countNotification);
+    },
+  );
+
+  test('reset lets widgets detach before native player disposal', () async {
+    final originalPlatform = VideoPlayerPlatform.instance;
+    final fakePlatform = FakeVideoPlayerPlatform();
+    VideoPlayerPlatform.instance = fakePlatform;
+
+    final pool = VideoPlayerPool();
+    _addPoolTearDown(pool, originalPlatform);
+
+    final feedFile = await _createTempVideoFile('reset-detach');
+    final feedVideo = FeedContent(
+      id: 'reset-detach-video',
+      localFilePath: feedFile.path,
+      isResolved: true,
+    );
+
+    expect(pool.acquireOwner('feed'), isTrue);
+    pool.assign(<FeedContent>[feedVideo], 0, ownerId: 'feed');
+
+    await _waitUntil(() {
+      final value = pool.getControllerValueForPageIndex(
+        0,
+        expectedVideo: feedVideo,
+        ownerId: 'feed',
+      );
+      return value?.isInitialized ?? false;
+    });
+    await _waitUntil(() => fakePlatform.calls.contains('play'));
+
+    final staleController = pool.getControllerForPageIndex(
+      0,
+      expectedVideo: feedVideo,
+      ownerId: 'feed',
+    )!;
+    final disposeCallsBefore = fakePlatform.calls
+        .where((call) => call == 'dispose')
+        .length;
+
+    final resetFuture = pool.reset();
+
+    expect(
+      () => fakePlatform.buildViewWithOptions(
+        VideoViewOptions(playerId: staleController.playerId),
+      ),
+      returnsNormally,
+    );
+    expect(
+      fakePlatform.calls.where((call) => call == 'dispose').length,
+      disposeCallsBefore,
+    );
+
+    await resetFuture;
+    expect(
+      fakePlatform.calls.where((call) => call == 'dispose').length,
+      disposeCallsBefore + 1,
+    );
+  });
+
+  test(
     'pool shutdown prevents late playback and ignores new mutations',
     () async {
       final originalPlatform = VideoPlayerPlatform.instance;
@@ -172,10 +322,9 @@ void main() {
         initializationDelay: const Duration(milliseconds: 60),
       );
       VideoPlayerPlatform.instance = fakePlatform;
-      addTearDown(() => VideoPlayerPlatform.instance = originalPlatform);
 
       final pool = VideoPlayerPool();
-      addTearDown(pool.dispose);
+      _addPoolTearDown(pool, originalPlatform);
 
       final feedFile = await _createTempVideoFile('shutdown');
       final feedVideo = FeedContent(
@@ -237,10 +386,9 @@ void main() {
       final originalPlatform = VideoPlayerPlatform.instance;
       final fakePlatform = FakeVideoPlayerPlatform();
       VideoPlayerPlatform.instance = fakePlatform;
-      addTearDown(() => VideoPlayerPlatform.instance = originalPlatform);
 
       final pool = VideoPlayerPool();
-      addTearDown(pool.dispose);
+      _addPoolTearDown(pool, originalPlatform);
 
       final feedFile = await _createTempVideoFile('pause-before-dispose');
       final feedVideo = FeedContent(

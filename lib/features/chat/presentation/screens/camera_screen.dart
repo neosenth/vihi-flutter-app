@@ -15,6 +15,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/safe_camera_controller_disposal.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -131,10 +132,16 @@ class _CameraScreenState extends State<CameraScreen>
     WidgetsBinding.instance.removeObserver(this);
     _recordTimer?.cancel();
     _recordSeconds.dispose();
+    _initializeRequestId++;
     final controller = _controller;
     _controller = null;
     _previewLayer = null;
-    controller?.dispose();
+    unawaited(
+      disposeCameraControllerSafely(
+        controller,
+        reason: 'camera_screen_dispose',
+      ),
+    );
     super.dispose();
   }
 
@@ -240,11 +247,17 @@ class _CameraScreenState extends State<CameraScreen>
       }
 
       if (!mounted || requestId != _initializeRequestId) {
-        await controller.dispose();
+        await disposeCameraControllerSafely(
+          controller,
+          reason: 'camera_screen_stale_initialize',
+        );
         return false;
       }
 
-      await previousController?.dispose();
+      await disposeCameraControllerSafely(
+        previousController,
+        reason: 'camera_screen_replace_controller',
+      );
 
       _controller = controller;
       _controllerHasAudio = enableAudio;

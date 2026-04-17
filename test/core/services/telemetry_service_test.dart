@@ -1,5 +1,6 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/services/app_shutdown_coordinator.dart';
 import 'package:vihi/core/services/telemetry_service.dart';
@@ -50,6 +51,31 @@ void main() {
     expect(
       telemetry.shouldSuppressExpectedGlobalErrorForTest(
         StateError('A VideoPlayerController was used after being disposed.'),
+      ),
+      isFalse,
+    );
+  });
+
+  test('suppresses expected CameraX preview dispose race outside shutdown', () {
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        PlatformException(
+          code: 'IllegalStateException',
+          message:
+              'java.lang.IllegalStateException: '
+              'releaseFlutterSurfaceTexture() cannot be called if the '
+              'flutterSurfaceProducer for the camera preview has not yet been initialized.',
+        ),
+      ),
+      isTrue,
+    );
+
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        PlatformException(
+          code: 'IllegalStateException',
+          message: 'camera device failed during capture',
+        ),
       ),
       isFalse,
     );

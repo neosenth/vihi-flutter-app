@@ -19,6 +19,9 @@ class VideoPlayerPool extends ChangeNotifier {
   static const int _halfWindow = 2;
   static const int _windowSize = 5; // _halfWindow * 2 + 1
   static const Duration _warmupStepDelay = Duration(milliseconds: 120);
+  static const Duration _platformDisposeDetachDelay = Duration(
+    milliseconds: 50,
+  );
   static final VideoPlayerOptions _playerOptions = VideoPlayerOptions(
     mixWithOthers: true,
     allowBackgroundPlayback: false,
@@ -192,11 +195,8 @@ class VideoPlayerPool extends ChangeNotifier {
     currentPosition.value = Duration.zero;
     currentDuration.value = Duration.zero;
 
-    for (final controller in controllerEntries) {
-      await disposeShutdownAwareVideoController(controller);
-    }
-
     notifyListeners();
+    await _disposeControllers(controllerEntries);
   }
 
   Future<void> seekTo(Duration position, {String? ownerId}) async {
@@ -275,6 +275,7 @@ class VideoPlayerPool extends ChangeNotifier {
     final ownerEpochSnapshot = _ownerRegistry.epoch;
     final generationSnapshot = _assignGeneration;
     Future<void> currentReady = Future<void>.value();
+    var entriesChanged = false;
 
     for (var slot = 0; slot < _windowSize; slot++) {
       final target = targetsBySlot[slot];
@@ -312,6 +313,7 @@ class VideoPlayerPool extends ChangeNotifier {
         windowPlaybackKeys: windowPlaybackKeys,
       );
       _replaceEntryTarget(entryIndex, target);
+      entriesChanged = true;
       _positionToEntryIndex[slot] = entryIndex;
       assignedEntryIndexes.add(entryIndex);
 
@@ -378,7 +380,7 @@ class VideoPlayerPool extends ChangeNotifier {
         previousIndex != _currentIndex ||
         previousWindowStart != _windowStart ||
         !_listEquals(previousMapping, _positionToEntryIndex);
-    if (assignmentChanged) {
+    if (assignmentChanged || entriesChanged) {
       notifyListeners();
     }
   }
@@ -604,11 +606,8 @@ class VideoPlayerPool extends ChangeNotifier {
         controller,
       );
       if (!initialized) {
-        _clearEntryControllerIfMatches(entryIndex, controller);
-        await disposeShutdownAwareVideoController(
-          controller,
-          pauseFirst: false,
-        );
+        _detachEntryControllerIfMatches(entryIndex, controller);
+        await _disposeControllers(<VideoPlayerController>[controller]);
         return;
       }
       if (!_isTargetStillAssigned(
@@ -618,19 +617,13 @@ class VideoPlayerPool extends ChangeNotifier {
         ownerEpoch: ownerEpoch,
         openToken: openToken,
       )) {
-        _clearEntryControllerIfMatches(entryIndex, controller);
-        await disposeShutdownAwareVideoController(
-          controller,
-          pauseFirst: false,
-        );
+        _detachEntryControllerIfMatches(entryIndex, controller);
+        await _disposeControllers(<VideoPlayerController>[controller]);
         return;
       }
       if (_shutdownPrepared || _disposed || isAppShuttingDown) {
-        _clearEntryControllerIfMatches(entryIndex, controller);
-        await disposeShutdownAwareVideoController(
-          controller,
-          pauseFirst: false,
-        );
+        _detachEntryControllerIfMatches(entryIndex, controller);
+        await _disposeControllers(<VideoPlayerController>[controller]);
         return;
       }
 
@@ -657,7 +650,8 @@ class VideoPlayerPool extends ChangeNotifier {
         _updateCurrentValues(controller);
       }
     } catch (error, stackTrace) {
-      _clearEntryControllerIfMatches(entryIndex, controller);
+      _detachEntryControllerIfMatches(entryIndex, controller);
+      unawaited(_disposeControllers(<VideoPlayerController>[controller]));
       if (trackFailure) {
         _failedOpenEntryIndex = entryIndex;
         _failedOpenTarget = target;
@@ -770,13 +764,13 @@ class VideoPlayerPool extends ChangeNotifier {
     _pendingWarmups.clear();
   }
 
-  void _clearEntryControllerIfMatches(
+  bool _clearEntryControllerIfMatches(
     int entryIndex,
     VideoPlayerController controller,
   ) {
     final entry = _entries[entryIndex];
     if (!identical(entry.controller, controller)) {
-      return;
+      return false;
     }
     _entries[entryIndex] = _PoolEntry(
       controller: null,
@@ -788,6 +782,19 @@ class VideoPlayerPool extends ChangeNotifier {
     );
     if (identical(_boundCurrentController, controller)) {
       _unbindCurrentController();
+    }
+    return true;
+  }
+
+  void _detachEntryControllerIfMatches(
+    int entryIndex,
+    VideoPlayerController controller,
+  ) {
+    if (!_clearEntryControllerIfMatches(entryIndex, controller)) {
+      return;
+    }
+    if (!_disposed) {
+      notifyListeners();
     }
   }
 
@@ -1040,7 +1047,8 @@ class VideoPlayerPool extends ChangeNotifier {
 
   void _disposeController(VideoPlayerController? controller) {
     if (controller == null) return;
-    disposeShutdownAwareVideoControllerSoon(controller);
+    unawaited(pauseShutdownAwareVideoController(controller));
+    unawaited(_disposeControllers(<VideoPlayerController>[controller]));
   }
 
   Future<void> shutdown() {
@@ -1094,9 +1102,9 @@ class VideoPlayerPool extends ChangeNotifier {
     }
     // Let listening widgets rebuild away from the detached controller set
     // before we start tearing platform players down.
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(_platformDisposeDetachDelay);
     for (final controller in controllers) {
-      await disposeShutdownAwareVideoController(controller);
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
     }
   }
 
