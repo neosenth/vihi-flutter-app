@@ -34,10 +34,14 @@ class _FakeConnectivityPlatform extends ConnectivityPlatform {
 }
 
 class _FakeNotificationRepository extends NotificationRepository {
-  _FakeNotificationRepository({required Iterable<int> unreadCounts})
-    : _queuedUnreadCounts = List<int>.from(unreadCounts),
-      super(_NoopTransport());
+  _FakeNotificationRepository({
+    required Iterable<int> unreadCounts,
+    Object? cancelCleanupError,
+  }) : _cancelCleanupError = cancelCleanupError,
+       _queuedUnreadCounts = List<int>.from(unreadCounts),
+       super(_NoopTransport());
 
+  final Object? _cancelCleanupError;
   final List<int> _queuedUnreadCounts;
   final List<notification.NotificationStreamCommand> commands =
       <notification.NotificationStreamCommand>[];
@@ -57,8 +61,13 @@ class _FakeNotificationRepository extends NotificationRepository {
   }) {
     openCalls++;
     final controller =
-        StreamController<notification.StreamNotificationsResponse>.broadcast(
+        StreamController<notification.StreamNotificationsResponse>(
           sync: true,
+          onCancel: () {
+            final error = _cancelCleanupError;
+            if (error == null) return null;
+            return Future<void>.error(error);
+          },
         );
     _attemptControllers.add(controller);
     signals.add(signal);
@@ -280,4 +289,172 @@ void main() {
     expect(state.unreadCount, 8);
     expect(state.connectionEpoch, 2);
   });
+
+  test(
+    'app pause consumes production-like cancellation cleanup errors',
+    () async {
+      final unhandledErrors = <Object>[];
+
+      await runZonedGuarded(
+        () async {
+          final repo = _FakeNotificationRepository(
+            unreadCounts: const <int>[4, 9],
+            cancelCleanupError: ConnectException(
+              Code.canceled,
+              '[NotificationsRealtime] paused',
+            ),
+          );
+          final container = ProviderContainer(
+            overrides: [
+              notificationRepositoryProvider.overrideWithValue(repo),
+              authStateProvider.overrideWith(
+                () => _StaticAuthNotifier(
+                  AuthState(
+                    status: AuthStatus.authenticated,
+                    user: User(id: 'viewer-1'),
+                  ),
+                ),
+              ),
+            ],
+          );
+          addTearDown(() async {
+            container.dispose();
+            await repo.dispose();
+          });
+
+          container.read(notificationsRealtimeSessionProvider);
+          await _pumpAsync();
+
+          expect(repo.openCalls, 1);
+          expect(
+            container
+                .read(notificationsRealtimeSessionProvider)
+                .streamConnected,
+            isTrue,
+          );
+
+          container
+              .read(notificationsRealtimeSessionProvider.notifier)
+              .onAppPaused();
+          await _pumpAsync();
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          await _pumpAsync();
+
+          final pausedState = container.read(
+            notificationsRealtimeSessionProvider,
+          );
+          expect(repo.cancelReasons, hasLength(1));
+          expect(pausedState.streamConnected, isFalse);
+          expect(pausedState.error, isNull);
+
+          await Future<void>.delayed(const Duration(milliseconds: 1500));
+          await _pumpAsync();
+          expect(repo.openCalls, 1);
+
+          container
+              .read(notificationsRealtimeSessionProvider.notifier)
+              .onAppResumed();
+          await _pumpAsync();
+
+          final resumedState = container.read(
+            notificationsRealtimeSessionProvider,
+          );
+          expect(repo.openCalls, 2);
+          expect(
+            repo.commands.where(
+              (command) =>
+                  command.whichCommand() ==
+                  notification.NotificationStreamCommand_Command.ping,
+            ),
+            hasLength(2),
+          );
+          expect(resumedState.streamConnected, isTrue);
+          expect(resumedState.error, isNull);
+          expect(resumedState.unreadCount, 9);
+          expect(resumedState.connectionEpoch, 2);
+        },
+        (error, _) {
+          unhandledErrors.add(error);
+        },
+      );
+
+      expect(unhandledErrors, isEmpty);
+    },
+  );
+
+  test(
+    'foreground sync restart consumes production-like cancellation errors',
+    () async {
+      final unhandledErrors = <Object>[];
+
+      await runZonedGuarded(
+        () async {
+          final repo = _FakeNotificationRepository(
+            unreadCounts: const <int>[6, 10],
+            cancelCleanupError: ConnectException(
+              Code.canceled,
+              '[NotificationsRealtime] restarted',
+            ),
+          );
+          final container = ProviderContainer(
+            overrides: [
+              notificationRepositoryProvider.overrideWithValue(repo),
+              authStateProvider.overrideWith(
+                () => _StaticAuthNotifier(
+                  AuthState(
+                    status: AuthStatus.authenticated,
+                    user: User(id: 'viewer-1'),
+                  ),
+                ),
+              ),
+            ],
+          );
+          addTearDown(() async {
+            container.dispose();
+            await repo.dispose();
+          });
+
+          container.read(notificationsRealtimeSessionProvider);
+          await _pumpAsync();
+
+          expect(repo.openCalls, 1);
+          expect(
+            container
+                .read(notificationsRealtimeSessionProvider)
+                .streamConnected,
+            isTrue,
+          );
+
+          await container
+              .read(notificationsRealtimeSessionProvider.notifier)
+              .syncAfterForegroundGap();
+          await _pumpAsync();
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          await _pumpAsync();
+
+          final state = container.read(notificationsRealtimeSessionProvider);
+          expect(repo.cancelReasons, hasLength(1));
+          expect(repo.cancelReasons.single.toString(), contains('restarted'));
+          expect(repo.openCalls, 2);
+          expect(
+            repo.commands.where(
+              (command) =>
+                  command.whichCommand() ==
+                  notification.NotificationStreamCommand_Command.ping,
+            ),
+            hasLength(2),
+          );
+          expect(state.streamConnected, isTrue);
+          expect(state.error, isNull);
+          expect(state.unreadCount, 10);
+          expect(state.connectionEpoch, 2);
+        },
+        (error, _) {
+          unhandledErrors.add(error);
+        },
+      );
+
+      expect(unhandledErrors, isEmpty);
+    },
+  );
 }

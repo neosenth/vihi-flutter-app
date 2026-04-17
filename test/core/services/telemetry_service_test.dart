@@ -1,4 +1,5 @@
 import 'package:connectrpc/connect.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/services/app_shutdown_coordinator.dart';
 import 'package:vihi/core/services/telemetry_service.dart';
@@ -10,27 +11,64 @@ void main() {
   setUp(shutdownCoordinator.resetForTest);
   tearDown(shutdownCoordinator.resetForTest);
 
-  test('suppresses expected shutdown cancellation errors', () async {
+  test('suppresses expected realtime cancellation during normal pause', () {
     expect(
-      telemetry.shouldSuppressExpectedShutdownErrorForTest(
-        ConnectException(Code.canceled, 'ChatStream paused'),
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        ConnectException(Code.canceled, '[NotificationsRealtime] paused'),
+      ),
+      isTrue,
+    );
+
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        FlutterError('[canceled] [NotificationsRealtime] paused'),
+      ),
+      isTrue,
+    );
+
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        ConnectException(Code.canceled, '[NotificationsRealtime] restarted'),
+      ),
+      isTrue,
+    );
+
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        FlutterError('[canceled] [NotificationsRealtime] restarted'),
+      ),
+      isTrue,
+    );
+
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        ConnectException(Code.canceled, 'external request canceled'),
       ),
       isFalse,
     );
 
+    expect(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
+        StateError('A VideoPlayerController was used after being disposed.'),
+      ),
+      isFalse,
+    );
+  });
+
+  test('suppresses expected shutdown cleanup errors', () async {
     await shutdownCoordinator.beginExit(
       beforeExit: () async {},
       exitApp: () async {},
     );
 
     expect(
-      telemetry.shouldSuppressExpectedShutdownErrorForTest(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
         ConnectException(Code.canceled, 'ChatStream paused'),
       ),
       isTrue,
     );
     expect(
-      telemetry.shouldSuppressExpectedShutdownErrorForTest(
+      telemetry.shouldSuppressExpectedGlobalErrorForTest(
         StateError('A VideoPlayerController was used after being disposed.'),
       ),
       isTrue,

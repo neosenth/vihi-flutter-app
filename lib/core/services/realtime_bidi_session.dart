@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:connectrpc/connect.dart' show AbortSignal, CancelableSignal;
+import 'package:connectrpc/connect.dart'
+    show AbortSignal, CancelableSignal, Code, ConnectException;
 import 'package:flutter/foundation.dart';
 
 /// Shared lifecycle driver for long-lived foreground bidi streams.
@@ -152,13 +153,59 @@ class RealtimeBidiSession<Req, Res> {
     _connectAttemptTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
-    unawaited(_subscription?.cancel());
+    _cancelSubscription(_subscription);
     _subscription = null;
     final controller = _requestController;
     _requestController = null;
     if (controller != null && !controller.isClosed) {
-      unawaited(controller.close());
+      _closeRequestController(controller);
     }
+  }
+
+  void _cancelSubscription(StreamSubscription<Res>? subscription) {
+    if (subscription == null) return;
+    try {
+      _ignoreCleanupFuture(subscription.cancel(), 'subscription cancel');
+    } catch (error, stackTrace) {
+      _handleCleanupError('subscription cancel', error, stackTrace);
+    }
+  }
+
+  void _closeRequestController(StreamController<Req> controller) {
+    try {
+      _ignoreCleanupFuture(controller.close(), 'request controller close');
+    } catch (error, stackTrace) {
+      _handleCleanupError('request controller close', error, stackTrace);
+    }
+  }
+
+  void _ignoreCleanupFuture(Future<dynamic> future, String operation) {
+    unawaited(
+      future.then<void>((_) {}).catchError((
+        Object error,
+        StackTrace stackTrace,
+      ) {
+        _handleCleanupError(operation, error, stackTrace);
+      }),
+    );
+  }
+
+  void _handleCleanupError(
+    String operation,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    if (kDebugMode && !_isExpectedCleanupCancellation(error)) {
+      debugPrint('$debugLabel cleanup error during $operation: $error');
+    }
+  }
+
+  bool _isExpectedCleanupCancellation(Object error) {
+    if (error is ConnectException && error.code == Code.canceled) {
+      return true;
+    }
+    final message = error.toString();
+    return message.contains('[canceled]') && message.contains(debugLabel);
   }
 
   void _ensureLoopRunning() {

@@ -103,7 +103,7 @@ class TelemetryService {
 
   void _installGlobalErrorHandlers() {
     FlutterError.onError = (details) {
-      if (_shouldSuppressExpectedShutdownError(details.exception)) {
+      if (_shouldSuppressExpectedGlobalError(details.exception)) {
         return;
       }
       FlutterError.presentError(details);
@@ -113,7 +113,7 @@ class TelemetryService {
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
-      if (_shouldSuppressExpectedShutdownError(error)) {
+      if (_shouldSuppressExpectedGlobalError(error)) {
         return true;
       }
       if (!_collectionEnabled) {
@@ -126,21 +126,30 @@ class TelemetryService {
 
   @visibleForTesting
   bool shouldSuppressExpectedShutdownErrorForTest(Object error) {
-    return _shouldSuppressExpectedShutdownError(error);
+    return _shouldSuppressExpectedGlobalError(error);
   }
 
-  bool _shouldSuppressExpectedShutdownError(Object error) {
+  @visibleForTesting
+  bool shouldSuppressExpectedGlobalErrorForTest(Object error) {
+    return _shouldSuppressExpectedGlobalError(error);
+  }
+
+  bool _shouldSuppressExpectedGlobalError(Object error) {
+    if (_isExpectedRealtimeLocalCancellation(error)) {
+      return true;
+    }
+
     if (!AppShutdownCoordinator.instance.isShuttingDown) {
       return false;
     }
+
     if (error is ConnectException && error.code == Code.canceled) {
       return true;
     }
+
     final message = error.toString();
-    if (message.contains('[canceled]') &&
-        (message.contains('ChatStream') ||
-            message.contains('[GlobalPresence]') ||
-            message.contains('[NotificationsRealtime]'))) {
+    if (_containsExpectedRealtimeLabel(message) &&
+        message.contains('[canceled]')) {
       return true;
     }
     if (message.contains(
@@ -149,5 +158,35 @@ class TelemetryService {
       return true;
     }
     return false;
+  }
+
+  bool _isExpectedRealtimeLocalCancellation(Object error) {
+    if (error is ConnectException && error.code != Code.canceled) {
+      return false;
+    }
+
+    final message = error.toString();
+    if (!_containsExpectedRealtimeLabel(message)) {
+      return false;
+    }
+    if (!message.contains('[canceled]') &&
+        !(error is ConnectException && error.code == Code.canceled)) {
+      return false;
+    }
+
+    final normalized = message.toLowerCase();
+    return normalized.contains('paused') ||
+        normalized.contains('disposed') ||
+        normalized.contains('restarted') ||
+        normalized.contains('starting new attempt') ||
+        normalized.contains('attempt finished') ||
+        normalized.contains('connect timeout') ||
+        normalized.contains('stopped');
+  }
+
+  bool _containsExpectedRealtimeLabel(String message) {
+    return message.contains('ChatStream') ||
+        message.contains('[GlobalPresence]') ||
+        message.contains('[NotificationsRealtime]');
   }
 }
