@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
@@ -81,6 +82,12 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
+          final gigTitle = gig.hasTitle()
+              ? localizedDisplayText(gig.title)
+              : '';
+          final gigDescription = gig.hasDescription()
+              ? localizedDisplayText(gig.description)
+              : '';
           final isClient = auth?.user?.id == gig.clientId;
 
           return SingleChildScrollView(
@@ -94,7 +101,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        gig.title,
+                        gigTitle,
                         style: TextStyle(
                           fontFamily: Theme.of(
                             context,
@@ -134,12 +141,12 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  gig.description.trim().startsWith(gig.title.trim())
-                      ? gig.description
+                  gigDescription.trim().startsWith(gigTitle.trim())
+                      ? gigDescription
                             .trim()
-                            .substring(gig.title.trim().length)
+                            .substring(gigTitle.trim().length)
                             .trim()
-                      : gig.description,
+                      : gigDescription,
                   style: TextStyle(
                     fontSize: 16,
                     color: isDark ? Colors.white : const Color(0xFF6B7280),

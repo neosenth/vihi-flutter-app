@@ -2,20 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../providers/video_captions_provider.dart';
 
-void showClosedCaptionBottomSheet(BuildContext context) {
+void showClosedCaptionBottomSheet(
+  BuildContext context,
+  List<VideoCaptionTrack> tracks,
+) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     useRootNavigator: true,
-    builder: (context) => const _ClosedCaptionSheetContent(),
+    builder: (context) => _ClosedCaptionSheetContent(tracks: tracks),
   );
 }
 
 class _ClosedCaptionSheetContent extends ConsumerStatefulWidget {
-  const _ClosedCaptionSheetContent();
+  const _ClosedCaptionSheetContent({required this.tracks});
+
+  final List<VideoCaptionTrack> tracks;
 
   @override
   ConsumerState<_ClosedCaptionSheetContent> createState() =>
@@ -24,23 +30,11 @@ class _ClosedCaptionSheetContent extends ConsumerStatefulWidget {
 
 class _ClosedCaptionSheetContentState
     extends ConsumerState<_ClosedCaptionSheetContent> {
-  final List<String> _languages = [
-    'English (Default)',
-    'Auto-translate',
-    'हिंदी',
-    'தமிழ்',
-    'తెలుగు',
-    'বাংলা',
-    'मराठी',
-    'ગુજરાતી',
-    'ಕನ್ನಡ',
-    'മലയാളം',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final captionsState = ref.watch(videoCaptionsProvider);
     final captionsNotifier = ref.read(videoCaptionsProvider.notifier);
+    final tracks = widget.tracks;
 
     return Container(
       decoration: const BoxDecoration(
@@ -118,13 +112,14 @@ class _ClosedCaptionSheetContentState
               Flexible(
                 child: SingleChildScrollView(
                   child: Column(
-                    children: _languages.map((lang) {
-                      final isSelected = captionsState.selectedLanguage == lang;
+                    children: tracks.map((track) {
+                      final isSelected =
+                          captionsState.selectedLanguage == track.locale;
                       return _LanguageItem(
-                        language: lang,
+                        language: track.label,
                         isSelected: isSelected,
                         onTap: () {
-                          captionsNotifier.setLanguage(lang);
+                          captionsNotifier.setLanguage(track.locale);
                         },
                       );
                     }).toList(),

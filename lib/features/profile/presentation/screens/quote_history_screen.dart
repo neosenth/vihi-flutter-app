@@ -9,6 +9,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
@@ -572,7 +573,10 @@ class _QuoteCard extends ConsumerWidget {
       quote.currency.isNotEmpty ? quote.currency : (gig?.currency ?? ''),
     );
     final contentId = (gig?.contentId ?? '').trim();
-    final title = (gig?.title ?? '').trim().isNotEmpty ? gig!.title : 'Gig';
+    final gigTitle = gig != null && gig.hasTitle()
+        ? localizedDisplayText(gig.title)
+        : '';
+    final title = gigTitle.trim().isNotEmpty ? gigTitle : 'Gig';
     final thumbAsync = contentId.isEmpty
         ? null
         : ref.watch(singleVideoForShareProvider(contentId));
@@ -1005,6 +1009,10 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
       },
       orElse: () => null,
     );
+    final gigTitle = gig.hasTitle() ? localizedDisplayText(gig.title) : '';
+    final gigDescription = gig.hasDescription()
+        ? localizedDisplayText(gig.description)
+        : '';
 
     return Container(
       constraints: BoxConstraints(
@@ -1035,7 +1043,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                   children: [
                     Expanded(
                       child: Text(
-                        gig.title,
+                        gigTitle.isNotEmpty ? gigTitle : 'Gig',
                         style: TextStyle(
                           fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 18,
@@ -1340,8 +1348,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                                 const SizedBox(height: 8),
                                 Text(
                                   () {
-                                    final desc = gig.description.trim();
-                                    final title = gig.title.trim();
+                                    final desc = gigDescription.trim();
+                                    final title = gigTitle.trim();
                                     if (desc.startsWith(title) &&
                                         desc.length > title.length) {
                                       final cleaned = desc
@@ -1349,8 +1357,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                                           .trim();
                                       if (cleaned.isNotEmpty) return cleaned;
                                     }
-                                    return gig.description.isNotEmpty
-                                        ? gig.description
+                                    return gigDescription.isNotEmpty
+                                        ? gigDescription
                                         : 'No description provided.';
                                   }(),
                                   style: TextStyle(

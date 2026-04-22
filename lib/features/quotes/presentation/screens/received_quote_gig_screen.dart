@@ -7,6 +7,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
@@ -68,6 +69,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
           final data = result.data!;
           final gig = data.gig;
           final quotes = data.quotes;
+          final gigTitle = _localizedGigTitle(gig);
           final description = _cleanGigDescription(gig);
           final canOpenOriginal = gig.contentId.trim().isNotEmpty;
 
@@ -83,9 +85,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            gig.title.trim().isEmpty
-                                ? 'Untitled Gig'
-                                : gig.title,
+                            gigTitle.trim().isEmpty ? 'Untitled Gig' : gigTitle,
                             style: context.appTypography.h4.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
@@ -586,8 +586,10 @@ bool _showsUrgencyBadge(gigv1.GigUrgency urgency) {
 }
 
 String _cleanGigDescription(gigv1.Gig gig) {
-  final title = gig.title.trim();
-  final description = gig.description.trim();
+  final title = _localizedGigTitle(gig).trim();
+  final description = gig.hasDescription()
+      ? localizedDisplayText(gig.description).trim()
+      : '';
   if (title.isNotEmpty &&
       description.startsWith(title) &&
       description.length > title.length) {
@@ -600,6 +602,10 @@ String _cleanGigDescription(gigv1.Gig gig) {
     return description;
   }
   return 'No description provided.';
+}
+
+String _localizedGigTitle(gigv1.Gig gig) {
+  return gig.hasTitle() ? localizedDisplayText(gig.title) : '';
 }
 
 String _professionalsLabel(int count) {

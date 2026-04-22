@@ -8,6 +8,7 @@ import 'package:vihi/features/create_post/data/repositories/content_repository.d
 import 'package:vihi/features/create_post/data/repositories/video_repository.dart';
 import 'package:vihi/features/create_post/presentation/providers/video_post_provider.dart';
 import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
@@ -110,7 +111,12 @@ class _FakeContentRepository extends ContentRepository {
         content: contentv1.Content(
           contentId: 'content-1',
           contentType: contentType,
-          caption: caption,
+          body: localizationv1.LocalizedText(
+            sourceLocale: 'en',
+            displayLocale: 'en',
+            sourceText: caption,
+            displayText: caption,
+          ),
         ),
       ),
     );
@@ -567,49 +573,46 @@ void main() {
     );
   });
 
-  test(
-    'gig post rejects invalid urgency instead of coercing it',
-    () async {
-      final gigRepository = _TrackingGigRepository();
-      final container = ProviderContainer(
-        overrides: [
-          videoRepositoryProvider.overrideWith((ref) {
-            return _ReadyPlaybackVideoRepository();
-          }),
-          contentRepositoryProvider.overrideWith((ref) {
-            return _FakeContentRepository();
-          }),
-          gigRepositoryProvider.overrideWith((ref) {
-            return gigRepository;
-          }),
-          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-            return const _FakeHoldCoordinator();
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
+  test('gig post rejects invalid urgency instead of coercing it', () async {
+    final gigRepository = _TrackingGigRepository();
+    final container = ProviderContainer(
+      overrides: [
+        videoRepositoryProvider.overrideWith((ref) {
+          return _ReadyPlaybackVideoRepository();
+        }),
+        contentRepositoryProvider.overrideWith((ref) {
+          return _FakeContentRepository();
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return gigRepository;
+        }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
 
-      final ok = await container
-          .read(videoPostProvider.notifier)
-          .createPost(
-            file: io.File('/tmp/fake.mp4'),
-            title: 'MacBook Repair',
-            description: 'Body only description',
-            latitude: 12.9,
-            longitude: 77.6,
-            estimatedAmount: '1200',
-            currency: 'USD',
-            gigType: 'onsite',
-            urgency: 'not-a-priority',
-            isGig: true,
-          );
+    final ok = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          title: 'MacBook Repair',
+          description: 'Body only description',
+          latitude: 12.9,
+          longitude: 77.6,
+          estimatedAmount: '1200',
+          currency: 'USD',
+          gigType: 'onsite',
+          urgency: 'not-a-priority',
+          isGig: true,
+        );
 
-      expect(ok, isFalse);
-      expect(gigRepository.lastCreateGigTitle, isNull);
-      expect(
-        container.read(videoPostProvider).error,
-        contains('Gig urgency must be regular, high_priority, or urgent.'),
-      );
-    },
-  );
+    expect(ok, isFalse);
+    expect(gigRepository.lastCreateGigTitle, isNull);
+    expect(
+      container.read(videoPostProvider).error,
+      contains('Gig urgency must be regular, high_priority, or urgent.'),
+    );
+  });
 }

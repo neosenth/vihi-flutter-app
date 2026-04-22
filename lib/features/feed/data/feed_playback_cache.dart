@@ -10,18 +10,21 @@ class _CacheEntry {
     required this.hlsUrl,
     required this.playbackUrlSource,
     required this.thumbnailUrl,
+    required this.captionTracks,
     required this.tsMs,
   });
 
   final String? hlsUrl;
   final String? playbackUrlSource;
   final String? thumbnailUrl;
+  final List<VideoCaptionTrack> captionTracks;
   final int tsMs;
 
   Map<String, dynamic> toJson() => {
     'hlsUrl': hlsUrl,
     'playbackUrlSource': playbackUrlSource,
     'thumbnailUrl': thumbnailUrl,
+    'captionTracks': captionTracks.map((track) => track.toJson()).toList(),
     'tsMs': tsMs,
   };
 
@@ -31,6 +34,14 @@ class _CacheEntry {
       hlsUrl: json['hlsUrl'] as String?,
       playbackUrlSource: json['playbackUrlSource'] as String?,
       thumbnailUrl: json['thumbnailUrl'] as String?,
+      captionTracks: ((json['captionTracks'] as List?) ?? const [])
+          .whereType<Map>()
+          .map(
+            (value) =>
+                VideoCaptionTrack.fromJson(value.cast<String, dynamic>()),
+          )
+          .whereType<VideoCaptionTrack>()
+          .toList(growable: false),
       tsMs: (json['tsMs'] as num?)?.toInt() ?? 0,
     );
   }
@@ -95,6 +106,7 @@ class FeedPlaybackCache {
       hlsUrl: entry.hlsUrl,
       playbackUrlSource: entry.playbackUrlSource,
       thumbnailUrl: entry.thumbnailUrl,
+      captionTracks: entry.captionTracks,
       isResolved: true,
     );
   }
@@ -115,6 +127,7 @@ class FeedPlaybackCache {
       hlsUrl: video.hlsUrl,
       playbackUrlSource: video.playbackUrlSource,
       thumbnailUrl: video.thumbnailUrl,
+      captionTracks: video.captionTracks,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
     await _database.featureCacheDao.putEntry(

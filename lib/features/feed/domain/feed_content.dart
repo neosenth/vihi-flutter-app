@@ -1,7 +1,64 @@
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 import 'content_presentation_override.dart';
 import '../../interaction/presentation/content_interaction_overrides.dart';
+
+class VideoCaptionTrack {
+  const VideoCaptionTrack({
+    required this.locale,
+    required this.url,
+    this.format = 'vtt',
+    this.status = '',
+    this.isSource = false,
+  });
+
+  final String locale;
+  final String url;
+  final String format;
+  final String status;
+  final bool isSource;
+
+  factory VideoCaptionTrack.fromVideoProto(videov1.CaptionTrack track) {
+    return VideoCaptionTrack(
+      locale: track.locale,
+      url: track.url,
+      format: track.format,
+      status: track.status,
+      isSource: track.isSource,
+    );
+  }
+
+  String get label {
+    final normalized = locale.trim();
+    if (normalized.isEmpty) {
+      return isSource ? 'Original captions' : 'Captions';
+    }
+    final suffix = isSource ? ' (Original)' : '';
+    return '${normalized.toUpperCase()}$suffix';
+  }
+
+  Map<String, dynamic> toJson() => {
+    'locale': locale,
+    'url': url,
+    'format': format,
+    'status': status,
+    'isSource': isSource,
+  };
+
+  static VideoCaptionTrack? fromJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    final url = (json['url'] as String?)?.trim() ?? '';
+    if (url.isEmpty) return null;
+    return VideoCaptionTrack(
+      locale: (json['locale'] as String?) ?? '',
+      url: url,
+      format: (json['format'] as String?) ?? 'vtt',
+      status: (json['status'] as String?) ?? '',
+      isSource: (json['isSource'] as bool?) ?? false,
+    );
+  }
+}
 
 /// Minimal creator info for feed/profile display. Resolved by creator_id via GetUserSummaries.
 class CreatorSummary {
@@ -23,6 +80,8 @@ class FeedGigSummary {
   const FeedGigSummary({
     required this.gigId,
     this.title = '',
+    this.sourceTitle = '',
+    this.isTitleTranslated = false,
     this.estimatedPrice = 0,
     this.acceptedPrice = 0,
     this.currency = '',
@@ -38,6 +97,8 @@ class FeedGigSummary {
 
   final String gigId;
   final String title;
+  final String sourceTitle;
+  final bool isTitleTranslated;
   final int estimatedPrice;
   final int acceptedPrice;
   final String currency;
@@ -53,6 +114,8 @@ class FeedGigSummary {
   FeedGigSummary copyWith({
     String? gigId,
     String? title,
+    String? sourceTitle,
+    bool? isTitleTranslated,
     int? estimatedPrice,
     int? acceptedPrice,
     String? currency,
@@ -68,6 +131,8 @@ class FeedGigSummary {
     return FeedGigSummary(
       gigId: gigId ?? this.gigId,
       title: title ?? this.title,
+      sourceTitle: sourceTitle ?? this.sourceTitle,
+      isTitleTranslated: isTitleTranslated ?? this.isTitleTranslated,
       estimatedPrice: estimatedPrice ?? this.estimatedPrice,
       acceptedPrice: acceptedPrice ?? this.acceptedPrice,
       currency: currency ?? this.currency,
@@ -80,6 +145,16 @@ class FeedGigSummary {
       myQuoteId: myQuoteId ?? this.myQuoteId,
       canQuote: canQuote ?? this.canQuote,
     );
+  }
+
+  bool get hasTranslatedTitle {
+    final source = sourceTitle.trim();
+    final display = title.trim();
+    return isTitleTranslated && source.isNotEmpty && display != source;
+  }
+
+  String titleFor({required bool showOriginal}) {
+    return showOriginal && hasTranslatedTitle ? sourceTitle : title;
   }
 }
 
@@ -111,6 +186,8 @@ class FeedContent {
   /// Creator avatar URL (from CreatorSummary / GetUserSummaries).
   final String? creatorAvatarUrl;
   final String caption;
+  final String sourceCaption;
+  final bool isCaptionTranslated;
   final int viewCount;
   final int likeCount;
   final int commentCount;
@@ -134,6 +211,7 @@ class FeedContent {
   final String? videoStatus;
 
   final FeedGigSummary? gigSummary;
+  final List<VideoCaptionTrack> captionTracks;
 
   const FeedContent({
     required this.id,
@@ -149,6 +227,8 @@ class FeedContent {
     this.displayName,
     this.creatorAvatarUrl,
     this.caption = '',
+    this.sourceCaption = '',
+    this.isCaptionTranslated = false,
     this.viewCount = 0,
     this.likeCount = 0,
     this.commentCount = 0,
@@ -163,6 +243,7 @@ class FeedContent {
     this.visibility,
     this.videoStatus,
     this.gigSummary,
+    this.captionTracks = const [],
   });
 
   FeedContent copyWith({
@@ -179,6 +260,8 @@ class FeedContent {
     String? displayName,
     String? creatorAvatarUrl,
     String? caption,
+    String? sourceCaption,
+    bool? isCaptionTranslated,
     int? viewCount,
     int? likeCount,
     int? commentCount,
@@ -193,6 +276,7 @@ class FeedContent {
     String? visibility,
     String? videoStatus,
     FeedGigSummary? gigSummary,
+    List<VideoCaptionTrack>? captionTracks,
   }) {
     return FeedContent(
       id: id ?? this.id,
@@ -208,6 +292,8 @@ class FeedContent {
       displayName: displayName ?? this.displayName,
       creatorAvatarUrl: creatorAvatarUrl ?? this.creatorAvatarUrl,
       caption: caption ?? this.caption,
+      sourceCaption: sourceCaption ?? this.sourceCaption,
+      isCaptionTranslated: isCaptionTranslated ?? this.isCaptionTranslated,
       viewCount: viewCount ?? this.viewCount,
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
@@ -222,6 +308,7 @@ class FeedContent {
       visibility: visibility ?? this.visibility,
       videoStatus: videoStatus ?? this.videoStatus,
       gigSummary: gigSummary ?? this.gigSummary,
+      captionTracks: captionTracks ?? this.captionTracks,
     );
   }
 
@@ -253,13 +340,21 @@ class FeedContent {
   /// projections catch up.
   FeedContent mergePresentation(ContentPresentationOverride? o) {
     if (o == null) return this;
-    final merged = copyWith(caption: o.caption ?? caption);
+    final merged = copyWith(
+      caption: o.caption ?? caption,
+      sourceCaption: o.caption ?? sourceCaption,
+      isCaptionTranslated: o.caption != null ? false : isCaptionTranslated,
+    );
     if (!isGigPost || gigSummary == null) {
       return merged;
     }
     return merged.copyWith(
       gigSummary: gigSummary!.copyWith(
         title: o.gigTitle ?? gigSummary!.title,
+        sourceTitle: o.gigTitle ?? gigSummary!.sourceTitle,
+        isTitleTranslated: o.gigTitle != null
+            ? false
+            : gigSummary!.isTitleTranslated,
         estimatedPrice: o.estimatedPrice ?? gigSummary!.estimatedPrice,
         currency: o.currency ?? gigSummary!.currency,
         gigType: o.gigType ?? gigSummary!.gigType,
@@ -314,4 +409,23 @@ class FeedContent {
   /// True when backend reports draft/private (own profile).
   bool get isDraft =>
       visibility != null && visibility!.toUpperCase().contains('PRIVATE');
+
+  bool get hasTranslatedCaption {
+    final source = sourceCaption.trim();
+    final display = caption.trim();
+    return isCaptionTranslated && source.isNotEmpty && display != source;
+  }
+
+  bool get hasTranslatedContent =>
+      hasTranslatedCaption || (gigSummary?.hasTranslatedTitle ?? false);
+
+  String captionFor({required bool showOriginal}) {
+    return showOriginal && hasTranslatedCaption ? sourceCaption : caption;
+  }
+
+  String gigTitleFor({required bool showOriginal}) {
+    final summary = gigSummary;
+    if (summary == null) return '';
+    return summary.titleFor(showOriginal: showOriginal);
+  }
 }

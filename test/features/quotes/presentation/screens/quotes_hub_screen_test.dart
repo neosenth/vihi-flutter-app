@@ -17,6 +17,7 @@ import 'package:vihi/features/quotes/presentation/screens/quotes_hub_screen.dart
 import 'package:vihi/features/quotes/presentation/screens/received_quote_gig_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/common/v1/pagination.pb.dart' as commonv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -112,9 +113,20 @@ class _FakeGigRepository extends GigRepository {
         gig: gigv1.Gig(
           id: gigId,
           contentId: '',
-          title: 'Sink Repair Job',
-          description:
-              'Sink Repair Job Kitchen sink pipe is leaking from the joint.',
+          title: localizationv1.LocalizedText(
+            sourceLocale: 'en',
+            displayLocale: 'en',
+            sourceText: 'Sink Repair Job',
+            displayText: 'Sink Repair Job',
+          ),
+          description: localizationv1.LocalizedText(
+            sourceLocale: 'en',
+            displayLocale: 'en',
+            sourceText:
+                'Sink Repair Job Kitchen sink pipe is leaking from the joint.',
+            displayText:
+                'Sink Repair Job Kitchen sink pipe is leaking from the joint.',
+          ),
           locationName: 'Green Park, New Delhi',
           urgency: gigv1.GigUrgency.GIG_URGENCY_URGENT,
           createdAt: Int64(1712732400),

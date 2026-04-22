@@ -11,6 +11,7 @@ import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 
@@ -112,9 +113,10 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
         : DateTime.now();
     final dateStr = DateFormat('d MMM yyyy').format(date);
     final providerName = gig.hiredUserId.isNotEmpty ? 'Hired' : '—';
+    final title = gig.hasTitle() ? localizedDisplayText(gig.title) : '';
     return GigHistoryEntry(
       id: gig.id,
-      title: gig.title.isNotEmpty ? gig.title : 'Gig',
+      title: title.isNotEmpty ? title : 'Gig',
       providerName: providerName,
       urgency: gig.urgency,
       date: dateStr,

@@ -32,6 +32,7 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
 
 class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   bool _captionExpanded = false;
+  bool _showOriginalContent = false;
   static final RegExp _hashtagRegex = RegExp(r'#[A-Za-z0-9_]+');
 
   String _profileOverlayRoute(String creatorId) =>
@@ -51,6 +52,15 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   }
 
   @override
+  void didUpdateWidget(covariant VideoPlayerDefaultOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.video.contentId != widget.video.contentId ||
+        !widget.video.hasTranslatedContent) {
+      _showOriginalContent = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final video = widget.video;
     final distanceBadge = buildFeedDistanceBadge(video);
@@ -59,7 +69,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     final username = video.username.isEmpty
         ? '@username'
         : '@${video.username}';
-    final caption = video.caption;
+    final caption = video.captionFor(showOriginal: _showOriginalContent);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -252,12 +262,31 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         ),
         if (caption.isNotEmpty) ...[
           const SizedBox(height: 8),
+          if (video.hasTranslatedContent) ...[
+            Align(
+              alignment: Alignment.centerRight,
+              child: _TranslationTogglePill(
+                showOriginal: _showOriginalContent,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() {
+                    _showOriginalContent = !_showOriginalContent;
+                  });
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 372),
             child: _captionExpanded
                 ? SingleChildScrollView(
                     child: Text.rich(
-                      _getRichCaption(context, video),
+                      _getRichCaption(
+                        context,
+                        video,
+                        showOriginal: _showOriginalContent,
+                      ),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
                         fontSize: 14.0,
@@ -274,7 +303,11 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                     ),
                   )
                 : Text.rich(
-                    _getRichCaption(context, video),
+                    _getRichCaption(
+                      context,
+                      video,
+                      showOriginal: _showOriginalContent,
+                    ),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
                       fontSize: 14.0,
@@ -295,9 +328,15 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     );
   }
 
-  TextSpan _getRichCaption(BuildContext context, FeedContent video) {
-    final title = video.isGigPost ? video.gigSummary?.title.trim() ?? '' : '';
-    final caption = video.caption.trim();
+  TextSpan _getRichCaption(
+    BuildContext context,
+    FeedContent video, {
+    required bool showOriginal,
+  }) {
+    final title = video.isGigPost
+        ? video.gigTitleFor(showOriginal: showOriginal).trim()
+        : '';
+    final caption = video.captionFor(showOriginal: showOriginal).trim();
     String combinedText = caption;
 
     if (title.isNotEmpty && !caption.startsWith(title)) {
@@ -351,12 +390,10 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       return TextSpan(children: spans);
     }
 
-    if (!video.isGigPost ||
-        video.gigSummary == null ||
-        video.gigSummary!.title.isEmpty) {
+    if (!video.isGigPost || video.gigSummary == null || title.isEmpty) {
       final spans = <InlineSpan>[];
-      _appendHashtagAwareText(spans, video.caption);
-      if (video.caption.length > 55 || _captionExpanded) {
+      _appendHashtagAwareText(spans, caption);
+      if (caption.length > 55 || _captionExpanded) {
         spans.add(toggleSpan);
       }
       return TextSpan(children: spans);
@@ -434,5 +471,56 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     if (cursor < text.length) {
       spans.add(TextSpan(text: text.substring(cursor)));
     }
+  }
+}
+
+class _TranslationTogglePill extends StatelessWidget {
+  const _TranslationTogglePill({
+    required this.showOriginal,
+    required this.onTap,
+  });
+
+  final bool showOriginal;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.36),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.32),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          child: Text(
+            showOriginal ? 'See Translated' : 'See Original',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
+              shadows: [
+                Shadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  offset: const Offset(0, 1),
+                  blurRadius: 2,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

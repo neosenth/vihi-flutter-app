@@ -18,6 +18,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/shell_path_holder.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/util/currency_catalog.dart';
@@ -380,7 +381,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (widget.content != null) {
         final v = widget.content!;
         if (_descriptionController.text.isEmpty) {
-          _descriptionController.text = v.caption;
+          _descriptionController.text = v.hasBody()
+              ? localizedDisplayText(v.body)
+              : '';
         }
         if (v.hasLocation() && _locationController.text.isEmpty) {
           _selectedLocation = PostLocation(
@@ -399,7 +402,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         }
         if (widget.isTask && v.hasGig()) {
           if (_titleController.text.isEmpty) {
-            _titleController.text = v.gig.title;
+            _titleController.text = v.gig.hasTitle()
+                ? localizedDisplayText(v.gig.title)
+                : '';
           }
           if (_estimatedAmountController.text.isEmpty &&
               v.gig.estimatedPrice > 0) {
@@ -624,7 +629,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     setState(() {
       if (!_editedFields.contains('title') &&
           _titleController.text.trim().isEmpty) {
-        _titleController.text = gig.title;
+        _titleController.text = gig.hasTitle()
+            ? localizedDisplayText(gig.title)
+            : '';
       }
       if (!_editedFields.contains('estimatedAmount') &&
           _estimatedAmountController.text.trim().isEmpty &&

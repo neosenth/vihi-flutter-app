@@ -1,9 +1,12 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/search/v1/search.pb.dart';
 import 'package:vihi_api/search/v1/search.connect.client.dart';
 
+import '../../../../core/l10n/locale_provider.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -51,12 +54,17 @@ class SearchPageSummary {
 /// Repository for search service (Search + SearchAutocomplete).
 class SearchRepository {
   final Transport _transport;
+  final String _locale;
 
-  SearchRepository(this._transport);
+  SearchRepository(this._transport, {String locale = 'en'})
+    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
 
   SearchServiceClient get _client => SearchServiceClient(_transport);
 
   static const int _maxQueryLength = 150;
+
+  localizationv1.LocaleContext get _localeContext =>
+      localizationv1.LocaleContext(locale: _locale);
 
   /// Unified search; returns all result types (users, videos, hashtags) for discover.
   Future<SearchResult<List<DiscoverResultItem>>> search({
@@ -103,6 +111,7 @@ class SearchRepository {
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         includeAllTypeSummary: includeAllTypeSummary,
         skipAnalytics: skipAnalytics,
+        localeContext: _localeContext,
       );
       final response = await _client.search(req);
       final items = <DiscoverResultItem>[];
@@ -132,7 +141,7 @@ class SearchRepository {
                 id: v.contentId,
                 heroMediaAssetId: v.heroMediaAssetId,
                 userId: v.userId,
-                caption: v.caption,
+                caption: v.hasBody() ? localizedDisplayText(v.body) : '',
                 thumbnailUrl: v.thumbnailUrl.isNotEmpty ? v.thumbnailUrl : null,
                 viewCount: v.viewCount.toInt(),
                 likeCount: v.likeCount.toInt(),
@@ -210,5 +219,6 @@ class SearchRepository {
 
 final searchRepositoryProvider = Provider<SearchRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return SearchRepository(transport);
+  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  return SearchRepository(transport, locale: locale);
 });

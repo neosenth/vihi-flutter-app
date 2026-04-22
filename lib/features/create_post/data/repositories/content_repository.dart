@@ -1,8 +1,10 @@
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/content/v1/content.connect.client.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/api_client.dart';
 
 class ContentResult<T> {
@@ -17,10 +19,15 @@ class ContentResult<T> {
 
 class ContentRepository {
   final connect.Transport _transport;
+  final String _sourceLocale;
 
-  ContentRepository(this._transport);
+  ContentRepository(this._transport, {String sourceLocale = 'en'})
+    : _sourceLocale = sourceLocale.trim().isEmpty ? 'en' : sourceLocale.trim();
 
   ContentServiceClient get _client => ContentServiceClient(_transport);
+
+  localizationv1.LocaleContext get _localeContext =>
+      localizationv1.LocaleContext(locale: _sourceLocale);
 
   Future<ContentResult<contentv1.CreateContentDraftResponse>> createDraft({
     required contentv1.ContentType contentType,
@@ -36,7 +43,8 @@ class ContentRepository {
       final request = contentv1.CreateContentDraftRequest(
         contentType: contentType,
         visibility: contentv1.ContentVisibility.CONTENT_VISIBILITY_PUBLIC,
-        caption: caption,
+        bodyText: caption,
+        sourceLocale: _sourceLocale,
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
       );
@@ -74,7 +82,8 @@ class ContentRepository {
     try {
       final request = contentv1.UpdateContentRequest(
         contentId: contentId,
-        caption: caption,
+        bodyText: caption,
+        sourceLocale: _sourceLocale,
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
       );
@@ -120,7 +129,10 @@ class ContentRepository {
   ) async {
     try {
       final response = await _client.getContent(
-        contentv1.GetContentRequest(contentId: contentId),
+        contentv1.GetContentRequest(
+          contentId: contentId,
+          localeContext: _localeContext,
+        ),
       );
       return ContentResult.success(response);
     } on connect.ConnectException catch (e) {
@@ -148,5 +160,6 @@ class ContentRepository {
 
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return ContentRepository(transport);
+  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  return ContentRepository(transport, sourceLocale: locale);
 });

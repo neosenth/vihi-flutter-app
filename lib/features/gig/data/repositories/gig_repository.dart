@@ -1,10 +1,12 @@
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/common/v1/pagination.pb.dart' as commonv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/gig/v1/gig.connect.client.dart';
 
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/api_client.dart';
 
 /// Result wrapper for gig operations.
@@ -20,15 +22,22 @@ class GigResult<T> {
 
 /// Repository for gig service (CreateGig, GetGig, PlaceQuote, GetGigQuotes, etc.).
 class GigRepository {
-  GigRepository(this._transport);
+  GigRepository(this._transport, {String locale = 'en'})
+    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
 
   final connect.Transport _transport;
+  final String _locale;
 
   GigServiceClient get _client => GigServiceClient(_transport);
 
+  localizationv1.LocaleContext get _localeContext =>
+      localizationv1.LocaleContext(locale: _locale);
+
   Future<GigResult<gigv1.GetGigResponse>> getGig(String gigId) async {
     try {
-      final response = await _client.getGig(gigv1.GetGigRequest(gigId: gigId));
+      final response = await _client.getGig(
+        gigv1.GetGigRequest(gigId: gigId, localeContext: _localeContext),
+      );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
       return GigResult.failure(e.message);
@@ -301,6 +310,7 @@ class GigRepository {
         locationName: locationName ?? '',
         estimatedDuration: estimatedDuration ?? '',
         reservationId: reservationId ?? '',
+        sourceLocale: _locale,
       );
       final response = await _client.createGig(request);
       return GigResult.success(response);
@@ -326,6 +336,7 @@ class GigRepository {
   }) async {
     try {
       final request = gigv1.UpdateGigRequest(gigId: gigId);
+      request.sourceLocale = _locale;
       if (title != null) request.title = title;
       if (description != null) request.description = description;
       if (gigType != null) request.gigType = _parseGigType(gigType);
@@ -403,6 +414,7 @@ class GigRepository {
     try {
       final request = gigv1.ListMyPostedGigsRequest(
         pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
+        localeContext: _localeContext,
       );
       if (statusFilter != null && statusFilter.isNotEmpty) {
         request.statusFilter = _parseGigStatus(statusFilter);
@@ -622,5 +634,6 @@ class GigRepository {
 
 final gigRepositoryProvider = Provider<GigRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return GigRepository(transport);
+  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  return GigRepository(transport, locale: locale);
 });

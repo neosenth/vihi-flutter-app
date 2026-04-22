@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 import '../domain/feed_content.dart';
 import '../../create_post/data/repositories/video_repository.dart';
@@ -32,6 +33,23 @@ class FeedPlaybackResolver {
     return isSessionActive == null ? true : isSessionActive(viewerId);
   }
 
+  List<VideoCaptionTrack> _captionTracksFromProto(
+    Iterable<videov1.CaptionTrack> tracks,
+  ) {
+    return tracks
+        .where((track) => track.url.trim().isNotEmpty)
+        .map(
+          (track) => VideoCaptionTrack(
+            locale: track.locale,
+            url: track.url,
+            format: track.format,
+            status: track.status,
+            isSource: track.isSource,
+          ),
+        )
+        .toList(growable: false);
+  }
+
   /// Resolves [mediaAssetIds] to [FeedContent] list. Emits the current list after each
   /// resolution (success or failure) so the UI can update incrementally.
   /// First emission is prefilled from cache when available so reopening is instant.
@@ -61,6 +79,7 @@ class FeedPlaybackResolver {
             hlsUrl: cached.hlsUrl,
             playbackUrlSource: cached.playbackUrlSource,
             thumbnailUrl: cached.thumbnailUrl,
+            captionTracks: cached.captionTracks,
             isResolved: true,
             error: null,
           );
@@ -88,6 +107,7 @@ class FeedPlaybackResolver {
             hlsUrl: cached.hlsUrl,
             playbackUrlSource: cached.playbackUrlSource,
             thumbnailUrl: cached.thumbnailUrl,
+            captionTracks: cached.captionTracks,
             isResolved: true,
             error: null,
           );
@@ -103,6 +123,7 @@ class FeedPlaybackResolver {
           hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
           playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
           thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
+          captionTracks: _captionTracksFromProto(d.captionTracks),
           isResolved: true,
           error: null,
         );
@@ -157,6 +178,7 @@ class FeedPlaybackResolver {
         hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
         playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
+        captionTracks: _captionTracksFromProto(d.captionTracks),
         isResolved: true,
       );
       if (_canUseCache) {

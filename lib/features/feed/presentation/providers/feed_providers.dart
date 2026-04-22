@@ -144,6 +144,9 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
             hlsUrl: playback.hlsUrl,
             playbackUrlSource: playback.playbackUrlSource,
             thumbnailUrl: playback.thumbnailUrl ?? fresh.thumbnailUrl,
+            captionTracks: playback.captionTracks.isNotEmpty
+                ? playback.captionTracks
+                : fresh.captionTracks,
             isResolved: playback.isResolved,
             error: playback.error,
           );
@@ -451,6 +454,9 @@ class ChatSharedFeedTimelineNotifier
           hlsUrl: playback.hlsUrl,
           playbackUrlSource: playback.playbackUrlSource,
           thumbnailUrl: playback.thumbnailUrl ?? video.thumbnailUrl,
+          captionTracks: playback.captionTracks.isNotEmpty
+              ? playback.captionTracks
+              : video.captionTracks,
           isResolved: playback.isResolved,
           error: playback.error,
         );
@@ -1075,6 +1081,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
               playbackUrlSource:
                   resolved.playbackUrlSource ?? base.playbackUrlSource,
               thumbnailUrl: resolved.thumbnailUrl ?? base.thumbnailUrl,
+              captionTracks: resolved.captionTracks.isNotEmpty
+                  ? resolved.captionTracks
+                  : base.captionTracks,
               isResolved: resolved.isResolved || base.isResolved,
               error: resolved.error ?? base.error,
             ),
@@ -1227,6 +1236,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           playbackUrlSource:
               resolved.playbackUrlSource ?? base.playbackUrlSource,
           thumbnailUrl: resolved.thumbnailUrl ?? base.thumbnailUrl,
+          captionTracks: resolved.captionTracks.isNotEmpty
+              ? resolved.captionTracks
+              : base.captionTracks,
           isResolved: resolved.isResolved || base.isResolved,
           error: resolved.error ?? base.error,
         ),

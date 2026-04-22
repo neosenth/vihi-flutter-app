@@ -17,6 +17,8 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
     'displayName': v.displayName,
     'creatorAvatarUrl': v.creatorAvatarUrl,
     'caption': v.caption,
+    'sourceCaption': v.sourceCaption,
+    'isCaptionTranslated': v.isCaptionTranslated,
     'likeCount': v.likeCount,
     'commentCount': v.commentCount,
     'shareCount': v.shareCount,
@@ -29,11 +31,14 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
     'error': v.error,
     'visibility': v.visibility,
     'videoStatus': v.videoStatus,
+    'captionTracks': v.captionTracks.map((track) => track.toJson()).toList(),
     'gigSummary': v.gigSummary == null
         ? null
         : {
             'gigId': v.gigSummary!.gigId,
             'title': v.gigSummary!.title,
+            'sourceTitle': v.gigSummary!.sourceTitle,
+            'isTitleTranslated': v.gigSummary!.isTitleTranslated,
             'estimatedPrice': v.gigSummary!.estimatedPrice,
             'acceptedPrice': v.gigSummary!.acceptedPrice,
             'currency': v.gigSummary!.currency,
@@ -56,6 +61,11 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
       : FeedGigSummary(
           gigId: (gigJson['gigId'] as String?) ?? '',
           title: (gigJson['title'] as String?) ?? '',
+          sourceTitle:
+              (gigJson['sourceTitle'] as String?) ??
+              (gigJson['title'] as String?) ??
+              '',
+          isTitleTranslated: (gigJson['isTitleTranslated'] as bool?) ?? false,
           estimatedPrice: (gigJson['estimatedPrice'] as num?)?.toInt() ?? 0,
           acceptedPrice: (gigJson['acceptedPrice'] as num?)?.toInt() ?? 0,
           currency: (gigJson['currency'] as String?) ?? '',
@@ -86,6 +96,11 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
     displayName: json['displayName'] as String?,
     creatorAvatarUrl: json['creatorAvatarUrl'] as String?,
     caption: (json['caption'] as String?) ?? '',
+    sourceCaption:
+        (json['sourceCaption'] as String?) ??
+        (json['caption'] as String?) ??
+        '',
+    isCaptionTranslated: (json['isCaptionTranslated'] as bool?) ?? false,
     likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
     commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
     shareCount: (json['shareCount'] as num?)?.toInt() ?? 0,
@@ -98,6 +113,13 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
     error: json['error'] as String?,
     visibility: json['visibility'] as String?,
     videoStatus: json['videoStatus'] as String?,
+    captionTracks: ((json['captionTracks'] as List?) ?? const [])
+        .whereType<Map>()
+        .map(
+          (value) => VideoCaptionTrack.fromJson(value.cast<String, dynamic>()),
+        )
+        .whereType<VideoCaptionTrack>()
+        .toList(growable: false),
     gigSummary: gig,
   );
 }

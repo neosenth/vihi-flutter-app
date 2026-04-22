@@ -199,9 +199,16 @@ class VideoPlayerChrome extends ConsumerWidget {
                 onSave: onSave,
                 onMore: onMore,
               ),
-              const SizedBox(height: 12),
-              _CCButton(onTap: () => showClosedCaptionBottomSheet(context)),
-              const SizedBox(height: 10),
+              if (video.captionTracks.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _CCButton(
+                  onTap: () => showClosedCaptionBottomSheet(
+                    context,
+                    video.captionTracks,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
             ],
           ),
         ),
@@ -214,10 +221,13 @@ class VideoPlayerChrome extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Temporarily disable the on-video subtitle overlay because it is
-                // still rendering hardcoded caption text.
-                // _CaptionDisplayOverlay(pool: pool, videoText: video.caption),
-                // const SizedBox(height: 12),
+                if (video.captionTracks.isNotEmpty) ...[
+                  _CaptionDisplayOverlay(
+                    pool: pool,
+                    tracks: video.captionTracks,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 overlayChild,
               ],
             ),
@@ -353,24 +363,42 @@ class _CCButton extends StatelessWidget {
 // ignore: unused_element
 class _CaptionDisplayOverlay extends ConsumerWidget {
   final VideoPlayerPool pool;
-  final String videoText;
+  final List<VideoCaptionTrack> tracks;
 
-  const _CaptionDisplayOverlay({required this.pool, required this.videoText});
+  const _CaptionDisplayOverlay({required this.pool, required this.tracks});
+
+  VideoCaptionTrack? _selectedTrack(String selectedLocale) {
+    if (tracks.isEmpty) return null;
+    final normalized = selectedLocale.trim();
+    if (normalized.isNotEmpty) {
+      for (final track in tracks) {
+        if (track.locale == normalized) {
+          return track;
+        }
+      }
+    }
+    for (final track in tracks) {
+      if (track.isSource) {
+        return track;
+      }
+    }
+    return tracks.first;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final captionsState = ref.watch(videoCaptionsProvider);
     if (!captionsState.isEnabled) return const SizedBox.shrink();
+    final track = _selectedTrack(captionsState.selectedLanguage);
+    if (track == null) return const SizedBox.shrink();
+    final segmentsAsync = ref.watch(captionTrackSegmentsProvider(track.url));
 
     return ValueListenableBuilder<Duration>(
       valueListenable: pool.currentPosition,
       builder: (context, position, _) {
-        final duration = pool.currentDuration.value;
-        final buildingText = getBuildingCaption(
-          videoText,
-          position,
-          duration,
-          captionsState.selectedLanguage,
+        final buildingText = segmentsAsync.maybeWhen(
+          data: (segments) => getCaptionForSegments(segments, position),
+          orElse: () => '',
         );
 
         if (buildingText.isEmpty) return const SizedBox.shrink();

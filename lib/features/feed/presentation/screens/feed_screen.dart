@@ -256,6 +256,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               thumbnailUrl: playback.thumbnailUrl.isNotEmpty
                   ? playback.thumbnailUrl
                   : null,
+              captionTracks: playback.captionTracks
+                  .where((track) => track.url.trim().isNotEmpty)
+                  .map(VideoCaptionTrack.fromVideoProto)
+                  .toList(growable: false),
               isResolved: true,
             );
           },

@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/util/safe_url.dart';
 
 class VideoCaptionsState {
   final bool isEnabled;
@@ -107,6 +110,93 @@ const Map<String, String> mockCaptionsData = {
 };
 
 final Map<String, List<CaptionSegment>> _parsedMockSegmentsCache = {};
+const int _maxCaptionTrackBytes = 2 * 1024 * 1024;
+
+final captionTrackSegmentsProvider = FutureProvider.autoDispose
+    .family<List<CaptionSegment>, String>((ref, url) async {
+      final safeUrl = SafeUrl.sanitizeNetworkUrl(url);
+      if (safeUrl == null) {
+        return const <CaptionSegment>[];
+      }
+      final uri = Uri.parse(safeUrl);
+      final response = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return const <CaptionSegment>[];
+      }
+      if (response.bodyBytes.length > _maxCaptionTrackBytes) {
+        return const <CaptionSegment>[];
+      }
+      return parseWebVtt(utf8.decode(response.bodyBytes, allowMalformed: true));
+    });
+
+List<CaptionSegment> parseWebVtt(String input) {
+  final lines = const LineSplitter().convert(input.replaceAll('\r\n', '\n'));
+  final segments = <CaptionSegment>[];
+  var index = 0;
+  while (index < lines.length) {
+    final line = lines[index].trim();
+    if (line.isEmpty || line == 'WEBVTT' || line.startsWith('NOTE')) {
+      index++;
+      continue;
+    }
+    var timingLine = line;
+    if (!timingLine.contains('-->') && index + 1 < lines.length) {
+      index++;
+      timingLine = lines[index].trim();
+    }
+    if (!timingLine.contains('-->')) {
+      index++;
+      continue;
+    }
+    final parts = timingLine.split('-->');
+    final start = _parseVttTimestamp(parts.first.trim());
+    final end = _parseVttTimestamp(
+      parts.last.trim().split(RegExp(r'\s+')).first,
+    );
+    index++;
+    final textLines = <String>[];
+    while (index < lines.length && lines[index].trim().isNotEmpty) {
+      textLines.add(lines[index].trim());
+      index++;
+    }
+    if (start != null && end != null && textLines.isNotEmpty) {
+      segments.add(
+        CaptionSegment(
+          start: start.inMilliseconds / 1000.0,
+          end: end.inMilliseconds / 1000.0,
+          text: textLines.join('\n'),
+        ),
+      );
+    }
+  }
+  return segments;
+}
+
+Duration? _parseVttTimestamp(String value) {
+  final match = RegExp(
+    r'^(?:(\d{2,}):)?(\d{2}):(\d{2})[.,](\d{3})$',
+  ).firstMatch(value);
+  if (match == null) return null;
+  final hours = int.tryParse(match.group(1) ?? '0') ?? 0;
+  final minutes = int.tryParse(match.group(2) ?? '0') ?? 0;
+  final seconds = int.tryParse(match.group(3) ?? '0') ?? 0;
+  final milliseconds = int.tryParse(match.group(4) ?? '0') ?? 0;
+  return Duration(
+    hours: hours,
+    minutes: minutes,
+    seconds: seconds,
+    milliseconds: milliseconds,
+  );
+}
+
+String getCaptionForSegments(List<CaptionSegment> segments, Duration position) {
+  final currentTime = position.inMilliseconds / 1000.0;
+  final segment = segments.cast<CaptionSegment?>().firstWhere(
+    (s) => s != null && currentTime >= s.start && currentTime <= s.end,
+    orElse: () => null,
+  );
+  return segment?.text ?? '';
+}
 
 /// Returns a caption based on the current video position using a JSON payload.
 String getBuildingCaption(

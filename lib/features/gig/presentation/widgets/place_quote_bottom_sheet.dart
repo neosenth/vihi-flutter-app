@@ -8,6 +8,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
+import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
@@ -119,6 +120,12 @@ class _PlaceQuoteSheetContentState
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
+          final gigTitle = gig.hasTitle()
+              ? localizedDisplayText(gig.title)
+              : '';
+          final gigDescription = gig.hasDescription()
+              ? localizedDisplayText(gig.description)
+              : '';
           final gigTypeStyle = gigTypeVisualStyle(gig.gigType);
           final isClient = auth?.user?.id == gig.clientId;
           final isOpen = gig.status == gigv1.GigStatus.GIG_STATUS_OPEN;
@@ -136,21 +143,21 @@ class _PlaceQuoteSheetContentState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                gig.title,
+                gigTitle,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-              if (gig.description.isNotEmpty &&
-                  gig.description.trim() != gig.title.trim()) ...[
+              if (gigDescription.isNotEmpty &&
+                  gigDescription.trim() != gigTitle.trim()) ...[
                 const SizedBox(height: 8),
                 Text(
-                  gig.description.trim().startsWith(gig.title.trim())
-                      ? gig.description
+                  gigDescription.trim().startsWith(gigTitle.trim())
+                      ? gigDescription
                             .trim()
-                            .substring(gig.title.trim().length)
+                            .substring(gigTitle.trim().length)
                             .trim()
-                      : gig.description,
+                      : gigDescription,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],

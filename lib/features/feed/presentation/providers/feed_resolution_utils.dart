@@ -74,6 +74,9 @@ Future<FeedContent> hydrateReadyFeedContent(
     hlsUrl: playback.hlsUrl ?? enriched.hlsUrl,
     playbackUrlSource: playback.playbackUrlSource ?? enriched.playbackUrlSource,
     thumbnailUrl: playback.thumbnailUrl ?? enriched.thumbnailUrl,
+    captionTracks: playback.captionTracks.isNotEmpty
+        ? playback.captionTracks
+        : enriched.captionTracks,
     isResolved: playback.isResolved || enriched.isResolved,
     error: playback.error,
   );

@@ -1,9 +1,11 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
 
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/api_client.dart';
 
 /// Result wrapper for feed operations.
@@ -20,10 +22,15 @@ class FeedResult<T> {
 /// Repository for feed service (GetForYouFeed, GetFollowingFeed, GetCreatorFeed).
 class FeedRepository {
   final Transport _transport;
+  final String _locale;
 
-  FeedRepository(this._transport);
+  FeedRepository(this._transport, {String locale = 'en'})
+    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
 
   FeedServiceClient get _client => FeedServiceClient(_transport);
+
+  localizationv1.LocaleContext get _localeContext =>
+      localizationv1.LocaleContext(locale: _locale);
 
   /// Get For You Page feed.
   Future<FeedResult<feedv1.GetForYouFeedResponse>> getForYouFeed({
@@ -37,6 +44,7 @@ class FeedRepository {
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         includeSeen: includeSeen,
         userLocation: userLocation,
+        localeContext: _localeContext,
       );
       final response = await _client.getForYouFeed(request);
       return FeedResult.success(response);
@@ -59,6 +67,7 @@ class FeedRepository {
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         includeSeen: includeSeen,
         userLocation: userLocation,
+        localeContext: _localeContext,
       );
       final response = await _client.getFollowingFeed(request);
       return FeedResult.success(response);
@@ -83,6 +92,7 @@ class FeedRepository {
       final request = feedv1.GetCreatorFeedRequest(
         creatorId: creatorId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        localeContext: _localeContext,
       );
       final response = await _client.getCreatorFeed(request);
       return FeedResult.success(response);
@@ -104,6 +114,7 @@ class FeedRepository {
         pagination: (page != null && pageSize != null)
             ? common.PaginationRequest(page: page, pageSize: pageSize)
             : null,
+        localeContext: _localeContext,
       );
       final response = await _client.getDiscoverHome(request);
       return FeedResult.success(response);
@@ -125,6 +136,7 @@ class FeedRepository {
         sectionType: sectionType,
         userLocation: userLocation,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        localeContext: _localeContext,
       );
       final response = await _client.getDiscoverSection(request);
       return FeedResult.success(response);
@@ -145,6 +157,7 @@ class FeedRepository {
       final request = feedv1.GetBookmarkFeedRequest(
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         collectionId: collectionId ?? '',
+        localeContext: _localeContext,
       );
       final response = await _client.getBookmarkFeed(request);
       return FeedResult.success(response);
@@ -171,6 +184,7 @@ class FeedRepository {
         creatorId: creatorId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         statusFilter: statusFilter,
+        localeContext: _localeContext,
       );
       final response = await _client.getGigPostedFeed(request);
       return FeedResult.success(response);
@@ -197,6 +211,7 @@ class FeedRepository {
         userId: userId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         statusFilter: statusFilter,
+        localeContext: _localeContext,
       );
       final response = await _client.getGigDoneFeed(request);
       return FeedResult.success(response);
@@ -215,7 +230,10 @@ class FeedRepository {
     }
     try {
       final response = await _client.getFeedItem(
-        feedv1.GetFeedItemRequest(contentId: contentId),
+        feedv1.GetFeedItemRequest(
+          contentId: contentId,
+          localeContext: _localeContext,
+        ),
       );
       return FeedResult.success(response);
     } on ConnectException catch (e) {
@@ -265,5 +283,6 @@ class FeedRepository {
 /// Provider for FeedRepository.
 final feedRepositoryProvider = Provider<FeedRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return FeedRepository(transport);
+  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  return FeedRepository(transport, locale: locale);
 });

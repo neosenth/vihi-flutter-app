@@ -1,11 +1,14 @@
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../../core/l10n/localized_text_value.dart';
 import '../../feed/domain/feed_content.dart';
 import '../../gig/domain/gig_type.dart';
 
 FeedContent feedProtoToDomain(feedv1.FeedItem p) {
   final creator = p.hasCreator() ? p.creator : null;
-  final caption = p.hasCaption() && p.caption.isNotEmpty ? p.caption : '';
+  final body = p.hasBody() ? p.body : null;
+  final caption = body == null ? '' : localizedDisplayText(body);
+  final sourceCaption = body == null ? '' : localizedSourceText(body);
   final hlsUrl = p.hasHlsUrl() && p.hlsUrl.isNotEmpty ? p.hlsUrl : null;
   final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty
       ? p.thumbnailUrl
@@ -24,6 +27,8 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
     displayName: creator?.displayName,
     creatorAvatarUrl: creator?.avatarUrl,
     caption: caption,
+    sourceCaption: sourceCaption,
+    isCaptionTranslated: body != null && localizedIsTranslated(body),
     hlsUrl: hlsUrl,
     playbackUrlSource: hlsUrl != null ? 'inline_hls' : null,
     thumbnailUrl: thumbnailUrl,
@@ -44,9 +49,12 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
 }
 
 FeedGigSummary gigSummaryFromProto(feedv1.GigSummary j) {
+  final title = j.hasTitle() ? j.title : null;
   return FeedGigSummary(
     gigId: j.gigId,
-    title: j.title,
+    title: title == null ? '' : localizedDisplayText(title),
+    sourceTitle: title == null ? '' : localizedSourceText(title),
+    isTitleTranslated: title != null && localizedIsTranslated(title),
     estimatedPrice: j.estimatedPrice.toInt(),
     acceptedPrice: j.acceptedPrice.toInt(),
     currency: j.currency,

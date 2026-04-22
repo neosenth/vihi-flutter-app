@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:vihi/features/video_player/domain/feed_content_mappers.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 void main() {
@@ -11,7 +12,12 @@ void main() {
         contentId: 'content-1',
         heroMediaAssetId: 'video-1',
         creatorId: 'creator-1',
-        caption: 'Caption present',
+        body: localizationv1.LocalizedText(
+          sourceLocale: 'en',
+          displayLocale: 'en',
+          sourceText: 'Caption present',
+          displayText: 'Caption present',
+        ),
         thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
         viewCount: Int64(17),
       );
