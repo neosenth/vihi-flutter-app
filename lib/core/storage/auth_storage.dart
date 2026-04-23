@@ -16,6 +16,7 @@ class AuthStorageKeys {
   static const String onboardingCompleted = 'onboarding_completed';
   static const String mediaToken = 'media_token';
   static const String notificationDeviceId = 'notification_device_id';
+  static const String installDeviceId = 'install_device_id';
 }
 
 /// Secure storage for auth tokens and user data
@@ -222,6 +223,21 @@ class AuthStorage {
     );
   }
 
+  // Stable app-install device ID. Preserved across logout; reset only on app data clear/reinstall.
+  Future<String?> getInstallDeviceId() async {
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.installDeviceId),
+    );
+  }
+
+  Future<void> setInstallDeviceId(String deviceId) async {
+    await _writeGuarded(
+      () =>
+          _storage.write(key: AuthStorageKeys.installDeviceId, value: deviceId),
+    );
+  }
+
   // Save all auth data at once
   Future<void> saveAuthData({
     required String accessToken,
@@ -270,9 +286,24 @@ class AuthStorage {
     return expiresAt.isAfter(DateTime.now());
   }
 
-  // Clear all auth data
+  // Clear all auth data. Keep installDeviceId so future sessions on the same
+  // app install can be correlated without creating a fresh login device ID.
   Future<void> clearAll() async {
-    await _writeGuarded(_storage.deleteAll);
+    await _writeGuarded(
+      () => Future.wait([
+        _storage.delete(key: AuthStorageKeys.accessToken),
+        _storage.delete(key: AuthStorageKeys.refreshToken),
+        _storage.delete(key: AuthStorageKeys.userId),
+        _storage.delete(key: AuthStorageKeys.username),
+        _storage.delete(key: AuthStorageKeys.displayName),
+        _storage.delete(key: AuthStorageKeys.avatarUrl),
+        _storage.delete(key: AuthStorageKeys.expiresAt),
+        _storage.delete(key: AuthStorageKeys.isNewUser),
+        _storage.delete(key: AuthStorageKeys.onboardingCompleted),
+        _storage.delete(key: AuthStorageKeys.mediaToken),
+        _storage.delete(key: AuthStorageKeys.notificationDeviceId),
+      ]),
+    );
   }
 }
 

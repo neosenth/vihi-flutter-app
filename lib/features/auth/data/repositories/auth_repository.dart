@@ -1,13 +1,12 @@
 import 'package:connectrpc/connect.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
-import 'package:uuid/uuid.dart';
 
+import '../../../../core/device/app_device_metadata.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../../../core/services/telemetry_service.dart';
@@ -27,8 +26,9 @@ class AuthResult<T> {
 class AuthRepository {
   final Transport _transport;
   final AuthStorage _storage;
+  final AppDeviceMetadataService _deviceMetadata;
 
-  AuthRepository(this._transport, this._storage);
+  AuthRepository(this._transport, this._storage, this._deviceMetadata);
 
   /// Create a new UserServiceClient for API calls
   UserServiceClient get _userService => UserServiceClient(_transport);
@@ -39,20 +39,21 @@ class AuthRepository {
   /// Register FCM token with notification service. Only runs when user is logged in.
   Future<AuthResult<void>> updateFcmToken(String token) async {
     try {
+      final fcmToken = token.trim();
+      if (fcmToken.isEmpty) {
+        return AuthResult.success(null);
+      }
       final userId = await _storage.getUserId();
       if (userId == null || userId.isEmpty) {
         return AuthResult.success(null);
       }
-      final deviceType = defaultTargetPlatform == TargetPlatform.android
-          ? notif.DeviceType.DEVICE_TYPE_ANDROID
-          : defaultTargetPlatform == TargetPlatform.iOS
-          ? notif.DeviceType.DEVICE_TYPE_IOS
-          : notif.DeviceType.DEVICE_TYPE_WEB;
+      final metadata = await _deviceMetadata.load();
+      final deviceType = _notificationDeviceType(metadata.targetPlatform);
       final request = notif.RegisterDeviceRequest(
-        fcmToken: token,
+        fcmToken: fcmToken,
         deviceType: deviceType,
-        deviceName: 'Flutter App',
-        appVersion: '',
+        deviceName: metadata.deviceName,
+        appVersion: metadata.appVersion,
       );
       final response = await _notificationService.registerDevice(request);
       if (response.deviceId.isNotEmpty) {
@@ -87,15 +88,13 @@ class AuthRepository {
     required String code,
   }) async {
     try {
-      // Generate device ID if not exists
-      final deviceId = const Uuid().v4();
-      final deviceName = 'Flutter App'; // Could detect device info here
+      final metadata = await _deviceMetadata.load();
 
       final request = VerifyPhoneLoginOTPRequest(
         phone: phoneNumber,
         code: code,
-        deviceId: deviceId,
-        deviceName: deviceName,
+        deviceId: metadata.installDeviceId,
+        deviceName: metadata.deviceName,
       );
 
       final response = await _userService.verifyPhoneLoginOTP(request);
@@ -133,13 +132,12 @@ class AuthRepository {
   /// Google OAuth authentication
   Future<AuthResult<GoogleAuthResponse>> googleAuth(String idToken) async {
     try {
-      final deviceId = const Uuid().v4();
-      final deviceName = 'Flutter App';
+      final metadata = await _deviceMetadata.load();
 
       final request = GoogleAuthRequest(
         idToken: idToken,
-        deviceId: deviceId,
-        deviceName: deviceName,
+        deviceId: metadata.installDeviceId,
+        deviceName: metadata.deviceName,
       );
 
       final response = await _userService.googleAuth(request);
@@ -272,5 +270,14 @@ class AuthRepository {
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final transport = ref.watch(transportProvider);
   final storage = ref.watch(authStorageProvider);
-  return AuthRepository(transport, storage);
+  final deviceMetadata = ref.watch(appDeviceMetadataProvider);
+  return AuthRepository(transport, storage, deviceMetadata);
 });
+
+notif.DeviceType _notificationDeviceType(TargetPlatform platform) {
+  return switch (platform) {
+    TargetPlatform.android => notif.DeviceType.DEVICE_TYPE_ANDROID,
+    TargetPlatform.iOS => notif.DeviceType.DEVICE_TYPE_IOS,
+    _ => notif.DeviceType.DEVICE_TYPE_WEB,
+  };
+}

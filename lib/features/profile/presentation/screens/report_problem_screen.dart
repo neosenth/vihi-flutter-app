@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/device/app_device_metadata.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
@@ -16,7 +15,6 @@ import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../providers/app_version_provider.dart';
 
 /// Design colors for Report Problem screen
 class _ReportProblemColors {
@@ -132,10 +130,14 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
     final repository = ref.read(profileRepositoryProvider);
     final localeTag = Localizations.localeOf(context).toLanguageTag();
     var appVersion = '';
+    var platform = '';
     try {
-      appVersion = await ref.read(appVersionProvider.future);
+      final metadata = await ref.read(appDeviceMetadataProvider).load();
+      appVersion = metadata.appVersion;
+      platform = metadata.platform;
     } catch (_) {
       appVersion = '';
+      platform = '';
     }
 
     final result = await repository.submitSupportTicket(
@@ -143,7 +145,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
       description: _descriptionController.text,
       attachmentPaths: _attachments.map((file) => file.path).toList(),
       appVersion: appVersion,
-      platform: Platform.operatingSystem,
+      platform: platform,
       locale: localeTag,
       entryPoint: 'contact_support_report_problem',
     );
