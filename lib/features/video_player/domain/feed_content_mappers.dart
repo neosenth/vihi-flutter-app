@@ -1,3 +1,4 @@
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../core/l10n/localized_text_value.dart';
@@ -29,6 +30,13 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
     caption: caption,
     sourceCaption: sourceCaption,
     isCaptionTranslated: body != null && localizedIsTranslated(body),
+    captionSourceLocale: body == null ? '' : localizedSourceLocale(body),
+    captionDisplayLocale: body == null ? '' : localizedDisplayLocale(body),
+    captionAvailability: body == null
+        ? localizationv1
+              .TranslationAvailability
+              .TRANSLATION_AVAILABILITY_UNSPECIFIED
+        : localizedAvailability(body),
     hlsUrl: hlsUrl,
     playbackUrlSource: hlsUrl != null ? 'inline_hls' : null,
     thumbnailUrl: thumbnailUrl,
@@ -55,6 +63,13 @@ FeedGigSummary gigSummaryFromProto(feedv1.GigSummary j) {
     title: title == null ? '' : localizedDisplayText(title),
     sourceTitle: title == null ? '' : localizedSourceText(title),
     isTitleTranslated: title != null && localizedIsTranslated(title),
+    titleSourceLocale: title == null ? '' : localizedSourceLocale(title),
+    titleDisplayLocale: title == null ? '' : localizedDisplayLocale(title),
+    titleAvailability: title == null
+        ? localizationv1
+              .TranslationAvailability
+              .TRANSLATION_AVAILABILITY_UNSPECIFIED
+        : localizedAvailability(title),
     estimatedPrice: j.estimatedPrice.toInt(),
     acceptedPrice: j.acceptedPrice.toInt(),
     currency: j.currency,

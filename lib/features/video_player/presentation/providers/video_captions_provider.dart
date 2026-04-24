@@ -3,20 +3,59 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/util/safe_url.dart';
+import '../../../feed/domain/feed_content.dart';
 
 class VideoCaptionsState {
   final bool isEnabled;
-  final String selectedLanguage;
+  final String selectedLocale;
 
-  VideoCaptionsState({
-    this.isEnabled = true,
-    this.selectedLanguage = 'English (Default)',
-  });
+  VideoCaptionsState({this.isEnabled = true, this.selectedLocale = ''});
 
-  VideoCaptionsState copyWith({bool? isEnabled, String? selectedLanguage}) {
+  bool get isAutoSelecting => selectedLocale.trim().isEmpty;
+
+  String effectiveSelectedLocale(
+    String appLocale,
+    List<VideoCaptionTrack> tracks,
+  ) {
+    if (tracks.isEmpty) return '';
+    final manual = selectedLocale.trim().toLowerCase();
+    if (manual.isNotEmpty) {
+      for (final track in tracks) {
+        if (_sameLocaleTag(track.locale, manual)) {
+          return track.locale;
+        }
+      }
+      for (final track in tracks) {
+        if (_sameLanguage(track.locale, manual)) {
+          return track.locale;
+        }
+      }
+    }
+    final target = _normalizeLocaleTag(appLocale);
+    if (target.isNotEmpty) {
+      for (final track in tracks) {
+        if (_sameLocaleTag(track.locale, target)) {
+          return track.locale;
+        }
+      }
+      for (final track in tracks) {
+        if (_sameLanguage(track.locale, target)) {
+          return track.locale;
+        }
+      }
+    }
+    for (final track in tracks) {
+      if (track.isSource) {
+        return track.locale;
+      }
+    }
+    return tracks.first.locale;
+  }
+
+  VideoCaptionsState copyWith({bool? isEnabled, String? selectedLocale}) {
     return VideoCaptionsState(
       isEnabled: isEnabled ?? this.isEnabled,
-      selectedLanguage: selectedLanguage ?? this.selectedLanguage,
+      selectedLocale: selectedLocale ?? this.selectedLocale,
     );
   }
 }
@@ -31,8 +70,16 @@ class VideoCaptionsNotifier extends Notifier<VideoCaptionsState> {
     state = state.copyWith(isEnabled: value);
   }
 
+  void setLocale(String locale) {
+    state = state.copyWith(selectedLocale: locale.trim().toLowerCase());
+  }
+
   void setLanguage(String language) {
-    state = state.copyWith(selectedLanguage: language);
+    setLocale(language);
+  }
+
+  void useAutoSelection() {
+    state = state.copyWith(selectedLocale: '');
   }
 }
 
@@ -128,6 +175,30 @@ final captionTrackSegmentsProvider = FutureProvider.autoDispose
       }
       return parseWebVtt(utf8.decode(response.bodyBytes, allowMalformed: true));
     });
+
+String _normalizeLocaleTag(String locale) {
+  final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
+  if (normalized.isEmpty) return '';
+  return normalized;
+}
+
+String _languageCode(String locale) {
+  final normalized = _normalizeLocaleTag(locale);
+  if (normalized.isEmpty) return '';
+  return normalized.split('-').first;
+}
+
+bool _sameLocaleTag(String a, String b) {
+  final left = _normalizeLocaleTag(a);
+  final right = _normalizeLocaleTag(b);
+  return left.isNotEmpty && right.isNotEmpty && left == right;
+}
+
+bool _sameLanguage(String a, String b) {
+  final left = _languageCode(a);
+  final right = _languageCode(b);
+  return left.isNotEmpty && right.isNotEmpty && left == right;
+}
 
 List<CaptionSegment> parseWebVtt(String input) {
   final lines = const LineSplitter().convert(input.replaceAll('\r\n', '\n'));

@@ -17,6 +17,9 @@ void main() {
           displayLocale: 'en',
           sourceText: 'Caption present',
           displayText: 'Caption present',
+          availability: localizationv1
+              .TranslationAvailability
+              .TRANSLATION_AVAILABILITY_SOURCE,
         ),
         thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
         viewCount: Int64(17),
@@ -32,6 +35,12 @@ void main() {
       expect(video.playbackUrlSource, isNull);
       expect(video.thumbnailUrl, isNotNull);
       expect(video.isResolved, isFalse);
+      expect(video.captionSourceLocale, 'en');
+      expect(video.captionDisplayLocale, 'en');
+      expect(
+        video.captionAvailability,
+        localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_SOURCE,
+      );
     },
   );
 
@@ -50,5 +59,35 @@ void main() {
     expect(video.hlsUrl, isNotNull);
     expect(video.playbackUrlSource, 'inline_hls');
     expect(video.isResolved, isTrue);
+  });
+
+  test('feedProtoToDomain preserves pending localized text metadata', () {
+    final proto = feedv1.FeedItem(
+      contentId: 'content-pending',
+      heroMediaAssetId: 'video-pending',
+      body: localizationv1.LocalizedText(
+        sourceLocale: 'en',
+        displayLocale: 'hi',
+        sourceText: 'Original',
+        displayText: 'Original',
+        isTranslated: false,
+        availability: localizationv1
+            .TranslationAvailability
+            .TRANSLATION_AVAILABILITY_PENDING,
+      ),
+    );
+
+    final video = feedProtoToDomain(proto);
+
+    expect(video.caption, 'Original');
+    expect(video.sourceCaption, 'Original');
+    expect(video.isCaptionTranslated, isFalse);
+    expect(video.captionSourceLocale, 'en');
+    expect(video.captionDisplayLocale, 'hi');
+    expect(
+      video.captionAvailability,
+      localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_PENDING,
+    );
+    expect(video.needsTextLocalizationRefresh('hi'), isTrue);
   });
 }

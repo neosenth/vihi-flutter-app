@@ -1,3 +1,4 @@
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
@@ -82,6 +83,11 @@ class FeedGigSummary {
     this.title = '',
     this.sourceTitle = '',
     this.isTitleTranslated = false,
+    this.titleSourceLocale = '',
+    this.titleDisplayLocale = '',
+    this.titleAvailability = localizationv1
+        .TranslationAvailability
+        .TRANSLATION_AVAILABILITY_UNSPECIFIED,
     this.estimatedPrice = 0,
     this.acceptedPrice = 0,
     this.currency = '',
@@ -99,6 +105,9 @@ class FeedGigSummary {
   final String title;
   final String sourceTitle;
   final bool isTitleTranslated;
+  final String titleSourceLocale;
+  final String titleDisplayLocale;
+  final localizationv1.TranslationAvailability titleAvailability;
   final int estimatedPrice;
   final int acceptedPrice;
   final String currency;
@@ -116,6 +125,9 @@ class FeedGigSummary {
     String? title,
     String? sourceTitle,
     bool? isTitleTranslated,
+    String? titleSourceLocale,
+    String? titleDisplayLocale,
+    localizationv1.TranslationAvailability? titleAvailability,
     int? estimatedPrice,
     int? acceptedPrice,
     String? currency,
@@ -133,6 +145,9 @@ class FeedGigSummary {
       title: title ?? this.title,
       sourceTitle: sourceTitle ?? this.sourceTitle,
       isTitleTranslated: isTitleTranslated ?? this.isTitleTranslated,
+      titleSourceLocale: titleSourceLocale ?? this.titleSourceLocale,
+      titleDisplayLocale: titleDisplayLocale ?? this.titleDisplayLocale,
+      titleAvailability: titleAvailability ?? this.titleAvailability,
       estimatedPrice: estimatedPrice ?? this.estimatedPrice,
       acceptedPrice: acceptedPrice ?? this.acceptedPrice,
       currency: currency ?? this.currency,
@@ -155,6 +170,21 @@ class FeedGigSummary {
 
   String titleFor({required bool showOriginal}) {
     return showOriginal && hasTranslatedTitle ? sourceTitle : title;
+  }
+
+  bool get hasPendingTitleLocalization =>
+      titleAvailability ==
+      localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_PENDING;
+
+  bool get hasFailedTitleLocalization =>
+      titleAvailability ==
+      localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_FAILED;
+
+  bool needsTitleLocalizationRefresh(String currentLocale) {
+    if (!hasPendingTitleLocalization) return false;
+    final target = _normalizeLocaleCode(currentLocale);
+    if (target.isEmpty) return false;
+    return !_sameLocale(titleSourceLocale, target);
   }
 }
 
@@ -188,6 +218,9 @@ class FeedContent {
   final String caption;
   final String sourceCaption;
   final bool isCaptionTranslated;
+  final String captionSourceLocale;
+  final String captionDisplayLocale;
+  final localizationv1.TranslationAvailability captionAvailability;
   final int viewCount;
   final int likeCount;
   final int commentCount;
@@ -229,6 +262,11 @@ class FeedContent {
     this.caption = '',
     this.sourceCaption = '',
     this.isCaptionTranslated = false,
+    this.captionSourceLocale = '',
+    this.captionDisplayLocale = '',
+    this.captionAvailability = localizationv1
+        .TranslationAvailability
+        .TRANSLATION_AVAILABILITY_UNSPECIFIED,
     this.viewCount = 0,
     this.likeCount = 0,
     this.commentCount = 0,
@@ -262,6 +300,9 @@ class FeedContent {
     String? caption,
     String? sourceCaption,
     bool? isCaptionTranslated,
+    String? captionSourceLocale,
+    String? captionDisplayLocale,
+    localizationv1.TranslationAvailability? captionAvailability,
     int? viewCount,
     int? likeCount,
     int? commentCount,
@@ -294,6 +335,9 @@ class FeedContent {
       caption: caption ?? this.caption,
       sourceCaption: sourceCaption ?? this.sourceCaption,
       isCaptionTranslated: isCaptionTranslated ?? this.isCaptionTranslated,
+      captionSourceLocale: captionSourceLocale ?? this.captionSourceLocale,
+      captionDisplayLocale: captionDisplayLocale ?? this.captionDisplayLocale,
+      captionAvailability: captionAvailability ?? this.captionAvailability,
       viewCount: viewCount ?? this.viewCount,
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
@@ -344,6 +388,11 @@ class FeedContent {
       caption: o.caption ?? caption,
       sourceCaption: o.caption ?? sourceCaption,
       isCaptionTranslated: o.caption != null ? false : isCaptionTranslated,
+      captionAvailability: o.caption != null
+          ? localizationv1
+                .TranslationAvailability
+                .TRANSLATION_AVAILABILITY_SOURCE
+          : captionAvailability,
     );
     if (!isGigPost || gigSummary == null) {
       return merged;
@@ -355,6 +404,11 @@ class FeedContent {
         isTitleTranslated: o.gigTitle != null
             ? false
             : gigSummary!.isTitleTranslated,
+        titleAvailability: o.gigTitle != null
+            ? localizationv1
+                  .TranslationAvailability
+                  .TRANSLATION_AVAILABILITY_SOURCE
+            : gigSummary!.titleAvailability,
         estimatedPrice: o.estimatedPrice ?? gigSummary!.estimatedPrice,
         currency: o.currency ?? gigSummary!.currency,
         gigType: o.gigType ?? gigSummary!.gigType,
@@ -419,6 +473,33 @@ class FeedContent {
   bool get hasTranslatedContent =>
       hasTranslatedCaption || (gigSummary?.hasTranslatedTitle ?? false);
 
+  bool get hasPendingTextLocalization =>
+      captionAvailability ==
+          localizationv1
+              .TranslationAvailability
+              .TRANSLATION_AVAILABILITY_PENDING ||
+      (gigSummary?.hasPendingTitleLocalization ?? false);
+
+  bool get hasFailedTextLocalization =>
+      captionAvailability ==
+          localizationv1
+              .TranslationAvailability
+              .TRANSLATION_AVAILABILITY_FAILED ||
+      (gigSummary?.hasFailedTitleLocalization ?? false);
+
+  bool needsTextLocalizationRefresh(String currentLocale) {
+    final target = _normalizeLocaleCode(currentLocale);
+    if (target.isEmpty) return false;
+    final captionPending =
+        captionAvailability ==
+            localizationv1
+                .TranslationAvailability
+                .TRANSLATION_AVAILABILITY_PENDING &&
+        !_sameLocale(captionSourceLocale, target);
+    return captionPending ||
+        (gigSummary?.needsTitleLocalizationRefresh(target) ?? false);
+  }
+
   String captionFor({required bool showOriginal}) {
     return showOriginal && hasTranslatedCaption ? sourceCaption : caption;
   }
@@ -428,4 +509,16 @@ class FeedContent {
     if (summary == null) return '';
     return summary.titleFor(showOriginal: showOriginal);
   }
+}
+
+String _normalizeLocaleCode(String locale) {
+  final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
+  if (normalized.isEmpty) return '';
+  return normalized.split('-').first;
+}
+
+bool _sameLocale(String a, String b) {
+  final left = _normalizeLocaleCode(a);
+  final right = _normalizeLocaleCode(b);
+  return left.isNotEmpty && right.isNotEmpty && left == right;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/domain/feed_content.dart';
@@ -389,7 +390,12 @@ class _CaptionDisplayOverlay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final captionsState = ref.watch(videoCaptionsProvider);
     if (!captionsState.isEnabled) return const SizedBox.shrink();
-    final track = _selectedTrack(captionsState.selectedLanguage);
+    final appLocale = ref.watch(currentLocaleProvider).toLanguageTag();
+    final selectedLocale = captionsState.effectiveSelectedLocale(
+      appLocale,
+      tracks,
+    );
+    final track = _selectedTrack(selectedLocale);
     if (track == null) return const SizedBox.shrink();
     final segmentsAsync = ref.watch(captionTrackSegmentsProvider(track.url));
 

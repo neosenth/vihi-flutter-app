@@ -143,6 +143,18 @@ class FeedPlaybackCache {
     );
   }
 
+  Future<void> evict({
+    required String viewerId,
+    required String mediaAssetId,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || mediaAssetId.isEmpty) return;
+    await _database.featureCacheDao.deleteEntry(
+      namespace: _namespaceForViewer(normalizedViewerId),
+      entryKey: mediaAssetId,
+    );
+  }
+
   Future<void> clearForViewer(String viewerId) async {
     final normalizedViewerId = viewerId.trim();
     if (normalizedViewerId.isEmpty) return;

@@ -9,9 +9,11 @@ import 'package:uuid/uuid.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../app.dart';
 
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
@@ -25,6 +27,10 @@ import '../../core/playback_lifecycle_coordinator.dart';
 import '../../core/video_playback_preload_service.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_comment.dart';
+import '../../../feed/presentation/providers/feed_providers.dart'
+    show feedPlaybackResolverProvider;
+import '../../../feed/data/repositories/feed_repository.dart'
+    show feedRepositoryProvider;
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../interaction/presentation/content_behavioral_tracker.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
@@ -33,6 +39,7 @@ import '../../../search/presentation/discover_route_args.dart';
 import '../../../interaction/presentation/widgets/unified_share_sheet.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_playback_preload_provider.dart';
+import '../../domain/feed_content_mappers.dart';
 import 'content_comments_bottom_sheet.dart'
     show showContentCommentsBottomSheet, isContentCommentSheetOpen;
 import 'playback_bottom_sheet_actions.dart';
@@ -217,7 +224,27 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   bool? _lastEffectiveVisibility;
   String? _lastPoolOwnerId;
   bool _didApplySurfaceOpenStart = false;
+  bool _readinessPollingPaused = false;
+  bool _readinessSyncScheduled = false;
+  List<FeedContent> _pendingReadinessVideos = const [];
+  int _pendingReadinessIndex = 0;
+  String _pendingReadinessLocale = 'en';
+  bool _pendingReadinessImmediateCurrent = false;
+  String _readinessLocale = 'en';
+  final Map<String, FeedContent> _readinessOverrides = <String, FeedContent>{};
+  final Map<String, Timer> _readinessTimers = <String, Timer>{};
+  final Map<String, int> _readinessAttempts = <String, int>{};
+  final Set<String> _readinessInFlight = <String>{};
+  final Set<String> _watchedReadinessKeys = <String>{};
   static const int _loadMoreThreshold = 4;
+  static const int _readinessNeighborRadius = 1;
+  static const List<Duration> _readinessBackoff = <Duration>[
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 45),
+    Duration(minutes: 2),
+    Duration(minutes: 5),
+  ];
   static const Duration _viewProgressThrottle = Duration(seconds: 2);
   static const Uuid _uuid = Uuid();
   int _viewStartSequence = 0;
@@ -285,6 +312,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         ),
       );
       unawaited(_flushBehavioralTracker());
+      _readinessPollingPaused = true;
+      _cancelReadinessTimers();
+    } else if (state == AppLifecycleState.resumed) {
+      _readinessPollingPaused = false;
+      _scheduleReadinessSync(
+        videos: _latestVideos,
+        currentIndex: _currentPageIndex,
+        locale: _readinessLocale,
+        immediateCurrent: true,
+      );
     }
     _lifecycleCoordinator.onAppLifecycleChanged(
       state: state,
@@ -327,6 +364,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _pool.removeListener(_scheduleViewTrackingSync);
     _pool.currentPosition.removeListener(_scheduleViewTrackingSync);
     _pool.currentDuration.removeListener(_scheduleViewTrackingSync);
+    _cancelReadinessTimers();
+    _readinessInFlight.clear();
+    _watchedReadinessKeys.clear();
     unawaited(
       _completeActiveTrackedView(
         exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_BACK,
@@ -459,6 +499,390 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       }
     }
     _scheduleViewTrackingSync();
+  }
+
+  void _scheduleReadinessSync({
+    required List<FeedContent> videos,
+    required int currentIndex,
+    required String locale,
+    bool immediateCurrent = false,
+  }) {
+    _pendingReadinessVideos = videos;
+    _pendingReadinessIndex = currentIndex;
+    _pendingReadinessLocale = _normalizeLocaleCode(locale).isEmpty
+        ? 'en'
+        : _normalizeLocaleCode(locale);
+    _pendingReadinessImmediateCurrent =
+        _pendingReadinessImmediateCurrent || immediateCurrent;
+    if (_readinessSyncScheduled) return;
+    _readinessSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _readinessSyncScheduled = false;
+      if (!mounted) return;
+      final syncVideos = _pendingReadinessVideos;
+      final syncIndex = _pendingReadinessIndex;
+      final syncLocale = _pendingReadinessLocale;
+      final immediate = _pendingReadinessImmediateCurrent;
+      _pendingReadinessVideos = const [];
+      _pendingReadinessImmediateCurrent = false;
+      _syncReadinessRefresh(
+        videos: syncVideos,
+        currentIndex: syncIndex,
+        locale: syncLocale,
+        immediateCurrent: immediate,
+      );
+    });
+  }
+
+  void _syncReadinessLocale(String locale) {
+    final normalized = _normalizeLocaleCode(locale);
+    final nextLocale = normalized.isEmpty ? 'en' : normalized;
+    if (_readinessLocale == nextLocale) return;
+    _readinessLocale = nextLocale;
+    _cancelReadinessTimers();
+    _readinessAttempts.clear();
+    _readinessInFlight.clear();
+    _watchedReadinessKeys.clear();
+    _readinessOverrides.clear();
+  }
+
+  void _syncReadinessRefresh({
+    required List<FeedContent> videos,
+    required int currentIndex,
+    required String locale,
+    required bool immediateCurrent,
+  }) {
+    _syncReadinessLocale(locale);
+    if (_readinessPollingPaused) {
+      _cancelReadinessTimers();
+      return;
+    }
+    if (videos.isEmpty) {
+      _cancelReadinessTimers();
+      _watchedReadinessKeys.clear();
+      return;
+    }
+    final clampedIndex = currentIndex.clamp(0, videos.length - 1).toInt();
+    final start = (clampedIndex - _readinessNeighborRadius)
+        .clamp(0, videos.length - 1)
+        .toInt();
+    final end = (clampedIndex + _readinessNeighborRadius)
+        .clamp(0, videos.length - 1)
+        .toInt();
+    final nextWatched = <String>{};
+    final activeIds = videos.map(_readinessIdentity).toSet();
+    _readinessOverrides.removeWhere((key, _) => !activeIds.contains(key));
+
+    for (var i = start; i <= end; i++) {
+      final video = videos[i];
+      final key = _readinessKey(video, _readinessLocale);
+      if (key.isEmpty) continue;
+      nextWatched.add(key);
+      if (!_needsReadinessRefresh(video, _readinessLocale)) {
+        _clearReadinessTimer(key);
+        _readinessAttempts.remove(key);
+        continue;
+      }
+      final attempt = _readinessAttempts[key] ?? 0;
+      if (attempt >= _readinessBackoff.length) {
+        _clearReadinessTimer(key);
+        continue;
+      }
+      final delay = immediateCurrent && i == clampedIndex
+          ? Duration.zero
+          : _readinessDelayForAttempt(key, attempt);
+      _scheduleReadinessTimer(key, video, _readinessLocale, delay);
+    }
+
+    for (final key in _watchedReadinessKeys.difference(nextWatched)) {
+      _clearReadinessTimer(key);
+    }
+    _watchedReadinessKeys
+      ..clear()
+      ..addAll(nextWatched);
+  }
+
+  void _scheduleReadinessTimer(
+    String key,
+    FeedContent video,
+    String locale,
+    Duration delay,
+  ) {
+    if (_readinessTimers.containsKey(key) || _readinessInFlight.contains(key)) {
+      return;
+    }
+    _readinessTimers[key] = Timer(delay, () {
+      _readinessTimers.remove(key);
+      unawaited(_refreshReadiness(key, video, locale));
+    });
+  }
+
+  Future<void> _refreshReadiness(
+    String key,
+    FeedContent snapshot,
+    String locale,
+  ) async {
+    if (!mounted ||
+        locale != _readinessLocale ||
+        !_watchedReadinessKeys.contains(key) ||
+        _readinessInFlight.contains(key)) {
+      return;
+    }
+    var current = _currentReadinessVideo(key) ?? snapshot;
+    if (!_needsReadinessRefresh(current, locale)) {
+      _readinessAttempts.remove(key);
+      return;
+    }
+
+    _readinessInFlight.add(key);
+    final attempt = _readinessAttempts[key] ?? 0;
+    var merged = current;
+
+    try {
+      if (current.needsTextLocalizationRefresh(locale) &&
+          current.contentId.trim().isNotEmpty) {
+        final result = await ref
+            .read(feedRepositoryProvider)
+            .getFeedItem(current.contentId.trim());
+        if (result.isSuccess && result.data != null) {
+          merged = _mergeReadinessMetadata(
+            merged,
+            feedProtoToDomain(result.data!.item),
+          );
+        }
+      }
+
+      current = _mergeReadinessMetadata(current, merged);
+      if (_needsCaptionTrackRefresh(current)) {
+        final resolved = await ref
+            .read(feedPlaybackResolverProvider)
+            .refreshOne(current.playbackIdentity);
+        merged = _mergeReadinessMetadata(merged, resolved);
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[VideoReadiness] refresh failed key=$key: $error');
+      }
+    } finally {
+      _readinessInFlight.remove(key);
+    }
+
+    if (!mounted ||
+        locale != _readinessLocale ||
+        !_watchedReadinessKeys.contains(key)) {
+      return;
+    }
+
+    final previous =
+        _readinessOverrides[_readinessIdentity(current)] ?? current;
+    final next = _mergeReadinessMetadata(previous, merged);
+    if (!_readinessEquivalent(previous, next)) {
+      setState(() {
+        _readinessOverrides[_readinessIdentity(current)] = next;
+      });
+    }
+
+    final stillNeeds = _needsReadinessRefresh(next, locale);
+    if (!stillNeeds) {
+      _readinessAttempts.remove(key);
+      _clearReadinessTimer(key);
+      return;
+    }
+    final nextAttempt = attempt + 1;
+    _readinessAttempts[key] = nextAttempt;
+    if (nextAttempt < _readinessBackoff.length) {
+      _scheduleReadinessTimer(
+        key,
+        next,
+        locale,
+        _readinessDelayForAttempt(key, nextAttempt),
+      );
+    }
+  }
+
+  FeedContent? _currentReadinessVideo(String key) {
+    for (final video in _latestVideos) {
+      if (_readinessKey(video, _readinessLocale) == key) {
+        return video;
+      }
+    }
+    return null;
+  }
+
+  bool _needsReadinessRefresh(FeedContent video, String locale) {
+    return video.needsTextLocalizationRefresh(locale) ||
+        _needsCaptionTrackRefresh(video);
+  }
+
+  bool _needsCaptionTrackRefresh(FeedContent video) {
+    return video.hasPlayableUrl &&
+        video.captionTracks.isEmpty &&
+        video.playbackIdentity.trim().isNotEmpty &&
+        !video.isProcessing &&
+        !video.isDraft;
+  }
+
+  Duration _readinessDelayForAttempt(String key, int attempt) {
+    final clampedAttempt = attempt
+        .clamp(0, _readinessBackoff.length - 1)
+        .toInt();
+    final base = _readinessBackoff[clampedAttempt];
+    final jitterMs = key.hashCode & 0x3ff;
+    return base + Duration(milliseconds: jitterMs);
+  }
+
+  List<FeedContent> _applyReadinessOverrides(List<FeedContent> videos) {
+    if (_readinessOverrides.isEmpty) return videos;
+    var changed = false;
+    final out = videos
+        .map((video) {
+          final override = _readinessOverrides[_readinessIdentity(video)];
+          if (override == null) return video;
+          final merged = _mergeReadinessMetadata(video, override);
+          changed = changed || !_readinessEquivalent(video, merged);
+          return merged;
+        })
+        .toList(growable: false);
+    return changed ? out : videos;
+  }
+
+  FeedContent _mergeReadinessMetadata(FeedContent base, FeedContent fresh) {
+    final hasFreshCaption =
+        fresh.caption.trim().isNotEmpty ||
+        fresh.sourceCaption.trim().isNotEmpty ||
+        fresh.captionAvailability !=
+            localizationv1
+                .TranslationAvailability
+                .TRANSLATION_AVAILABILITY_UNSPECIFIED;
+    return base.copyWith(
+      hlsUrl: base.hlsUrl ?? fresh.hlsUrl,
+      playbackUrlSource: base.playbackUrlSource ?? fresh.playbackUrlSource,
+      thumbnailUrl: base.thumbnailUrl ?? fresh.thumbnailUrl,
+      caption: hasFreshCaption && fresh.caption.trim().isNotEmpty
+          ? fresh.caption
+          : base.caption,
+      sourceCaption: hasFreshCaption && fresh.sourceCaption.trim().isNotEmpty
+          ? fresh.sourceCaption
+          : base.sourceCaption,
+      isCaptionTranslated: hasFreshCaption
+          ? fresh.isCaptionTranslated
+          : base.isCaptionTranslated,
+      captionSourceLocale: fresh.captionSourceLocale.trim().isNotEmpty
+          ? fresh.captionSourceLocale
+          : base.captionSourceLocale,
+      captionDisplayLocale: fresh.captionDisplayLocale.trim().isNotEmpty
+          ? fresh.captionDisplayLocale
+          : base.captionDisplayLocale,
+      captionAvailability: hasFreshCaption
+          ? fresh.captionAvailability
+          : base.captionAvailability,
+      captionTracks: fresh.captionTracks.isNotEmpty
+          ? fresh.captionTracks
+          : base.captionTracks,
+      isResolved: base.isResolved || fresh.isResolved,
+      gigSummary: _mergeGigReadinessMetadata(base.gigSummary, fresh.gigSummary),
+    );
+  }
+
+  FeedGigSummary? _mergeGigReadinessMetadata(
+    FeedGigSummary? base,
+    FeedGigSummary? fresh,
+  ) {
+    if (fresh == null) return base;
+    if (base == null) return fresh;
+    final hasFreshTitle =
+        fresh.title.trim().isNotEmpty ||
+        fresh.sourceTitle.trim().isNotEmpty ||
+        fresh.titleAvailability !=
+            localizationv1
+                .TranslationAvailability
+                .TRANSLATION_AVAILABILITY_UNSPECIFIED;
+    return base.copyWith(
+      title: hasFreshTitle && fresh.title.trim().isNotEmpty
+          ? fresh.title
+          : base.title,
+      sourceTitle: hasFreshTitle && fresh.sourceTitle.trim().isNotEmpty
+          ? fresh.sourceTitle
+          : base.sourceTitle,
+      isTitleTranslated: hasFreshTitle
+          ? fresh.isTitleTranslated
+          : base.isTitleTranslated,
+      titleSourceLocale: fresh.titleSourceLocale.trim().isNotEmpty
+          ? fresh.titleSourceLocale
+          : base.titleSourceLocale,
+      titleDisplayLocale: fresh.titleDisplayLocale.trim().isNotEmpty
+          ? fresh.titleDisplayLocale
+          : base.titleDisplayLocale,
+      titleAvailability: hasFreshTitle
+          ? fresh.titleAvailability
+          : base.titleAvailability,
+    );
+  }
+
+  bool _readinessEquivalent(FeedContent a, FeedContent b) {
+    return a.caption == b.caption &&
+        a.sourceCaption == b.sourceCaption &&
+        a.isCaptionTranslated == b.isCaptionTranslated &&
+        a.captionSourceLocale == b.captionSourceLocale &&
+        a.captionDisplayLocale == b.captionDisplayLocale &&
+        a.captionAvailability == b.captionAvailability &&
+        _captionTracksEquivalent(a.captionTracks, b.captionTracks) &&
+        (a.gigSummary?.title ?? '') == (b.gigSummary?.title ?? '') &&
+        (a.gigSummary?.sourceTitle ?? '') ==
+            (b.gigSummary?.sourceTitle ?? '') &&
+        (a.gigSummary?.isTitleTranslated ?? false) ==
+            (b.gigSummary?.isTitleTranslated ?? false) &&
+        (a.gigSummary?.titleSourceLocale ?? '') ==
+            (b.gigSummary?.titleSourceLocale ?? '') &&
+        (a.gigSummary?.titleDisplayLocale ?? '') ==
+            (b.gigSummary?.titleDisplayLocale ?? '') &&
+        (a.gigSummary?.titleAvailability) == (b.gigSummary?.titleAvailability);
+  }
+
+  bool _captionTracksEquivalent(
+    List<VideoCaptionTrack> a,
+    List<VideoCaptionTrack> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].locale != b[i].locale ||
+          a[i].url != b[i].url ||
+          a[i].format != b[i].format ||
+          a[i].status != b[i].status ||
+          a[i].isSource != b[i].isSource) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  String _readinessIdentity(FeedContent video) {
+    final contentId = video.contentId.trim();
+    if (contentId.isNotEmpty) return contentId;
+    return video.playbackIdentity.trim();
+  }
+
+  String _readinessKey(FeedContent video, String locale) {
+    final id = _readinessIdentity(video);
+    if (id.isEmpty) return '';
+    return '$id|${_normalizeLocaleCode(locale)}';
+  }
+
+  void _cancelReadinessTimers() {
+    for (final timer in _readinessTimers.values) {
+      timer.cancel();
+    }
+    _readinessTimers.clear();
+  }
+
+  void _clearReadinessTimer(String key) {
+    _readinessTimers.remove(key)?.cancel();
+  }
+
+  String _normalizeLocaleCode(String locale) {
+    final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
+    if (normalized.isEmpty) return '';
+    return normalized.split('-').first;
   }
 
   void _scheduleViewTrackingSync() {
@@ -1045,10 +1469,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   @override
   Widget build(BuildContext context) {
+    final currentLocale = ref.watch(currentLocaleProvider).toLanguageTag();
+    _syncReadinessLocale(currentLocale);
     return widget.videos.when(
-      data: (videos) => videos.isEmpty
-          ? (widget.placeholderPage ?? _defaultEmptyPlaceholder(context))
-          : _buildPageView(context, videos),
+      data: (videos) {
+        final effectiveVideos = _applyReadinessOverrides(videos);
+        return effectiveVideos.isEmpty
+            ? (widget.placeholderPage ?? _defaultEmptyPlaceholder(context))
+            : _buildPageView(context, effectiveVideos, currentLocale);
+      },
       loading: () =>
           widget.placeholderPage ?? _defaultLoadingPlaceholder(context),
       error: (error, _) =>
@@ -1061,7 +1490,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  Widget _buildPageView(BuildContext context, List<FeedContent> videos) {
+  Widget _buildPageView(
+    BuildContext context,
+    List<FeedContent> videos,
+    String currentLocale,
+  ) {
     final previousVideos = _latestVideos;
     _latestVideos = videos;
     final itemCount = videos.isEmpty ? 1 : videos.length;
@@ -1092,6 +1525,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         isVisible: isVisible,
       );
     }
+    _scheduleReadinessSync(
+      videos: videos,
+      currentIndex: clampedIndex,
+      locale: currentLocale,
+    );
 
     final useBuiltIn = widget.onLike == null;
     final interactionCallbacks = useBuiltIn

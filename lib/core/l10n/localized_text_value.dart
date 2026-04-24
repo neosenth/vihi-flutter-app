@@ -24,3 +24,21 @@ bool localizedIsTranslated(localizationv1.LocalizedText text) {
       sourceText.isNotEmpty &&
       displayText != sourceText;
 }
+
+String localizedSourceLocale(localizationv1.LocalizedText text) {
+  return text.sourceLocale.trim();
+}
+
+String localizedDisplayLocale(localizationv1.LocalizedText text) {
+  final displayLocale = text.displayLocale.trim();
+  if (displayLocale.isNotEmpty) {
+    return displayLocale;
+  }
+  return text.sourceLocale.trim();
+}
+
+localizationv1.TranslationAvailability localizedAvailability(
+  localizationv1.LocalizedText text,
+) {
+  return text.availability;
+}

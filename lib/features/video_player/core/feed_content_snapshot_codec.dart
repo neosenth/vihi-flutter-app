@@ -1,3 +1,4 @@
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../feed/domain/feed_content.dart';
@@ -19,6 +20,9 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
     'caption': v.caption,
     'sourceCaption': v.sourceCaption,
     'isCaptionTranslated': v.isCaptionTranslated,
+    'captionSourceLocale': v.captionSourceLocale,
+    'captionDisplayLocale': v.captionDisplayLocale,
+    'captionAvailability': v.captionAvailability.value,
     'likeCount': v.likeCount,
     'commentCount': v.commentCount,
     'shareCount': v.shareCount,
@@ -39,6 +43,9 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
             'title': v.gigSummary!.title,
             'sourceTitle': v.gigSummary!.sourceTitle,
             'isTitleTranslated': v.gigSummary!.isTitleTranslated,
+            'titleSourceLocale': v.gigSummary!.titleSourceLocale,
+            'titleDisplayLocale': v.gigSummary!.titleDisplayLocale,
+            'titleAvailability': v.gigSummary!.titleAvailability.value,
             'estimatedPrice': v.gigSummary!.estimatedPrice,
             'acceptedPrice': v.gigSummary!.acceptedPrice,
             'currency': v.gigSummary!.currency,
@@ -66,6 +73,11 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
               (gigJson['title'] as String?) ??
               '',
           isTitleTranslated: (gigJson['isTitleTranslated'] as bool?) ?? false,
+          titleSourceLocale: (gigJson['titleSourceLocale'] as String?) ?? '',
+          titleDisplayLocale: (gigJson['titleDisplayLocale'] as String?) ?? '',
+          titleAvailability: _translationAvailabilityFromJson(
+            gigJson['titleAvailability'],
+          ),
           estimatedPrice: (gigJson['estimatedPrice'] as num?)?.toInt() ?? 0,
           acceptedPrice: (gigJson['acceptedPrice'] as num?)?.toInt() ?? 0,
           currency: (gigJson['currency'] as String?) ?? '',
@@ -101,6 +113,11 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
         (json['caption'] as String?) ??
         '',
     isCaptionTranslated: (json['isCaptionTranslated'] as bool?) ?? false,
+    captionSourceLocale: (json['captionSourceLocale'] as String?) ?? '',
+    captionDisplayLocale: (json['captionDisplayLocale'] as String?) ?? '',
+    captionAvailability: _translationAvailabilityFromJson(
+      json['captionAvailability'],
+    ),
     likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
     commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
     shareCount: (json['shareCount'] as num?)?.toInt() ?? 0,
@@ -122,4 +139,25 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
         .toList(growable: false),
     gigSummary: gig,
   );
+}
+
+localizationv1.TranslationAvailability _translationAvailabilityFromJson(
+  Object? value,
+) {
+  if (value is num) {
+    return localizationv1.TranslationAvailability.valueOf(value.toInt()) ??
+        localizationv1
+            .TranslationAvailability
+            .TRANSLATION_AVAILABILITY_UNSPECIFIED;
+  }
+  if (value is String) {
+    for (final availability in localizationv1.TranslationAvailability.values) {
+      if (availability.name == value) {
+        return availability;
+      }
+    }
+  }
+  return localizationv1
+      .TranslationAvailability
+      .TRANSLATION_AVAILABILITY_UNSPECIFIED;
 }

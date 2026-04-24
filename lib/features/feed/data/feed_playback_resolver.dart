@@ -50,6 +50,22 @@ class FeedPlaybackResolver {
         .toList(growable: false);
   }
 
+  FeedContent _playbackResponseToFeedContent(
+    String mediaAssetId,
+    videov1.GetPlaybackURLsResponse data,
+  ) {
+    return FeedContent(
+      id: '',
+      contentId: '',
+      heroMediaAssetId: mediaAssetId,
+      hlsUrl: data.hlsUrl.isNotEmpty ? data.hlsUrl : null,
+      playbackUrlSource: data.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
+      thumbnailUrl: data.thumbnailUrl.isNotEmpty ? data.thumbnailUrl : null,
+      captionTracks: _captionTracksFromProto(data.captionTracks),
+      isResolved: true,
+    );
+  }
+
   /// Resolves [mediaAssetIds] to [FeedContent] list. Emits the current list after each
   /// resolution (success or failure) so the UI can update incrementally.
   /// First emission is prefilled from cache when available so reopening is instant.
@@ -118,12 +134,15 @@ class FeedPlaybackResolver {
       if (!results.containsKey(mediaAssetId)) return;
       final current = results[mediaAssetId]!;
       if (result.isSuccess && result.data != null) {
-        final d = result.data!;
+        final resolvedPlayback = _playbackResponseToFeedContent(
+          mediaAssetId,
+          result.data!,
+        );
         final resolved = current.copyWith(
-          hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
-          playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
-          thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
-          captionTracks: _captionTracksFromProto(d.captionTracks),
+          hlsUrl: resolvedPlayback.hlsUrl,
+          playbackUrlSource: resolvedPlayback.playbackUrlSource,
+          thumbnailUrl: resolvedPlayback.thumbnailUrl,
+          captionTracks: resolvedPlayback.captionTracks,
           isResolved: true,
           error: null,
         );
@@ -170,19 +189,50 @@ class FeedPlaybackResolver {
     }
     final result = await _repository.getPlaybackURLs(mediaAssetId);
     if (result.isSuccess && result.data != null) {
-      final d = result.data!;
-      final resolved = FeedContent(
-        id: '',
-        contentId: '',
-        heroMediaAssetId: mediaAssetId,
-        hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
-        playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
-        thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
-        captionTracks: _captionTracksFromProto(d.captionTracks),
-        isResolved: true,
+      final resolved = _playbackResponseToFeedContent(
+        mediaAssetId,
+        result.data!,
       );
       if (_canUseCache) {
         await _cache?.put(viewerId: _viewerId, video: resolved);
+      }
+      return resolved;
+    }
+    return FeedContent(
+      id: '',
+      contentId: '',
+      heroMediaAssetId: mediaAssetId,
+      isResolved: true,
+      error: result.error ?? 'Failed to load',
+    );
+  }
+
+  /// Bypasses cache to re-check readiness-sensitive playback metadata such as
+  /// caption tracks. This is intentionally separate from regular resolution so
+  /// a cached empty caption list does not suppress newly-ready subtitles.
+  Future<FeedContent> refreshOne(String mediaAssetId) async {
+    final result = await _repository.getPlaybackURLs(mediaAssetId);
+    if (result.isSuccess && result.data != null) {
+      final resolved = _playbackResponseToFeedContent(
+        mediaAssetId,
+        result.data!,
+      );
+      if (_canUseCache) {
+        if (resolved.captionTracks.isNotEmpty) {
+          final cached = await _cache?.get(
+            viewerId: _viewerId,
+            mediaAssetId: mediaAssetId,
+          );
+          final cacheable = resolved.copyWith(
+            hlsUrl: resolved.hlsUrl ?? cached?.hlsUrl,
+            playbackUrlSource:
+                resolved.playbackUrlSource ?? cached?.playbackUrlSource,
+            thumbnailUrl: resolved.thumbnailUrl ?? cached?.thumbnailUrl,
+          );
+          await _cache?.put(viewerId: _viewerId, video: cacheable);
+        } else {
+          await _cache?.evict(viewerId: _viewerId, mediaAssetId: mediaAssetId);
+        }
       }
       return resolved;
     }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/feed/domain/content_presentation_override.dart';
 import 'package:vihi/features/interaction/presentation/content_interaction_overrides.dart';
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 void main() {
@@ -97,5 +98,44 @@ void main() {
 
     expect(matchingVideo.matchesPresentation(override), isTrue);
     expect(staleVideo.matchesPresentation(override), isFalse);
+  });
+
+  test('pending translation falls back to source and requests refresh', () {
+    const video = FeedContent(
+      id: 'video-4',
+      contentId: 'content-4',
+      caption: 'Hello',
+      sourceCaption: 'Hello',
+      captionSourceLocale: 'en',
+      captionDisplayLocale: 'hi',
+      captionAvailability: localizationv1
+          .TranslationAvailability
+          .TRANSLATION_AVAILABILITY_PENDING,
+    );
+
+    expect(video.hasTranslatedContent, isFalse);
+    expect(video.captionFor(showOriginal: false), 'Hello');
+    expect(video.needsTextLocalizationRefresh('hi'), isTrue);
+    expect(video.needsTextLocalizationRefresh('en'), isFalse);
+  });
+
+  test('ready translation enables original toggle without refresh', () {
+    const video = FeedContent(
+      id: 'video-5',
+      contentId: 'content-5',
+      caption: 'नमस्ते',
+      sourceCaption: 'Hello',
+      isCaptionTranslated: true,
+      captionSourceLocale: 'en',
+      captionDisplayLocale: 'hi',
+      captionAvailability: localizationv1
+          .TranslationAvailability
+          .TRANSLATION_AVAILABILITY_TRANSLATED,
+    );
+
+    expect(video.hasTranslatedContent, isTrue);
+    expect(video.captionFor(showOriginal: false), 'नमस्ते');
+    expect(video.captionFor(showOriginal: true), 'Hello');
+    expect(video.needsTextLocalizationRefresh('hi'), isFalse);
   });
 }

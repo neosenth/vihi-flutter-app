@@ -106,6 +106,40 @@ void main() {
         'https://cdn.example/b.m3u8',
       );
     });
+
+    test('evicts one playback row without clearing other viewers', () async {
+      final cache = FeedPlaybackCache(database: database);
+      final resolvedA = FeedContent(
+        id: 'content-1',
+        contentId: 'content-1',
+        heroMediaAssetId: 'video-1',
+        hlsUrl: 'https://cdn.example/a.m3u8',
+        isResolved: true,
+      );
+      final resolvedB = FeedContent(
+        id: 'content-1',
+        contentId: 'content-1',
+        heroMediaAssetId: 'video-1',
+        hlsUrl: 'https://cdn.example/b.m3u8',
+        isResolved: true,
+      );
+
+      await cache.put(viewerId: 'viewer-a', video: resolvedA);
+      await cache.put(viewerId: 'viewer-b', video: resolvedB);
+      await cache.evict(viewerId: 'viewer-a', mediaAssetId: 'video-1');
+
+      expect(
+        await cache.get(viewerId: 'viewer-a', mediaAssetId: 'video-1'),
+        isNull,
+      );
+      expect(
+        (await cache.get(
+          viewerId: 'viewer-b',
+          mediaAssetId: 'video-1',
+        ))?.hlsUrl,
+        'https://cdn.example/b.m3u8',
+      );
+    });
   });
 
   group('FeedCreatorCache', () {

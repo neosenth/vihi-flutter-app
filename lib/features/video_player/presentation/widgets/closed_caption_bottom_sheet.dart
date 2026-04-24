@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../providers/video_captions_provider.dart';
@@ -35,6 +36,11 @@ class _ClosedCaptionSheetContentState
     final captionsState = ref.watch(videoCaptionsProvider);
     final captionsNotifier = ref.read(videoCaptionsProvider.notifier);
     final tracks = widget.tracks;
+    final appLocale = ref.watch(currentLocaleProvider).toLanguageTag();
+    final selectedLocale = captionsState.effectiveSelectedLocale(
+      appLocale,
+      tracks,
+    );
 
     return Container(
       decoration: const BoxDecoration(
@@ -113,13 +119,12 @@ class _ClosedCaptionSheetContentState
                 child: SingleChildScrollView(
                   child: Column(
                     children: tracks.map((track) {
-                      final isSelected =
-                          captionsState.selectedLanguage == track.locale;
+                      final isSelected = selectedLocale == track.locale;
                       return _LanguageItem(
                         language: track.label,
                         isSelected: isSelected,
                         onTap: () {
-                          captionsNotifier.setLanguage(track.locale);
+                          captionsNotifier.setLocale(track.locale);
                         },
                       );
                     }).toList(),
