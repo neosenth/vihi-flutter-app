@@ -106,8 +106,8 @@ void main() {
       contentId: 'content-4',
       caption: 'Hello',
       sourceCaption: 'Hello',
-      captionSourceLocale: 'en',
-      captionDisplayLocale: 'hi',
+      captionSourceLocale: 'en-IN',
+      captionDisplayLocale: 'hi-IN',
       captionAvailability: localizationv1
           .TranslationAvailability
           .TRANSLATION_AVAILABILITY_PENDING,
@@ -115,8 +115,8 @@ void main() {
 
     expect(video.hasTranslatedContent, isFalse);
     expect(video.captionFor(showOriginal: false), 'Hello');
-    expect(video.needsTextLocalizationRefresh('hi'), isTrue);
-    expect(video.needsTextLocalizationRefresh('en'), isFalse);
+    expect(video.needsTextLocalizationRefresh('hi-IN'), isTrue);
+    expect(video.needsTextLocalizationRefresh('en-IN'), isFalse);
   });
 
   test('ready translation enables original toggle without refresh', () {
@@ -126,8 +126,8 @@ void main() {
       caption: 'नमस्ते',
       sourceCaption: 'Hello',
       isCaptionTranslated: true,
-      captionSourceLocale: 'en',
-      captionDisplayLocale: 'hi',
+      captionSourceLocale: 'en-IN',
+      captionDisplayLocale: 'hi-IN',
       captionAvailability: localizationv1
           .TranslationAvailability
           .TRANSLATION_AVAILABILITY_TRANSLATED,
@@ -136,6 +136,6 @@ void main() {
     expect(video.hasTranslatedContent, isTrue);
     expect(video.captionFor(showOriginal: false), 'नमस्ते');
     expect(video.captionFor(showOriginal: true), 'Hello');
-    expect(video.needsTextLocalizationRefresh('hi'), isFalse);
+    expect(video.needsTextLocalizationRefresh('hi-IN'), isFalse);
   });
 }

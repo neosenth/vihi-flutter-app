@@ -56,8 +56,8 @@ class SearchRepository {
   final Transport _transport;
   final String _locale;
 
-  SearchRepository(this._transport, {String locale = 'en'})
-    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
+  SearchRepository(this._transport, {String locale = defaultAppLocaleTag})
+    : _locale = canonicalLocaleTagFromString(locale);
 
   SearchServiceClient get _client => SearchServiceClient(_transport);
 
@@ -219,6 +219,6 @@ class SearchRepository {
 
 final searchRepositoryProvider = Provider<SearchRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  final locale = canonicalLocaleTag(ref.watch(currentLocaleProvider));
   return SearchRepository(transport, locale: locale);
 });

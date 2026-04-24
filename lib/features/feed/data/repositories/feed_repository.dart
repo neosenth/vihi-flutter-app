@@ -24,8 +24,8 @@ class FeedRepository {
   final Transport _transport;
   final String _locale;
 
-  FeedRepository(this._transport, {String locale = 'en'})
-    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
+  FeedRepository(this._transport, {String locale = defaultAppLocaleTag})
+    : _locale = canonicalLocaleTagFromString(locale);
 
   FeedServiceClient get _client => FeedServiceClient(_transport);
 
@@ -283,6 +283,6 @@ class FeedRepository {
 /// Provider for FeedRepository.
 final feedRepositoryProvider = Provider<FeedRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  final locale = canonicalLocaleTag(ref.watch(currentLocaleProvider));
   return FeedRepository(transport, locale: locale);
 });

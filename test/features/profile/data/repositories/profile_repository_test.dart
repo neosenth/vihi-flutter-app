@@ -66,7 +66,7 @@ void main() {
         marketing: false,
         quietHoursStart: '22:00',
         quietHoursEnd: '07:00',
-        locale: 'hi',
+        locale: 'hi-IN',
         pauseAll: false,
         newGigPostings: true,
         quoteStatusUpdates: true,
@@ -115,7 +115,7 @@ void main() {
       expect(request, isNotNull);
       expect(request!.preferences.quietHoursStart, '22:00');
       expect(request.preferences.quietHoursEnd, '07:00');
-      expect(request.preferences.locale, 'hi');
+      expect(request.preferences.locale, 'hi-IN');
       expect(request.preferences.pauseAll, isTrue);
       expect(request.preferences.newGigPostings, isFalse);
       expect(request.preferences.quoteStatusUpdates, isFalse);

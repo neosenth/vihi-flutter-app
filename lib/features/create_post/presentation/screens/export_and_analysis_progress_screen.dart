@@ -20,16 +20,16 @@ import '../providers/post_location_capture_provider.dart';
 import '../providers/video_export_provider.dart';
 import '../widgets/post_location_confirmation_sheet.dart';
 
-/// Gig-post only: shows export + AI analysis progress.
+/// Shows export + AI analysis progress for normal and gig posts.
 ///
 /// On entry the screen reads the [VideoEditorComposition] from the draft and
-/// kicks off two parallel native exports:
-///   1. **AI preview** (480p@2x, no audio) via [startAiPreviewExport]
+/// kicks off two native exports:
+///   1. **AI preview** (low-res 1x with audio) via [startAiPreviewExport]
 ///   2. **Final 1080p** via [startNativeExport] (continues on description screen)
 ///
 /// When the AI preview export finishes, the file is uploaded for AI analysis.
-/// When AI analysis succeeds (or fails after retries), we navigate to the
-/// description screen. The 1080p export continues in background.
+/// Only successful AI analysis can move the user to the description screen
+/// because the analysis result carries required post/video metadata.
 class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
   const ExportAndAnalysisProgressScreen({super.key, required this.args});
 
@@ -60,17 +60,6 @@ class _ExportAndAnalysisProgressScreenState
     _startThumbCycle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!widget.isTask) {
-        ref.read(aiPostAnalysisProvider.notifier).reset();
-        context.pushReplacement(
-          AppRoutes.newGigPost,
-          extra: PostDescriptionRouteArgs.descriptionFirst(
-            asset: widget.asset,
-            flowKind: PostFlowKind.normal,
-          ),
-        );
-        return;
-      }
       _kickOffExports();
     });
   }
@@ -106,7 +95,7 @@ class _ExportAndAnalysisProgressScreenState
   /// The native EventChannel supports only one active listener at a time, so
   /// running two exports in parallel causes the first listener to be replaced
   /// and its progress/completion events to be lost. We therefore run the fast
-  /// AI preview (480p@2x) first, then kick off the final 1080p export.
+  /// AI preview (480p@1x with audio) first, then kick off the final 1080p export.
   void _kickOffExports() {
     if (_startedExports) return;
     _startedExports = true;
@@ -141,7 +130,7 @@ class _ExportAndAnalysisProgressScreenState
       if (!mounted) return;
       _holdAcquired = true;
 
-      // 1. AI preview export (480p@2x, no audio) — must finish before 1080p
+      // 1. AI preview export (low-res 1x with audio) must finish before 1080p.
       await exportNotifier.startAiPreviewExport(
         composition: composition,
         overlayPngPath: overlayPath,
@@ -149,6 +138,11 @@ class _ExportAndAnalysisProgressScreenState
 
       // 2. Final 1080p export (continues in background; description screen tracks it)
       if (!mounted) return;
+      final latestExport = ref.read(videoExportProvider);
+      if (latestExport.aiPreviewFile == null ||
+          latestExport.aiPreviewError != null) {
+        return;
+      }
       unawaited(
         exportNotifier.startNativeExport(
           composition: composition,
@@ -187,28 +181,64 @@ class _ExportAndAnalysisProgressScreenState
       );
       return;
     }
-    final location = await _ensureLocationReadyForAi();
-    if (location == null) return;
+    final location = await _locationForAiAnalysis();
+    if (!mounted) return;
     _startedAiAnalysis = false;
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .retry(
           file: aiPreview,
-          latitude: location.latitude,
-          longitude: location.longitude,
+          flowKind: widget.flowKind,
+          latitude: location?.latitude,
+          longitude: location?.longitude,
         );
   }
 
-  void _continueManually() {
-    if (_navigatedToDescription || !mounted) return;
-    _navigatedToDescription = true;
-    _releaseHold();
-    _cleanupAiPreview();
-    context.pushReplacement(
-      AppRoutes.newGigPost,
-      extra: PostDescriptionRouteArgs.descriptionFirst(
-        asset: widget.asset,
-        flowKind: widget.flowKind,
+  Future<void> _retryRequiredAiWorkflow() async {
+    final export = ref.read(videoExportProvider);
+    if (export.aiPreviewFile == null || export.aiPreviewError != null) {
+      await _retryAiPreviewExport();
+      return;
+    }
+    await _retryAiAnalysis();
+  }
+
+  Future<void> _retryAiPreviewExport() async {
+    final draft = ref.read(createPostDraftProvider);
+    final composition = draft.composition;
+    if (composition == null || !composition.hasSegments) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not prepare AI video. Please go back and retry.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    _startedAiAnalysis = false;
+    ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
+    final exportNotifier = ref.read(videoExportProvider.notifier);
+    await exportNotifier.startAiPreviewExport(
+      composition: composition,
+      overlayPngPath: draft.overlayPngPath,
+    );
+
+    if (!mounted) return;
+    final latestExport = ref.read(videoExportProvider);
+    if (latestExport.aiPreviewFile == null ||
+        latestExport.aiPreviewError != null ||
+        latestExport.isExporting ||
+        latestExport.processedFile != null) {
+      return;
+    }
+    unawaited(
+      exportNotifier.startNativeExport(
+        composition: composition,
+        config: const NativeExportConfig.ultra(),
+        overlayPngPath: draft.overlayPngPath,
       ),
     );
   }
@@ -220,19 +250,35 @@ class _ExportAndAnalysisProgressScreenState
     if (aiPreview == null || !aiPreview.existsSync()) return;
 
     _startedAiAnalysis = true;
-    final location = await _ensureLocationReadyForAi();
-    if (location == null) {
-      _startedAiAnalysis = false;
-      return;
-    }
+    final location = await _locationForAiAnalysis();
+    if (!mounted) return;
 
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .startAnalysis(
           file: aiPreview,
-          latitude: location.latitude,
-          longitude: location.longitude,
+          flowKind: widget.flowKind,
+          latitude: location?.latitude,
+          longitude: location?.longitude,
         );
+  }
+
+  Future<PostLocation?> _locationForAiAnalysis() {
+    if (widget.flowKind.isGig) {
+      return _ensureLocationReadyForAi();
+    }
+    return _bestEffortLocationForNormalPostAi();
+  }
+
+  Future<PostLocation?> _bestEffortLocationForNormalPostAi() async {
+    final notifier = ref.read(postLocationCaptureProvider.notifier);
+    await notifier.refreshIfNeeded();
+    if (!mounted) return null;
+    final captureState = ref.read(postLocationCaptureProvider);
+    if (!captureState.isReadyForAutomaticUse) {
+      return null;
+    }
+    return captureState.location;
   }
 
   bool _isApproximatePermission(PostLocationCaptureState captureState) {
@@ -353,7 +399,7 @@ class _ExportAndAnalysisProgressScreenState
     }
     if (ai.phase == AiAnalysisPhase.failed ||
         ai.phase == AiAnalysisPhase.cancelled) {
-      return 'AI analysis unavailable (continuing manually)';
+      return 'AI analysis required before posting';
     }
     return 'Preparing AI workflow';
   }
@@ -374,6 +420,19 @@ class _ExportAndAnalysisProgressScreenState
     ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
       if (_navigatedToDescription) return;
       if (next.phase == AiAnalysisPhase.succeeded) {
+        final data = next.data;
+        if (data != null) {
+          ref
+              .read(createPostDraftProvider.notifier)
+              .setAnalysisMetadata(
+                analysisJobId: data.analysisJobId,
+                audioLocaleHint: data.audioPrimaryLocale,
+                audioLocaleConfidence: data.audioLanguageConfidence,
+                audioSpeechPresent: data.speechPresent,
+                audioIsMixedLanguage: data.isMixedLanguage,
+                audioLocaleAlternatives: data.audioAlternatives,
+              );
+        }
         _navigatedToDescription = true;
         _releaseHold();
         _cleanupAiPreview();
@@ -497,7 +556,7 @@ class _ExportAndAnalysisProgressScreenState
                       if (_acquireError == null) ...[
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: _retryAiAnalysis,
+                            onPressed: _retryRequiredAiWorkflow,
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: Colors.white70),
                               foregroundColor: Colors.white,
@@ -509,18 +568,12 @@ class _ExportAndAnalysisProgressScreenState
                       ],
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: _acquireError != null
-                              ? _onClose
-                              : _continueManually,
+                          onPressed: _onClose,
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Colors.white38),
                             foregroundColor: Colors.white70,
                           ),
-                          child: Text(
-                            _acquireError != null
-                                ? 'Go back'
-                                : 'Continue Manual',
-                          ),
+                          child: const Text('Go back'),
                         ),
                       ),
                     ],

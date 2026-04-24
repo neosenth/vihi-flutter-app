@@ -15,6 +15,7 @@ import 'package:vihi_api/gig/v1/gig.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
+import '../../../../core/l10n/locale_codes.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
@@ -210,7 +211,7 @@ class ProfileRepository {
       marketing: updated.personalizedOffers,
       quietHoursStart: current.quietHoursStart,
       quietHoursEnd: current.quietHoursEnd,
-      locale: locale ?? current.locale,
+      locale: canonicalLocaleTagFromString(locale ?? current.locale),
       pauseAll: updated.pauseAll,
       newGigPostings: updated.newGigPostings,
       quoteStatusUpdates: updated.quoteStatusUpdates,
@@ -682,7 +683,7 @@ class ProfileRepository {
           attachments: attachments,
           appVersion: appVersion,
           platform: platform,
-          locale: locale,
+          locale: canonicalLocaleTagFromString(locale),
           entryPoint: entryPoint,
         ),
       );

@@ -206,7 +206,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          currentLocaleProvider.overrideWith((ref) => const Locale('en')),
+          currentLocaleProvider.overrideWith((ref) => const Locale('en', 'IN')),
           appVersionProvider.overrideWith((ref) async => 'v1.2.3+4'),
         ],
         child: MaterialApp.router(

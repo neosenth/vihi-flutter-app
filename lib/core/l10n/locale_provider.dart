@@ -1,124 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../db/app_database.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
+import 'locale_codes.dart';
+
+export 'locale_codes.dart';
 
 const _localeKey = 'app_locale';
-
-/// Language option with display info
-class LanguageOption {
-  final String code;
-  final String name;
-  final String nativeName;
-  final String script;
-  final String displayName;
-  final String region;
-
-  const LanguageOption({
-    required this.code,
-    required this.name,
-    required this.nativeName,
-    required this.script,
-    required this.displayName,
-    required this.region,
-  });
-
-  /// First letter of the language in its native script (e.g., ह for Hindi, E for English)
-  String get firstLetterInNative {
-    final s = nativeName.isNotEmpty ? nativeName : name;
-    if (s.isEmpty) return '';
-    return String.fromCharCode(s.runes.first);
-  }
-}
-
-/// Supported languages
-const supportedLanguages = [
-  LanguageOption(
-    code: 'en',
-    name: 'English',
-    nativeName: 'English',
-    script: 'E',
-    displayName: 'English',
-    region: 'India',
-  ),
-  LanguageOption(
-    code: 'hi',
-    name: 'Hindi',
-    nativeName: 'हिन्दी',
-    script: 'हि',
-    displayName: 'हिन्दी',
-    region: 'भारत',
-  ),
-  LanguageOption(
-    code: 'ta',
-    name: 'Tamil',
-    nativeName: 'தமிழ்',
-    script: 'த',
-    displayName: 'தமிழ்',
-    region: 'இந்தியா',
-  ),
-  LanguageOption(
-    code: 'te',
-    name: 'Telugu',
-    nativeName: 'తెలుగు',
-    script: 'త',
-    displayName: 'తెలుగు',
-    region: 'భారతదేశం',
-  ),
-  LanguageOption(
-    code: 'bn',
-    name: 'Bengali',
-    nativeName: 'বাংলা',
-    script: 'বা',
-    displayName: 'বাংলা',
-    region: 'ভারত',
-  ),
-  LanguageOption(
-    code: 'mr',
-    name: 'Marathi',
-    nativeName: 'मराठी',
-    script: 'म',
-    displayName: 'मराठी',
-    region: 'भारत',
-  ),
-  LanguageOption(
-    code: 'gu',
-    name: 'Gujarati',
-    nativeName: 'ગુજરાતી',
-    script: 'ગુ',
-    displayName: 'ગુજરાતી',
-    region: 'ભારત',
-  ),
-  LanguageOption(
-    code: 'kn',
-    name: 'Kannada',
-    nativeName: 'ಕನ್ನಡ',
-    script: 'ಕ',
-    displayName: 'ಕನ್ನಡ',
-    region: 'ಭಾರತ',
-  ),
-  LanguageOption(
-    code: 'ml',
-    name: 'Malayalam',
-    nativeName: 'മലയാളം',
-    script: 'മ',
-    displayName: 'മലയാളം',
-    region: 'ഇന്ത്യ',
-  ),
-];
-
-/// Supported locales for Flutter
-const supportedLocales = AppLocalizations.supportedLocales;
-
-/// Get language option by code
-LanguageOption getLanguageByCode(String code) {
-  return supportedLanguages.firstWhere(
-    (lang) => lang.code == code,
-    orElse: () => supportedLanguages.first,
-  );
-}
+const _defaultLocale = defaultAppLocale;
 
 /// Locale state
 class LocaleState {
@@ -138,8 +28,9 @@ class LocaleState {
 /// Locale notifier (Riverpod 3 AsyncNotifier – loads saved locale in build())
 class LocaleNotifier extends AsyncNotifier<LocaleState> {
   Locale? _normalizeLocale(Locale locale) {
+    final canonical = canonicalLocaleTag(locale);
     for (final supportedLocale in supportedLocales) {
-      if (supportedLocale.languageCode == locale.languageCode) {
+      if (canonicalLocaleTag(supportedLocale) == canonical) {
         return supportedLocale;
       }
     }
@@ -154,13 +45,13 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
       );
       final code = row?.stringValue;
       if (code != null) {
-        final locale = _normalizeLocale(Locale(code));
+        final locale = _normalizeLocale(localeFromCanonicalTag(code));
         if (locale != null) {
           return LocaleState(locale: locale, isLoading: false);
         }
       }
     } catch (_) {}
-    return const LocaleState(locale: Locale('en'), isLoading: false);
+    return const LocaleState(locale: _defaultLocale, isLoading: false);
   }
 
   Future<void> setLocale(Locale locale) async {
@@ -170,22 +61,22 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
     try {
       await appDatabaseSingleton.preferencesDao.setString(
         _localeKey,
-        normalizedLocale.languageCode,
+        canonicalLocaleTag(normalizedLocale),
       );
       // Fire and forget RPC sync to Backend
       ref
           .read(profileRepositoryProvider)
-          .updateNotificationLocale(normalizedLocale.languageCode);
+          .updateNotificationLocale(canonicalLocaleTag(normalizedLocale));
     } catch (_) {}
   }
 
   void setLocaleByCode(String code) {
-    setLocale(Locale(code));
+    setLocale(localeFromCanonicalTag(code));
   }
 
   void resetToDefault() {
     state = const AsyncValue.data(
-      LocaleState(locale: Locale('en'), isLoading: false),
+      LocaleState(locale: _defaultLocale, isLoading: false),
     );
   }
 }
@@ -197,5 +88,5 @@ final localeProvider = AsyncNotifierProvider<LocaleNotifier, LocaleState>(
 
 /// Convenience provider for just the locale (handles AsyncValue unwrap)
 final currentLocaleProvider = Provider<Locale>((ref) {
-  return ref.watch(localeProvider).value?.locale ?? const Locale('en');
+  return ref.watch(localeProvider).value?.locale ?? _defaultLocale;
 });

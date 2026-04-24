@@ -21,11 +21,10 @@ import '../providers/video_export_provider.dart';
 /// Wraps the custom [VideoEditorScreen] for the create-post flow.
 ///
 /// On export:
-/// - **Gig posts** (`isTask`): saves composition to draft, navigates to
-///   [ExportAndAnalysisProgressScreen] which triggers both the 480p AI preview
-///   export and the 1080p final export.
-/// - **Normal posts**: saves composition to draft, navigates directly to
-///   [NewPostScreen] (description) which triggers the 1080p final export.
+/// - Saves composition to draft, then navigates to
+///   [ExportAndAnalysisProgressScreen] for both normal and gig posts.
+/// - The progress screen triggers the low-res AI analysis export first, then
+///   starts the final 1080p export before moving to details.
 ///
 /// Using `context.go()` unmounts this screen, which prevents the editor's
 /// internal export from running (the editor checks `mounted` after
@@ -130,24 +129,14 @@ class _CreatePostVideoEditorScreenState
           .read(createPostDraftProvider.notifier)
           .setComposition(composition, overlayPngPath: overlayPngPath);
 
-      if (widget.isTask) {
-        ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
-        context.pushReplacement(
-          AppRoutes.exportAndAnalysisProgress,
-          extra: PostExportAndAnalysisRouteArgs(
-            asset: widget.asset,
-            flowKind: widget.flowKind,
-          ),
-        );
-      } else {
-        context.pushReplacement(
-          AppRoutes.newGigPost,
-          extra: PostDescriptionRouteArgs.descriptionFirst(
-            asset: widget.asset,
-            flowKind: widget.flowKind,
-          ),
-        );
-      }
+      ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
+      context.pushReplacement(
+        AppRoutes.exportAndAnalysisProgress,
+        extra: PostExportAndAnalysisRouteArgs(
+          asset: widget.asset,
+          flowKind: widget.flowKind,
+        ),
+      );
     } catch (_) {
       _didRequestExportNavigation = false;
     }
@@ -161,24 +150,14 @@ class _CreatePostVideoEditorScreenState
 
     ref.read(createPostDraftProvider.notifier).setComposition(composition);
 
-    if (widget.isTask) {
-      ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
-      context.pushReplacement(
-        AppRoutes.exportAndAnalysisProgress,
-        extra: PostExportAndAnalysisRouteArgs(
-          asset: widget.asset,
-          flowKind: widget.flowKind,
-        ),
-      );
-    } else {
-      context.pushReplacement(
-        AppRoutes.newGigPost,
-        extra: PostDescriptionRouteArgs.descriptionFirst(
-          asset: widget.asset,
-          flowKind: widget.flowKind,
-        ),
-      );
-    }
+    ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
+    context.pushReplacement(
+      AppRoutes.exportAndAnalysisProgress,
+      extra: PostExportAndAnalysisRouteArgs(
+        asset: widget.asset,
+        flowKind: widget.flowKind,
+      ),
+    );
   }
 
   void _onCancel() async {

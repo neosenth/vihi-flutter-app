@@ -58,14 +58,14 @@ Widget _buildHarness(_FakeSessionTeardownNotifier notifier) {
   return ProviderScope(
     overrides: [
       localeProvider.overrideWith(
-        () => _StaticLocaleNotifier(const Locale('en')),
+        () => _StaticLocaleNotifier(const Locale('en', 'IN')),
       ),
       authStateProvider.overrideWith(() => _StaticAuthStateNotifier()),
       appVersionProvider.overrideWith((ref) async => 'v1.0.0'),
       sessionTeardownProvider.overrideWith(() => notifier),
     ],
     child: MaterialApp(
-      theme: AppTheme.lightTheme(const Locale('en')),
+      theme: AppTheme.lightTheme(const Locale('en', 'IN')),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

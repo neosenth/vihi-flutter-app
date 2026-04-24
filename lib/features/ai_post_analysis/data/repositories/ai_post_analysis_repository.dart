@@ -9,6 +9,7 @@ import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/ai_analysis_contract.dart';
 import '../../domain/entities/ai_post_analysis.dart';
 
@@ -21,13 +22,13 @@ class AiPostAnalysisResult<T> {
   AiPostAnalysisResult.failure(this.error) : data = null, isSuccess = false;
 }
 
-class AiAnalysisGigResult {
-  final String gigId;
+class AiAnalysisJobResult {
+  final String jobId;
   final AiPostAnalysisData analysis;
   final bool deduplicated;
 
-  const AiAnalysisGigResult({
-    required this.gigId,
+  const AiAnalysisJobResult({
+    required this.jobId,
     required this.analysis,
     required this.deduplicated,
   });
@@ -40,8 +41,9 @@ class AiPostAnalysisRepository {
 
   AIServiceClient get _client => AIServiceClient(_transport);
 
-  Future<AiPostAnalysisResult<AiAnalysisGigResult>> analyzeVideo({
+  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
     required io.File file,
+    required PostFlowKind flowKind,
     String contentType = 'video/mp4',
     double? latitude,
     double? longitude,
@@ -63,8 +65,10 @@ class AiPostAnalysisRepository {
     try {
       final filename = file.path.split('/').last;
       final fileSize = await file.length();
-      final init = await _client.initiateGigPostVideoAnalysisUpload(
-        aiv1.InitiateGigPostVideoAnalysisUploadRequest(
+      final jobType = _jobTypeForFlow(flowKind);
+      final init = await _client.initiatePostMediaAnalysisUpload(
+        aiv1.InitiatePostMediaAnalysisUploadRequest(
+          jobType: jobType,
           filename: filename,
           fileSize: Int64(fileSize),
           contentType: contentType,
@@ -136,7 +140,8 @@ class AiPostAnalysisRepository {
         }
       }
 
-      final submit = aiv1.SubmitGigPostVideoAnalysisRequest(
+      final submit = aiv1.SubmitPostMediaAnalysisRequest(
+        jobType: jobType,
         s3Bucket: init.s3Bucket,
         s3Key: init.s3Key,
         uploadSessionId: init.uploadSessionId,
@@ -153,11 +158,11 @@ class AiPostAnalysisRepository {
       }
 
       onStageChanged?.call('Submitting AI analysis');
-      final submitResp = await _client.submitGigPostVideoAnalysis(submit);
-      final gig = submitResp.gig;
-      if (gig.id.trim().isEmpty) {
+      final submitResp = await _client.submitPostMediaAnalysis(submit);
+      final submittedJob = submitResp.job;
+      if (submittedJob.id.trim().isEmpty) {
         return AiPostAnalysisResult.failure(
-          'AI analysis submission failed: missing gig id.',
+          'AI analysis submission failed: missing job id.',
         );
       }
 
@@ -166,8 +171,8 @@ class AiPostAnalysisRepository {
         var deadline = lastPollTime.add(pollTimeout);
         while (DateTime.now().isBefore(deadline)) {
           onStageChanged?.call('Analyzing your video');
-          final poll = await _client.getGigPostVideoAnalysisGig(
-            aiv1.GetGigPostVideoAnalysisGigRequest(gigId: gig.id),
+          final poll = await _client.getPostMediaAnalysisJob(
+            aiv1.GetPostMediaAnalysisJobRequest(jobId: submittedJob.id),
           );
 
           // Extend deadline if app was backgrounded (Future.delayed freezes).
@@ -179,44 +184,54 @@ class AiPostAnalysisRepository {
           }
           lastPollTime = now;
 
-          final polled = poll.gig;
+          final polled = poll.job;
           switch (polled.status) {
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED:
               if (!polled.hasResult()) {
                 return AiPostAnalysisResult.failure(
                   'AI analysis completed without usable result.',
                 );
               }
               return AiPostAnalysisResult.success(
-                AiAnalysisGigResult(
-                  gigId: polled.id,
+                AiAnalysisJobResult(
+                  jobId: polled.id,
                   deduplicated: submitResp.deduplicated,
-                  analysis: aiAnalysisDataFromProto(polled.result),
+                  analysis: aiAnalysisDataFromProto(
+                    polled.result,
+                    flowKind: flowKind,
+                    analysisJobId: polled.id,
+                  ),
                 ),
               );
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED:
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_FAILED:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_CANCELLED:
               return AiPostAnalysisResult.failure(
                 polled.errorMessage.isNotEmpty
                     ? polled.errorMessage
                     : 'AI analysis failed.',
               );
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED:
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING:
-            case aiv1.GigPostVideoAnalysisGigStatus
-                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_QUEUED:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_PROCESSING:
+            case aiv1
+                .PostMediaAnalysisJobStatus
+                .POST_MEDIA_ANALYSIS_JOB_STATUS_UNSPECIFIED:
               await Future.delayed(pollInterval);
               break;
           }
         }
 
         return AiPostAnalysisResult.failure(
-          'AI analysis timed out. You can continue with manual details.',
+          'AI analysis timed out. Please retry before posting.',
         );
       }
     } on connect.ConnectException catch (e) {
@@ -232,25 +247,78 @@ class AiPostAnalysisRepository {
   }
 }
 
-AiPostAnalysisData aiAnalysisDataFromProto(aiv1.TaskAnalysisResult result) {
-  final hashtags = result.hashtags
+AiPostAnalysisData aiAnalysisDataFromProto(
+  aiv1.PostMediaAnalysisResult result, {
+  required PostFlowKind flowKind,
+  required String analysisJobId,
+}) {
+  final audio = result.hasAudioLanguage()
+      ? result.audioLanguage
+      : aiv1.AudioLanguageAnalysis();
+
+  if (!flowKind.isGig && result.hasNormalPost()) {
+    final normal = result.normalPost;
+    final hashtags = normal.hashtags
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList(growable: false);
+    final topics = normal.topics
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList(growable: false);
+    return AiPostAnalysisData(
+      analysisJobId: analysisJobId,
+      audioPrimaryLocale: audio.primaryLocale.trim(),
+      audioLanguageConfidence: audio.confidence,
+      speechPresent: audio.speechPresent,
+      isMixedLanguage: audio.isMixedLanguage,
+      audioAlternatives: audio.alternatives
+          .map((t) => t.trim())
+          .where((t) => t.isNotEmpty)
+          .toList(growable: false),
+      description: normal.suggestedDescription.trim(),
+      hashtags: hashtags,
+      topics: topics,
+      category: normal.category.trim(),
+    );
+  }
+
+  final gig = result.hasGigPost()
+      ? result.gigPost
+      : aiv1.GigPostAnalysisResult();
+  final hashtags = gig.hashtags
       .map((t) => t.trim())
       .where((t) => t.isNotEmpty)
       .toList(growable: false);
 
   return AiPostAnalysisData(
-    title: result.title.trim(),
-    description: result.description.trim(),
+    analysisJobId: analysisJobId,
+    audioPrimaryLocale: audio.primaryLocale.trim(),
+    audioLanguageConfidence: audio.confidence,
+    speechPresent: audio.speechPresent,
+    isMixedLanguage: audio.isMixedLanguage,
+    audioAlternatives: audio.alternatives
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList(growable: false),
+    title: gig.title.trim(),
+    description: gig.description.trim(),
     hashtags: hashtags,
     estimatedAmount: aiAnalysisDisplayAmountFromWholeUnits(
-      result.estimatedPrice.toInt(),
+      gig.estimatedPrice.toInt(),
     ),
-    currency: canonicalAiCurrencyCode(result.currency),
-    urgency: aiAnalysisUrgencyFromProto(result.urgency),
-    gigType: aiAnalysisGigTypeFromProto(result.gigType),
-    estimatedDuration: result.estimatedDuration.trim(),
-    category: result.category.trim(),
+    currency: canonicalAiCurrencyCode(gig.currency),
+    urgency: aiAnalysisUrgencyFromProto(gig.urgency),
+    gigType: aiAnalysisGigTypeFromProto(gig.gigType),
+    estimatedDuration: gig.estimatedDuration.trim(),
+    category: gig.category.trim(),
   );
+}
+
+aiv1.PostMediaAnalysisJobType _jobTypeForFlow(PostFlowKind flowKind) {
+  return flowKind.isGig
+      ? aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST
+      : aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST;
 }
 
 final aiPostAnalysisRepositoryProvider = Provider<AiPostAnalysisRepository>((

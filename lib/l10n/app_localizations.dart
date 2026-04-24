@@ -101,6 +101,15 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en', 'IN'),
+    Locale('hi', 'IN'),
+    Locale('ta', 'IN'),
+    Locale('te', 'IN'),
+    Locale('bn', 'IN'),
+    Locale('mr', 'IN'),
+    Locale('gu', 'IN'),
+    Locale('kn', 'IN'),
+    Locale('ml', 'IN'),
     Locale('bn'),
     Locale('en'),
     Locale('gu'),
@@ -114,3853 +123,3853 @@ abstract class AppLocalizations {
 
   /// No description provided for @appName.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'ViHi'**
   String get appName;
 
   /// No description provided for @continueButton.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Continue'**
   String get continueButton;
 
   /// No description provided for @cancel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancel'**
   String get cancel;
 
   /// No description provided for @skip.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Skip'**
   String get skip;
 
   /// No description provided for @save.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Save'**
   String get save;
 
   /// No description provided for @done.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Done'**
   String get done;
 
   /// No description provided for @next.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Next'**
   String get next;
 
   /// No description provided for @back.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Back'**
   String get back;
 
   /// No description provided for @search.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search'**
   String get search;
 
   /// No description provided for @home.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Home'**
   String get home;
 
   /// No description provided for @discover.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Discover'**
   String get discover;
 
   /// No description provided for @retry.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Retry'**
   String get retry;
 
   /// No description provided for @chooseLanguageTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Choose your\nlanguage'**
   String get chooseLanguageTitle;
 
   /// No description provided for @chooseLanguageSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Please choose your preferred language to continue. This will update app\'s content.'**
   String get chooseLanguageSubtitle;
 
   /// No description provided for @searchLanguage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search Language'**
   String get searchLanguage;
 
   /// No description provided for @phoneScreenTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Enter your\nphone number'**
   String get phoneScreenTitle;
 
   /// No description provided for @phoneScreenSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We will send you a verification code'**
   String get phoneScreenSubtitle;
 
   /// No description provided for @otpTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Enter OTP'**
   String get otpTitle;
 
   /// No description provided for @otpSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You would\'ve received a 6 digit code on your phone'**
   String get otpSubtitle;
 
   /// No description provided for @resendCode.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Resend Code'**
   String get resendCode;
 
   /// No description provided for @resendCodeIn.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Resend code in {seconds}s'**
   String resendCodeIn(int seconds);
 
   /// No description provided for @didNotReceiveCode.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Didn\'t receive the code?'**
   String get didNotReceiveCode;
 
   /// No description provided for @splashTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Welcome to ViHi'**
   String get splashTitle;
 
   /// No description provided for @splashSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Connect, Share, Inspire'**
   String get splashSubtitle;
 
   /// No description provided for @getStarted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Get Started'**
   String get getStarted;
 
   /// No description provided for @onboardingNameTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'What\'s your name?'**
   String get onboardingNameTitle;
 
   /// No description provided for @onboardingNameSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add your name so others can find you'**
   String get onboardingNameSubtitle;
 
   /// No description provided for @firstName.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'First Name'**
   String get firstName;
 
   /// No description provided for @lastName.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Last Name'**
   String get lastName;
 
   /// No description provided for @onboardingDobTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'When\'s your birthday?'**
   String get onboardingDobTitle;
 
   /// No description provided for @onboardingDobSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your birthday helps us customize your experience'**
   String get onboardingDobSubtitle;
 
   /// No description provided for @selectDate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Select Date'**
   String get selectDate;
 
   /// No description provided for @onboardingProfileTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Set up your profile'**
   String get onboardingProfileTitle;
 
   /// No description provided for @onboardingProfileSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add a photo and username to complete your profile'**
   String get onboardingProfileSubtitle;
 
   /// No description provided for @username.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Username'**
   String get username;
 
   /// No description provided for @usernameAvailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Username is available'**
   String get usernameAvailable;
 
   /// No description provided for @usernameTaken.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Username is already taken'**
   String get usernameTaken;
 
   /// No description provided for @addPhoto.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add Photo'**
   String get addPhoto;
 
   /// No description provided for @changePhoto.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Change Photo'**
   String get changePhoto;
 
   /// No description provided for @onboardingPermissionsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Enable permissions'**
   String get onboardingPermissionsTitle;
 
   /// No description provided for @onboardingPermissionsSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'These permissions help us provide a better experience'**
   String get onboardingPermissionsSubtitle;
 
   /// No description provided for @cameraPermission.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Camera'**
   String get cameraPermission;
 
   /// No description provided for @cameraPermissionDesc.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Take photos and videos'**
   String get cameraPermissionDesc;
 
   /// No description provided for @microphonePermission.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Microphone'**
   String get microphonePermission;
 
   /// No description provided for @microphonePermissionDesc.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Record audio for videos'**
   String get microphonePermissionDesc;
 
   /// No description provided for @notificationPermission.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Notifications'**
   String get notificationPermission;
 
   /// No description provided for @notificationPermissionDesc.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Stay updated with latest activity'**
   String get notificationPermissionDesc;
 
   /// No description provided for @allowAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow All'**
   String get allowAll;
 
   /// No description provided for @onboardingFollowTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'People you may know'**
   String get onboardingFollowTitle;
 
   /// No description provided for @onboardingFollowSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Follow some accounts to get started'**
   String get onboardingFollowSubtitle;
 
   /// No description provided for @follow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Follow'**
   String get follow;
 
   /// No description provided for @following.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Following'**
   String get following;
 
   /// No description provided for @profileTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Profile'**
   String get profileTitle;
 
   /// No description provided for @settings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Settings'**
   String get settings;
 
   /// No description provided for @gigRadius.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig Radius'**
   String get gigRadius;
 
   /// No description provided for @showOnlyNearbyGigs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Show only nearby gigs'**
   String get showOnlyNearbyGigs;
 
   /// No description provided for @gigRadiusPreferenceSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Limits your job discovery to the immediate local area for faster travel.'**
   String get gigRadiusPreferenceSubtitle;
 
   /// No description provided for @gigRadiusValue.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{value} km'**
   String gigRadiusValue(int value);
 
   /// No description provided for @helpSupport.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Help & Support'**
   String get helpSupport;
 
   /// No description provided for @about.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'About'**
   String get about;
 
   /// No description provided for @welcomeToVihi.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Welcome to ViHi!'**
   String get welcomeToVihi;
 
   /// No description provided for @logout.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Logout'**
   String get logout;
 
   /// No description provided for @logoutConfirmTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Logout'**
   String get logoutConfirmTitle;
 
   /// No description provided for @logoutConfirmMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Are you sure you want to logout?'**
   String get logoutConfirmMessage;
 
   /// No description provided for @feedForYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'For You'**
   String get feedForYou;
 
   /// No description provided for @feedFollowing.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Following'**
   String get feedFollowing;
 
   /// No description provided for @feedGigs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gigs'**
   String get feedGigs;
 
   /// No description provided for @quote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote'**
   String get quote;
 
   /// No description provided for @errorGeneric.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errorGeneric;
 
   /// No description provided for @errorNetwork.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Connection error. Please check your internet.'**
   String get errorNetwork;
 
   /// No description provided for @offlineBannerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You\'re offline. Some features may be limited.'**
   String get offlineBannerMessage;
 
   /// No description provided for @errorInvalidOtp.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Invalid OTP. Please try again.'**
   String get errorInvalidOtp;
 
   /// No description provided for @pageNotFound.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Page not found'**
   String get pageNotFound;
 
   /// No description provided for @phoneNumber.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Phone Number'**
   String get phoneNumber;
 
   /// No description provided for @or.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Or'**
   String get or;
 
   /// No description provided for @signWithGoogle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Sign with Google'**
   String get signWithGoogle;
 
   /// No description provided for @wrongCodeTryAgain.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Wrong Code, please try again'**
   String get wrongCodeTryAgain;
 
   /// No description provided for @failedToGetIdToken.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to get ID token'**
   String get failedToGetIdToken;
 
   /// No description provided for @phoneNumberNotSet.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Phone number not set'**
   String get phoneNumberNotSet;
 
   /// No description provided for @blockedAccounts.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Blocked Accounts'**
   String get blockedAccounts;
 
   /// No description provided for @unblock.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unblock'**
   String get unblock;
 
   /// No description provided for @editProfile.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Edit Profile'**
   String get editProfile;
 
   /// No description provided for @fullName.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Full Name'**
   String get fullName;
 
   /// No description provided for @gender.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gender'**
   String get gender;
 
   /// No description provided for @bioAbout.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Bio / About'**
   String get bioAbout;
 
   /// No description provided for @phoneNo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Phone no.'**
   String get phoneNo;
 
   /// No description provided for @gigHistory.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig History'**
   String get gigHistory;
 
   /// No description provided for @quoteHistory.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote History'**
   String get quoteHistory;
 
   /// No description provided for @profilePosts.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Posts'**
   String get profilePosts;
 
   /// No description provided for @profileFollowers.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Followers'**
   String get profileFollowers;
 
   /// No description provided for @profileRatings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Ratings'**
   String get profileRatings;
 
   /// No description provided for @profileGigs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gigs'**
   String get profileGigs;
 
   /// No description provided for @postUploadedSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Post uploaded successfully!'**
   String get postUploadedSuccess;
 
   /// No description provided for @videoFeedComingSoon.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Video Feed Coming Soon'**
   String get videoFeedComingSoon;
 
   /// No description provided for @connectBackendToLoadVideos.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Connect to backend to load videos'**
   String get connectBackendToLoadVideos;
 
   /// No description provided for @addAudio.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add Voiceover'**
   String get addAudio;
 
   /// No description provided for @royaltyFreeMusic.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Royalty Free Music'**
   String get royaltyFreeMusic;
 
   /// No description provided for @browseBuiltInLibrary.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Browse our built-in library'**
   String get browseBuiltInLibrary;
 
   /// No description provided for @yourMusic.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your Music'**
   String get yourMusic;
 
   /// No description provided for @pickFromDevice.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pick from your device'**
   String get pickFromDevice;
 
   /// No description provided for @recordVoice.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Record Voice'**
   String get recordVoice;
 
   /// No description provided for @recordYourOwnNarration.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Record your own narration'**
   String get recordYourOwnNarration;
 
   /// No description provided for @add.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add'**
   String get add;
 
   /// No description provided for @segmentRemoved.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Segment removed'**
   String get segmentRemoved;
 
   /// No description provided for @segmentAdded.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Segment added!'**
   String get segmentAdded;
 
   /// No description provided for @audioRemoved.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Audio removed'**
   String get audioRemoved;
 
   /// No description provided for @exportError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Export Error'**
   String get exportError;
 
   /// No description provided for @failedToRenderVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to render video'**
   String get failedToRenderVideo;
 
   /// No description provided for @processingVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Processing Video...'**
   String get processingVideo;
 
   /// No description provided for @exporting.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Exporting...'**
   String get exporting;
 
   /// No description provided for @failedToDownloadMusic.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to download music. Try again.'**
   String get failedToDownloadMusic;
 
   /// No description provided for @libraryMusicApplied.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Library Music Applied'**
   String get libraryMusicApplied;
 
   /// No description provided for @camera.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Camera'**
   String get camera;
 
   /// No description provided for @gallery.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gallery'**
   String get gallery;
 
   /// No description provided for @cameraAccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Camera Access'**
   String get cameraAccess;
 
   /// No description provided for @photoLibraryAccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photo Library Access'**
   String get photoLibraryAccess;
 
   /// No description provided for @cameraAccessMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Vihi needs camera access to take your profile picture. This helps others recognize you.'**
   String get cameraAccessMessage;
 
   /// No description provided for @photoLibraryAccessMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Vihi needs access to your photos to select a profile picture. This helps others recognize you.'**
   String get photoLibraryAccessMessage;
 
   /// No description provided for @allowAccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow Access'**
   String get allowAccess;
 
   /// No description provided for @notNow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Not Now'**
   String get notNow;
 
   /// No description provided for @openSettings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Open Settings'**
   String get openSettings;
 
   /// No description provided for @cameraDisabled.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Camera Disabled'**
   String get cameraDisabled;
 
   /// No description provided for @photosDisabled.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photos Disabled'**
   String get photosDisabled;
 
   /// No description provided for @cameraDisabledMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Camera access is disabled. Please enable it in Settings to take photos.'**
   String get cameraDisabledMessage;
 
   /// No description provided for @photosDisabledMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photo library access is disabled. Please enable it in Settings to select photos.'**
   String get photosDisabledMessage;
 
   /// No description provided for @allowVihiCameraGallery.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow Vihi to access this device\'s camera and gallery?'**
   String get allowVihiCameraGallery;
 
   /// No description provided for @allowAllTheTime.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow all the time'**
   String get allowAllTheTime;
 
   /// No description provided for @allowOnlyWhileUsing.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow only while using the app'**
   String get allowOnlyWhileUsing;
 
   /// No description provided for @deny.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Deny'**
   String get deny;
 
   /// No description provided for @ok.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'OK'**
   String get ok;
 
   /// No description provided for @inbox.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Inbox'**
   String get inbox;
 
   /// No description provided for @searchInbox.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search inbox...'**
   String get searchInbox;
 
   /// No description provided for @inboxFilterAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All'**
   String get inboxFilterAll;
 
   /// No description provided for @inboxFilterUnread.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unread'**
   String get inboxFilterUnread;
 
   /// No description provided for @inboxFilterGigs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gigs'**
   String get inboxFilterGigs;
 
   /// No description provided for @inboxWorkflowQuoteAccepted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote accepted'**
   String get inboxWorkflowQuoteAccepted;
 
   /// No description provided for @inboxWorkflowHired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired'**
   String get inboxWorkflowHired;
 
   /// No description provided for @inboxWorkflowStartRequested.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Start requested'**
   String get inboxWorkflowStartRequested;
 
   /// No description provided for @inboxWorkflowInProgress.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'In progress'**
   String get inboxWorkflowInProgress;
 
   /// No description provided for @inboxWorkflowCompletionRequested.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Completion requested'**
   String get inboxWorkflowCompletionRequested;
 
   /// No description provided for @inboxWorkflowReviewPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Review pending'**
   String get inboxWorkflowReviewPending;
 
   /// No description provided for @inboxWorkflowCancellationPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancellation pending'**
   String get inboxWorkflowCancellationPending;
 
   /// No description provided for @inboxWorkflowGigUpdate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig update'**
   String get inboxWorkflowGigUpdate;
 
   /// No description provided for @inboxWorkflowActiveGigs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} active gigs'**
   String inboxWorkflowActiveGigs(int count);
 
   /// No description provided for @typeAMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Type a message...'**
   String get typeAMessage;
 
   /// No description provided for @messages.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Messages'**
   String get messages;
 
   /// No description provided for @noChatsYet.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No chats yet'**
   String get noChatsYet;
 
   /// No description provided for @noChatsDescription.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'When you connect with someone, your conversations will appear here.'**
   String get noChatsDescription;
 
   /// No description provided for @accept.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Accept'**
   String get accept;
 
   /// No description provided for @reject.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Reject'**
   String get reject;
 
   /// No description provided for @decline.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Decline'**
   String get decline;
 
   /// No description provided for @connectionRequest.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Connection Request'**
   String get connectionRequest;
 
   /// No description provided for @viewProfile.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View Profile'**
   String get viewProfile;
 
   /// No description provided for @hired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired'**
   String get hired;
 
   /// No description provided for @confirmHiring.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Confirm Hiring'**
   String get confirmHiring;
 
   /// No description provided for @confirmHiringTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You\'re about to hire'**
   String get confirmHiringTitle;
 
   /// No description provided for @addPost.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add Post'**
   String get addPost;
 
   /// No description provided for @newPost.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Post'**
   String get newPost;
 
   /// No description provided for @createGigPost.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Create Gig Post'**
   String get createGigPost;
 
   /// No description provided for @selectMedia.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Select Media'**
   String get selectMedia;
 
   /// No description provided for @nextStep.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Next'**
   String get nextStep;
 
   /// No description provided for @alerts.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Alerts'**
   String get alerts;
 
   /// No description provided for @noNotifications.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No notifications yet'**
   String get noNotifications;
 
   /// No description provided for @noNotificationsDescription.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'When you get notifications, they\'ll show up here.'**
   String get noNotificationsDescription;
 
   /// No description provided for @ratingsAndReviews.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Ratings & Reviews'**
   String get ratingsAndReviews;
 
   /// No description provided for @notificationSettings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Notification Settings'**
   String get notificationSettings;
 
   /// No description provided for @language.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Language'**
   String get language;
 
   /// No description provided for @locationSettings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location Settings'**
   String get locationSettings;
 
   /// No description provided for @clearCache.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Clear cache'**
   String get clearCache;
 
   /// No description provided for @cacheCleared.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cache cleared'**
   String get cacheCleared;
 
   /// No description provided for @reportProblem.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report Problem'**
   String get reportProblem;
 
   /// No description provided for @account.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Account'**
   String get account;
 
   /// No description provided for @preferences.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Preferences'**
   String get preferences;
 
   /// No description provided for @support.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Support'**
   String get support;
 
   /// No description provided for @continueToChat.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Continue to chat'**
   String get continueToChat;
 
   /// No description provided for @youAreHired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You are Hired!'**
   String get youAreHired;
 
   /// No description provided for @hiredExclamation.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired!'**
   String get hiredExclamation;
 
   /// No description provided for @youHaveBeenHiredBy.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have been hired by {name}!\nTime to get to work.'**
   String youHaveBeenHiredBy(String name);
 
   /// No description provided for @hiringOfConfirmed.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hiring of {name} is confirmed!\nHelp is on the way.'**
   String hiringOfConfirmed(String name);
 
   /// No description provided for @yesHire.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Yes, hire'**
   String get yesHire;
 
   /// No description provided for @confirmHiringQuestion.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Confirm Hiring?'**
   String get confirmHiringQuestion;
 
   /// No description provided for @areYouSureWantToHire.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Are you sure you want to hire\n{name}?'**
   String areYouSureWantToHire(String name);
 
   /// No description provided for @notificationsDisabled.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Notifications Disabled'**
   String get notificationsDisabled;
 
   /// No description provided for @notificationsDisabledMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Notifications are disabled. Please enable them in Settings to receive updates.'**
   String get notificationsDisabledMessage;
 
   /// No description provided for @locationDisabled.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location Disabled'**
   String get locationDisabled;
 
   /// No description provided for @locationDisabledMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location access is disabled. Please enable it in Settings to use this feature.'**
   String get locationDisabledMessage;
 
   /// No description provided for @reportUser.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report User'**
   String get reportUser;
 
   /// No description provided for @reportUserMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Please select the reason for reporting this user.'**
   String get reportUserMessage;
 
   /// No description provided for @report.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report'**
   String get report;
 
   /// No description provided for @reportWhyTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Why are you reporting this account?'**
   String get reportWhyTitle;
 
   /// No description provided for @reportWhySubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your report is anonymous and helps keep Vihi safe.'**
   String get reportWhySubtitle;
 
   /// No description provided for @reportWhyPostTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Why are you reporting this post?'**
   String get reportWhyPostTitle;
 
   /// No description provided for @reportWhyPostSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your report is anonymous and helps keep Vihi safe.'**
   String get reportWhyPostSubtitle;
 
   /// No description provided for @reportReasonFake.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Fake or impersonating someone'**
   String get reportReasonFake;
 
   /// No description provided for @reportReasonScam.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Scam or fraudulent activity'**
   String get reportReasonScam;
 
   /// No description provided for @reportReasonMisleading.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Misleading service provider information'**
   String get reportReasonMisleading;
 
   /// No description provided for @reportReasonHarassment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Harassment or abusive behavior'**
   String get reportReasonHarassment;
 
   /// No description provided for @reportReasonSpam.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Spam account'**
   String get reportReasonSpam;
 
   /// No description provided for @reportReasonIllegal.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Offering illegal or unsafe services'**
   String get reportReasonIllegal;
 
   /// No description provided for @reportReasonSuspicious.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Suspicious activity'**
   String get reportReasonSuspicious;
 
   /// No description provided for @reportReasonOther.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Other'**
   String get reportReasonOther;
 
   /// No description provided for @reportOtherPlaceholder.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Write your reason of report here.'**
   String get reportOtherPlaceholder;
 
   /// No description provided for @reportThanksTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report Submitted!'**
   String get reportThanksTitle;
 
   /// No description provided for @reportThanksMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Thanks for letting us know. Our team will review this shortly. Your report is confidential.'**
   String get reportThanksMessage;
 
   /// No description provided for @reportThanksButton.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Home'**
   String get reportThanksButton;
 
   /// No description provided for @reportAndBlock.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report and Block'**
   String get reportAndBlock;
 
   /// No description provided for @blockUsername.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Block {username}'**
   String blockUsername(String username);
 
   /// No description provided for @blockUser.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Block User'**
   String get blockUser;
 
   /// No description provided for @blockUserMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Are you sure you want to block this user? You will no longer receive messages from them.'**
   String get blockUserMessage;
 
   /// No description provided for @chatSafetyActionError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unable to complete this action right now.'**
   String get chatSafetyActionError;
 
   /// No description provided for @chatSafetyStatusError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We couldn\'t verify the block status for this conversation.'**
   String get chatSafetyStatusError;
 
   /// No description provided for @chatDeleteChat.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete chat'**
   String get chatDeleteChat;
 
   /// No description provided for @chatDeleteChatTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete this chat?'**
   String get chatDeleteChatTitle;
 
   /// No description provided for @chatDeleteChatMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'This conversation will be removed from your inbox.'**
   String get chatDeleteChatMessage;
 
   /// No description provided for @chatDeleteChatSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Chat deleted'**
   String get chatDeleteChatSuccess;
 
   /// No description provided for @chatUnblockTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unblock {username}?'**
   String chatUnblockTitle(String username);
 
   /// No description provided for @chatUnblockMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'They will be able to message you again.'**
   String get chatUnblockMessage;
 
   /// No description provided for @chatBlockedByPeerTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You can\'t message this account'**
   String get chatBlockedByPeerTitle;
 
   /// No description provided for @chatBlockedByPeerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'This account has restricted this conversation.'**
   String get chatBlockedByPeerMessage;
 
   /// No description provided for @chatBlockedByYouMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You blocked this account. Unblock them to send messages again.'**
   String get chatBlockedByYouMessage;
 
   /// No description provided for @chatBlockedSendMessageError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You can no longer send messages in this conversation.'**
   String get chatBlockedSendMessageError;
 
   /// No description provided for @chatBlockSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{username} blocked'**
   String chatBlockSuccess(String username);
 
   /// No description provided for @chatUnblockSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{username} unblocked'**
   String chatUnblockSuccess(String username);
 
   /// No description provided for @block.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Block'**
   String get block;
 
   /// No description provided for @shareProfile.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Share profile'**
   String get shareProfile;
 
   /// No description provided for @profileTabVideos.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Videos'**
   String get profileTabVideos;
 
   /// No description provided for @profileTabGigsPosted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gigs Posted'**
   String get profileTabGigsPosted;
 
   /// No description provided for @profileTabGigsDone.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gigs Done'**
   String get profileTabGigsDone;
 
   /// No description provided for @profileTabSaved.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Saved'**
   String get profileTabSaved;
 
   /// No description provided for @genderMale.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Male'**
   String get genderMale;
 
   /// No description provided for @genderFemale.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Female'**
   String get genderFemale;
 
   /// No description provided for @genderOther.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Other'**
   String get genderOther;
 
   /// No description provided for @genderPreferNotToSay.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Prefer not to say'**
   String get genderPreferNotToSay;
 
   /// No description provided for @dateOfBirth.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Date of birth'**
   String get dateOfBirth;
 
   /// No description provided for @country.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Country'**
   String get country;
 
   /// No description provided for @change.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Change'**
   String get change;
 
   /// No description provided for @nextUsernameChange.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Next change: {date}'**
   String nextUsernameChange(String date);
 
   /// No description provided for @tapAgainToExit.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Tap again to Exit'**
   String get tapAgainToExit;
 
   /// No description provided for @stopExportTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Stop export?'**
   String get stopExportTitle;
 
   /// No description provided for @backToEditorExportMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'If you go back to the editor, the current export will be stopped and you\'ll need to export again. Go back?'**
   String get backToEditorExportMessage;
 
   /// No description provided for @backExportGoBackMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'If you go back, export will be stopped and you\'ll need to export again. Continue?'**
   String get backExportGoBackMessage;
 
   /// No description provided for @goBack.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Go back'**
   String get goBack;
 
   /// No description provided for @stay.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Stay'**
   String get stay;
 
   /// No description provided for @select.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Select'**
   String get select;
 
   /// No description provided for @mediaPickerRecents.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Recents'**
   String get mediaPickerRecents;
 
   /// No description provided for @mediaPickerPhotos.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photos'**
   String get mediaPickerPhotos;
 
   /// No description provided for @mediaPickerVideos.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Videos'**
   String get mediaPickerVideos;
 
   /// No description provided for @mediaPickerAllAlbums.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All Albums'**
   String get mediaPickerAllAlbums;
 
   /// No description provided for @mediaPickerSelectAlbum.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Select album'**
   String get mediaPickerSelectAlbum;
 
   /// No description provided for @updateReadyTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update ready'**
   String get updateReadyTitle;
 
   /// No description provided for @updateReadyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Restart now to apply the latest changes.'**
   String get updateReadyMessage;
 
   /// No description provided for @restartNow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Restart Now'**
   String get restartNow;
 
   /// No description provided for @remindMeIn5Min.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Remind me in 5 min'**
   String get remindMeIn5Min;
 
   /// No description provided for @updateAvailableTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update available'**
   String get updateAvailableTitle;
 
   /// No description provided for @updateAvailableMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'A new version is available on the Play Store. Update now to get the latest features.'**
   String get updateAvailableMessage;
 
   /// No description provided for @update.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update'**
   String get update;
 
   /// No description provided for @appUpdate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'App update'**
   String get appUpdate;
 
   /// No description provided for @appStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'App Store'**
   String get appStore;
 
   /// No description provided for @playStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Play Store'**
   String get playStore;
 
   /// No description provided for @shorebird.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Shorebird'**
   String get shorebird;
 
   /// No description provided for @appUpdateInstalledVersion.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Current version'**
   String get appUpdateInstalledVersion;
 
   /// No description provided for @appUpdateCheckAgain.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Check again'**
   String get appUpdateCheckAgain;
 
   /// No description provided for @appUpdateCheckAgainCountdown.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Check again in {seconds}s'**
   String appUpdateCheckAgainCountdown(int seconds);
 
   /// No description provided for @appUpdateStatusNotChecked.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Not checked yet'**
   String get appUpdateStatusNotChecked;
 
   /// No description provided for @appUpdateStatusUnsupported.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unavailable'**
   String get appUpdateStatusUnsupported;
 
   /// No description provided for @appUpdateStatusChecking.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Checking for updates...'**
   String get appUpdateStatusChecking;
 
   /// No description provided for @appUpdateStatusUpToDate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Up to date'**
   String get appUpdateStatusUpToDate;
 
   /// No description provided for @appUpdateStatusAvailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update available'**
   String get appUpdateStatusAvailable;
 
   /// No description provided for @appUpdateStatusInProgress.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update in progress'**
   String get appUpdateStatusInProgress;
 
   /// No description provided for @appUpdateStatusDownloaded.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Ready to finish'**
   String get appUpdateStatusDownloaded;
 
   /// No description provided for @appUpdateStatusOpenStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Open in Play Store'**
   String get appUpdateStatusOpenStore;
 
   /// No description provided for @appUpdateStatusError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Couldn\'t check right now'**
   String get appUpdateStatusError;
 
   /// No description provided for @appUpdateDownloadUpdate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update now'**
   String get appUpdateDownloadUpdate;
 
   /// No description provided for @appUpdateRestartToInstall.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Restart to finish'**
   String get appUpdateRestartToInstall;
 
   /// No description provided for @appUpdateOpenPlayStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Open Play Store'**
   String get appUpdateOpenPlayStore;
 
   /// No description provided for @appUpdateDownloadPatch.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update now'**
   String get appUpdateDownloadPatch;
 
   /// No description provided for @appUpdateInstallNow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Install now'**
   String get appUpdateInstallNow;
 
   /// No description provided for @appUpdateRequiredFromPlayStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Required from Play Store'**
   String get appUpdateRequiredFromPlayStore;
 
   /// No description provided for @appUpdatePatchForCurrentVersion.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Patch for current version'**
   String get appUpdatePatchForCurrentVersion;
 
   /// No description provided for @appUpdateShorebirdOutdated.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Patch available'**
   String get appUpdateShorebirdOutdated;
 
   /// No description provided for @appUpdateShorebirdRestartRequired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Restart required'**
   String get appUpdateShorebirdRestartRequired;
 
   /// No description provided for @appUpdateShorebirdUnavailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unavailable in this build'**
   String get appUpdateShorebirdUnavailable;
 
   /// No description provided for @appUpdateShorebirdBlockedByPlayStore.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Play Store update takes priority'**
   String get appUpdateShorebirdBlockedByPlayStore;
 
   /// No description provided for @appUpdateIosTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Updates come through the App Store'**
   String get appUpdateIosTitle;
 
   /// No description provided for @appUpdateIosPlaceholder.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Install new versions from the App Store on iPhone. If an already-downloaded update needs a restart, you can finish it here.'**
   String get appUpdateIosPlaceholder;
 
   /// No description provided for @appUpdateCheckingMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We\'re checking whether a newer version is available for your app.'**
   String get appUpdateCheckingMessage;
 
   /// No description provided for @appUpdateUpToDateMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You already have the latest available version of the app.'**
   String get appUpdateUpToDateMessage;
 
   /// No description provided for @appUpdateAvailableMessageSimple.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'A newer version of the app is ready. Update now to keep everything current.'**
   String get appUpdateAvailableMessageSimple;
 
   /// No description provided for @appUpdateStoreRequiredCardMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.'**
   String get appUpdateStoreRequiredCardMessage;
 
   /// No description provided for @appUpdateStoreInProgressCardMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'The required Play Store update is already in progress. Keep the app open until it finishes.'**
   String get appUpdateStoreInProgressCardMessage;
 
   /// No description provided for @appUpdateStoreInstallReadyCardMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'The required Play Store update is ready to finish installing.'**
   String get appUpdateStoreInstallReadyCardMessage;
 
   /// No description provided for @appUpdateInProgressMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your update is being prepared. Keep the app open until it finishes.'**
   String get appUpdateInProgressMessage;
 
   /// No description provided for @appUpdateReadyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'The update has been downloaded. Restart the app to finish installing it.'**
   String get appUpdateReadyMessage;
 
   /// No description provided for @appUpdatePatchAvailableMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'A patch is available for the version already installed on this device.'**
   String get appUpdatePatchAvailableMessage;
 
   /// No description provided for @appUpdatePatchReadyAutoRestartMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'The patch is ready. Restart now and the app will relaunch automatically.'**
   String get appUpdatePatchReadyAutoRestartMessage;
 
   /// No description provided for @appUpdateCloseAppToApply.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Close app to apply'**
   String get appUpdateCloseAppToApply;
 
   /// No description provided for @appUpdateReopenManuallyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Update downloaded. Close and reopen the app to apply it.'**
   String get appUpdateReopenManuallyMessage;
 
   /// No description provided for @appUpdateOpenStoreMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Get the latest version from the Play Store.'**
   String get appUpdateOpenStoreMessage;
 
   /// No description provided for @appUpdateStoreRequiredTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Required from Play Store'**
   String get appUpdateStoreRequiredTitle;
 
   /// No description provided for @appUpdateStoreRequiredMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.'**
   String get appUpdateStoreRequiredMessage;
 
   /// No description provided for @appUpdateStoreInstallRequiredTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Finish required Play Store update'**
   String get appUpdateStoreInstallRequiredTitle;
 
   /// No description provided for @appUpdateStoreInstallRequiredMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.'**
   String get appUpdateStoreInstallRequiredMessage;
 
   /// No description provided for @appUpdateUnsupportedBuildTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Updates aren\'t available in this build'**
   String get appUpdateUnsupportedBuildTitle;
 
   /// No description provided for @appUpdateUnsupportedBuildMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Install the Play Store version of the app on this device to receive updates here.'**
   String get appUpdateUnsupportedBuildMessage;
 
   /// No description provided for @appUpdateErrorMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We couldn\'t complete the update check right now. Please try again in a moment.'**
   String get appUpdateErrorMessage;
 
   /// No description provided for @appUpdateCurrentPatch.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Current patch: {number}'**
   String appUpdateCurrentPatch(int number);
 
   /// No description provided for @appUpdateNextPatch.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Downloaded patch: {number}'**
   String appUpdateNextPatch(int number);
 
   /// No description provided for @appUpdateAvailableVersionCode.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Available version code: {code}'**
   String appUpdateAvailableVersionCode(int code);
 
   /// No description provided for @appUpdateStalenessDays.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Available for {days} day(s)'**
   String appUpdateStalenessDays(int days);
 
   /// No description provided for @shareWith.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Share with'**
   String get shareWith;
 
   /// No description provided for @whatsapp.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Whatsapp'**
   String get whatsapp;
 
   /// No description provided for @whatsappStatus.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Whatsapp Status'**
   String get whatsappStatus;
 
   /// No description provided for @snapchat.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Snapchat'**
   String get snapchat;
 
   /// No description provided for @copyLink.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Copy Link'**
   String get copyLink;
 
   /// No description provided for @share.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Share'**
   String get share;
 
   /// No description provided for @send.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Send'**
   String get send;
 
   /// No description provided for @linkCopied.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Link copied to clipboard'**
   String get linkCopied;
 
   /// No description provided for @gigRibbonView.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View'**
   String get gigRibbonView;
 
   /// No description provided for @gigDetailsUrgent.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Urgent'**
   String get gigDetailsUrgent;
 
   /// No description provided for @gigDetailsGigCompleted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig Completed'**
   String get gigDetailsGigCompleted;
 
   /// No description provided for @gigDetailsGigInProgress.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig In Progress'**
   String get gigDetailsGigInProgress;
 
   /// No description provided for @gigDetailsEngineerArriving.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Engineer Arriving'**
   String get gigDetailsEngineerArriving;
 
   /// No description provided for @gigDetailsGigStartPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig Start Pending'**
   String get gigDetailsGigStartPending;
 
   /// No description provided for @gigDetailsCancelGig.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancel Gig'**
   String get gigDetailsCancelGig;
 
   /// No description provided for @gigDetailsReject.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Reject'**
   String get gigDetailsReject;
 
   /// No description provided for @gigDetailsStart.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Start'**
   String get gigDetailsStart;
 
   /// No description provided for @gigDetailsHire.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hire'**
   String get gigDetailsHire;
 
   /// No description provided for @gigDetailsMarkAsDone.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Mark as Done'**
   String get gigDetailsMarkAsDone;
 
   /// No description provided for @gigHistoryAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All'**
   String get gigHistoryAll;
 
   /// No description provided for @gigHistoryThisMonth.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'This month'**
   String get gigHistoryThisMonth;
 
   /// No description provided for @gigHistoryCompleted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Completed'**
   String get gigHistoryCompleted;
 
   /// No description provided for @gigHistoryEmpty.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No gigs yet.'**
   String get gigHistoryEmpty;
 
   /// No description provided for @quoteHistoryAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All'**
   String get quoteHistoryAll;
 
   /// No description provided for @quoteHistoryHired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired'**
   String get quoteHistoryHired;
 
   /// No description provided for @quoteHistoryPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pending'**
   String get quoteHistoryPending;
 
   /// No description provided for @quoteHistoryRejected.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Rejected'**
   String get quoteHistoryRejected;
 
   /// No description provided for @notificationsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Notifications'**
   String get notificationsTitle;
 
   /// No description provided for @notificationsPauseAllTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pause all'**
   String get notificationsPauseAllTitle;
 
   /// No description provided for @notificationsPauseAllSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Temporarily pause all notifications'**
   String get notificationsPauseAllSubtitle;
 
   /// No description provided for @notificationsPushOnlyInfo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'These settings affect push notifications only. In-app alerts and chat banners will still appear.'**
   String get notificationsPushOnlyInfo;
 
   /// No description provided for @notificationsSystemAlerts.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'System Alerts'**
   String get notificationsSystemAlerts;
 
   /// No description provided for @notificationsSocialSection.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Social'**
   String get notificationsSocialSection;
 
   /// No description provided for @notificationsNewGigPostings.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Gig Postings'**
   String get notificationsNewGigPostings;
 
   /// No description provided for @notificationsQuoteStatusUpdates.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote Status Updates'**
   String get notificationsQuoteStatusUpdates;
 
   /// No description provided for @notificationsLikes.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Likes'**
   String get notificationsLikes;
 
   /// No description provided for @notificationsFollows.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Follows'**
   String get notificationsFollows;
 
   /// No description provided for @notificationsMessagesSection.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Messages'**
   String get notificationsMessagesSection;
 
   /// No description provided for @notificationsDirectMessages.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Direct Messages'**
   String get notificationsDirectMessages;
 
   /// No description provided for @notificationsComments.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Comments'**
   String get notificationsComments;
 
   /// No description provided for @notificationsMentions.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Mentions'**
   String get notificationsMentions;
 
   /// No description provided for @notificationsReplies.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Replies'**
   String get notificationsReplies;
 
   /// No description provided for @notificationsVideoSection.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Video'**
   String get notificationsVideoSection;
 
   /// No description provided for @notificationsVideoUpdates.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Video Updates'**
   String get notificationsVideoUpdates;
 
   /// No description provided for @notificationsPromotionSection.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Promotion'**
   String get notificationsPromotionSection;
 
   /// No description provided for @notificationsPersonalizedOffers.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Personalized offers'**
   String get notificationsPersonalizedOffers;
 
   /// No description provided for @notificationsNewsletter.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Newsletter'**
   String get notificationsNewsletter;
 
   /// No description provided for @contactSupportIntro.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.'**
   String get contactSupportIntro;
 
   /// No description provided for @contactSupportSectionCustomerSupport.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Customer Support'**
   String get contactSupportSectionCustomerSupport;
 
   /// No description provided for @contactSupportEmailLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Email address'**
   String get contactSupportEmailLabel;
 
   /// No description provided for @contactSupportEmailValue.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'hello@neosenth.com'**
   String get contactSupportEmailValue;
 
   /// No description provided for @contactSupportReportProblemSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Submit an issue or a technical complaint here'**
   String get contactSupportReportProblemSubtitle;
 
   /// No description provided for @helpSupportSectionContactUs.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Contact Us'**
   String get helpSupportSectionContactUs;
 
   /// No description provided for @helpSupportSectionFaq.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Frequently Asked Questions'**
   String get helpSupportSectionFaq;
 
   /// No description provided for @helpSupportContactSupportButton.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Contact Support'**
   String get helpSupportContactSupportButton;
 
   /// No description provided for @helpSupportFaqQ1.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'How to post a gig?'**
   String get helpSupportFaqQ1;
 
   /// No description provided for @helpSupportFaqA1.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.'**
   String get helpSupportFaqA1;
 
   /// No description provided for @helpSupportFaqQ2.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'What payment methods are supported?'**
   String get helpSupportFaqQ2;
 
   /// No description provided for @helpSupportFaqA2.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We support card payments, UPI, and wallet. You can add or change payment methods in Settings.'**
   String get helpSupportFaqA2;
 
   /// No description provided for @helpSupportFaqQ3.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'How do I verify my account?'**
   String get helpSupportFaqQ3;
 
   /// No description provided for @helpSupportFaqA3.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Complete your profile and add a phone number. We may send a verification code or link to verify your identity.'**
   String get helpSupportFaqA3;
 
   /// No description provided for @helpSupportFaqQ4.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Can I cancel a hired service?'**
   String get helpSupportFaqQ4;
 
   /// No description provided for @helpSupportFaqA4.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.'**
   String get helpSupportFaqA4;
 
   /// No description provided for @reportProblemIssueTitleLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Issue Title'**
   String get reportProblemIssueTitleLabel;
 
   /// No description provided for @reportProblemIssueTitleHint.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'eg. Unable to upload gig video'**
   String get reportProblemIssueTitleHint;
 
   /// No description provided for @reportProblemDescriptionLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Description'**
   String get reportProblemDescriptionLabel;
 
   /// No description provided for @reportProblemDescriptionHint.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Describe your problem here'**
   String get reportProblemDescriptionHint;
 
   /// No description provided for @reportProblemSupportingText.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Supporting text'**
   String get reportProblemSupportingText;
 
   /// No description provided for @reportProblemUploadProofLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Upload Proof'**
   String get reportProblemUploadProofLabel;
 
   /// No description provided for @reportProblemUploadButtonTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Add Images or Videos'**
   String get reportProblemUploadButtonTitle;
 
   /// No description provided for @reportProblemUploadButtonSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Upto 3 files (Max 100MB each)'**
   String get reportProblemUploadButtonSubtitle;
 
   /// No description provided for @reportProblemSubmitButton.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Submit'**
   String get reportProblemSubmitButton;
 
   /// No description provided for @customerReviews.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Customer reviews'**
   String get customerReviews;
 
   /// No description provided for @gigDetailsAccept.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Accept'**
   String get gigDetailsAccept;
 
   /// No description provided for @gigQuoteUnavailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'QUOTE (Unavailable)'**
   String get gigQuoteUnavailable;
 
   /// No description provided for @gigViewQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'VIEW QUOTE'**
   String get gigViewQuote;
 
   /// No description provided for @gigQuoteAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'QUOTE'**
   String get gigQuoteAction;
 
   /// No description provided for @selectedDate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Selected Date'**
   String get selectedDate;
 
   /// No description provided for @myQuotesTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'My Quotes'**
   String get myQuotesTitle;
 
   /// No description provided for @quotesFilterAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All'**
   String get quotesFilterAll;
 
   /// No description provided for @quotesFilterHired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired'**
   String get quotesFilterHired;
 
   /// No description provided for @quotesFilterPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pending'**
   String get quotesFilterPending;
 
   /// No description provided for @quotesFilterRejected.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Rejected'**
   String get quotesFilterRejected;
 
   /// No description provided for @quotesNoQuotes.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No quotes yet.'**
   String get quotesNoQuotes;
 
   /// No description provided for @quotesCancelConfirmTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancel this Quote?'**
   String get quotesCancelConfirmTitle;
 
   /// No description provided for @quotesCancelConfirmMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Are you sure you want to cancel this quote? This action cannot be undone.'**
   String get quotesCancelConfirmMessage;
 
   /// No description provided for @quotesKeepQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Keep Quote'**
   String get quotesKeepQuote;
 
   /// No description provided for @quotesConfirmCancel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Confirm Cancel'**
   String get quotesConfirmCancel;
 
   /// No description provided for @quotesCancelSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote cancelled successfully'**
   String get quotesCancelSuccess;
 
   /// No description provided for @quotesCancelError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to cancel quote'**
   String get quotesCancelError;
 
   /// No description provided for @quotesViewDetails.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View Details'**
   String get quotesViewDetails;
 
   /// No description provided for @quotesCancelling.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancelling...'**
   String get quotesCancelling;
 
   /// No description provided for @quotesCancelQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Cancel Quote'**
   String get quotesCancelQuote;
 
   /// No description provided for @quotesStatusPending.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'PENDING'**
   String get quotesStatusPending;
 
   /// No description provided for @quotesStatusAccepted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'ACCEPTED'**
   String get quotesStatusAccepted;
 
   /// No description provided for @quotesStatusRejected.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'REJECTED'**
   String get quotesStatusRejected;
 
   /// No description provided for @quotesStatusWithdrawn.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'WITHDRAWN'**
   String get quotesStatusWithdrawn;
 
   /// No description provided for @quotesStatusHired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'HIRED'**
   String get quotesStatusHired;
 
   /// No description provided for @quotesStatusUnknown.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'UNKNOWN'**
   String get quotesStatusUnknown;
 
   /// No description provided for @quoteDetailsYourAmount.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'YOUR QUOTE AMOUNT'**
   String get quoteDetailsYourAmount;
 
   /// No description provided for @quoteDetailsGigDescription.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'GIG DESCRIPTION'**
   String get quoteDetailsGigDescription;
 
   /// No description provided for @quoteDetailsSubmittedAt.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Submitted {time}'**
   String quoteDetailsSubmittedAt(String time);
 
   /// No description provided for @quoteDetailsEmployer.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Employer'**
   String get quoteDetailsEmployer;
 
   /// No description provided for @quoteDetailsRejectedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'This quote was not selected. Explore other gigs and keep applying.'**
   String get quoteDetailsRejectedMessage;
 
   /// No description provided for @quoteDetailsChatWithClient.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Chat with Client'**
   String get quoteDetailsChatWithClient;
 
   /// No description provided for @gigDetailTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig'**
   String get gigDetailTitle;
 
   /// No description provided for @quotesSectionTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quotes'**
   String get quotesSectionTitle;
 
   /// No description provided for @couldNotLoadQuotes.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Could not load quotes'**
   String get couldNotLoadQuotes;
 
   /// No description provided for @quoteAcceptedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote accepted'**
   String get quoteAcceptedMessage;
 
   /// No description provided for @quoteRejectedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote rejected'**
   String get quoteRejectedMessage;
 
   /// No description provided for @failedToAcceptQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to accept quote'**
   String get failedToAcceptQuote;
 
   /// No description provided for @failedToRejectQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to reject quote'**
   String get failedToRejectQuote;
 
   /// No description provided for @hiredSuccessMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hired! You can chat in the conversation.'**
   String get hiredSuccessMessage;
 
   /// No description provided for @failedToHire.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to hire'**
   String get failedToHire;
 
   /// No description provided for @quoterLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quoter'**
   String get quoterLabel;
 
   /// No description provided for @chatAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Chat'**
   String get chatAction;
 
   /// No description provided for @gigNotFound.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig not found'**
   String get gigNotFound;
 
   /// No description provided for @gigQuoteCount.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
   String gigQuoteCount(int count);
 
   /// No description provided for @gigPostedByYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You posted this gig. View quotes from the gig detail.'**
   String get gigPostedByYou;
 
   /// No description provided for @gigQuotedingClosed.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quoteding is closed for this gig.'**
   String get gigQuotedingClosed;
 
   /// No description provided for @quotesLeftToday.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quotes left today: {count}'**
   String quotesLeftToday(int count);
 
   /// No description provided for @noQuotesLeftToday.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have no quotes left today. Try again tomorrow.'**
   String get noQuotesLeftToday;
 
   /// No description provided for @quoteAmountLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Amount (INR)'**
   String get quoteAmountLabel;
 
   /// No description provided for @quotePitchLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pitch (optional)'**
   String get quotePitchLabel;
 
   /// No description provided for @submitQuoteAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Submit quote'**
   String get submitQuoteAction;
 
   /// No description provided for @enterValidAmount.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Enter a valid amount'**
   String get enterValidAmount;
 
   /// No description provided for @pitchTooLong.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Pitch is too long'**
   String get pitchTooLong;
 
   /// No description provided for @quoteQueuedOffline.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote will be placed when online'**
   String get quoteQueuedOffline;
 
   /// No description provided for @quotePlacedSuccess.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote placed successfully'**
   String get quotePlacedSuccess;
 
   /// No description provided for @quoteSourceUnavailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Source video is unavailable. This gig can no longer accept quotes.'**
   String get quoteSourceUnavailable;
 
   /// No description provided for @quotePlaceError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Failed to place quote'**
   String get quotePlaceError;
 
   /// No description provided for @quotesQuotaUnavailable.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quota unavailable'**
   String get quotesQuotaUnavailable;
 
   /// No description provided for @quotesTimeJustNow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Just now'**
   String get quotesTimeJustNow;
 
   /// No description provided for @quotesTimeMinsAgo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{minutes} mins ago'**
   String quotesTimeMinsAgo(int minutes);
 
   /// No description provided for @quotesTimeHrsAgo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{hours} hrs ago'**
   String quotesTimeHrsAgo(int hours);
 
   /// No description provided for @quotesTimeDaysAgo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{days} days ago'**
   String quotesTimeDaysAgo(int days);
 
   /// No description provided for @quotesLeft.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{left}/{total} Left'**
   String quotesLeft(int left, int total);
 
   /// No description provided for @gigLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig'**
   String get gigLabel;
 
   /// No description provided for @quoteCountLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
   String quoteCountLabel(int count);
 
   /// No description provided for @remoteLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Remote'**
   String get remoteLabel;
 
   /// No description provided for @distanceAwayLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{km} km away'**
   String distanceAwayLabel(int km);
 
   /// No description provided for @moreLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'more'**
   String get moreLabel;
 
   /// No description provided for @lessLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'less'**
   String get lessLabel;
 
   /// No description provided for @editPostLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Edit Post'**
   String get editPostLabel;
 
   /// No description provided for @deletePostLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete'**
   String get deletePostLabel;
 
   /// No description provided for @deleteVideoTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete Video'**
   String get deleteVideoTitle;
 
   /// No description provided for @deleteVideoConfirmation.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Are you sure you want to delete this video? This action cannot be undone.'**
   String get deleteVideoConfirmation;
 
   /// No description provided for @notInterestedInPost.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Not Interested in this post'**
   String get notInterestedInPost;
 
   /// No description provided for @reportLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report'**
   String get reportLabel;
 
   /// No description provided for @interestedInPost.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Interested in this post'**
   String get interestedInPost;
 
   /// No description provided for @notInterestedInVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'I\'m not interested in this video'**
   String get notInterestedInVideo;
 
   /// No description provided for @notInterestedInCreator.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'I\'m not interested in @{username}'**
   String notInterestedInCreator(String username);
 
   /// No description provided for @alreadySeenVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'I\'ve already seen this video'**
   String get alreadySeenVideo;
 
   /// No description provided for @otherLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Other'**
   String get otherLabel;
 
   /// No description provided for @notInterestedTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Not Interested'**
   String get notInterestedTitle;
 
   /// No description provided for @reportReasonHateSpeech.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hate Speech'**
   String get reportReasonHateSpeech;
 
   /// No description provided for @reportReasonViolence.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Violence'**
   String get reportReasonViolence;
 
   /// No description provided for @reportReasonNudity.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Nudity'**
   String get reportReasonNudity;
 
   /// No description provided for @reportReasonMisinformation.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Misinformation'**
   String get reportReasonMisinformation;
 
   /// No description provided for @reportReasonCopyright.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Copyright'**
   String get reportReasonCopyright;
 
   /// No description provided for @reportReasonSelfHarm.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Self-Harm'**
   String get reportReasonSelfHarm;
 
   /// No description provided for @reportVideoReasonFake.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Fake or misleading'**
   String get reportVideoReasonFake;
 
   /// No description provided for @reportVideoReasonScam.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Scam or fraud attempt'**
   String get reportVideoReasonScam;
 
   /// No description provided for @reportVideoReasonInappropriate.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Inappropriate or offensive content'**
   String get reportVideoReasonInappropriate;
 
   /// No description provided for @reportVideoReasonDangerous.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Dangerous or illegal activity'**
   String get reportVideoReasonDangerous;
 
   /// No description provided for @reportVideoReasonHarassment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Harassment or abusive language'**
   String get reportVideoReasonHarassment;
 
   /// No description provided for @reportVideoReasonNudity.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Nudity or sexual activity'**
   String get reportVideoReasonNudity;
 
   /// No description provided for @reportVideoReasonPrivacy.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Privacy violation'**
   String get reportVideoReasonPrivacy;
 
   /// No description provided for @originalSoundLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Original Sound'**
   String get originalSoundLabel;
 
   /// No description provided for @creatorLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'creator'**
   String get creatorLabel;
 
   /// No description provided for @userLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'User'**
   String get userLabel;
 
   /// No description provided for @searchHint.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search'**
   String get searchHint;
 
   /// No description provided for @copyLinkLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Copy link'**
   String get copyLinkLabel;
 
   /// No description provided for @whatsappLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'WhatsApp'**
   String get whatsappLabel;
 
   /// No description provided for @smsLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'SMS'**
   String get smsLabel;
 
   /// No description provided for @facebookLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Facebook'**
   String get facebookLabel;
 
   /// No description provided for @threadsLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Threads'**
   String get threadsLabel;
 
   /// No description provided for @moreShareLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'More'**
   String get moreShareLabel;
 
   /// No description provided for @linkCopiedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Link copied to clipboard'**
   String get linkCopiedMessage;
 
   /// No description provided for @commentsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Comments'**
   String get commentsTitle;
 
   /// No description provided for @noCommentsMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No comments yet.'**
   String get noCommentsMessage;
 
   /// No description provided for @writeCommentHint.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'What do you think of this?'**
   String get writeCommentHint;
 
   /// No description provided for @replyAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Reply'**
   String get replyAction;
 
   /// No description provided for @viewReplies.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View {count, plural, =1{1 reply} other{{count} replies}}'**
   String viewReplies(int count);
 
   /// No description provided for @hideReplies.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Hide replies'**
   String get hideReplies;
 
   /// No description provided for @editCommentAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Edit comment'**
   String get editCommentAction;
 
   /// No description provided for @deleteCommentAction.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete comment'**
   String get deleteCommentAction;
 
   /// No description provided for @deleteCommentTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Delete comment?'**
   String get deleteCommentTitle;
 
   /// No description provided for @deleteCommentConfirmation.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'This comment will be removed.'**
   String get deleteCommentConfirmation;
 
   /// No description provided for @reportCommentTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report Comment'**
   String get reportCommentTitle;
 
   /// No description provided for @commentReportedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Comment reported. Thank you for keeping the community safe.'**
   String get commentReportedMessage;
 
   /// No description provided for @alreadyReportedComment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You\'ve already reported this comment.'**
   String get alreadyReportedComment;
 
   /// No description provided for @commentTooLongError.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Comment must be {max} characters or fewer'**
   String commentTooLongError(int max);
 
   /// No description provided for @replyingToLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Replying to @{username}'**
   String replyingToLabel(String username);
 
   /// No description provided for @editingCommentLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Editing comment'**
   String get editingCommentLabel;
 
   /// No description provided for @alertsFilterAll.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'All'**
   String get alertsFilterAll;
 
   /// No description provided for @alertsFilterQuotes.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quotes'**
   String get alertsFilterQuotes;
 
   /// No description provided for @alertsFilterLikes.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Likes'**
   String get alertsFilterLikes;
 
   /// No description provided for @alertsFilterComments.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Comments'**
   String get alertsFilterComments;
 
   /// No description provided for @alertsFilterFollowers.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Followers'**
   String get alertsFilterFollowers;
 
   /// No description provided for @alertTitleNewLike.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Like'**
   String get alertTitleNewLike;
 
   /// No description provided for @alertTitleNewComment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Comment'**
   String get alertTitleNewComment;
 
   /// No description provided for @alertTitleMention.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Mention'**
   String get alertTitleMention;
 
   /// No description provided for @alertTitleReply.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Reply'**
   String get alertTitleReply;
 
   /// No description provided for @alertTitleNewFollower.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Follower'**
   String get alertTitleNewFollower;
 
   /// No description provided for @alertTitleNewMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New Message'**
   String get alertTitleNewMessage;
 
   /// No description provided for @alertTitleVideoReady.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Video Ready'**
   String get alertTitleVideoReady;
 
   /// No description provided for @alertTitleMilestone.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Milestone'**
   String get alertTitleMilestone;
 
   /// No description provided for @alertTitleAlert.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Alert'**
   String get alertTitleAlert;
 
   /// No description provided for @alertTitleQuoteAlert.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quote alert'**
   String get alertTitleQuoteAlert;
 
   /// No description provided for @alertSubtitleNewFollowerNoActor.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have a new follower.'**
   String get alertSubtitleNewFollowerNoActor;
 
   /// No description provided for @alertSubtitleNewFollowerActor.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{actor} started following you.'**
   String alertSubtitleNewFollowerActor(String actor);
 
   /// No description provided for @alertSubtitleDefaultNoActor.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have a new update.'**
   String get alertSubtitleDefaultNoActor;
 
   /// No description provided for @alertSubtitleDefaultActor.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{actor} sent an update.'**
   String alertSubtitleDefaultActor(String actor);
 
   /// No description provided for @alertQuoteBestMatch.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Best match'**
   String get alertQuoteBestMatch;
 
   /// No description provided for @alertQuoteHighlyRated.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Highly Rated'**
   String get alertQuoteHighlyRated;
 
   /// No description provided for @alertQuoteSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{actor} sent a quote.'**
   String alertQuoteSubtitle(String actor);
 
   /// No description provided for @alertQuoteSubtitleFallback.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Someone sent a quote.'**
   String get alertQuoteSubtitleFallback;
 
   /// No description provided for @alertQuoteOutcomeAccepted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your quote was accepted.'**
   String get alertQuoteOutcomeAccepted;
 
   /// No description provided for @alertQuoteOutcomeRejected.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your quote was not selected.'**
   String get alertQuoteOutcomeRejected;
 
   /// No description provided for @alertQuoteQuotaRefunded.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your quote quota has been refunded.'**
   String get alertQuoteQuotaRefunded;
 
   /// No description provided for @alertSectionToday.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Today'**
   String get alertSectionToday;
 
   /// No description provided for @alertSectionYesterday.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Yesterday'**
   String get alertSectionYesterday;
 
   /// No description provided for @alertSectionLast7Days.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Last 7 Days'**
   String get alertSectionLast7Days;
 
   /// No description provided for @alertSectionOlder.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Older'**
   String get alertSectionOlder;
 
   /// No description provided for @alertActorAnd.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'and'**
   String get alertActorAnd;
 
   /// No description provided for @alertActorOthers.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} others'**
   String alertActorOthers(int count);
 
   /// No description provided for @alertTailLikedYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'liked your video'**
   String get alertTailLikedYourVideo;
 
   /// No description provided for @alertTailStartedFollowingYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'started following you'**
   String get alertTailStartedFollowingYou;
 
   /// No description provided for @alertTailCommented.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'commented:'**
   String get alertTailCommented;
 
   /// No description provided for @alertTailCommentedOnYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'commented on your video'**
   String get alertTailCommentedOnYourVideo;
 
   /// No description provided for @alertTailMentionedYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'mentioned you:'**
   String get alertTailMentionedYou;
 
   /// No description provided for @alertTailMentionedYouInComments.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'mentioned you in comments'**
   String get alertTailMentionedYouInComments;
 
   /// No description provided for @alertTailRepliedToYourComment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'replied to your comment.'**
   String get alertTailRepliedToYourComment;
 
   /// No description provided for @alertTailRepliedToYourCommentGrouped.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'replied to your comment'**
   String get alertTailRepliedToYourCommentGrouped;
 
   /// No description provided for @alertTailSentAQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'sent a quote.'**
   String get alertTailSentAQuote;
 
   /// No description provided for @alertTailSharedYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'shared your video'**
   String get alertTailSharedYourVideo;
 
   /// No description provided for @alertQuoteAccepted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Accepted'**
   String get alertQuoteAccepted;
 
   /// No description provided for @alertQuoteDenied.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Denied'**
   String get alertQuoteDenied;
 
   /// No description provided for @alertQuoteCompleted.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Completed'**
   String get alertQuoteCompleted;
 
   /// No description provided for @alertActionAccept.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Accept'**
   String get alertActionAccept;
 
   /// No description provided for @alertActionDeny.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Deny'**
   String get alertActionDeny;
 
   /// No description provided for @alertActionChat.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Chat'**
   String get alertActionChat;
 
   /// No description provided for @alertActionOpen.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Open'**
   String get alertActionOpen;
 
   /// No description provided for @alertActionView.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View'**
   String get alertActionView;
 
   /// No description provided for @alertActionProfile.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Profile'**
   String get alertActionProfile;
 
   /// No description provided for @alertActionDefault.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Action'**
   String get alertActionDefault;
 
   /// No description provided for @alertActionMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Message'**
   String get alertActionMessage;
 
   /// No description provided for @alertActionFollowBack.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Follow back'**
   String get alertActionFollowBack;
 
   /// No description provided for @viewQuoteTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'View Quote'**
   String get viewQuoteTitle;
 
   /// No description provided for @viewQuoteQuotedPrice.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Quoted Price'**
   String get viewQuoteQuotedPrice;
 
   /// No description provided for @viewQuoteWithdrawn.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Withdrawn'**
   String get viewQuoteWithdrawn;
 
   /// No description provided for @chatUnknownUser.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Unknown'**
   String get chatUnknownUser;
 
   /// No description provided for @chatPeerUnknown.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Chat'**
   String get chatPeerUnknown;
 
   /// No description provided for @chatPeerLoadFailed.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Could not load profile'**
   String get chatPeerLoadFailed;
 
   /// No description provided for @chatPeerOnline.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Online'**
   String get chatPeerOnline;
 
   /// No description provided for @chatPeerLastSeen.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Last seen {time}'**
   String chatPeerLastSeen(String time);
 
   /// No description provided for @searchGigsPeopleOrServices.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search gigs, people, or services...'**
   String get searchGigsPeopleOrServices;
 
   /// No description provided for @searchHintShort.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search'**
   String get searchHintShort;
 
   /// No description provided for @recentSearchesTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Recent'**
   String get recentSearchesTitle;
 
   /// No description provided for @suggestionsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Suggestions'**
   String get suggestionsTitle;
 
   /// No description provided for @continueTypingPrompt.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Keep typing to see suggestions.'**
   String get continueTypingPrompt;
 
   /// No description provided for @searchOverlayEmptyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search for jobs, people, or topics.'**
   String get searchOverlayEmptyMessage;
 
   /// No description provided for @seeAllLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'See all'**
   String get seeAllLabel;
 
   /// No description provided for @searchActionLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Search'**
   String get searchActionLabel;
 
   /// No description provided for @retryLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Retry'**
   String get retryLabel;
 
   /// No description provided for @noResultsFoundLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No results found'**
   String get noResultsFoundLabel;
 
   /// No description provided for @videosTabLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Videos'**
   String get videosTabLabel;
 
   /// No description provided for @peopleTabLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'People'**
   String get peopleTabLabel;
 
   /// No description provided for @topicsTabLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Topics'**
   String get topicsTabLabel;
 
   /// No description provided for @urgentJobsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Urgent Jobs'**
   String get urgentJobsTitle;
 
   /// No description provided for @nearbyJobsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Nearby Jobs'**
   String get nearbyJobsTitle;
 
   /// No description provided for @remoteHybridJobsTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Remote & Hybrid'**
   String get remoteHybridJobsTitle;
 
   /// No description provided for @discoverEmptyStateMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'We couldn\'t find anything to show here yet.'**
   String get discoverEmptyStateMessage;
 
   /// No description provided for @discoverPeopleEmptyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No people suggestions yet.'**
   String get discoverPeopleEmptyMessage;
 
   /// No description provided for @discoverTopicsEmptyMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No topic suggestions yet.'**
   String get discoverTopicsEmptyMessage;
 
   /// No description provided for @locationPermissionNeededTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Enable location for nearby jobs'**
   String get locationPermissionNeededTitle;
 
   /// No description provided for @locationPermissionNeededMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Turn on location access to unlock nearby on-site gigs and better local suggestions.'**
   String get locationPermissionNeededMessage;
 
   /// No description provided for @locationServiceOffTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Turn on location services'**
   String get locationServiceOffTitle;
 
   /// No description provided for @locationServiceOffMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location services are off right now, so nearby job sections may be limited.'**
   String get locationServiceOffMessage;
 
   /// No description provided for @kmAwayLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} km away'**
   String kmAwayLabel(int count);
 
   /// No description provided for @postsCountLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} posts'**
   String postsCountLabel(String count);
 
   /// No description provided for @viewsCountLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} views'**
   String viewsCountLabel(String count);
 
   /// No description provided for @likesCountLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} likes'**
   String likesCountLabel(String count);
 
   /// No description provided for @tryAgain.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Try Again'**
   String get tryAgain;
 
   /// No description provided for @useCamera.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Use Camera'**
   String get useCamera;
 
   /// No description provided for @useGallery.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Use Gallery'**
   String get useGallery;
 
   /// No description provided for @photosTab.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photos'**
   String get photosTab;
 
   /// No description provided for @albumsTab.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Albums'**
   String get albumsTab;
 
   /// No description provided for @permissionNotificationPrimerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Turn on notifications to stay on top of messages, quotes, and activity that matters to you.'**
   String get permissionNotificationPrimerMessage;
 
   /// No description provided for @permissionNotificationPrimerFooter.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.'**
   String get permissionNotificationPrimerFooter;
 
   /// No description provided for @permissionMicrophonePrimerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow microphone access when you want to record voiceovers or capture video with sound.'**
   String get permissionMicrophonePrimerMessage;
 
   /// No description provided for @permissionMicrophonePrimerFooter.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.'**
   String get permissionMicrophonePrimerFooter;
 
   /// No description provided for @permissionPhotosPrimerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow photo access to browse images and videos from your library when you want to share or update content.'**
   String get permissionPhotosPrimerMessage;
 
   /// No description provided for @permissionCameraPrimerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.'**
   String get permissionCameraPrimerMessage;
 
   /// No description provided for @permissionLocationTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location Access'**
   String get permissionLocationTitle;
 
   /// No description provided for @permissionLocationPrimerMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.'**
   String get permissionLocationPrimerMessage;
 
   /// No description provided for @permissionMicrophoneBlockedTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Microphone Disabled'**
   String get permissionMicrophoneBlockedTitle;
 
   /// No description provided for @permissionMicrophoneBlockedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Microphone access is disabled. Please enable it in Settings to record audio.'**
   String get permissionMicrophoneBlockedMessage;
 
   /// No description provided for @permissionMicrophoneRequired.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Microphone access is required to record audio.'**
   String get permissionMicrophoneRequired;
 
   /// No description provided for @mediaPickerPermissionMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow photo access to browse images and videos from your library.'**
   String get mediaPickerPermissionMessage;
 
   /// No description provided for @mediaPickerPermissionBlockedMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Photo access is turned off. Open Settings to continue browsing your library.'**
   String get mediaPickerPermissionBlockedMessage;
 
   /// No description provided for @mediaPickerNoAlbumsFound.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'No albums found.'**
   String get mediaPickerNoAlbumsFound;
 
   /// No description provided for @cameraScreenPermissionMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Allow camera access to capture photos and videos in Vihi.'**
   String get cameraScreenPermissionMessage;
 
   /// No description provided for @mediaPickerSelectedCount.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'{count} selected'**
   String mediaPickerSelectedCount(int count);
 
   /// No description provided for @mediaPickerHdLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'HD'**
   String get mediaPickerHdLabel;
 
   /// No description provided for @cameraModeVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'VIDEO'**
   String get cameraModeVideo;
 
   /// No description provided for @cameraModePhoto.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'PHOTO'**
   String get cameraModePhoto;
 
   /// No description provided for @createPostLocationPermissionRequiredMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Location access is required to create posts and run AI analysis.'**
   String get createPostLocationPermissionRequiredMessage;
 
   /// No description provided for @createPostInProgressMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Please wait for the current post to finish.'**
   String get createPostInProgressMessage;
 
   /// No description provided for @createPostDialogTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'What would you like to\npost?'**
   String get createPostDialogTitle;
 
   /// No description provided for @createPostNormalOptionTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Normal Post'**
   String get createPostNormalOptionTitle;
 
   /// No description provided for @createPostNormalOptionSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Share a regular video'**
   String get createPostNormalOptionSubtitle;
 
   /// No description provided for @createPostGigOptionTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Gig Post'**
   String get createPostGigOptionTitle;
 
   /// No description provided for @createPostGigOptionSubtitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Share the gig video'**
   String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your video was liked'**
   String get alertGenericLikedYourVideo;
 
   /// No description provided for @alertGenericStartedFollowingYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have a new follower'**
   String get alertGenericStartedFollowingYou;
 
   /// No description provided for @alertGenericCommented.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New comment:'**
   String get alertGenericCommented;
 
   /// No description provided for @alertGenericCommentedOnYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'New comment on your video'**
   String get alertGenericCommentedOnYourVideo;
 
   /// No description provided for @alertGenericMentionedYou.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You were mentioned:'**
   String get alertGenericMentionedYou;
 
   /// No description provided for @alertGenericMentionedYouInComments.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You were mentioned in comments'**
   String get alertGenericMentionedYouInComments;
 
   /// No description provided for @alertGenericRepliedToYourComment.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have a new reply to your comment.'**
   String get alertGenericRepliedToYourComment;
 
   /// No description provided for @alertGenericRepliedToYourCommentGrouped.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You have a new reply to your comment'**
   String get alertGenericRepliedToYourCommentGrouped;
 
   /// No description provided for @alertGenericSentAQuote.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Someone sent a quote.'**
   String get alertGenericSentAQuote;
 
   /// No description provided for @alertGenericSharedYourVideo.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Your video was shared'**
   String get alertGenericSharedYourVideo;
 
   /// No description provided for @chatBlockTitle.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Block {username}?'**
   String chatBlockTitle(String username);
 
   /// No description provided for @chatBlockDescription.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'They won\'t be able to message you, call you, or find your profile in chat.'**
   String get chatBlockDescription;
 
   /// No description provided for @chatAlsoReportLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Also report'**
   String get chatAlsoReportLabel;
 
   /// No description provided for @chatAlsoReportMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Send a report so our team can review this account.'**
   String get chatAlsoReportMessage;
 
   /// No description provided for @chatAlsoBlockLabel.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Also block {username}'**
   String chatAlsoBlockLabel(String username);
 
   /// No description provided for @chatAlsoBlockMessage.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'They won\'t be able to contact you again on ViHi.'**
   String get chatAlsoBlockMessage;
 
   /// No description provided for @chatReportAndBlock.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'Report and block'**
   String get chatReportAndBlock;
 
   /// No description provided for @chatBlockRestrictedByWorkflow.
   ///
-  /// In en, this message translates to:
+  /// In en_IN, this message translates to:
   /// **'You can’t block this user while there is an active hired gig between you.'**
   String get chatBlockRestrictedByWorkflow;
 }
@@ -3992,6 +4001,82 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'bn':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsBnIn();
+        }
+        break;
+      }
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsEnIn();
+        }
+        break;
+      }
+    case 'gu':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsGuIn();
+        }
+        break;
+      }
+    case 'hi':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsHiIn();
+        }
+        break;
+      }
+    case 'kn':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsKnIn();
+        }
+        break;
+      }
+    case 'ml':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsMlIn();
+        }
+        break;
+      }
+    case 'mr':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsMrIn();
+        }
+        break;
+      }
+    case 'ta':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsTaIn();
+        }
+        break;
+      }
+    case 'te':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsTeIn();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'bn':

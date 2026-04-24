@@ -30,7 +30,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final currentLocale = ref.watch(currentLocaleProvider);
     final currentLanguage = getLanguageByCode(
-      currentLocale.languageCode,
+      canonicalLocaleTag(currentLocale),
     ).displayName;
     final appVersion = _displayAppVersion(
       ref.watch(appVersionProvider).asData?.value,

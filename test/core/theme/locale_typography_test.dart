@@ -37,13 +37,13 @@ class _LocaleAwareTypographyHarness extends StatefulWidget {
 
 class _LocaleAwareTypographyHarnessState
     extends State<_LocaleAwareTypographyHarness> {
-  Locale _locale = const Locale('en');
+  Locale _locale = const Locale('en', 'IN');
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       locale: _locale,
-      supportedLocales: const [Locale('en'), Locale('hi')],
+      supportedLocales: const [Locale('en', 'IN'), Locale('hi', 'IN')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -68,7 +68,7 @@ class _LocaleAwareTypographyHarnessState
                 key: const Key('switch-locale'),
                 onPressed: () {
                   setState(() {
-                    _locale = const Locale('hi');
+                    _locale = const Locale('hi', 'IN');
                   });
                 },
                 child: const Text('Switch'),

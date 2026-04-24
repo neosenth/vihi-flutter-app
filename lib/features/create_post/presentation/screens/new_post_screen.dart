@@ -1353,7 +1353,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       });
     }
 
-    if (isDescriptionFirst && widget.isTask) {
+    if (isDescriptionFirst) {
       ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
         if (!mounted || _isExitingScreen) return;
         if (next.phase == AiAnalysisPhase.succeeded && next.data != null) {
@@ -1433,7 +1433,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                 ),
                 child: Column(
                   children: [
-                    if (isDescriptionFirst && widget.isTask)
+                    if (isDescriptionFirst)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Container(
@@ -1451,7 +1451,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             aiState.phase == AiAnalysisPhase.succeeded
                                 ? 'AI suggestions applied. You can edit everything before posting.'
                                 : (aiState.warning ??
-                                      'AI is preparing suggestions for this gig post.'),
+                                      'AI is preparing suggestions for this ${widget.isTask ? 'gig post' : 'post'}.'),
                             style: TextStyle(
                               fontSize: 12,
                               color: aiState.phase == AiAnalysisPhase.succeeded
@@ -2497,6 +2497,14 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     // Description-first: use draft cover (selected or auto preview). Submit step: metadata thumbnail.
     final draft = ref.read(createPostDraftProvider);
+    if (draft.analysisJobId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('AI analysis is required before posting this video.'),
+        ),
+      );
+      return;
+    }
     final durationLimit = await _resolveSubmissionDurationLimit(
       composition: draft.composition,
       fileToUpload: fileToUpload,
@@ -2570,6 +2578,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               ? _estimatedDurationController.text.trim()
               : null,
           isGig: widget.isTask,
+          aiAnalysisJobId: draft.analysisJobId,
+          audioLocaleHint: draft.audioLocaleHint,
+          audioLocaleConfidence: draft.audioLocaleConfidence,
+          audioSpeechPresent: draft.audioSpeechPresent,
+          audioIsMixedLanguage: draft.audioIsMixedLanguage,
+          audioLocaleAlternatives: draft.audioLocaleAlternatives,
         );
 
     // Navigate to feed immediately

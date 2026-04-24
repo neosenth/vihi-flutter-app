@@ -13,6 +13,8 @@ import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
+const _analysisJobId = 'analysis-job-1';
+
 class _NoopTransport implements connect.Transport {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -95,6 +97,13 @@ class _FakeHoldCoordinator implements ServerProcessingHoldCoordinator {
 class _FakeContentRepository extends ContentRepository {
   _FakeContentRepository() : super(_NoopTransport());
 
+  String? lastAiAnalysisJobId;
+  String? lastAudioLocaleHint;
+  double? lastAudioLocaleConfidence;
+  bool? lastAudioSpeechPresent;
+  bool? lastAudioIsMixedLanguage;
+  List<String>? lastAudioLocaleAlternatives;
+
   @override
   Future<ContentResult<contentv1.CreateContentDraftResponse>> createDraft({
     required contentv1.ContentType contentType,
@@ -105,15 +114,27 @@ class _FakeContentRepository extends ContentRepository {
     double? latitude,
     double? longitude,
     String? placeId,
+    String? aiAnalysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool audioSpeechPresent = false,
+    bool audioIsMixedLanguage = false,
+    List<String>? audioLocaleAlternatives,
   }) async {
+    lastAiAnalysisJobId = aiAnalysisJobId;
+    lastAudioLocaleHint = audioLocaleHint;
+    lastAudioLocaleConfidence = audioLocaleConfidence;
+    lastAudioSpeechPresent = audioSpeechPresent;
+    lastAudioIsMixedLanguage = audioIsMixedLanguage;
+    lastAudioLocaleAlternatives = audioLocaleAlternatives;
     return ContentResult.success(
       contentv1.CreateContentDraftResponse(
         content: contentv1.Content(
           contentId: 'content-1',
           contentType: contentType,
           body: localizationv1.LocalizedText(
-            sourceLocale: 'en',
-            displayLocale: 'en',
+            sourceLocale: 'en-IN',
+            displayLocale: 'en-IN',
             sourceText: caption,
             displayText: caption,
           ),
@@ -232,6 +253,56 @@ class _FailedVideoRepository extends VideoRepository {
 
 void main() {
   test('createPost resolves HLS from GetPlaybackURLs when ready', () async {
+    final contentRepository = _FakeContentRepository();
+    final container = ProviderContainer(
+      overrides: [
+        videoRepositoryProvider.overrideWith((ref) {
+          return _ReadyPlaybackVideoRepository();
+        }),
+        contentRepositoryProvider.overrideWith((ref) {
+          return contentRepository;
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return _FakeGigRepository();
+        }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          description: 'Test post',
+          latitude: 12.9,
+          longitude: 77.6,
+          aiAnalysisJobId: _analysisJobId,
+          audioLocaleHint: 'hi-IN',
+          audioLocaleConfidence: 0.84,
+          audioSpeechPresent: true,
+          audioIsMixedLanguage: true,
+          audioLocaleAlternatives: const ['hi-IN', 'en-IN'],
+        );
+
+    expect(ok, isTrue);
+    expect(contentRepository.lastAiAnalysisJobId, _analysisJobId);
+    expect(contentRepository.lastAudioLocaleHint, 'hi-IN');
+    expect(contentRepository.lastAudioLocaleConfidence, 0.84);
+    expect(contentRepository.lastAudioSpeechPresent, isTrue);
+    expect(contentRepository.lastAudioIsMixedLanguage, isTrue);
+    expect(contentRepository.lastAudioLocaleAlternatives, ['hi-IN', 'en-IN']);
+    final state = container.read(videoPostProvider);
+    expect(state.isSuccess, isTrue);
+    expect(state.contentId, 'content-1');
+    expect(state.hlsUrl, contains('/master.m3u8'));
+    expect(state.thumbnailUrl, contains('/thumb.jpg'));
+    expect(state.processingMessage, 'Video is live!');
+  });
+
+  test('createPost rejects missing mandatory AI analysis job', () async {
     final container = ProviderContainer(
       overrides: [
         videoRepositoryProvider.overrideWith((ref) {
@@ -259,13 +330,10 @@ void main() {
           longitude: 77.6,
         );
 
-    expect(ok, isTrue);
+    expect(ok, isFalse);
     final state = container.read(videoPostProvider);
-    expect(state.isSuccess, isTrue);
-    expect(state.contentId, 'content-1');
-    expect(state.hlsUrl, contains('/master.m3u8'));
-    expect(state.thumbnailUrl, contains('/thumb.jpg'));
-    expect(state.processingMessage, 'Video is live!');
+    expect(state.isSuccess, isFalse);
+    expect(state.error, contains('AI analysis is required'));
   });
 
   test(
@@ -296,6 +364,7 @@ void main() {
             description: 'Test post',
             latitude: 12.9,
             longitude: 77.6,
+            aiAnalysisJobId: _analysisJobId,
           );
 
       expect(ok, isTrue);
@@ -332,6 +401,7 @@ void main() {
           description: 'Failure post',
           latitude: 12.9,
           longitude: 77.6,
+          aiAnalysisJobId: _analysisJobId,
         );
 
     expect(ok, isFalse);
@@ -368,6 +438,7 @@ void main() {
             description: 'Test post',
             latitude: 12.9,
             longitude: 77.6,
+            aiAnalysisJobId: _analysisJobId,
           );
 
       expect(ok, isTrue);
@@ -411,6 +482,7 @@ void main() {
             estimatedAmount: '0',
             currency: 'USD',
             gigType: 'onsite',
+            aiAnalysisJobId: _analysisJobId,
             isGig: true,
           );
 
@@ -462,6 +534,7 @@ void main() {
             estimatedAmount: '1200',
             currency: 'USD',
             gigType: 'onsite',
+            aiAnalysisJobId: _analysisJobId,
             isGig: true,
           );
 
@@ -509,6 +582,7 @@ void main() {
           estimatedAmount: '1200',
           currency: 'USD',
           gigType: 'onsite',
+          aiAnalysisJobId: _analysisJobId,
           isGig: true,
         );
 

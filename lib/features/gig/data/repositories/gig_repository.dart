@@ -22,8 +22,8 @@ class GigResult<T> {
 
 /// Repository for gig service (CreateGig, GetGig, PlaceQuote, GetGigQuotes, etc.).
 class GigRepository {
-  GigRepository(this._transport, {String locale = 'en'})
-    : _locale = locale.trim().isEmpty ? 'en' : locale.trim();
+  GigRepository(this._transport, {String locale = defaultAppLocaleTag})
+    : _locale = canonicalLocaleTagFromString(locale);
 
   final connect.Transport _transport;
   final String _locale;
@@ -634,6 +634,6 @@ class GigRepository {
 
 final gigRepositoryProvider = Provider<GigRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  final locale = canonicalLocaleTag(ref.watch(currentLocaleProvider));
   return GigRepository(transport, locale: locale);
 });

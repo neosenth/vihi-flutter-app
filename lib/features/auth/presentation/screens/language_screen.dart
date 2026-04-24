@@ -40,7 +40,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final localeState = ref.watch(localeProvider).value;
-    final selectedCode = localeState?.locale.languageCode ?? 'en';
+    final selectedCode = canonicalLocaleTag(
+      localeState?.locale ?? const Locale('en', 'IN'),
+    );
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 600;
     final query = _searchQuery.trim().toLowerCase();

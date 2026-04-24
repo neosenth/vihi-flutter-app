@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/l10n/locale_codes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../feed/domain/feed_content.dart';
 
@@ -9,7 +10,8 @@ class VideoCaptionsState {
   final bool isEnabled;
   final String selectedLocale;
 
-  VideoCaptionsState({this.isEnabled = true, this.selectedLocale = ''});
+  VideoCaptionsState({this.isEnabled = true, String selectedLocale = ''})
+    : selectedLocale = _normalizeLocaleTag(selectedLocale);
 
   bool get isAutoSelecting => selectedLocale.trim().isEmpty;
 
@@ -71,7 +73,7 @@ class VideoCaptionsNotifier extends Notifier<VideoCaptionsState> {
   }
 
   void setLocale(String locale) {
-    state = state.copyWith(selectedLocale: locale.trim().toLowerCase());
+    state = state.copyWith(selectedLocale: _normalizeLocaleTag(locale));
   }
 
   void setLanguage(String language) {
@@ -177,9 +179,7 @@ final captionTrackSegmentsProvider = FutureProvider.autoDispose
     });
 
 String _normalizeLocaleTag(String locale) {
-  final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
-  if (normalized.isEmpty) return '';
-  return normalized;
+  return canonicalLocaleTagOrEmpty(locale);
 }
 
 String _languageCode(String locale) {

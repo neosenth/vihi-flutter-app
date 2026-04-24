@@ -114,7 +114,7 @@ Widget _wrapInbox({
       authStateProvider.overrideWith(() => _StaticAuthNotifier(authState)),
     ],
     child: MaterialApp.router(
-      theme: AppTheme.lightTheme(const Locale('en')),
+      theme: AppTheme.lightTheme(const Locale('en', 'IN')),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

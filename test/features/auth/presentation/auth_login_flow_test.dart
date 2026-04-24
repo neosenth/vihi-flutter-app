@@ -84,13 +84,13 @@ Widget _buildHarness(Widget child, {List overrides = const []}) {
   return ProviderScope(
     overrides: [
       localeProvider.overrideWith(
-        () => _StaticLocaleNotifier(const Locale('en')),
+        () => _StaticLocaleNotifier(const Locale('en', 'IN')),
       ),
       authStateProvider.overrideWith(() => _StaticAuthStateNotifier()),
       ...overrides,
     ],
     child: MaterialApp(
-      theme: AppTheme.lightTheme(const Locale('en')),
+      theme: AppTheme.lightTheme(const Locale('en', 'IN')),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -116,7 +116,7 @@ void main() {
 
       expect(
         resolveAuthInitialCountryCode(const [
-          Locale('en'),
+          Locale('en', 'IN'),
           Locale.fromSubtags(languageCode: 'en', countryCode: 'ZZ'),
         ]),
         'IN',

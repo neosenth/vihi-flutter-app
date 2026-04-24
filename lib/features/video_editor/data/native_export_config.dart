@@ -69,13 +69,13 @@ class NativeExportConfig {
       segmentStallTimeoutMs = 12000,
       removeAudio = false;
 
-  /// 480x854, 1.5 Mbps, 24 fps, 2x speed — for AI analysis upload.
+  /// 480x854, 0.9 Mbps, 24 fps, 1x speed with audio — for AI analysis upload.
   const NativeExportConfig.aiPreview()
     : outputWidth = 480,
       outputHeight = 854,
-      bitrate = 1500000,
+      bitrate = 900000,
       frameRate = 24,
-      speedMultiplier = 2.0,
+      speedMultiplier = 1.0,
       segmentStallTimeoutMs = 12000,
       removeAudio = false;
 
@@ -106,11 +106,11 @@ class NativeExportConfig {
     if (outputHeight != null) args['configOutputHeight'] = outputHeight;
     if (bitrate != null) args['configBitrate'] = bitrate;
     if (frameRate != null) args['configFrameRate'] = frameRate;
-    if (speedMultiplier != 1.0) args['configSpeedMultiplier'] = speedMultiplier;
+    args['configSpeedMultiplier'] = speedMultiplier;
     if (segmentStallTimeoutMs != null) {
       args['configStallTimeoutMs'] = segmentStallTimeoutMs;
     }
-    if (removeAudio) args['configRemoveAudio'] = true;
+    args['configRemoveAudio'] = removeAudio;
 
     // For backwards compatibility, also set the legacy profile key when applicable.
     final legacy = legacyProfileName;

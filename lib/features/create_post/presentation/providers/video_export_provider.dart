@@ -23,7 +23,7 @@ class VideoExportState {
   final File? processedFile;
   final String? error;
 
-  // --- AI preview export (480p@2x, gig posts only) ---
+  // --- AI preview export (low-res 1x with audio, all video post flows) ---
   final bool aiPreviewExporting;
   final double aiPreviewProgress;
   final File? aiPreviewFile;
@@ -217,9 +217,10 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     }
   }
 
-  /// Exports a 480p@2x preview for AI analysis (gig posts).
+  /// Exports a low-resolution 1x audio-preserving preview for AI analysis.
   ///
-  /// Runs independently of the final 1080p export; both can execute in parallel.
+  /// Runs before the final 1080p export so native export listeners do not
+  /// replace each other while both exports are active.
   /// The result is stored in [aiPreviewFile] for upload to the AI service.
   Future<void> startAiPreviewExport({
     required VideoEditorComposition composition,

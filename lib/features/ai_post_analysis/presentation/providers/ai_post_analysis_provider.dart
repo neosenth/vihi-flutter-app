@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../data/repositories/ai_post_analysis_repository.dart';
 import '../../domain/entities/ai_post_analysis.dart';
+import '../../../create_post/domain/entities/create_post_flow.dart';
 
 enum AiAnalysisPhase {
   idle,
@@ -26,7 +27,7 @@ class AiPostAnalysisState {
   final String stageMessage;
   final String? error;
   final String? warning;
-  final String? gigId;
+  final String? analysisJobId;
   final AiPostAnalysisData? data;
   final bool started;
 
@@ -36,7 +37,7 @@ class AiPostAnalysisState {
     this.stageMessage = '',
     this.error,
     this.warning,
-    this.gigId,
+    this.analysisJobId,
     this.data,
     this.started = false,
   });
@@ -52,7 +53,7 @@ class AiPostAnalysisState {
     String? stageMessage,
     Object? error = _unset,
     Object? warning = _unset,
-    Object? gigId = _unset,
+    Object? analysisJobId = _unset,
     AiPostAnalysisData? data,
     bool? started,
   }) {
@@ -62,7 +63,9 @@ class AiPostAnalysisState {
       stageMessage: stageMessage ?? this.stageMessage,
       error: error == _unset ? this.error : error as String?,
       warning: warning == _unset ? this.warning : warning as String?,
-      gigId: gigId == _unset ? this.gigId : gigId as String?,
+      analysisJobId: analysisJobId == _unset
+          ? this.analysisJobId
+          : analysisJobId as String?,
       data: data ?? this.data,
       started: started ?? this.started,
     );
@@ -81,8 +84,9 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
   }
 
   void markWaitingForExport() {
-    if (state.started || state.isTerminal) return;
-    state = state.copyWith(
+    if (state.started && !state.isTerminal) return;
+    final base = state.isTerminal ? const AiPostAnalysisState() : state;
+    state = base.copyWith(
       phase: AiAnalysisPhase.waitingForExport,
       stageMessage: 'Preparing AI export',
     );
@@ -90,6 +94,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
 
   Future<void> startAnalysis({
     required File file,
+    required PostFlowKind flowKind,
     double? latitude,
     double? longitude,
   }) async {
@@ -103,13 +108,14 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       stageMessage: 'Uploading AI video',
       error: null,
       warning: null,
-      gigId: null,
+      analysisJobId: null,
       data: null,
     );
 
     final repo = ref.read(aiPostAnalysisRepositoryProvider);
     final result = await repo.analyzeVideo(
       file: file,
+      flowKind: flowKind,
       latitude: latitude,
       longitude: longitude,
       clientRequestId: const Uuid().v4(),
@@ -138,7 +144,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       state = state.copyWith(
         phase: AiAnalysisPhase.succeeded,
         stageMessage: 'AI analysis complete',
-        gigId: result.data!.gigId,
+        analysisJobId: result.data!.jobId,
         data: result.data!.analysis,
       );
     } else {
@@ -146,7 +152,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
         phase: AiAnalysisPhase.failed,
         error: result.error ?? 'AI analysis failed.',
         warning:
-            'AI analysis did not complete. You can retry or continue with manual details.',
+            'AI analysis is required before posting. Please retry or go back to edit the video.',
       );
     }
   }
@@ -155,7 +161,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     if (!state.started || state.isTerminal) return;
     state = state.copyWith(
       phase: AiAnalysisPhase.submitting,
-      stageMessage: 'Submitting AI analysis gig',
+      stageMessage: 'Submitting AI analysis',
     );
   }
 
@@ -171,7 +177,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     _runToken++;
     state = state.copyWith(
       phase: AiAnalysisPhase.cancelled,
-      warning: 'AI analysis cancelled. Continue with manual details.',
+      warning: 'AI analysis cancelled. Run analysis before posting.',
     );
   }
 
@@ -182,12 +188,18 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
 
   Future<void> retry({
     required File file,
+    required PostFlowKind flowKind,
     double? latitude,
     double? longitude,
   }) async {
     _runToken++;
     state = const AiPostAnalysisState();
-    await startAnalysis(file: file, latitude: latitude, longitude: longitude);
+    await startAnalysis(
+      file: file,
+      flowKind: flowKind,
+      latitude: latitude,
+      longitude: longitude,
+    );
   }
 }
 

@@ -1,6 +1,15 @@
 arb-dir: lib/l10n
-template-arb-file: app_en.arb
+template-arb-file: app_en_IN.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 output-dir: lib/l10n
-
+preferred-supported-locales:
+  - en_IN
+  - hi_IN
+  - ta_IN
+  - te_IN
+  - bn_IN
+  - mr_IN
+  - gu_IN
+  - kn_IN
+  - ml_IN

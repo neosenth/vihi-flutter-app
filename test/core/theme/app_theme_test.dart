@@ -7,7 +7,7 @@ import 'package:vihi/core/theme/app_theme.dart';
 void main() {
   group('AppTheme ripple styling', () {
     test('buttons and icon buttons share ripple overlay styling', () {
-      final theme = AppTheme.lightTheme(const Locale('en'));
+      final theme = AppTheme.lightTheme(const Locale('en', 'IN'));
       final pressedOverlay = AppColors.primary.withValues(alpha: 0.14);
       final hoverOverlay = AppColors.primary.withValues(alpha: 0.08);
       final focusOverlay = AppColors.primary.withValues(alpha: 0.10);
@@ -74,7 +74,7 @@ void main() {
       final englishTheme = AppTheme.lightTheme(
         const Locale.fromSubtags(languageCode: 'en', countryCode: 'US'),
       );
-      final hindiTheme = AppTheme.lightTheme(const Locale('hi'));
+      final hindiTheme = AppTheme.lightTheme(const Locale('hi', 'IN'));
 
       final englishFonts = englishTheme.extension<AppFontScheme>();
       final hindiFonts = hindiTheme.extension<AppFontScheme>();
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('button themes keep finite minimum widths', () {
-      final theme = AppTheme.lightTheme(const Locale('en'));
+      final theme = AppTheme.lightTheme(const Locale('en', 'IN'));
 
       final elevatedMin = theme.elevatedButtonTheme.style?.minimumSize?.resolve(
         <WidgetState>{},

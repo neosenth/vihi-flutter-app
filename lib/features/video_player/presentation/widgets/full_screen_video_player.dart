@@ -228,9 +228,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   bool _readinessSyncScheduled = false;
   List<FeedContent> _pendingReadinessVideos = const [];
   int _pendingReadinessIndex = 0;
-  String _pendingReadinessLocale = 'en';
+  String _pendingReadinessLocale = defaultAppLocaleTag;
   bool _pendingReadinessImmediateCurrent = false;
-  String _readinessLocale = 'en';
+  String _readinessLocale = defaultAppLocaleTag;
   final Map<String, FeedContent> _readinessOverrides = <String, FeedContent>{};
   final Map<String, Timer> _readinessTimers = <String, Timer>{};
   final Map<String, int> _readinessAttempts = <String, int>{};
@@ -510,7 +510,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _pendingReadinessVideos = videos;
     _pendingReadinessIndex = currentIndex;
     _pendingReadinessLocale = _normalizeLocaleCode(locale).isEmpty
-        ? 'en'
+        ? defaultAppLocaleTag
         : _normalizeLocaleCode(locale);
     _pendingReadinessImmediateCurrent =
         _pendingReadinessImmediateCurrent || immediateCurrent;
@@ -536,7 +536,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   void _syncReadinessLocale(String locale) {
     final normalized = _normalizeLocaleCode(locale);
-    final nextLocale = normalized.isEmpty ? 'en' : normalized;
+    final nextLocale = normalized.isEmpty ? defaultAppLocaleTag : normalized;
     if (_readinessLocale == nextLocale) return;
     _readinessLocale = nextLocale;
     _cancelReadinessTimers();
@@ -880,9 +880,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   String _normalizeLocaleCode(String locale) {
-    final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
-    if (normalized.isEmpty) return '';
-    return normalized.split('-').first;
+    return canonicalLocaleTagOrEmpty(locale);
   }
 
   void _scheduleViewTrackingSync() {

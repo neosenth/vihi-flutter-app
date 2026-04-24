@@ -36,6 +36,14 @@ class CreatePostDraftState {
   /// Overlay PNG rasterised from text/sticker layers at export time.
   final String? overlayPngPath;
 
+  /// Completed pre-analysis metadata used later by text/audio localization.
+  final String analysisJobId;
+  final String audioLocaleHint;
+  final double audioLocaleConfidence;
+  final bool audioSpeechPresent;
+  final bool audioIsMixedLanguage;
+  final List<String> audioLocaleAlternatives;
+
   // Temp files we created during the draft lifecycle (best-effort cleanup).
   final List<String> tempFilePaths;
 
@@ -51,6 +59,12 @@ class CreatePostDraftState {
     this.compositionThumbnails,
     this.composition,
     this.overlayPngPath,
+    this.analysisJobId = '',
+    this.audioLocaleHint = '',
+    this.audioLocaleConfidence = 0,
+    this.audioSpeechPresent = false,
+    this.audioIsMixedLanguage = false,
+    this.audioLocaleAlternatives = const [],
     this.tempFilePaths = const [],
   });
 
@@ -74,6 +88,12 @@ class CreatePostDraftState {
     bool clearComposition = false,
     String? overlayPngPath,
     bool clearOverlayPngPath = false,
+    String? analysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool? audioSpeechPresent,
+    bool? audioIsMixedLanguage,
+    List<String>? audioLocaleAlternatives,
     List<String>? tempFilePaths,
   }) {
     return CreatePostDraftState(
@@ -96,6 +116,14 @@ class CreatePostDraftState {
       overlayPngPath: clearOverlayPngPath
           ? null
           : (overlayPngPath ?? this.overlayPngPath),
+      analysisJobId: analysisJobId ?? this.analysisJobId,
+      audioLocaleHint: audioLocaleHint ?? this.audioLocaleHint,
+      audioLocaleConfidence:
+          audioLocaleConfidence ?? this.audioLocaleConfidence,
+      audioSpeechPresent: audioSpeechPresent ?? this.audioSpeechPresent,
+      audioIsMixedLanguage: audioIsMixedLanguage ?? this.audioIsMixedLanguage,
+      audioLocaleAlternatives:
+          audioLocaleAlternatives ?? this.audioLocaleAlternatives,
       tempFilePaths: tempFilePaths ?? this.tempFilePaths,
     );
   }
@@ -201,6 +229,27 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       composition: composition,
       overlayPngPath: overlayPngPath,
       clearOverlayPngPath: overlayPngPath == null,
+    );
+  }
+
+  void setAnalysisMetadata({
+    required String analysisJobId,
+    required String audioLocaleHint,
+    required double audioLocaleConfidence,
+    required bool audioSpeechPresent,
+    required bool audioIsMixedLanguage,
+    required List<String> audioLocaleAlternatives,
+  }) {
+    state = state.copyWith(
+      analysisJobId: analysisJobId.trim(),
+      audioLocaleHint: audioLocaleHint.trim(),
+      audioLocaleConfidence: audioLocaleConfidence.clamp(0.0, 1.0).toDouble(),
+      audioSpeechPresent: audioSpeechPresent,
+      audioIsMixedLanguage: audioIsMixedLanguage,
+      audioLocaleAlternatives: audioLocaleAlternatives
+          .map((locale) => locale.trim())
+          .where((locale) => locale.isNotEmpty)
+          .toList(growable: false),
     );
   }
 

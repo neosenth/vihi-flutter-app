@@ -2,6 +2,7 @@ import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
+import '../../../core/l10n/locale_codes.dart';
 import 'content_presentation_override.dart';
 import '../../interaction/presentation/content_interaction_overrides.dart';
 
@@ -22,7 +23,7 @@ class VideoCaptionTrack {
 
   factory VideoCaptionTrack.fromVideoProto(videov1.CaptionTrack track) {
     return VideoCaptionTrack(
-      locale: track.locale,
+      locale: canonicalLocaleTagOrEmpty(track.locale),
       url: track.url,
       format: track.format,
       status: track.status,
@@ -52,7 +53,7 @@ class VideoCaptionTrack {
     final url = (json['url'] as String?)?.trim() ?? '';
     if (url.isEmpty) return null;
     return VideoCaptionTrack(
-      locale: (json['locale'] as String?) ?? '',
+      locale: canonicalLocaleTagOrEmpty((json['locale'] as String?) ?? ''),
       url: url,
       format: (json['format'] as String?) ?? 'vtt',
       status: (json['status'] as String?) ?? '',
@@ -512,9 +513,7 @@ class FeedContent {
 }
 
 String _normalizeLocaleCode(String locale) {
-  final normalized = locale.trim().replaceAll('_', '-').toLowerCase();
-  if (normalized.isEmpty) return '';
-  return normalized.split('-').first;
+  return canonicalLocaleTagOrEmpty(locale);
 }
 
 bool _sameLocale(String a, String b) {

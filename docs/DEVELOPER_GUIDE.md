@@ -8,7 +8,7 @@ This guide helps developers onboard, understand the codebase, and follow existin
 
 - **App**: ViHi – short video social app with ConnectRPC backend.
 - **Stack**: Flutter 3.10+, Riverpod 3 (state), GoRouter (navigation), ConnectRPC + generated `vihi_api` (API).
-- **Locales**: English (`app_en.arb`) and Hindi (`app_hi.arb`); all user-facing text uses l10n.
+- **Locales**: Region-aware India locales such as English (`app_en_IN.arb`) and Hindi (`app_hi_IN.arb`); all user-facing text uses l10n.
 
 ---
 
@@ -36,7 +36,7 @@ lib/
 │   ├── profile/             # Own profile, viewer, settings, edit, gig/quote history, blocked
 │   ├── chat/                # Inbox, chat, confirm hiring, dialogs
 │   └── create_post/         # Add/edit post, new gig post, video/audio pickers
-├── l10n/                    # app_en.arb, app_hi.arb, generated app_localizations*.dart
+├── l10n/                    # app_en_IN.arb, app_hi_IN.arb, generated app_localizations*.dart
 └── shared/                  # Cross-feature widgets and providers
     ├── providers/           # auth_state_provider
     └── widgets/            # bottom_nav_bar, app_snackbar, dialogs/, permission/
@@ -84,7 +84,7 @@ flutter test
 
 ### Generate l10n
 
-After editing `lib/l10n/app_en.arb` or `app_hi.arb`:
+After editing region-aware ARB files such as `lib/l10n/app_en_IN.arb` or `app_hi_IN.arb`:
 
 ```bash
 flutter gen-l10n
@@ -127,12 +127,12 @@ When adding a new feature that needs server state, consider an `AsyncNotifier` o
 
 ## 6. Localization (l10n)
 
-- **Template**: `lib/l10n/app_en.arb`; Hindi: `lib/l10n/app_hi.arb`. Generated code in `lib/l10n/` (do not edit by hand).
+- **Template**: `lib/l10n/app_en_IN.arb`; Hindi: `lib/l10n/app_hi_IN.arb`. Generated code in `lib/l10n/` (do not edit by hand). Base-language ARB files such as `app_en.arb` are kept only as Flutter fallback mirrors; app storage/API locale values must use canonical tags like `en-IN` and `hi-IN`.
 - **Usage**: Use the `context.l10n` extension from `app.dart`: `context.l10n.someKey`. Ensures all user-facing strings are localized.
 
 **Adding a new string:**
 
-1. Add the key to `app_en.arb` (and `app_hi.arb`).
+1. Add the key to `app_en_IN.arb` (and every supported `*_IN` ARB).
 2. Run `flutter gen-l10n`.
 3. Use `context.l10n.yourKey` in the UI. If the widget is `const`, remove `const` where `context.l10n` is used.
 
@@ -229,7 +229,7 @@ Do not duplicate permission explanation UI; use the shared flow so copy and beha
 |------|-------------|
 | Add a route | `app_routes.dart` + `app_router.dart` |
 | Add a screen | `lib/features/<feature>/presentation/screens/` |
-| Add a string | `lib/l10n/app_en.arb` + `app_hi.arb` → `flutter gen-l10n` → `context.l10n.key` |
+| Add a string | `lib/l10n/app_en_IN.arb` + supported `*_IN` ARBs → `flutter gen-l10n` → `context.l10n.key` |
 | Show confirm dialog | `AppAlertDialog.show(context, ...)` |
 | Show bottom sheet | `AppModalBottomSheet.show(context, child: ...)` |
 | Request permission | `PermissionFlow.show(context, kind: ..., onGranted: ...)` |

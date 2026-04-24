@@ -4,7 +4,7 @@ import 'package:vihi/core/util/compact_time_formatter.dart';
 
 void main() {
   setUpAll(() async {
-    await initializeDateFormatting('en');
+    await initializeDateFormatting('en_IN');
   });
 
   group('formatCompactRelativeOrDate', () {
@@ -57,7 +57,7 @@ void main() {
         formatCompactRelativeOrDate(
           now.subtract(const Duration(days: 7)),
           now: now,
-          locale: 'en',
+          locale: 'en-IN',
         ),
         'Mar 27',
       );
@@ -68,7 +68,7 @@ void main() {
         formatCompactRelativeOrDate(
           DateTime(2026, 1, 12, 8),
           now: now,
-          locale: 'en',
+          locale: 'en-IN',
         ),
         'Jan 12',
       );
@@ -76,7 +76,7 @@ void main() {
         formatCompactRelativeOrDate(
           DateTime(2025, 12, 31, 8),
           now: now,
-          locale: 'en',
+          locale: 'en-IN',
         ),
         'Dec 31, 2025',
       );

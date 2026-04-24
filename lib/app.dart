@@ -241,7 +241,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
-    final activeLocale = localeState?.locale ?? const Locale('en');
+    final activeLocale = localeState?.locale ?? const Locale('en', 'IN');
     final theme = AppTheme.lightTheme(activeLocale);
     final sessionResetState = ref.watch(sessionTeardownProvider);
     final isSessionTeardownInProgress = sessionResetState.inProgress;

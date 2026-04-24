@@ -6,7 +6,7 @@ const Duration _compactTimeFutureSkewTolerance = Duration(seconds: 30);
 String formatCompactRelativeOrDate(
   DateTime? timestamp, {
   DateTime? now,
-  String locale = 'en',
+  String locale = 'en-IN',
   String nowLabel = 'now',
 }) {
   if (timestamp == null || timestamp.millisecondsSinceEpoch <= 0) {
@@ -27,16 +27,17 @@ String formatCompactRelativeOrDate(
   if (diff.inHours < 24) return '${diff.inHours}h';
   if (diff.inDays < 7) return '${diff.inDays}d';
 
+  final intlLocale = _intlLocale(locale);
   if (localTimestamp.year == localNow.year) {
-    return DateFormat('MMM d', locale).format(localTimestamp);
+    return DateFormat('MMM d', intlLocale).format(localTimestamp);
   }
-  return DateFormat('MMM d, y', locale).format(localTimestamp);
+  return DateFormat('MMM d, y', intlLocale).format(localTimestamp);
 }
 
 String formatCompactRelativeOrDateFromUnixSeconds(
   int unixSeconds, {
   DateTime? now,
-  String locale = 'en',
+  String locale = 'en-IN',
   String nowLabel = 'now',
 }) {
   if (unixSeconds <= 0) return nowLabel;
@@ -78,4 +79,12 @@ String formatCompactRelativeOrDateFromUnixSecondsForContext(
 
 DateTime _normalizeToLocal(DateTime value) {
   return value.isUtc ? value.toLocal() : value;
+}
+
+String _intlLocale(String locale) {
+  final trimmed = locale.trim();
+  if (trimmed.isEmpty) {
+    return 'en_IN';
+  }
+  return trimmed.replaceAll('-', '_');
 }

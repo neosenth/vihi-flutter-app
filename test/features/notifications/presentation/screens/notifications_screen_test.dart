@@ -271,12 +271,10 @@ Widget _notificationsHarness(
           builder: textScaler == null
               ? null
               : (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: textScaler),
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
                   child: child!,
                 ),
-          theme: AppTheme.lightTheme(const Locale('en')),
+          theme: AppTheme.lightTheme(const Locale('en', 'IN')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -291,12 +289,10 @@ Widget _notificationsHarness(
           builder: textScaler == null
               ? null
               : (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: textScaler),
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
                   child: child!,
                 ),
-          theme: AppTheme.lightTheme(const Locale('en')),
+          theme: AppTheme.lightTheme(const Locale('en', 'IN')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -587,8 +583,7 @@ void main() {
       alerts: [
         _activityThread(
           id: 'follow-grouped-1',
-          kind:
-              notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
           thumbnailUrl: 'https://cdn.example.com/follow-group-thumb.jpg',
           target: _target(
             routeType: notification
@@ -1055,10 +1050,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _notificationsHarness(
-          state,
-          textScaler: const TextScaler.linear(1.5),
-        ),
+        _notificationsHarness(state, textScaler: const TextScaler.linear(1.5)),
       );
       await tester.pumpAndSettle();
 

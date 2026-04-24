@@ -1,5 +1,7 @@
 import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 
+import 'locale_codes.dart';
+
 String localizedDisplayText(localizationv1.LocalizedText text) {
   final displayText = text.displayText.trim();
   if (displayText.isNotEmpty) {
@@ -26,15 +28,15 @@ bool localizedIsTranslated(localizationv1.LocalizedText text) {
 }
 
 String localizedSourceLocale(localizationv1.LocalizedText text) {
-  return text.sourceLocale.trim();
+  return canonicalLocaleTagOrEmpty(text.sourceLocale);
 }
 
 String localizedDisplayLocale(localizationv1.LocalizedText text) {
-  final displayLocale = text.displayLocale.trim();
+  final displayLocale = canonicalLocaleTagOrEmpty(text.displayLocale);
   if (displayLocale.isNotEmpty) {
     return displayLocale;
   }
-  return text.sourceLocale.trim();
+  return canonicalLocaleTagOrEmpty(text.sourceLocale);
 }
 
 localizationv1.TranslationAvailability localizedAvailability(

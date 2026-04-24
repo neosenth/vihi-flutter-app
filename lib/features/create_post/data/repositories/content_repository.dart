@@ -21,8 +21,10 @@ class ContentRepository {
   final connect.Transport _transport;
   final String _sourceLocale;
 
-  ContentRepository(this._transport, {String sourceLocale = 'en'})
-    : _sourceLocale = sourceLocale.trim().isEmpty ? 'en' : sourceLocale.trim();
+  ContentRepository(
+    this._transport, {
+    String sourceLocale = defaultAppLocaleTag,
+  }) : _sourceLocale = canonicalLocaleTagFromString(sourceLocale);
 
   ContentServiceClient get _client => ContentServiceClient(_transport);
 
@@ -38,6 +40,12 @@ class ContentRepository {
     double? latitude,
     double? longitude,
     String? placeId,
+    String? aiAnalysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool audioSpeechPresent = false,
+    bool audioIsMixedLanguage = false,
+    List<String>? audioLocaleAlternatives,
   }) async {
     try {
       final request = contentv1.CreateContentDraftRequest(
@@ -47,6 +55,12 @@ class ContentRepository {
         sourceLocale: _sourceLocale,
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
+        aiAnalysisJobId: aiAnalysisJobId?.trim() ?? '',
+        audioLocaleHint: audioLocaleHint?.trim() ?? '',
+        audioLocaleConfidence: audioLocaleConfidence ?? 0,
+        audioSpeechPresent: audioSpeechPresent,
+        audioIsMixedLanguage: audioIsMixedLanguage,
+        audioLocaleAlternatives: audioLocaleAlternatives ?? const [],
       );
       if (latitude != null ||
           longitude != null ||
@@ -78,6 +92,12 @@ class ContentRepository {
     double? longitude,
     String? placeId,
     bool clearLocation = false,
+    String? aiAnalysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool? audioSpeechPresent,
+    bool? audioIsMixedLanguage,
+    List<String>? audioLocaleAlternatives,
   }) async {
     try {
       final request = contentv1.UpdateContentRequest(
@@ -87,6 +107,24 @@ class ContentRepository {
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
       );
+      if (aiAnalysisJobId != null) {
+        request.aiAnalysisJobId = aiAnalysisJobId.trim();
+      }
+      if (audioLocaleHint != null) {
+        request.audioLocaleHint = audioLocaleHint.trim();
+      }
+      if (audioLocaleConfidence != null) {
+        request.audioLocaleConfidence = audioLocaleConfidence;
+      }
+      if (audioSpeechPresent != null) {
+        request.audioSpeechPresent = audioSpeechPresent;
+      }
+      if (audioIsMixedLanguage != null) {
+        request.audioIsMixedLanguage = audioIsMixedLanguage;
+      }
+      if (audioLocaleAlternatives != null) {
+        request.audioLocaleAlternatives.addAll(audioLocaleAlternatives);
+      }
       request.clearLocation_7 = clearLocation;
       if (!clearLocation &&
           (latitude != null ||
@@ -160,6 +198,6 @@ class ContentRepository {
 
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  final locale = ref.watch(currentLocaleProvider).toLanguageTag();
+  final locale = canonicalLocaleTag(ref.watch(currentLocaleProvider));
   return ContentRepository(transport, sourceLocale: locale);
 });

@@ -1,0 +1,937 @@
+{
+  "@@locale": "en_IN",
+  "appName": "ViHi",
+  "continueButton": "Continue",
+  "cancel": "Cancel",
+  "skip": "Skip",
+  "save": "Save",
+  "done": "Done",
+  "next": "Next",
+  "back": "Back",
+  "search": "Search",
+  "home": "Home",
+  "discover": "Discover",
+  "retry": "Retry",
+  "chooseLanguageTitle": "Choose your\nlanguage",
+  "chooseLanguageSubtitle": "Please choose your preferred language to continue. This will update app's content.",
+  "searchLanguage": "Search Language",
+  "phoneScreenTitle": "Enter your\nphone number",
+  "phoneScreenSubtitle": "We will send you a verification code",
+  "otpTitle": "Enter OTP",
+  "otpSubtitle": "You would've received a 6 digit code on your phone",
+  "resendCode": "Resend Code",
+  "resendCodeIn": "Resend code in {seconds}s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "didNotReceiveCode": "Didn't receive the code?",
+  "splashTitle": "Welcome to ViHi",
+  "splashSubtitle": "Connect, Share, Inspire",
+  "getStarted": "Get Started",
+  "onboardingNameTitle": "What's your name?",
+  "onboardingNameSubtitle": "Add your name so others can find you",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "onboardingDobTitle": "When's your birthday?",
+  "onboardingDobSubtitle": "Your birthday helps us customize your experience",
+  "selectDate": "Select Date",
+  "onboardingProfileTitle": "Set up your profile",
+  "onboardingProfileSubtitle": "Add a photo and username to complete your profile",
+  "username": "Username",
+  "usernameAvailable": "Username is available",
+  "usernameTaken": "Username is already taken",
+  "addPhoto": "Add Photo",
+  "changePhoto": "Change Photo",
+  "onboardingPermissionsTitle": "Enable permissions",
+  "onboardingPermissionsSubtitle": "These permissions help us provide a better experience",
+  "cameraPermission": "Camera",
+  "cameraPermissionDesc": "Take photos and videos",
+  "microphonePermission": "Microphone",
+  "microphonePermissionDesc": "Record audio for videos",
+  "notificationPermission": "Notifications",
+  "notificationPermissionDesc": "Stay updated with latest activity",
+  "allowAll": "Allow All",
+  "onboardingFollowTitle": "People you may know",
+  "onboardingFollowSubtitle": "Follow some accounts to get started",
+  "follow": "Follow",
+  "following": "Following",
+  "profileTitle": "Profile",
+  "settings": "Settings",
+  "gigRadius": "Gig Radius",
+  "showOnlyNearbyGigs": "Show only nearby gigs",
+  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
+  "gigRadiusValue": "{value} km",
+  "@gigRadiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "helpSupport": "Help & Support",
+  "about": "About",
+  "welcomeToVihi": "Welcome to ViHi!",
+  "logout": "Logout",
+  "logoutConfirmTitle": "Logout",
+  "logoutConfirmMessage": "Are you sure you want to logout?",
+  "feedForYou": "For You",
+  "feedFollowing": "Following",
+  "feedGigs": "Gigs",
+  "quote": "Quote",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "Connection error. Please check your internet.",
+  "offlineBannerMessage": "You're offline. Some features may be limited.",
+  "errorInvalidOtp": "Invalid OTP. Please try again.",
+  "pageNotFound": "Page not found",
+  "phoneNumber": "Phone Number",
+  "or": "Or",
+  "signWithGoogle": "Sign with Google",
+  "wrongCodeTryAgain": "Wrong Code, please try again",
+  "failedToGetIdToken": "Failed to get ID token",
+  "phoneNumberNotSet": "Phone number not set",
+  "blockedAccounts": "Blocked Accounts",
+  "unblock": "Unblock",
+  "editProfile": "Edit Profile",
+  "fullName": "Full Name",
+  "gender": "Gender",
+  "bioAbout": "Bio / About",
+  "phoneNo": "Phone no.",
+  "gigHistory": "Gig History",
+  "quoteHistory": "Quote History",
+  "profilePosts": "Posts",
+  "profileFollowers": "Followers",
+  "profileRatings": "Ratings",
+  "profileGigs": "Gigs",
+  "postUploadedSuccess": "Post uploaded successfully!",
+  "videoFeedComingSoon": "Video Feed Coming Soon",
+  "connectBackendToLoadVideos": "Connect to backend to load videos",
+  "addAudio": "Add Voiceover",
+  "royaltyFreeMusic": "Royalty Free Music",
+  "browseBuiltInLibrary": "Browse our built-in library",
+  "yourMusic": "Your Music",
+  "pickFromDevice": "Pick from your device",
+  "recordVoice": "Record Voice",
+  "recordYourOwnNarration": "Record your own narration",
+  "add": "Add",
+  "segmentRemoved": "Segment removed",
+  "segmentAdded": "Segment added!",
+  "audioRemoved": "Audio removed",
+  "exportError": "Export Error",
+  "failedToRenderVideo": "Failed to render video",
+  "processingVideo": "Processing Video...",
+  "exporting": "Exporting...",
+  "failedToDownloadMusic": "Failed to download music. Try again.",
+  "libraryMusicApplied": "Library Music Applied",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "cameraAccess": "Camera Access",
+  "photoLibraryAccess": "Photo Library Access",
+  "cameraAccessMessage": "Vihi needs camera access to take your profile picture. This helps others recognize you.",
+  "photoLibraryAccessMessage": "Vihi needs access to your photos to select a profile picture. This helps others recognize you.",
+  "allowAccess": "Allow Access",
+  "notNow": "Not Now",
+  "openSettings": "Open Settings",
+  "cameraDisabled": "Camera Disabled",
+  "photosDisabled": "Photos Disabled",
+  "cameraDisabledMessage": "Camera access is disabled. Please enable it in Settings to take photos.",
+  "photosDisabledMessage": "Photo library access is disabled. Please enable it in Settings to select photos.",
+  "allowVihiCameraGallery": "Allow Vihi to access this device's camera and gallery?",
+  "allowAllTheTime": "Allow all the time",
+  "allowOnlyWhileUsing": "Allow only while using the app",
+  "deny": "Deny",
+  "ok": "OK",
+  "inbox": "Inbox",
+  "searchInbox": "Search inbox...",
+  "inboxFilterAll": "All",
+  "inboxFilterUnread": "Unread",
+  "inboxFilterGigs": "Gigs",
+  "inboxWorkflowQuoteAccepted": "Quote accepted",
+  "inboxWorkflowHired": "Hired",
+  "inboxWorkflowStartRequested": "Start requested",
+  "inboxWorkflowInProgress": "In progress",
+  "inboxWorkflowCompletionRequested": "Completion requested",
+  "inboxWorkflowReviewPending": "Review pending",
+  "inboxWorkflowCancellationPending": "Cancellation pending",
+  "inboxWorkflowGigUpdate": "Gig update",
+  "inboxWorkflowActiveGigs": "{count} active gigs",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "typeAMessage": "Type a message...",
+  "messages": "Messages",
+  "noChatsYet": "No chats yet",
+  "noChatsDescription": "When you connect with someone, your conversations will appear here.",
+  "accept": "Accept",
+  "reject": "Reject",
+  "decline": "Decline",
+  "connectionRequest": "Connection Request",
+  "viewProfile": "View Profile",
+  "hired": "Hired",
+  "confirmHiring": "Confirm Hiring",
+  "confirmHiringTitle": "You're about to hire",
+  "addPost": "Add Post",
+  "newPost": "New Post",
+  "createGigPost": "Create Gig Post",
+  "selectMedia": "Select Media",
+  "nextStep": "Next",
+  "alerts": "Alerts",
+  "noNotifications": "No notifications yet",
+  "noNotificationsDescription": "When you get notifications, they'll show up here.",
+  "ratingsAndReviews": "Ratings & Reviews",
+  "notificationSettings": "Notification Settings",
+  "language": "Language",
+  "locationSettings": "Location Settings",
+  "clearCache": "Clear cache",
+  "cacheCleared": "Cache cleared",
+  "reportProblem": "Report Problem",
+  "account": "Account",
+  "preferences": "Preferences",
+  "support": "Support",
+  "continueToChat": "Continue to chat",
+  "youAreHired": "You are Hired!",
+  "hiredExclamation": "Hired!",
+  "youHaveBeenHiredBy": "You have been hired by {name}!\nTime to get to work.",
+  "@youHaveBeenHiredBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hiringOfConfirmed": "Hiring of {name} is confirmed!\nHelp is on the way.",
+  "@hiringOfConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yesHire": "Yes, hire",
+  "confirmHiringQuestion": "Confirm Hiring?",
+  "areYouSureWantToHire": "Are you sure you want to hire\n{name}?",
+  "@areYouSureWantToHire": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsDisabled": "Notifications Disabled",
+  "notificationsDisabledMessage": "Notifications are disabled. Please enable them in Settings to receive updates.",
+  "locationDisabled": "Location Disabled",
+  "locationDisabledMessage": "Location access is disabled. Please enable it in Settings to use this feature.",
+  "reportUser": "Report User",
+  "reportUserMessage": "Please select the reason for reporting this user.",
+  "report": "Report",
+  "reportWhyTitle": "Why are you reporting this account?",
+  "reportWhySubtitle": "Your report is anonymous and helps keep Vihi safe.",
+  "reportWhyPostTitle": "Why are you reporting this post?",
+  "reportWhyPostSubtitle": "Your report is anonymous and helps keep Vihi safe.",
+  "reportReasonFake": "Fake or impersonating someone",
+  "reportReasonScam": "Scam or fraudulent activity",
+  "reportReasonMisleading": "Misleading service provider information",
+  "reportReasonHarassment": "Harassment or abusive behavior",
+  "reportReasonSpam": "Spam account",
+  "reportReasonIllegal": "Offering illegal or unsafe services",
+  "reportReasonSuspicious": "Suspicious activity",
+  "reportReasonOther": "Other",
+  "reportOtherPlaceholder": "Write your reason of report here.",
+  "reportThanksTitle": "Report Submitted!",
+  "reportThanksMessage": "Thanks for letting us know. Our team will review this shortly. Your report is confidential.",
+  "reportThanksButton": "Home",
+  "reportAndBlock": "Report and Block",
+  "blockUsername": "Block {username}",
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUser": "Block User",
+  "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
+  "chatSafetyActionError": "Unable to complete this action right now.",
+  "chatSafetyStatusError": "We couldn't verify the block status for this conversation.",
+  "chatDeleteChat": "Delete chat",
+  "chatDeleteChatTitle": "Delete this chat?",
+  "chatDeleteChatMessage": "This conversation will be removed from your inbox.",
+  "chatDeleteChatSuccess": "Chat deleted",
+  "chatUnblockTitle": "Unblock {username}?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "They will be able to message you again.",
+  "chatBlockedByPeerTitle": "You can't message this account",
+  "chatBlockedByPeerMessage": "This account has restricted this conversation.",
+  "chatBlockedByYouMessage": "You blocked this account. Unblock them to send messages again.",
+  "chatBlockedSendMessageError": "You can no longer send messages in this conversation.",
+  "chatBlockSuccess": "{username} blocked",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} unblocked",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "block": "Block",
+  "shareProfile": "Share profile",
+  "profileTabVideos": "Videos",
+  "profileTabGigsPosted": "Gigs Posted",
+  "profileTabGigsDone": "Gigs Done",
+  "profileTabSaved": "Saved",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "genderPreferNotToSay": "Prefer not to say",
+  "dateOfBirth": "Date of birth",
+  "country": "Country",
+  "change": "Change",
+  "nextUsernameChange": "Next change: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tapAgainToExit": "Tap again to Exit",
+  "stopExportTitle": "Stop export?",
+  "backToEditorExportMessage": "If you go back to the editor, the current export will be stopped and you'll need to export again. Go back?",
+  "backExportGoBackMessage": "If you go back, export will be stopped and you'll need to export again. Continue?",
+  "goBack": "Go back",
+  "stay": "Stay",
+  "select": "Select",
+  "mediaPickerRecents": "Recents",
+  "mediaPickerPhotos": "Photos",
+  "mediaPickerVideos": "Videos",
+  "mediaPickerAllAlbums": "All Albums",
+  "mediaPickerSelectAlbum": "Select album",
+  "updateReadyTitle": "Update ready",
+  "updateReadyMessage": "Restart now to apply the latest changes.",
+  "restartNow": "Restart Now",
+  "remindMeIn5Min": "Remind me in 5 min",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableMessage": "A new version is available on the Play Store. Update now to get the latest features.",
+  "update": "Update",
+  "appUpdate": "App update",
+  "appStore": "App Store",
+  "playStore": "Play Store",
+  "shorebird": "Shorebird",
+  "appUpdateInstalledVersion": "Current version",
+  "appUpdateCheckAgain": "Check again",
+  "appUpdateCheckAgainCountdown": "Check again in {seconds}s",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStatusNotChecked": "Not checked yet",
+  "appUpdateStatusUnsupported": "Unavailable",
+  "appUpdateStatusChecking": "Checking for updates...",
+  "appUpdateStatusUpToDate": "Up to date",
+  "appUpdateStatusAvailable": "Update available",
+  "appUpdateStatusInProgress": "Update in progress",
+  "appUpdateStatusDownloaded": "Ready to finish",
+  "appUpdateStatusOpenStore": "Open in Play Store",
+  "appUpdateStatusError": "Couldn't check right now",
+  "appUpdateDownloadUpdate": "Update now",
+  "appUpdateRestartToInstall": "Restart to finish",
+  "appUpdateOpenPlayStore": "Open Play Store",
+  "appUpdateDownloadPatch": "Update now",
+  "appUpdateInstallNow": "Install now",
+  "appUpdateRequiredFromPlayStore": "Required from Play Store",
+  "appUpdatePatchForCurrentVersion": "Patch for current version",
+  "appUpdateShorebirdOutdated": "Patch available",
+  "appUpdateShorebirdRestartRequired": "Restart required",
+  "appUpdateShorebirdUnavailable": "Unavailable in this build",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store update takes priority",
+  "appUpdateIosTitle": "Updates come through the App Store",
+  "appUpdateIosPlaceholder": "Install new versions from the App Store on iPhone. If an already-downloaded update needs a restart, you can finish it here.",
+  "appUpdateCheckingMessage": "We're checking whether a newer version is available for your app.",
+  "appUpdateUpToDateMessage": "You already have the latest available version of the app.",
+  "appUpdateAvailableMessageSimple": "A newer version of the app is ready. Update now to keep everything current.",
+  "appUpdateStoreRequiredCardMessage": "A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.",
+  "appUpdateStoreInProgressCardMessage": "The required Play Store update is already in progress. Keep the app open until it finishes.",
+  "appUpdateStoreInstallReadyCardMessage": "The required Play Store update is ready to finish installing.",
+  "appUpdateInProgressMessage": "Your update is being prepared. Keep the app open until it finishes.",
+  "appUpdateReadyMessage": "The update has been downloaded. Restart the app to finish installing it.",
+  "appUpdatePatchAvailableMessage": "A patch is available for the version already installed on this device.",
+  "appUpdatePatchReadyAutoRestartMessage": "The patch is ready. Restart now and the app will relaunch automatically.",
+  "appUpdateCloseAppToApply": "Close app to apply",
+  "appUpdateReopenManuallyMessage": "Update downloaded. Close and reopen the app to apply it.",
+  "appUpdateOpenStoreMessage": "Get the latest version from the Play Store.",
+  "appUpdateStoreRequiredTitle": "Required from Play Store",
+  "appUpdateStoreRequiredMessage": "A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.",
+  "appUpdateStoreInstallRequiredTitle": "Finish required Play Store update",
+  "appUpdateStoreInstallRequiredMessage": "The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.",
+  "appUpdateUnsupportedBuildTitle": "Updates aren't available in this build",
+  "appUpdateUnsupportedBuildMessage": "Install the Play Store version of the app on this device to receive updates here.",
+  "appUpdateErrorMessage": "We couldn't complete the update check right now. Please try again in a moment.",
+  "appUpdateCurrentPatch": "Current patch: {number}",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateNextPatch": "Downloaded patch: {number}",
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateAvailableVersionCode": "Available version code: {code}",
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStalenessDays": "Available for {days} day(s)",
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "shareWith": "Share with",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "Copy Link",
+  "share": "Share",
+  "send": "Send",
+  "linkCopied": "Link copied to clipboard",
+  "gigRibbonView": "View",
+  "gigDetailsUrgent": "Urgent",
+  "gigDetailsGigCompleted": "Gig Completed",
+  "gigDetailsGigInProgress": "Gig In Progress",
+  "gigDetailsEngineerArriving": "Engineer Arriving",
+  "gigDetailsGigStartPending": "Gig Start Pending",
+  "gigDetailsCancelGig": "Cancel Gig",
+  "gigDetailsReject": "Reject",
+  "gigDetailsStart": "Start",
+  "gigDetailsHire": "Hire",
+  "gigDetailsMarkAsDone": "Mark as Done",
+  "gigHistoryAll": "All",
+  "gigHistoryThisMonth": "This month",
+  "gigHistoryCompleted": "Completed",
+  "gigHistoryEmpty": "No gigs yet.",
+  "quoteHistoryAll": "All",
+  "quoteHistoryHired": "Hired",
+  "quoteHistoryPending": "Pending",
+  "quoteHistoryRejected": "Rejected",
+  "notificationsTitle": "Notifications",
+  "notificationsPauseAllTitle": "Pause all",
+  "notificationsPauseAllSubtitle": "Temporarily pause all notifications",
+  "notificationsPushOnlyInfo": "These settings affect push notifications only. In-app alerts and chat banners will still appear.",
+  "notificationsSystemAlerts": "System Alerts",
+  "notificationsSocialSection": "Social",
+  "notificationsNewGigPostings": "New Gig Postings",
+  "notificationsQuoteStatusUpdates": "Quote Status Updates",
+  "notificationsLikes": "Likes",
+  "notificationsFollows": "Follows",
+  "notificationsMessagesSection": "Messages",
+  "notificationsDirectMessages": "Direct Messages",
+  "notificationsComments": "Comments",
+  "notificationsMentions": "Mentions",
+  "notificationsReplies": "Replies",
+  "notificationsVideoSection": "Video",
+  "notificationsVideoUpdates": "Video Updates",
+  "notificationsPromotionSection": "Promotion",
+  "notificationsPersonalizedOffers": "Personalized offers",
+  "notificationsNewsletter": "Newsletter",
+  "contactSupportIntro": "Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.",
+  "contactSupportSectionCustomerSupport": "Customer Support",
+  "contactSupportEmailLabel": "Email address",
+  "contactSupportEmailValue": "hello@neosenth.com",
+  "contactSupportReportProblemSubtitle": "Submit an issue or a technical complaint here",
+  "helpSupportSectionContactUs": "Contact Us",
+  "helpSupportSectionFaq": "Frequently Asked Questions",
+  "helpSupportContactSupportButton": "Contact Support",
+  "helpSupportFaqQ1": "How to post a gig?",
+  "helpSupportFaqA1": "Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.",
+  "helpSupportFaqQ2": "What payment methods are supported?",
+  "helpSupportFaqA2": "We support card payments, UPI, and wallet. You can add or change payment methods in Settings.",
+  "helpSupportFaqQ3": "How do I verify my account?",
+  "helpSupportFaqA3": "Complete your profile and add a phone number. We may send a verification code or link to verify your identity.",
+  "helpSupportFaqQ4": "Can I cancel a hired service?",
+  "helpSupportFaqA4": "Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.",
+  "reportProblemIssueTitleLabel": "Issue Title",
+  "reportProblemIssueTitleHint": "eg. Unable to upload gig video",
+  "reportProblemDescriptionLabel": "Description",
+  "reportProblemDescriptionHint": "Describe your problem here",
+  "reportProblemSupportingText": "Supporting text",
+  "reportProblemUploadProofLabel": "Upload Proof",
+  "reportProblemUploadButtonTitle": "Add Images or Videos",
+  "reportProblemUploadButtonSubtitle": "Upto 3 files (Max 100MB each)",
+  "reportProblemSubmitButton": "Submit",
+  "customerReviews": "Customer reviews",
+  "gigDetailsAccept": "Accept",
+  "gigQuoteUnavailable": "QUOTE (Unavailable)",
+  "gigViewQuote": "VIEW QUOTE",
+  "gigQuoteAction": "QUOTE",
+  "selectedDate": "Selected Date",
+  "myQuotesTitle": "My Quotes",
+  "quotesFilterAll": "All",
+  "quotesFilterHired": "Hired",
+  "quotesFilterPending": "Pending",
+  "quotesFilterRejected": "Rejected",
+  "quotesNoQuotes": "No quotes yet.",
+  "quotesCancelConfirmTitle": "Cancel this Quote?",
+  "quotesCancelConfirmMessage": "Are you sure you want to cancel this quote? This action cannot be undone.",
+  "quotesKeepQuote": "Keep Quote",
+  "quotesConfirmCancel": "Confirm Cancel",
+  "quotesCancelSuccess": "Quote cancelled successfully",
+  "quotesCancelError": "Failed to cancel quote",
+  "quotesViewDetails": "View Details",
+  "quotesCancelling": "Cancelling...",
+  "quotesCancelQuote": "Cancel Quote",
+  "quotesStatusPending": "PENDING",
+  "quotesStatusAccepted": "ACCEPTED",
+  "quotesStatusRejected": "REJECTED",
+  "quotesStatusWithdrawn": "WITHDRAWN",
+  "quotesStatusHired": "HIRED",
+  "quotesStatusUnknown": "UNKNOWN",
+  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
+  "quoteDetailsGigDescription": "GIG DESCRIPTION",
+  "quoteDetailsSubmittedAt": "Submitted {time}",
+  "@quoteDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteDetailsEmployer": "Employer",
+  "quoteDetailsRejectedMessage": "This quote was not selected. Explore other gigs and keep applying.",
+  "quoteDetailsChatWithClient": "Chat with Client",
+  "gigDetailTitle": "Gig",
+  "quotesSectionTitle": "Quotes",
+  "couldNotLoadQuotes": "Could not load quotes",
+  "quoteAcceptedMessage": "Quote accepted",
+  "quoteRejectedMessage": "Quote rejected",
+  "failedToAcceptQuote": "Failed to accept quote",
+  "failedToRejectQuote": "Failed to reject quote",
+  "hiredSuccessMessage": "Hired! You can chat in the conversation.",
+  "failedToHire": "Failed to hire",
+  "quoterLabel": "Quoter",
+  "chatAction": "Chat",
+  "gigNotFound": "Gig not found",
+  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "@gigQuoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gigPostedByYou": "You posted this gig. View quotes from the gig detail.",
+  "gigQuotedingClosed": "Quoteding is closed for this gig.",
+  "quotesLeftToday": "Quotes left today: {count}",
+  "@quotesLeftToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noQuotesLeftToday": "You have no quotes left today. Try again tomorrow.",
+  "quoteAmountLabel": "Amount (INR)",
+  "quotePitchLabel": "Pitch (optional)",
+  "submitQuoteAction": "Submit quote",
+  "enterValidAmount": "Enter a valid amount",
+  "pitchTooLong": "Pitch is too long",
+  "quoteQueuedOffline": "Quote will be placed when online",
+  "quotePlacedSuccess": "Quote placed successfully",
+  "quoteSourceUnavailable": "Source video is unavailable. This gig can no longer accept quotes.",
+  "quotePlaceError": "Failed to place quote",
+  "quotesQuotaUnavailable": "Quota unavailable",
+  "quotesTimeJustNow": "Just now",
+  "quotesTimeMinsAgo": "{minutes} mins ago",
+  "@quotesTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesTimeHrsAgo": "{hours} hrs ago",
+  "@quotesTimeHrsAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesTimeDaysAgo": "{days} days ago",
+  "@quotesTimeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesLeft": "{left}/{total} Left",
+  "@quotesLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gigLabel": "Gig",
+  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "@quoteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remoteLabel": "Remote",
+  "distanceAwayLabel": "{km} km away",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "moreLabel": "more",
+  "lessLabel": "less",
+  "editPostLabel": "Edit Post",
+  "deletePostLabel": "Delete",
+  "deleteVideoTitle": "Delete Video",
+  "deleteVideoConfirmation": "Are you sure you want to delete this video? This action cannot be undone.",
+  "notInterestedInPost": "Not Interested in this post",
+  "reportLabel": "Report",
+  "interestedInPost": "Interested in this post",
+  "notInterestedInVideo": "I'm not interested in this video",
+  "notInterestedInCreator": "I'm not interested in @{username}",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadySeenVideo": "I've already seen this video",
+  "otherLabel": "Other",
+  "notInterestedTitle": "Not Interested",
+  "reportReasonHateSpeech": "Hate Speech",
+  "reportReasonViolence": "Violence",
+  "reportReasonNudity": "Nudity",
+  "reportReasonMisinformation": "Misinformation",
+  "reportReasonCopyright": "Copyright",
+  "reportReasonSelfHarm": "Self-Harm",
+  "reportVideoReasonFake": "Fake or misleading",
+  "reportVideoReasonScam": "Scam or fraud attempt",
+  "reportVideoReasonInappropriate": "Inappropriate or offensive content",
+  "reportVideoReasonDangerous": "Dangerous or illegal activity",
+  "reportVideoReasonHarassment": "Harassment or abusive language",
+  "reportVideoReasonNudity": "Nudity or sexual activity",
+  "reportVideoReasonPrivacy": "Privacy violation",
+  "originalSoundLabel": "Original Sound",
+  "creatorLabel": "creator",
+  "userLabel": "User",
+  "searchHint": "Search",
+  "copyLinkLabel": "Copy link",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
+  "moreShareLabel": "More",
+  "linkCopiedMessage": "Link copied to clipboard",
+  "commentsTitle": "Comments",
+  "noCommentsMessage": "No comments yet.",
+  "writeCommentHint": "What do you think of this?",
+  "replyAction": "Reply",
+  "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideReplies": "Hide replies",
+  "editCommentAction": "Edit comment",
+  "deleteCommentAction": "Delete comment",
+  "deleteCommentTitle": "Delete comment?",
+  "deleteCommentConfirmation": "This comment will be removed.",
+  "reportCommentTitle": "Report Comment",
+  "commentReportedMessage": "Comment reported. Thank you for keeping the community safe.",
+  "alreadyReportedComment": "You've already reported this comment.",
+  "commentTooLongError": "Comment must be {max} characters or fewer",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "replyingToLabel": "Replying to @{username}",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "editingCommentLabel": "Editing comment",
+  "alertsFilterAll": "All",
+  "alertsFilterQuotes": "Quotes",
+  "alertsFilterLikes": "Likes",
+  "alertsFilterComments": "Comments",
+  "alertsFilterFollowers": "Followers",
+  "alertTitleNewLike": "New Like",
+  "alertTitleNewComment": "New Comment",
+  "alertTitleMention": "Mention",
+  "alertTitleReply": "Reply",
+  "alertTitleNewFollower": "New Follower",
+  "alertTitleNewMessage": "New Message",
+  "alertTitleVideoReady": "Video Ready",
+  "alertTitleMilestone": "Milestone",
+  "alertTitleAlert": "Alert",
+  "alertTitleQuoteAlert": "Quote alert",
+  "alertSubtitleNewFollowerNoActor": "You have a new follower.",
+  "alertSubtitleNewFollowerActor": "{actor} started following you.",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertSubtitleDefaultNoActor": "You have a new update.",
+  "alertSubtitleDefaultActor": "{actor} sent an update.",
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertQuoteBestMatch": "Best match",
+  "alertQuoteHighlyRated": "Highly Rated",
+  "alertQuoteSubtitle": "{actor} sent a quote.",
+  "@alertQuoteSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertQuoteSubtitleFallback": "Someone sent a quote.",
+  "alertQuoteOutcomeAccepted": "Your quote was accepted.",
+  "alertQuoteOutcomeRejected": "Your quote was not selected.",
+  "alertQuoteQuotaRefunded": "Your quote quota has been refunded.",
+  "alertSectionToday": "Today",
+  "alertSectionYesterday": "Yesterday",
+  "alertSectionLast7Days": "Last 7 Days",
+  "alertSectionOlder": "Older",
+  "alertActorAnd": "and",
+  "alertActorOthers": "{count} others",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "liked your video",
+  "alertTailStartedFollowingYou": "started following you",
+  "alertTailCommented": "commented:",
+  "alertTailCommentedOnYourVideo": "commented on your video",
+  "alertTailMentionedYou": "mentioned you:",
+  "alertTailMentionedYouInComments": "mentioned you in comments",
+  "alertTailRepliedToYourComment": "replied to your comment.",
+  "alertTailRepliedToYourCommentGrouped": "replied to your comment",
+  "alertTailSentAQuote": "sent a quote.",
+  "alertTailSharedYourVideo": "shared your video",
+  "alertQuoteAccepted": "Accepted",
+  "alertQuoteDenied": "Denied",
+  "alertQuoteCompleted": "Completed",
+  "alertActionAccept": "Accept",
+  "alertActionDeny": "Deny",
+  "alertActionChat": "Chat",
+  "alertActionOpen": "Open",
+  "alertActionView": "View",
+  "alertActionProfile": "Profile",
+  "alertActionDefault": "Action",
+  "alertActionMessage": "Message",
+  "alertActionFollowBack": "Follow back",
+  "viewQuoteTitle": "View Quote",
+  "viewQuoteQuotedPrice": "Quoted Price",
+  "viewQuoteWithdrawn": "Withdrawn",
+  "chatUnknownUser": "Unknown",
+  "chatPeerUnknown": "Chat",
+  "chatPeerLoadFailed": "Could not load profile",
+  "chatPeerOnline": "Online",
+  "chatPeerLastSeen": "Last seen {time}",
+  "@chatPeerLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "searchGigsPeopleOrServices": "Search gigs, people, or services...",
+  "searchHintShort": "Search",
+  "recentSearchesTitle": "Recent",
+  "suggestionsTitle": "Suggestions",
+  "continueTypingPrompt": "Keep typing to see suggestions.",
+  "searchOverlayEmptyMessage": "Search for jobs, people, or topics.",
+  "seeAllLabel": "See all",
+  "searchActionLabel": "Search",
+  "retryLabel": "Retry",
+  "noResultsFoundLabel": "No results found",
+  "videosTabLabel": "Videos",
+  "peopleTabLabel": "People",
+  "topicsTabLabel": "Topics",
+  "urgentJobsTitle": "Urgent Jobs",
+  "nearbyJobsTitle": "Nearby Jobs",
+  "remoteHybridJobsTitle": "Remote & Hybrid",
+  "discoverEmptyStateMessage": "We couldn't find anything to show here yet.",
+  "discoverPeopleEmptyMessage": "No people suggestions yet.",
+  "discoverTopicsEmptyMessage": "No topic suggestions yet.",
+  "locationPermissionNeededTitle": "Enable location for nearby jobs",
+  "locationPermissionNeededMessage": "Turn on location access to unlock nearby on-site gigs and better local suggestions.",
+  "locationServiceOffTitle": "Turn on location services",
+  "locationServiceOffMessage": "Location services are off right now, so nearby job sections may be limited.",
+  "remoteLabel": "Remote",
+  "gigLabel": "Gig",
+  "kmAwayLabel": "{count} km away",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} posts",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} views",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} likes",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Try Again",
+  "useCamera": "Use Camera",
+  "useGallery": "Use Gallery",
+  "photosTab": "Photos",
+  "albumsTab": "Albums",
+  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
+  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
+  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
+  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
+  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
+  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
+  "permissionLocationTitle": "Location Access",
+  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
+  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
+  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
+  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
+  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
+  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
+  "mediaPickerNoAlbumsFound": "No albums found.",
+  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
+  "mediaPickerSelectedCount": "{count} selected",
+  "@mediaPickerSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerHdLabel": "HD",
+  "cameraModeVideo": "VIDEO",
+  "cameraModePhoto": "PHOTO",
+  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
+  "createPostInProgressMessage": "Please wait for the current post to finish.",
+  "createPostDialogTitle": "What would you like to\npost?",
+  "createPostNormalOptionTitle": "Normal Post",
+  "createPostNormalOptionSubtitle": "Share a regular video",
+  "createPostGigOptionTitle": "Gig Post",
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertGenericLikedYourVideo": "Your video was liked",
+  "alertGenericStartedFollowingYou": "You have a new follower",
+  "alertGenericCommented": "New comment:",
+  "alertGenericCommentedOnYourVideo": "New comment on your video",
+  "alertGenericMentionedYou": "You were mentioned:",
+  "alertGenericMentionedYouInComments": "You were mentioned in comments",
+  "alertGenericRepliedToYourComment": "You have a new reply to your comment.",
+  "alertGenericRepliedToYourCommentGrouped": "You have a new reply to your comment",
+  "alertGenericSentAQuote": "Someone sent a quote.",
+  "alertGenericSharedYourVideo": "Your video was shared",
+  "chatBlockTitle": "Block {username}?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "They won't be able to message you, call you, or find your profile in chat.",
+  "chatAlsoReportLabel": "Also report",
+  "chatAlsoReportMessage": "Send a report so our team can review this account.",
+  "chatAlsoBlockLabel": "Also block {username}",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "They won't be able to contact you again on ViHi.",
+  "chatReportAndBlock": "Report and block",
+  "chatBlockRestrictedByWorkflow": "You can’t block this user while there is an active hired gig between you."
+}

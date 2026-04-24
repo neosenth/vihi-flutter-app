@@ -35,8 +35,8 @@ void main() {
       expect(video.playbackUrlSource, isNull);
       expect(video.thumbnailUrl, isNotNull);
       expect(video.isResolved, isFalse);
-      expect(video.captionSourceLocale, 'en');
-      expect(video.captionDisplayLocale, 'en');
+      expect(video.captionSourceLocale, 'en-IN');
+      expect(video.captionDisplayLocale, 'en-IN');
       expect(
         video.captionAvailability,
         localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_SOURCE,
@@ -82,12 +82,12 @@ void main() {
     expect(video.caption, 'Original');
     expect(video.sourceCaption, 'Original');
     expect(video.isCaptionTranslated, isFalse);
-    expect(video.captionSourceLocale, 'en');
-    expect(video.captionDisplayLocale, 'hi');
+    expect(video.captionSourceLocale, 'en-IN');
+    expect(video.captionDisplayLocale, 'hi-IN');
     expect(
       video.captionAvailability,
       localizationv1.TranslationAvailability.TRANSLATION_AVAILABILITY_PENDING,
     );
-    expect(video.needsTextLocalizationRefresh('hi'), isTrue);
+    expect(video.needsTextLocalizationRefresh('hi-IN'), isTrue);
   });
 }

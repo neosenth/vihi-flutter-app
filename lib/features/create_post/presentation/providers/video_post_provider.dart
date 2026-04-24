@@ -152,6 +152,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? urgency,
     String? gigType,
     String? estimatedDuration,
+    String? aiAnalysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool audioSpeechPresent = false,
+    bool audioIsMixedLanguage = false,
+    List<String>? audioLocaleAlternatives,
     bool isGig = false,
   }) async {
     state = state.copyWith(
@@ -187,6 +193,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         urgency: urgency,
         gigType: gigType,
         estimatedDuration: estimatedDuration,
+        aiAnalysisJobId: aiAnalysisJobId,
+        audioLocaleHint: audioLocaleHint,
+        audioLocaleConfidence: audioLocaleConfidence,
+        audioSpeechPresent: audioSpeechPresent,
+        audioIsMixedLanguage: audioIsMixedLanguage,
+        audioLocaleAlternatives: audioLocaleAlternatives,
         isGig: isGig,
       );
     } catch (e) {
@@ -215,8 +227,15 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? urgency,
     String? gigType,
     String? estimatedDuration,
+    String? aiAnalysisJobId,
+    String? audioLocaleHint,
+    double? audioLocaleConfidence,
+    bool audioSpeechPresent = false,
+    bool audioIsMixedLanguage = false,
+    List<String>? audioLocaleAlternatives,
     bool isGig = false,
   }) async {
+    final normalizedAiAnalysisJobId = (aiAnalysisJobId ?? '').trim();
     final normalizedGigTitle = (title ?? '').trim();
     final normalizedGigUrgency = isGig
         ? _mapUrgencyForGig(
@@ -248,6 +267,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         isUploading: false,
         isProcessing: false,
         error: 'Gig type is required to create a gig post.',
+      );
+      return false;
+    }
+    if (normalizedAiAnalysisJobId.isEmpty) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'AI analysis is required before posting this video.',
       );
       return false;
     }
@@ -323,6 +350,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       latitude: latitude,
       longitude: longitude,
       placeId: placeId,
+      aiAnalysisJobId: normalizedAiAnalysisJobId,
+      audioLocaleHint: audioLocaleHint,
+      audioLocaleConfidence: audioLocaleConfidence,
+      audioSpeechPresent: audioSpeechPresent,
+      audioIsMixedLanguage: audioIsMixedLanguage,
+      audioLocaleAlternatives: audioLocaleAlternatives,
     );
     if (!draftResult.isSuccess || draftResult.data == null) {
       await releaseReservationIfNeeded();
@@ -469,7 +502,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   Future<bool> retryPendingGigCreation() async {
     final pending = state.pendingGigRetry;
     if (pending == null) {
-      state = state.copyWith(error: 'No pending gig creation is available to retry.');
+      state = state.copyWith(
+        error: 'No pending gig creation is available to retry.',
+      );
       return false;
     }
 

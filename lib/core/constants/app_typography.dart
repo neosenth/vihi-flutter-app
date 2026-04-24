@@ -377,13 +377,15 @@ class AppTypography {
 
 extension AppTypographyBuildContext on BuildContext {
   AppFontScheme get appFontScheme {
-    final locale = Localizations.maybeLocaleOf(this) ?? const Locale('en');
+    final locale =
+        Localizations.maybeLocaleOf(this) ?? const Locale('en', 'IN');
     return Theme.of(this).extension<AppFontScheme>() ??
         AppTypography.resolveFontScheme(locale);
   }
 
   AppTypographyData get appTypography {
-    final locale = Localizations.maybeLocaleOf(this) ?? const Locale('en');
+    final locale =
+        Localizations.maybeLocaleOf(this) ?? const Locale('en', 'IN');
     return Theme.of(this).extension<AppTypographyData>() ??
         AppTypography.forLocale(locale);
   }

@@ -11,8 +11,8 @@ void main() {
       caption: 'नमस्ते',
       sourceCaption: 'Hello',
       isCaptionTranslated: true,
-      captionSourceLocale: 'en',
-      captionDisplayLocale: 'hi',
+      captionSourceLocale: 'en-IN',
+      captionDisplayLocale: 'hi-IN',
       captionAvailability: localizationv1
           .TranslationAvailability
           .TRANSLATION_AVAILABILITY_TRANSLATED,
@@ -22,8 +22,8 @@ void main() {
         title: 'काम',
         sourceTitle: 'Work',
         isTitleTranslated: true,
-        titleSourceLocale: 'en',
-        titleDisplayLocale: 'hi',
+        titleSourceLocale: 'en-IN',
+        titleDisplayLocale: 'hi-IN',
         titleAvailability: localizationv1
             .TranslationAvailability
             .TRANSLATION_AVAILABILITY_TRANSLATED,
@@ -40,8 +40,8 @@ void main() {
     expect(decoded.caption, 'नमस्ते');
     expect(decoded.sourceCaption, 'Hello');
     expect(decoded.isCaptionTranslated, isTrue);
-    expect(decoded.captionSourceLocale, 'en');
-    expect(decoded.captionDisplayLocale, 'hi');
+    expect(decoded.captionSourceLocale, 'en-IN');
+    expect(decoded.captionDisplayLocale, 'hi-IN');
     expect(
       decoded.captionAvailability,
       localizationv1
@@ -53,8 +53,8 @@ void main() {
     expect(decoded.gigSummary!.title, 'काम');
     expect(decoded.gigSummary!.sourceTitle, 'Work');
     expect(decoded.gigSummary!.isTitleTranslated, isTrue);
-    expect(decoded.gigSummary!.titleSourceLocale, 'en');
-    expect(decoded.gigSummary!.titleDisplayLocale, 'hi');
+    expect(decoded.gigSummary!.titleSourceLocale, 'en-IN');
+    expect(decoded.gigSummary!.titleDisplayLocale, 'hi-IN');
     expect(
       decoded.gigSummary!.titleAvailability,
       localizationv1

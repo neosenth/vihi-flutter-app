@@ -114,14 +114,14 @@ class _FakeGigRepository extends GigRepository {
           id: gigId,
           contentId: '',
           title: localizationv1.LocalizedText(
-            sourceLocale: 'en',
-            displayLocale: 'en',
+            sourceLocale: 'en-IN',
+            displayLocale: 'en-IN',
             sourceText: 'Sink Repair Job',
             displayText: 'Sink Repair Job',
           ),
           description: localizationv1.LocalizedText(
-            sourceLocale: 'en',
-            displayLocale: 'en',
+            sourceLocale: 'en-IN',
+            displayLocale: 'en-IN',
             sourceText:
                 'Sink Repair Job Kitchen sink pipe is leaking from the joint.',
             displayText:

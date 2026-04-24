@@ -33,7 +33,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
 
   /// Effective selected code: user-tapped value or current locale.
   String _effectiveSelectedCode(WidgetRef ref) {
-    return _selectedCode ?? ref.watch(currentLocaleProvider).languageCode;
+    return _selectedCode ??
+        canonicalLocaleTag(ref.watch(currentLocaleProvider));
   }
 
   @override
@@ -114,7 +115,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                           onTap: () {
                             setState(() => _selectedCode = lang.code);
                             if (supportedLocales.any(
-                              (l) => l.languageCode == lang.code,
+                              (l) => canonicalLocaleTag(l) == lang.code,
                             )) {
                               ref
                                   .read(localeProvider.notifier)
