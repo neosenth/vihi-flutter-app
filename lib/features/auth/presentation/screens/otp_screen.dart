@@ -184,54 +184,63 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             minCellWidth,
                             maxCellWidth,
                           );
+                      final fieldWidth = (cellWidth * cellCount) + totalSpacing;
                       return Form(
                         key: _formKey,
-                        child: MaterialPinField(
-                          length: 6,
-                          pinController: _pinInputController,
-                          obscureText: false,
-                          autofillHints: const [AutofillHints.oneTimeCode],
-                          theme: MaterialPinTheme(
-                            shape: MaterialPinShape.outlined,
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusMd,
+                        child: Center(
+                          child: SizedBox(
+                            width: fieldWidth,
+                            child: MaterialPinField(
+                              length: 6,
+                              pinController: _pinInputController,
+                              obscureText: false,
+                              autofillHints: const [AutofillHints.oneTimeCode],
+                              theme: MaterialPinTheme(
+                                shape: MaterialPinShape.outlined,
+                                borderRadius: BorderRadius.circular(
+                                  AppSpacing.radiusMd,
+                                ),
+                                cellSize: Size(cellWidth, 56),
+                                spacing: spacing,
+                                fillColor: colorScheme.surface,
+                                focusedFillColor: colorScheme.surface,
+                                filledFillColor: colorScheme.surface,
+                                borderColor: colorScheme.outline,
+                                focusedBorderColor: colorScheme.primary,
+                                filledBorderColor: phoneAuthState.error != null
+                                    ? colorScheme.error
+                                    : colorScheme.primary,
+                                errorColor: colorScheme.error,
+                                entryAnimation: MaterialPinAnimation.fade,
+                                animationDuration: const Duration(
+                                  milliseconds: 300,
+                                ),
+                                textStyle:
+                                    (textTheme.headlineMedium ??
+                                            const TextStyle())
+                                        .copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: phoneAuthState.error != null
+                                              ? colorScheme.error
+                                              : colorScheme.onSurface,
+                                        ),
+                                cursorColor: colorScheme.primary,
+                              ),
+                              keyboardType: TextInputType.number,
+                              onCompleted: (code) {
+                                ref
+                                    .read(phoneAuthProvider.notifier)
+                                    .verifyOtp(code);
+                              },
+                              onChanged: (value) {
+                                if (phoneAuthState.error != null) {
+                                  ref
+                                      .read(phoneAuthProvider.notifier)
+                                      .clearError();
+                                }
+                              },
                             ),
-                            cellSize: Size(cellWidth, 56),
-                            spacing: spacing,
-                            fillColor: colorScheme.surface,
-                            focusedFillColor: colorScheme.surface,
-                            filledFillColor: colorScheme.surface,
-                            borderColor: colorScheme.outline,
-                            focusedBorderColor: colorScheme.primary,
-                            filledBorderColor: phoneAuthState.error != null
-                                ? colorScheme.error
-                                : colorScheme.primary,
-                            errorColor: colorScheme.error,
-                            entryAnimation: MaterialPinAnimation.fade,
-                            animationDuration: const Duration(
-                              milliseconds: 300,
-                            ),
-                            textStyle:
-                                (textTheme.headlineMedium ?? const TextStyle())
-                                    .copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: phoneAuthState.error != null
-                                          ? colorScheme.error
-                                          : colorScheme.onSurface,
-                                    ),
-                            cursorColor: colorScheme.primary,
                           ),
-                          keyboardType: TextInputType.number,
-                          onCompleted: (code) {
-                            ref
-                                .read(phoneAuthProvider.notifier)
-                                .verifyOtp(code);
-                          },
-                          onChanged: (value) {
-                            if (phoneAuthState.error != null) {
-                              ref.read(phoneAuthProvider.notifier).clearError();
-                            }
-                          },
                         ),
                       );
                     },

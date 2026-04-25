@@ -392,6 +392,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // Onboarding routes
       final isOnboardingRoute = currentPath.startsWith('/onboarding');
+      final isOnboardingSupportRoute = currentPath == AppRoutes.camera;
       final isPublicShareRoute =
           currentPath.startsWith('/v/') ||
           currentPath.startsWith('/u/') ||
@@ -408,7 +409,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // If in onboarding, only allow onboarding routes
       if (status == AuthStatus.onboarding) {
-        if (!isOnboardingRoute && !isAuthRoute && !isPublicShareRoute) {
+        if (!isOnboardingRoute &&
+            !isOnboardingSupportRoute &&
+            !isAuthRoute &&
+            !isPublicShareRoute) {
           return AppRoutes.onboardingName;
         }
         if (isAuthRoute) {

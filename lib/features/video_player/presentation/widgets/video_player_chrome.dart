@@ -221,16 +221,17 @@ class VideoPlayerChrome extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (video.captionTracks.isNotEmpty) ...[
-                  _CaptionDisplayOverlay(
-                    pool: pool,
-                    tracks: video.captionTracks,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                overlayChild,
-              ],
+              children: [overlayChild],
+            ),
+          ),
+        if (showOverlay && video.captionTracks.isNotEmpty)
+          Positioned(
+            left: 34,
+            right: 96,
+            bottom: overlayBottomOffset + 122,
+            child: _CaptionDisplayOverlay(
+              pool: pool,
+              tracks: video.captionTracks,
             ),
           ),
 
@@ -410,27 +411,34 @@ class _CaptionDisplayOverlay extends ConsumerWidget {
         if (buildingText.isEmpty) return const SizedBox.shrink();
 
         return AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 180),
           opacity: 1.0,
-          child: SafeArea(
-            top: false,
+          child: Align(
+            alignment: Alignment.center,
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 285),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              constraints: const BoxConstraints(maxWidth: 360),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(8),
+                color: Colors.black.withValues(alpha: 0.46),
+                borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
                 buildingText,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 14,
-                  height: 1.5,
-                  letterSpacing: 0.42,
+                  fontSize: 16,
+                  height: 1.35,
+                  letterSpacing: 0.16,
                   fontWeight: FontWeight.w400,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black54,
+                      offset: Offset(0, 1),
+                      blurRadius: 2,
+                    ),
+                  ],
                 ),
-                textAlign: TextAlign.left,
+                textAlign: TextAlign.center,
               ),
             ),
           ),

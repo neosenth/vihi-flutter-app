@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/cache/app_media_cache_manager.dart';
 import '../../../../core/l10n/locale_codes.dart';
+import '../../../../core/network/media_cdn_config.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../feed/domain/feed_content.dart';
 
@@ -168,7 +170,9 @@ final captionTrackSegmentsProvider = FutureProvider.autoDispose
         return const <CaptionSegment>[];
       }
       final uri = Uri.parse(safeUrl);
-      final response = await http.get(uri).timeout(const Duration(seconds: 8));
+      final response = await fetchCaptionTrackResponse(
+        uri,
+      ).timeout(const Duration(seconds: 8));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return const <CaptionSegment>[];
       }
@@ -177,6 +181,29 @@ final captionTrackSegmentsProvider = FutureProvider.autoDispose
       }
       return parseWebVtt(utf8.decode(response.bodyBytes, allowMalformed: true));
     });
+
+Future<http.Response> fetchCaptionTrackResponse(Uri uri) async {
+  final isCdn = isAllowedMediaCdnHost(uri.host);
+  var response = await http.get(uri, headers: captionTrackRequestHeaders(uri));
+  if (isCdn &&
+      (response.statusCode == 401 || response.statusCode == 403) &&
+      MediaTokenAccessor.onTokenExpired != null) {
+    await MediaTokenAccessor.onTokenExpired!();
+    response = await http.get(uri, headers: captionTrackRequestHeaders(uri));
+  }
+  return response;
+}
+
+Map<String, String>? captionTrackRequestHeaders(Uri uri) {
+  if (!isAllowedMediaCdnHost(uri.host)) {
+    return null;
+  }
+  final token = MediaTokenAccessor.currentToken;
+  if (token == null || token.isEmpty) {
+    return null;
+  }
+  return {'Cookie': 'vihi_media_token=$token'};
+}
 
 String _normalizeLocaleTag(String locale) {
   return canonicalLocaleTagOrEmpty(locale);

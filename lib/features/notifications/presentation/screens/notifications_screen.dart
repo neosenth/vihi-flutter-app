@@ -382,7 +382,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
         !isGroupedFollow;
-    final isFollowing = actorView?.isFollowing ?? false;
+    final isFollowing = _followActionRelationshipState(
+      actorId: primaryActorId,
+      snapshotIsFollowing: actorView?.isFollowing ?? false,
+    );
     final followActionBusy = _followActionInFlight.contains(item.id);
     final message = _activityMessage(context, state, item);
 
@@ -487,10 +490,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget _buildFollowActionButton(
     BuildContext context, {
     required notification.NotificationThread item,
-    required bool isFollowing,
+    required bool? isFollowing,
     required bool followActionBusy,
     AlignmentGeometry alignment = Alignment.centerRight,
   }) {
+    if (isFollowing == null) {
+      return Align(
+        alignment: alignment,
+        child: const _FollowActionButtonSkeleton(),
+      );
+    }
+
     return Align(
       alignment: alignment,
       child: ConstrainedBox(
@@ -531,6 +541,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  bool? _followActionRelationshipState({
+    required String actorId,
+    required bool snapshotIsFollowing,
+  }) {
+    final normalizedActorId = actorId.trim();
+    final currentUserId =
+        ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
+    if (normalizedActorId.isEmpty || currentUserId.isEmpty) {
+      return snapshotIsFollowing;
+    }
+
+    final followingAsync = ref.watch(followingProvider(currentUserId));
+    return followingAsync.when(
+      data: (following) =>
+          following.any((user) => user.id.trim() == normalizedActorId),
+      loading: () => snapshotIsFollowing ? true : null,
+      error: (_, _) => snapshotIsFollowing,
     );
   }
 
@@ -1809,6 +1839,23 @@ class _PricePillSkeleton extends StatelessWidget {
       key: const ValueKey<String>('notification-quote-price-pill-skeleton'),
       width: 78,
       height: 32,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(999),
+      ),
+    );
+  }
+}
+
+class _FollowActionButtonSkeleton extends StatelessWidget {
+  const _FollowActionButtonSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('notification-follow-action-skeleton'),
+      width: 112,
+      height: 36,
       decoration: BoxDecoration(
         color: AppColors.shimmer.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(999),

@@ -8,6 +8,9 @@
 /// Predefined profiles are available via factory constructors for common use
 /// cases. The raw constructor supports any combination for future needs.
 class NativeExportConfig {
+  static const double aiPreviewSpeedMultiplier = 1.0;
+  static const bool aiPreviewRemoveAudio = false;
+
   /// Output width in pixels. Null = use profile default or source width.
   final int? outputWidth;
 
@@ -75,9 +78,20 @@ class NativeExportConfig {
       outputHeight = 854,
       bitrate = 900000,
       frameRate = 24,
-      speedMultiplier = 1.0,
+      speedMultiplier = aiPreviewSpeedMultiplier,
       segmentStallTimeoutMs = 12000,
-      removeAudio = false;
+      removeAudio = aiPreviewRemoveAudio;
+
+  /// Hard guard for the AI-analysis upload path.
+  ///
+  /// The analysis video must preserve natural speech timing so Gemini/audio
+  /// language detection sees the same cadence users hear in the final post.
+  NativeExportConfig normalizedForAiPreview() {
+    return copyWith(
+      speedMultiplier: aiPreviewSpeedMultiplier,
+      removeAudio: aiPreviewRemoveAudio,
+    );
+  }
 
   /// True when resolution is 1080p or higher (ultra). Used to decide whether
   /// to apply resolution fallback at call time when export fails.

@@ -81,6 +81,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final onboardingState = ref.read(onboardingProvider);
+      _stepIndex = onboardingState.currentStepIndex;
       if (onboardingState.firstName != null) {
         _firstNameController.text = onboardingState.firstName!;
       }
@@ -139,6 +140,16 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     return _isProfileValid;
   }
 
+  void _setStepIndex(int stepIndex) {
+    final clampedStepIndex = stepIndex
+        .clamp(0, OnboardingStep.values.length - 1)
+        .toInt();
+    ref
+        .read(onboardingProvider.notifier)
+        .setCurrentStep(OnboardingStep.values[clampedStepIndex]);
+    setState(() => _stepIndex = clampedStepIndex);
+  }
+
   int _getYearIndex(int year) => DateTime.now().year - year;
 
   int _getDaysInMonth(int month, int year) => DateTime(year, month + 1, 0).day;
@@ -185,6 +196,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   Future<void> _pickImage() async {
+    ref
+        .read(onboardingProvider.notifier)
+        .saveUsernameDraft(_usernameController.text.trim());
+    ref
+        .read(onboardingProvider.notifier)
+        .setCurrentStep(OnboardingStep.profilePicture);
+
     final result = await MediaPickerBottomSheet.show(
       context,
       config: MediaPickerConfig.avatar(),
@@ -208,6 +226,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     final username = value.trim();
     _usernameRequestId += 1;
     final requestId = _usernameRequestId;
+    ref.read(onboardingProvider.notifier).saveUsernameDraft(username);
 
     if (username.isEmpty) {
       setState(() {
@@ -248,7 +267,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     final onboardingState = ref.read(onboardingProvider);
     if (onboardingState.isLoading) return;
     if (_stepIndex > 0) {
-      setState(() => _stepIndex -= 1);
+      _setStepIndex(_stepIndex - 1);
       return;
     }
     if (context.canPop()) {
@@ -272,7 +291,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         ref.read(onboardingProvider.notifier).saveDateOfBirth(_formatDate());
       }
 
-      setState(() => _stepIndex += 1);
+      _setStepIndex(_stepIndex + 1);
       return;
     }
 
@@ -721,6 +740,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
     ref.listen<OnboardingState>(onboardingProvider, (previous, next) {
       if (!mounted) return;
+      if (next.currentStepIndex != _stepIndex) {
+        setState(() => _stepIndex = next.currentStepIndex);
+      }
       if (next.error != null && next.error != previous?.error) {
         ScaffoldMessenger.of(
           context,
@@ -748,13 +770,15 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                   children: [
                     SizedBox(
                       width: 40,
-                      child: IconButton(
-                        onPressed: _onBackPressed,
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                        ),
-                      ),
+                      child: _stepIndex > 0
+                          ? IconButton(
+                              onPressed: _onBackPressed,
+                              icon: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 18,
+                              ),
+                            )
+                          : null,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(

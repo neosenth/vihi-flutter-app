@@ -91,6 +91,14 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     return true;
   }
 
+  void setCurrentStep(OnboardingStep step) {
+    state = state.copyWith(currentStep: step);
+  }
+
+  void saveUsernameDraft(String username) {
+    state = state.copyWith(username: username);
+  }
+
   Future<bool> saveProfilePicture({
     required String username,
     dynamic imageFile,

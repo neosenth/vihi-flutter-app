@@ -385,6 +385,10 @@ class VideoExportNative {
     if (kIsWeb) return (null, null);
     if (composition.segments.isEmpty) return (null, null);
 
+    final effectiveConfig = foregroundPhase == 'ai_preview_export'
+        ? config.normalizedForAiPreview()
+        : config;
+
     final serializedSegments = composition.segments
         .map(
           (s) => <String, dynamic>{
@@ -413,13 +417,13 @@ class VideoExportNative {
       if (kDebugMode && attempt > 0) {
         debugPrint(
           'VideoExportWithConfig: retry attempt ${attempt + 1}/${_maxRetries + 1} '
-          'config=$config',
+          'config=$effectiveConfig',
         );
       }
       final result = await _runConfigExportAttempt(
         composition: composition,
         serializedSegments: serializedSegments,
-        config: config,
+        config: effectiveConfig,
         overlayPngPath: overlayPngPath,
         foregroundPhase: foregroundPhase,
         trimStartMs: trimStartMs,
@@ -435,7 +439,7 @@ class VideoExportNative {
         if (kDebugMode) {
           final size = await result.length();
           debugPrint(
-            'VideoExportWithConfig end OK config=$config '
+            'VideoExportWithConfig end OK config=$effectiveConfig '
             'segments=${serializedSegments.length} durationMs=$totalDurationMs sizeBytes=$size',
           );
         }
@@ -449,7 +453,7 @@ class VideoExportNative {
     }
     if (kDebugMode) {
       debugPrint(
-        'VideoExportWithConfig end ERROR config=$config error=$lastNativeError',
+        'VideoExportWithConfig end ERROR config=$effectiveConfig error=$lastNativeError',
       );
     }
     return (null, lastNativeError);

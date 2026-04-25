@@ -17,4 +17,24 @@ void main() {
     expect(args['configOutputWidth'], 480);
     expect(args['configOutputHeight'], 854);
   });
+
+  test('ai preview normalization forces natural speed and keeps audio', () {
+    const accidentalFastConfig = NativeExportConfig(
+      outputWidth: 480,
+      outputHeight: 854,
+      bitrate: 900000,
+      frameRate: 24,
+      speedMultiplier: 2.0,
+      removeAudio: true,
+    );
+
+    final config = accidentalFastConfig.normalizedForAiPreview();
+
+    expect(config.speedMultiplier, 1.0);
+    expect(config.removeAudio, isFalse);
+
+    final args = config.toChannelArgs();
+    expect(args['configSpeedMultiplier'], 1.0);
+    expect(args['configRemoveAudio'], isFalse);
+  });
 }
