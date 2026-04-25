@@ -248,6 +248,15 @@ class _QuotesReceivedTabState extends ConsumerState<_QuotesReceivedTab> {
                     onTap: () =>
                         notifier.switchFilter(QuotesHubReceivedFilter.accepted),
                   ),
+                  const SizedBox(width: 8),
+                  QuoteFilterPill(
+                    label: context.l10n.quotesFilterRejected,
+                    isSelected:
+                        state.selectedFilter ==
+                        QuotesHubReceivedFilter.rejected,
+                    onTap: () =>
+                        notifier.switchFilter(QuotesHubReceivedFilter.rejected),
+                  ),
                 ],
               ),
             ),
@@ -582,6 +591,12 @@ _ReceivedStatusUi _receivedStatusUi(
         context.l10n.quotesStatusAccepted,
         const Color(0xFFECFDF3),
         const Color(0xFF027A48),
+      );
+    case gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED:
+      return _ReceivedStatusUi(
+        context.l10n.quotesStatusRejected,
+        const Color(0xFFFEF3F2),
+        const Color(0xFFB42318),
       );
     case gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_PENDING:
     case gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_UNSPECIFIED:

@@ -576,6 +576,51 @@ void main() {
     expect(find.text('Message'), findsOneWidget);
   });
 
+  testWidgets('single follow alert shows skeleton until actor hydration exists', (
+    tester,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
+          id: 'follow-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          target: _target(
+            routeType: notification
+                .AlertRouteTargetType
+                .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'maya.chen',
+                displayName: 'Maya Chen',
+              ),
+            ],
+            lastActivityAt: now - 180,
+          ),
+        ),
+      ],
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_notificationsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(
+        const ValueKey<String>('notification-follow-action-skeleton'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Follow back'), findsNothing);
+    expect(find.text('Message'), findsNothing);
+  });
+
   testWidgets('grouped follow alert does not render a trailing thumbnail', (
     tester,
   ) async {

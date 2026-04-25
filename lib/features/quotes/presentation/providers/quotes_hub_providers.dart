@@ -7,7 +7,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../data/quotes_cache.dart';
 
-enum QuotesHubReceivedFilter { all, pending, accepted }
+enum QuotesHubReceivedFilter { all, pending, accepted, rejected }
 
 class ReceivedQuoteGigsState {
   const ReceivedQuoteGigsState({
@@ -216,6 +216,8 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
         return gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_PENDING;
       case QuotesHubReceivedFilter.accepted:
         return gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED;
+      case QuotesHubReceivedFilter.rejected:
+        return gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED;
     }
   }
 
@@ -318,6 +320,8 @@ int _receivedGigStateSortOrder(gigv1.ReceivedQuoteGigState state) {
       return 0;
     case gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED:
       return 1;
+    case gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED:
+      return 2;
   }
   return 0;
 }

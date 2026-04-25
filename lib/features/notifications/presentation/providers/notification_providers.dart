@@ -775,6 +775,40 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return state.actorViews[trimmed];
   }
 
+  void updateActorFollowState(String actorId, {required bool isFollowing}) {
+    final trimmed = actorId.trim();
+    if (trimmed.isEmpty ||
+        !_isSessionActive(
+          userId: _currentUserId,
+          generation: _sessionGeneration,
+        )) {
+      return;
+    }
+
+    final existing = state.actorViews[trimmed];
+    final nextView = existing == null
+        ? (userv1.NotificationActorView()..userId = trimmed)
+        : (userv1.NotificationActorView()..mergeFromMessage(existing));
+    nextView.isFollowing = isFollowing;
+
+    final nextViews = Map<String, userv1.NotificationActorView>.from(
+      state.actorViews,
+    )..[trimmed] = nextView;
+
+    _replaceState(
+      state.copyWith(
+        actorViews: _prunedActorViewsForAlerts(
+          state.alerts,
+          current: nextViews,
+        ),
+      ),
+    );
+    _schedulePersistCurrentPage(
+      userId: _currentUserId,
+      generation: _sessionGeneration,
+    );
+  }
+
   Future<void> refreshQuoteHydration(Iterable<String> quoteIds) async {
     await _hydrateQuoteIds(
       quoteIds,
@@ -1360,10 +1394,13 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   Iterable<String> _missingActorHydrationIdsForThread(
     notification.NotificationThread thread,
   ) sync* {
+    final refreshFollowRelationship =
+        thread.kind ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     for (final actorId in _actorHydrationIdsForThread(thread)) {
       final existing = state.actorViews[actorId];
       final hasDisplayName = existing?.displayName.trim().isNotEmpty == true;
-      if (hasDisplayName) {
+      if (hasDisplayName && !refreshFollowRelationship) {
         continue;
       }
       yield actorId;
@@ -1431,8 +1468,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     notification.NotificationThread thread,
   ) sync* {
     final primaryActorId = _actorIdForThread(thread);
+    final refreshFollowRelationship =
+        thread.kind ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     if (primaryActorId.isNotEmpty &&
-        !_hasRenderablePrimaryActorIdentity(thread)) {
+        (refreshFollowRelationship ||
+            !_hasRenderablePrimaryActorIdentity(thread))) {
       yield primaryActorId;
     }
 

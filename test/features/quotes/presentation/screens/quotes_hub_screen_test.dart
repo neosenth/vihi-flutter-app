@@ -94,11 +94,14 @@ class _FakeGigRepository extends GigRepository {
           gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_PENDING => [
             _pendingSummary,
           ],
-          _ => [_pendingSummary, _acceptedSummary],
+          gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED => [
+            _rejectedSummary,
+          ],
+          _ => [_pendingSummary, _acceptedSummary, _rejectedSummary],
         },
         pagination: commonv1.PaginationResponse(hasNext: false),
         pendingGigCount: 1,
-        totalGigCount: Int64(2),
+        totalGigCount: Int64(3),
       ),
     );
   }
@@ -191,6 +194,17 @@ final _acceptedSummary = gigv1.ReceivedQuoteGigSummary(
   latestQuoteAt: Int64(1712646000),
 );
 
+final _rejectedSummary = gigv1.ReceivedQuoteGigSummary(
+  gigId: 'gig-3',
+  gigTitle: 'Pipe Painting',
+  gigMediaUrl: '',
+  state: gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED,
+  activeQuoteCount: 2,
+  bestQuoteAmount: Int64(650),
+  currency: 'INR',
+  latestQuoteAt: Int64(1712559600),
+);
+
 Widget _appWithRouter({
   required _FakeGigRepository repo,
   required GoRouter router,
@@ -262,6 +276,7 @@ void main() {
     await _pumpUntilFound(tester, find.text('Switchboard Repair'));
 
     expect(find.text('Quotes Received'), findsOneWidget);
+    expect(find.text('Rejected'), findsOneWidget);
     expect(find.text('Switchboard Repair'), findsOneWidget);
     expect(find.text('View Quotes'), findsNWidgets(2));
     expect(
@@ -284,7 +299,7 @@ void main() {
       findsNothing,
       reason: 'quota pill should stay hidden on the received tab',
     );
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     expect(find.text('1K+'), findsOneWidget);
 
     await tester.tap(find.text('Accepted').first);
@@ -299,6 +314,21 @@ void main() {
       gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED,
     );
     expect(find.text('Fan Check'), findsOneWidget);
+    expect(find.text('Switchboard Repair'), findsNothing);
+
+    await tester.tap(find.text('Rejected'));
+    await _pumpUntil(tester, () {
+      return repo.lastReceivedFilter ==
+              gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED &&
+          find.text('Fan Check').evaluate().isEmpty;
+    });
+
+    expect(
+      repo.lastReceivedFilter,
+      gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED,
+    );
+    expect(find.text('Pipe Painting'), findsOneWidget);
+    expect(find.text('Fan Check'), findsNothing);
     expect(find.text('Switchboard Repair'), findsNothing);
 
     await tester.tap(find.text('Quotes Placed'));

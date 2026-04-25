@@ -382,10 +382,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
         !isGroupedFollow;
-    final isFollowing = _followActionRelationshipState(
-      actorId: primaryActorId,
-      snapshotIsFollowing: actorView?.isFollowing ?? false,
-    );
+    final isFollowing = isSingleFollow ? actorView?.isFollowing : null;
     final followActionBusy = _followActionInFlight.contains(item.id);
     final message = _activityMessage(context, state, item);
 
@@ -544,26 +541,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  bool? _followActionRelationshipState({
-    required String actorId,
-    required bool snapshotIsFollowing,
-  }) {
-    final normalizedActorId = actorId.trim();
-    final currentUserId =
-        ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
-    if (normalizedActorId.isEmpty || currentUserId.isEmpty) {
-      return snapshotIsFollowing;
-    }
-
-    final followingAsync = ref.watch(followingProvider(currentUserId));
-    return followingAsync.when(
-      data: (following) =>
-          following.any((user) => user.id.trim() == normalizedActorId),
-      loading: () => snapshotIsFollowing ? true : null,
-      error: (_, _) => snapshotIsFollowing,
-    );
-  }
-
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
       color: Colors.white,
@@ -684,6 +661,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ).showSnackBar(SnackBar(content: Text(result.error ?? 'Follow failed')));
       return;
     }
+
+    ref
+        .read(notificationsNotifierProvider.notifier)
+        .updateActorFollowState(actorId, isFollowing: true);
 
     final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
     if (currentUserId.isNotEmpty) {
