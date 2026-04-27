@@ -17,11 +17,13 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
   const VideoPlayerDefaultOverlay({
     super.key,
     required this.video,
+    required this.showOriginalContent,
     this.onProfileTap,
     this.onHashtagTap,
   });
 
   final FeedContent video;
+  final bool showOriginalContent;
   final ValueChanged<String>? onProfileTap;
   final ValueChanged<String>? onHashtagTap;
 
@@ -32,7 +34,6 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
 
 class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   bool _captionExpanded = false;
-  bool _showOriginalContent = false;
   static final RegExp _hashtagRegex = RegExp(r'#[A-Za-z0-9_]+');
 
   String _profileOverlayRoute(String creatorId) =>
@@ -54,9 +55,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   @override
   void didUpdateWidget(covariant VideoPlayerDefaultOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.video.contentId != widget.video.contentId ||
-        !widget.video.hasTranslatedContent) {
-      _showOriginalContent = false;
+    if (oldWidget.video.contentId != widget.video.contentId) {
+      _captionExpanded = false;
     }
   }
 
@@ -69,7 +69,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     final username = video.username.isEmpty
         ? '@username'
         : '@${video.username}';
-    final caption = video.captionFor(showOriginal: _showOriginalContent);
+    final caption = video.captionFor(showOriginal: widget.showOriginalContent);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -262,21 +262,6 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         ),
         if (caption.isNotEmpty) ...[
           const SizedBox(height: 8),
-          if (video.hasTranslatedContent) ...[
-            Align(
-              alignment: Alignment.centerRight,
-              child: _TranslationTogglePill(
-                showOriginal: _showOriginalContent,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() {
-                    _showOriginalContent = !_showOriginalContent;
-                  });
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 372),
             child: _captionExpanded
@@ -285,7 +270,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       _getRichCaption(
                         context,
                         video,
-                        showOriginal: _showOriginalContent,
+                        showOriginal: widget.showOriginalContent,
                       ),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
@@ -306,7 +291,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                     _getRichCaption(
                       context,
                       video,
-                      showOriginal: _showOriginalContent,
+                      showOriginal: widget.showOriginalContent,
                     ),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
@@ -471,56 +456,5 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     if (cursor < text.length) {
       spans.add(TextSpan(text: text.substring(cursor)));
     }
-  }
-}
-
-class _TranslationTogglePill extends StatelessWidget {
-  const _TranslationTogglePill({
-    required this.showOriginal,
-    required this.onTap,
-  });
-
-  final bool showOriginal;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return VihiPressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.36),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.32),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          child: Text(
-            showOriginal ? 'See Translated' : 'See Original',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.1,
-              shadows: [
-                Shadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  offset: const Offset(0, 1),
-                  blurRadius: 2,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

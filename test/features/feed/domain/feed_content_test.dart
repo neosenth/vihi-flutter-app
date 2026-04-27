@@ -6,6 +6,26 @@ import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 void main() {
+  test(
+    'caption track labels show native language names and canonical codes',
+    () {
+      const hindiTrack = VideoCaptionTrack(
+        locale: 'hi-IN',
+        url: 'https://cdn.example.com/hi-IN.vtt',
+      );
+      const englishSourceTrack = VideoCaptionTrack(
+        locale: 'en-IN',
+        url: 'https://cdn.example.com/en-IN.vtt',
+        isSource: true,
+      );
+
+      expect(hindiTrack.label, 'हिन्दी (hi-IN)');
+      expect(hindiTrack.detailLabel, 'Hindi');
+      expect(englishSourceTrack.label, 'English (en-IN)');
+      expect(englishSourceTrack.detailLabel, 'English • Original captions');
+    },
+  );
+
   test('mergeWith applies local view count overrides', () {
     const video = FeedContent(
       id: 'video-1',

@@ -265,4 +265,109 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData darkTheme(Locale locale) {
+    final primaryOverlay = overlayColorFor(AppColors.primary);
+    final fontScheme = AppTypography.resolveFontScheme(locale);
+    final typography = AppTypography.forLocale(locale);
+    const buttonMinimumSize = Size(
+      _buttonMinimumWidth,
+      AppSpacing.buttonHeight,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      fontFamily: fontScheme.bodyFontFamily,
+      extensions: <ThemeExtension<dynamic>>[fontScheme, typography],
+      primaryColor: AppColors.primary,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.primary,
+        secondary: AppColors.primaryLight,
+        surface: Color(0xFF1E1E1E),
+        outline: Colors.white24,
+        outlineVariant: Colors.white12,
+        error: AppColors.error,
+        onPrimary: AppColors.textOnPrimary,
+        onSecondary: AppColors.textOnPrimary,
+        onSurface: Colors.white,
+        onError: AppColors.textOnPrimary,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style:
+            ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
+              disabledBackgroundColor: AppColors.primary.withValues(
+                alpha: 0.45,
+              ),
+              disabledForegroundColor: Colors.white70,
+              minimumSize: buttonMinimumSize,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              textStyle: typography.buttonLarge,
+              elevation: 0,
+            ).copyWith(
+              overlayColor: primaryOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style:
+            FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
+              disabledBackgroundColor: AppColors.primary.withValues(
+                alpha: 0.45,
+              ),
+              disabledForegroundColor: Colors.white70,
+              minimumSize: buttonMinimumSize,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              textStyle: typography.buttonLarge,
+            ).copyWith(
+              overlayColor: primaryOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style:
+            TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              textStyle: typography.buttonMedium.copyWith(
+                color: AppColors.primary,
+              ),
+            ).copyWith(
+              overlayColor: primaryOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              minimumSize: buttonMinimumSize,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              textStyle: typography.buttonLarge.copyWith(
+                color: AppColors.primary,
+              ),
+            ).copyWith(
+              overlayColor: primaryOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.primary,
+      ),
+    );
+  }
 }

@@ -72,6 +72,17 @@
       }
     }
   },
+  "turnOnCaptions": "ക്യാപ്ഷനുകൾ ഓൺ ചെയ്യുക",
+  "showCaptionsWhileWatchingVideos": "വീഡിയോകൾ കാണുമ്പോൾ ക്യാപ്ഷനുകൾ കാണിക്കുക",
+  "captionSize": "ക്യാപ്ഷൻ വലുപ്പം",
+  "captionSizeSmall": "ചെറുത്",
+  "captionSizeDefault": "ഡിഫോൾട്ട്",
+  "captionSizeMedium": "ഇടത്തരം",
+  "captionSizeLarge": "വലുത്",
+  "captionSizeExtraLarge": "വളരെ വലുത്",
+  "captionPreview": "ക്യാപ്ഷൻ പ്രിവ്യൂ",
+  "captionsPreparingTitle": "ക്യാപ്ഷനുകൾ തയ്യാറാക്കുന്നു",
+  "captionsPreparingMessage": "ക്യാപ്ഷനുകൾ തയ്യാറായാൽ ഓപ്ഷനുകൾ ഇവിടെ കാണിക്കും.",
   "helpSupport": "സഹായവും പിന്തുണയും",
   "about": "വിവരം",
   "welcomeToVihi": "ViHi-യിലേക്ക് സ്വാഗതം!",
@@ -146,6 +157,9 @@
   "ok": "ശരി",
   "inbox": "ഇൻബോക്സ്",
   "searchInbox": "ഇൻബോക്സിൽ തിരയുക...",
+  "inboxFilterAll": "എല്ലാം",
+  "inboxFilterUnread": "വായിക്കാത്തത്",
+  "inboxFilterGigs": "ഗിഗുകൾ",
   "typeAMessage": "സന്ദേശം ടൈപ്പ് ചെയ്യുക...",
   "messages": "സന്ദേശങ്ങൾ",
   "noChatsYet": "ചാറ്റുകൾ ഒന്നുമില്ല",
@@ -856,5 +870,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "seeOriginal": "See original",
+  "seeTranslated": "See translated",
+  "inboxWorkflowQuoteAccepted": "ക്വോട്ട് സ്വീകരിച്ചു",
+  "inboxWorkflowHired": "ഹയർ ചെയ്തു",
+  "inboxWorkflowStartRequested": "ആരംഭിക്കാൻ അഭ്യർത്ഥിച്ചു",
+  "inboxWorkflowInProgress": "നടന്നുകൊണ്ടിരിക്കുന്നു",
+  "inboxWorkflowCompletionRequested": "പൂർത്തിയാക്കാൻ അഭ്യർത്ഥിച്ചു",
+  "inboxWorkflowReviewPending": "റിവ്യൂ ബാക്കി",
+  "inboxWorkflowCancellationPending": "റദ്ദാക്കൽ ബാക്കി",
+  "inboxWorkflowGigUpdate": "ഗിഗ് അപ്ഡേറ്റ്",
+  "inboxWorkflowActiveGigs": "{count} സജീവ ഗിഗുകൾ",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstallNow": "ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക",
+  "appUpdateRequiredFromPlayStore": "Play Storeൽ നിന്ന് ആവശ്യമാണ്",
+  "appUpdatePatchForCurrentVersion": "നിലവിലെ പതിപ്പിനുള്ള പാച്ച്",
+  "appUpdateStoreRequiredCardMessage": "Play Storeൽ പുതിയ നിർബന്ധിത പതിപ്പ് ലഭ്യമാണ്. പാച്ചുകളേക്കാൾ സ്റ്റോർ റിലീസുകൾ മുന്നിൽ നിൽക്കാൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക.",
+  "appUpdateStoreInProgressCardMessage": "ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നതുവരെ ആപ്പ് തുറന്നുവെക്കുക.",
+  "appUpdateStoreInstallReadyCardMessage": "ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ പൂർത്തിയാക്കാൻ തയ്യാറാണ്.",
+  "appUpdatePatchAvailableMessage": "ഈ ഉപകരണത്തിൽ ഇതിനകം ഇൻസ്റ്റാൾ ചെയ്തിരിക്കുന്ന പതിപ്പിനായി ഒരു പാച്ച് ലഭ്യമാണ്.",
+  "appUpdatePatchReadyAutoRestartMessage": "പാച്ച് തയ്യാറാണ്. ഇപ്പോൾ റീസ്റ്റാർട്ട് ചെയ്താൽ ആപ്പ് സ്വയം വീണ്ടും ആരംഭിക്കും.",
+  "appUpdateCloseAppToApply": "പ്രയോഗിക്കാൻ ആപ്പ് അടയ്ക്കുക",
+  "appUpdateReopenManuallyMessage": "അപ്ഡേറ്റ് ഡൗൺലോഡ് ചെയ്തു. ഇത് പ്രയോഗിക്കാൻ ആപ്പ് അടച്ച് വീണ്ടും തുറക്കുക.",
+  "appUpdateStoreRequiredTitle": "Play Storeൽ നിന്ന് ആവശ്യമാണ്",
+  "appUpdateStoreRequiredMessage": "ഈ ആപ്പിന് ശരിയായ അപ്ഡേറ്റുകൾ തുടർന്നും ലഭിക്കാൻ പുതിയ സ്റ്റോർ പതിപ്പ് ആവശ്യമാണ്. തുടരാൻ Google Playയിൽ നിന്ന് അപ്ഡേറ്റ് ചെയ്യുക.",
+  "appUpdateStoreInstallRequiredTitle": "ആവശ്യമായ Play Store അപ്ഡേറ്റ് പൂർത്തിയാക്കുക",
+  "appUpdateStoreInstallRequiredMessage": "ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറാണ്. ഈ ഉപകരണം ഏറ്റവും പുതിയ പിന്തുണയുള്ള പതിപ്പിൽ നിലനിർത്താൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ പൂർത്തിയാക്കുക."
 }

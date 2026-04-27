@@ -9,6 +9,7 @@ import GoogleMaps
   private let videoExportChannelName = "com.neosenth.vihi/video_export"
   private let videoExportProgressChannelName = "com.neosenth.vihi/video_export_progress"
   private let mediaProcessingChannelName = "com.neosenth.vihi/media_processing"
+  private let phoneNumberHintChannelName = "com.neosenth.vihi/phone_number_hint"
   private let videoExportPlugin = VideoExportPlugin()
   private var backgroundTaskId: UIBackgroundTaskIdentifier = .invalid
 
@@ -49,6 +50,16 @@ import GoogleMaps
         result([])
       case "shareTextToTarget":
         result(false)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    let phoneNumberHintChannel = FlutterMethodChannel(name: phoneNumberHintChannelName, binaryMessenger: controller.binaryMessenger)
+    phoneNumberHintChannel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "requestPhoneNumberHint":
+        result(["status": "unsupported"])
       default:
         result(FlutterMethodNotImplemented)
       }

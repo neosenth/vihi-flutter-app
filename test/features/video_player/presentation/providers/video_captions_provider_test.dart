@@ -1,5 +1,8 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/cache/app_media_cache_manager.dart';
+import 'package:vihi/core/db/app_database.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/video_player/presentation/providers/video_captions_provider.dart';
 
@@ -54,6 +57,86 @@ void main() {
     expect(state.effectiveSelectedLocale('ta-IN', tracks), 'hi-IN');
   });
 
+  test(
+    'caption font size loads from and persists to Drift preferences',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      await database.preferencesDao.setInt(captionFontSizePreferenceKey, 22);
+
+      final container = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(videoCaptionsProvider).fontSize,
+        defaultCaptionFontSize,
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(videoCaptionsProvider).fontSize, 22);
+
+      container.read(videoCaptionsProvider.notifier).setFontSize(26);
+      await Future<void>.delayed(Duration.zero);
+
+      final entry = await database.preferencesDao.getEntry(
+        captionFontSizePreferenceKey,
+      );
+      expect(entry?.intValue, 26);
+    },
+  );
+
+  test('caption font size is clamped to supported range', () {
+    expect(VideoCaptionsState(fontSize: 999).fontSize, maxCaptionFontSize);
+    expect(VideoCaptionsState(fontSize: -1).fontSize, minCaptionFontSize);
+    expect(VideoCaptionsState(fontSize: 21).fontSize, 22);
+    expect(
+      VideoCaptionsState(fontSize: double.nan).fontSize,
+      defaultCaptionFontSize,
+    );
+  });
+
+  test('caption font size maps to user friendly labels', () {
+    expect(captionFontSizeOptionFor(14).label, 'Small');
+    expect(captionFontSizeOptionFor(16).label, 'Default');
+    expect(captionFontSizeOptionFor(18).label, 'Medium');
+    expect(captionFontSizeOptionFor(22).label, 'Large');
+    expect(captionFontSizeOptionFor(26).label, 'Extra Large');
+  });
+
+  test('caption preload selector chooses viewer locale track', () {
+    final state = VideoCaptionsState();
+    const tracks = [
+      VideoCaptionTrack(locale: 'en-IN', url: 'https://cdn.example.com/en.vtt'),
+      VideoCaptionTrack(locale: 'mr-IN', url: 'https://cdn.example.com/mr.vtt'),
+    ];
+
+    final track = selectCaptionTrackForPreload(
+      captionsState: state,
+      appLocale: 'mr-IN',
+      tracks: tracks,
+    );
+
+    expect(track?.locale, 'mr-IN');
+  });
+
+  test('caption preload selector respects disabled captions', () {
+    final state = VideoCaptionsState(isEnabled: false);
+    const tracks = [
+      VideoCaptionTrack(locale: 'en-IN', url: 'https://cdn.example.com/en.vtt'),
+    ];
+
+    final track = selectCaptionTrackForPreload(
+      captionsState: state,
+      appLocale: 'en-IN',
+      tracks: tracks,
+    );
+
+    expect(track, isNull);
+  });
+
   test('caption VTT requests attach media token for CDN URLs', () {
     MediaTokenAccessor.currentToken = 'media-token-123';
 
@@ -98,9 +181,6 @@ I need someone to fix it.
       getCaptionForSegments(segments, const Duration(seconds: 6)),
       'I need someone to fix it.',
     );
-    expect(
-      getCaptionForSegments(segments, const Duration(seconds: 10)),
-      '',
-    );
+    expect(getCaptionForSegments(segments, const Duration(seconds: 10)), '');
   });
 }

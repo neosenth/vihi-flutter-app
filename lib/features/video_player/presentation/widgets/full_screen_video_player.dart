@@ -38,6 +38,7 @@ import '../../../search/domain/entities/discover_home_data.dart';
 import '../../../search/presentation/discover_route_args.dart';
 import '../../../interaction/presentation/widgets/unified_share_sheet.dart';
 import '../controllers/video_player_pool.dart';
+import '../providers/video_captions_provider.dart';
 import '../providers/video_playback_preload_provider.dart';
 import '../../domain/feed_content_mappers.dart';
 import 'content_comments_bottom_sheet.dart'
@@ -267,6 +268,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   late final ContentBehavioralTracker _behavioralTracker;
   late final ContentInteractionOverridesNotifier _contentInteractionOverrides;
   late final VideoPlaybackPreloadService _videoPlaybackPreloadService;
+  late final CaptionTrackPreloadService _captionTrackPreloadService;
 
   @override
   void initState() {
@@ -280,6 +282,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _videoPlaybackPreloadService = ref.read(
       videoPlaybackPreloadServiceProvider,
     );
+    _captionTrackPreloadService = ref.read(captionTrackPreloadServiceProvider);
     _pageController = PageController(
       initialPage: widget.initialIndex.clamp(0, 999999),
     );
@@ -481,6 +484,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           videos,
           clampedIndex,
           count: 4,
+        );
+        _captionTrackPreloadService.preloadRequiredTracks(
+          videos: videos,
+          currentIndex: clampedIndex,
+          captionsState: ref.read(videoCaptionsProvider),
+          appLocale: ref.read(currentLocaleProvider).toLanguageTag(),
         );
       }
       if (videos.isEmpty) {
@@ -1468,13 +1477,19 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   @override
   Widget build(BuildContext context) {
     final currentLocale = ref.watch(currentLocaleProvider).toLanguageTag();
+    final captionsState = ref.watch(videoCaptionsProvider);
     _syncReadinessLocale(currentLocale);
     return widget.videos.when(
       data: (videos) {
         final effectiveVideos = _applyReadinessOverrides(videos);
         return effectiveVideos.isEmpty
             ? (widget.placeholderPage ?? _defaultEmptyPlaceholder(context))
-            : _buildPageView(context, effectiveVideos, currentLocale);
+            : _buildPageView(
+                context,
+                effectiveVideos,
+                currentLocale,
+                captionsState,
+              );
       },
       loading: () =>
           widget.placeholderPage ?? _defaultLoadingPlaceholder(context),
@@ -1492,6 +1507,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     BuildContext context,
     List<FeedContent> videos,
     String currentLocale,
+    VideoCaptionsState captionsState,
   ) {
     final previousVideos = _latestVideos;
     _latestVideos = videos;
@@ -1527,6 +1543,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       videos: videos,
       currentIndex: clampedIndex,
       locale: currentLocale,
+    );
+    _captionTrackPreloadService.preloadRequiredTracks(
+      videos: videos,
+      currentIndex: clampedIndex,
+      captionsState: captionsState,
+      appLocale: currentLocale,
     );
 
     final useBuiltIn = widget.onLike == null;

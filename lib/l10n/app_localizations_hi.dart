@@ -194,6 +194,41 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get turnOnCaptions => 'कैप्शन चालू करें';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'वीडियो देखते समय कैप्शन दिखाएं';
+
+  @override
+  String get captionSize => 'कैप्शन आकार';
+
+  @override
+  String get captionSizeSmall => 'छोटा';
+
+  @override
+  String get captionSizeDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get captionSizeMedium => 'मध्यम';
+
+  @override
+  String get captionSizeLarge => 'बड़ा';
+
+  @override
+  String get captionSizeExtraLarge => 'बहुत बड़ा';
+
+  @override
+  String get captionPreview => 'कैप्शन पूर्वावलोकन';
+
+  @override
+  String get captionsPreparingTitle => 'कैप्शन तैयार हो रहे हैं';
+
+  @override
+  String get captionsPreparingMessage =>
+      'कैप्शन तैयार होते ही विकल्प यहां दिखाई देंगे।';
+
+  @override
   String get helpSupport => 'मदद और सहायता';
 
   @override
@@ -424,41 +459,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchInbox => 'इनबॉक्स खोजें...';
 
   @override
-  String get inboxFilterAll => 'All';
+  String get inboxFilterAll => 'सभी';
 
   @override
-  String get inboxFilterUnread => 'Unread';
+  String get inboxFilterUnread => 'अपठित';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
+  String get inboxFilterGigs => 'गिग्स';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
+  String get inboxWorkflowQuoteAccepted => 'कोट स्वीकार किया गया';
 
   @override
-  String get inboxWorkflowHired => 'Hired';
+  String get inboxWorkflowHired => 'हायर किया गया';
 
   @override
-  String get inboxWorkflowStartRequested => 'Start requested';
+  String get inboxWorkflowStartRequested => 'शुरू करने का अनुरोध किया गया';
 
   @override
-  String get inboxWorkflowInProgress => 'In progress';
+  String get inboxWorkflowInProgress => 'प्रगति में';
 
   @override
-  String get inboxWorkflowCompletionRequested => 'Completion requested';
+  String get inboxWorkflowCompletionRequested => 'पूरा करने का अनुरोध किया गया';
 
   @override
-  String get inboxWorkflowReviewPending => 'Review pending';
+  String get inboxWorkflowReviewPending => 'समीक्षा बाकी है';
 
   @override
-  String get inboxWorkflowCancellationPending => 'Cancellation pending';
+  String get inboxWorkflowCancellationPending => 'रद्दीकरण बाकी है';
 
   @override
-  String get inboxWorkflowGigUpdate => 'Gig update';
+  String get inboxWorkflowGigUpdate => 'गिग अपडेट';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count active gigs';
+    return '$count सक्रिय गिग्स';
   }
 
   @override
@@ -893,13 +928,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdateDownloadPatch => 'अभी अपडेट करें';
 
   @override
-  String get appUpdateInstallNow => 'Install now';
+  String get appUpdateInstallNow => 'अभी इंस्टॉल करें';
 
   @override
-  String get appUpdateRequiredFromPlayStore => 'Required from Play Store';
+  String get appUpdateRequiredFromPlayStore => 'Play Store से आवश्यक';
 
   @override
-  String get appUpdatePatchForCurrentVersion => 'Patch for current version';
+  String get appUpdatePatchForCurrentVersion => 'मौजूदा संस्करण के लिए पैच';
 
   @override
   String get appUpdateShorebirdOutdated => 'पैच उपलब्ध';
@@ -935,15 +970,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdateStoreRequiredCardMessage =>
-      'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.';
+      'Play Store में नया आवश्यक संस्करण उपलब्ध है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।';
 
   @override
   String get appUpdateStoreInProgressCardMessage =>
-      'The required Play Store update is already in progress. Keep the app open until it finishes.';
+      'आवश्यक Play Store अपडेट पहले से चल रहा है। पूरा होने तक ऐप खुला रखें।';
 
   @override
   String get appUpdateStoreInstallReadyCardMessage =>
-      'The required Play Store update is ready to finish installing.';
+      'आवश्यक Play Store अपडेट इंस्टॉल पूरा करने के लिए तैयार है।';
 
   @override
   String get appUpdateInProgressMessage =>
@@ -955,37 +990,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdatePatchAvailableMessage =>
-      'A patch is available for the version already installed on this device.';
+      'इस डिवाइस पर पहले से इंस्टॉल संस्करण के लिए एक पैच उपलब्ध है।';
 
   @override
   String get appUpdatePatchReadyAutoRestartMessage =>
-      'The patch is ready. Restart now and the app will relaunch automatically.';
+      'पैच तैयार है। अभी रीस्टार्ट करें और ऐप अपने आप फिर से खुल जाएगा।';
 
   @override
-  String get appUpdateCloseAppToApply => 'Close app to apply';
+  String get appUpdateCloseAppToApply => 'लागू करने के लिए ऐप बंद करें';
 
   @override
   String get appUpdateReopenManuallyMessage =>
-      'Update downloaded. Close and reopen the app to apply it.';
+      'अपडेट डाउनलोड हो गया है। इसे लागू करने के लिए ऐप बंद करके फिर से खोलें।';
 
   @override
   String get appUpdateOpenStoreMessage =>
       'प्ले स्टोर से ऐप का नवीनतम संस्करण प्राप्त करें।';
 
   @override
-  String get appUpdateStoreRequiredTitle => 'Required from Play Store';
+  String get appUpdateStoreRequiredTitle => 'Play Store से आवश्यक';
 
   @override
   String get appUpdateStoreRequiredMessage =>
-      'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.';
+      'इस ऐप को सही अपडेट मिलते रहने से पहले नया स्टोर संस्करण आवश्यक है। जारी रखने के लिए Google Play से अपडेट करें।';
 
   @override
   String get appUpdateStoreInstallRequiredTitle =>
-      'Finish required Play Store update';
+      'आवश्यक Play Store अपडेट पूरा करें';
 
   @override
   String get appUpdateStoreInstallRequiredMessage =>
-      'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.';
+      'आवश्यक Play Store अपडेट इंस्टॉल करने के लिए तैयार है। इस डिवाइस को नवीनतम समर्थित संस्करण पर रखने के लिए अभी इंस्टॉल पूरा करें।';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -2135,6 +2170,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
 
 /// The translations for Hindi, as used in India (`hi_IN`).
@@ -2327,6 +2368,41 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
   }
 
   @override
+  String get turnOnCaptions => 'कैप्शन चालू करें';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'वीडियो देखते समय कैप्शन दिखाएं';
+
+  @override
+  String get captionSize => 'कैप्शन आकार';
+
+  @override
+  String get captionSizeSmall => 'छोटा';
+
+  @override
+  String get captionSizeDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get captionSizeMedium => 'मध्यम';
+
+  @override
+  String get captionSizeLarge => 'बड़ा';
+
+  @override
+  String get captionSizeExtraLarge => 'बहुत बड़ा';
+
+  @override
+  String get captionPreview => 'कैप्शन पूर्वावलोकन';
+
+  @override
+  String get captionsPreparingTitle => 'कैप्शन तैयार हो रहे हैं';
+
+  @override
+  String get captionsPreparingMessage =>
+      'कैप्शन तैयार होते ही विकल्प यहां दिखाई देंगे।';
+
+  @override
   String get helpSupport => 'मदद और सहायता';
 
   @override
@@ -2555,6 +2631,44 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
 
   @override
   String get searchInbox => 'इनबॉक्स खोजें...';
+
+  @override
+  String get inboxFilterAll => 'सभी';
+
+  @override
+  String get inboxFilterUnread => 'अपठित';
+
+  @override
+  String get inboxFilterGigs => 'गिग्स';
+
+  @override
+  String get inboxWorkflowQuoteAccepted => 'कोट स्वीकार किया गया';
+
+  @override
+  String get inboxWorkflowHired => 'हायर किया गया';
+
+  @override
+  String get inboxWorkflowStartRequested => 'शुरू करने का अनुरोध किया गया';
+
+  @override
+  String get inboxWorkflowInProgress => 'प्रगति में';
+
+  @override
+  String get inboxWorkflowCompletionRequested => 'पूरा करने का अनुरोध किया गया';
+
+  @override
+  String get inboxWorkflowReviewPending => 'समीक्षा बाकी है';
+
+  @override
+  String get inboxWorkflowCancellationPending => 'रद्दीकरण बाकी है';
+
+  @override
+  String get inboxWorkflowGigUpdate => 'गिग अपडेट';
+
+  @override
+  String inboxWorkflowActiveGigs(int count) {
+    return '$count सक्रिय गिग्स';
+  }
 
   @override
   String get typeAMessage => 'संदेश लिखें...';
@@ -2988,6 +3102,15 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
   String get appUpdateDownloadPatch => 'अभी अपडेट करें';
 
   @override
+  String get appUpdateInstallNow => 'अभी इंस्टॉल करें';
+
+  @override
+  String get appUpdateRequiredFromPlayStore => 'Play Store से आवश्यक';
+
+  @override
+  String get appUpdatePatchForCurrentVersion => 'मौजूदा संस्करण के लिए पैच';
+
+  @override
   String get appUpdateShorebirdOutdated => 'पैच उपलब्ध';
 
   @override
@@ -3020,6 +3143,18 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
       'ऐप का नया संस्करण तैयार है। सब कुछ नवीनतम रखने के लिए अभी अपडेट करें।';
 
   @override
+  String get appUpdateStoreRequiredCardMessage =>
+      'Play Store में नया आवश्यक संस्करण उपलब्ध है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।';
+
+  @override
+  String get appUpdateStoreInProgressCardMessage =>
+      'आवश्यक Play Store अपडेट पहले से चल रहा है। पूरा होने तक ऐप खुला रखें।';
+
+  @override
+  String get appUpdateStoreInstallReadyCardMessage =>
+      'आवश्यक Play Store अपडेट इंस्टॉल पूरा करने के लिए तैयार है।';
+
+  @override
   String get appUpdateInProgressMessage =>
       'आपका अपडेट तैयार किया जा रहा है। पूरा होने तक ऐप खुला रखें।';
 
@@ -3028,8 +3163,38 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
       'अपडेट डाउनलोड हो चुका है। इंस्टॉलेशन पूरा करने के लिए ऐप को पुनः प्रारंभ करें।';
 
   @override
+  String get appUpdatePatchAvailableMessage =>
+      'इस डिवाइस पर पहले से इंस्टॉल संस्करण के लिए एक पैच उपलब्ध है।';
+
+  @override
+  String get appUpdatePatchReadyAutoRestartMessage =>
+      'पैच तैयार है। अभी रीस्टार्ट करें और ऐप अपने आप फिर से खुल जाएगा।';
+
+  @override
+  String get appUpdateCloseAppToApply => 'लागू करने के लिए ऐप बंद करें';
+
+  @override
+  String get appUpdateReopenManuallyMessage =>
+      'अपडेट डाउनलोड हो गया है। इसे लागू करने के लिए ऐप बंद करके फिर से खोलें।';
+
+  @override
   String get appUpdateOpenStoreMessage =>
       'प्ले स्टोर से ऐप का नवीनतम संस्करण प्राप्त करें।';
+
+  @override
+  String get appUpdateStoreRequiredTitle => 'Play Store से आवश्यक';
+
+  @override
+  String get appUpdateStoreRequiredMessage =>
+      'इस ऐप को सही अपडेट मिलते रहने से पहले नया स्टोर संस्करण आवश्यक है। जारी रखने के लिए Google Play से अपडेट करें।';
+
+  @override
+  String get appUpdateStoreInstallRequiredTitle =>
+      'आवश्यक Play Store अपडेट पूरा करें';
+
+  @override
+  String get appUpdateStoreInstallRequiredMessage =>
+      'आवश्यक Play Store अपडेट इंस्टॉल करने के लिए तैयार है। इस डिवाइस को नवीनतम समर्थित संस्करण पर रखने के लिए अभी इंस्टॉल पूरा करें।';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -4179,4 +4344,10 @@ class AppLocalizationsHiIn extends AppLocalizationsHi {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }

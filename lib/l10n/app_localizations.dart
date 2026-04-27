@@ -469,6 +469,72 @@ abstract class AppLocalizations {
   /// **'{value} km'**
   String gigRadiusValue(int value);
 
+  /// No description provided for @turnOnCaptions.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Turn on Captions'**
+  String get turnOnCaptions;
+
+  /// No description provided for @showCaptionsWhileWatchingVideos.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Show captions while watching videos'**
+  String get showCaptionsWhileWatchingVideos;
+
+  /// No description provided for @captionSize.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Caption Size'**
+  String get captionSize;
+
+  /// No description provided for @captionSizeSmall.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Small'**
+  String get captionSizeSmall;
+
+  /// No description provided for @captionSizeDefault.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Default'**
+  String get captionSizeDefault;
+
+  /// No description provided for @captionSizeMedium.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Medium'**
+  String get captionSizeMedium;
+
+  /// No description provided for @captionSizeLarge.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Large'**
+  String get captionSizeLarge;
+
+  /// No description provided for @captionSizeExtraLarge.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Extra Large'**
+  String get captionSizeExtraLarge;
+
+  /// No description provided for @captionPreview.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Caption preview'**
+  String get captionPreview;
+
+  /// No description provided for @captionsPreparingTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Captions are being prepared'**
+  String get captionsPreparingTitle;
+
+  /// No description provided for @captionsPreparingMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Caption options will appear here as soon as they are ready.'**
+  String get captionsPreparingMessage;
+
   /// No description provided for @helpSupport.
   ///
   /// In en_IN, this message translates to:
@@ -3972,6 +4038,18 @@ abstract class AppLocalizations {
   /// In en_IN, this message translates to:
   /// **'You can’t block this user while there is an active hired gig between you.'**
   String get chatBlockRestrictedByWorkflow;
+
+  /// No description provided for @seeOriginal.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'See original'**
+  String get seeOriginal;
+
+  /// No description provided for @seeTranslated.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'See translated'**
+  String get seeTranslated;
 }
 
 class _AppLocalizationsDelegate

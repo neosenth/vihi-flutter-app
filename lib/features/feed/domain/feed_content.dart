@@ -32,12 +32,23 @@ class VideoCaptionTrack {
   }
 
   String get label {
-    final normalized = locale.trim();
-    if (normalized.isEmpty) {
+    final option = _languageOptionForLocale(locale);
+    if (option == null) {
       return isSource ? 'Original captions' : 'Captions';
     }
-    final suffix = isSource ? ' (Original)' : '';
-    return '${normalized.toUpperCase()}$suffix';
+    return '${option.nativeName} (${option.code})';
+  }
+
+  String get detailLabel {
+    final option = _languageOptionForLocale(locale);
+    final parts = <String>[];
+    if (option != null) {
+      parts.add(option.name);
+    }
+    if (isSource) {
+      parts.add('Original captions');
+    }
+    return parts.join(' • ');
   }
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +71,17 @@ class VideoCaptionTrack {
       isSource: (json['isSource'] as bool?) ?? false,
     );
   }
+}
+
+LanguageOption? _languageOptionForLocale(String locale) {
+  final normalized = canonicalLocaleTagOrEmpty(locale);
+  if (normalized.isEmpty) return null;
+  for (final option in supportedLanguages) {
+    if (option.code == normalized) {
+      return option;
+    }
+  }
+  return null;
 }
 
 /// Minimal creator info for feed/profile display. Resolved by creator_id via GetUserSummaries.

@@ -279,7 +279,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
     final nextAssets = widget.allowMultiSelect ? assets : [assets.first];
     if (widget.title != null && widget.title!.isNotEmpty) {
-      context.pop(widget.allowMultiSelect ? nextAssets : nextAssets.first);
+      _returnToPreviousRouteOrFeed(
+        widget.allowMultiSelect ? nextAssets : nextAssets.first,
+      );
       return;
     }
 
@@ -393,6 +395,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
     return AppLocalizations.of(context)!.addPost;
   }
 
+  void _returnToPreviousRouteOrFeed([Object? result]) {
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop(result);
+      return;
+    }
+    context.go(AppRoutes.feed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -431,7 +442,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
           scrolledUnderElevation: 0,
           leading: IconButton(
             icon: const Icon(Iconsax.arrow_left_2_copy, color: _darkText),
-            onPressed: () => context.pop(),
+            onPressed: _returnToPreviousRouteOrFeed,
           ),
           title: Text(
             _screenTitle(),

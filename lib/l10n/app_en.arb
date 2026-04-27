@@ -72,6 +72,17 @@
       }
     }
   },
+  "turnOnCaptions": "Turn on Captions",
+  "showCaptionsWhileWatchingVideos": "Show captions while watching videos",
+  "captionSize": "Caption Size",
+  "captionSizeSmall": "Small",
+  "captionSizeDefault": "Default",
+  "captionSizeMedium": "Medium",
+  "captionSizeLarge": "Large",
+  "captionSizeExtraLarge": "Extra Large",
+  "captionPreview": "Caption preview",
+  "captionsPreparingTitle": "Captions are being prepared",
+  "captionsPreparingMessage": "Caption options will appear here as soon as they are ready.",
   "helpSupport": "Help & Support",
   "about": "About",
   "welcomeToVihi": "Welcome to ViHi!",
@@ -830,8 +841,6 @@
   "locationPermissionNeededMessage": "Turn on location access to unlock nearby on-site gigs and better local suggestions.",
   "locationServiceOffTitle": "Turn on location services",
   "locationServiceOffMessage": "Location services are off right now, so nearby job sections may be limited.",
-  "remoteLabel": "Remote",
-  "gigLabel": "Gig",
   "kmAwayLabel": "{count} km away",
   "@kmAwayLabel": {
     "placeholders": {
@@ -933,5 +942,7 @@
   },
   "chatAlsoBlockMessage": "They won't be able to contact you again on ViHi.",
   "chatReportAndBlock": "Report and block",
-  "chatBlockRestrictedByWorkflow": "You can’t block this user while there is an active hired gig between you."
+  "chatBlockRestrictedByWorkflow": "You can’t block this user while there is an active hired gig between you.",
+  "seeOriginal": "See original",
+  "seeTranslated": "See translated"
 }

@@ -8,6 +8,8 @@ import 'package:vihi_api/user/v1/user.connect.client.dart';
 import '../services/app_shutdown_coordinator.dart';
 import '../storage/auth_storage.dart';
 
+const _tokenRefreshTimeout = Duration(seconds: 20);
+
 /// Service responsible for handling token refresh operations.
 /// This is separate from AuthRepository to avoid circular dependencies
 /// with the interceptor.
@@ -54,7 +56,9 @@ class TokenRefreshService {
       final userService = UserServiceClient(transport);
 
       final request = RefreshTokenRequest(refreshToken: refreshToken);
-      final response = await userService.refreshToken(request);
+      final response = await userService
+          .refreshToken(request)
+          .timeout(_tokenRefreshTimeout);
       if (AppShutdownCoordinator.instance.isShuttingDown) {
         _refreshCompleter!.complete(false);
         return false;
@@ -69,6 +73,10 @@ class TokenRefreshService {
 
       _refreshCompleter!.complete(true);
       return true;
+    } on TimeoutException {
+      debugPrint('DEBUG: TokenRefreshService refresh timed out');
+      _refreshCompleter!.complete(false);
+      return false;
     } on ConnectException catch (e) {
       // Refresh token is invalid/expired - need to logout
       if (e.code == Code.unauthenticated ||

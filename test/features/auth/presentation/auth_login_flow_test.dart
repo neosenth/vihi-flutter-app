@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/l10n/locale_provider.dart';
 import 'package:vihi/core/theme/app_theme.dart';
+import 'package:vihi/features/auth/data/services/phone_number_hint_service.dart';
+import 'package:vihi/features/auth/presentation/providers/auth_provider.dart';
 import 'package:vihi/features/auth/presentation/providers/auth_phone_country_provider.dart';
 import 'package:vihi/features/auth/presentation/screens/language_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/otp_screen.dart';
@@ -80,13 +82,51 @@ class _TestOnboardingNotifier extends OnboardingNotifier {
   }
 }
 
-Widget _buildHarness(Widget child, {List overrides = const []}) {
+class _FakePhoneNumberHintService implements PhoneNumberHintService {
+  _FakePhoneNumberHintService(this.result);
+
+  final PhoneNumberHintResult result;
+  int requestCount = 0;
+
+  @override
+  Future<PhoneNumberHintResult> requestPhoneNumberHint() async {
+    requestCount += 1;
+    return result;
+  }
+}
+
+class _CountingPhoneAuthNotifier extends PhoneAuthNotifier {
+  int sendOtpCalls = 0;
+
+  @override
+  Future<bool> sendOtp(String phoneNumber) async {
+    sendOtpCalls += 1;
+    return true;
+  }
+}
+
+Widget _buildHarness(
+  Widget child, {
+  List overrides = const [],
+  TargetPlatform phoneHintPlatform = TargetPlatform.iOS,
+  PhoneNumberHintService? phoneHintService,
+}) {
   return ProviderScope(
     overrides: [
       localeProvider.overrideWith(
         () => _StaticLocaleNotifier(const Locale('en', 'IN')),
       ),
       authStateProvider.overrideWith(() => _StaticAuthStateNotifier()),
+      phoneNumberHintPlatformProvider.overrideWith((ref) => phoneHintPlatform),
+      phoneNumberHintServiceProvider.overrideWith(
+        (ref) =>
+            phoneHintService ??
+            _FakePhoneNumberHintService(
+              const PhoneNumberHintResult(
+                status: PhoneNumberHintStatus.unsupported,
+              ),
+            ),
+      ),
       ...overrides,
     ],
     child: MaterialApp(
@@ -157,6 +197,21 @@ void main() {
     },
   );
 
+  test('parsePhoneNumberForVihiField parses valid E.164 Indian numbers', () {
+    final parsed = parsePhoneNumberForVihiField('+919876543210');
+
+    expect(parsed, isNotNull);
+    expect(parsed!.country.code, 'IN');
+    expect(parsed.nationalNumber, '9876543210');
+    expect(parsed.e164, '+919876543210');
+  });
+
+  test('parsePhoneNumberForVihiField rejects invalid phone hints', () {
+    expect(parsePhoneNumberForVihiField('9876543210'), isNull);
+    expect(parsePhoneNumberForVihiField('+919876'), isNull);
+    expect(parsePhoneNumberForVihiField('+9999876543210'), isNull);
+  });
+
   testWidgets(
     'PhoneScreen enables Continue only for a valid Indian mobile number',
     (tester) async {
@@ -186,6 +241,140 @@ void main() {
       );
     },
   );
+
+  testWidgets('PhoneScreen fills selected Android SIM phone hint', (
+    tester,
+  ) async {
+    final hintService = _FakePhoneNumberHintService(
+      const PhoneNumberHintResult(
+        status: PhoneNumberHintStatus.selected,
+        phoneNumber: '+919876543210',
+      ),
+    );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        phoneHintPlatform: TargetPlatform.android,
+        phoneHintService: hintService,
+        overrides: [authInitialCountryCodeProvider.overrideWith((ref) => 'IN')],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final phoneField = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
+    expect(hintService.requestCount, 1);
+    expect(phoneField.controller?.text, '9876543210');
+    final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+    expect(continueButton, findsOneWidget);
+    expect(tester.widget<ElevatedButton>(continueButton).onPressed, isNotNull);
+  });
+
+  testWidgets('PhoneScreen keeps manual entry after cancelled phone hint', (
+    tester,
+  ) async {
+    final hintService = _FakePhoneNumberHintService(
+      const PhoneNumberHintResult(status: PhoneNumberHintStatus.cancelled),
+    );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        phoneHintPlatform: TargetPlatform.android,
+        phoneHintService: hintService,
+        overrides: [authInitialCountryCodeProvider.overrideWith((ref) => 'IN')],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final phoneField = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
+    expect(hintService.requestCount, 1);
+    expect(phoneField.controller?.text, isEmpty);
+    expect(find.text('Use SIM number'), findsNothing);
+  });
+
+  testWidgets('PhoneScreen does not show SIM action or prompt on iOS', (
+    tester,
+  ) async {
+    final hintService = _FakePhoneNumberHintService(
+      const PhoneNumberHintResult(
+        status: PhoneNumberHintStatus.selected,
+        phoneNumber: '+919876543210',
+      ),
+    );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        phoneHintPlatform: TargetPlatform.iOS,
+        phoneHintService: hintService,
+        overrides: [authInitialCountryCodeProvider.overrideWith((ref) => 'IN')],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(hintService.requestCount, 0);
+    expect(find.text('Use SIM number'), findsNothing);
+  });
+
+  testWidgets('PhoneScreen does not show SIM action on Android', (
+    tester,
+  ) async {
+    final hintService = _FakePhoneNumberHintService(
+      const PhoneNumberHintResult(status: PhoneNumberHintStatus.unavailable),
+    );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        phoneHintPlatform: TargetPlatform.android,
+        phoneHintService: hintService,
+        overrides: [authInitialCountryCodeProvider.overrideWith((ref) => 'IN')],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(hintService.requestCount, 1);
+    expect(find.text('Use SIM number'), findsNothing);
+    expect(find.text('Checking SIM number...'), findsNothing);
+  });
+
+  testWidgets('PhoneScreen selected phone hint does not auto-send OTP', (
+    tester,
+  ) async {
+    final hintService = _FakePhoneNumberHintService(
+      const PhoneNumberHintResult(
+        status: PhoneNumberHintStatus.selected,
+        phoneNumber: '+919876543210',
+      ),
+    );
+    final phoneAuthNotifier = _CountingPhoneAuthNotifier();
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        phoneHintPlatform: TargetPlatform.android,
+        phoneHintService: hintService,
+        overrides: [
+          authInitialCountryCodeProvider.overrideWith((ref) => 'IN'),
+          phoneAuthProvider.overrideWith(() => phoneAuthNotifier),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(hintService.requestCount, 1);
+    expect(phoneAuthNotifier.sendOtpCalls, 0);
+  });
 
   testWidgets(
     'PhoneScreen hides the illustration when the keyboard opens and keeps Continue above social login',

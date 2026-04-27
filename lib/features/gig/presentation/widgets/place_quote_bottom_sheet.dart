@@ -8,8 +8,8 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
-import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
 import '../../../../core/util/currency_format.dart';
@@ -17,6 +17,9 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../quotes/data/quotes_cache.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../providers/gig_providers.dart';
 import 'gig_type_visuals.dart';
@@ -34,19 +37,104 @@ void showPlaceQuoteBottomSheet(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    backgroundColor: Colors.transparent,
     useRootNavigator: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: SafeArea(
         top: false,
-        child: _PlaceQuoteSheetContent(
+        child: _PlaceQuoteSheetFrame(
           gigId: gigId,
-          contentId: contentId,
-          recipientName: recipientName,
+          forceDarkMode: true,
+          child: _PlaceQuoteSheetContent(
+            gigId: gigId,
+            contentId: contentId,
+            recipientName: recipientName,
+          ),
         ),
       ),
     ),
   );
+}
+
+class _PlaceQuoteSheetFrame extends ConsumerWidget {
+  const _PlaceQuoteSheetFrame({
+    required this.gigId,
+    required this.child,
+    this.forceDarkMode = false,
+  });
+
+  final String gigId;
+  final Widget child;
+  final bool forceDarkMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark =
+        forceDarkMode || Theme.of(context).brightness == Brightness.dark;
+    final hasTranslatedGigText = ref
+        .watch(gigDetailProvider(gigId))
+        .maybeWhen(
+          data: (result) {
+            if (result == null ||
+                !result.isSuccess ||
+                result.data?.gig == null) {
+              return false;
+            }
+            final response = result.data as gigv1.GetGigResponse;
+            final gig = response.gig;
+            return (gig.hasTitle() && localizedHasTranslatedText(gig.title)) ||
+                (gig.hasDescription() &&
+                    localizedHasTranslatedText(gig.description));
+          },
+          orElse: () => false,
+        );
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.75,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
+        ),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            children: [
+              const SizedBox(height: 16),
+              Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Expanded(
+                child: forceDarkMode
+                    ? Theme(
+                        data: AppTheme.darkTheme(
+                          Localizations.localeOf(context),
+                        ),
+                        child: child,
+                      )
+                    : child,
+              ),
+            ],
+          ),
+          if (hasTranslatedGigText)
+            const Positioned(
+              top: 34,
+              right: 0,
+              child: LocalizedTranslationEdgeTag(visible: true),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PlaceQuoteSheetContent extends ConsumerStatefulWidget {
@@ -104,9 +192,12 @@ class _PlaceQuoteSheetContentState
     final gigAsync = ref.watch(gigDetailProvider(widget.gigId));
     final quotaAsync = ref.watch(quoteQuotaProvider);
     final auth = ref.watch(authStateProvider).value;
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: gigAsync.when(
         data: (result) {
           if (result == null || !result.isSuccess || result.data?.gig == null) {
@@ -121,10 +212,10 @@ class _PlaceQuoteSheetContentState
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
           final gigTitle = gig.hasTitle()
-              ? localizedDisplayText(gig.title)
+              ? localizedTextForMode(gig.title, localizedContentMode)
               : '';
           final gigDescription = gig.hasDescription()
-              ? localizedDisplayText(gig.description)
+              ? localizedTextForMode(gig.description, localizedContentMode)
               : '';
           final gigTypeStyle = gigTypeVisualStyle(gig.gigType);
           final isClient = auth?.user?.id == gig.clientId;
@@ -138,7 +229,7 @@ class _PlaceQuoteSheetContentState
                     .remaining
               : 0;
 
-          return Column(
+          final sheetContent = Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -235,7 +326,10 @@ class _PlaceQuoteSheetContentState
                         ? const SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : Text(context.l10n.submitQuoteAction),
                   ),
@@ -243,6 +337,7 @@ class _PlaceQuoteSheetContentState
               ],
             ],
           );
+          return sheetContent;
         },
         loading: () => const Padding(
           padding: EdgeInsets.symmetric(vertical: 32),

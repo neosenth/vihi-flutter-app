@@ -33,8 +33,76 @@ class VihiPhoneFieldValue {
   }
 }
 
+class VihiParsedPhoneNumber {
+  final Country country;
+  final String nationalNumber;
+
+  const VihiParsedPhoneNumber({
+    required this.country,
+    required this.nationalNumber,
+  });
+
+  String get e164 => '+${country.fullCountryCode}$nationalNumber';
+}
+
+VihiParsedPhoneNumber? parsePhoneNumberForVihiField(String rawValue) {
+  final trimmedValue = rawValue.trim();
+  if (!trimmedValue.startsWith('+')) {
+    return null;
+  }
+
+  final digits = trimmedValue.replaceAll(RegExp(r'\D'), '');
+  if (digits.isEmpty) {
+    return null;
+  }
+
+  final orderedCountries = [...countries]
+    ..sort(
+      (a, b) => b.fullCountryCode.length.compareTo(a.fullCountryCode.length),
+    );
+
+  for (final country in orderedCountries) {
+    if (!digits.startsWith(country.fullCountryCode)) {
+      continue;
+    }
+    final nationalNumber = digits.substring(country.fullCountryCode.length);
+    final isValid =
+        nationalNumber.length >= country.minLength &&
+        nationalNumber.length <= country.maxLength;
+    if (!isValid) {
+      continue;
+    }
+    return VihiParsedPhoneNumber(
+      country: country,
+      nationalNumber: nationalNumber,
+    );
+  }
+
+  return null;
+}
+
+class VihiPhoneFieldController extends ChangeNotifier {
+  VihiParsedPhoneNumber? _phoneNumber;
+  int _version = 0;
+
+  int get version => _version;
+  VihiParsedPhoneNumber? get phoneNumber => _phoneNumber;
+
+  bool setPhoneNumber(String rawValue) {
+    final parsed = parsePhoneNumberForVihiField(rawValue);
+    if (parsed == null) {
+      return false;
+    }
+    _phoneNumber = parsed;
+    _version += 1;
+    notifyListeners();
+    return true;
+  }
+}
+
 class VihiPhoneField extends StatefulWidget {
   final ValueChanged<VihiPhoneFieldValue> onChanged;
+  final VihiPhoneFieldController? controller;
   final String? initialCountryCode;
   final String? initialValue;
   final String? hintText;
@@ -44,6 +112,7 @@ class VihiPhoneField extends StatefulWidget {
   const VihiPhoneField({
     super.key,
     required this.onChanged,
+    this.controller,
     this.initialCountryCode = 'IN',
     this.initialValue,
     this.hintText,
@@ -58,6 +127,7 @@ class VihiPhoneField extends StatefulWidget {
 class _VihiPhoneFieldState extends State<VihiPhoneField> {
   late Country _selectedCountry;
   final TextEditingController _numberController = TextEditingController();
+  int _appliedControllerVersion = 0;
 
   @override
   void initState() {
@@ -71,10 +141,24 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
         _normalizedDigits(widget.initialValue!),
       );
     }
+    widget.controller?.addListener(_applyControllerValue);
+    _applyControllerValue();
+  }
+
+  @override
+  void didUpdateWidget(covariant VihiPhoneField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.removeListener(_applyControllerValue);
+      _appliedControllerVersion = 0;
+      widget.controller?.addListener(_applyControllerValue);
+      _applyControllerValue();
+    }
   }
 
   @override
   void dispose() {
+    widget.controller?.removeListener(_applyControllerValue);
     _numberController.dispose();
     super.dispose();
   }
@@ -111,6 +195,28 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
 
   void _emitChanged() {
     widget.onChanged(_currentValue());
+  }
+
+  void _applyControllerValue() {
+    final controller = widget.controller;
+    final phoneNumber = controller?.phoneNumber;
+    if (controller == null ||
+        phoneNumber == null ||
+        controller.version == _appliedControllerVersion) {
+      return;
+    }
+
+    _appliedControllerVersion = controller.version;
+    setState(() {
+      _selectedCountry = phoneNumber.country;
+      _numberController.value = TextEditingValue(
+        text: _truncateToMaxLength(phoneNumber.nationalNumber),
+        selection: TextSelection.collapsed(
+          offset: _truncateToMaxLength(phoneNumber.nationalNumber).length,
+        ),
+      );
+    });
+    _emitChanged();
   }
 
   void _onChanged(String value) {
@@ -220,6 +326,7 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
                 hint: widget.hintText ?? 'Enter your mobile number',
                 label: widget.labelText,
                 keyboardType: TextInputType.phone,
+                autofillHints: const [AutofillHints.telephoneNumber],
                 maxLength: _selectedCountry.maxLength,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onChanged: _onChanged,

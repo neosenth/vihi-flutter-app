@@ -195,6 +195,41 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String get turnOnCaptions => 'క్యాప్షన్‌లను ఆన్ చేయండి';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'వీడియోలు చూస్తున్నప్పుడు క్యాప్షన్‌లు చూపించు';
+
+  @override
+  String get captionSize => 'క్యాప్షన్ పరిమాణం';
+
+  @override
+  String get captionSizeSmall => 'చిన్నది';
+
+  @override
+  String get captionSizeDefault => 'డిఫాల్ట్';
+
+  @override
+  String get captionSizeMedium => 'మధ్యస్థం';
+
+  @override
+  String get captionSizeLarge => 'పెద్దది';
+
+  @override
+  String get captionSizeExtraLarge => 'చాలా పెద్దది';
+
+  @override
+  String get captionPreview => 'క్యాప్షన్ ప్రివ్యూ';
+
+  @override
+  String get captionsPreparingTitle => 'క్యాప్షన్‌లు సిద్ధమవుతున్నాయి';
+
+  @override
+  String get captionsPreparingMessage =>
+      'క్యాప్షన్‌లు సిద్ధమైన వెంటనే ఎంపికలు ఇక్కడ కనిపిస్తాయి.';
+
+  @override
   String get helpSupport => 'సహాయం & మద్దతు';
 
   @override
@@ -428,41 +463,41 @@ class AppLocalizationsTe extends AppLocalizations {
   String get searchInbox => 'ఇన్‌బాక్స్‌లో వెతకండి...';
 
   @override
-  String get inboxFilterAll => 'All';
+  String get inboxFilterAll => 'అన్నీ';
 
   @override
-  String get inboxFilterUnread => 'Unread';
+  String get inboxFilterUnread => 'చదవనివి';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
+  String get inboxFilterGigs => 'గిగ్స్';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
+  String get inboxWorkflowQuoteAccepted => 'కోట్ ఆమోదించబడింది';
 
   @override
-  String get inboxWorkflowHired => 'Hired';
+  String get inboxWorkflowHired => 'హైర్ చేయబడింది';
 
   @override
-  String get inboxWorkflowStartRequested => 'Start requested';
+  String get inboxWorkflowStartRequested => 'ప్రారంభించమని అభ్యర్థించారు';
 
   @override
-  String get inboxWorkflowInProgress => 'In progress';
+  String get inboxWorkflowInProgress => 'ప్రగతిలో ఉంది';
 
   @override
-  String get inboxWorkflowCompletionRequested => 'Completion requested';
+  String get inboxWorkflowCompletionRequested => 'పూర్తి చేయమని అభ్యర్థించారు';
 
   @override
-  String get inboxWorkflowReviewPending => 'Review pending';
+  String get inboxWorkflowReviewPending => 'రివ్యూ పెండింగ్‌లో ఉంది';
 
   @override
-  String get inboxWorkflowCancellationPending => 'Cancellation pending';
+  String get inboxWorkflowCancellationPending => 'రద్దు పెండింగ్‌లో ఉంది';
 
   @override
-  String get inboxWorkflowGigUpdate => 'Gig update';
+  String get inboxWorkflowGigUpdate => 'గిగ్ అప్డేట్';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count active gigs';
+    return '$count యాక్టివ్ గిగ్స్';
   }
 
   @override
@@ -899,13 +934,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get appUpdateDownloadPatch => 'ఇప్పుడే అప్‌డేట్ చేయండి';
 
   @override
-  String get appUpdateInstallNow => 'Install now';
+  String get appUpdateInstallNow => 'ఇప్పుడే ఇన్‌స్టాల్ చేయండి';
 
   @override
-  String get appUpdateRequiredFromPlayStore => 'Required from Play Store';
+  String get appUpdateRequiredFromPlayStore => 'Play Store నుండి అవసరం';
 
   @override
-  String get appUpdatePatchForCurrentVersion => 'Patch for current version';
+  String get appUpdatePatchForCurrentVersion => 'ప్రస్తుత వెర్షన్ కోసం ప్యాచ్';
 
   @override
   String get appUpdateShorebirdOutdated => 'ప్యాచ్ అందుబాటులో ఉంది';
@@ -941,15 +976,15 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get appUpdateStoreRequiredCardMessage =>
-      'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.';
+      'Play Storeలో కొత్త తప్పనిసరి వెర్షన్ అందుబాటులో ఉంది. ప్యాచ్‌ల కంటే స్టోర్ రిలీజ్‌లు ఎప్పుడూ ముందుండేందుకు ఇప్పుడే ఇన్‌స్టాల్ చేయండి.';
 
   @override
   String get appUpdateStoreInProgressCardMessage =>
-      'The required Play Store update is already in progress. Keep the app open until it finishes.';
+      'అవసరమైన Play Store అప్డేట్ ఇప్పటికే జరుగుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.';
 
   @override
   String get appUpdateStoreInstallReadyCardMessage =>
-      'The required Play Store update is ready to finish installing.';
+      'అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాలేషన్ పూర్తి చేయడానికి సిద్ధంగా ఉంది.';
 
   @override
   String get appUpdateInProgressMessage =>
@@ -961,37 +996,37 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get appUpdatePatchAvailableMessage =>
-      'A patch is available for the version already installed on this device.';
+      'ఈ డివైస్‌లో ఇప్పటికే ఇన్‌స్టాల్ చేసిన వెర్షన్ కోసం ఒక ప్యాచ్ అందుబాటులో ఉంది.';
 
   @override
   String get appUpdatePatchReadyAutoRestartMessage =>
-      'The patch is ready. Restart now and the app will relaunch automatically.';
+      'ప్యాచ్ సిద్ధంగా ఉంది. ఇప్పుడే రీస్టార్ట్ చేస్తే యాప్ స్వయంచాలకంగా మళ్లీ ప్రారంభమవుతుంది.';
 
   @override
-  String get appUpdateCloseAppToApply => 'Close app to apply';
+  String get appUpdateCloseAppToApply => 'వర్తింపజేయడానికి యాప్‌ను మూసివేయండి';
 
   @override
   String get appUpdateReopenManuallyMessage =>
-      'Update downloaded. Close and reopen the app to apply it.';
+      'అప్డేట్ డౌన్‌లోడ్ అయింది. దాన్ని వర్తింపజేయడానికి యాప్‌ను మూసి మళ్లీ తెరవండి.';
 
   @override
   String get appUpdateOpenStoreMessage =>
       'ప్లే స్టోర్ నుండి యాప్ యొక్క తాజా వెర్షన్‌ను పొందండి.';
 
   @override
-  String get appUpdateStoreRequiredTitle => 'Required from Play Store';
+  String get appUpdateStoreRequiredTitle => 'Play Store నుండి అవసరం';
 
   @override
   String get appUpdateStoreRequiredMessage =>
-      'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.';
+      'ఈ యాప్ సరైన అప్డేట్స్‌ను పొందుతూ ఉండాలంటే ముందుగా కొత్త స్టోర్ వెర్షన్ అవసరం. కొనసాగడానికి Google Play నుండి అప్డేట్ చేయండి.';
 
   @override
   String get appUpdateStoreInstallRequiredTitle =>
-      'Finish required Play Store update';
+      'అవసరమైన Play Store అప్డేట్‌ను పూర్తి చేయండి';
 
   @override
   String get appUpdateStoreInstallRequiredMessage =>
-      'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.';
+      'అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది. ఈ డివైస్‌ను తాజా మద్దతు ఉన్న వెర్షన్‌లో ఉంచేందుకు ఇప్పుడే ఇన్‌స్టాలేషన్ పూర్తి చేయండి.';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -2145,6 +2180,12 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
 
 /// The translations for Telugu, as used in India (`te_IN`).
@@ -2338,6 +2379,41 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
   }
 
   @override
+  String get turnOnCaptions => 'క్యాప్షన్‌లను ఆన్ చేయండి';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'వీడియోలు చూస్తున్నప్పుడు క్యాప్షన్‌లు చూపించు';
+
+  @override
+  String get captionSize => 'క్యాప్షన్ పరిమాణం';
+
+  @override
+  String get captionSizeSmall => 'చిన్నది';
+
+  @override
+  String get captionSizeDefault => 'డిఫాల్ట్';
+
+  @override
+  String get captionSizeMedium => 'మధ్యస్థం';
+
+  @override
+  String get captionSizeLarge => 'పెద్దది';
+
+  @override
+  String get captionSizeExtraLarge => 'చాలా పెద్దది';
+
+  @override
+  String get captionPreview => 'క్యాప్షన్ ప్రివ్యూ';
+
+  @override
+  String get captionsPreparingTitle => 'క్యాప్షన్‌లు సిద్ధమవుతున్నాయి';
+
+  @override
+  String get captionsPreparingMessage =>
+      'క్యాప్షన్‌లు సిద్ధమైన వెంటనే ఎంపికలు ఇక్కడ కనిపిస్తాయి.';
+
+  @override
   String get helpSupport => 'సహాయం & మద్దతు';
 
   @override
@@ -2569,6 +2645,44 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
 
   @override
   String get searchInbox => 'ఇన్‌బాక్స్‌లో వెతకండి...';
+
+  @override
+  String get inboxFilterAll => 'అన్నీ';
+
+  @override
+  String get inboxFilterUnread => 'చదవనివి';
+
+  @override
+  String get inboxFilterGigs => 'గిగ్స్';
+
+  @override
+  String get inboxWorkflowQuoteAccepted => 'కోట్ ఆమోదించబడింది';
+
+  @override
+  String get inboxWorkflowHired => 'హైర్ చేయబడింది';
+
+  @override
+  String get inboxWorkflowStartRequested => 'ప్రారంభించమని అభ్యర్థించారు';
+
+  @override
+  String get inboxWorkflowInProgress => 'ప్రగతిలో ఉంది';
+
+  @override
+  String get inboxWorkflowCompletionRequested => 'పూర్తి చేయమని అభ్యర్థించారు';
+
+  @override
+  String get inboxWorkflowReviewPending => 'రివ్యూ పెండింగ్‌లో ఉంది';
+
+  @override
+  String get inboxWorkflowCancellationPending => 'రద్దు పెండింగ్‌లో ఉంది';
+
+  @override
+  String get inboxWorkflowGigUpdate => 'గిగ్ అప్డేట్';
+
+  @override
+  String inboxWorkflowActiveGigs(int count) {
+    return '$count యాక్టివ్ గిగ్స్';
+  }
 
   @override
   String get typeAMessage => 'సందేశాన్ని టైప్ చేయండి...';
@@ -3004,6 +3118,15 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
   String get appUpdateDownloadPatch => 'ఇప్పుడే అప్‌డేట్ చేయండి';
 
   @override
+  String get appUpdateInstallNow => 'ఇప్పుడే ఇన్‌స్టాల్ చేయండి';
+
+  @override
+  String get appUpdateRequiredFromPlayStore => 'Play Store నుండి అవసరం';
+
+  @override
+  String get appUpdatePatchForCurrentVersion => 'ప్రస్తుత వెర్షన్ కోసం ప్యాచ్';
+
+  @override
   String get appUpdateShorebirdOutdated => 'ప్యాచ్ అందుబాటులో ఉంది';
 
   @override
@@ -3036,6 +3159,18 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
       'యాప్ యొక్క కొత్త వెర్షన్ సిద్ధంగా ఉంది. అన్నీ తాజాగా ఉండేందుకు ఇప్పుడే అప్‌డేట్ చేయండి.';
 
   @override
+  String get appUpdateStoreRequiredCardMessage =>
+      'Play Storeలో కొత్త తప్పనిసరి వెర్షన్ అందుబాటులో ఉంది. ప్యాచ్‌ల కంటే స్టోర్ రిలీజ్‌లు ఎప్పుడూ ముందుండేందుకు ఇప్పుడే ఇన్‌స్టాల్ చేయండి.';
+
+  @override
+  String get appUpdateStoreInProgressCardMessage =>
+      'అవసరమైన Play Store అప్డేట్ ఇప్పటికే జరుగుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.';
+
+  @override
+  String get appUpdateStoreInstallReadyCardMessage =>
+      'అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాలేషన్ పూర్తి చేయడానికి సిద్ధంగా ఉంది.';
+
+  @override
   String get appUpdateInProgressMessage =>
       'మీ అప్‌డేట్ సిద్ధమవుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.';
 
@@ -3044,8 +3179,38 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
       'అప్‌డేట్ డౌన్‌లోడ్ అయింది. ఇన్‌స్టాలేషన్ పూర్తిచేయడానికి యాప్‌ను పునఃప్రారంభించండి.';
 
   @override
+  String get appUpdatePatchAvailableMessage =>
+      'ఈ డివైస్‌లో ఇప్పటికే ఇన్‌స్టాల్ చేసిన వెర్షన్ కోసం ఒక ప్యాచ్ అందుబాటులో ఉంది.';
+
+  @override
+  String get appUpdatePatchReadyAutoRestartMessage =>
+      'ప్యాచ్ సిద్ధంగా ఉంది. ఇప్పుడే రీస్టార్ట్ చేస్తే యాప్ స్వయంచాలకంగా మళ్లీ ప్రారంభమవుతుంది.';
+
+  @override
+  String get appUpdateCloseAppToApply => 'వర్తింపజేయడానికి యాప్‌ను మూసివేయండి';
+
+  @override
+  String get appUpdateReopenManuallyMessage =>
+      'అప్డేట్ డౌన్‌లోడ్ అయింది. దాన్ని వర్తింపజేయడానికి యాప్‌ను మూసి మళ్లీ తెరవండి.';
+
+  @override
   String get appUpdateOpenStoreMessage =>
       'ప్లే స్టోర్ నుండి యాప్ యొక్క తాజా వెర్షన్‌ను పొందండి.';
+
+  @override
+  String get appUpdateStoreRequiredTitle => 'Play Store నుండి అవసరం';
+
+  @override
+  String get appUpdateStoreRequiredMessage =>
+      'ఈ యాప్ సరైన అప్డేట్స్‌ను పొందుతూ ఉండాలంటే ముందుగా కొత్త స్టోర్ వెర్షన్ అవసరం. కొనసాగడానికి Google Play నుండి అప్డేట్ చేయండి.';
+
+  @override
+  String get appUpdateStoreInstallRequiredTitle =>
+      'అవసరమైన Play Store అప్డేట్‌ను పూర్తి చేయండి';
+
+  @override
+  String get appUpdateStoreInstallRequiredMessage =>
+      'అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది. ఈ డివైస్‌ను తాజా మద్దతు ఉన్న వెర్షన్‌లో ఉంచేందుకు ఇప్పుడే ఇన్‌స్టాలేషన్ పూర్తి చేయండి.';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -4199,4 +4364,10 @@ class AppLocalizationsTeIn extends AppLocalizationsTe {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }

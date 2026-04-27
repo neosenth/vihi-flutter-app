@@ -66,6 +66,7 @@ android {
         implementation("com.google.android.play:feature-delivery-ktx:2.1.0")
         implementation("com.google.android.play:app-update:2.1.0")
         implementation("com.google.android.play:app-update-ktx:2.1.0")
+        implementation("com.google.android.gms:play-services-auth:21.5.1")
         val media3Version = "1.9.0"
         implementation("androidx.media3:media3-common:$media3Version")
         implementation("androidx.media3:media3-transformer:$media3Version")

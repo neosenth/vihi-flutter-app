@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
@@ -16,6 +17,7 @@ import '../../../../shared/widgets/vihi_button.dart';
 
 /// Asset paths for splash screen.
 const _logoAsset = 'assets/images/vihi-logo-280px.png';
+const _authBootstrapTimeout = Duration(seconds: 12);
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -27,7 +29,9 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   bool _isLoading = true;
+  bool _startupFailed = false;
   bool _pendingWelcomeAnimation = false;
+  int _startupAttempt = 0;
 
   late AnimationController _bgFadeController;
   late Animation<double> _bgFadeAnimation;
@@ -99,58 +103,100 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _initialize() async {
-    // Wait for auth state to be determined
-    final authState = await ref.read(authStateProvider.future);
+    final attempt = ++_startupAttempt;
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _startupFailed = false;
+        _pendingWelcomeAnimation = false;
+      });
+    }
 
-    if (!mounted) return;
+    // Wait for auth state to be determined, but never leave the user stuck
+    // on the logo forever if secure storage, network refresh, or auth bootstrap
+    // does not return.
+    final authFuture = ref.read(authStateProvider.future);
+    try {
+      final authState = await authFuture.timeout(_authBootstrapTimeout);
+      await _handleResolvedAuthState(authState, attempt);
+    } on TimeoutException {
+      if (!mounted || attempt != _startupAttempt) return;
+      setState(() {
+        _isLoading = false;
+        _startupFailed = true;
+      });
+
+      // If the original auth future eventually resolves, let the app recover
+      // without requiring a manual retry.
+      unawaited(
+        authFuture
+            .then((authState) => _handleResolvedAuthState(authState, attempt))
+            .catchError((Object _) {}),
+      );
+    } catch (_) {
+      if (!mounted || attempt != _startupAttempt) return;
+      setState(() {
+        _isLoading = false;
+        _startupFailed = true;
+      });
+    }
+  }
+
+  Future<void> _handleResolvedAuthState(
+    AuthState authState,
+    int attempt,
+  ) async {
+    if (!mounted || attempt != _startupAttempt) return;
 
     // Authenticated users go to feed
     if (authState.status == AuthStatus.authenticated) {
-      if (mounted) {
-        unawaited(
-          ref
-              .read(appUpdateCoordinatorProvider.notifier)
-              .refresh(
-                source: UpdateCheckSource.backgroundPrompt,
-                promptContext: context,
-              ),
-        );
-      }
+      _runStartupUpdateCheck();
       return;
     }
 
     // Onboarding users go to onboarding flow
     if (authState.status == AuthStatus.onboarding) {
-      if (mounted) {
-        unawaited(
-          ref
-              .read(appUpdateCoordinatorProvider.notifier)
-              .refresh(
-                source: UpdateCheckSource.backgroundPrompt,
-                promptContext: context,
-              ),
-        );
-      }
+      _runStartupUpdateCheck();
+      return;
+    }
+
+    if (_startupFailed) {
       return;
     }
 
     // Unauthenticated: show welcome UI with "Get Started" button
-    setState(() => _isLoading = false);
-    if (mounted) {
-      unawaited(
-        ref
-            .read(appUpdateCoordinatorProvider.notifier)
-            .refresh(
-              source: UpdateCheckSource.backgroundPrompt,
-              promptContext: context,
-            ),
-      );
-    }
+    setState(() {
+      _isLoading = false;
+      _startupFailed = false;
+    });
+    _runStartupUpdateCheck();
     if (_bgFadeController.isCompleted) {
       _controller.forward();
     } else {
       _pendingWelcomeAnimation = true;
     }
+  }
+
+  void _runStartupUpdateCheck() {
+    if (!mounted) return;
+    unawaited(
+      ref
+          .read(appUpdateCoordinatorProvider.notifier)
+          .refresh(
+            source: UpdateCheckSource.backgroundPrompt,
+            promptContext: context,
+          ),
+    );
+  }
+
+  void _retryStartup() {
+    ref.invalidate(authStateProvider);
+    _controller.reset();
+    _initialize();
+  }
+
+  void _closeApp() {
+    SystemNavigator.pop();
   }
 
   void _onGetStarted() {
@@ -202,7 +248,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               ),
               // Content: logo and (when first launch) button
               SafeArea(
-                child: _isLoading
+                child: _startupFailed
+                    ? _buildStartupErrorState(context)
+                    : _isLoading
                     ? _buildLoadingState(context)
                     : _buildWelcomeState(context),
               ),
@@ -221,6 +269,47 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         width: 140,
         height: 140,
         fit: BoxFit.contain,
+      ),
+    );
+  }
+
+  Widget _buildStartupErrorState(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.pagePaddingHorizontal,
+      ),
+      child: Column(
+        children: [
+          const Spacer(),
+          Image.asset(_logoAsset, width: 132, height: 132, fit: BoxFit.contain),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            'ViHi is taking too long to start',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Please check your internet connection and try again. If it still gets stuck, close and reopen the app.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          VihiButton(text: 'Try again', onPressed: _retryStartup),
+          const SizedBox(height: AppSpacing.sm),
+          VihiButton(
+            text: 'Close app',
+            onPressed: _closeApp,
+            variant: VihiButtonVariant.outlined,
+          ),
+          const Spacer(),
+        ],
       ),
     );
   }

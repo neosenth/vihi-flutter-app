@@ -9,6 +9,7 @@ import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../data/services/phone_number_hint_service.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/auth_provider.dart';
 import '../providers/auth_phone_country_provider.dart';
@@ -24,11 +25,77 @@ class PhoneScreen extends ConsumerStatefulWidget {
 }
 
 class _PhoneScreenState extends ConsumerState<PhoneScreen> {
+  late final VihiPhoneFieldController _phoneFieldController;
   VihiPhoneFieldValue? _phoneFieldValue;
+  bool _autoPhoneHintAttempted = false;
+  bool _phoneHintInFlight = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneFieldController = VihiPhoneFieldController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _requestPhoneNumberHint(automatic: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _phoneFieldController.dispose();
+    super.dispose();
+  }
 
   void _sendOtp() {
     if (_phoneFieldValue?.isValid != true) return;
     ref.read(phoneAuthProvider.notifier).sendOtp(_phoneFieldValue!.e164);
+  }
+
+  bool get _isPhoneFieldEmpty =>
+      (_phoneFieldValue?.nationalNumber.trim().isEmpty ?? true);
+
+  Future<void> _requestPhoneNumberHint({required bool automatic}) async {
+    if (!mounted || _phoneHintInFlight) {
+      return;
+    }
+    if (ref.read(phoneNumberHintPlatformProvider) != TargetPlatform.android) {
+      return;
+    }
+    if (automatic) {
+      if (_autoPhoneHintAttempted) {
+        return;
+      }
+      _autoPhoneHintAttempted = true;
+      if (!_isPhoneFieldEmpty) {
+        return;
+      }
+    }
+
+    setState(() {
+      _phoneHintInFlight = true;
+    });
+
+    final result = await ref
+        .read(phoneNumberHintServiceProvider)
+        .requestPhoneNumberHint();
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result.hasSelectedPhoneNumber) {
+      final applied = _phoneFieldController.setPhoneNumber(result.phoneNumber!);
+      if (!applied) {
+        debugPrint('Phone number hint selected value could not be parsed');
+      }
+    } else if (result.status == PhoneNumberHintStatus.error) {
+      debugPrint(
+        'Phone number hint failed: ${result.diagnosticCode ?? 'unknown'}',
+      );
+    }
+
+    setState(() {
+      _phoneHintInFlight = false;
+    });
   }
 
   @override
@@ -39,7 +106,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
     final phoneAuthState = ref.watch(phoneAuthProvider);
     final initialCountryCode = ref.watch(authInitialCountryCodeProvider);
-
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
       // Only push to OTP when we're on the phone screen and otpSent just became true (after sendOtp success).
       // When user is on OTP screen (resend), the top route is /otp, so we don't push again.
@@ -99,6 +165,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
             children: [
               VihiPhoneField(
                 key: ValueKey(initialCountryCode),
+                controller: _phoneFieldController,
                 initialCountryCode: initialCountryCode,
                 showLengthHint: false,
                 onChanged: (value) {

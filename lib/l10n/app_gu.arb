@@ -72,6 +72,17 @@
       }
     }
   },
+  "turnOnCaptions": "કૅપ્શન ચાલુ કરો",
+  "showCaptionsWhileWatchingVideos": "વીડિયો જોતી વખતે કૅપ્શન બતાવો",
+  "captionSize": "કૅપ્શન કદ",
+  "captionSizeSmall": "નાનું",
+  "captionSizeDefault": "ડિફૉલ્ટ",
+  "captionSizeMedium": "મધ્યમ",
+  "captionSizeLarge": "મોટું",
+  "captionSizeExtraLarge": "ખૂબ મોટું",
+  "captionPreview": "કૅપ્શન પૂર્વાવલોકન",
+  "captionsPreparingTitle": "કૅપ્શન તૈયાર થઈ રહ્યાં છે",
+  "captionsPreparingMessage": "કૅપ્શન તૈયાર થતા જ વિકલ્પો અહીં દેખાશે.",
   "helpSupport": "મદદ અને સહાય",
   "about": "વિશે",
   "welcomeToVihi": "ViHi માં સ્વાગત છે!",
@@ -146,6 +157,9 @@
   "ok": "ઠીક છે",
   "inbox": "ઇનબોક્સ",
   "searchInbox": "ઇનબોક્સ શોધો...",
+  "inboxFilterAll": "બધા",
+  "inboxFilterUnread": "વાંચ્યા નથી",
+  "inboxFilterGigs": "ગિગ્સ",
   "typeAMessage": "સંદેશ લખો...",
   "messages": "સંદેશાઓ",
   "noChatsYet": "હજી સુધી કોઈ ચેટ નથી",
@@ -856,5 +870,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "seeOriginal": "See original",
+  "seeTranslated": "See translated",
+  "inboxWorkflowQuoteAccepted": "ક્વોટ સ્વીકારાયો",
+  "inboxWorkflowHired": "હાયર કરવામાં આવ્યા",
+  "inboxWorkflowStartRequested": "શરૂ કરવાની વિનંતી કરવામાં આવી",
+  "inboxWorkflowInProgress": "પ્રગતિમાં",
+  "inboxWorkflowCompletionRequested": "પૂર્ણ કરવાની વિનંતી કરવામાં આવી",
+  "inboxWorkflowReviewPending": "રીવ્યુ બાકી છે",
+  "inboxWorkflowCancellationPending": "રદ કરવાની પ્રક્રિયા બાકી છે",
+  "inboxWorkflowGigUpdate": "ગિગ અપડેટ",
+  "inboxWorkflowActiveGigs": "{count} સક્રિય ગિગ્સ",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstallNow": "હમણાં ઇન્સ્ટોલ કરો",
+  "appUpdateRequiredFromPlayStore": "Play Storeમાંથી જરૂરી",
+  "appUpdatePatchForCurrentVersion": "વર્તમાન વર્ઝન માટે પેચ",
+  "appUpdateStoreRequiredCardMessage": "Play Storeમાં નવું જરૂરી વર્ઝન ઉપલબ્ધ છે. પેચિસ કરતાં સ્ટોર રિલીઝ હંમેશા આગળ રહે તે માટે હમણાં ઇન્સ્ટોલ કરો.",
+  "appUpdateStoreInProgressCardMessage": "જરૂરી Play Store અપડેટ પહેલેથી ચાલુ છે. તે પૂર્ણ થાય ત્યાં સુધી એપ ખુલ્લી રાખો.",
+  "appUpdateStoreInstallReadyCardMessage": "જરૂરી Play Store અપડેટ ઇન્સ્ટોલેશન પૂર્ણ કરવા તૈયાર છે.",
+  "appUpdatePatchAvailableMessage": "આ ડિવાઇસ પર પહેલેથી ઇન્સ્ટોલ કરેલા વર્ઝન માટે પેચ ઉપલબ્ધ છે.",
+  "appUpdatePatchReadyAutoRestartMessage": "પેચ તૈયાર છે. હમણાં રીસ્ટાર્ટ કરો અને એપ આપમેળે ફરી શરૂ થશે.",
+  "appUpdateCloseAppToApply": "લાગુ કરવા એપ બંધ કરો",
+  "appUpdateReopenManuallyMessage": "અપડેટ ડાઉનલોડ થયું છે. તેને લાગુ કરવા એપ બંધ કરીને ફરી ખોલો.",
+  "appUpdateStoreRequiredTitle": "Play Storeમાંથી જરૂરી",
+  "appUpdateStoreRequiredMessage": "આ એપને યોગ્ય અપડેટ્સ મળતા રહે તે પહેલાં નવું સ્ટોર વર્ઝન જરૂરી છે. ચાલુ રાખવા Google Playમાંથી અપડેટ કરો.",
+  "appUpdateStoreInstallRequiredTitle": "જરૂરી Play Store અપડેટ પૂર્ણ કરો",
+  "appUpdateStoreInstallRequiredMessage": "જરૂરી Play Store અપડેટ ઇન્સ્ટોલ કરવા તૈયાર છે. આ ડિવાઇસને તાજેતરના સમર્થિત વર્ઝન પર રાખવા હમણાં ઇન્સ્ટોલેશન પૂર્ણ કરો."
 }

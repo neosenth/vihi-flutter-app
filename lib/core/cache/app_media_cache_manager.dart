@@ -27,7 +27,7 @@ class MediaTokenAccessor {
 /// requests to allowed media CDN hosts. Non-CDN requests pass through
 /// unchanged.
 ///
-/// On a 403 from a CDN host, calls [MediaTokenAccessor.onTokenExpired] to
+/// On a 401/403 from a CDN host, calls [MediaTokenAccessor.onTokenExpired] to
 /// fetch a fresh token, then retries the request exactly once.
 class AuthenticatedFileService extends HttpFileService {
   @override
@@ -41,7 +41,7 @@ class AuthenticatedFileService extends HttpFileService {
     final response = await _getWithToken(url, headers: headers, isCdn: isCdn);
 
     if (isCdn &&
-        response.statusCode == 403 &&
+        (response.statusCode == 401 || response.statusCode == 403) &&
         MediaTokenAccessor.onTokenExpired != null) {
       await MediaTokenAccessor.onTokenExpired!();
       return _getWithToken(url, headers: headers, isCdn: true);

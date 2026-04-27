@@ -2,13 +2,17 @@ package com.neosenth.vihi
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.app.Activity
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.Base64
+import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest
+import com.google.android.gms.auth.api.identity.Identity
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,7 +22,52 @@ class MainActivity : FlutterActivity() {
   private val configChannelName = "com.neosenth.vihi/app_config"
   private val shareTargetsChannelName = "com.neosenth.vihi/share_targets"
   private val appUpdateNativeChannelName = "com.neosenth.vihi/app_update_native"
+  private val phoneNumberHintChannelName = "com.neosenth.vihi/phone_number_hint"
   private var videoExportPlugin: VideoExportPlugin? = null
+  private var pendingPhoneNumberHintResult: MethodChannel.Result? = null
+  private val phoneNumberHintRequestCode = 7301
+
+  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    if (requestCode != phoneNumberHintRequestCode) {
+      super.onActivityResult(requestCode, resultCode, data)
+      return
+    }
+
+    val pendingResult = pendingPhoneNumberHintResult ?: return
+    pendingPhoneNumberHintResult = null
+    if (resultCode != Activity.RESULT_OK || data == null) {
+      pendingResult.success(mapOf("status" to "cancelled"))
+      return
+    }
+
+    try {
+      val phoneNumber = Identity.getSignInClient(this)
+        .getPhoneNumberFromIntent(data)
+        .trim()
+      if (phoneNumber.isEmpty()) {
+        pendingResult.success(
+          mapOf(
+            "status" to "unavailable",
+            "diagnosticCode" to "empty_selection"
+          )
+        )
+      } else {
+        pendingResult.success(
+          mapOf(
+            "status" to "selected",
+            "phoneNumber" to phoneNumber
+          )
+        )
+      }
+    } catch (_: Exception) {
+      pendingResult.success(
+        mapOf(
+          "status" to "error",
+          "diagnosticCode" to "selection_failed"
+        )
+      )
+    }
+  }
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
@@ -71,6 +120,66 @@ class MainActivity : FlutterActivity() {
           "scheduleAppRelaunch" -> result.success(scheduleAppRelaunch())
           else -> result.notImplemented()
         }
+      }
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, phoneNumberHintChannelName)
+      .setMethodCallHandler { call, result ->
+        when (call.method) {
+          "requestPhoneNumberHint" -> requestPhoneNumberHint(result)
+          else -> result.notImplemented()
+        }
+      }
+  }
+
+  private fun requestPhoneNumberHint(result: MethodChannel.Result) {
+    if (pendingPhoneNumberHintResult != null) {
+      result.success(
+        mapOf(
+          "status" to "unavailable",
+          "diagnosticCode" to "request_in_progress"
+        )
+      )
+      return
+    }
+
+    val request = GetPhoneNumberHintIntentRequest.builder().build()
+    Identity.getSignInClient(this)
+      .getPhoneNumberHintIntent(request)
+      .addOnSuccessListener { pendingIntent ->
+        try {
+          pendingPhoneNumberHintResult = result
+          startIntentSenderForResult(
+            pendingIntent.intentSender,
+            phoneNumberHintRequestCode,
+            null,
+            0,
+            0,
+            0
+          )
+        } catch (_: IntentSender.SendIntentException) {
+          pendingPhoneNumberHintResult = null
+          result.success(
+            mapOf(
+              "status" to "unavailable",
+              "diagnosticCode" to "launch_failed"
+            )
+          )
+        } catch (_: Exception) {
+          pendingPhoneNumberHintResult = null
+          result.success(
+            mapOf(
+              "status" to "error",
+              "diagnosticCode" to "launch_error"
+            )
+          )
+        }
+      }
+      .addOnFailureListener {
+        result.success(
+          mapOf(
+            "status" to "unavailable",
+            "diagnosticCode" to "hint_unavailable"
+          )
+        )
       }
   }
 

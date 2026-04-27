@@ -72,6 +72,17 @@
       }
     }
   },
+  "turnOnCaptions": "வசனங்களை இயக்கவும்",
+  "showCaptionsWhileWatchingVideos": "வீடியோக்கள் பார்க்கும் போது வசனங்களைக் காண்பி",
+  "captionSize": "வசன அளவு",
+  "captionSizeSmall": "சிறியது",
+  "captionSizeDefault": "இயல்புநிலை",
+  "captionSizeMedium": "நடுத்தரம்",
+  "captionSizeLarge": "பெரியது",
+  "captionSizeExtraLarge": "மிகப் பெரியது",
+  "captionPreview": "வசன முன்னோட்டம்",
+  "captionsPreparingTitle": "வசனங்கள் தயாராகின்றன",
+  "captionsPreparingMessage": "வசனங்கள் தயார் ஆனவுடன் விருப்பங்கள் இங்கே தோன்றும்.",
   "helpSupport": "உதவி மற்றும் ஆதரவு",
   "about": "பற்றி",
   "welcomeToVihi": "ViHi-க்கு உங்களை வரவேற்கிறோம்!",
@@ -146,6 +157,9 @@
   "ok": "சரி",
   "inbox": "இன்பாக்ஸ்",
   "searchInbox": "இன்பாக்ஸைத் தேடு...",
+  "inboxFilterAll": "அனைத்தும்",
+  "inboxFilterUnread": "படிக்காதவை",
+  "inboxFilterGigs": "கிக்ஸ்",
   "typeAMessage": "செய்தியைத் தட்டச்சு செய்க...",
   "messages": "செய்திகள்",
   "noChatsYet": "இன்னும் அரட்டைகள் இல்லை",
@@ -856,5 +870,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "seeOriginal": "See original",
+  "seeTranslated": "See translated",
+  "inboxWorkflowQuoteAccepted": "கோட் ஏற்கப்பட்டது",
+  "inboxWorkflowHired": "ஹையர் செய்யப்பட்டது",
+  "inboxWorkflowStartRequested": "தொடங்க கோரப்பட்டது",
+  "inboxWorkflowInProgress": "நடைபெறுகிறது",
+  "inboxWorkflowCompletionRequested": "நிறைவு கோரப்பட்டது",
+  "inboxWorkflowReviewPending": "ரிவ்யூ நிலுவையில் உள்ளது",
+  "inboxWorkflowCancellationPending": "ரத்து நிலுவையில் உள்ளது",
+  "inboxWorkflowGigUpdate": "கிக் அப்டேட்",
+  "inboxWorkflowActiveGigs": "{count} செயலிலுள்ள கிக்ஸ்",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstallNow": "இப்போது நிறுவு",
+  "appUpdateRequiredFromPlayStore": "Play Store-இலிருந்து தேவை",
+  "appUpdatePatchForCurrentVersion": "தற்போதைய பதிப்பிற்கான பேட்ச்",
+  "appUpdateStoreRequiredCardMessage": "Play Store-இல் புதிய கட்டாய பதிப்பு கிடைக்கிறது. பேட்ச்களைவிட ஸ்டோர் வெளியீடுகள் எப்போதும் முன்னிலையில் இருக்க இதை இப்போது நிறுவவும்.",
+  "appUpdateStoreInProgressCardMessage": "தேவையான Play Store அப்டேட் ஏற்கனவே நடைபெறுகிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.",
+  "appUpdateStoreInstallReadyCardMessage": "தேவையான Play Store அப்டேட் நிறுவலை முடிக்க தயாராக உள்ளது.",
+  "appUpdatePatchAvailableMessage": "இந்த சாதனத்தில் ஏற்கனவே நிறுவப்பட்டுள்ள பதிப்பிற்கு ஒரு பேட்ச் கிடைக்கிறது.",
+  "appUpdatePatchReadyAutoRestartMessage": "பேட்ச் தயாராக உள்ளது. இப்போது ரீஸ்டார்ட் செய்தால் ஆப் தானாக மீண்டும் திறக்கும்.",
+  "appUpdateCloseAppToApply": "பயன்படுத்த ஆப்பை மூடு",
+  "appUpdateReopenManuallyMessage": "அப்டேட் பதிவிறக்கம் செய்யப்பட்டது. அதை பயன்படுத்த ஆப்பை மூடி மீண்டும் திறக்கவும்.",
+  "appUpdateStoreRequiredTitle": "Play Store-இலிருந்து தேவை",
+  "appUpdateStoreRequiredMessage": "இந்த ஆப்பிற்கு சரியான அப்டேட்கள் தொடர்ந்து கிடைக்க புதிய ஸ்டோர் பதிப்பு அவசியம். தொடர Google Play-இலிருந்து அப்டேட் செய்யவும்.",
+  "appUpdateStoreInstallRequiredTitle": "தேவையான Play Store அப்டேட்டை முடிக்கவும்",
+  "appUpdateStoreInstallRequiredMessage": "தேவையான Play Store அப்டேட் நிறுவ தயாராக உள்ளது. இந்த சாதனம் சமீபத்திய ஆதரிக்கப்பட்ட பதிப்பில் இருக்க இப்போது நிறுவலை முடிக்கவும்."
 }

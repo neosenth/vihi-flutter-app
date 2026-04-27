@@ -5,12 +5,15 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../../../quotes/data/quotes_cache.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
@@ -55,6 +58,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     final gigAsync = ref.watch(gigDetailProvider(widget.gigId));
     final quotesAsync = ref.watch(gigQuotesProvider(widget.gigId));
     final auth = ref.watch(authStateProvider).value;
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
 
     final isDark =
         widget.forceDarkMode || Theme.of(context).brightness == Brightness.dark;
@@ -82,46 +88,42 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
+          final hasTranslatedGigText =
+              (gig.hasTitle() && localizedHasTranslatedText(gig.title)) ||
+              (gig.hasDescription() &&
+                  localizedHasTranslatedText(gig.description));
           final gigTitle = gig.hasTitle()
-              ? localizedDisplayText(gig.title)
+              ? localizedTextForMode(gig.title, localizedContentMode)
               : '';
           final gigDescription = gig.hasDescription()
-              ? localizedDisplayText(gig.description)
+              ? localizedTextForMode(gig.description, localizedContentMode)
               : '';
           final isClient = auth?.user?.id == gig.clientId;
+          final hasPriorityUrgency =
+              gig.urgency != gigv1.GigUrgency.GIG_URGENCY_REGULAR;
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          final scrollContent = SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Title and Urgency Badge
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        gigTitle,
-                        style: TextStyle(
-                          fontFamily: Theme.of(
-                            context,
-                          ).textTheme.titleLarge?.fontFamily,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF1F2937),
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                    if (gig.urgency !=
-                        gigv1.GigUrgency.GIG_URGENCY_REGULAR) ...[
-                      const SizedBox(width: 12),
-                      GigUrgencyBadge(urgency: gig.urgency),
-                    ],
-                  ],
+                Text(
+                  gigTitle,
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.fontFamily,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : const Color(0xFF1F2937),
+                    height: 1.4,
+                  ),
                 ),
+                if (hasPriorityUrgency) ...[
+                  const SizedBox(height: 12),
+                  GigUrgencyBadge(urgency: gig.urgency),
+                ],
                 const SizedBox(height: 32),
 
                 // Gig Description Header
@@ -245,6 +247,20 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
               ],
             ),
           );
+          if (!widget.isBottomSheet || !hasTranslatedGigText) {
+            return scrollContent;
+          }
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              scrollContent,
+              const Positioned(
+                top: -4,
+                right: 0,
+                child: LocalizedTranslationEdgeTag(visible: true),
+              ),
+            ],
+          );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text(err.toString())),
@@ -252,7 +268,10 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     );
 
     if (widget.forceDarkMode) {
-      return Theme(data: ThemeData.dark(), child: content);
+      return Theme(
+        data: AppTheme.darkTheme(Localizations.localeOf(context)),
+        child: content,
+      );
     }
     return content;
   }
@@ -784,7 +803,7 @@ class _GigDetailSheet extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Container(
             width: 32,
             height: 4,
@@ -793,7 +812,7 @@ class _GigDetailSheet extends ConsumerWidget {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
           Expanded(
             child: GigDetailScreen(
               gigId: gigId,

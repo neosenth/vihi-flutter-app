@@ -72,6 +72,17 @@
       }
     }
   },
+  "turnOnCaptions": "క్యాప్షన్‌లను ఆన్ చేయండి",
+  "showCaptionsWhileWatchingVideos": "వీడియోలు చూస్తున్నప్పుడు క్యాప్షన్‌లు చూపించు",
+  "captionSize": "క్యాప్షన్ పరిమాణం",
+  "captionSizeSmall": "చిన్నది",
+  "captionSizeDefault": "డిఫాల్ట్",
+  "captionSizeMedium": "మధ్యస్థం",
+  "captionSizeLarge": "పెద్దది",
+  "captionSizeExtraLarge": "చాలా పెద్దది",
+  "captionPreview": "క్యాప్షన్ ప్రివ్యూ",
+  "captionsPreparingTitle": "క్యాప్షన్‌లు సిద్ధమవుతున్నాయి",
+  "captionsPreparingMessage": "క్యాప్షన్‌లు సిద్ధమైన వెంటనే ఎంపికలు ఇక్కడ కనిపిస్తాయి.",
   "helpSupport": "సహాయం & మద్దతు",
   "about": "గురించి",
   "welcomeToVihi": "ViHi కి స్వాగతం!",
@@ -146,6 +157,9 @@
   "ok": "సరే",
   "inbox": "ఇన్‌బాక్స్",
   "searchInbox": "ఇన్‌బాక్స్‌లో వెతకండి...",
+  "inboxFilterAll": "అన్నీ",
+  "inboxFilterUnread": "చదవనివి",
+  "inboxFilterGigs": "గిగ్స్",
   "typeAMessage": "సందేశాన్ని టైప్ చేయండి...",
   "messages": "సందేశాలు",
   "noChatsYet": "ఇంకా చాట్‌లు లేవు",
@@ -856,5 +870,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "seeOriginal": "See original",
+  "seeTranslated": "See translated",
+  "inboxWorkflowQuoteAccepted": "కోట్ ఆమోదించబడింది",
+  "inboxWorkflowHired": "హైర్ చేయబడింది",
+  "inboxWorkflowStartRequested": "ప్రారంభించమని అభ్యర్థించారు",
+  "inboxWorkflowInProgress": "ప్రగతిలో ఉంది",
+  "inboxWorkflowCompletionRequested": "పూర్తి చేయమని అభ్యర్థించారు",
+  "inboxWorkflowReviewPending": "రివ్యూ పెండింగ్‌లో ఉంది",
+  "inboxWorkflowCancellationPending": "రద్దు పెండింగ్‌లో ఉంది",
+  "inboxWorkflowGigUpdate": "గిగ్ అప్డేట్",
+  "inboxWorkflowActiveGigs": "{count} యాక్టివ్ గిగ్స్",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateInstallNow": "ఇప్పుడే ఇన్‌స్టాల్ చేయండి",
+  "appUpdateRequiredFromPlayStore": "Play Store నుండి అవసరం",
+  "appUpdatePatchForCurrentVersion": "ప్రస్తుత వెర్షన్ కోసం ప్యాచ్",
+  "appUpdateStoreRequiredCardMessage": "Play Storeలో కొత్త తప్పనిసరి వెర్షన్ అందుబాటులో ఉంది. ప్యాచ్‌ల కంటే స్టోర్ రిలీజ్‌లు ఎప్పుడూ ముందుండేందుకు ఇప్పుడే ఇన్‌స్టాల్ చేయండి.",
+  "appUpdateStoreInProgressCardMessage": "అవసరమైన Play Store అప్డేట్ ఇప్పటికే జరుగుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.",
+  "appUpdateStoreInstallReadyCardMessage": "అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాలేషన్ పూర్తి చేయడానికి సిద్ధంగా ఉంది.",
+  "appUpdatePatchAvailableMessage": "ఈ డివైస్‌లో ఇప్పటికే ఇన్‌స్టాల్ చేసిన వెర్షన్ కోసం ఒక ప్యాచ్ అందుబాటులో ఉంది.",
+  "appUpdatePatchReadyAutoRestartMessage": "ప్యాచ్ సిద్ధంగా ఉంది. ఇప్పుడే రీస్టార్ట్ చేస్తే యాప్ స్వయంచాలకంగా మళ్లీ ప్రారంభమవుతుంది.",
+  "appUpdateCloseAppToApply": "వర్తింపజేయడానికి యాప్‌ను మూసివేయండి",
+  "appUpdateReopenManuallyMessage": "అప్డేట్ డౌన్‌లోడ్ అయింది. దాన్ని వర్తింపజేయడానికి యాప్‌ను మూసి మళ్లీ తెరవండి.",
+  "appUpdateStoreRequiredTitle": "Play Store నుండి అవసరం",
+  "appUpdateStoreRequiredMessage": "ఈ యాప్ సరైన అప్డేట్స్‌ను పొందుతూ ఉండాలంటే ముందుగా కొత్త స్టోర్ వెర్షన్ అవసరం. కొనసాగడానికి Google Play నుండి అప్డేట్ చేయండి.",
+  "appUpdateStoreInstallRequiredTitle": "అవసరమైన Play Store అప్డేట్‌ను పూర్తి చేయండి",
+  "appUpdateStoreInstallRequiredMessage": "అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది. ఈ డివైస్‌ను తాజా మద్దతు ఉన్న వెర్షన్‌లో ఉంచేందుకు ఇప్పుడే ఇన్‌స్టాలేషన్ పూర్తి చేయండి."
 }

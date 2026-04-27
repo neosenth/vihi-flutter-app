@@ -193,6 +193,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get turnOnCaptions => 'Turn on Captions';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'Show captions while watching videos';
+
+  @override
+  String get captionSize => 'Caption Size';
+
+  @override
+  String get captionSizeSmall => 'Small';
+
+  @override
+  String get captionSizeDefault => 'Default';
+
+  @override
+  String get captionSizeMedium => 'Medium';
+
+  @override
+  String get captionSizeLarge => 'Large';
+
+  @override
+  String get captionSizeExtraLarge => 'Extra Large';
+
+  @override
+  String get captionPreview => 'Caption preview';
+
+  @override
+  String get captionsPreparingTitle => 'Captions are being prepared';
+
+  @override
+  String get captionsPreparingMessage =>
+      'Caption options will appear here as soon as they are ready.';
+
+  @override
   String get helpSupport => 'Help & Support';
 
   @override
@@ -2126,6 +2161,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'You can’t block this user while there is an active hired gig between you.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
 
 /// The translations for English, as used in India (`en_IN`).
@@ -2317,6 +2358,41 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
   }
 
   @override
+  String get turnOnCaptions => 'Turn on Captions';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'Show captions while watching videos';
+
+  @override
+  String get captionSize => 'Caption Size';
+
+  @override
+  String get captionSizeSmall => 'Small';
+
+  @override
+  String get captionSizeDefault => 'Default';
+
+  @override
+  String get captionSizeMedium => 'Medium';
+
+  @override
+  String get captionSizeLarge => 'Large';
+
+  @override
+  String get captionSizeExtraLarge => 'Extra Large';
+
+  @override
+  String get captionPreview => 'Caption preview';
+
+  @override
+  String get captionsPreparingTitle => 'Captions are being prepared';
+
+  @override
+  String get captionsPreparingMessage =>
+      'Caption options will appear here as soon as they are ready.';
+
+  @override
   String get helpSupport => 'Help & Support';
 
   @override
@@ -4250,4 +4326,10 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'You can’t block this user while there is an active hired gig between you.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }

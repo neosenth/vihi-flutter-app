@@ -199,6 +199,41 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get turnOnCaptions => 'வசனங்களை இயக்கவும்';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'வீடியோக்கள் பார்க்கும் போது வசனங்களைக் காண்பி';
+
+  @override
+  String get captionSize => 'வசன அளவு';
+
+  @override
+  String get captionSizeSmall => 'சிறியது';
+
+  @override
+  String get captionSizeDefault => 'இயல்புநிலை';
+
+  @override
+  String get captionSizeMedium => 'நடுத்தரம்';
+
+  @override
+  String get captionSizeLarge => 'பெரியது';
+
+  @override
+  String get captionSizeExtraLarge => 'மிகப் பெரியது';
+
+  @override
+  String get captionPreview => 'வசன முன்னோட்டம்';
+
+  @override
+  String get captionsPreparingTitle => 'வசனங்கள் தயாராகின்றன';
+
+  @override
+  String get captionsPreparingMessage =>
+      'வசனங்கள் தயார் ஆனவுடன் விருப்பங்கள் இங்கே தோன்றும்.';
+
+  @override
   String get helpSupport => 'உதவி மற்றும் ஆதரவு';
 
   @override
@@ -432,41 +467,41 @@ class AppLocalizationsTa extends AppLocalizations {
   String get searchInbox => 'இன்பாக்ஸைத் தேடு...';
 
   @override
-  String get inboxFilterAll => 'All';
+  String get inboxFilterAll => 'அனைத்தும்';
 
   @override
-  String get inboxFilterUnread => 'Unread';
+  String get inboxFilterUnread => 'படிக்காதவை';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
+  String get inboxFilterGigs => 'கிக்ஸ்';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
+  String get inboxWorkflowQuoteAccepted => 'கோட் ஏற்கப்பட்டது';
 
   @override
-  String get inboxWorkflowHired => 'Hired';
+  String get inboxWorkflowHired => 'ஹையர் செய்யப்பட்டது';
 
   @override
-  String get inboxWorkflowStartRequested => 'Start requested';
+  String get inboxWorkflowStartRequested => 'தொடங்க கோரப்பட்டது';
 
   @override
-  String get inboxWorkflowInProgress => 'In progress';
+  String get inboxWorkflowInProgress => 'நடைபெறுகிறது';
 
   @override
-  String get inboxWorkflowCompletionRequested => 'Completion requested';
+  String get inboxWorkflowCompletionRequested => 'நிறைவு கோரப்பட்டது';
 
   @override
-  String get inboxWorkflowReviewPending => 'Review pending';
+  String get inboxWorkflowReviewPending => 'ரிவ்யூ நிலுவையில் உள்ளது';
 
   @override
-  String get inboxWorkflowCancellationPending => 'Cancellation pending';
+  String get inboxWorkflowCancellationPending => 'ரத்து நிலுவையில் உள்ளது';
 
   @override
-  String get inboxWorkflowGigUpdate => 'Gig update';
+  String get inboxWorkflowGigUpdate => 'கிக் அப்டேட்';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count active gigs';
+    return '$count செயலிலுள்ள கிக்ஸ்';
   }
 
   @override
@@ -908,13 +943,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get appUpdateDownloadPatch => 'இப்போதே புதுப்பிக்கவும்';
 
   @override
-  String get appUpdateInstallNow => 'Install now';
+  String get appUpdateInstallNow => 'இப்போது நிறுவு';
 
   @override
-  String get appUpdateRequiredFromPlayStore => 'Required from Play Store';
+  String get appUpdateRequiredFromPlayStore => 'Play Store-இலிருந்து தேவை';
 
   @override
-  String get appUpdatePatchForCurrentVersion => 'Patch for current version';
+  String get appUpdatePatchForCurrentVersion => 'தற்போதைய பதிப்பிற்கான பேட்ச்';
 
   @override
   String get appUpdateShorebirdOutdated => 'பேச் கிடைக்கிறது';
@@ -950,15 +985,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get appUpdateStoreRequiredCardMessage =>
-      'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.';
+      'Play Store-இல் புதிய கட்டாய பதிப்பு கிடைக்கிறது. பேட்ச்களைவிட ஸ்டோர் வெளியீடுகள் எப்போதும் முன்னிலையில் இருக்க இதை இப்போது நிறுவவும்.';
 
   @override
   String get appUpdateStoreInProgressCardMessage =>
-      'The required Play Store update is already in progress. Keep the app open until it finishes.';
+      'தேவையான Play Store அப்டேட் ஏற்கனவே நடைபெறுகிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.';
 
   @override
   String get appUpdateStoreInstallReadyCardMessage =>
-      'The required Play Store update is ready to finish installing.';
+      'தேவையான Play Store அப்டேட் நிறுவலை முடிக்க தயாராக உள்ளது.';
 
   @override
   String get appUpdateInProgressMessage =>
@@ -970,37 +1005,37 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get appUpdatePatchAvailableMessage =>
-      'A patch is available for the version already installed on this device.';
+      'இந்த சாதனத்தில் ஏற்கனவே நிறுவப்பட்டுள்ள பதிப்பிற்கு ஒரு பேட்ச் கிடைக்கிறது.';
 
   @override
   String get appUpdatePatchReadyAutoRestartMessage =>
-      'The patch is ready. Restart now and the app will relaunch automatically.';
+      'பேட்ச் தயாராக உள்ளது. இப்போது ரீஸ்டார்ட் செய்தால் ஆப் தானாக மீண்டும் திறக்கும்.';
 
   @override
-  String get appUpdateCloseAppToApply => 'Close app to apply';
+  String get appUpdateCloseAppToApply => 'பயன்படுத்த ஆப்பை மூடு';
 
   @override
   String get appUpdateReopenManuallyMessage =>
-      'Update downloaded. Close and reopen the app to apply it.';
+      'அப்டேட் பதிவிறக்கம் செய்யப்பட்டது. அதை பயன்படுத்த ஆப்பை மூடி மீண்டும் திறக்கவும்.';
 
   @override
   String get appUpdateOpenStoreMessage =>
       'பிளே ஸ்டோரிலிருந்து ஆப்பின் சமீபத்திய பதிப்பைப் பெறுங்கள்.';
 
   @override
-  String get appUpdateStoreRequiredTitle => 'Required from Play Store';
+  String get appUpdateStoreRequiredTitle => 'Play Store-இலிருந்து தேவை';
 
   @override
   String get appUpdateStoreRequiredMessage =>
-      'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.';
+      'இந்த ஆப்பிற்கு சரியான அப்டேட்கள் தொடர்ந்து கிடைக்க புதிய ஸ்டோர் பதிப்பு அவசியம். தொடர Google Play-இலிருந்து அப்டேட் செய்யவும்.';
 
   @override
   String get appUpdateStoreInstallRequiredTitle =>
-      'Finish required Play Store update';
+      'தேவையான Play Store அப்டேட்டை முடிக்கவும்';
 
   @override
   String get appUpdateStoreInstallRequiredMessage =>
-      'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.';
+      'தேவையான Play Store அப்டேட் நிறுவ தயாராக உள்ளது. இந்த சாதனம் சமீபத்திய ஆதரிக்கப்பட்ட பதிப்பில் இருக்க இப்போது நிறுவலை முடிக்கவும்.';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -2162,6 +2197,12 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'உங்களுக்குள் செயலில் இருக்கும் ஹயர் செய்யப்பட்ட கிக் இருக்கும் போது இந்த பயனரை தடுக்க முடியாது.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
 
 /// The translations for Tamil, as used in India (`ta_IN`).
@@ -2359,6 +2400,41 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
   }
 
   @override
+  String get turnOnCaptions => 'வசனங்களை இயக்கவும்';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'வீடியோக்கள் பார்க்கும் போது வசனங்களைக் காண்பி';
+
+  @override
+  String get captionSize => 'வசன அளவு';
+
+  @override
+  String get captionSizeSmall => 'சிறியது';
+
+  @override
+  String get captionSizeDefault => 'இயல்புநிலை';
+
+  @override
+  String get captionSizeMedium => 'நடுத்தரம்';
+
+  @override
+  String get captionSizeLarge => 'பெரியது';
+
+  @override
+  String get captionSizeExtraLarge => 'மிகப் பெரியது';
+
+  @override
+  String get captionPreview => 'வசன முன்னோட்டம்';
+
+  @override
+  String get captionsPreparingTitle => 'வசனங்கள் தயாராகின்றன';
+
+  @override
+  String get captionsPreparingMessage =>
+      'வசனங்கள் தயார் ஆனவுடன் விருப்பங்கள் இங்கே தோன்றும்.';
+
+  @override
   String get helpSupport => 'உதவி மற்றும் ஆதரவு';
 
   @override
@@ -2590,6 +2666,44 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
 
   @override
   String get searchInbox => 'இன்பாக்ஸைத் தேடு...';
+
+  @override
+  String get inboxFilterAll => 'அனைத்தும்';
+
+  @override
+  String get inboxFilterUnread => 'படிக்காதவை';
+
+  @override
+  String get inboxFilterGigs => 'கிக்ஸ்';
+
+  @override
+  String get inboxWorkflowQuoteAccepted => 'கோட் ஏற்கப்பட்டது';
+
+  @override
+  String get inboxWorkflowHired => 'ஹையர் செய்யப்பட்டது';
+
+  @override
+  String get inboxWorkflowStartRequested => 'தொடங்க கோரப்பட்டது';
+
+  @override
+  String get inboxWorkflowInProgress => 'நடைபெறுகிறது';
+
+  @override
+  String get inboxWorkflowCompletionRequested => 'நிறைவு கோரப்பட்டது';
+
+  @override
+  String get inboxWorkflowReviewPending => 'ரிவ்யூ நிலுவையில் உள்ளது';
+
+  @override
+  String get inboxWorkflowCancellationPending => 'ரத்து நிலுவையில் உள்ளது';
+
+  @override
+  String get inboxWorkflowGigUpdate => 'கிக் அப்டேட்';
+
+  @override
+  String inboxWorkflowActiveGigs(int count) {
+    return '$count செயலிலுள்ள கிக்ஸ்';
+  }
 
   @override
   String get typeAMessage => 'செய்தியைத் தட்டச்சு செய்க...';
@@ -3030,6 +3144,15 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
   String get appUpdateDownloadPatch => 'இப்போதே புதுப்பிக்கவும்';
 
   @override
+  String get appUpdateInstallNow => 'இப்போது நிறுவு';
+
+  @override
+  String get appUpdateRequiredFromPlayStore => 'Play Store-இலிருந்து தேவை';
+
+  @override
+  String get appUpdatePatchForCurrentVersion => 'தற்போதைய பதிப்பிற்கான பேட்ச்';
+
+  @override
   String get appUpdateShorebirdOutdated => 'பேச் கிடைக்கிறது';
 
   @override
@@ -3062,6 +3185,18 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
       'ஆப்பின் புதிய பதிப்பு தயாராக உள்ளது. அனைத்தும் புதுப்பித்த நிலையில் இருக்க இப்போதே புதுப்பிக்கவும்.';
 
   @override
+  String get appUpdateStoreRequiredCardMessage =>
+      'Play Store-இல் புதிய கட்டாய பதிப்பு கிடைக்கிறது. பேட்ச்களைவிட ஸ்டோர் வெளியீடுகள் எப்போதும் முன்னிலையில் இருக்க இதை இப்போது நிறுவவும்.';
+
+  @override
+  String get appUpdateStoreInProgressCardMessage =>
+      'தேவையான Play Store அப்டேட் ஏற்கனவே நடைபெறுகிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.';
+
+  @override
+  String get appUpdateStoreInstallReadyCardMessage =>
+      'தேவையான Play Store அப்டேட் நிறுவலை முடிக்க தயாராக உள்ளது.';
+
+  @override
   String get appUpdateInProgressMessage =>
       'உங்கள் புதுப்பிப்பு தயாராகிக் கொண்டிருக்கிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.';
 
@@ -3070,8 +3205,38 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
       'புதுப்பிப்பு பதிவிறக்கம் செய்யப்பட்டுள்ளது. நிறுவலை முடிக்க ஆப்பை மீண்டும் தொடங்கவும்.';
 
   @override
+  String get appUpdatePatchAvailableMessage =>
+      'இந்த சாதனத்தில் ஏற்கனவே நிறுவப்பட்டுள்ள பதிப்பிற்கு ஒரு பேட்ச் கிடைக்கிறது.';
+
+  @override
+  String get appUpdatePatchReadyAutoRestartMessage =>
+      'பேட்ச் தயாராக உள்ளது. இப்போது ரீஸ்டார்ட் செய்தால் ஆப் தானாக மீண்டும் திறக்கும்.';
+
+  @override
+  String get appUpdateCloseAppToApply => 'பயன்படுத்த ஆப்பை மூடு';
+
+  @override
+  String get appUpdateReopenManuallyMessage =>
+      'அப்டேட் பதிவிறக்கம் செய்யப்பட்டது. அதை பயன்படுத்த ஆப்பை மூடி மீண்டும் திறக்கவும்.';
+
+  @override
   String get appUpdateOpenStoreMessage =>
       'பிளே ஸ்டோரிலிருந்து ஆப்பின் சமீபத்திய பதிப்பைப் பெறுங்கள்.';
+
+  @override
+  String get appUpdateStoreRequiredTitle => 'Play Store-இலிருந்து தேவை';
+
+  @override
+  String get appUpdateStoreRequiredMessage =>
+      'இந்த ஆப்பிற்கு சரியான அப்டேட்கள் தொடர்ந்து கிடைக்க புதிய ஸ்டோர் பதிப்பு அவசியம். தொடர Google Play-இலிருந்து அப்டேட் செய்யவும்.';
+
+  @override
+  String get appUpdateStoreInstallRequiredTitle =>
+      'தேவையான Play Store அப்டேட்டை முடிக்கவும்';
+
+  @override
+  String get appUpdateStoreInstallRequiredMessage =>
+      'தேவையான Play Store அப்டேட் நிறுவ தயாராக உள்ளது. இந்த சாதனம் சமீபத்திய ஆதரிக்கப்பட்ட பதிப்பில் இருக்க இப்போது நிறுவலை முடிக்கவும்.';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
@@ -4233,4 +4398,10 @@ class AppLocalizationsTaIn extends AppLocalizationsTa {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'உங்களுக்குள் செயலில் இருக்கும் ஹயர் செய்யப்பட்ட கிக் இருக்கும் போது இந்த பயனரை தடுக்க முடியாது.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }

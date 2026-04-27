@@ -194,6 +194,7 @@ class VihiTextField extends StatelessWidget {
   final TextStyle? style;
   final VoidCallback? onTap;
   final ScrollController? scrollController;
+  final Iterable<String>? autofillHints;
 
   const VihiTextField({
     super.key,
@@ -220,6 +221,7 @@ class VihiTextField extends StatelessWidget {
     this.style,
     this.onTap,
     this.scrollController,
+    this.autofillHints,
   });
 
   @override
@@ -262,6 +264,7 @@ class VihiTextField extends StatelessWidget {
       style: style ?? theme.textTheme.bodyMedium,
       decoration: finalDecoration,
       scrollController: scrollController,
+      autofillHints: autofillHints,
     );
   }
 }

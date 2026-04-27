@@ -11,6 +11,8 @@ import '../../../gig/domain/gig_urgency.dart';
 import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_captions_provider.dart';
 import 'closed_caption_bottom_sheet.dart';
@@ -97,6 +99,19 @@ class VideoPlayerChrome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final displayMode = ref.watch(localizedContentDisplayModeValueProvider);
+    final showOriginalContent = displayMode.showOriginal;
+    final video = this.video;
+    final pool = this.pool;
+    final showOverlay = this.showOverlay;
+    final videoId = video.playbackIdentity.trim();
+    final captionTracks = video.captionTracks.isNotEmpty || videoId.isEmpty
+        ? video.captionTracks
+        : ref.watch(
+            captionTrackOverridesProvider.select(
+              (overrides) => overrides[videoId] ?? const <VideoCaptionTrack>[],
+            ),
+          );
     final bottomSafeInset = includeBottomSafeAreaPadding
         ? MediaQuery.of(context).padding.bottom
         : 0.0;
@@ -128,6 +143,7 @@ class VideoPlayerChrome extends ConsumerWidget {
             ? bottomLeadingOverlayBuilder!(video)
             : VideoPlayerDefaultOverlay(
                 video: video,
+                showOriginalContent: showOriginalContent,
                 onProfileTap: onProfileTap,
                 onHashtagTap: onHashtagTap,
               ));
@@ -186,6 +202,30 @@ class VideoPlayerChrome extends ConsumerWidget {
             ),
           ),
         ),
+        if (showOverlay && video.hasTranslatedContent)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 152,
+            right: 0,
+            child: const LocalizedTranslationEdgeTag(visible: true),
+          ),
+        if (showOverlay)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: overlayBottomOffset,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (captionTracks.isNotEmpty)
+                  _CaptionDisplayOverlay(pool: pool, tracks: captionTracks),
+                Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 80),
+                  child: overlayChild,
+                ),
+              ],
+            ),
+          ),
         Positioned(
           right: 0,
           bottom: overlayBottomOffset + 30,
@@ -200,12 +240,13 @@ class VideoPlayerChrome extends ConsumerWidget {
                 onSave: onSave,
                 onMore: onMore,
               ),
-              if (video.captionTracks.isNotEmpty) ...[
+              if (video.hasPlayableUrl && videoId.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _CCButton(
                   onTap: () => showClosedCaptionBottomSheet(
                     context,
-                    video.captionTracks,
+                    captionTracks,
+                    videoId: videoId,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -213,27 +254,6 @@ class VideoPlayerChrome extends ConsumerWidget {
             ],
           ),
         ),
-        if (showOverlay)
-          Positioned(
-            left: 16,
-            right: 80,
-            bottom: overlayBottomOffset,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [overlayChild],
-            ),
-          ),
-        if (showOverlay && video.captionTracks.isNotEmpty)
-          Positioned(
-            left: 34,
-            right: 96,
-            bottom: overlayBottomOffset + 122,
-            child: _CaptionDisplayOverlay(
-              pool: pool,
-              tracks: video.captionTracks,
-            ),
-          ),
 
         if (video.isGigPost &&
             video.gigSummary != null &&
@@ -338,21 +358,21 @@ class _CCButton extends StatelessWidget {
               color: Colors.transparent,
               border: Border.all(color: Colors.white, width: 1.5),
               borderRadius: BorderRadius.circular(6),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  offset: const Offset(0, 1),
-                  blurRadius: 4,
-                ),
-              ],
             ),
             alignment: Alignment.center,
-            child: const Text(
+            child: Text(
               'CC',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
+                shadows: [
+                  Shadow(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    offset: const Offset(0, 1),
+                    blurRadius: 4,
+                  ),
+                ],
               ),
             ),
           ),
@@ -410,40 +430,122 @@ class _CaptionDisplayOverlay extends ConsumerWidget {
 
         if (buildingText.isEmpty) return const SizedBox.shrink();
 
-        return AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
-          opacity: 1.0,
-          child: Align(
-            alignment: Alignment.center,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 360),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.46),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                buildingText,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  height: 1.35,
-                  letterSpacing: 0.16,
-                  fontWeight: FontWeight.w400,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black54,
-                      offset: Offset(0, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
+        return IgnorePointer(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 180),
+              opacity: 1.0,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  child: _PaddedCaptionText(
+                    text: buildingText,
+                    fontSize: captionsState.fontSize,
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
             ),
           ),
         );
       },
     );
+  }
+}
+
+class _PaddedCaptionText extends StatelessWidget {
+  final String text;
+  final double fontSize;
+
+  const _PaddedCaptionText({required this.text, required this.fontSize});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      color: Colors.white,
+      fontSize: fontSize,
+      height: 1.38,
+      letterSpacing: 0.16,
+      fontWeight: FontWeight.w500,
+      shadows: const [
+        Shadow(color: Colors.black54, offset: Offset(0, 1), blurRadius: 2),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth.clamp(0.0, 360.0).toDouble();
+        final textPainter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textAlign: TextAlign.center,
+          textDirection: Directionality.of(context),
+          maxLines: 3,
+          ellipsis: '...',
+        )..layout(minWidth: maxWidth, maxWidth: maxWidth);
+
+        return SizedBox(
+          width: maxWidth,
+          height:
+              textPainter.height + (_CaptionTextPainter.verticalPadding * 2),
+          child: CustomPaint(
+            painter: _CaptionTextPainter(
+              text: text,
+              style: style,
+              textDirection: Directionality.of(context),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CaptionTextPainter extends CustomPainter {
+  final String text;
+  final TextStyle style;
+  final TextDirection textDirection;
+
+  _CaptionTextPainter({
+    required this.text,
+    required this.style,
+    required this.textDirection,
+  });
+
+  static const horizontalPadding = 8.0;
+  static const verticalPadding = 1.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final textPainter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textAlign: TextAlign.center,
+      textDirection: textDirection,
+      maxLines: 3,
+      ellipsis: '...',
+    )..layout(minWidth: size.width, maxWidth: size.width);
+
+    final backgroundPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.48);
+    for (final line in textPainter.computeLineMetrics()) {
+      final rect = Rect.fromLTWH(
+        line.left - horizontalPadding,
+        verticalPadding + line.baseline - line.ascent - verticalPadding,
+        line.width + (horizontalPadding * 2),
+        line.ascent + line.descent + (verticalPadding * 2),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(3)),
+        backgroundPaint,
+      );
+    }
+
+    textPainter.paint(canvas, const Offset(0, verticalPadding));
+  }
+
+  @override
+  bool shouldRepaint(covariant _CaptionTextPainter oldDelegate) {
+    return oldDelegate.text != text ||
+        oldDelegate.style != style ||
+        oldDelegate.textDirection != textDirection;
   }
 }

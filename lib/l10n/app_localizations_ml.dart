@@ -197,6 +197,41 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
+  String get turnOnCaptions => 'ക്യാപ്ഷനുകൾ ഓൺ ചെയ്യുക';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'വീഡിയോകൾ കാണുമ്പോൾ ക്യാപ്ഷനുകൾ കാണിക്കുക';
+
+  @override
+  String get captionSize => 'ക്യാപ്ഷൻ വലുപ്പം';
+
+  @override
+  String get captionSizeSmall => 'ചെറുത്';
+
+  @override
+  String get captionSizeDefault => 'ഡിഫോൾട്ട്';
+
+  @override
+  String get captionSizeMedium => 'ഇടത്തരം';
+
+  @override
+  String get captionSizeLarge => 'വലുത്';
+
+  @override
+  String get captionSizeExtraLarge => 'വളരെ വലുത്';
+
+  @override
+  String get captionPreview => 'ക്യാപ്ഷൻ പ്രിവ്യൂ';
+
+  @override
+  String get captionsPreparingTitle => 'ക്യാപ്ഷനുകൾ തയ്യാറാക്കുന്നു';
+
+  @override
+  String get captionsPreparingMessage =>
+      'ക്യാപ്ഷനുകൾ തയ്യാറായാൽ ഓപ്ഷനുകൾ ഇവിടെ കാണിക്കും.';
+
+  @override
   String get helpSupport => 'സഹായവും പിന്തുണയും';
 
   @override
@@ -430,41 +465,41 @@ class AppLocalizationsMl extends AppLocalizations {
   String get searchInbox => 'ഇൻബോക്സിൽ തിരയുക...';
 
   @override
-  String get inboxFilterAll => 'All';
+  String get inboxFilterAll => 'എല്ലാം';
 
   @override
-  String get inboxFilterUnread => 'Unread';
+  String get inboxFilterUnread => 'വായിക്കാത്തത്';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
+  String get inboxFilterGigs => 'ഗിഗുകൾ';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
+  String get inboxWorkflowQuoteAccepted => 'ക്വോട്ട് സ്വീകരിച്ചു';
 
   @override
-  String get inboxWorkflowHired => 'Hired';
+  String get inboxWorkflowHired => 'ഹയർ ചെയ്തു';
 
   @override
-  String get inboxWorkflowStartRequested => 'Start requested';
+  String get inboxWorkflowStartRequested => 'ആരംഭിക്കാൻ അഭ്യർത്ഥിച്ചു';
 
   @override
-  String get inboxWorkflowInProgress => 'In progress';
+  String get inboxWorkflowInProgress => 'നടന്നുകൊണ്ടിരിക്കുന്നു';
 
   @override
-  String get inboxWorkflowCompletionRequested => 'Completion requested';
+  String get inboxWorkflowCompletionRequested => 'പൂർത്തിയാക്കാൻ അഭ്യർത്ഥിച്ചു';
 
   @override
-  String get inboxWorkflowReviewPending => 'Review pending';
+  String get inboxWorkflowReviewPending => 'റിവ്യൂ ബാക്കി';
 
   @override
-  String get inboxWorkflowCancellationPending => 'Cancellation pending';
+  String get inboxWorkflowCancellationPending => 'റദ്ദാക്കൽ ബാക്കി';
 
   @override
-  String get inboxWorkflowGigUpdate => 'Gig update';
+  String get inboxWorkflowGigUpdate => 'ഗിഗ് അപ്ഡേറ്റ്';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count active gigs';
+    return '$count സജീവ ഗിഗുകൾ';
   }
 
   @override
@@ -909,13 +944,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get appUpdateDownloadPatch => 'ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക';
 
   @override
-  String get appUpdateInstallNow => 'Install now';
+  String get appUpdateInstallNow => 'ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക';
 
   @override
-  String get appUpdateRequiredFromPlayStore => 'Required from Play Store';
+  String get appUpdateRequiredFromPlayStore => 'Play Storeൽ നിന്ന് ആവശ്യമാണ്';
 
   @override
-  String get appUpdatePatchForCurrentVersion => 'Patch for current version';
+  String get appUpdatePatchForCurrentVersion => 'നിലവിലെ പതിപ്പിനുള്ള പാച്ച്';
 
   @override
   String get appUpdateShorebirdOutdated => 'പാച്ച് ലഭ്യമാണ്';
@@ -951,15 +986,15 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get appUpdateStoreRequiredCardMessage =>
-      'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.';
+      'Play Storeൽ പുതിയ നിർബന്ധിത പതിപ്പ് ലഭ്യമാണ്. പാച്ചുകളേക്കാൾ സ്റ്റോർ റിലീസുകൾ മുന്നിൽ നിൽക്കാൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക.';
 
   @override
   String get appUpdateStoreInProgressCardMessage =>
-      'The required Play Store update is already in progress. Keep the app open until it finishes.';
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നതുവരെ ആപ്പ് തുറന്നുവെക്കുക.';
 
   @override
   String get appUpdateStoreInstallReadyCardMessage =>
-      'The required Play Store update is ready to finish installing.';
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ പൂർത്തിയാക്കാൻ തയ്യാറാണ്.';
 
   @override
   String get appUpdateInProgressMessage =>
@@ -971,37 +1006,37 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get appUpdatePatchAvailableMessage =>
-      'A patch is available for the version already installed on this device.';
+      'ഈ ഉപകരണത്തിൽ ഇതിനകം ഇൻസ്റ്റാൾ ചെയ്തിരിക്കുന്ന പതിപ്പിനായി ഒരു പാച്ച് ലഭ്യമാണ്.';
 
   @override
   String get appUpdatePatchReadyAutoRestartMessage =>
-      'The patch is ready. Restart now and the app will relaunch automatically.';
+      'പാച്ച് തയ്യാറാണ്. ഇപ്പോൾ റീസ്റ്റാർട്ട് ചെയ്താൽ ആപ്പ് സ്വയം വീണ്ടും ആരംഭിക്കും.';
 
   @override
-  String get appUpdateCloseAppToApply => 'Close app to apply';
+  String get appUpdateCloseAppToApply => 'പ്രയോഗിക്കാൻ ആപ്പ് അടയ്ക്കുക';
 
   @override
   String get appUpdateReopenManuallyMessage =>
-      'Update downloaded. Close and reopen the app to apply it.';
+      'അപ്ഡേറ്റ് ഡൗൺലോഡ് ചെയ്തു. ഇത് പ്രയോഗിക്കാൻ ആപ്പ് അടച്ച് വീണ്ടും തുറക്കുക.';
 
   @override
   String get appUpdateOpenStoreMessage =>
       'പ്ലേ സ്റ്റോറിൽ നിന്ന് ആപ്പിന്റെ ഏറ്റവും പുതിയ പതിപ്പ് നേടുക.';
 
   @override
-  String get appUpdateStoreRequiredTitle => 'Required from Play Store';
+  String get appUpdateStoreRequiredTitle => 'Play Storeൽ നിന്ന് ആവശ്യമാണ്';
 
   @override
   String get appUpdateStoreRequiredMessage =>
-      'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.';
+      'ഈ ആപ്പിന് ശരിയായ അപ്ഡേറ്റുകൾ തുടർന്നും ലഭിക്കാൻ പുതിയ സ്റ്റോർ പതിപ്പ് ആവശ്യമാണ്. തുടരാൻ Google Playയിൽ നിന്ന് അപ്ഡേറ്റ് ചെയ്യുക.';
 
   @override
   String get appUpdateStoreInstallRequiredTitle =>
-      'Finish required Play Store update';
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് പൂർത്തിയാക്കുക';
 
   @override
   String get appUpdateStoreInstallRequiredMessage =>
-      'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.';
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറാണ്. ഈ ഉപകരണം ഏറ്റവും പുതിയ പിന്തുണയുള്ള പതിപ്പിൽ നിലനിർത്താൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ പൂർത്തിയാക്കുക.';
 
   @override
   String get appUpdateUnsupportedBuildTitle => 'ഈ ബിൽഡിൽ അപ്ഡേറ്റുകൾ ലഭ്യമല്ല';
@@ -2160,6 +2195,12 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'നിങ്ങൾക്കിടയിൽ സജീവമായ ഹയർ ചെയ്ത ഗിഗ് ഉള്ളപ്പോൾ ഈ ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്യാൻ കഴിയില്ല.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
 
 /// The translations for Malayalam, as used in India (`ml_IN`).
@@ -2355,6 +2396,41 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
   }
 
   @override
+  String get turnOnCaptions => 'ക്യാപ്ഷനുകൾ ഓൺ ചെയ്യുക';
+
+  @override
+  String get showCaptionsWhileWatchingVideos =>
+      'വീഡിയോകൾ കാണുമ്പോൾ ക്യാപ്ഷനുകൾ കാണിക്കുക';
+
+  @override
+  String get captionSize => 'ക്യാപ്ഷൻ വലുപ്പം';
+
+  @override
+  String get captionSizeSmall => 'ചെറുത്';
+
+  @override
+  String get captionSizeDefault => 'ഡിഫോൾട്ട്';
+
+  @override
+  String get captionSizeMedium => 'ഇടത്തരം';
+
+  @override
+  String get captionSizeLarge => 'വലുത്';
+
+  @override
+  String get captionSizeExtraLarge => 'വളരെ വലുത്';
+
+  @override
+  String get captionPreview => 'ക്യാപ്ഷൻ പ്രിവ്യൂ';
+
+  @override
+  String get captionsPreparingTitle => 'ക്യാപ്ഷനുകൾ തയ്യാറാക്കുന്നു';
+
+  @override
+  String get captionsPreparingMessage =>
+      'ക്യാപ്ഷനുകൾ തയ്യാറായാൽ ഓപ്ഷനുകൾ ഇവിടെ കാണിക്കും.';
+
+  @override
   String get helpSupport => 'സഹായവും പിന്തുണയും';
 
   @override
@@ -2586,6 +2662,44 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get searchInbox => 'ഇൻബോക്സിൽ തിരയുക...';
+
+  @override
+  String get inboxFilterAll => 'എല്ലാം';
+
+  @override
+  String get inboxFilterUnread => 'വായിക്കാത്തത്';
+
+  @override
+  String get inboxFilterGigs => 'ഗിഗുകൾ';
+
+  @override
+  String get inboxWorkflowQuoteAccepted => 'ക്വോട്ട് സ്വീകരിച്ചു';
+
+  @override
+  String get inboxWorkflowHired => 'ഹയർ ചെയ്തു';
+
+  @override
+  String get inboxWorkflowStartRequested => 'ആരംഭിക്കാൻ അഭ്യർത്ഥിച്ചു';
+
+  @override
+  String get inboxWorkflowInProgress => 'നടന്നുകൊണ്ടിരിക്കുന്നു';
+
+  @override
+  String get inboxWorkflowCompletionRequested => 'പൂർത്തിയാക്കാൻ അഭ്യർത്ഥിച്ചു';
+
+  @override
+  String get inboxWorkflowReviewPending => 'റിവ്യൂ ബാക്കി';
+
+  @override
+  String get inboxWorkflowCancellationPending => 'റദ്ദാക്കൽ ബാക്കി';
+
+  @override
+  String get inboxWorkflowGigUpdate => 'ഗിഗ് അപ്ഡേറ്റ്';
+
+  @override
+  String inboxWorkflowActiveGigs(int count) {
+    return '$count സജീവ ഗിഗുകൾ';
+  }
 
   @override
   String get typeAMessage => 'സന്ദേശം ടൈപ്പ് ചെയ്യുക...';
@@ -3029,6 +3143,15 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
   String get appUpdateDownloadPatch => 'ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക';
 
   @override
+  String get appUpdateInstallNow => 'ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക';
+
+  @override
+  String get appUpdateRequiredFromPlayStore => 'Play Storeൽ നിന്ന് ആവശ്യമാണ്';
+
+  @override
+  String get appUpdatePatchForCurrentVersion => 'നിലവിലെ പതിപ്പിനുള്ള പാച്ച്';
+
+  @override
   String get appUpdateShorebirdOutdated => 'പാച്ച് ലഭ്യമാണ്';
 
   @override
@@ -3061,6 +3184,18 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
       'ആപ്പിന്റെ പുതിയ പതിപ്പ് തയ്യാറാണ്. എല്ലാം പുതുക്കിയ നിലയിൽ നിലനിർത്താൻ ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക.';
 
   @override
+  String get appUpdateStoreRequiredCardMessage =>
+      'Play Storeൽ പുതിയ നിർബന്ധിത പതിപ്പ് ലഭ്യമാണ്. പാച്ചുകളേക്കാൾ സ്റ്റോർ റിലീസുകൾ മുന്നിൽ നിൽക്കാൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക.';
+
+  @override
+  String get appUpdateStoreInProgressCardMessage =>
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നതുവരെ ആപ്പ് തുറന്നുവെക്കുക.';
+
+  @override
+  String get appUpdateStoreInstallReadyCardMessage =>
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ പൂർത്തിയാക്കാൻ തയ്യാറാണ്.';
+
+  @override
   String get appUpdateInProgressMessage =>
       'നിങ്ങളുടെ അപ്ഡേറ്റ് തയ്യാറാക്കുകയാണ്. അത് പൂർത്തിയാകുന്നതുവരെ ആപ്പ് തുറന്നുവെക്കുക.';
 
@@ -3069,8 +3204,38 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
       'അപ്ഡേറ്റ് ഡൗൺലോഡ് ചെയ്തു. ഇൻസ്റ്റാളേഷൻ പൂർത്തിയാക്കാൻ ആപ്പ് വീണ്ടും ആരംഭിക്കുക.';
 
   @override
+  String get appUpdatePatchAvailableMessage =>
+      'ഈ ഉപകരണത്തിൽ ഇതിനകം ഇൻസ്റ്റാൾ ചെയ്തിരിക്കുന്ന പതിപ്പിനായി ഒരു പാച്ച് ലഭ്യമാണ്.';
+
+  @override
+  String get appUpdatePatchReadyAutoRestartMessage =>
+      'പാച്ച് തയ്യാറാണ്. ഇപ്പോൾ റീസ്റ്റാർട്ട് ചെയ്താൽ ആപ്പ് സ്വയം വീണ്ടും ആരംഭിക്കും.';
+
+  @override
+  String get appUpdateCloseAppToApply => 'പ്രയോഗിക്കാൻ ആപ്പ് അടയ്ക്കുക';
+
+  @override
+  String get appUpdateReopenManuallyMessage =>
+      'അപ്ഡേറ്റ് ഡൗൺലോഡ് ചെയ്തു. ഇത് പ്രയോഗിക്കാൻ ആപ്പ് അടച്ച് വീണ്ടും തുറക്കുക.';
+
+  @override
   String get appUpdateOpenStoreMessage =>
       'പ്ലേ സ്റ്റോറിൽ നിന്ന് ആപ്പിന്റെ ഏറ്റവും പുതിയ പതിപ്പ് നേടുക.';
+
+  @override
+  String get appUpdateStoreRequiredTitle => 'Play Storeൽ നിന്ന് ആവശ്യമാണ്';
+
+  @override
+  String get appUpdateStoreRequiredMessage =>
+      'ഈ ആപ്പിന് ശരിയായ അപ്ഡേറ്റുകൾ തുടർന്നും ലഭിക്കാൻ പുതിയ സ്റ്റോർ പതിപ്പ് ആവശ്യമാണ്. തുടരാൻ Google Playയിൽ നിന്ന് അപ്ഡേറ്റ് ചെയ്യുക.';
+
+  @override
+  String get appUpdateStoreInstallRequiredTitle =>
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് പൂർത്തിയാക്കുക';
+
+  @override
+  String get appUpdateStoreInstallRequiredMessage =>
+      'ആവശ്യമായ Play Store അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറാണ്. ഈ ഉപകരണം ഏറ്റവും പുതിയ പിന്തുണയുള്ള പതിപ്പിൽ നിലനിർത്താൻ ഇപ്പോൾ ഇൻസ്റ്റാൾ പൂർത്തിയാക്കുക.';
 
   @override
   String get appUpdateUnsupportedBuildTitle => 'ഈ ബിൽഡിൽ അപ്ഡേറ്റുകൾ ലഭ്യമല്ല';
@@ -4229,4 +4394,10 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
   @override
   String get chatBlockRestrictedByWorkflow =>
       'നിങ്ങൾക്കിടയിൽ സജീവമായ ഹയർ ചെയ്ത ഗിഗ് ഉള്ളപ്പോൾ ഈ ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്യാൻ കഴിയില്ല.';
+
+  @override
+  String get seeOriginal => 'See original';
+
+  @override
+  String get seeTranslated => 'See translated';
 }
