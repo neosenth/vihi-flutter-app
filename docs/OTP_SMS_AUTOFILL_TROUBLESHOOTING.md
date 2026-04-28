@@ -1,30 +1,78 @@
-# OTP SMS autofill – troubleshooting (Android)
+# OTP SMS Autofill Troubleshooting
 
-If the “Allow app to read this message?” dialog does not appear or the OTP is not auto-filled on Android, check the following.
+## Android Listener Order
 
-## 1. SMS format (Google User Consent API)
+The OTP screen starts Android listeners in this order:
 
-The SMS must contain a **4–10 character alphanumeric string with at least one number**. Our production format (“Your Neosenth verification code is 149800…”) qualifies. Ensure the **exact** SMS body from your gateway is not altered (no extra formatting that could break detection).
+1. SMS Retriever, which can fill the OTP without a consent overlay when the SMS has the correct Android app hash.
+2. SMS User Consent, which asks the user to allow reading one SMS if Retriever fails or times out.
+3. Manual entry, which must always remain usable.
 
-## 2. Sender not in contacts
+Expected debug logs:
 
-Many implementations only trigger when the SMS is **not from a number in the device’s contacts**. If the OTP sender (gateway/short code) is saved as a contact, the consent flow may never run.
+- `OTP SMS: starting Retriever listener on OTP screen`
+- `OTP SMS: received code via Retriever`
+- `OTP SMS: Retriever error (timeout or cancelled) ...`
+- `OTP SMS: starting User Consent fallback listener`
+- `OTP SMS: received code via User Consent`
 
-**Action:** For testing, remove the OTP sender from contacts or use a test number that is not in contacts.
+## Cross-Platform SMS Format
 
-## 3. Google Play Services
+Use one SMS format per environment:
 
-Ensure **Google Play Services** is up to date on the device. The SMS User Consent API depends on it.
+```text
+Use this Vihi verification code.
+ANDROID_APP_HASH
+@vihi.neosenth.com #OTP_CODE
+```
 
-## 4. Listener timing
+Production example:
 
-The app starts listening when the **OTP screen** is shown (after navigating from the phone screen). When the SMS arrives, Android shows “Allow app to read this message?”. If the SMS arrived before the OTP screen was visible, use **Resend** to request a new code and start listening again.
+```text
+Use this Vihi verification code.
+FA+9qCX9VSu
+@vihi.neosenth.com #123456
+```
 
-## 5. Debug logs
+For dev/staging, use the dev domain and the hash for that build:
 
-- **Dart:** In debug builds, look for `OTP SMS: starting User Consent listener on OTP screen` and `OTP SMS: received code via User Consent` in the console. Errors show as `OTP SMS: User Consent error (timeout or cancelled)`.
-- **Android:** In logcat, filter by the plugin tag for User Consent / Retriever events.
+```text
+Use this Vihi verification code.
+DEV_OR_STAGING_ANDROID_APP_HASH
+@dev.vihi.neosenth.com #123456
+```
 
-## 6. Fallback
+This single format works for both platforms:
 
-Manual OTP entry and keyboard autofill (when the system suggests the code) remain available. The app uses the **otp_autofill** package with the Android SMS User Consent API (no app hash required in the SMS).
+- Android SMS Retriever uses the app hash.
+- Android SMS User Consent can still detect the 6-digit code.
+- iOS uses the final `@domain #code` line for domain-bound AutoFill.
+
+## Android Checks
+
+- The app hash must match the exact package/signing certificate of the installed build.
+- Production builds distributed by Google Play must use the Play app signing certificate hash.
+- The SMS must be delivered after the OTP screen starts listening.
+- The delivered SMS should contain exactly one 6-digit code.
+- Google Play Services must be installed and up to date.
+- If User Consent is needed, the SMS sender should not be saved in the device contacts.
+
+## iOS Checks
+
+- The OTP field must keep `AutofillHints.oneTimeCode`.
+- The app entitlements must include `webcredentials:vihi.neosenth.com` and `webcredentials:dev.vihi.neosenth.com`.
+- The served AASA file must include `webcredentials.apps` with the app ID.
+- The final SMS line must be `@vihi.neosenth.com #123456` for production or `@dev.vihi.neosenth.com #123456` for dev.
+
+## Provider and DLT Checks
+
+- Confirm the approved 2Factor/DLT template preserves the three-line format.
+- Do not register `<#>` or any other angle-bracket markup on Jio DLT; Android SMS Retriever uses the app hash line.
+- Confirm 2Factor does not rewrite the Android hash line or append another numeric code.
+- If Jio rejects another special character, check whether it is the literal Android app hash, `@`, or `#`; do not alter the hash value because Android requires an exact match.
+- Confirm the delivered SMS is under 140 bytes.
+- Keep using `NEOSENTH_OTP` unless provider approval requires a new template name and corresponding `SMS_OTP_*_TEMPLATE` env updates.
+
+## Fallback Behavior
+
+If Retriever cannot read the SMS, the app starts User Consent fallback after the Retriever failure/timeout callback. If no automatic path fills the OTP, the user can still type the code manually and continue.

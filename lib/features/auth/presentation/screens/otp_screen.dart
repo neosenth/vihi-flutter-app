@@ -29,6 +29,8 @@ class OtpScreen extends ConsumerStatefulWidget {
 /// Regex to extract 6-digit OTP from SMS body (e.g. "Your code is 149800...").
 final _otpCodeRegex = RegExp(r'\d{6}');
 
+enum _OtpListenMode { retriever, userConsent }
+
 class _OtpScreenState extends ConsumerState<OtpScreen> {
   final _otpController = TextEditingController();
   late final PinInputController _pinInputController;
@@ -38,6 +40,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   bool _canResend = false;
   bool _timerInitialized = false;
   bool _otpListenInProgress = false;
+  _OtpListenMode? _otpListenMode;
+  int _otpListenSession = 0;
   late final OTPInteractor _otpInteractor;
 
   @override
@@ -47,7 +51,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _otpInteractor = OTPInteractor();
     if (Platform.isAndroid) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _startOtpUserConsentListener(),
+        (_) => _startOtpAutoFetchListener(),
       );
     }
   }
@@ -72,31 +76,99 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
   }
 
-  /// Starts listening for OTP via Android SMS User Consent API (otp_autofill).
-  /// Shows "Allow app to read this message?" when SMS arrives. Called when OTP screen is shown and on Resend.
-  void _startOtpUserConsentListener() {
+  bool _applyOtpFromSms(String source, String? message) {
+    final match = message != null ? _otpCodeRegex.firstMatch(message) : null;
+    final code = match?.group(0);
+    if (code == null || code.length != 6) return false;
+
+    debugPrint('OTP SMS: received code via $source');
+    ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
+    _otpController.text = code;
+    setState(() {});
+    return true;
+  }
+
+  Future<void> _startOtpUserConsentFallbackAfterStoppingRetriever(
+    int expectedSession,
+  ) async {
+    try {
+      await _otpInteractor.stopListenForCode();
+    } catch (e) {
+      debugPrint('OTP SMS: failed to stop Retriever before fallback $e');
+    }
+    if (!mounted || _otpListenSession != expectedSession) return;
+    _startOtpUserConsentFallbackListener();
+  }
+
+  /// Starts Android OTP auto-fetch with SMS Retriever first, then falls back to
+  /// the current SMS User Consent flow if Retriever cannot produce a code.
+  void _startOtpAutoFetchListener() {
     if (!Platform.isAndroid || _otpListenInProgress) return;
     _otpListenInProgress = true;
-    debugPrint('OTP SMS: starting User Consent listener on OTP screen');
+    _otpListenMode = _OtpListenMode.retriever;
+    final listenSession = ++_otpListenSession;
+    debugPrint('OTP SMS: starting Retriever listener on OTP screen');
     _otpInteractor
-        .startListenUserConsent()
+        .startListenRetriever()
         .then((String? message) {
-          if (!mounted) return;
+          if (!mounted ||
+              _otpListenMode != _OtpListenMode.retriever ||
+              _otpListenSession != listenSession) {
+            return;
+          }
           _otpListenInProgress = false;
-          final match = message != null
-              ? _otpCodeRegex.firstMatch(message)
-              : null;
-          final code = match?.group(0);
-          if (code != null && code.length == 6) {
-            debugPrint('OTP SMS: received code via User Consent');
-            ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
-            _otpController.text = code;
-            setState(() {});
+          _otpListenMode = null;
+          final didApplyCode = _applyOtpFromSms('Retriever', message);
+          if (!didApplyCode) {
+            unawaited(
+              _startOtpUserConsentFallbackAfterStoppingRetriever(listenSession),
+            );
           }
         })
         .catchError((Object e) {
+          debugPrint('OTP SMS: Retriever error (timeout or cancelled) $e');
+          if (!mounted ||
+              _otpListenMode != _OtpListenMode.retriever ||
+              _otpListenSession != listenSession) {
+            return;
+          }
+          _otpListenInProgress = false;
+          _otpListenMode = null;
+          unawaited(
+            _startOtpUserConsentFallbackAfterStoppingRetriever(listenSession),
+          );
+        });
+  }
+
+  /// Fallback listener via Android SMS User Consent API (otp_autofill).
+  /// Shows "Allow app to read this message?" when SMS arrives.
+  void _startOtpUserConsentFallbackListener() {
+    if (!Platform.isAndroid || _otpListenInProgress) return;
+    _otpListenInProgress = true;
+    _otpListenMode = _OtpListenMode.userConsent;
+    final listenSession = ++_otpListenSession;
+    debugPrint('OTP SMS: starting User Consent fallback listener');
+    _otpInteractor
+        .startListenUserConsent()
+        .then((String? message) {
+          if (!mounted ||
+              _otpListenMode != _OtpListenMode.userConsent ||
+              _otpListenSession != listenSession) {
+            return;
+          }
+          _otpListenInProgress = false;
+          _otpListenMode = null;
+          _applyOtpFromSms('User Consent', message);
+        })
+        .catchError((Object e) {
           debugPrint('OTP SMS: User Consent error (timeout or cancelled) $e');
-          if (mounted) setState(() => _otpListenInProgress = false);
+          if (mounted &&
+              _otpListenMode == _OtpListenMode.userConsent &&
+              _otpListenSession == listenSession) {
+            _otpListenInProgress = false;
+            _otpListenMode = null;
+            setState(() {});
+          }
         });
   }
 
@@ -104,6 +176,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   void dispose() {
     if (Platform.isAndroid) {
       _otpInteractor.stopListenForCode();
+      _otpListenMode = null;
+      _otpListenSession++;
     }
     _otpController.dispose();
     _pinInputController.dispose();
@@ -267,9 +341,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         VihiPressable(
                           onTap: () async {
                             if (Platform.isAndroid) {
-                              _otpInteractor.stopListenForCode();
                               _otpListenInProgress = false;
-                              _startOtpUserConsentListener();
+                              _otpListenMode = null;
+                              _otpListenSession++;
+                              try {
+                                await _otpInteractor.stopListenForCode();
+                              } catch (e) {
+                                debugPrint(
+                                  'OTP SMS: failed to stop listener before resend $e',
+                                );
+                              }
+                              if (!mounted) return;
+                              _startOtpAutoFetchListener();
                             }
                             await ref
                                 .read(phoneAuthProvider.notifier)

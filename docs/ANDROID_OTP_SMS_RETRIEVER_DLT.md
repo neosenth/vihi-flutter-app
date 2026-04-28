@@ -1,133 +1,107 @@
-# Android OTP Autofill, SMS Retriever, and India DLT Notes
+# Cross-Platform OTP SMS Autofill and DLT Notes
 
 ## Current Decision
 
-This codebase keeps the existing Android OTP flow for now:
+The app now uses this OTP autofill order:
 
-- Android continues to use SMS User Consent via `otp_autofill`
-- iOS/keyboard autofill improvements can still work through `AutofillHints.oneTimeCode`
-- true Android no-overlay OTP autofill is intentionally **not** implemented in this pass
+1. Android SMS Retriever, for zero-click autofill when the SMS contains the correct app hash.
+2. Android SMS User Consent, as fallback if Retriever fails or times out.
+3. iOS system OTP AutoFill through `AutofillHints.oneTimeCode` and domain-bound SMS.
+4. Manual OTP entry on both platforms.
 
-The main reason is India DLT sensitivity around changing the fixed SMS body.
+The backend, proto, and NATS payload stay unchanged. `vihi-user-service` still publishes the `NEOSENTH_OTP` template name plus the OTP code, and `vihi-comms-service` still sends through the 2Factor OTP template endpoint.
 
-## Why No-Overlay Android Autofill Needs More Work
+## One SMS Format for Android and iOS
 
-Android has two relevant SMS autofill paths:
-
-1. SMS User Consent
-   - does not require app hash in the SMS
-   - shows the separate user consent overlay before the app can read the message
-
-2. SMS Retriever
-   - can autofill without the separate consent overlay
-   - requires the SMS body to include the Android app hash
-   - requires the OTP SMS text to follow Retriever-compatible formatting
-
-The app currently uses User Consent. To remove the separate overlay, the app would need to move to SMS Retriever as the primary Android path.
-
-## Why India DLT Is a Likely Blocker
-
-For India-originated OTP/service SMS traffic, changing the fixed SMS text usually means changing the registered content template.
-
-Adding the Android app hash is not just a runtime variable swap in the current flow. It typically changes the fixed body format, for example:
+Do not send separate Android and iOS messages. Use one environment-specific SMS body that satisfies both platforms:
 
 ```text
-<#> Your ViHi code is 123456.
-ABCDefGhIJK
+Use this Vihi verification code.
+ANDROID_APP_HASH
+@vihi.neosenth.com #OTP_CODE
 ```
 
-That makes DLT review/reapproval the safe assumption before rollout in India.
-
-Because of that, this project is leaving the current Android OTP reading path unchanged until the DLT/template change is approved by the messaging/compliance side.
-
-## Current App / Backend Shape
-
-### Flutter app
-
-- OTP screen: `lib/features/auth/presentation/screens/otp_screen.dart`
-- Current Android listener: `OTPInteractor.startListenUserConsent()`
-- OTP package: `otp_autofill`
-
-### User service
-
-- Send phone login OTP: `vihi-user-service/internal/service/user.go`
-- NATS SMS publisher: `vihi-user-service/pkg/nats/publisher.go`
-
-### Comms service
-
-- SMS template config: `vihi-comms-service/src/config/templates.config.ts`
-- SMS sending service: `vihi-comms-service/src/services/sms.service.ts`
-
-The current SMS OTP flow uses the 2Factor OTP endpoint and only sends the OTP value plus the configured template name.
-
-## Future Change Required for SMS Retriever
-
-When DLT/template approval is ready, the Android no-overlay OTP project should include all of the following:
-
-1. Flutter app changes
-   - switch Android primary listener from `startListenUserConsent()` to `startListenRetriever()`
-   - keep manual entry as fallback
-   - keep `AutofillHints.oneTimeCode` on the OTP field
-
-2. SMS template changes
-   - create or update an India-approved DLT template whose fixed text includes the Retriever-compatible body format
-   - ensure the SMS contains exactly one OTP code sequence
-   - ensure the SMS includes the Android app hash on its own line or in the approved format used by the provider
-
-3. Backend / comms changes
-   - extend the SMS notification payload so the comms layer can inject the correct app hash per environment
-   - or switch from the current provider OTP endpoint to a path that supports the exact Retriever-formatted final SMS body
-   - keep separate hashes/templates for dev, staging, and production if app signatures differ
-
-4. QA changes
-   - verify autofill on a real Android device, not only emulator/manual entry
-   - verify that resend still works
-   - verify India DLT-approved content matches the actual delivered SMS exactly
-
-## Example Retriever-Compatible SMS
-
-Example format only:
+Production example:
 
 ```text
-<#> Your ViHi code is 123456.
+Use this Vihi verification code.
 FA+9qCX9VSu
+@vihi.neosenth.com #123456
+```
+
+Dev/staging example:
+
+```text
+Use this Vihi verification code.
+DEV_OR_STAGING_ANDROID_APP_HASH
+@dev.vihi.neosenth.com #123456
 ```
 
 Notes:
 
-- `123456` is the OTP
-- `FA+9qCX9VSu` is the Android app hash example
-- the exact body must match what is approved and delivered through the SMS provider
+- `OTP_CODE` is the 6-digit OTP placeholder controlled by 2Factor.
+- `ANDROID_APP_HASH` is signing-specific and must be captured from the target build/signing certificate.
+- Production must use the Google Play app signing certificate hash, not a local debug hash.
+- The final SMS must be under 140 bytes for SMS Retriever.
+- Keep exactly one 6-digit OTP in the body; the first line intentionally does not repeat the OTP.
+- The last line must keep Apple's domain-bound format: `@domain #code`.
 
-## How to Collect the Android App Hash Later
+## 2Factor and India DLT Requirements
 
-When this work is resumed:
+Register or update the `NEOSENTH_OTP` 2Factor/DLT template so the delivered SMS body exactly matches the format above for the target environment.
 
-1. Add a temporary debug path in the app or use the existing `OTPInteractor.getAppSignature()`
-2. Capture the hash from a build signed the same way as the target environment
-3. Store the environment mapping clearly, for example:
-   - debug/dev hash
-   - staging hash
-   - production hash
-4. Validate the delivered SMS includes the expected hash exactly
+Checklist for provider approval:
 
-Do not assume the same hash works across all signing setups.
+- Do not include `<#>` or any angle-bracket markup in Jio DLT templates; SMS Retriever still works from the Android app hash line.
+- Preserve the Android hash as its own line.
+- Preserve the final `@domain #OTP_CODE` line.
+- Verify the provider does not append extra OTP text, signatures, or branding that adds another 6-digit code.
+- Verify the approved DLT body and the actually delivered SMS are identical except for the OTP variable.
+- If Jio rejects another special character, check whether it is the literal Android app hash, `@`, or `#`; do not alter the hash value because Android requires an exact match.
 
-## QA Checklist for the Future Rollout
+If provider approval requires a new template name, update the environment variables that point to SMS OTP templates, such as `SMS_OTP_VERIFICATION_TEMPLATE`, `SMS_OTP_SET_PHONE_TEMPLATE`, and `SMS_OTP_PASSWORD_CHANGE_TEMPLATE`.
 
-- Android OTP autofills without the consent overlay
-- OTP still works when autofill fails and user enters the code manually
-- resend flow still starts a fresh listener correctly
-- India DLT-approved content matches the final delivered SMS body
-- provider does not strip or rewrite the hash line
-- iOS still offers keyboard one-time-code autofill
+## App and Service Touchpoints
 
-## Risks / Fallbacks
+Flutter app:
 
-If DLT approval or provider template support is not ready:
+- OTP screen: `lib/features/auth/presentation/screens/otp_screen.dart`
+- Android primary listener: `OTPInteractor.startListenRetriever()`
+- Android fallback listener: `OTPInteractor.startListenUserConsent()`
+- iOS keyboard autofill: `AutofillHints.oneTimeCode`
 
-- keep the current Android User Consent flow
-- do not partially switch only the app-side listener
-- keep manual entry and resend as the supported fallback
+Domain association:
 
-Switching Flutter to SMS Retriever without matching SMS-template delivery will make Android autofill fail silently.
+- iOS entitlements include `applinks:` and `webcredentials:` for `vihi.neosenth.com` and `dev.vihi.neosenth.com`.
+- `vihi-share-link-service` serves AASA with both `applinks` and `webcredentials`.
+
+Backend/comms:
+
+- User service publisher: `vihi-user-service/pkg/nats/publisher.go`
+- Comms SMS sender: `vihi-comms-service/src/services/sms.service.ts`
+- SMS template config: `vihi-comms-service/src/config/templates.config.ts`
+
+## Android App Hash Collection
+
+For each environment:
+
+1. Build/sign the app exactly as that environment will be distributed.
+2. Use `OTPInteractor.getAppSignature()` in a temporary debug path or compute the hash from the package name and signing certificate.
+3. Record the mapping:
+   - package: `com.neosenth.vihi`
+   - signing source: debug, internal, Play app signing, etc.
+   - hash value
+   - SMS domain: `vihi.neosenth.com` or `dev.vihi.neosenth.com`
+4. Put the matching hash into the 2Factor/DLT template for that environment.
+
+Do not assume one hash works across debug, internal testing, and Play production builds.
+
+## QA Checklist
+
+- Android real device receives the SMS and fills the OTP without the consent overlay.
+- Android logs show `OTP SMS: starting Retriever listener on OTP screen` and `OTP SMS: received code via Retriever`.
+- If Retriever fails or times out, logs show `OTP SMS: starting User Consent fallback listener`.
+- Manual OTP entry still verifies successfully.
+- Resend stops the old listener and starts a fresh Retriever listener before requesting the new OTP.
+- iOS real device shows the OTP suggestion above the keyboard for the domain-bound SMS.
+- The delivered SMS body matches the approved provider/DLT template exactly.

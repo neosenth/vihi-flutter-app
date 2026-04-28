@@ -6,6 +6,8 @@
 	<array>
 		<string>applinks:vihi.neosenth.com</string>
 		<string>applinks:dev.vihi.neosenth.com</string>
+		<string>webcredentials:vihi.neosenth.com</string>
+		<string>webcredentials:dev.vihi.neosenth.com</string>
 	</array>
 </dict>
 </plist>
