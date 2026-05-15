@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -56,8 +57,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
           onPressed: () {
             if (widget.fromProfile) {
               context.go(AppRoutes.settings);
-            } else {
+            } else if (context.canPop()) {
               context.pop();
+            } else {
+              SystemNavigator.pop();
             }
           },
         ),

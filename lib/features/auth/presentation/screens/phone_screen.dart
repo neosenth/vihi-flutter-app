@@ -1,5 +1,3 @@
-// Google Sign-In is temporarily disabled.
-// import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +5,6 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../shared/widgets/vihi_phone_field.dart';
 
 import '../../../../app.dart';
-// import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../data/services/phone_number_hint_service.dart';
@@ -30,6 +27,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   VihiPhoneFieldValue? _phoneFieldValue;
   bool _autoPhoneHintAttempted = false;
   bool _phoneHintInFlight = false;
+  bool _autoSubmitNextPhoneChange = false;
+  String? _lastAutoSubmittedPhoneNumber;
 
   @override
   void initState() {
@@ -46,9 +45,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     super.dispose();
   }
 
-  void _sendOtp() {
-    if (_phoneFieldValue?.isValid != true) return;
-    ref.read(phoneAuthProvider.notifier).sendOtp(_phoneFieldValue!.e164);
+  void _sendOtp([VihiPhoneFieldValue? phoneValue]) {
+    final value = phoneValue ?? _phoneFieldValue;
+    if (value == null || !value.isValid) return;
+    if (ref.read(phoneAuthProvider).isLoading) return;
+    ref.read(phoneAuthProvider.notifier).sendOtp(value.e164);
   }
 
   bool get _isPhoneFieldEmpty =>
@@ -84,8 +85,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     }
 
     if (result.hasSelectedPhoneNumber) {
+      _autoSubmitNextPhoneChange = true;
       final applied = _phoneFieldController.setPhoneNumber(result.phoneNumber!);
       if (!applied) {
+        _autoSubmitNextPhoneChange = false;
         debugPrint('Phone number hint selected value could not be parsed');
       }
     } else if (result.status == PhoneNumberHintStatus.error) {
@@ -99,11 +102,54 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     });
   }
 
+  void _onPhoneFieldChanged(VihiPhoneFieldValue value) {
+    final previousValue = _phoneFieldValue;
+    final shouldAutoSubmit =
+        value.isValid &&
+        (_autoSubmitNextPhoneChange ||
+            _looksLikeAutofilledPhoneNumber(previousValue, value));
+
+    setState(() {
+      _phoneFieldValue = value;
+    });
+
+    if (_autoSubmitNextPhoneChange) {
+      _autoSubmitNextPhoneChange = false;
+    }
+    if (shouldAutoSubmit) {
+      _submitAutofilledPhoneNumber(value);
+    }
+  }
+
+  bool _looksLikeAutofilledPhoneNumber(
+    VihiPhoneFieldValue? previousValue,
+    VihiPhoneFieldValue value,
+  ) {
+    final previousLength = previousValue?.nationalNumber.length ?? 0;
+    final currentLength = value.nationalNumber.length;
+    final jumpedToValidNumber = currentLength - previousLength > 1;
+    return previousValue?.isValid != true && jumpedToValidNumber;
+  }
+
+  void _submitAutofilledPhoneNumber(VihiPhoneFieldValue value) {
+    if (_lastAutoSubmittedPhoneNumber == value.e164) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final currentValue = _phoneFieldValue;
+      if (currentValue == null ||
+          !currentValue.isValid ||
+          currentValue.e164 != value.e164 ||
+          _lastAutoSubmittedPhoneNumber == currentValue.e164) {
+        return;
+      }
+      _lastAutoSubmittedPhoneNumber = currentValue.e164;
+      _sendOtp(currentValue);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // final textTheme = theme.textTheme;
-    // final colorScheme = theme.colorScheme;
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
     final phoneAuthState = ref.watch(phoneAuthProvider);
     final initialCountryCode = ref.watch(authInitialCountryCodeProvider);
@@ -123,14 +169,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           _phoneFieldValue?.isValid == true) {
         context.push(AppRoutes.otp, extra: _phoneFieldValue!.e164);
       }
-      if (next.error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(next.error!)));
-      }
-    });
-
-    ref.listen<GoogleAuthState>(googleAuthProvider, (previous, next) {
       if (next.error != null) {
         ScaffoldMessenger.of(
           context,
@@ -169,49 +207,16 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 controller: _phoneFieldController,
                 initialCountryCode: initialCountryCode,
                 showLengthHint: false,
-                onChanged: (value) {
-                  setState(() {
-                    _phoneFieldValue = value;
-                  });
-                },
+                onChanged: _onPhoneFieldChanged,
               ),
               const SizedBox(height: AppSpacing.lg),
               VihiButton(
                 text: context.l10n.continueButton,
                 isLoading: phoneAuthState.isLoading,
-                onPressed: _phoneFieldValue?.isValid == true ? _sendOtp : null,
+                onPressed: _phoneFieldValue?.isValid == true
+                    ? () => _sendOtp()
+                    : null,
               ),
-              // const SizedBox(height: AppSpacing.xl),
-              // Row(
-              //   children: [
-              //     const Expanded(child: Divider()),
-              //     Padding(
-              //       padding: const EdgeInsets.symmetric(horizontal: 16),
-              //       child: Text(context.l10n.or, style: textTheme.bodyMedium),
-              //     ),
-              //     const Expanded(child: Divider()),
-              //   ],
-              // ),
-              // const SizedBox(height: AppSpacing.lg),
-              // VihiSocialButton(
-              //   text: context.l10n.signWithGoogle,
-              //   icon: CachedNetworkImage(
-              //     imageUrl: 'https://www.google.com/favicon.ico',
-              //     cacheKey: mediaCacheKey('https://www.google.com/favicon.ico'),
-              //     cacheManager: AppMediaCacheManager.instance,
-              //     width: 24,
-              //     height: 24,
-              //     errorWidget: (_, _, _) => Icon(
-              //       Iconsax.mobile_copy,
-              //       size: 24,
-              //       color: colorScheme.onSurface,
-              //     ),
-              //   ),
-              //   isLoading: ref.watch(googleAuthProvider).isLoading,
-              //   onPressed: () {
-              //     ref.read(googleAuthProvider.notifier).signIn();
-              //   },
-              // ),
             ],
           ),
         ),

@@ -380,6 +380,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authStateProvider).value;
       final status = authState?.status ?? AuthStatus.initial;
       final currentPath = state.uri.path;
+      final isPostOnboardingIntro =
+          currentPath == AppRoutes.onboardingIntro &&
+          state.uri.queryParameters['from'] == 'onboarding';
 
       if (status == AuthStatus.initial) {
         return null;
@@ -394,7 +397,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           currentPath == AppRoutes.otp;
 
       // Onboarding routes
-      final isOnboardingRoute = currentPath.startsWith('/onboarding');
+      final isOnboardingRoute =
+          currentPath == AppRoutes.onboardingName ||
+          currentPath.startsWith('${AppRoutes.onboardingName}/');
       final isOnboardingSupportRoute = currentPath == AppRoutes.camera;
       final isPublicShareRoute =
           currentPath.startsWith('/v/') ||
@@ -426,7 +431,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // If authenticated, redirect away from auth/onboarding routes
       if (status == AuthStatus.authenticated) {
-        if (isAuthRoute || isOnboardingRoute) {
+        if (isPostOnboardingIntro) {
+          return null;
+        }
+        if (isOnboardingRoute) {
+          return '${AppRoutes.onboardingIntro}?from=onboarding';
+        }
+        if (isAuthRoute) {
           return AppRoutes.feed;
         }
         // Viewing own profile by id → show profile tab (with bottom nav)
@@ -468,7 +479,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const OnboardingIntroScreen(),
+          child: OnboardingIntroScreen(
+            afterOnboarding: state.uri.queryParameters['from'] == 'onboarding',
+          ),
         ),
       ),
       GoRoute(

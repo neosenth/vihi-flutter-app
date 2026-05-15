@@ -111,7 +111,7 @@ class VihiButton extends StatelessWidget {
   }
 }
 
-/// Social login button (e.g., Google Sign-In)
+/// External account button.
 class VihiSocialButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;

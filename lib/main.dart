@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import 'app.dart';
 import 'core/cache/app_media_cache_manager.dart';
@@ -94,22 +93,10 @@ bool _enforceReleaseChecks() {
   );
 }
 
-Future<void> _runReleaseValidationChecks({
-  required bool enforceChecks,
-  required String serverClientId,
-}) async {
+Future<void> _runReleaseValidationChecks({required bool enforceChecks}) async {
   final mapsApiConfigured = await AppConfigChannel.isMapsApiKeyConfigured();
   if (!mapsApiConfigured) {
     final message = 'Maps API key is not configured for this build.';
-    if (enforceChecks) {
-      throw StateError(message);
-    }
-    debugPrint('Release validation warning: $message');
-  }
-
-  if (serverClientId.isEmpty) {
-    final message =
-        'SERVER_CLIENT_ID is empty. Google Sign-In may fail in this build.';
     if (enforceChecks) {
       throw StateError(message);
     }
@@ -121,19 +108,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HlsProxyCache.instance.ensureInitialized();
 
-  // Load .env (optional; copy .env.example to .env and set SERVER_CLIENT_ID)
+  // Load .env (optional; copy .env.example to .env for local secrets)
   try {
     await dotenv.load(fileName: '.env');
   } catch (_) {
-    // .env missing; use --dart-define=SERVER_CLIENT_ID=... or add .env
-  }
-
-  // Google Sign-In: serverClientId from .env (SERVER_CLIENT_ID) or --dart-define
-  final serverClientId =
-      dotenv.env['SERVER_CLIENT_ID']?.trim() ??
-      const String.fromEnvironment('SERVER_CLIENT_ID', defaultValue: '');
-  if (serverClientId.isNotEmpty) {
-    await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
+    // .env missing; use --dart-define values or add .env
   }
 
   await Firebase.initializeApp();
@@ -144,10 +123,7 @@ void main() async {
 
   // Validate critical integrations in release/profile validation builds.
   if (!kDebugMode) {
-    await _runReleaseValidationChecks(
-      enforceChecks: _enforceReleaseChecks(),
-      serverClientId: serverClientId,
-    );
+    await _runReleaseValidationChecks(enforceChecks: _enforceReleaseChecks());
   }
 
   // Pre-load auth status so router can skip splash for authenticated users

@@ -69,10 +69,14 @@ class AuthRepository {
 
   /// Send OTP to phone number
   Future<AuthResult<SendPhoneLoginOTPResponse>> sendPhoneLoginOTP(
-    String phoneNumber,
-  ) async {
+    String phoneNumber, {
+    String? androidSmsRetrieverAppHash,
+  }) async {
     try {
-      final request = SendPhoneLoginOTPRequest(phone: phoneNumber);
+      final request = SendPhoneLoginOTPRequest(
+        phone: phoneNumber,
+        androidSmsRetrieverAppHash: androidSmsRetrieverAppHash ?? '',
+      );
       final response = await _userService.sendPhoneLoginOTP(request);
       return AuthResult.success(response);
     } on ConnectException catch (e) {
@@ -98,49 +102,6 @@ class AuthRepository {
       );
 
       final response = await _userService.verifyPhoneLoginOTP(request);
-
-      // Build display name from first + last name
-      final displayName = [
-        response.user.firstName,
-        response.user.lastName,
-      ].where((s) => s.isNotEmpty).join(' ');
-
-      // Save auth data including user profile
-      await _storage.saveAuthData(
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
-        userId: response.user.id,
-        expiresAt: response.expiresAt.toInt(),
-        isNewUser: response.isNewUser,
-        username: response.user.username.isNotEmpty
-            ? response.user.username
-            : null,
-        displayName: displayName.isNotEmpty ? displayName : null,
-        avatarUrl: response.user.avatarUrl.isNotEmpty
-            ? response.user.avatarUrl
-            : null,
-      );
-
-      return AuthResult.success(response);
-    } on ConnectException catch (e) {
-      return AuthResult.failure(e.message);
-    } catch (e) {
-      return AuthResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Google OAuth authentication
-  Future<AuthResult<GoogleAuthResponse>> googleAuth(String idToken) async {
-    try {
-      final metadata = await _deviceMetadata.load();
-
-      final request = GoogleAuthRequest(
-        idToken: idToken,
-        deviceId: metadata.installDeviceId,
-        deviceName: metadata.deviceName,
-      );
-
-      final response = await _userService.googleAuth(request);
 
       // Build display name from first + last name
       final displayName = [

@@ -12,6 +12,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../data/services/otp_sms_parser.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_step_scaffold.dart';
 
@@ -26,10 +27,9 @@ class OtpScreen extends ConsumerStatefulWidget {
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-/// Regex to extract 6-digit OTP from SMS body (e.g. "Your code is 149800...").
-final _otpCodeRegex = RegExp(r'\d{6}');
-
 enum _OtpListenMode { retriever, userConsent }
+
+enum _OtpSubmitSource { smsAutofill, fieldCompleted, button }
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
   final _otpController = TextEditingController();
@@ -42,6 +42,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   bool _otpListenInProgress = false;
   _OtpListenMode? _otpListenMode;
   int _otpListenSession = 0;
+  bool _otpSubmitInProgress = false;
+  String? _lastSmsSubmittedOtp;
+  String? _smsAutofillCodeBeingApplied;
   late final OTPInteractor _otpInteractor;
 
   @override
@@ -76,16 +79,77 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
   }
 
+  Future<void> _stopOtpAutoFetchListener({required String reason}) async {
+    if (!Platform.isAndroid) return;
+    _otpListenInProgress = false;
+    _otpListenMode = null;
+    _otpListenSession++;
+    try {
+      await _otpInteractor.stopListenForCode();
+    } catch (e) {
+      debugPrint('OTP SMS: failed to stop listener for $reason $e');
+    }
+  }
+
+  Future<void> _applyOtpCode(String code, {required bool autoSubmit}) async {
+    if (!mounted || code.length != neosenthOtpLength) return;
+
+    if (ref.read(phoneAuthProvider).error != null) {
+      ref.read(phoneAuthProvider.notifier).clearError();
+    }
+    _smsAutofillCodeBeingApplied = autoSubmit ? code : null;
+    _otpController.text = code;
+    if (mounted) setState(() {});
+
+    if (autoSubmit) {
+      try {
+        await _submitOtp(code, source: _OtpSubmitSource.smsAutofill);
+      } finally {
+        if (_smsAutofillCodeBeingApplied == code) {
+          _smsAutofillCodeBeingApplied = null;
+        }
+      }
+    }
+  }
+
   bool _applyOtpFromSms(String source, String? message) {
-    final match = message != null ? _otpCodeRegex.firstMatch(message) : null;
-    final code = match?.group(0);
-    if (code == null || code.length != 6) return false;
+    final code = extractNeosenthOtpCode(message);
+    if (code == null) return false;
 
     debugPrint('OTP SMS: received code via $source');
-    ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
-    _otpController.text = code;
-    setState(() {});
+    unawaited(_applyOtpCode(code, autoSubmit: true));
     return true;
+  }
+
+  Future<void> _submitOtp(
+    String rawCode, {
+    required _OtpSubmitSource source,
+  }) async {
+    final code = rawCode.trim();
+    if (code.length != neosenthOtpLength) return;
+    if (_otpSubmitInProgress || ref.read(phoneAuthProvider).isLoading) return;
+    if (source == _OtpSubmitSource.smsAutofill &&
+        _lastSmsSubmittedOtp == code) {
+      return;
+    }
+
+    _otpSubmitInProgress = true;
+
+    try {
+      if (source == _OtpSubmitSource.smsAutofill) {
+        _lastSmsSubmittedOtp = code;
+        await _stopOtpAutoFetchListener(reason: 'SMS OTP applied');
+      }
+      if (!mounted) return;
+
+      if (ref.read(phoneAuthProvider).error != null) {
+        ref.read(phoneAuthProvider.notifier).clearError();
+      }
+
+      await ref.read(phoneAuthProvider.notifier).verifyOtp(code);
+    } finally {
+      _otpSubmitInProgress = false;
+    }
   }
 
   Future<void> _startOtpUserConsentFallbackAfterStoppingRetriever(
@@ -175,9 +239,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   void dispose() {
     if (Platform.isAndroid) {
-      _otpInteractor.stopListenForCode();
-      _otpListenMode = null;
-      _otpListenSession++;
+      unawaited(_stopOtpAutoFetchListener(reason: 'dispose'));
     }
     _otpController.dispose();
     _pinInputController.dispose();
@@ -198,10 +260,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
 
     ref.listen<String?>(smsOtpAutofillProvider, (previous, next) {
-      if (next == null || next.length != 6 || !mounted) return;
+      if (next == null || next.length != neosenthOtpLength || !mounted) return;
       ref.read(smsOtpAutofillProvider.notifier).setOtp(null);
-      _otpController.text = next;
-      setState(() {});
+      unawaited(_applyOtpCode(next, autoSubmit: true));
     });
 
     // Start resend timer once with retry_after_seconds from send OTP response (or 30 default)
@@ -228,12 +289,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       bottomAction: VihiButton(
         text: context.l10n.continueButton,
         isLoading: phoneAuthState.isLoading,
-        onPressed: _otpController.text.length == 6
-            ? () {
-                ref
-                    .read(phoneAuthProvider.notifier)
-                    .verifyOtp(_otpController.text);
-              }
+        onPressed: _otpController.text.length == neosenthOtpLength
+            ? () => unawaited(
+                _submitOtp(
+                  _otpController.text,
+                  source: _OtpSubmitSource.button,
+                ),
+              )
             : null,
       ),
       child: LayoutBuilder(
@@ -302,9 +364,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                               ),
                               keyboardType: TextInputType.number,
                               onCompleted: (code) {
-                                ref
-                                    .read(phoneAuthProvider.notifier)
-                                    .verifyOtp(code);
+                                if (_smsAutofillCodeBeingApplied == code) {
+                                  return;
+                                }
+                                unawaited(
+                                  _submitOtp(
+                                    code,
+                                    source: _OtpSubmitSource.fieldCompleted,
+                                  ),
+                                );
                               },
                               onChanged: (value) {
                                 if (phoneAuthState.error != null) {
@@ -340,17 +408,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       if (_canResend)
                         VihiPressable(
                           onTap: () async {
+                            _lastSmsSubmittedOtp = null;
                             if (Platform.isAndroid) {
-                              _otpListenInProgress = false;
-                              _otpListenMode = null;
-                              _otpListenSession++;
-                              try {
-                                await _otpInteractor.stopListenForCode();
-                              } catch (e) {
-                                debugPrint(
-                                  'OTP SMS: failed to stop listener before resend $e',
-                                );
-                              }
+                              await _stopOtpAutoFetchListener(reason: 'resend');
                               if (!mounted) return;
                               _startOtpAutoFetchListener();
                             }

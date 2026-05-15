@@ -184,11 +184,6 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
       await NotificationService().resetForLogout();
     });
 
-    await _runStep('google auth reset failed', () async {
-      ref.read(googleAuthProvider.notifier).reset();
-      await ref.read(googleSignInProvider).signOut();
-    });
-
     await _runStep('phone auth reset failed', () async {
       ref.invalidate(phoneAuthProvider);
     });

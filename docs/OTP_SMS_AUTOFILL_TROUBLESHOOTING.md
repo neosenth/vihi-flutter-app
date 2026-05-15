@@ -21,48 +21,49 @@ Expected debug logs:
 Use one SMS format per environment:
 
 ```text
-Use this ViHi verification code.
-ANDROID_APP_HASH
-@vihi.neosenth.com #OTP_CODE
+Use {OTP} as one-time password to verify your mobile number with Neosenth.
+{APP_HASH}
+@neosenth.com #{OTP}
 ```
 
 Production example:
 
 ```text
-Use this ViHi verification code.
+Use 123456 as one-time password to verify your mobile number with Neosenth.
 FA+9qCX9VSu
-@vihi.neosenth.com #123456
+@neosenth.com #123456
 ```
 
-For dev/staging, use the dev domain and the hash for that build:
+For dev/staging, keep the same domain and use the hash for that build:
 
 ```text
-Use this ViHi verification code.
+Use 123456 as one-time password to verify your mobile number with Neosenth.
 DEV_OR_STAGING_ANDROID_APP_HASH
-@dev.vihi.neosenth.com #123456
+@neosenth.com #123456
 ```
 
 This single format works for both platforms:
 
 - Android SMS Retriever uses the app hash.
 - Android SMS User Consent can still detect the 6-digit code.
-- iOS uses the final `@domain #code` line for domain-bound AutoFill.
+- iOS uses the final `@neosenth.com #code` line for domain-bound AutoFill.
 
 ## Android Checks
 
 - The app hash must match the exact package/signing certificate of the installed build.
+- The app hash sent by Android must exist in the comms service `SMS_RETRIEVER_ALLOWED_APP_HASHES` for the current environment.
 - Production builds distributed by Google Play must use the Play app signing certificate hash.
 - The SMS must be delivered after the OTP screen starts listening.
-- The delivered SMS should contain exactly one 6-digit code.
+- The delivered SMS should contain the same 6-digit code in the first and final lines.
 - Google Play Services must be installed and up to date.
 - If User Consent is needed, the SMS sender should not be saved in the device contacts.
 
 ## iOS Checks
 
 - The OTP field must keep `AutofillHints.oneTimeCode`.
-- The app entitlements must include `webcredentials:vihi.neosenth.com` and `webcredentials:dev.vihi.neosenth.com`.
+- The app entitlements must include `webcredentials:neosenth.com`.
 - The served AASA file must include `webcredentials.apps` with the app ID.
-- The final SMS line must be `@vihi.neosenth.com #123456` for production or `@dev.vihi.neosenth.com #123456` for dev.
+- The final SMS line must be `@neosenth.com #123456`.
 
 ## Provider and DLT Checks
 

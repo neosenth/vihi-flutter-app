@@ -6,7 +6,9 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 
 class OnboardingIntroScreen extends StatefulWidget {
-  const OnboardingIntroScreen({super.key});
+  const OnboardingIntroScreen({super.key, this.afterOnboarding = false});
+
+  final bool afterOnboarding;
 
   @override
   State<OnboardingIntroScreen> createState() => _OnboardingIntroScreenState();
@@ -46,8 +48,12 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      context.go(AppRoutes.phone);
+      _finish();
     }
+  }
+
+  void _finish() {
+    context.go(widget.afterOnboarding ? AppRoutes.feed : AppRoutes.phone);
   }
 
   @override
@@ -66,7 +72,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                   vertical: AppSpacing.sm,
                 ),
                 child: TextButton(
-                  onPressed: () => context.go(AppRoutes.phone),
+                  onPressed: _finish,
                   child: Text(
                     'Skip',
                     style: TextStyle(

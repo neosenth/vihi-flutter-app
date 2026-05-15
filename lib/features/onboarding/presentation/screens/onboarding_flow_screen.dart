@@ -306,8 +306,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         );
     if (!mounted) return;
     if (success) {
-      // Router redirect handles the transition once onboarding completion
-      // flips auth state to authenticated. Avoid issuing a second go().
+      // Router redirect handles the transition to the post-onboarding showcase
+      // once onboarding completion flips auth state to authenticated.
       return;
     }
   }

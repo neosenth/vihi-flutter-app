@@ -97,10 +97,19 @@ class _FakePhoneNumberHintService implements PhoneNumberHintService {
 
 class _CountingPhoneAuthNotifier extends PhoneAuthNotifier {
   int sendOtpCalls = 0;
+  int verifyOtpCalls = 0;
+  final verifiedCodes = <String>[];
 
   @override
   Future<bool> sendOtp(String phoneNumber) async {
     sendOtpCalls += 1;
+    return true;
+  }
+
+  @override
+  Future<bool> verifyOtp(String code) async {
+    verifyOtpCalls += 1;
+    verifiedCodes.add(code);
     return true;
   }
 }
@@ -376,50 +385,44 @@ void main() {
     expect(phoneAuthNotifier.sendOtpCalls, 0);
   });
 
-  testWidgets(
-    'PhoneScreen hides the illustration when the keyboard opens and keeps Continue above social login',
-    (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-        tester.view.resetViewInsets();
-      });
+  testWidgets('PhoneScreen hides the illustration when the keyboard opens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.view.resetViewInsets();
+    });
 
-      await tester.pumpWidget(
-        _buildHarness(
-          const PhoneScreen(),
-          overrides: [
-            authInitialCountryCodeProvider.overrideWith((ref) => 'IN'),
-          ],
-        ),
-      );
-      await tester.pump();
-      expect(tester.takeException(), isNull);
+    await tester.pumpWidget(
+      _buildHarness(
+        const PhoneScreen(),
+        overrides: [authInitialCountryCodeProvider.overrideWith((ref) => 'IN')],
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
 
-      final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
-      final googleButton = find.text('Sign with Google');
-      expect(
-        tester.getTopLeft(continueButton).dy,
-        lessThan(tester.getTopLeft(googleButton).dy),
-      );
+    final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+    expect(continueButton, findsOneWidget);
+    expect(find.text('Sign with Google'), findsNothing);
 
-      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
-      await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.pump();
 
-      final phoneIllustration = find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/auth/phone_illustration.png',
-      );
+    final phoneIllustration = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName ==
+              'assets/images/auth/phone_illustration.png',
+    );
 
-      expect(phoneIllustration, findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(phoneIllustration, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Language and OTP screens stay responsive on compact screens', (
     tester,
@@ -440,6 +443,35 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('OtpScreen auto-submits SMS autofill once per OTP value', (
+    tester,
+  ) async {
+    final phoneAuthNotifier = _CountingPhoneAuthNotifier();
+
+    await tester.pumpWidget(
+      _buildHarness(
+        const OtpScreen(phoneNumber: '+919876543210'),
+        overrides: [phoneAuthProvider.overrideWith(() => phoneAuthNotifier)],
+      ),
+    );
+    await tester.pump();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(OtpScreen)),
+    );
+
+    container.read(smsOtpAutofillProvider.notifier).setOtp('121212');
+    await tester.pump();
+    await tester.pump();
+
+    container.read(smsOtpAutofillProvider.notifier).setOtp('121212');
+    await tester.pump();
+    await tester.pump();
+
+    expect(phoneAuthNotifier.verifyOtpCalls, 1);
+    expect(phoneAuthNotifier.verifiedCodes, ['121212']);
   });
 
   testWidgets(

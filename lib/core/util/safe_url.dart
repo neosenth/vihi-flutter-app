@@ -8,7 +8,7 @@ class SafeUrl {
   /// Allowed host suffixes (host must equal or end with one of these, e.g. "neosenth.com" allows api.vihi.neosenth.com).
   static const List<String> _allowedHostSuffixes = [
     'neosenth.com',
-    // Google Sign-In profile photos are typically served from lh*.googleusercontent.com.
+    // Legacy profile photos can be served from lh*.googleusercontent.com.
     'googleusercontent.com',
   ];
 

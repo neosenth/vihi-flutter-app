@@ -19,11 +19,11 @@
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
 
-# Keep Google Sign-In
+# Keep Google Play Services used by Android phone number hints and maps.
 -keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
-# CredentialManager (google_sign_in 7.x uses CredentialManager on Android)
+# Credential Manager classes may be referenced by transitive Android libraries.
 -keep class androidx.credentials.** { *; }
 -keep class androidx.credentials.playservices.** { *; }
 
