@@ -23,7 +23,9 @@ class MainActivity : FlutterActivity() {
   private val shareTargetsChannelName = "com.neosenth.vihi/share_targets"
   private val appUpdateNativeChannelName = "com.neosenth.vihi/app_update_native"
   private val phoneNumberHintChannelName = "com.neosenth.vihi/phone_number_hint"
+  private val imageCompressionChannelName = "com.neosenth.vihi/image_compression"
   private var videoExportPlugin: VideoExportPlugin? = null
+  private var imageCompressionPlugin: ImageCompressionPlugin? = null
   private var pendingPhoneNumberHintResult: MethodChannel.Result? = null
   private val phoneNumberHintRequestCode = 7301
 
@@ -75,6 +77,7 @@ class MainActivity : FlutterActivity() {
       messenger = flutterEngine.dartExecutor.binaryMessenger,
       appContext = applicationContext
     )
+    imageCompressionPlugin = ImageCompressionPlugin()
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, configChannelName)
       .setMethodCallHandler { call, result ->
         when (call.method) {
@@ -128,6 +131,15 @@ class MainActivity : FlutterActivity() {
           else -> result.notImplemented()
         }
       }
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, imageCompressionChannelName)
+      .setMethodCallHandler(imageCompressionPlugin)
+  }
+
+  override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+    imageCompressionPlugin?.shutdown()
+    imageCompressionPlugin = null
+    videoExportPlugin = null
+    super.cleanUpFlutterEngine(flutterEngine)
   }
 
   private fun requestPhoneNumberHint(result: MethodChannel.Result) {

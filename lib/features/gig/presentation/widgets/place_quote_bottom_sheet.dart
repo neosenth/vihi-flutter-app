@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+import 'package:vihi_api/verification/v1/verification.pb.dart'
+    as verificationv1;
 
 import '../../../../app.dart';
 
@@ -11,12 +12,12 @@ import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/util/server_convergence.dart';
-import '../../../../core/network/action_queue_service.dart';
 import '../../../../core/util/currency_format.dart';
 
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../quotes/data/quotes_cache.dart';
+import '../../../verification/presentation/providers/identity_verification_provider.dart';
 import '../../../localized_content/domain/localized_text_for_mode.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
 import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
@@ -192,6 +193,11 @@ class _PlaceQuoteSheetContentState
     final gigAsync = ref.watch(gigDetailProvider(widget.gigId));
     final quotaAsync = ref.watch(quoteQuotaProvider);
     final auth = ref.watch(authStateProvider).value;
+    final verificationState = ref.watch(identityVerificationProvider);
+    final verificationGate = _QuoteVerificationGate.fromState(
+      context,
+      verificationState,
+    );
     final localizedContentMode = ref.watch(
       localizedContentDisplayModeValueProvider,
     );
@@ -280,6 +286,15 @@ class _PlaceQuoteSheetContentState
                 Text(
                   context.l10n.gigQuotedingClosed,
                   style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else if (verificationGate != null)
+                _QuoteVerificationRequiredPanel(
+                  gate: verificationGate,
+                  onVerify: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context, rootNavigator: true).pop();
+                    router.push(verificationGate.route);
+                  },
                 )
               else ...[
                 if (quotaAsync.hasValue && quotaAsync.value!.isSuccess)
@@ -404,30 +419,6 @@ class _PlaceQuoteSheetContentState
 
     setState(() => _isSubmitting = true);
 
-    final connectivity = await Connectivity().checkConnectivity();
-    final isOnline = connectivity.any((r) => r != ConnectivityResult.none);
-
-    if (!isOnline) {
-      await ref
-          .read(actionQueueServiceProvider)
-          .queueAction(
-            subjectId:
-                widget.contentId ??
-                widget.gigId, // Use gigId if contentId missing
-            actionType: 'place_quote',
-            payload: {
-              'gigId': widget.gigId,
-              'amount': amountMinorUnits,
-              'pitch': pitch.isEmpty ? null : pitch,
-            },
-          );
-      if (!mounted) return;
-      await _showResultDialog(context.l10n.quoteQueuedOffline);
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      return;
-    }
-
     final repo = ref.read(gigRepositoryProvider);
     final res = await repo.placeQuote(
       gigId: widget.gigId,
@@ -476,6 +467,15 @@ class _PlaceQuoteSheetContentState
     }
 
     final err = res.error ?? 'Failed to place quote';
+    if (res.isVerificationRequired || _isVerificationRequiredError(err)) {
+      await _showVerificationRequiredDialog(
+        requiredVerification: res.requiredVerification,
+        message: err,
+      );
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      return;
+    }
     await _showResultDialog(
       err.toLowerCase().contains('not found')
           ? context.l10n.quoteSourceUnavailable
@@ -503,6 +503,59 @@ class _PlaceQuoteSheetContentState
         return null;
       },
       isConverged: (quote) => quote.id == quoteId,
+    );
+  }
+
+  bool _isVerificationRequiredError(String message) {
+    final normalized = message.toLowerCase();
+    return normalized.contains('verification') &&
+        (normalized.contains('selfie') ||
+            normalized.contains('government id') ||
+            normalized.contains('aadhaar'));
+  }
+
+  Future<void> _showVerificationRequiredDialog({
+    required String message,
+    String? requiredVerification,
+  }) {
+    final normalized = message.toLowerCase();
+    final isGovernmentIdRequired =
+        requiredVerification == 'government_id' ||
+        normalized.contains('government id') ||
+        normalized.contains('aadhaar');
+    final title = isGovernmentIdRequired
+        ? context.l10n.quoteAadhaarVerificationRequiredTitle
+        : context.l10n.quoteSelfieVerificationRequiredTitle;
+    final body = isGovernmentIdRequired
+        ? context.l10n.quoteAadhaarVerificationRequiredMessage
+        : context.l10n.quoteSelfieVerificationRequiredMessage;
+
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(context.l10n.ok),
+          ),
+          FilledButton(
+            onPressed: () {
+              final router = GoRouter.of(context);
+              Navigator.of(dialogContext).pop();
+              Navigator.of(context, rootNavigator: true).pop();
+              router.push(
+                isGovernmentIdRequired
+                    ? AppRoutes.governmentIdVerification
+                    : AppRoutes.selfieVerification,
+              );
+            },
+            child: Text(context.l10n.verifyNow),
+          ),
+        ],
+      ),
     );
   }
 
@@ -565,6 +618,105 @@ class _Chip extends StatelessWidget {
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: resolvedForegroundColor,
               fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuoteVerificationGate {
+  const _QuoteVerificationGate({
+    required this.title,
+    required this.message,
+    required this.route,
+    required this.icon,
+  });
+
+  final String title;
+  final String message;
+  final String route;
+  final IconData icon;
+
+  static _QuoteVerificationGate? fromState(
+    BuildContext context,
+    IdentityVerificationState state,
+  ) {
+    final l10n = context.l10n;
+    final summary = state.summary;
+    if (summary == null) return null;
+    final selfieVerified =
+        summary.selfieStatus ==
+        verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED;
+    if (!selfieVerified) {
+      return _QuoteVerificationGate(
+        title: l10n.quoteSelfieVerificationRequiredTitle,
+        message: l10n.quoteSelfieVerificationPanelMessage,
+        route: AppRoutes.selfieVerification,
+        icon: Icons.face_retouching_natural_outlined,
+      );
+    }
+    final governmentIdVerified =
+        summary.governmentIdStatus ==
+        verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED;
+    if (summary.governmentIdRequired && !governmentIdVerified) {
+      return _QuoteVerificationGate(
+        title: l10n.quoteAadhaarVerificationRequiredTitle,
+        message: l10n.quoteAadhaarVerificationRequiredMessage,
+        route: AppRoutes.governmentIdVerification,
+        icon: Icons.badge_outlined,
+      );
+    }
+    return null;
+  }
+}
+
+class _QuoteVerificationRequiredPanel extends StatelessWidget {
+  const _QuoteVerificationRequiredPanel({
+    required this.gate,
+    required this.onVerify,
+  });
+
+  final _QuoteVerificationGate gate;
+  final VoidCallback onVerify;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(gate.icon, color: color),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  gate.title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(gate.message, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: onVerify,
+              child: Text(context.l10n.verifyNow),
             ),
           ),
         ],

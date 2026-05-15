@@ -1,4 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
+// Google Sign-In is temporarily disabled.
+// import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../shared/widgets/vihi_phone_field.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
+// import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../data/services/phone_number_hint_service.dart';
@@ -101,8 +102,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    // final textTheme = theme.textTheme;
+    // final colorScheme = theme.colorScheme;
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
     final phoneAuthState = ref.watch(phoneAuthProvider);
     final initialCountryCode = ref.watch(authInitialCountryCodeProvider);
@@ -180,37 +181,37 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 isLoading: phoneAuthState.isLoading,
                 onPressed: _phoneFieldValue?.isValid == true ? _sendOtp : null,
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(context.l10n.or, style: textTheme.bodyMedium),
-                  ),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              VihiSocialButton(
-                text: context.l10n.signWithGoogle,
-                icon: CachedNetworkImage(
-                  imageUrl: 'https://www.google.com/favicon.ico',
-                  cacheKey: mediaCacheKey('https://www.google.com/favicon.ico'),
-                  cacheManager: AppMediaCacheManager.instance,
-                  width: 24,
-                  height: 24,
-                  errorWidget: (_, _, _) => Icon(
-                    Iconsax.mobile_copy,
-                    size: 24,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                isLoading: ref.watch(googleAuthProvider).isLoading,
-                onPressed: () {
-                  ref.read(googleAuthProvider.notifier).signIn();
-                },
-              ),
+              // const SizedBox(height: AppSpacing.xl),
+              // Row(
+              //   children: [
+              //     const Expanded(child: Divider()),
+              //     Padding(
+              //       padding: const EdgeInsets.symmetric(horizontal: 16),
+              //       child: Text(context.l10n.or, style: textTheme.bodyMedium),
+              //     ),
+              //     const Expanded(child: Divider()),
+              //   ],
+              // ),
+              // const SizedBox(height: AppSpacing.lg),
+              // VihiSocialButton(
+              //   text: context.l10n.signWithGoogle,
+              //   icon: CachedNetworkImage(
+              //     imageUrl: 'https://www.google.com/favicon.ico',
+              //     cacheKey: mediaCacheKey('https://www.google.com/favicon.ico'),
+              //     cacheManager: AppMediaCacheManager.instance,
+              //     width: 24,
+              //     height: 24,
+              //     errorWidget: (_, _, _) => Icon(
+              //       Iconsax.mobile_copy,
+              //       size: 24,
+              //       color: colorScheme.onSurface,
+              //     ),
+              //   ),
+              //   isLoading: ref.watch(googleAuthProvider).isLoading,
+              //   onPressed: () {
+              //     ref.read(googleAuthProvider.notifier).signIn();
+              //   },
+              // ),
             ],
           ),
         ),

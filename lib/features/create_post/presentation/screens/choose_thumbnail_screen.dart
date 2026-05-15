@@ -8,12 +8,12 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../providers/video_export_provider.dart';
@@ -207,9 +207,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final thumbs = <Uint8List>[];
       for (final ts in timestamps) {
         if (!mounted) return;
-        final data = await VideoThumbnail.thumbnailData(
-          video: file.path,
-          imageFormat: ImageFormat.JPEG,
+        final data = await VideoThumbnailService.thumbnailData(
+          videoPath: file.path,
           maxWidth: 180,
           quality: 75,
           timeMs: ts.inMilliseconds,
@@ -254,9 +253,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         if (!mounted) return;
         if (generation != _coverGeneration) break;
 
-        final data = await VideoThumbnail.thumbnailData(
-          video: processedFile.path,
-          imageFormat: ImageFormat.JPEG,
+        final data = await VideoThumbnailService.thumbnailData(
+          videoPath: processedFile.path,
           maxWidth: _coverTargetW,
           quality: 90,
           timeMs: timestamps[i].inMilliseconds,
@@ -400,9 +398,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
   Future<Uint8List?> _renderCoverBytes(File file, Duration timestamp) async {
     try {
-      final data = await VideoThumbnail.thumbnailData(
-        video: file.path,
-        imageFormat: ImageFormat.JPEG,
+      final data = await VideoThumbnailService.thumbnailData(
+        videoPath: file.path,
         maxWidth: _coverTargetW,
         quality: 90,
         timeMs: timestamp.inMilliseconds,

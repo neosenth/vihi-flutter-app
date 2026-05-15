@@ -12,6 +12,7 @@ void main() {
     'kn_IN',
     'ml_IN',
     'mr_IN',
+    'or_IN',
     'ta_IN',
     'te_IN',
   ];

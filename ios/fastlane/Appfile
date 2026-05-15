@@ -1,4 +1,4 @@
-# Appfile for Vihi iOS
+# Appfile for ViHi iOS
 # https://docs.fastlane.tools/advanced/Appfile/
 
 app_identifier("com.neosenth.vihi")

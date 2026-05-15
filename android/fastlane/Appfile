@@ -1,4 +1,4 @@
-# Appfile for Vihi Android
+# Appfile for ViHi Android
 # https://docs.fastlane.tools/advanced/Appfile/
 
 json_key_file("fastlane/play-store-credentials.json")

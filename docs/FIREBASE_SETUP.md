@@ -1,4 +1,4 @@
-# Firebase setup guide for Vihi
+# Firebase setup guide for ViHi
 
 Firebase is used in this app **only** for:
 
@@ -30,7 +30,7 @@ On Android and iOS, **Sign in with Google** uses the **native account picker** â
 2. Fill in:
    - **Android package name:** `com.neosenth.vihi`  
      (must match `applicationId` in `android/app/build.gradle.kts`)
-   - **App nickname (optional):** e.g. `Vihi Android`
+   - **App nickname (optional):** e.g. `ViHi Android`
    - **Debug signing certificate SHA-1:** add it now so Google Sign-In works (see step 5 for how to get it).
 3. Click **Register app**.
 4. **Download `google-services.json`** and place it at:
@@ -47,7 +47,7 @@ On Android and iOS, **Sign in with Google** uses the **native account picker** â
 2. Fill in:
    - **iOS bundle ID:** `com.neosenth.vihi`  
      (must match `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project)
-   - **App nickname (optional):** e.g. `Vihi iOS`
+   - **App nickname (optional):** e.g. `ViHi iOS`
 3. Click **Register app**.
 4. **Download `GoogleService-Info.plist`** and place it at:
    ```
@@ -88,7 +88,7 @@ The app uses the **native account picker** (existing accounts on the device); it
 
 1. **Project settings** (gear) â†’ **Your apps**.
 2. Click **Add app** â†’ choose **Web** (</>).
-3. Register a nickname (e.g. `Vihi Web`) and click **Register app**.
+3. Register a nickname (e.g. `ViHi Web`) and click **Register app**.
 4. Copy the **Web client ID** (and optionally Web client secret if your backend verifies Google ID tokens).
 5. In your Flutter app, `GoogleSignIn.instance.initialize(serverClientId: '<WEB_CLIENT_ID>')` in `main.dart` must use this Web client ID. This is **only for backend token verification**; on mobile it does **not** open a browser â€” the user signs in via the native account picker.
 

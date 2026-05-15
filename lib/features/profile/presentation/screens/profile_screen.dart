@@ -33,6 +33,7 @@ import '../providers/followers_following_provider.dart';
 import '../widgets/profile_gigs_done_grid.dart';
 import '../widgets/profile_gigs_posted_grid.dart';
 import '../widgets/profile_saved_grid.dart';
+import '../widgets/profile_verification_badge.dart';
 import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/report_user_bottom_sheet.dart';
@@ -331,13 +332,12 @@ class _OwnProfileContent extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            name,
+                          ProfileVerifiedName(
+                            userId: user.id,
+                            name: name,
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                           if (bio != null) ...[
                             const SizedBox(height: 4),
@@ -647,13 +647,12 @@ class _ViewerProfileContent extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            profile.displayName,
+                          ProfileVerifiedName(
+                            userId: profile.userId,
+                            name: profile.displayName,
                             style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                           if (PresenceStatusText.isVisible(presence)) ...[
                             const SizedBox(height: 4),

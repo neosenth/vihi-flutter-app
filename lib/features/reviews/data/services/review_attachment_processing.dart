@@ -1,12 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 
+import '../../../../core/services/image_compression_service.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../domain/entities/review_models.dart';
 
 class ReviewAttachmentProcessingService {
@@ -177,10 +178,9 @@ class ReviewAttachmentProcessingService {
 
   static Future<String?> _generateVideoThumbnail(String videoPath) async {
     final tempDir = await getTemporaryDirectory();
-    return VideoThumbnail.thumbnailFile(
-      video: videoPath,
-      thumbnailPath: tempDir.path,
-      imageFormat: ImageFormat.JPEG,
+    return VideoThumbnailService.thumbnailFile(
+      videoPath: videoPath,
+      thumbnailDirectory: tempDir.path,
       maxWidth: 480,
       quality: 75,
     );
@@ -190,14 +190,12 @@ class ReviewAttachmentProcessingService {
     final tempDir = await getTemporaryDirectory();
     final target =
         '${tempDir.path}/review_thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
-    final out = await FlutterImageCompress.compressAndGetFile(
+    final out = await ImageCompressionService.compressToJpegFile(
       imagePath,
       target,
-      format: CompressFormat.jpeg,
       quality: 75,
-      minWidth: 480,
-      minHeight: 480,
-      keepExif: false,
+      maxWidth: 480,
+      maxHeight: 480,
     );
     return out?.path;
   }

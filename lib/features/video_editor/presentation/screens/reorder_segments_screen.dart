@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
+import '../../data/video_thumbnail_service.dart';
 import '../../domain/video_segment.dart';
 
 class ReorderSegmentsScreen extends StatefulWidget {
@@ -20,9 +20,8 @@ class _ReorderSegmentsScreenState extends State<ReorderSegmentsScreen> {
   Future<Uint8List?> _getThumbnail(VideoSegment segment) {
     return _thumbnailCache.putIfAbsent(
       segment.id,
-      () => VideoThumbnail.thumbnailData(
-        video: segment.videoPath,
-        imageFormat: ImageFormat.JPEG,
+      () => VideoThumbnailService.thumbnailData(
+        videoPath: segment.videoPath,
         maxWidth: 256,
         quality: 50,
       ),

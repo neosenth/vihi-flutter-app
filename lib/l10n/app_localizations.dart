@@ -12,6 +12,7 @@ import 'app_localizations_hi.dart';
 import 'app_localizations_kn.dart';
 import 'app_localizations_ml.dart';
 import 'app_localizations_mr.dart';
+import 'app_localizations_or.dart';
 import 'app_localizations_ta.dart';
 import 'app_localizations_te.dart';
 
@@ -106,6 +107,7 @@ abstract class AppLocalizations {
     Locale('ta', 'IN'),
     Locale('te', 'IN'),
     Locale('bn', 'IN'),
+    Locale('or', 'IN'),
     Locale('mr', 'IN'),
     Locale('gu', 'IN'),
     Locale('kn', 'IN'),
@@ -117,6 +119,7 @@ abstract class AppLocalizations {
     Locale('kn'),
     Locale('ml'),
     Locale('mr'),
+    Locale('or'),
     Locale('ta'),
     Locale('te'),
   ];
@@ -886,13 +889,13 @@ abstract class AppLocalizations {
   /// No description provided for @cameraAccessMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Vihi needs camera access to take your profile picture. This helps others recognize you.'**
+  /// **'ViHi needs camera access to take your profile picture. This helps others recognize you.'**
   String get cameraAccessMessage;
 
   /// No description provided for @photoLibraryAccessMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Vihi needs access to your photos to select a profile picture. This helps others recognize you.'**
+  /// **'ViHi needs access to your photos to select a profile picture. This helps others recognize you.'**
   String get photoLibraryAccessMessage;
 
   /// No description provided for @allowAccess.
@@ -940,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @allowVihiCameraGallery.
   ///
   /// In en_IN, this message translates to:
-  /// **'Allow Vihi to access this device\'s camera and gallery?'**
+  /// **'Allow ViHi to access this device\'s camera and gallery?'**
   String get allowVihiCameraGallery;
 
   /// No description provided for @allowAllTheTime.
@@ -1330,7 +1333,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportWhySubtitle.
   ///
   /// In en_IN, this message translates to:
-  /// **'Your report is anonymous and helps keep Vihi safe.'**
+  /// **'Your report is anonymous and helps keep ViHi safe.'**
   String get reportWhySubtitle;
 
   /// No description provided for @reportWhyPostTitle.
@@ -1342,7 +1345,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportWhyPostSubtitle.
   ///
   /// In en_IN, this message translates to:
-  /// **'Your report is anonymous and helps keep Vihi safe.'**
+  /// **'Your report is anonymous and helps keep ViHi safe.'**
   String get reportWhyPostSubtitle;
 
   /// No description provided for @reportReasonFake.
@@ -3808,7 +3811,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionCameraPrimerMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.'**
+  /// **'Allow camera access to capture photos and videos in ViHi whenever you choose to create new content.'**
   String get permissionCameraPrimerMessage;
 
   /// No description provided for @permissionLocationTitle.
@@ -3862,7 +3865,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraScreenPermissionMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Allow camera access to capture photos and videos in Vihi.'**
+  /// **'Allow camera access to capture photos and videos in ViHi.'**
   String get cameraScreenPermissionMessage;
 
   /// No description provided for @mediaPickerSelectedCount.
@@ -4050,6 +4053,684 @@ abstract class AppLocalizations {
   /// In en_IN, this message translates to:
   /// **'See translated'**
   String get seeTranslated;
+
+  /// No description provided for @identityVerificationTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Identity verification'**
+  String get identityVerificationTitle;
+
+  /// No description provided for @verificationStatusVerified.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verified'**
+  String get verificationStatusVerified;
+
+  /// No description provided for @verificationStatusFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Failed'**
+  String get verificationStatusFailed;
+
+  /// No description provided for @verificationStatusInProgress.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'In progress'**
+  String get verificationStatusInProgress;
+
+  /// No description provided for @verificationStatusReviewing.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Reviewing'**
+  String get verificationStatusReviewing;
+
+  /// No description provided for @verificationStatusExpired.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Expired'**
+  String get verificationStatusExpired;
+
+  /// No description provided for @verificationStatusRevoked.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Revoked'**
+  String get verificationStatusRevoked;
+
+  /// No description provided for @verificationStatusNotStarted.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Not started'**
+  String get verificationStatusNotStarted;
+
+  /// No description provided for @verificationStatusPreparing.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Preparing'**
+  String get verificationStatusPreparing;
+
+  /// No description provided for @verificationStatusReady.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Ready'**
+  String get verificationStatusReady;
+
+  /// No description provided for @verificationStatusCheckingResult.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Checking result'**
+  String get verificationStatusCheckingResult;
+
+  /// No description provided for @verificationStatusDigiLocker.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'DigiLocker'**
+  String get verificationStatusDigiLocker;
+
+  /// No description provided for @verifyNow.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verify now'**
+  String get verifyNow;
+
+  /// No description provided for @agreeAndStart.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Agree and start'**
+  String get agreeAndStart;
+
+  /// No description provided for @verificationCancelled.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification was cancelled.'**
+  String get verificationCancelled;
+
+  /// No description provided for @verificationTimedOut.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification did not finish in time. Please check your connection and try again.'**
+  String get verificationTimedOut;
+
+  /// No description provided for @verificationFailedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification failed'**
+  String get verificationFailedTitle;
+
+  /// No description provided for @identitySelfieVerificationTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie verification'**
+  String get identitySelfieVerificationTitle;
+
+  /// No description provided for @identitySelfieVerificationSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'A quick video check before you place quotes.'**
+  String get identitySelfieVerificationSubtitle;
+
+  /// No description provided for @identityVerifySelfie.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verify selfie'**
+  String get identityVerifySelfie;
+
+  /// No description provided for @identityAadhaarVerificationTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verification'**
+  String get identityAadhaarVerificationTitle;
+
+  /// No description provided for @identityAadhaarRequiredNowSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Required now to keep quoting safely.'**
+  String get identityAadhaarRequiredNowSubtitle;
+
+  /// No description provided for @identityAadhaarLaterSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Secure DigiLocker check after {count} completed gigs.'**
+  String identityAadhaarLaterSubtitle(int count);
+
+  /// No description provided for @identityVerifyAadhaar.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verify Aadhaar'**
+  String get identityVerifyAadhaar;
+
+  /// No description provided for @identityRequiredBadge.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Required'**
+  String get identityRequiredBadge;
+
+  /// No description provided for @identityOverviewVerifiedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verified and ready'**
+  String get identityOverviewVerifiedTitle;
+
+  /// No description provided for @identityOverviewSelfieTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Ready to quote'**
+  String get identityOverviewSelfieTitle;
+
+  /// No description provided for @identityOverviewRequiredTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verify to start quoting'**
+  String get identityOverviewRequiredTitle;
+
+  /// No description provided for @identityOverviewVerifiedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Your identity checks are complete. Your profile can show the verified badge.'**
+  String get identityOverviewVerifiedMessage;
+
+  /// No description provided for @identityOverviewSelfieMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'You can place quotes now. Aadhaar verification is needed after {count} completed gigs.'**
+  String identityOverviewSelfieMessage(int count);
+
+  /// No description provided for @identityOverviewRequiredMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Complete a quick selfie check before placing your first quote.'**
+  String get identityOverviewRequiredMessage;
+
+  /// No description provided for @identityAadhaarMilestoneTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar milestone'**
+  String get identityAadhaarMilestoneTitle;
+
+  /// No description provided for @identityAadhaarMilestoneVerified.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verified'**
+  String get identityAadhaarMilestoneVerified;
+
+  /// No description provided for @identityAadhaarMilestoneRequiredNow.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar needed now'**
+  String get identityAadhaarMilestoneRequiredNow;
+
+  /// No description provided for @identityAadhaarMilestoneNoGigs.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'No gigs completed yet'**
+  String get identityAadhaarMilestoneNoGigs;
+
+  /// No description provided for @identityAadhaarMilestoneProgress.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'{completed} of {total} gigs completed'**
+  String identityAadhaarMilestoneProgress(int completed, int total);
+
+  /// No description provided for @identityAadhaarMilestoneVerifiedDescription.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Your Aadhaar check is complete.'**
+  String get identityAadhaarMilestoneVerifiedDescription;
+
+  /// No description provided for @identityAadhaarMilestoneRequiredDescription.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verify Aadhaar to continue quoting.'**
+  String get identityAadhaarMilestoneRequiredDescription;
+
+  /// No description provided for @identityAadhaarMilestoneOneRemaining.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'1 more completed gig before Aadhaar is required.'**
+  String get identityAadhaarMilestoneOneRemaining;
+
+  /// No description provided for @identityAadhaarMilestoneDescription.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'After {count} completed gigs, Aadhaar verification is required to keep quoting.'**
+  String identityAadhaarMilestoneDescription(int count);
+
+  /// No description provided for @selfieHeroSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'A short selfie video confirms the person quoting is real.'**
+  String get selfieHeroSubtitle;
+
+  /// No description provided for @selfieStageCheckingVideo.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Checking video'**
+  String get selfieStageCheckingVideo;
+
+  /// No description provided for @selfieStageUploadingSecurely.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Uploading securely'**
+  String get selfieStageUploadingSecurely;
+
+  /// No description provided for @selfieStageRecordingChallenge.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Recording challenge'**
+  String get selfieStageRecordingChallenge;
+
+  /// No description provided for @selfieStageCheckingFace.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Checking face'**
+  String get selfieStageCheckingFace;
+
+  /// No description provided for @selfieStageRequiredBeforeQuoting.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Required before quoting'**
+  String get selfieStageRequiredBeforeQuoting;
+
+  /// No description provided for @selfiePreparingTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Preparing verification'**
+  String get selfiePreparingTitle;
+
+  /// No description provided for @selfiePreparingMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Checking permissions, location, and secure upload targets.'**
+  String get selfiePreparingMessage;
+
+  /// No description provided for @selfieCheckingFaceMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep your face clearly visible while we prepare recording.'**
+  String get selfieCheckingFaceMessage;
+
+  /// No description provided for @selfieUploadingMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Uploading selfie artifacts. {percent}%'**
+  String selfieUploadingMessage(int percent);
+
+  /// No description provided for @selfieProcessingMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'AI verification is checking the challenge video. Attempt {attempt}.'**
+  String selfieProcessingMessage(int attempt);
+
+  /// No description provided for @selfieVerifiedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie verified'**
+  String get selfieVerifiedTitle;
+
+  /// No description provided for @selfieVerifiedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'You can now quote on gigs that require selfie verification.'**
+  String get selfieVerifiedMessage;
+
+  /// No description provided for @selfieFailedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'The selfie check did not pass. Please record again in better lighting.'**
+  String get selfieFailedMessage;
+
+  /// No description provided for @selfieRecordVideo.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Record selfie video'**
+  String get selfieRecordVideo;
+
+  /// No description provided for @selfieKeepFaceCentered.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep your face centered'**
+  String get selfieKeepFaceCentered;
+
+  /// No description provided for @selfieCameraPermissionRequired.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Camera permission is required for selfie verification.'**
+  String get selfieCameraPermissionRequired;
+
+  /// No description provided for @selfieCouldNotStart.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Could not start selfie verification.'**
+  String get selfieCouldNotStart;
+
+  /// No description provided for @selfieLocationPermissionRequired.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Location permission is required for selfie verification.'**
+  String get selfieLocationPermissionRequired;
+
+  /// No description provided for @selfieNoCameraAvailable.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'No camera is available on this device.'**
+  String get selfieNoCameraAvailable;
+
+  /// No description provided for @selfieOneFaceRequired.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Please keep exactly one face clearly visible, then try again.'**
+  String get selfieOneFaceRequired;
+
+  /// No description provided for @selfieVideoTooShort.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'The selfie video was too short. Please try again.'**
+  String get selfieVideoTooShort;
+
+  /// No description provided for @selfieRecordingInterrupted.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Recording was interrupted. Please try again.'**
+  String get selfieRecordingInterrupted;
+
+  /// No description provided for @selfieVideoNotRecorded.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie video could not be recorded.'**
+  String get selfieVideoNotRecorded;
+
+  /// No description provided for @selfieVideoUploadTargetMissing.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie video upload target is missing.'**
+  String get selfieVideoUploadTargetMissing;
+
+  /// No description provided for @selfieImageUploadFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Image upload failed.'**
+  String get selfieImageUploadFailed;
+
+  /// No description provided for @selfieVideoUploadFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Video upload failed.'**
+  String get selfieVideoUploadFailed;
+
+  /// No description provided for @selfieCouldNotSubmit.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie verification could not be submitted.'**
+  String get selfieCouldNotSubmit;
+
+  /// No description provided for @selfieChecklistFrontCamera.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Front camera selfie video'**
+  String get selfieChecklistFrontCamera;
+
+  /// No description provided for @selfieChecklistOneFace.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'One clear face in good lighting'**
+  String get selfieChecklistOneFace;
+
+  /// No description provided for @selfieChecklistLocation.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Location saved with the attempt'**
+  String get selfieChecklistLocation;
+
+  /// No description provided for @selfieConsentText.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.'**
+  String get selfieConsentText;
+
+  /// No description provided for @selfieRecordingAutoStops.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep your face centered until recording stops automatically.'**
+  String get selfieRecordingAutoStops;
+
+  /// No description provided for @selfieDuringRecordingTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'During recording'**
+  String get selfieDuringRecordingTitle;
+
+  /// No description provided for @governmentIdHeroSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Government ID verification unlocks continued quoting after completed gigs.'**
+  String get governmentIdHeroSubtitle;
+
+  /// No description provided for @aadhaarStartingTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Starting verification'**
+  String get aadhaarStartingTitle;
+
+  /// No description provided for @aadhaarStartingMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Creating a secure DigiLocker session.'**
+  String get aadhaarStartingMessage;
+
+  /// No description provided for @aadhaarConfirmingTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Confirming with Digio'**
+  String get aadhaarConfirmingTitle;
+
+  /// No description provided for @aadhaarWaitingResult.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Waiting for the final verification result.'**
+  String get aadhaarWaitingResult;
+
+  /// No description provided for @aadhaarStillCheckingResult.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Still checking the final result.'**
+  String get aadhaarStillCheckingResult;
+
+  /// No description provided for @aadhaarVerifiedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verified'**
+  String get aadhaarVerifiedTitle;
+
+  /// No description provided for @aadhaarVerifiedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Your profile can now show the government ID verified badge.'**
+  String get aadhaarVerifiedMessage;
+
+  /// No description provided for @aadhaarFailedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'The verification could not be completed. Please start again with DigiLocker.'**
+  String get aadhaarFailedMessage;
+
+  /// No description provided for @aadhaarDigiLockerOnlyTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'DigiLocker only'**
+  String get aadhaarDigiLockerOnlyTitle;
+
+  /// No description provided for @aadhaarDigiLockerOnlySubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar is fetched through your DigiLocker account.'**
+  String get aadhaarDigiLockerOnlySubtitle;
+
+  /// No description provided for @aadhaarLimitedStorageTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Limited storage'**
+  String get aadhaarLimitedStorageTitle;
+
+  /// No description provided for @aadhaarLimitedStorageSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'ViHi stores the result and minimized ID metadata.'**
+  String get aadhaarLimitedStorageSubtitle;
+
+  /// No description provided for @aadhaarLocationCapturedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Location captured'**
+  String get aadhaarLocationCapturedTitle;
+
+  /// No description provided for @aadhaarLocationCapturedSubtitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Location is attached to this verification attempt.'**
+  String get aadhaarLocationCapturedSubtitle;
+
+  /// No description provided for @aadhaarConsentText.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.'**
+  String get aadhaarConsentText;
+
+  /// No description provided for @aadhaarLoadingDigiLockerTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Loading DigiLocker'**
+  String get aadhaarLoadingDigiLockerTitle;
+
+  /// No description provided for @aadhaarLoadingDigiLockerMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Opening the secure verification screen.'**
+  String get aadhaarLoadingDigiLockerMessage;
+
+  /// No description provided for @aadhaarCompletedVerification.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'I completed verification'**
+  String get aadhaarCompletedVerification;
+
+  /// No description provided for @aadhaarCouldNotStart.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Could not start Aadhaar verification.'**
+  String get aadhaarCouldNotStart;
+
+  /// No description provided for @aadhaarDigiLockerLoadFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'DigiLocker could not be loaded. Please check your connection and try again.'**
+  String get aadhaarDigiLockerLoadFailed;
+
+  /// No description provided for @aadhaarLocationPermissionRequired.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Location permission is required for Aadhaar verification.'**
+  String get aadhaarLocationPermissionRequired;
+
+  /// No description provided for @aadhaarAttemptUnavailable.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verification attempt is unavailable.'**
+  String get aadhaarAttemptUnavailable;
+
+  /// No description provided for @aadhaarNotApproved.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verification was not approved.'**
+  String get aadhaarNotApproved;
+
+  /// No description provided for @aadhaarCouldNotBeStarted.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verification could not be started.'**
+  String get aadhaarCouldNotBeStarted;
+
+  /// No description provided for @profileGovernmentIdVerifiedTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Government ID verified'**
+  String get profileGovernmentIdVerifiedTitle;
+
+  /// No description provided for @profileGovernmentIdVerifiedMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'This person has completed government ID verification.'**
+  String get profileGovernmentIdVerifiedMessage;
+
+  /// No description provided for @quoteAadhaarVerificationRequiredTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Aadhaar verification required'**
+  String get quoteAadhaarVerificationRequiredTitle;
+
+  /// No description provided for @quoteSelfieVerificationRequiredTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie verification required'**
+  String get quoteSelfieVerificationRequiredTitle;
+
+  /// No description provided for @quoteAadhaarVerificationRequiredMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Complete Aadhaar verification from DigiLocker before quoting again.'**
+  String get quoteAadhaarVerificationRequiredMessage;
+
+  /// No description provided for @quoteSelfieVerificationRequiredMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Complete selfie verification before placing this quote.'**
+  String get quoteSelfieVerificationRequiredMessage;
+
+  /// No description provided for @quoteSelfieVerificationPanelMessage.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Complete selfie verification before placing quotes.'**
+  String get quoteSelfieVerificationPanelMessage;
+
+  /// No description provided for @identityCouldNotLoadVerificationStatus.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Could not load verification status.'**
+  String get identityCouldNotLoadVerificationStatus;
+
+  /// No description provided for @verificationStatusUnavailable.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification status is not available yet.'**
+  String get verificationStatusUnavailable;
+
+  /// No description provided for @verificationFileUnavailable.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification file is unavailable.'**
+  String get verificationFileUnavailable;
+
+  /// No description provided for @verificationFileTooLarge.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification file is too large. Please try again.'**
+  String get verificationFileTooLarge;
+
+  /// No description provided for @verificationUploadFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification upload failed ({statusCode}).'**
+  String verificationUploadFailed(String statusCode);
+
+  /// No description provided for @verificationUploadTimedOut.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification upload timed out. Please try again.'**
+  String get verificationUploadTimedOut;
+
+  /// No description provided for @verificationResultUnavailable.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Verification result is not available yet.'**
+  String get verificationResultUnavailable;
 }
 
 class _AppLocalizationsDelegate
@@ -4070,6 +4751,7 @@ class _AppLocalizationsDelegate
     'kn',
     'ml',
     'mr',
+    'or',
     'ta',
     'te',
   ].contains(locale.languageCode);
@@ -4137,6 +4819,14 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
         }
         break;
       }
+    case 'or':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsOrIn();
+        }
+        break;
+      }
     case 'ta':
       {
         switch (locale.countryCode) {
@@ -4171,6 +4861,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsMl();
     case 'mr':
       return AppLocalizationsMr();
+    case 'or':
+      return AppLocalizationsOr();
     case 'ta':
       return AppLocalizationsTa();
     case 'te':

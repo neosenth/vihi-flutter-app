@@ -43,16 +43,22 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     final selectedCode = canonicalLocaleTag(
       localeState?.locale ?? const Locale('en', 'IN'),
     );
+    final selectedLocale = localeFromCanonicalTag(selectedCode);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 600;
     final query = _searchQuery.trim().toLowerCase();
     final filteredLanguages = supportedLanguages
         .where((lang) {
           if (query.isEmpty) return true;
+          final localizedName = localizedLanguageName(
+            lang,
+            selectedLocale,
+          ).toLowerCase();
           return lang.name.toLowerCase().contains(query) ||
               lang.nativeName.toLowerCase().contains(query) ||
               lang.code.toLowerCase().contains(query) ||
               lang.displayName.toLowerCase().contains(query) ||
+              localizedName.contains(query) ||
               lang.region.toLowerCase().contains(query);
         })
         .toList(growable: false);
@@ -102,7 +108,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final width = (constraints.maxWidth - 14) / 2;
-                      final minCardHeight = screenHeight < 600 ? 130.0 : 122.0;
+                      final minCardHeight = screenHeight < 600 ? 150.0 : 140.0;
                       final aspectRatio = width / minCardHeight;
                       return GridView.builder(
                         physics: const ClampingScrollPhysics(),
@@ -119,6 +125,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
 
                           return _LanguageCard(
                             language: lang,
+                            localizedName: localizedLanguageName(
+                              lang,
+                              selectedLocale,
+                            ),
                             isSelected: isSelected,
                             onTap: () {
                               ref
@@ -161,11 +171,13 @@ class _SearchLanguageField extends StatelessWidget {
 
 class _LanguageCard extends StatelessWidget {
   final LanguageOption language;
+  final String localizedName;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _LanguageCard({
     required this.language,
+    required this.localizedName,
     required this.isSelected,
     required this.onTap,
   });
@@ -221,8 +233,20 @@ class _LanguageCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
+              localizedName,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.72),
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
               language.region,
-              style: textTheme.bodySmall,
+              style: textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.56),
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

@@ -2,6 +2,7 @@ package com.neosenth.vihi
 
 import android.content.Context
 import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -398,6 +399,22 @@ class VideoExportPlugin(
                 cancelled.set(true)
                 result.success(null)
             }
+            "getVideoDuration" -> {
+                val videoPath = call.argument<String>("videoPath") ?: run {
+                    result.success(mapOf("error" to "videoPath required"))
+                    return
+                }
+                executor.execute {
+                    val durationMs = readVideoDurationMs(videoPath)
+                    mainHandler.post {
+                        if (durationMs != null && durationMs > 0L) {
+                            result.success(mapOf("durationMs" to durationMs))
+                        } else {
+                            result.success(mapOf("error" to "Video duration unavailable"))
+                        }
+                    }
+                }
+            }
             "extractFrameAtTime" -> {
                 val videoPath = call.argument<String>("videoPath") ?: run {
                     result.success(mapOf("error" to "videoPath required"))
@@ -505,6 +522,23 @@ class VideoExportPlugin(
                 }
             }
             else -> result.notImplemented()
+        }
+    }
+
+    private fun readVideoDurationMs(videoPath: String): Long? {
+        val file = java.io.File(videoPath)
+        if (!file.exists() || !file.isFile) return null
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(videoPath)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        } catch (_: Exception) {
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {
+            }
         }
     }
 }

@@ -6,7 +6,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:world_countries/world_countries.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/search/v1/search.pbenum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -23,6 +22,7 @@ import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/util/currency_catalog.dart';
 import '../../../../core/util/currency_format.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../../ai_post_analysis/domain/ai_analysis_contract.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
@@ -1311,10 +1311,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (_isExitingScreen || !processedFile.existsSync()) return;
     try {
       final dir = await getTemporaryDirectory();
-      final thumbPath = await VideoThumbnail.thumbnailFile(
-        video: processedFile.path,
-        thumbnailPath: dir.path,
-        imageFormat: ImageFormat.PNG,
+      final thumbPath = await VideoThumbnailService.thumbnailFile(
+        videoPath: processedFile.path,
+        thumbnailDirectory: dir.path,
         maxWidth: 180,
         quality: 80,
       );

@@ -406,11 +406,11 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get cameraAccessMessage =>
-      'तुमचा प्रोफाइल फोटो घेण्यासाठी Vihi ला कॅमेरा प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
+      'तुमचा प्रोफाइल फोटो घेण्यासाठी ViHi ला कॅमेरा प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'प्रोफाईल फोटो निवडण्यासाठी Vihi ला तुमच्या फोटोंमध्ये प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
+      'प्रोफाईल फोटो निवडण्यासाठी ViHi ला तुमच्या फोटोंमध्ये प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
 
   @override
   String get allowAccess => 'प्रवेश द्या';
@@ -437,7 +437,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get allowVihiCameraGallery =>
-      'Vihi ला या डिव्हाइसच्या कॅमेरा आणि गॅलरीमध्ये प्रवेश करण्याची परवानगी द्यायची?';
+      'ViHi ला या डिव्हाइसच्या कॅमेरा आणि गॅलरीमध्ये प्रवेश करण्याची परवानगी द्यायची?';
 
   @override
   String get allowAllTheTime => 'नेहमी परवानगी द्या';
@@ -653,7 +653,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get reportWhyPostSubtitle =>
-      'तुमची तक्रार निनावी राहील आणि Vihi सुरक्षित ठेवण्यास मदत करेल.';
+      'तुमची तक्रार निनावी राहील आणि ViHi सुरक्षित ठेवण्यास मदत करेल.';
 
   @override
   String get reportReasonFake => 'बनावट किंवा कोणाचीतरी नक्कल करणे';
@@ -687,7 +687,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get reportThanksMessage =>
-      'Vihi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
+      'ViHi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
 
   @override
   String get reportThanksButton => 'होम';
@@ -2033,7 +2033,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get permissionCameraPrimerMessage =>
-      'तुम्ही नवीन सामग्री तयार करायची ठरवल्यावर Vihi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
+      'तुम्ही नवीन सामग्री तयार करायची ठरवल्यावर ViHi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
 
   @override
   String get permissionLocationTitle => 'स्थान प्रवेश';
@@ -2066,7 +2066,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get cameraScreenPermissionMessage =>
-      'Vihi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
+      'ViHi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
 
   @override
   String mediaPickerSelectedCount(int count) {
@@ -2176,6 +2176,406 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get seeTranslated => 'See translated';
+
+  @override
+  String get identityVerificationTitle => 'Identity verification';
+
+  @override
+  String get verificationStatusVerified => 'Verified';
+
+  @override
+  String get verificationStatusFailed => 'Failed';
+
+  @override
+  String get verificationStatusInProgress => 'In progress';
+
+  @override
+  String get verificationStatusReviewing => 'Reviewing';
+
+  @override
+  String get verificationStatusExpired => 'Expired';
+
+  @override
+  String get verificationStatusRevoked => 'Revoked';
+
+  @override
+  String get verificationStatusNotStarted => 'Not started';
+
+  @override
+  String get verificationStatusPreparing => 'Preparing';
+
+  @override
+  String get verificationStatusReady => 'Ready';
+
+  @override
+  String get verificationStatusCheckingResult => 'Checking result';
+
+  @override
+  String get verificationStatusDigiLocker => 'DigiLocker';
+
+  @override
+  String get verifyNow => 'Verify now';
+
+  @override
+  String get agreeAndStart => 'Agree and start';
+
+  @override
+  String get verificationCancelled => 'Verification was cancelled.';
+
+  @override
+  String get verificationTimedOut =>
+      'Verification did not finish in time. Please check your connection and try again.';
+
+  @override
+  String get verificationFailedTitle => 'Verification failed';
+
+  @override
+  String get identitySelfieVerificationTitle => 'Selfie verification';
+
+  @override
+  String get identitySelfieVerificationSubtitle =>
+      'A quick video check before you place quotes.';
+
+  @override
+  String get identityVerifySelfie => 'Verify selfie';
+
+  @override
+  String get identityAadhaarVerificationTitle => 'Aadhaar verification';
+
+  @override
+  String get identityAadhaarRequiredNowSubtitle =>
+      'Required now to keep quoting safely.';
+
+  @override
+  String identityAadhaarLaterSubtitle(int count) {
+    return 'Secure DigiLocker check after $count completed gigs.';
+  }
+
+  @override
+  String get identityVerifyAadhaar => 'Verify Aadhaar';
+
+  @override
+  String get identityRequiredBadge => 'Required';
+
+  @override
+  String get identityOverviewVerifiedTitle => 'Verified and ready';
+
+  @override
+  String get identityOverviewSelfieTitle => 'Ready to quote';
+
+  @override
+  String get identityOverviewRequiredTitle => 'Verify to start quoting';
+
+  @override
+  String get identityOverviewVerifiedMessage =>
+      'Your identity checks are complete. Your profile can show the verified badge.';
+
+  @override
+  String identityOverviewSelfieMessage(int count) {
+    return 'You can place quotes now. Aadhaar verification is needed after $count completed gigs.';
+  }
+
+  @override
+  String get identityOverviewRequiredMessage =>
+      'Complete a quick selfie check before placing your first quote.';
+
+  @override
+  String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
+
+  @override
+  String get identityAadhaarMilestoneVerified => 'Aadhaar verified';
+
+  @override
+  String get identityAadhaarMilestoneRequiredNow => 'Aadhaar needed now';
+
+  @override
+  String get identityAadhaarMilestoneNoGigs => 'No gigs completed yet';
+
+  @override
+  String identityAadhaarMilestoneProgress(int completed, int total) {
+    return '$completed of $total gigs completed';
+  }
+
+  @override
+  String get identityAadhaarMilestoneVerifiedDescription =>
+      'Your Aadhaar check is complete.';
+
+  @override
+  String get identityAadhaarMilestoneRequiredDescription =>
+      'Verify Aadhaar to continue quoting.';
+
+  @override
+  String get identityAadhaarMilestoneOneRemaining =>
+      '1 more completed gig before Aadhaar is required.';
+
+  @override
+  String identityAadhaarMilestoneDescription(int count) {
+    return 'After $count completed gigs, Aadhaar verification is required to keep quoting.';
+  }
+
+  @override
+  String get selfieHeroSubtitle =>
+      'A short selfie video confirms the person quoting is real.';
+
+  @override
+  String get selfieStageCheckingVideo => 'Checking video';
+
+  @override
+  String get selfieStageUploadingSecurely => 'Uploading securely';
+
+  @override
+  String get selfieStageRecordingChallenge => 'Recording challenge';
+
+  @override
+  String get selfieStageCheckingFace => 'Checking face';
+
+  @override
+  String get selfieStageRequiredBeforeQuoting => 'Required before quoting';
+
+  @override
+  String get selfiePreparingTitle => 'Preparing verification';
+
+  @override
+  String get selfiePreparingMessage =>
+      'Checking permissions, location, and secure upload targets.';
+
+  @override
+  String get selfieCheckingFaceMessage =>
+      'Keep your face clearly visible while we prepare recording.';
+
+  @override
+  String selfieUploadingMessage(int percent) {
+    return 'Uploading selfie artifacts. $percent%';
+  }
+
+  @override
+  String selfieProcessingMessage(int attempt) {
+    return 'AI verification is checking the challenge video. Attempt $attempt.';
+  }
+
+  @override
+  String get selfieVerifiedTitle => 'Selfie verified';
+
+  @override
+  String get selfieVerifiedMessage =>
+      'You can now quote on gigs that require selfie verification.';
+
+  @override
+  String get selfieFailedMessage =>
+      'The selfie check did not pass. Please record again in better lighting.';
+
+  @override
+  String get selfieRecordVideo => 'Record selfie video';
+
+  @override
+  String get selfieKeepFaceCentered => 'Keep your face centered';
+
+  @override
+  String get selfieCameraPermissionRequired =>
+      'Camera permission is required for selfie verification.';
+
+  @override
+  String get selfieCouldNotStart => 'Could not start selfie verification.';
+
+  @override
+  String get selfieLocationPermissionRequired =>
+      'Location permission is required for selfie verification.';
+
+  @override
+  String get selfieNoCameraAvailable =>
+      'No camera is available on this device.';
+
+  @override
+  String get selfieOneFaceRequired =>
+      'Please keep exactly one face clearly visible, then try again.';
+
+  @override
+  String get selfieVideoTooShort =>
+      'The selfie video was too short. Please try again.';
+
+  @override
+  String get selfieRecordingInterrupted =>
+      'Recording was interrupted. Please try again.';
+
+  @override
+  String get selfieVideoNotRecorded => 'Selfie video could not be recorded.';
+
+  @override
+  String get selfieVideoUploadTargetMissing =>
+      'Selfie video upload target is missing.';
+
+  @override
+  String get selfieImageUploadFailed => 'Image upload failed.';
+
+  @override
+  String get selfieVideoUploadFailed => 'Video upload failed.';
+
+  @override
+  String get selfieCouldNotSubmit =>
+      'Selfie verification could not be submitted.';
+
+  @override
+  String get selfieChecklistFrontCamera => 'Front camera selfie video';
+
+  @override
+  String get selfieChecklistOneFace => 'One clear face in good lighting';
+
+  @override
+  String get selfieChecklistLocation => 'Location saved with the attempt';
+
+  @override
+  String get selfieConsentText =>
+      'I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.';
+
+  @override
+  String get selfieRecordingAutoStops =>
+      'Keep your face centered until recording stops automatically.';
+
+  @override
+  String get selfieDuringRecordingTitle => 'During recording';
+
+  @override
+  String get governmentIdHeroSubtitle =>
+      'Government ID verification unlocks continued quoting after completed gigs.';
+
+  @override
+  String get aadhaarStartingTitle => 'Starting verification';
+
+  @override
+  String get aadhaarStartingMessage => 'Creating a secure DigiLocker session.';
+
+  @override
+  String get aadhaarConfirmingTitle => 'Confirming with Digio';
+
+  @override
+  String get aadhaarWaitingResult =>
+      'Waiting for the final verification result.';
+
+  @override
+  String get aadhaarStillCheckingResult => 'Still checking the final result.';
+
+  @override
+  String get aadhaarVerifiedTitle => 'Aadhaar verified';
+
+  @override
+  String get aadhaarVerifiedMessage =>
+      'Your profile can now show the government ID verified badge.';
+
+  @override
+  String get aadhaarFailedMessage =>
+      'The verification could not be completed. Please start again with DigiLocker.';
+
+  @override
+  String get aadhaarDigiLockerOnlyTitle => 'DigiLocker only';
+
+  @override
+  String get aadhaarDigiLockerOnlySubtitle =>
+      'Aadhaar is fetched through your DigiLocker account.';
+
+  @override
+  String get aadhaarLimitedStorageTitle => 'Limited storage';
+
+  @override
+  String get aadhaarLimitedStorageSubtitle =>
+      'ViHi stores the result and minimized ID metadata.';
+
+  @override
+  String get aadhaarLocationCapturedTitle => 'Location captured';
+
+  @override
+  String get aadhaarLocationCapturedSubtitle =>
+      'Location is attached to this verification attempt.';
+
+  @override
+  String get aadhaarConsentText =>
+      'I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.';
+
+  @override
+  String get aadhaarLoadingDigiLockerTitle => 'Loading DigiLocker';
+
+  @override
+  String get aadhaarLoadingDigiLockerMessage =>
+      'Opening the secure verification screen.';
+
+  @override
+  String get aadhaarCompletedVerification => 'I completed verification';
+
+  @override
+  String get aadhaarCouldNotStart => 'Could not start Aadhaar verification.';
+
+  @override
+  String get aadhaarDigiLockerLoadFailed =>
+      'DigiLocker could not be loaded. Please check your connection and try again.';
+
+  @override
+  String get aadhaarLocationPermissionRequired =>
+      'Location permission is required for Aadhaar verification.';
+
+  @override
+  String get aadhaarAttemptUnavailable =>
+      'Aadhaar verification attempt is unavailable.';
+
+  @override
+  String get aadhaarNotApproved => 'Aadhaar verification was not approved.';
+
+  @override
+  String get aadhaarCouldNotBeStarted =>
+      'Aadhaar verification could not be started.';
+
+  @override
+  String get profileGovernmentIdVerifiedTitle => 'Government ID verified';
+
+  @override
+  String get profileGovernmentIdVerifiedMessage =>
+      'This person has completed government ID verification.';
+
+  @override
+  String get quoteAadhaarVerificationRequiredTitle =>
+      'Aadhaar verification required';
+
+  @override
+  String get quoteSelfieVerificationRequiredTitle =>
+      'Selfie verification required';
+
+  @override
+  String get quoteAadhaarVerificationRequiredMessage =>
+      'Complete Aadhaar verification from DigiLocker before quoting again.';
+
+  @override
+  String get quoteSelfieVerificationRequiredMessage =>
+      'Complete selfie verification before placing this quote.';
+
+  @override
+  String get quoteSelfieVerificationPanelMessage =>
+      'Complete selfie verification before placing quotes.';
+
+  @override
+  String get identityCouldNotLoadVerificationStatus =>
+      'Could not load verification status.';
+
+  @override
+  String get verificationStatusUnavailable =>
+      'Verification status is not available yet.';
+
+  @override
+  String get verificationFileUnavailable => 'Verification file is unavailable.';
+
+  @override
+  String get verificationFileTooLarge =>
+      'Verification file is too large. Please try again.';
+
+  @override
+  String verificationUploadFailed(String statusCode) {
+    return 'Verification upload failed ($statusCode).';
+  }
+
+  @override
+  String get verificationUploadTimedOut =>
+      'Verification upload timed out. Please try again.';
+
+  @override
+  String get verificationResultUnavailable =>
+      'Verification result is not available yet.';
 }
 
 /// The translations for Marathi, as used in India (`mr_IN`).
@@ -2580,11 +2980,11 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get cameraAccessMessage =>
-      'तुमचा प्रोफाइल फोटो घेण्यासाठी Vihi ला कॅमेरा प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
+      'तुमचा प्रोफाइल फोटो घेण्यासाठी ViHi ला कॅमेरा प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'प्रोफाईल फोटो निवडण्यासाठी Vihi ला तुमच्या फोटोंमध्ये प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
+      'प्रोफाईल फोटो निवडण्यासाठी ViHi ला तुमच्या फोटोंमध्ये प्रवेश आवश्यक आहे. यामुळे इतरांना तुम्हाला ओळखण्यास मदत होईल.';
 
   @override
   String get allowAccess => 'प्रवेश द्या';
@@ -2611,7 +3011,7 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get allowVihiCameraGallery =>
-      'Vihi ला या डिव्हाइसच्या कॅमेरा आणि गॅलरीमध्ये प्रवेश करण्याची परवानगी द्यायची?';
+      'ViHi ला या डिव्हाइसच्या कॅमेरा आणि गॅलरीमध्ये प्रवेश करण्याची परवानगी द्यायची?';
 
   @override
   String get allowAllTheTime => 'नेहमी परवानगी द्या';
@@ -2827,7 +3227,7 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get reportWhyPostSubtitle =>
-      'तुमची तक्रार निनावी राहील आणि Vihi सुरक्षित ठेवण्यास मदत करेल.';
+      'तुमची तक्रार निनावी राहील आणि ViHi सुरक्षित ठेवण्यास मदत करेल.';
 
   @override
   String get reportReasonFake => 'बनावट किंवा कोणाचीतरी नक्कल करणे';
@@ -2861,7 +3261,7 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get reportThanksMessage =>
-      'Vihi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
+      'ViHi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
 
   @override
   String get reportThanksButton => 'होम';
@@ -4207,7 +4607,7 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get permissionCameraPrimerMessage =>
-      'तुम्ही नवीन सामग्री तयार करायची ठरवल्यावर Vihi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
+      'तुम्ही नवीन सामग्री तयार करायची ठरवल्यावर ViHi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
 
   @override
   String get permissionLocationTitle => 'स्थान प्रवेश';
@@ -4240,7 +4640,7 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get cameraScreenPermissionMessage =>
-      'Vihi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
+      'ViHi मध्ये फोटो आणि व्हिडिओ कॅप्चर करण्यासाठी कॅमेरा प्रवेश द्या.';
 
   @override
   String mediaPickerSelectedCount(int count) {
@@ -4350,4 +4750,404 @@ class AppLocalizationsMrIn extends AppLocalizationsMr {
 
   @override
   String get seeTranslated => 'See translated';
+
+  @override
+  String get identityVerificationTitle => 'Identity verification';
+
+  @override
+  String get verificationStatusVerified => 'Verified';
+
+  @override
+  String get verificationStatusFailed => 'Failed';
+
+  @override
+  String get verificationStatusInProgress => 'In progress';
+
+  @override
+  String get verificationStatusReviewing => 'Reviewing';
+
+  @override
+  String get verificationStatusExpired => 'Expired';
+
+  @override
+  String get verificationStatusRevoked => 'Revoked';
+
+  @override
+  String get verificationStatusNotStarted => 'Not started';
+
+  @override
+  String get verificationStatusPreparing => 'Preparing';
+
+  @override
+  String get verificationStatusReady => 'Ready';
+
+  @override
+  String get verificationStatusCheckingResult => 'Checking result';
+
+  @override
+  String get verificationStatusDigiLocker => 'DigiLocker';
+
+  @override
+  String get verifyNow => 'Verify now';
+
+  @override
+  String get agreeAndStart => 'Agree and start';
+
+  @override
+  String get verificationCancelled => 'Verification was cancelled.';
+
+  @override
+  String get verificationTimedOut =>
+      'Verification did not finish in time. Please check your connection and try again.';
+
+  @override
+  String get verificationFailedTitle => 'Verification failed';
+
+  @override
+  String get identitySelfieVerificationTitle => 'Selfie verification';
+
+  @override
+  String get identitySelfieVerificationSubtitle =>
+      'A quick video check before you place quotes.';
+
+  @override
+  String get identityVerifySelfie => 'Verify selfie';
+
+  @override
+  String get identityAadhaarVerificationTitle => 'Aadhaar verification';
+
+  @override
+  String get identityAadhaarRequiredNowSubtitle =>
+      'Required now to keep quoting safely.';
+
+  @override
+  String identityAadhaarLaterSubtitle(int count) {
+    return 'Secure DigiLocker check after $count completed gigs.';
+  }
+
+  @override
+  String get identityVerifyAadhaar => 'Verify Aadhaar';
+
+  @override
+  String get identityRequiredBadge => 'Required';
+
+  @override
+  String get identityOverviewVerifiedTitle => 'Verified and ready';
+
+  @override
+  String get identityOverviewSelfieTitle => 'Ready to quote';
+
+  @override
+  String get identityOverviewRequiredTitle => 'Verify to start quoting';
+
+  @override
+  String get identityOverviewVerifiedMessage =>
+      'Your identity checks are complete. Your profile can show the verified badge.';
+
+  @override
+  String identityOverviewSelfieMessage(int count) {
+    return 'You can place quotes now. Aadhaar verification is needed after $count completed gigs.';
+  }
+
+  @override
+  String get identityOverviewRequiredMessage =>
+      'Complete a quick selfie check before placing your first quote.';
+
+  @override
+  String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
+
+  @override
+  String get identityAadhaarMilestoneVerified => 'Aadhaar verified';
+
+  @override
+  String get identityAadhaarMilestoneRequiredNow => 'Aadhaar needed now';
+
+  @override
+  String get identityAadhaarMilestoneNoGigs => 'No gigs completed yet';
+
+  @override
+  String identityAadhaarMilestoneProgress(int completed, int total) {
+    return '$completed of $total gigs completed';
+  }
+
+  @override
+  String get identityAadhaarMilestoneVerifiedDescription =>
+      'Your Aadhaar check is complete.';
+
+  @override
+  String get identityAadhaarMilestoneRequiredDescription =>
+      'Verify Aadhaar to continue quoting.';
+
+  @override
+  String get identityAadhaarMilestoneOneRemaining =>
+      '1 more completed gig before Aadhaar is required.';
+
+  @override
+  String identityAadhaarMilestoneDescription(int count) {
+    return 'After $count completed gigs, Aadhaar verification is required to keep quoting.';
+  }
+
+  @override
+  String get selfieHeroSubtitle =>
+      'A short selfie video confirms the person quoting is real.';
+
+  @override
+  String get selfieStageCheckingVideo => 'Checking video';
+
+  @override
+  String get selfieStageUploadingSecurely => 'Uploading securely';
+
+  @override
+  String get selfieStageRecordingChallenge => 'Recording challenge';
+
+  @override
+  String get selfieStageCheckingFace => 'Checking face';
+
+  @override
+  String get selfieStageRequiredBeforeQuoting => 'Required before quoting';
+
+  @override
+  String get selfiePreparingTitle => 'Preparing verification';
+
+  @override
+  String get selfiePreparingMessage =>
+      'Checking permissions, location, and secure upload targets.';
+
+  @override
+  String get selfieCheckingFaceMessage =>
+      'Keep your face clearly visible while we prepare recording.';
+
+  @override
+  String selfieUploadingMessage(int percent) {
+    return 'Uploading selfie artifacts. $percent%';
+  }
+
+  @override
+  String selfieProcessingMessage(int attempt) {
+    return 'AI verification is checking the challenge video. Attempt $attempt.';
+  }
+
+  @override
+  String get selfieVerifiedTitle => 'Selfie verified';
+
+  @override
+  String get selfieVerifiedMessage =>
+      'You can now quote on gigs that require selfie verification.';
+
+  @override
+  String get selfieFailedMessage =>
+      'The selfie check did not pass. Please record again in better lighting.';
+
+  @override
+  String get selfieRecordVideo => 'Record selfie video';
+
+  @override
+  String get selfieKeepFaceCentered => 'Keep your face centered';
+
+  @override
+  String get selfieCameraPermissionRequired =>
+      'Camera permission is required for selfie verification.';
+
+  @override
+  String get selfieCouldNotStart => 'Could not start selfie verification.';
+
+  @override
+  String get selfieLocationPermissionRequired =>
+      'Location permission is required for selfie verification.';
+
+  @override
+  String get selfieNoCameraAvailable =>
+      'No camera is available on this device.';
+
+  @override
+  String get selfieOneFaceRequired =>
+      'Please keep exactly one face clearly visible, then try again.';
+
+  @override
+  String get selfieVideoTooShort =>
+      'The selfie video was too short. Please try again.';
+
+  @override
+  String get selfieRecordingInterrupted =>
+      'Recording was interrupted. Please try again.';
+
+  @override
+  String get selfieVideoNotRecorded => 'Selfie video could not be recorded.';
+
+  @override
+  String get selfieVideoUploadTargetMissing =>
+      'Selfie video upload target is missing.';
+
+  @override
+  String get selfieImageUploadFailed => 'Image upload failed.';
+
+  @override
+  String get selfieVideoUploadFailed => 'Video upload failed.';
+
+  @override
+  String get selfieCouldNotSubmit =>
+      'Selfie verification could not be submitted.';
+
+  @override
+  String get selfieChecklistFrontCamera => 'Front camera selfie video';
+
+  @override
+  String get selfieChecklistOneFace => 'One clear face in good lighting';
+
+  @override
+  String get selfieChecklistLocation => 'Location saved with the attempt';
+
+  @override
+  String get selfieConsentText =>
+      'I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.';
+
+  @override
+  String get selfieRecordingAutoStops =>
+      'Keep your face centered until recording stops automatically.';
+
+  @override
+  String get selfieDuringRecordingTitle => 'During recording';
+
+  @override
+  String get governmentIdHeroSubtitle =>
+      'Government ID verification unlocks continued quoting after completed gigs.';
+
+  @override
+  String get aadhaarStartingTitle => 'Starting verification';
+
+  @override
+  String get aadhaarStartingMessage => 'Creating a secure DigiLocker session.';
+
+  @override
+  String get aadhaarConfirmingTitle => 'Confirming with Digio';
+
+  @override
+  String get aadhaarWaitingResult =>
+      'Waiting for the final verification result.';
+
+  @override
+  String get aadhaarStillCheckingResult => 'Still checking the final result.';
+
+  @override
+  String get aadhaarVerifiedTitle => 'Aadhaar verified';
+
+  @override
+  String get aadhaarVerifiedMessage =>
+      'Your profile can now show the government ID verified badge.';
+
+  @override
+  String get aadhaarFailedMessage =>
+      'The verification could not be completed. Please start again with DigiLocker.';
+
+  @override
+  String get aadhaarDigiLockerOnlyTitle => 'DigiLocker only';
+
+  @override
+  String get aadhaarDigiLockerOnlySubtitle =>
+      'Aadhaar is fetched through your DigiLocker account.';
+
+  @override
+  String get aadhaarLimitedStorageTitle => 'Limited storage';
+
+  @override
+  String get aadhaarLimitedStorageSubtitle =>
+      'ViHi stores the result and minimized ID metadata.';
+
+  @override
+  String get aadhaarLocationCapturedTitle => 'Location captured';
+
+  @override
+  String get aadhaarLocationCapturedSubtitle =>
+      'Location is attached to this verification attempt.';
+
+  @override
+  String get aadhaarConsentText =>
+      'I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.';
+
+  @override
+  String get aadhaarLoadingDigiLockerTitle => 'Loading DigiLocker';
+
+  @override
+  String get aadhaarLoadingDigiLockerMessage =>
+      'Opening the secure verification screen.';
+
+  @override
+  String get aadhaarCompletedVerification => 'I completed verification';
+
+  @override
+  String get aadhaarCouldNotStart => 'Could not start Aadhaar verification.';
+
+  @override
+  String get aadhaarDigiLockerLoadFailed =>
+      'DigiLocker could not be loaded. Please check your connection and try again.';
+
+  @override
+  String get aadhaarLocationPermissionRequired =>
+      'Location permission is required for Aadhaar verification.';
+
+  @override
+  String get aadhaarAttemptUnavailable =>
+      'Aadhaar verification attempt is unavailable.';
+
+  @override
+  String get aadhaarNotApproved => 'Aadhaar verification was not approved.';
+
+  @override
+  String get aadhaarCouldNotBeStarted =>
+      'Aadhaar verification could not be started.';
+
+  @override
+  String get profileGovernmentIdVerifiedTitle => 'Government ID verified';
+
+  @override
+  String get profileGovernmentIdVerifiedMessage =>
+      'This person has completed government ID verification.';
+
+  @override
+  String get quoteAadhaarVerificationRequiredTitle =>
+      'Aadhaar verification required';
+
+  @override
+  String get quoteSelfieVerificationRequiredTitle =>
+      'Selfie verification required';
+
+  @override
+  String get quoteAadhaarVerificationRequiredMessage =>
+      'Complete Aadhaar verification from DigiLocker before quoting again.';
+
+  @override
+  String get quoteSelfieVerificationRequiredMessage =>
+      'Complete selfie verification before placing this quote.';
+
+  @override
+  String get quoteSelfieVerificationPanelMessage =>
+      'Complete selfie verification before placing quotes.';
+
+  @override
+  String get identityCouldNotLoadVerificationStatus =>
+      'Could not load verification status.';
+
+  @override
+  String get verificationStatusUnavailable =>
+      'Verification status is not available yet.';
+
+  @override
+  String get verificationFileUnavailable => 'Verification file is unavailable.';
+
+  @override
+  String get verificationFileTooLarge =>
+      'Verification file is too large. Please try again.';
+
+  @override
+  String verificationUploadFailed(String statusCode) {
+    return 'Verification upload failed ($statusCode).';
+  }
+
+  @override
+  String get verificationUploadTimedOut =>
+      'Verification upload timed out. Please try again.';
+
+  @override
+  String get verificationResultUnavailable =>
+      'Verification result is not available yet.';
 }

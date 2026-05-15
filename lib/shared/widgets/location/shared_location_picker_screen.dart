@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -13,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
+import '../../../core/services/image_compression_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../vihi_empty_state.dart';
 import '../vihi_button.dart';
@@ -492,14 +492,12 @@ class _SharedLocationPickerScreenState
       final pngPath = '${dir.path}/$base.png';
       final jpgPath = '${dir.path}/thumb_$base.jpg';
       await File(pngPath).writeAsBytes(png, flush: true);
-      final out = await FlutterImageCompress.compressAndGetFile(
+      final out = await ImageCompressionService.compressToJpegFile(
         pngPath,
         jpgPath,
-        format: CompressFormat.jpeg,
         quality: 75,
-        keepExif: false,
-        minWidth: 480,
-        minHeight: 320,
+        maxWidth: 480,
+        maxHeight: 320,
       );
       if (out == null) return null;
       final file = File(out.path);

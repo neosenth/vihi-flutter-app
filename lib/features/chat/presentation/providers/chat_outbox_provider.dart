@@ -5,11 +5,9 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
 import '../../../../core/db/app_database.dart';
@@ -18,10 +16,8 @@ import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../video_editor/data/native_export_config.dart';
-import '../../../video_editor/data/video_export_service.dart';
-import '../../../video_editor/domain/video_editor_composition.dart';
-import '../../../video_editor/domain/video_segment.dart';
+import '../../../video_editor/data/video_compression_service.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/direct_conversation_dedupe.dart';
 import '../../domain/entities/chat_message.dart';
@@ -91,20 +87,27 @@ class ChatOutboxService {
     return _dao.watchEntriesForOwner(_ownerUserId);
   }
 
-  Stream<List<ChatMessage>> watchProjectedMessagesForFamilyKey(String familyKey) {
+  Stream<List<ChatMessage>> watchProjectedMessagesForFamilyKey(
+    String familyKey,
+  ) {
     final parts = _parseSessionKey(familyKey);
     return watchEntries().map((entries) {
-      final filtered = entries.where((entry) {
-        if (parts.conversationId != null) {
-          return (entry.conversationId ?? '').trim() == parts.conversationId;
-        }
-        return (entry.otherUserId ?? '').trim() == (parts.otherUserId ?? '');
-      }).toList(growable: false)
-        ..sort((a, b) {
-          final createdAtCompare = a.createdAt.compareTo(b.createdAt);
-          if (createdAtCompare != 0) return createdAtCompare;
-          return a.id.compareTo(b.id);
-        });
+      final filtered =
+          entries
+              .where((entry) {
+                if (parts.conversationId != null) {
+                  return (entry.conversationId ?? '').trim() ==
+                      parts.conversationId;
+                }
+                return (entry.otherUserId ?? '').trim() ==
+                    (parts.otherUserId ?? '');
+              })
+              .toList(growable: false)
+            ..sort((a, b) {
+              final createdAtCompare = a.createdAt.compareTo(b.createdAt);
+              if (createdAtCompare != 0) return createdAtCompare;
+              return a.id.compareTo(b.id);
+            });
       return filtered.map(_projectEntryToMessage).toList(growable: false);
     });
   }
@@ -142,7 +145,8 @@ class ChatOutboxService {
     }
 
     final knownConversationId =
-        normalizedConversationId ?? _lookupExistingConversationId(normalizedOtherUserId);
+        normalizedConversationId ??
+        _lookupExistingConversationId(normalizedOtherUserId);
     final now = DateTime.now();
     final localMessageId = _uuid.v4();
 
@@ -449,7 +453,9 @@ class ChatOutboxService {
       return null;
     }
 
-    String? resolvedThumbnailUrl = _normalizeMediaUrl(uploadResult.thumbnailUrl);
+    String? resolvedThumbnailUrl = _normalizeMediaUrl(
+      uploadResult.thumbnailUrl,
+    );
     final type = _messageTypeFromKey(entry.messageType);
     if ((resolvedThumbnailUrl == null || resolvedThumbnailUrl.isEmpty) &&
         type == MessageType.image) {
@@ -528,10 +534,9 @@ class ChatOutboxService {
     final uploadResult = await _uploadAsset(
       entry: entry,
       filePath: localThumbnailPath,
-      filename:
-          p.basename(localThumbnailPath).trim().isNotEmpty
-              ? p.basename(localThumbnailPath)
-              : 'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg',
+      filename: p.basename(localThumbnailPath).trim().isNotEmpty
+          ? p.basename(localThumbnailPath)
+          : 'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg',
       contentType: 'image/jpeg',
       messageType: chatpb.MessageType.MESSAGE_TYPE_IMAGE,
       onProgress: (progress) {
@@ -593,11 +598,15 @@ class ChatOutboxService {
       mediaUrl: _mediaUrlForSend(entry, payload),
       mediaThumbnailUrl: _thumbnailUrlForSend(entry, payload),
       contentShareId: _nullablePayloadString(payload['content_share_id']),
-      profileShareUserId: _nullablePayloadString(payload['profile_share_user_id']),
+      profileShareUserId: _nullablePayloadString(
+        payload['profile_share_user_id'],
+      ),
       mediaMetadata: _decodeStringMap(entry.mediaMetadataJson),
     );
 
-    if (!result.isSuccess || result.data == null || !result.data!.hasMessage()) {
+    if (!result.isSuccess ||
+        result.data == null ||
+        !result.data!.hasMessage()) {
       await _handleProcessingFailure(
         entry: entry,
         error: result.error ?? 'Message failed to send',
@@ -619,10 +628,7 @@ class ChatOutboxService {
     await _dao.deleteEntryById(entry.id);
   }
 
-  Future<void> _markActive(
-    ChatOutboxEntry entry, {
-    required String stage,
-  }) {
+  Future<void> _markActive(ChatOutboxEntry entry, {required String stage}) {
     return _dao.updateEntryById(
       entry.id,
       ChatOutboxEntriesCompanion(
@@ -731,7 +737,8 @@ class ChatOutboxService {
       chatpb.MessageType messageType,
       String? generatedThumbnailPath,
     })
-  > _prepareUploadAsset(ChatOutboxEntry entry) async {
+  >
+  _prepareUploadAsset(ChatOutboxEntry entry) async {
     final type = _messageTypeFromKey(entry.messageType);
     final localFilePath = (entry.localFilePath ?? '').trim();
     final payload = _decodeMap(entry.payloadJson);
@@ -776,7 +783,9 @@ class ChatOutboxService {
         uploadContentType = 'image/jpeg';
       }
       if (generatedThumbnailPath == null || generatedThumbnailPath.isEmpty) {
-        generatedThumbnailPath = await _generateImageThumbnailJpeg(localFilePath);
+        generatedThumbnailPath = await _generateImageThumbnailJpeg(
+          localFilePath,
+        );
       }
     } else if (type == MessageType.video &&
         !MediaExportTracker.wasProcessed(localFilePath)) {
@@ -790,17 +799,12 @@ class ChatOutboxService {
           final task = await queue.enqueueProcessing(
             tag: 'chat_outbox_compress',
             execute: (onProgress) async {
-              final composition = VideoEditorComposition(
-                segments: [
-                  VideoSegment(id: 'chat_outbox_seg', videoPath: localFilePath),
-                ],
-              );
-              final service = VideoExportService();
-              final (file, error) = await service.exportWithConfig(
-                composition,
-                config: isHd
-                    ? const NativeExportConfig.ultra()
-                    : const NativeExportConfig.balanced(),
+              final (
+                file,
+                error,
+              ) = await VideoCompressionService.compressForChat(
+                localFilePath,
+                isHd: isHd,
                 onProgress: onProgress,
               );
               if (error != null) {
@@ -820,7 +824,9 @@ class ChatOutboxService {
         debugPrint('[ChatOutbox] video compression failed: $error');
       }
       if (generatedThumbnailPath == null || generatedThumbnailPath.isEmpty) {
-        generatedThumbnailPath = await _generateVideoThumbnailJpeg(localFilePath);
+        generatedThumbnailPath = await _generateVideoThumbnailJpeg(
+          localFilePath,
+        );
       }
     }
 
@@ -835,7 +841,8 @@ class ChatOutboxService {
     );
   }
 
-  Future<({String? mediaUrl, String? thumbnailUrl, String? error})> _uploadAsset({
+  Future<({String? mediaUrl, String? thumbnailUrl, String? error})>
+  _uploadAsset({
     required ChatOutboxEntry entry,
     required String filePath,
     required String filename,
@@ -934,17 +941,19 @@ class ChatOutboxService {
   }) {
     final normalizedConversationId = conversationId.trim();
     if (normalizedConversationId.isEmpty) return;
-    _ref.read(inboxStateNotifierProvider.notifier).applyMessageSent(
-      conversationId: normalizedConversationId,
-      content: _queuedPreviewFor(
-        type: type,
-        content: content,
-        payload: payload,
-      ),
-      createdAt: createdAt,
-      isFromMe: true,
-      senderId: _ownerUserId,
-    );
+    _ref
+        .read(inboxStateNotifierProvider.notifier)
+        .applyMessageSent(
+          conversationId: normalizedConversationId,
+          content: _queuedPreviewFor(
+            type: type,
+            content: content,
+            payload: payload,
+          ),
+          createdAt: createdAt,
+          isFromMe: true,
+          senderId: _ownerUserId,
+        );
   }
 
   String _queuedPreviewFor({
@@ -993,11 +1002,14 @@ class ChatOutboxService {
 
     switch (type) {
       case MessageType.contentShare:
-        data['content_share_id'] = _nullablePayloadString(payload['content_share_id']);
+        data['content_share_id'] = _nullablePayloadString(
+          payload['content_share_id'],
+        );
         break;
       case MessageType.profileShare:
-        data['profile_share_user_id'] =
-            _nullablePayloadString(payload['profile_share_user_id']);
+        data['profile_share_user_id'] = _nullablePayloadString(
+          payload['profile_share_user_id'],
+        );
         break;
       case MessageType.location:
         data['lat'] = payload['lat'];
@@ -1053,7 +1065,10 @@ class ChatOutboxService {
     );
   }
 
-  String? _mediaUrlForSend(ChatOutboxEntry entry, Map<String, dynamic> payload) {
+  String? _mediaUrlForSend(
+    ChatOutboxEntry entry,
+    Map<String, dynamic> payload,
+  ) {
     final type = _messageTypeFromKey(entry.messageType);
     if (type == MessageType.location) {
       return _nullablePayloadString(payload['geo']);
@@ -1124,17 +1139,13 @@ class ChatOutboxService {
     }
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map) return <String, dynamic>{};
-    return decoded.map(
-      (key, value) => MapEntry(key.toString(), value),
-    );
+    return decoded.map((key, value) => MapEntry(key.toString(), value));
   }
 
   Map<String, String>? _decodeStringMap(String? rawJson) {
     final decoded = _decodeMap(rawJson);
     if (decoded.isEmpty) return null;
-    return decoded.map(
-      (key, value) => MapEntry(key, value.toString()),
-    );
+    return decoded.map((key, value) => MapEntry(key, value.toString()));
   }
 
   static ({String? conversationId, String? otherUserId}) _parseSessionKey(
@@ -1261,9 +1272,8 @@ class ChatOutboxService {
       final task = await BackgroundMediaQueue.instance.enqueueProcessing(
         tag: 'chat_outbox_thumb',
         execute: (_) async {
-          final thumbnailBytes = await VideoThumbnail.thumbnailData(
-            video: videoPath,
-            imageFormat: ImageFormat.JPEG,
+          final thumbnailBytes = await VideoThumbnailService.thumbnailData(
+            videoPath: videoPath,
             maxWidth: 480,
             quality: 75,
           );
@@ -1291,14 +1301,12 @@ class ChatOutboxService {
       final task = await BackgroundMediaQueue.instance.enqueueProcessing(
         tag: 'chat_outbox_thumb',
         execute: (_) async {
-          final file = await FlutterImageCompress.compressAndGetFile(
+          final file = await ImageCompressionService.compressToJpegFile(
             imagePath,
             target,
-            format: CompressFormat.jpeg,
             quality: 75,
-            minWidth: 480,
-            minHeight: 480,
-            keepExif: false,
+            maxWidth: 480,
+            maxHeight: 480,
           );
           return ProcessingResult(outputPath: file?.path);
         },
@@ -1323,7 +1331,9 @@ final chatOutboxServiceProvider = Provider<ChatOutboxService?>((ref) {
     ownerUserId: ownerUserId,
     database: ref.watch(appDatabaseProvider),
     repository: ref.watch(chatRepositoryProvider),
-    onConnectivityRestored: ref.watch(networkRecoveryServiceProvider).onConnectivityRestored,
+    onConnectivityRestored: ref
+        .watch(networkRecoveryServiceProvider)
+        .onConnectivityRestored,
   );
 
   ref.listen<AppLifecycleState>(appLifecycleStateProvider, (previous, next) {
@@ -1339,11 +1349,8 @@ final chatOutboxServiceProvider = Provider<ChatOutboxService?>((ref) {
   return service;
 });
 
-final chatOutboxProjectedMessagesProvider =
-    StreamProvider.autoDispose.family<List<ChatMessage>, String>((
-      ref,
-      familyKey,
-    ) {
+final chatOutboxProjectedMessagesProvider = StreamProvider.autoDispose
+    .family<List<ChatMessage>, String>((ref, familyKey) {
       final service = ref.watch(chatOutboxServiceProvider);
       if (service == null) {
         return Stream<List<ChatMessage>>.value(const <ChatMessage>[]);

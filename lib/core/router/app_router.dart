@@ -45,6 +45,9 @@ import '../../features/search/presentation/screens/discover_section_screen.dart'
 import '../../features/search/presentation/discover_route_args.dart';
 import '../../features/interaction/presentation/screens/shared_short_link_route_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
+import '../../features/verification/presentation/screens/government_id_verification_screen.dart';
+import '../../features/verification/presentation/screens/identity_verification_screen.dart';
+import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
@@ -588,6 +591,33 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const SettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.identityVerification,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const IdentityVerificationScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.selfieVerification,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const SelfieVerificationScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.governmentIdVerification,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const GovernmentIdVerificationScreen(),
         ),
       ),
       GoRoute(

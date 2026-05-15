@@ -1,4 +1,4 @@
-# Fastfile for Vihi Android
+# Fastfile for ViHi Android
 # https://docs.fastlane.tools
 
 default_platform(:android)

@@ -23,6 +23,11 @@ class AppRoutes {
 
   // Profile & settings
   static const String settings = '/settings';
+  static const String identityVerification = '/settings/identityVerification';
+  static const String selfieVerification =
+      '/settings/identityVerification/selfie';
+  static const String governmentIdVerification =
+      '/settings/identityVerification/government-id';
   static const String viewProfile = '/viewProfile';
 
   /// Path pattern for deep link: view user profile. Use [viewProfileWithUser] to build.

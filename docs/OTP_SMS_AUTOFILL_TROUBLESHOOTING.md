@@ -21,7 +21,7 @@ Expected debug logs:
 Use one SMS format per environment:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 ANDROID_APP_HASH
 @vihi.neosenth.com #OTP_CODE
 ```
@@ -29,7 +29,7 @@ ANDROID_APP_HASH
 Production example:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 FA+9qCX9VSu
 @vihi.neosenth.com #123456
 ```
@@ -37,7 +37,7 @@ FA+9qCX9VSu
 For dev/staging, use the dev domain and the hash for that build:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 DEV_OR_STAGING_ANDROID_APP_HASH
 @dev.vihi.neosenth.com #123456
 ```

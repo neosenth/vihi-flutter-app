@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Vihi</string>
+	<string>ViHi</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,7 +24,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>vihi</string>
+	<string>ViHi</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -61,18 +61,44 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Vihi needs access to your camera to take profile pictures and create videos.</string>
+	<string>ViHi needs access to your camera to take profile pictures and create videos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Vihi needs access to your photo library to select profile pictures and videos.</string>
+	<string>ViHi needs access to your photo library to select profile pictures and videos.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Vihi needs access to your microphone to record audio for videos.</string>
+	<string>ViHi needs access to your microphone to record audio for videos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Vihi uses your location to tag posts, suggest nearby services, improve gig analysis, and share location in chat.</string>
+	<string>ViHi uses your location to tag posts, suggest nearby services, improve gig analysis, and share location in chat.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>create_post_location</key>
-		<string>Vihi uses a more precise location briefly so we can tag your post and suggest nearby services more accurately.</string>
+		<string>ViHi uses a more precise location briefly so we can tag your post and suggest nearby services more accurately.</string>
 	</dict>
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>

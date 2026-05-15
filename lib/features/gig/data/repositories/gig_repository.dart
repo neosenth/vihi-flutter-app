@@ -14,10 +14,32 @@ class GigResult<T> {
   final T? data;
   final String? error;
   final bool isSuccess;
+  final String? errorCode;
+  final String? requiredVerification;
 
-  GigResult.success(this.data) : error = null, isSuccess = true;
+  GigResult.success(this.data)
+    : error = null,
+      isSuccess = true,
+      errorCode = null,
+      requiredVerification = null;
 
-  GigResult.failure(this.error) : data = null, isSuccess = false;
+  GigResult.failure(this.error, {this.errorCode, this.requiredVerification})
+    : data = null,
+      isSuccess = false;
+
+  bool get isVerificationRequired =>
+      errorCode == 'selfie_verification_required' ||
+      errorCode == 'government_id_verification_required' ||
+      requiredVerification == 'selfie_liveness' ||
+      requiredVerification == 'government_id';
+}
+
+GigResult<T> _gigFailureFromConnectException<T>(connect.ConnectException e) {
+  return GigResult.failure(
+    e.message,
+    errorCode: e.metadata['x-vihi-error-code'],
+    requiredVerification: e.metadata['x-vihi-required-verification'],
+  );
 }
 
 /// Repository for gig service (CreateGig, GetGig, PlaceQuote, GetGigQuotes, etc.).
@@ -40,7 +62,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -55,7 +77,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -79,7 +101,7 @@ class GigRepository {
       final response = await _client.placeQuote(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -92,7 +114,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -106,7 +128,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -120,7 +142,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -135,7 +157,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -158,7 +180,7 @@ class GigRepository {
       final response = await _client.getGigQuotes(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -179,7 +201,7 @@ class GigRepository {
       final response = await _client.getMyQuotes(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -205,7 +227,7 @@ class GigRepository {
       final response = await _client.listMyReceivedQuoteGigs(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -220,7 +242,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -235,7 +257,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -250,7 +272,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -265,7 +287,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -315,7 +337,7 @@ class GigRepository {
       final response = await _client.createGig(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -354,7 +376,7 @@ class GigRepository {
       final response = await _client.updateGig(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -371,7 +393,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -400,7 +422,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -422,7 +444,7 @@ class GigRepository {
       final response = await _client.listMyPostedGigs(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -435,7 +457,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -457,7 +479,7 @@ class GigRepository {
       final response = await _client.submitRating(req);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -472,7 +494,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -487,7 +509,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -502,7 +524,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -537,7 +559,7 @@ class GigRepository {
       final response = await _client.initiateReviewMediaUpload(req);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }
@@ -565,7 +587,7 @@ class GigRepository {
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
+      return _gigFailureFromConnectException(e);
     } catch (e) {
       return GigResult.failure(e.toString());
     }

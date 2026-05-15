@@ -3,14 +3,16 @@ import UIKit
 import GoogleMaps
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let configChannelName = "com.neosenth.vihi/app_config"
   private let shareTargetsChannelName = "com.neosenth.vihi/share_targets"
   private let videoExportChannelName = "com.neosenth.vihi/video_export"
   private let videoExportProgressChannelName = "com.neosenth.vihi/video_export_progress"
   private let mediaProcessingChannelName = "com.neosenth.vihi/media_processing"
   private let phoneNumberHintChannelName = "com.neosenth.vihi/phone_number_hint"
+  private let imageCompressionChannelName = "com.neosenth.vihi/image_compression"
   private let videoExportPlugin = VideoExportPlugin()
+  private let imageCompressionPlugin = ImageCompressionPlugin()
   private var backgroundTaskId: UIBackgroundTaskIdentifier = .invalid
 
   override func application(
@@ -21,13 +23,17 @@ import GoogleMaps
        !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
       GMSServices.provideAPIKey(apiKey)
     }
-    GeneratedPluginRegistrant.register(with: self)
 
-    guard let controller = window?.rootViewController as? FlutterViewController else {
-      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-    }
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    let configChannel = FlutterMethodChannel(name: configChannelName, binaryMessenger: controller.binaryMessenger)
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    configureApplicationChannels(binaryMessenger: engineBridge.applicationRegistrar.messenger())
+  }
+
+  private func configureApplicationChannels(binaryMessenger: FlutterBinaryMessenger) {
+    let configChannel = FlutterMethodChannel(name: configChannelName, binaryMessenger: binaryMessenger)
     configChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "isMapsApiKeyConfigured":
@@ -43,7 +49,7 @@ import GoogleMaps
       }
     }
 
-    let shareTargetsChannel = FlutterMethodChannel(name: shareTargetsChannelName, binaryMessenger: controller.binaryMessenger)
+    let shareTargetsChannel = FlutterMethodChannel(name: shareTargetsChannelName, binaryMessenger: binaryMessenger)
     shareTargetsChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "getShareTargets":
@@ -55,7 +61,7 @@ import GoogleMaps
       }
     }
 
-    let phoneNumberHintChannel = FlutterMethodChannel(name: phoneNumberHintChannelName, binaryMessenger: controller.binaryMessenger)
+    let phoneNumberHintChannel = FlutterMethodChannel(name: phoneNumberHintChannelName, binaryMessenger: binaryMessenger)
     phoneNumberHintChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "requestPhoneNumberHint":
@@ -65,15 +71,20 @@ import GoogleMaps
       }
     }
 
-    let videoExportChannel = FlutterMethodChannel(name: videoExportChannelName, binaryMessenger: controller.binaryMessenger)
+    let videoExportChannel = FlutterMethodChannel(name: videoExportChannelName, binaryMessenger: binaryMessenger)
     videoExportChannel.setMethodCallHandler { [weak self] call, result in
       self?.videoExportPlugin.handleMethodCall(call, result: result)
     }
 
-    let videoExportProgressChannel = FlutterEventChannel(name: videoExportProgressChannelName, binaryMessenger: controller.binaryMessenger)
+    let videoExportProgressChannel = FlutterEventChannel(name: videoExportProgressChannelName, binaryMessenger: binaryMessenger)
     videoExportProgressChannel.setStreamHandler(VideoExportProgressStreamHandler(plugin: videoExportPlugin))
 
-    let mediaProcessingChannel = FlutterMethodChannel(name: mediaProcessingChannelName, binaryMessenger: controller.binaryMessenger)
+    let imageCompressionChannel = FlutterMethodChannel(name: imageCompressionChannelName, binaryMessenger: binaryMessenger)
+    imageCompressionChannel.setMethodCallHandler { [weak self] call, result in
+      self?.imageCompressionPlugin.handleMethodCall(call, result: result)
+    }
+
+    let mediaProcessingChannel = FlutterMethodChannel(name: mediaProcessingChannelName, binaryMessenger: binaryMessenger)
     mediaProcessingChannel.setMethodCallHandler { [weak self] call, result in
       guard let self = self else { result(FlutterError(code: "UNAVAILABLE", message: "AppDelegate deallocated", details: nil)); return }
       switch call.method {
@@ -99,7 +110,5 @@ import GoogleMaps
         result(FlutterMethodNotImplemented)
       }
     }
-
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }

@@ -13,6 +13,7 @@ class AppFontFamilies {
   static const String notoSansTamil = 'Noto Sans Tamil';
   static const String notoSansTelugu = 'Noto Sans Telugu';
   static const String notoSansBengali = 'Noto Sans Bengali';
+  static const String notoSansOriya = 'Noto Sans Oriya';
   static const String notoSansGujarati = 'Noto Sans Gujarati';
   static const String notoSansKannada = 'Noto Sans Kannada';
   static const String notoSansMalayalam = 'Noto Sans Malayalam';
@@ -61,6 +62,12 @@ class AppFontScheme extends ThemeExtension<AppFontScheme> {
     fontFamilyFallback: [AppFontFamilies.nunitoSans],
   );
 
+  static const AppFontScheme odia = AppFontScheme(
+    headingFontFamily: AppFontFamilies.notoSansOriya,
+    bodyFontFamily: AppFontFamilies.notoSansOriya,
+    fontFamilyFallback: [AppFontFamilies.nunitoSans],
+  );
+
   static const AppFontScheme gujarati = AppFontScheme(
     headingFontFamily: AppFontFamilies.notoSansGujarati,
     bodyFontFamily: AppFontFamilies.notoSansGujarati,
@@ -90,6 +97,8 @@ class AppFontScheme extends ThemeExtension<AppFontScheme> {
         return telugu;
       case 'bn':
         return bengali;
+      case 'or':
+        return odia;
       case 'gu':
         return gujarati;
       case 'kn':

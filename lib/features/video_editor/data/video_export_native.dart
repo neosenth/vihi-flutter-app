@@ -327,6 +327,10 @@ class VideoExportNative {
     '.jpeg',
     '.webp',
   };
+  static const Set<String> _kAllowedThumbnailExtensions = <String>{
+    '.jpg',
+    '.jpeg',
+  };
   static const List<String> _kBlockedExternalPrefixes = <String>[
     '/proc',
     '/sys',
@@ -362,6 +366,27 @@ class VideoExportNative {
       if (stat.type != FileSystemEntityType.file) return null;
       final raf = await file.open(mode: FileMode.read);
       await raf.close();
+      return normalized;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _validateMediaOutputPath(
+    String rawPath, {
+    required List<String> allowedRoots,
+    required Set<String> allowedExtensions,
+  }) async {
+    final trimmed = rawPath.trim();
+    if (trimmed.isEmpty || trimmed.contains('\u0000')) return null;
+    if (!p.isAbsolute(trimmed)) return null;
+    final normalized = p.normalize(trimmed);
+    final ext = p.extension(normalized).toLowerCase();
+    if (!allowedExtensions.contains(ext)) return null;
+    if (pathIfUnderAnyRoot(normalized, allowedRoots) == null) return null;
+
+    try {
+      await Directory(p.dirname(normalized)).create(recursive: true);
       return normalized;
     } catch (_) {
       return null;
@@ -752,6 +777,36 @@ class VideoExportNative {
     } catch (_) {}
   }
 
+  /// Reads the source video duration through the same native channel used for
+  /// export. This keeps compression callers from depending on editor packages
+  /// just to build a valid full-length segment.
+  static Future<int?> getVideoDurationMs(String videoPath) async {
+    if (kIsWeb) return null;
+    final allowedInputRoots = await _allowedMediaInputRoots();
+    if (allowedInputRoots.isEmpty) return null;
+    final safeVideoPath = await _validateMediaInputPath(
+      videoPath,
+      allowedRoots: allowedInputRoots,
+      allowedExtensions: _kAllowedVideoExtensions,
+    );
+    if (safeVideoPath == null) return null;
+
+    try {
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'getVideoDuration',
+        <String, dynamic>{_kVideoPath: safeVideoPath},
+      );
+      if (result == null) return null;
+      final map = Map<String, dynamic>.from(result);
+      if (map[_kError] != null) return null;
+      final duration = map['durationMs'];
+      if (duration is num && duration > 0) return duration.round();
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Extracts a single frame at [timeMs] (milliseconds) and writes a JPEG to [outputPath].
   /// Same pipeline as export (scale+pad 1080×1920, optional overlay, brightness/contrast).
   /// Returns the output file on success, null on failure or unsupported platform.
@@ -766,10 +821,33 @@ class VideoExportNative {
   }) async {
     if (kIsWeb) return null;
     try {
+      final allowedRoots = await _allowedMediaInputRoots();
+      final safeVideoPath = await _validateMediaInputPath(
+        videoPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedVideoExtensions,
+      );
+      final safeOutputPath = await _validateMediaOutputPath(
+        outputPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedThumbnailExtensions,
+      );
+      if (safeVideoPath == null || safeOutputPath == null) return null;
+
+      String? safeOverlayPath;
+      if (overlayPath != null && overlayPath.isNotEmpty) {
+        safeOverlayPath = await _validateMediaInputPath(
+          overlayPath,
+          allowedRoots: allowedRoots,
+          allowedExtensions: _kAllowedOverlayExtensions,
+        );
+        if (safeOverlayPath == null) return null;
+      }
+
       final args = <String, dynamic>{
-        _kVideoPath: videoPath,
+        _kVideoPath: safeVideoPath,
         _kTimeMs: timeMs,
-        _kOutputPath: outputPath,
+        _kOutputPath: safeOutputPath,
         _kBrightness: clampBrightness(brightness),
         _kContrast: clampContrast(contrast),
         _kFilterId: filterId,
@@ -779,8 +857,8 @@ class VideoExportNative {
           contrast: contrast,
         ),
       };
-      if (overlayPath != null && overlayPath.isNotEmpty) {
-        args[_kOverlayPath] = overlayPath;
+      if (safeOverlayPath != null) {
+        args[_kOverlayPath] = safeOverlayPath;
       }
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'extractFrameAtTime',
@@ -813,17 +891,30 @@ class VideoExportNative {
   }) async {
     if (kIsWeb) return null;
     try {
+      final allowedRoots = await _allowedMediaInputRoots();
+      final safeVideoPath = await _validateMediaInputPath(
+        videoPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedVideoExtensions,
+      );
+      final safeOutputPath = await _validateMediaOutputPath(
+        outputPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedThumbnailExtensions,
+      );
+      if (safeVideoPath == null || safeOutputPath == null) return null;
+
       final hasColorAdjustments =
           (filterId != null && filterId != 'none') ||
           brightness != 0 ||
           (contrast != 0 && contrast != 1);
       final args = <String, dynamic>{
-        _kVideoPath: videoPath,
-        _kOutputPath: outputPath,
+        _kVideoPath: safeVideoPath,
+        _kOutputPath: safeOutputPath,
         'timeMs': timeMs,
-        'quality': quality,
-        'maxHeight': maxHeight,
-        'maxWidth': maxWidth,
+        'quality': quality.clamp(1, 100).toInt(),
+        'maxHeight': maxHeight > 0 ? maxHeight : 0,
+        'maxWidth': maxWidth > 0 ? maxWidth : 0,
       };
       if (hasColorAdjustments) {
         args[_kBrightness] = clampBrightness(brightness);
@@ -865,9 +956,42 @@ class VideoExportNative {
   }) async {
     if (kIsWeb || requests.isEmpty) return [];
     try {
+      final allowedRoots = await _allowedMediaInputRoots();
+      final safeVideoPath = await _validateMediaInputPath(
+        videoPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedVideoExtensions,
+      );
+      if (safeVideoPath == null) return [];
+
+      final safeRequests = <Map<String, dynamic>>[];
+      for (final request in requests) {
+        final rawOutputPath = request['outputPath']?.toString() ?? '';
+        final safeOutputPath = await _validateMediaOutputPath(
+          rawOutputPath,
+          allowedRoots: allowedRoots,
+          allowedExtensions: _kAllowedThumbnailExtensions,
+        );
+        if (safeOutputPath == null) continue;
+        final timeMs = request['timeMs'];
+        final quality = request['quality'];
+        final maxWidth = request['maxWidth'];
+        final maxHeight = request['maxHeight'];
+        safeRequests.add(<String, dynamic>{
+          'outputPath': safeOutputPath,
+          'timeMs': timeMs is num ? timeMs.round() : 0,
+          'quality': quality is num ? quality.clamp(1, 100).round() : 75,
+          'maxWidth': maxWidth is num && maxWidth > 0 ? maxWidth.round() : 0,
+          'maxHeight': maxHeight is num && maxHeight > 0
+              ? maxHeight.round()
+              : 0,
+        });
+      }
+      if (safeRequests.isEmpty) return [];
+
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'batchExtractThumbnails',
-        <String, dynamic>{_kVideoPath: videoPath, 'requests': requests},
+        <String, dynamic>{_kVideoPath: safeVideoPath, 'requests': safeRequests},
       );
       if (result == null) return [];
       final map = Map<String, dynamic>.from(result);

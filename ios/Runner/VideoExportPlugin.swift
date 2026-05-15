@@ -127,6 +127,56 @@ private func buildFrameComposition(videoPath: String) -> (AVMutableComposition, 
   return (composition, asset)
 }
 
+private struct ColorTuning {
+  let saturation: CGFloat
+  let brightness: CGFloat
+  let contrast: CGFloat
+  let redScale: CGFloat
+  let greenScale: CGFloat
+  let blueScale: CGFloat
+}
+
+private func resolvedColorTuning(filterId: String?, brightness: Float, contrast: Float) -> ColorTuning {
+  var saturation: CGFloat = 1.0
+  var redScale: CGFloat = 1.0
+  var greenScale: CGFloat = 1.0
+  var blueScale: CGFloat = 1.0
+  let normalized = filterId?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+  switch normalized {
+  case "bw":
+    saturation = 0.0
+  case "vivid":
+    saturation = 1.25
+  case "warm":
+    redScale = 1.08
+    blueScale = 0.92
+  case "cool":
+    redScale = 0.92
+    blueScale = 1.08
+  case "vintage":
+    saturation = 0.8
+    redScale = 1.06
+    blueScale = 0.9
+  default:
+    break
+  }
+  let normalizedBrightness = CGFloat(max(-1.0, min(1.0, brightness)))
+  let normalizedContrast = CGFloat(max(0.5, min(2.0, contrast)))
+  return ColorTuning(
+    saturation: saturation,
+    brightness: normalizedBrightness,
+    contrast: normalizedContrast,
+    redScale: redScale,
+    greenScale: greenScale,
+    blueScale: blueScale
+  )
+}
+
+private func normalizedColorMatrix(_ values: [CGFloat]?) -> [CGFloat]? {
+  guard let values, values.count == 20 else { return nil }
+  return values.map { $0.isFinite ? $0 : 0.0 }
+}
+
 private func buildFrameVideoComposition(
   composition: AVMutableComposition,
   renderSize: CGSize,
@@ -241,55 +291,6 @@ private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: Stri
     brightness: brightness,
     contrast: contrast
   )
-private struct ColorTuning {
-  let saturation: CGFloat
-  let brightness: CGFloat
-  let contrast: CGFloat
-  let redScale: CGFloat
-  let greenScale: CGFloat
-  let blueScale: CGFloat
-}
-
-private func resolvedColorTuning(filterId: String?, brightness: Float, contrast: Float) -> ColorTuning {
-  var saturation: CGFloat = 1.0
-  var redScale: CGFloat = 1.0
-  var greenScale: CGFloat = 1.0
-  var blueScale: CGFloat = 1.0
-  let normalized = filterId?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-  switch normalized {
-  case "bw":
-    saturation = 0.0
-  case "vivid":
-    saturation = 1.25
-  case "warm":
-    redScale = 1.08
-    blueScale = 0.92
-  case "cool":
-    redScale = 0.92
-    blueScale = 1.08
-  case "vintage":
-    saturation = 0.8
-    redScale = 1.06
-    blueScale = 0.9
-  default:
-    break
-  }
-  let normalizedBrightness = CGFloat(max(-1.0, min(1.0, brightness)))
-  let normalizedContrast = CGFloat(max(0.5, min(2.0, contrast)))
-  return ColorTuning(
-    saturation: saturation,
-    brightness: normalizedBrightness,
-    contrast: normalizedContrast,
-    redScale: redScale,
-    greenScale: greenScale,
-    blueScale: blueScale
-  )
-}
-
-private func normalizedColorMatrix(_ values: [CGFloat]?) -> [CGFloat]? {
-  guard let values, values.count == 20 else { return nil }
-  return values.map { $0.isFinite ? $0 : 0.0 }
-}
 
   let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, CMTimeGetSeconds(sourceAsset.duration) - 0.001))
   let time = CMTime(seconds: timeSec, preferredTimescale: 600)
@@ -436,6 +437,8 @@ final class VideoExportPlugin: NSObject {
     case "cancelExport":
       cancelled = true
       result(nil)
+    case "getVideoDuration":
+      handleGetVideoDuration(call: call, result: result)
     case "extractFrameAtTime":
       handleExtractFrameAtTime(call: call, result: result)
     case "extractThumbnail":
@@ -444,6 +447,30 @@ final class VideoExportPlugin: NSObject {
       handleBatchExtractThumbnails(call: call, result: result)
     default:
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func handleGetVideoDuration(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let videoPath = args["videoPath"] as? String else {
+      result(["error": "videoPath required"])
+      return
+    }
+    exportQueue.async {
+      let url = URL(fileURLWithPath: videoPath)
+      guard FileManager.default.fileExists(atPath: videoPath) else {
+        DispatchQueue.main.async { result(["error": "Video file not found"]) }
+        return
+      }
+      let asset = AVURLAsset(url: url)
+      let seconds = CMTimeGetSeconds(asset.duration)
+      DispatchQueue.main.async {
+        if seconds.isFinite && seconds > 0 {
+          result(["durationMs": Int((seconds * 1000.0).rounded())])
+        } else {
+          result(["error": "Video duration unavailable"])
+        }
+      }
     }
   }
 
@@ -627,7 +654,6 @@ final class VideoExportPlugin: NSObject {
     let effectiveMuteOriginal = muteOriginal || exportConfig.removeAudio
     let effectiveMuteMusic = muteMusic || exportConfig.removeAudio
     let effectiveMuteVoiceover = muteVoiceover || exportConfig.removeAudio
-    let effectiveAudioTracks: [AudioTrackSpec] = exportConfig.removeAudio ? [] : audioTracks
 
     var audioTracks: [AudioTrackSpec] = []
     if let rawTracks = args["audioTracks"] as? [[String: Any]] {
@@ -640,6 +666,7 @@ final class VideoExportPlugin: NSObject {
         return AudioTrackSpec(path: path, startMs: max(0, startMs), endMs: max(0, endMs), muted: muted, volume: vol)
       }
     }
+    let effectiveAudioTracks: [AudioTrackSpec] = exportConfig.removeAudio ? [] : audioTracks
 
     let sessionId = UUID().uuidString
     cancelled = false

@@ -16,7 +16,7 @@ The backend, proto, and NATS payload stay unchanged. `vihi-user-service` still p
 Do not send separate Android and iOS messages. Use one environment-specific SMS body that satisfies both platforms:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 ANDROID_APP_HASH
 @vihi.neosenth.com #OTP_CODE
 ```
@@ -24,7 +24,7 @@ ANDROID_APP_HASH
 Production example:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 FA+9qCX9VSu
 @vihi.neosenth.com #123456
 ```
@@ -32,7 +32,7 @@ FA+9qCX9VSu
 Dev/staging example:
 
 ```text
-Use this Vihi verification code.
+Use this ViHi verification code.
 DEV_OR_STAGING_ANDROID_APP_HASH
 @dev.vihi.neosenth.com #123456
 ```

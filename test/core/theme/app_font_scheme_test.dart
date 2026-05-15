@@ -11,6 +11,7 @@ void main() {
       'ta': AppFontFamilies.notoSansTamil,
       'te': AppFontFamilies.notoSansTelugu,
       'bn': AppFontFamilies.notoSansBengali,
+      'or': AppFontFamilies.notoSansOriya,
       'gu': AppFontFamilies.notoSansGujarati,
       'kn': AppFontFamilies.notoSansKannada,
       'ml': AppFontFamilies.notoSansMalayalam,

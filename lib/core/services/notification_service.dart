@@ -180,7 +180,7 @@ class NotificationService {
     final notificationStatus = await Permission.notification.status;
     if (notificationStatus.isGranted || notificationStatus.isLimited) {
       try {
-        final String? token = await _messaging.getToken();
+        final String? token = await _getFcmTokenWhenReady();
         if (AppShutdownCoordinator.instance.isShuttingDown) {
           return;
         }
@@ -292,7 +292,7 @@ class NotificationService {
       return;
     }
     try {
-      final String? token = await _messaging.getToken();
+      final String? token = await _getFcmTokenWhenReady();
       if (AppShutdownCoordinator.instance.isShuttingDown) {
         return;
       }
@@ -306,6 +306,30 @@ class NotificationService {
     } catch (e) {
       debugPrint('Error getting FCM token after grant: $e');
     }
+  }
+
+  Future<String?> _getFcmTokenWhenReady() async {
+    if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS)) {
+      for (var attempt = 0; attempt < 10; attempt += 1) {
+        final apnsToken = await _messaging.getAPNSToken();
+        if (apnsToken != null) {
+          break;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 250 * (attempt + 1)));
+      }
+
+      final apnsToken = await _messaging.getAPNSToken();
+      if (apnsToken == null) {
+        if (kDebugMode) {
+          debugPrint('APNs token not available yet; delaying FCM token sync.');
+        }
+        return null;
+      }
+    }
+
+    return _messaging.getToken();
   }
 
   Future<void> resetForLogout() async {

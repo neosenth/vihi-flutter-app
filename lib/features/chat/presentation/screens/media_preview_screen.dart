@@ -7,7 +7,6 @@ import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:video_player/video_player.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:video_thumbnail/video_thumbnail.dart' as vt;
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +20,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 
 enum MediaPreviewSource { gallery, camera, document }
 
@@ -237,6 +237,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     int thumbCount = 8,
   }) async {
     if (_hasFullThumbnails[index] == true) return;
+    _videoThumbnailsProviders[index] ??= [];
+    _videoThumbnails[index] ??= [];
 
     // If waiting for another generation, wait for it to complete.
     if (_thumbnailFutures.containsKey(index)) {
@@ -264,65 +266,72 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
       if (duration >= 0) {
         final step = iterations > 1 ? duration ~/ thumbCount : 0;
-        final int startAt = onlyFirst
-            ? 0
-            : (_videoThumbnails[index]?.length ?? 1);
 
-        for (int i = startAt; i < iterations; i++) {
-          if (!mounted) break;
-
-          final isFirst = i == 0;
-          final currentWidth = isFirst ? highResWidth : lowResWidth;
-          final currentQuality = isFirst ? highResQuality : lowResQuality;
-
-          // Use file-based generation for the first frame to have a path for backend
-          if (isFirst && !_videoThumbPaths.containsKey(index)) {
-            final tempDir = await getTemporaryDirectory();
-            final thumbPath = await vt.VideoThumbnail.thumbnailFile(
-              video: path,
-              thumbnailPath: tempDir.path,
-              imageFormat: vt.ImageFormat.JPEG,
-              maxWidth: highResWidth,
-              quality: highResQuality,
-              timeMs: 0,
-            );
-            if (thumbPath != null) {
-              _videoThumbPaths[index] = thumbPath;
-              final data = await File(thumbPath).readAsBytes();
-              if (mounted) {
-                setState(() {
-                  if (_videoThumbnails[index]!.isEmpty) {
-                    _videoThumbnails[index]!.add(data);
-                    _videoThumbnailsProviders[index]!.add(MemoryImage(data));
-                  } else {
-                    _videoThumbnails[index]![0] = data;
-                    _videoThumbnailsProviders[index]![0] = MemoryImage(data);
-                  }
-                });
-              }
-            }
-          } else {
-            // Memory-based for faster trimmer population
-            final data = await vt.VideoThumbnail.thumbnailData(
-              video: path,
-              imageFormat: vt.ImageFormat.JPEG,
-              maxWidth: currentWidth,
-              quality: currentQuality,
-              timeMs: i * step,
-            );
-
-            if (data != null && mounted) {
+        // Use file-based generation for the first frame so chat upload has a
+        // stable thumbnail path, not just in-memory bytes for the editor UI.
+        if (!_videoThumbPaths.containsKey(index)) {
+          final tempDir = await getTemporaryDirectory();
+          final thumbPath = await VideoThumbnailService.thumbnailFile(
+            videoPath: path,
+            thumbnailDirectory: tempDir.path,
+            maxWidth: highResWidth,
+            quality: highResQuality,
+            timeMs: 0,
+          );
+          if (thumbPath != null) {
+            _videoThumbPaths[index] = thumbPath;
+            final data = await File(thumbPath).readAsBytes();
+            if (mounted) {
               setState(() {
-                if (i < _videoThumbnails[index]!.length) {
-                  _videoThumbnails[index]![i] = data;
-                  _videoThumbnailsProviders[index]![i] = MemoryImage(data);
-                } else {
+                if (_videoThumbnails[index]!.isEmpty) {
                   _videoThumbnails[index]!.add(data);
                   _videoThumbnailsProviders[index]!.add(MemoryImage(data));
+                } else {
+                  _videoThumbnails[index]![0] = data;
+                  _videoThumbnailsProviders[index]![0] = MemoryImage(data);
                 }
               });
             }
           }
+        }
+
+        if (onlyFirst || !mounted) {
+          completer.complete();
+          return;
+        }
+
+        final frameIndexes = <int>[for (int i = 1; i < iterations; i++) i];
+        final frames = await VideoThumbnailService.thumbnailDataBatch(
+          videoPath: path,
+          timeMsList: frameIndexes.map((i) => i * step).toList(),
+          maxWidth: lowResWidth,
+          quality: lowResQuality,
+        );
+
+        if (mounted) {
+          setState(() {
+            for (int j = 0; j < frameIndexes.length; j++) {
+              final data = j < frames.length ? frames[j] : null;
+              if (data == null) continue;
+              final frameIndex = frameIndexes[j];
+              if (frameIndex < _videoThumbnails[index]!.length) {
+                _videoThumbnails[index]![frameIndex] = data;
+                _videoThumbnailsProviders[index]![frameIndex] = MemoryImage(
+                  data,
+                );
+              } else {
+                while (_videoThumbnails[index]!.length < frameIndex) {
+                  final fallback = _videoThumbnails[index]!.isNotEmpty
+                      ? _videoThumbnails[index]!.first
+                      : data;
+                  _videoThumbnails[index]!.add(fallback);
+                  _videoThumbnailsProviders[index]!.add(MemoryImage(fallback));
+                }
+                _videoThumbnails[index]!.add(data);
+                _videoThumbnailsProviders[index]!.add(MemoryImage(data));
+              }
+            }
+          });
         }
         if (!onlyFirst && iterations > 1 && mounted) {
           _hasFullThumbnails[index] = true;
@@ -1662,9 +1671,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       // We already have a thumb path for original, but let's ensure it's there
       if (!_videoThumbPaths.containsKey(index)) {
         try {
-          final highResData = await vt.VideoThumbnail.thumbnailData(
-            video: file.path,
-            imageFormat: vt.ImageFormat.JPEG,
+          final highResData = await VideoThumbnailService.thumbnailData(
+            videoPath: file.path,
             maxWidth: 480,
             quality: 75,
             timeMs: 0,
@@ -1688,10 +1696,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
       // Generate a high-quality thumbnail from the RENDERED video
       try {
-        final renderedThumb = await vt.VideoThumbnail.thumbnailFile(
-          video: resultPath,
-          thumbnailPath: tempDir.path,
-          imageFormat: vt.ImageFormat.JPEG,
+        final renderedThumb = await VideoThumbnailService.thumbnailFile(
+          videoPath: resultPath,
+          thumbnailDirectory: tempDir.path,
           maxWidth: 1280, // High quality for backend
           quality: 85,
         );

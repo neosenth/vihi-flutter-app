@@ -1,0 +1,1068 @@
+{
+  "@@locale": "or_IN",
+  "appName": "ViHi",
+  "continueButton": "ଜାରି ରଖନ୍ତୁ",
+  "cancel": "ବାତିଲ୍",
+  "skip": "ଛାଡ଼ନ୍ତୁ",
+  "save": "ସେଭ୍",
+  "done": "ସମାପ୍ତ",
+  "next": "ପରବର୍ତ୍ତୀ",
+  "back": "ପଛକୁ",
+  "search": "ଖୋଜନ୍ତୁ",
+  "home": "ହୋମ୍",
+  "discover": "ଆବିଷ୍କାର",
+  "retry": "ପୁଣି ଚେଷ୍ଟା",
+  "chooseLanguageTitle": "ଆପଣଙ୍କ\nଭାଷା ବାଛନ୍ତୁ",
+  "chooseLanguageSubtitle": "ଜାରି ରଖିବାକୁ ଦୟାକରି ଆପଣଙ୍କ ପସନ୍ଦର ଭାଷା ବାଛନ୍ତୁ। ଏହା ଆପ୍‌ର ବିଷୟବସ୍ତୁକୁ ଅପଡେଟ୍ କରିବ।",
+  "searchLanguage": "ଭାଷା ଖୋଜନ୍ତୁ",
+  "phoneScreenTitle": "ଆପଣଙ୍କ\nଫୋନ୍ ନମ୍ବର ଦିଅନ୍ତୁ",
+  "phoneScreenSubtitle": "ଆମେ ଆପଣଙ୍କୁ ଏକ ଯାଞ୍ଚ କୋଡ୍ ପଠାଇବୁ",
+  "otpTitle": "OTP ଦିଅନ୍ତୁ",
+  "otpSubtitle": "ଆପଣଙ୍କ ଫୋନ୍‌ରେ 6 ଅଙ୍କର କୋଡ୍ ଆସିଥିବ",
+  "resendCode": "କୋଡ୍ ପୁଣି ପଠାନ୍ତୁ",
+  "resendCodeIn": "{seconds}s ପରେ କୋଡ୍ ପୁଣି ପଠାନ୍ତୁ",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "didNotReceiveCode": "କୋଡ୍ ମିଳିଲା ନାହିଁ କି?",
+  "splashTitle": "ViHi କୁ ସ୍ୱାଗତ",
+  "splashSubtitle": "ଯୋଡ଼ନ୍ତୁ, ସେୟାର୍ କରନ୍ତୁ, ପ୍ରେରଣା ଦିଅନ୍ତୁ",
+  "getStarted": "ଆରମ୍ଭ କରନ୍ତୁ",
+  "onboardingNameTitle": "ଆପଣଙ୍କ ନାମ କ’ଣ?",
+  "onboardingNameSubtitle": "ଅନ୍ୟମାନେ ଆପଣଙ୍କୁ ଖୋଜିପାରିବା ପାଇଁ ନାମ ଯୋଡ଼ନ୍ତୁ",
+  "firstName": "ପ୍ରଥମ ନାମ",
+  "lastName": "ଶେଷ ନାମ",
+  "onboardingDobTitle": "ଆପଣଙ୍କ ଜନ୍ମଦିନ କେବେ?",
+  "onboardingDobSubtitle": "ଆପଣଙ୍କ ଜନ୍ମଦିନ ଆମକୁ ଆପଣଙ୍କ ଅନୁଭବକୁ ଭଲ କରିବାରେ ସାହାଯ୍ୟ କରେ",
+  "selectDate": "ତାରିଖ ବାଛନ୍ତୁ",
+  "onboardingProfileTitle": "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ସେଟ୍ କରନ୍ତୁ",
+  "onboardingProfileSubtitle": "ପ୍ରୋଫାଇଲ୍ ସମ୍ପୂର୍ଣ୍ଣ କରିବାକୁ ଫଟୋ ଏବଂ ୟୁଜରନେମ୍ ଯୋଡ଼ନ୍ତୁ",
+  "username": "ୟୁଜରନେମ୍",
+  "usernameAvailable": "ୟୁଜରନେମ୍ ଉପଲବ୍ଧ",
+  "usernameTaken": "ୟୁଜରନେମ୍ ପୂର୍ବରୁ ନିଆଯାଇଛି",
+  "addPhoto": "ଫଟୋ ଯୋଡ଼ନ୍ତୁ",
+  "changePhoto": "ଫଟୋ ବଦଳାନ୍ତୁ",
+  "onboardingPermissionsTitle": "ଅନୁମତି ସକ୍ରିୟ କରନ୍ତୁ",
+  "onboardingPermissionsSubtitle": "ଏହି ଅନୁମତିଗୁଡ଼ିକ ଆମକୁ ଭଲ ଅନୁଭବ ଦେବାରେ ସାହାଯ୍ୟ କରେ",
+  "cameraPermission": "କ୍ୟାମେରା",
+  "cameraPermissionDesc": "ଫଟୋ ଏବଂ ଭିଡିଓ ନିଅନ୍ତୁ",
+  "microphonePermission": "ମାଇକ୍ରୋଫୋନ୍",
+  "microphonePermissionDesc": "ଭିଡିଓ ପାଇଁ ଅଡିଓ ରେକର୍ଡ୍ କରନ୍ତୁ",
+  "notificationPermission": "ନୋଟିଫିକେସନ୍",
+  "notificationPermissionDesc": "ନୂତନ କାର୍ଯ୍ୟକଳାପ ସହିତ ଅପଡେଟ୍ ରୁହନ୍ତୁ",
+  "allowAll": "ସବୁକୁ ଅନୁମତି",
+  "onboardingFollowTitle": "ଆପଣ ଜାଣିଥାଇପାରୁଥିବା ଲୋକ",
+  "onboardingFollowSubtitle": "ଆରମ୍ଭ କରିବାକୁ କିଛି ଆକାଉଣ୍ଟକୁ ଫଲୋ କରନ୍ତୁ",
+  "follow": "ଫଲୋ",
+  "following": "ଫଲୋ କରୁଛନ୍ତି",
+  "profileTitle": "ପ୍ରୋଫାଇଲ୍",
+  "settings": "ସେଟିଂସ୍",
+  "gigRadius": "ଗିଗ୍ ରେଡିଅସ୍",
+  "showOnlyNearbyGigs": "କେବଳ ନିକଟସ୍ଥ ଗିଗ୍ ଦେଖାନ୍ତୁ",
+  "gigRadiusPreferenceSubtitle": "ଦ୍ରୁତ ଯାତ୍ରା ପାଇଁ ଆପଣଙ୍କ ଜବ୍ ଖୋଜକୁ ନିକଟସ୍ଥ ଅଞ୍ଚଳରେ ସୀମିତ କରେ।",
+  "gigRadiusValue": "{value} କି.ମି.",
+  "@gigRadiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "turnOnCaptions": "କ୍ୟାପ୍ସନ୍ ଚାଲୁ କରନ୍ତୁ",
+  "showCaptionsWhileWatchingVideos": "ଭିଡିଓ ଦେଖୁଥିବାବେଳେ କ୍ୟାପ୍ସନ୍ ଦେଖାନ୍ତୁ",
+  "captionSize": "କ୍ୟାପ୍ସନ୍ ଆକାର",
+  "captionSizeSmall": "ଛୋଟ",
+  "captionSizeDefault": "ଡିଫଲ୍ଟ",
+  "captionSizeMedium": "ମଧ୍ୟମ",
+  "captionSizeLarge": "ବଡ଼",
+  "captionSizeExtraLarge": "ଅତି ବଡ଼",
+  "captionPreview": "କ୍ୟାପ୍ସନ୍ ପ୍ରିଭ୍ୟୁ",
+  "captionsPreparingTitle": "କ୍ୟାପ୍ସନ୍ ପ୍ରସ୍ତୁତ ହେଉଛି",
+  "captionsPreparingMessage": "କ୍ୟାପ୍ସନ୍ ବିକଳ୍ପ ପ୍ରସ୍ତୁତ ହେଲେ ଏଠାରେ ଦେଖାଯିବ।",
+  "helpSupport": "ସାହାଯ୍ୟ ଓ ସମର୍ଥନ",
+  "about": "ବିଷୟରେ",
+  "welcomeToVihi": "ViHi କୁ ସ୍ୱାଗତ!",
+  "logout": "ଲଗ୍ଆଉଟ୍",
+  "logoutConfirmTitle": "ଲଗ୍ଆଉଟ୍",
+  "logoutConfirmMessage": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ ଲଗ୍ଆଉଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+  "feedForYou": "ଆପଣଙ୍କ ପାଇଁ",
+  "feedFollowing": "ଫଲୋ କରୁଛନ୍ତି",
+  "feedGigs": "ଗିଗ୍",
+  "quote": "ବିଡ୍",
+  "errorGeneric": "କିଛି ଭୁଲ୍ ହୋଇଛି। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "errorNetwork": "କନେକ୍ସନ୍ ତ୍ରୁଟି। ଦୟାକରି ଆପଣଙ୍କ ଇଣ୍ଟରନେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+  "offlineBannerMessage": "ଆପଣ ଅଫଲାଇନ୍ ଅଛନ୍ତି। କିଛି ସୁବିଧା ସୀମିତ ହୋଇପାରେ।",
+  "errorInvalidOtp": "ଅବୈଧ OTP। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "pageNotFound": "ପେଜ୍ ମିଳିଲା ନାହିଁ",
+  "phoneNumber": "ଫୋନ୍ ନମ୍ବର",
+  "or": "କିମ୍ବା",
+  "signWithGoogle": "Google ସହିତ ସାଇନ୍ କରନ୍ତୁ",
+  "wrongCodeTryAgain": "ଭୁଲ୍ କୋଡ୍, ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
+  "failedToGetIdToken": "ID ଟୋକେନ୍ ପାଇବାରେ ବିଫଳ",
+  "phoneNumberNotSet": "ଫୋନ୍ ନମ୍ବର ସେଟ୍ ହୋଇନାହିଁ",
+  "blockedAccounts": "ବ୍ଲକ୍ ହୋଇଥିବା ଆକାଉଣ୍ଟ",
+  "unblock": "ଅନବ୍ଲକ୍",
+  "editProfile": "ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ",
+  "fullName": "ପୂର୍ଣ୍ଣ ନାମ",
+  "gender": "ଲିଙ୍ଗ",
+  "bioAbout": "ବାୟୋ / ବିଷୟରେ",
+  "phoneNo": "ଫୋନ୍ ନମ୍ବର",
+  "gigHistory": "ଗିଗ୍ ଇତିହାସ",
+  "quoteHistory": "ବିଡ୍ ଇତିହାସ",
+  "profilePosts": "ପୋଷ୍ଟ",
+  "profileFollowers": "ଫଲୋଅର୍",
+  "profileRatings": "ରେଟିଂ",
+  "profileGigs": "ଗିଗ୍",
+  "postUploadedSuccess": "ପୋଷ୍ଟ ସଫଳତାର ସହିତ ଅପଲୋଡ୍ ହୋଇଛି!",
+  "videoFeedComingSoon": "ଭିଡିଓ ଫିଡ୍ ଶୀଘ୍ର ଆସୁଛି",
+  "connectBackendToLoadVideos": "ଭିଡିଓ ଲୋଡ୍ କରିବାକୁ ବ୍ୟାକେଣ୍ଡ ସହିତ ଯୋଡ଼ନ୍ତୁ",
+  "addAudio": "ଭଏସ୍‌ଓଭର୍ ଯୋଡ଼ନ୍ତୁ",
+  "royaltyFreeMusic": "ରୋୟାଲ୍ଟି-ମୁକ୍ତ ସଙ୍ଗୀତ",
+  "browseBuiltInLibrary": "ଆମର ବିଲ୍ଟ-ଇନ୍ ଲାଇବ୍ରେରୀ ଦେଖନ୍ତୁ",
+  "yourMusic": "ଆପଣଙ୍କ ସଙ୍ଗୀତ",
+  "pickFromDevice": "ଆପଣଙ୍କ ଡିଭାଇସ୍‌ରୁ ବାଛନ୍ତୁ",
+  "recordVoice": "ଭଏସ୍ ରେକର୍ଡ୍",
+  "recordYourOwnNarration": "ଆପଣଙ୍କ ନିଜ ବର୍ଣ୍ଣନା ରେକର୍ଡ୍ କରନ୍ତୁ",
+  "add": "ଯୋଡ଼ନ୍ତୁ",
+  "segmentRemoved": "ସେଗମେଣ୍ଟ ହଟାଯାଇଛି",
+  "segmentAdded": "ସେଗମେଣ୍ଟ ଯୋଡ଼ାଗଲା!",
+  "audioRemoved": "ଅଡିଓ ହଟାଯାଇଛି",
+  "exportError": "ଏକ୍ସପୋର୍ଟ ତ୍ରୁଟି",
+  "failedToRenderVideo": "ଭିଡିଓ ରେଣ୍ଡର୍ କରିବାରେ ବିଫଳ",
+  "processingVideo": "ଭିଡିଓ ପ୍ରୋସେସ୍ ହେଉଛି...",
+  "exporting": "ଏକ୍ସପୋର୍ଟ ହେଉଛି...",
+  "failedToDownloadMusic": "ସଙ୍ଗୀତ ଡାଉନଲୋଡ୍ କରିବାରେ ବିଫଳ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "libraryMusicApplied": "ଲାଇବ୍ରେରୀ ସଙ୍ଗୀତ ଲାଗୁ ହେଲା",
+  "camera": "କ୍ୟାମେରା",
+  "gallery": "ଗ୍ୟାଲେରୀ",
+  "cameraAccess": "କ୍ୟାମେରା ଅନୁମତି",
+  "photoLibraryAccess": "ଫଟୋ ଲାଇବ୍ରେରୀ ଅନୁମତି",
+  "cameraAccessMessage": "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ଫଟୋ ନେବାକୁ ViHi କ୍ୟାମେରା ଅନୁମତି ଆବଶ୍ୟକ କରେ। ଏହା ଅନ୍ୟମାନଙ୍କୁ ଆପଣଙ୍କୁ ଚିହ୍ନିବାରେ ସାହାଯ୍ୟ କରେ।",
+  "photoLibraryAccessMessage": "ପ୍ରୋଫାଇଲ୍ ଫଟୋ ବାଛିବାକୁ ViHi ଆପଣଙ୍କ ଫଟୋ ଅନୁମତି ଆବଶ୍ୟକ କରେ। ଏହା ଅନ୍ୟମାନଙ୍କୁ ଆପଣଙ୍କୁ ଚିହ୍ନିବାରେ ସାହାଯ୍ୟ କରେ।",
+  "allowAccess": "ଅନୁମତି ଦିଅନ୍ତୁ",
+  "notNow": "ଏବେ ନୁହେଁ",
+  "openSettings": "ସେଟିଂସ୍ ଖୋଲନ୍ତୁ",
+  "cameraDisabled": "କ୍ୟାମେରା ଅକ୍ଷମ",
+  "photosDisabled": "ଫଟୋ ଅକ୍ଷମ",
+  "cameraDisabledMessage": "କ୍ୟାମେରା ଅନୁମତି ଅକ୍ଷମ ଅଛି। ଫଟୋ ନେବାକୁ ସେଟିଂସ୍‌ରେ ଏହାକୁ ସକ୍ରିୟ କରନ୍ତୁ।",
+  "photosDisabledMessage": "ଫଟୋ ଲାଇବ୍ରେରୀ ଅନୁମତି ଅକ୍ଷମ ଅଛି। ଫଟୋ ବାଛିବାକୁ ସେଟିଂସ୍‌ରେ ଏହାକୁ ସକ୍ରିୟ କରନ୍ତୁ।",
+  "allowVihiCameraGallery": "ଏହି ଡିଭାଇସ୍‌ର କ୍ୟାମେରା ଏବଂ ଗ୍ୟାଲେରୀକୁ ViHi ପ୍ରବେଶ କରିବାକୁ ଅନୁମତି ଦିଅନ୍ତୁ?",
+  "allowAllTheTime": "ସବୁବେଳେ ଅନୁମତି",
+  "allowOnlyWhileUsing": "କେବଳ ଆପ୍ ବ୍ୟବହାର ସମୟରେ",
+  "deny": "ଅସ୍ୱୀକାର",
+  "ok": "ଠିକ୍",
+  "inbox": "ଇନବକ୍ସ",
+  "searchInbox": "ଇନବକ୍ସ ଖୋଜନ୍ତୁ...",
+  "inboxFilterAll": "ସବୁ",
+  "inboxFilterUnread": "ଅପଢ଼ା",
+  "inboxFilterGigs": "ଗିଗ୍",
+  "inboxWorkflowQuoteAccepted": "ବିଡ୍ ଗ୍ରହଣ ହେଲା",
+  "inboxWorkflowHired": "ନିଯୁକ୍ତ",
+  "inboxWorkflowStartRequested": "ଆରମ୍ଭ ଅନୁରୋଧ",
+  "inboxWorkflowInProgress": "ଚାଲୁଛି",
+  "inboxWorkflowCompletionRequested": "ସମାପ୍ତି ଅନୁରୋଧ",
+  "inboxWorkflowReviewPending": "ରିଭ୍ୟୁ ବାକି",
+  "inboxWorkflowCancellationPending": "ବାତିଲ୍ ବାକି",
+  "inboxWorkflowGigUpdate": "ଗିଗ୍ ଅପଡେଟ୍",
+  "inboxWorkflowActiveGigs": "{count} ସକ୍ରିୟ ଗିଗ୍",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "typeAMessage": "ଏକ ସନ୍ଦେଶ ଲେଖନ୍ତୁ...",
+  "messages": "ସନ୍ଦେଶ",
+  "noChatsYet": "ଏଯାଏଁ କୌଣସି ଚାଟ୍ ନାହିଁ",
+  "noChatsDescription": "ଆପଣ କାହାସହିତ ଯୋଡ଼ିଲେ, ଆପଣଙ୍କ କଥୋପକଥନ ଏଠାରେ ଦେଖାଯିବ।",
+  "accept": "ଗ୍ରହଣ",
+  "reject": "ଅସ୍ୱୀକାର",
+  "decline": "ମନା କରନ୍ତୁ",
+  "connectionRequest": "କନେକ୍ସନ୍ ଅନୁରୋଧ",
+  "viewProfile": "ପ୍ରୋଫାଇଲ୍ ଦେଖନ୍ତୁ",
+  "hired": "ନିଯୁକ୍ତ",
+  "confirmHiring": "ନିଯୁକ୍ତି ନିଶ୍ଚିତ କରନ୍ତୁ",
+  "confirmHiringTitle": "ଆପଣ ନିଯୁକ୍ତ କରିବାକୁ ଯାଉଛନ୍ତି",
+  "addPost": "ପୋଷ୍ଟ ଯୋଡ଼ନ୍ତୁ",
+  "newPost": "ନୂତନ ପୋଷ୍ଟ",
+  "createGigPost": "ଗିଗ୍ ପୋଷ୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ",
+  "selectMedia": "ମିଡିଆ ବାଛନ୍ତୁ",
+  "nextStep": "ପରବର୍ତ୍ତୀ",
+  "alerts": "ଆଲର୍ଟ",
+  "noNotifications": "ଏଯାଏଁ କୌଣସି ନୋଟିଫିକେସନ୍ ନାହିଁ",
+  "noNotificationsDescription": "ନୋଟିଫିକେସନ୍ ଆସିଲେ ସେଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବ।",
+  "ratingsAndReviews": "ରେଟିଂ ଓ ରିଭ୍ୟୁ",
+  "notificationSettings": "ନୋଟିଫିକେସନ୍ ସେଟିଂସ୍",
+  "language": "ଭାଷା",
+  "locationSettings": "ଲୋକେସନ୍ ସେଟିଂସ୍",
+  "clearCache": "କ୍ୟାଶ୍ ସଫା କରନ୍ତୁ",
+  "cacheCleared": "କ୍ୟାଶ୍ ସଫା ହେଲା",
+  "reportProblem": "ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
+  "account": "ଆକାଉଣ୍ଟ",
+  "preferences": "ପସନ୍ଦ",
+  "support": "ସମର୍ଥନ",
+  "continueToChat": "ଚାଟ୍‌କୁ ଜାରି ରଖନ୍ତୁ",
+  "youAreHired": "ଆପଣ ନିଯୁକ୍ତ ହୋଇଛନ୍ତି!",
+  "hiredExclamation": "ନିଯୁକ୍ତ!",
+  "youHaveBeenHiredBy": "{name} ଆପଣଙ୍କୁ ନିଯୁକ୍ତ କରିଛନ୍ତି!\nକାମ ଆରମ୍ଭ କରିବାର ସମୟ।",
+  "@youHaveBeenHiredBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hiringOfConfirmed": "{name}ଙ୍କ ନିଯୁକ୍ତି ନିଶ୍ଚିତ ହୋଇଛି!\nସହାୟତା ଆସୁଛି।",
+  "@hiringOfConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yesHire": "ହଁ, ନିଯୁକ୍ତ କରନ୍ତୁ",
+  "confirmHiringQuestion": "ନିଯୁକ୍ତି ନିଶ୍ଚିତ କରିବେ?",
+  "areYouSureWantToHire": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ\n{name}ଙ୍କୁ ନିଯୁକ୍ତ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+  "@areYouSureWantToHire": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsDisabled": "ନୋଟିଫିକେସନ୍ ଅକ୍ଷମ",
+  "notificationsDisabledMessage": "ନୋଟିଫିକେସନ୍ ଅକ୍ଷମ ଅଛି। ଅପଡେଟ୍ ପାଇବାକୁ ସେଟିଂସ୍‌ରେ ଏହାକୁ ସକ୍ରିୟ କରନ୍ତୁ।",
+  "locationDisabled": "ଲୋକେସନ୍ ଅକ୍ଷମ",
+  "locationDisabledMessage": "ଲୋକେସନ୍ ଅନୁମତି ଅକ୍ଷମ ଅଛି। ଏହି ସୁବିଧା ବ୍ୟବହାର କରିବାକୁ ସେଟିଂସ୍‌ରେ ଏହାକୁ ସକ୍ରିୟ କରନ୍ତୁ।",
+  "reportUser": "ୟୁଜର୍ ରିପୋର୍ଟ କରନ୍ତୁ",
+  "reportUserMessage": "ଏହି ୟୁଜର୍‌କୁ ରିପୋର୍ଟ କରିବାର କାରଣ ବାଛନ୍ତୁ।",
+  "report": "ରିପୋର୍ଟ",
+  "reportWhyTitle": "ଆପଣ ଏହି ଆକାଉଣ୍ଟକୁ କାହିଁକି ରିପୋର୍ଟ କରୁଛନ୍ତି?",
+  "reportWhySubtitle": "ଆପଣଙ୍କ ରିପୋର୍ଟ ଗୋପନୀୟ ଏବଂ ViHi କୁ ସୁରକ୍ଷିତ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
+  "reportWhyPostTitle": "ଆପଣ ଏହି ପୋଷ୍ଟକୁ କାହିଁକି ରିପୋର୍ଟ କରୁଛନ୍ତି?",
+  "reportWhyPostSubtitle": "ଆପଣଙ୍କ ରିପୋର୍ଟ ଗୋପନୀୟ ଏବଂ ViHi କୁ ସୁରକ୍ଷିତ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
+  "reportReasonFake": "ନକଲି କିମ୍ବା କାହାକୁ ଅନୁକରଣ କରୁଛି",
+  "reportReasonScam": "ଠକେଇ କିମ୍ବା ଧୋଖାଧଡ଼ି କାର୍ଯ୍ୟ",
+  "reportReasonMisleading": "ଭ୍ରମଜନକ ସେବାଦାତା ସୂଚନା",
+  "reportReasonHarassment": "ହାରାସ୍‌ମେଣ୍ଟ କିମ୍ବା ଅପମାନଜନକ ବ୍ୟବହାର",
+  "reportReasonSpam": "ସ୍ପାମ୍ ଆକାଉଣ୍ଟ",
+  "reportReasonIllegal": "ଅବୈଧ କିମ୍ବା ଅସୁରକ୍ଷିତ ସେବା ଦେଉଛି",
+  "reportReasonSuspicious": "ସନ୍ଦେହଜନକ କାର୍ଯ୍ୟକଳାପ",
+  "reportReasonOther": "ଅନ୍ୟ",
+  "reportOtherPlaceholder": "ଆପଣଙ୍କ ରିପୋର୍ଟର କାରଣ ଏଠାରେ ଲେଖନ୍ତୁ।",
+  "reportThanksTitle": "ରିପୋର୍ଟ ଦାଖଲ ହେଲା!",
+  "reportThanksMessage": "ଆମକୁ ଜଣାଇଥିବାରୁ ଧନ୍ୟବାଦ। ଆମ ଟିମ୍ ଏହାକୁ ଶୀଘ୍ର ରିଭ୍ୟୁ କରିବ। ଆପଣଙ୍କ ରିପୋର୍ଟ ଗୋପନୀୟ।",
+  "reportThanksButton": "ହୋମ୍",
+  "reportAndBlock": "ରିପୋର୍ଟ ଏବଂ ବ୍ଲକ୍",
+  "blockUsername": "{username}ଙ୍କୁ ବ୍ଲକ୍ କରନ୍ତୁ",
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUser": "ୟୁଜର୍ ବ୍ଲକ୍ କରନ୍ତୁ",
+  "blockUserMessage": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ ଏହି ୟୁଜର୍‌କୁ ବ୍ଲକ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି? ଆପଣ ତାଙ୍କଠାରୁ ଆଉ ସନ୍ଦେଶ ପାଇବେ ନାହିଁ।",
+  "chatSafetyActionError": "ଏହି କାର୍ଯ୍ୟ ଏବେ ସମ୍ପୂର୍ଣ୍ଣ କରିହେବ ନାହିଁ।",
+  "chatSafetyStatusError": "ଏହି କଥୋପକଥନର ବ୍ଲକ୍ ସ୍ଥିତି ଯାଞ୍ଚ କରିପାରିଲୁ ନାହିଁ।",
+  "chatDeleteChat": "ଚାଟ୍ ଡିଲିଟ୍",
+  "chatDeleteChatTitle": "ଏହି ଚାଟ୍ ଡିଲିଟ୍ କରିବେ?",
+  "chatDeleteChatMessage": "ଏହି କଥୋପକଥନ ଆପଣଙ୍କ ଇନବକ୍ସରୁ ହଟିଯିବ।",
+  "chatDeleteChatSuccess": "ଚାଟ୍ ଡିଲିଟ୍ ହେଲା",
+  "chatUnblockTitle": "{username}ଙ୍କୁ ଅନବ୍ଲକ୍ କରିବେ?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "ସେମାନେ ପୁଣି ଆପଣଙ୍କୁ ସନ୍ଦେଶ ପଠାଇପାରିବେ।",
+  "chatBlockedByPeerTitle": "ଆପଣ ଏହି ଆକାଉଣ୍ଟକୁ ସନ୍ଦେଶ ପଠାଇପାରିବେ ନାହିଁ",
+  "chatBlockedByPeerMessage": "ଏହି ଆକାଉଣ୍ଟ ଏହି କଥୋପକଥନକୁ ସୀମିତ କରିଛି।",
+  "chatBlockedByYouMessage": "ଆପଣ ଏହି ଆକାଉଣ୍ଟକୁ ବ୍ଲକ୍ କରିଛନ୍ତି। ପୁଣି ସନ୍ଦେଶ ପଠାଇବାକୁ ଅନବ୍ଲକ୍ କରନ୍ତୁ।",
+  "chatBlockedSendMessageError": "ଆପଣ ଏହି କଥୋପକଥନରେ ଆଉ ସନ୍ଦେଶ ପଠାଇପାରିବେ ନାହିଁ।",
+  "chatBlockSuccess": "{username} ବ୍ଲକ୍ ହୋଇଛନ୍ତି",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} ଅନବ୍ଲକ୍ ହୋଇଛନ୍ତି",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "block": "ବ୍ଲକ୍",
+  "shareProfile": "ପ୍ରୋଫାଇଲ୍ ସେୟାର୍",
+  "profileTabVideos": "ଭିଡିଓ",
+  "profileTabGigsPosted": "ପୋଷ୍ଟ କରାଯାଇଥିବା ଗିଗ୍",
+  "profileTabGigsDone": "ସମାପ୍ତ ଗିଗ୍",
+  "profileTabSaved": "ସେଭ୍ ହୋଇଛି",
+  "genderMale": "ପୁରୁଷ",
+  "genderFemale": "ମହିଳା",
+  "genderOther": "ଅନ୍ୟ",
+  "genderPreferNotToSay": "କହିବାକୁ ଇଚ୍ଛା ନାହିଁ",
+  "dateOfBirth": "ଜନ୍ମତାରିଖ",
+  "country": "ଦେଶ",
+  "change": "ବଦଳାନ୍ତୁ",
+  "nextUsernameChange": "ପରବର୍ତ୍ତୀ ପରିବର୍ତ୍ତନ: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tapAgainToExit": "ବାହାରିବାକୁ ପୁଣି ଟ୍ୟାପ୍ କରନ୍ତୁ",
+  "stopExportTitle": "ଏକ୍ସପୋର୍ଟ ବନ୍ଦ କରିବେ?",
+  "backToEditorExportMessage": "ଆପଣ ଏଡିଟର୍‌କୁ ଫେରିଲେ, ବର୍ତ୍ତମାନ ଏକ୍ସପୋର୍ଟ ବନ୍ଦ ହେବ ଏବଂ ପୁଣି ଏକ୍ସପୋର୍ଟ କରିବାକୁ ପଡ଼ିବ। ଫେରିବେ?",
+  "backExportGoBackMessage": "ଆପଣ ପଛକୁ ଗଲେ, ଏକ୍ସପୋର୍ଟ ବନ୍ଦ ହେବ ଏବଂ ପୁଣି ଏକ୍ସପୋର୍ଟ କରିବାକୁ ପଡ଼ିବ। ଜାରି ରଖିବେ?",
+  "goBack": "ପଛକୁ ଯାଆନ୍ତୁ",
+  "stay": "ରୁହନ୍ତୁ",
+  "select": "ବାଛନ୍ତୁ",
+  "mediaPickerRecents": "ସମ୍ପ୍ରତି",
+  "mediaPickerPhotos": "ଫଟୋ",
+  "mediaPickerVideos": "ଭିଡିଓ",
+  "mediaPickerAllAlbums": "ସମସ୍ତ ଆଲବମ୍",
+  "mediaPickerSelectAlbum": "ଆଲବମ୍ ବାଛନ୍ତୁ",
+  "updateReadyTitle": "ଅପଡେଟ୍ ପ୍ରସ୍ତୁତ",
+  "updateReadyMessage": "ନୂତନ ପରିବର୍ତ୍ତନ ଲାଗୁ କରିବାକୁ ଏବେ ରିଷ୍ଟାର୍ଟ କରନ୍ତୁ।",
+  "restartNow": "ଏବେ ରିଷ୍ଟାର୍ଟ",
+  "remindMeIn5Min": "5 ମିନିଟ୍ ପରେ ମନେ ପକାନ୍ତୁ",
+  "updateAvailableTitle": "ଅପଡେଟ୍ ଉପଲବ୍ଧ",
+  "updateAvailableMessage": "Play Store ରେ ଏକ ନୂତନ ଭର୍ସନ୍ ଉପଲବ୍ଧ। ନୂତନ ସୁବିଧା ପାଇଁ ଏବେ ଅପଡେଟ୍ କରନ୍ତୁ।",
+  "update": "ଅପଡେଟ୍",
+  "appUpdate": "ଆପ୍ ଅପଡେଟ୍",
+  "appStore": "App Store",
+  "playStore": "Play Store",
+  "shorebird": "Shorebird",
+  "appUpdateInstalledVersion": "ବର୍ତ୍ତମାନ ଭର୍ସନ୍",
+  "appUpdateCheckAgain": "ପୁଣି ଯାଞ୍ଚ",
+  "appUpdateCheckAgainCountdown": "{seconds}s ପରେ ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStatusNotChecked": "ଏଯାଏଁ ଯାଞ୍ଚ ହୋଇନାହିଁ",
+  "appUpdateStatusUnsupported": "ଉପଲବ୍ଧ ନୁହେଁ",
+  "appUpdateStatusChecking": "ଅପଡେଟ୍ ଯାଞ୍ଚ ହେଉଛି...",
+  "appUpdateStatusUpToDate": "ଅପ୍ ଟୁ ଡେଟ୍",
+  "appUpdateStatusAvailable": "ଅପଡେଟ୍ ଉପଲବ୍ଧ",
+  "appUpdateStatusInProgress": "ଅପଡେଟ୍ ଚାଲୁଛି",
+  "appUpdateStatusDownloaded": "ସମାପ୍ତ କରିବାକୁ ପ୍ରସ୍ତୁତ",
+  "appUpdateStatusOpenStore": "Play Store ରେ ଖୋଲନ୍ତୁ",
+  "appUpdateStatusError": "ଏବେ ଯାଞ୍ଚ କରିପାରିଲୁ ନାହିଁ",
+  "appUpdateDownloadUpdate": "ଏବେ ଅପଡେଟ୍",
+  "appUpdateRestartToInstall": "ସମାପ୍ତ କରିବାକୁ ରିଷ୍ଟାର୍ଟ",
+  "appUpdateOpenPlayStore": "Play Store ଖୋଲନ୍ତୁ",
+  "appUpdateDownloadPatch": "ଏବେ ଅପଡେଟ୍",
+  "appUpdateInstallNow": "ଏବେ ଇନଷ୍ଟଲ୍",
+  "appUpdateRequiredFromPlayStore": "Play Store ରୁ ଆବଶ୍ୟକ",
+  "appUpdatePatchForCurrentVersion": "ବର୍ତ୍ତମାନ ଭର୍ସନ୍ ପାଇଁ ପ୍ୟାଚ୍",
+  "appUpdateShorebirdOutdated": "ପ୍ୟାଚ୍ ଉପଲବ୍ଧ",
+  "appUpdateShorebirdRestartRequired": "ରିଷ୍ଟାର୍ଟ ଆବଶ୍ୟକ",
+  "appUpdateShorebirdUnavailable": "ଏହି ବିଲ୍ଡ୍‌ରେ ଉପଲବ୍ଧ ନୁହେଁ",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store ଅପଡେଟ୍‌କୁ ପ୍ରାଥମିକତା ମିଳିବ",
+  "appUpdateIosTitle": "ଅପଡେଟ୍ App Store ମାଧ୍ୟମରେ ଆସେ",
+  "appUpdateIosPlaceholder": "iPhone ରେ App Store ରୁ ନୂତନ ଭର୍ସନ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ। ଯଦି ପୂର୍ବରୁ ଡାଉନଲୋଡ୍ ହୋଇଥିବା ଅପଡେଟ୍ ରିଷ୍ଟାର୍ଟ ଚାହେ, ଏଠାରେ ସମାପ୍ତ କରିପାରିବେ।",
+  "appUpdateCheckingMessage": "ଆପଣଙ୍କ ଆପ୍ ପାଇଁ ନୂତନ ଭର୍ସନ୍ ଉପଲବ୍ଧ କି ନାହିଁ ଆମେ ଯାଞ୍ଚ କରୁଛୁ।",
+  "appUpdateUpToDateMessage": "ଆପଣଙ୍କ ପାଖରେ ଏହି ଆପ୍‌ର ସବୁଠୁ ନୂତନ ଉପଲବ୍ଧ ଭର୍ସନ୍ ଅଛି।",
+  "appUpdateAvailableMessageSimple": "ଆପ୍‌ର ଏକ ନୂତନ ଭର୍ସନ୍ ପ୍ରସ୍ତୁତ। ସବୁକିଛି ଅପ୍ ଟୁ ଡେଟ୍ ରଖିବାକୁ ଏବେ ଅପଡେଟ୍ କରନ୍ତୁ।",
+  "appUpdateStoreRequiredCardMessage": "Play Store ରେ ଏକ ନୂତନ ଆବଶ୍ୟକ ଭର୍ସନ୍ ଉପଲବ୍ଧ। ଷ୍ଟୋର୍ ରିଲିଜ୍ ସବୁବେଳେ ପ୍ୟାଚ୍‌ଠାରୁ ଆଗରେ ରହିବାକୁ ଏହାକୁ ଏବେ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।",
+  "appUpdateStoreInProgressCardMessage": "ଆବଶ୍ୟକ Play Store ଅପଡେଟ୍ ପୂର୍ବରୁ ଚାଲୁଛି। ସମାପ୍ତ ହେଉଅବଧି ଆପ୍ ଖୋଲା ରଖନ୍ତୁ।",
+  "appUpdateStoreInstallReadyCardMessage": "ଆବଶ୍ୟକ Play Store ଅପଡେଟ୍ ଇନଷ୍ଟଲ୍ ସମାପ୍ତ କରିବାକୁ ପ୍ରସ୍ତୁତ।",
+  "appUpdateInProgressMessage": "ଆପଣଙ୍କ ଅପଡେଟ୍ ପ୍ରସ୍ତୁତ ହେଉଛି। ସମାପ୍ତ ହେଉଅବଧି ଆପ୍ ଖୋଲା ରଖନ୍ତୁ।",
+  "appUpdateReadyMessage": "ଅପଡେଟ୍ ଡାଉନଲୋଡ୍ ହୋଇଛି। ଇନଷ୍ଟଲ୍ ସମାପ୍ତ କରିବାକୁ ଆପ୍ ରିଷ୍ଟାର୍ଟ କରନ୍ତୁ।",
+  "appUpdatePatchAvailableMessage": "ଏହି ଡିଭାଇସ୍‌ରେ ପୂର୍ବରୁ ଇନଷ୍ଟଲ୍ ଥିବା ଭର୍ସନ୍ ପାଇଁ ପ୍ୟାଚ୍ ଉପଲବ୍ଧ।",
+  "appUpdatePatchReadyAutoRestartMessage": "ପ୍ୟାଚ୍ ପ୍ରସ୍ତୁତ। ଏବେ ରିଷ୍ଟାର୍ଟ କଲେ ଆପ୍ ସ୍ୱୟଂଚାଳିତ ଭାବେ ପୁଣି ଖୁଲିବ।",
+  "appUpdateCloseAppToApply": "ଲାଗୁ କରିବାକୁ ଆପ୍ ବନ୍ଦ କରନ୍ତୁ",
+  "appUpdateReopenManuallyMessage": "ଅପଡେଟ୍ ଡାଉନଲୋଡ୍ ହୋଇଛି। ଲାଗୁ କରିବାକୁ ଆପ୍ ବନ୍ଦ କରି ପୁଣି ଖୋଲନ୍ତୁ।",
+  "appUpdateOpenStoreMessage": "Play Store ରୁ ସବୁଠୁ ନୂତନ ଭର୍ସନ୍ ପାଆନ୍ତୁ।",
+  "appUpdateStoreRequiredTitle": "Play Store ରୁ ଆବଶ୍ୟକ",
+  "appUpdateStoreRequiredMessage": "ଏହି ଆପ୍ ସଠିକ୍ ଅପଡେଟ୍ ପାଇବାକୁ ଜାରି ରଖିବା ପୂର୍ବରୁ ନୂତନ ଷ୍ଟୋର୍ ଭର୍ସନ୍ ଆବଶ୍ୟକ। ଜାରି ରଖିବାକୁ Google Play ରୁ ଅପଡେଟ୍ କରନ୍ତୁ।",
+  "appUpdateStoreInstallRequiredTitle": "ଆବଶ୍ୟକ Play Store ଅପଡେଟ୍ ସମାପ୍ତ କରନ୍ତୁ",
+  "appUpdateStoreInstallRequiredMessage": "ଆବଶ୍ୟକ Play Store ଅପଡେଟ୍ ଇନଷ୍ଟଲ୍ ପାଇଁ ପ୍ରସ୍ତୁତ। ଏହି ଡିଭାଇସ୍‌କୁ ସମର୍ଥିତ ନୂତନ ଭର୍ସନ୍‌ରେ ରଖିବାକୁ ଏବେ ଇନଷ୍ଟଲ୍ ସମାପ୍ତ କରନ୍ତୁ।",
+  "appUpdateUnsupportedBuildTitle": "ଏହି ବିଲ୍ଡ୍‌ରେ ଅପଡେଟ୍ ଉପଲବ୍ଧ ନୁହେଁ",
+  "appUpdateUnsupportedBuildMessage": "ଏଠାରେ ଅପଡେଟ୍ ପାଇବାକୁ ଏହି ଡିଭାଇସ୍‌ରେ ଆପ୍‌ର Play Store ଭର୍ସନ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।",
+  "appUpdateErrorMessage": "ଆମେ ଏବେ ଅପଡେଟ୍ ଯାଞ୍ଚ ସମାପ୍ତ କରିପାରିଲୁ ନାହିଁ। ଦୟାକରି କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "appUpdateCurrentPatch": "ବର୍ତ୍ତମାନ ପ୍ୟାଚ୍: {number}",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateNextPatch": "ଡାଉନଲୋଡ୍ ହୋଇଥିବା ପ୍ୟାଚ୍: {number}",
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateAvailableVersionCode": "ଉପଲବ୍ଧ ଭର୍ସନ୍ କୋଡ୍: {code}",
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStalenessDays": "{days} ଦିନ ଧରି ଉପଲବ୍ଧ",
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "shareWith": "ସେୟାର୍ କରନ୍ତୁ",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "ଲିଙ୍କ୍ କପି",
+  "share": "ସେୟାର୍",
+  "send": "ପଠାନ୍ତୁ",
+  "linkCopied": "ଲିଙ୍କ୍ କ୍ଲିପବୋର୍ଡକୁ କପି ହେଲା",
+  "gigRibbonView": "ଦେଖନ୍ତୁ",
+  "gigDetailsUrgent": "ତୁରନ୍ତ",
+  "gigDetailsGigCompleted": "ଗିଗ୍ ସମାପ୍ତ",
+  "gigDetailsGigInProgress": "ଗିଗ୍ ଚାଲୁଛି",
+  "gigDetailsEngineerArriving": "ଇଞ୍ଜିନିୟର୍ ଆସୁଛନ୍ତି",
+  "gigDetailsGigStartPending": "ଗିଗ୍ ଆରମ୍ଭ ବାକି",
+  "gigDetailsCancelGig": "ଗିଗ୍ ବାତିଲ୍",
+  "gigDetailsReject": "ଅସ୍ୱୀକାର",
+  "gigDetailsStart": "ଆରମ୍ଭ",
+  "gigDetailsHire": "ନିଯୁକ୍ତ",
+  "gigDetailsMarkAsDone": "ସମାପ୍ତ ବୋଲି ଚିହ୍ନଟ",
+  "gigHistoryAll": "ସବୁ",
+  "gigHistoryThisMonth": "ଏହି ମାସ",
+  "gigHistoryCompleted": "ସମାପ୍ତ",
+  "gigHistoryEmpty": "ଏଯାଏଁ କୌଣସି ଗିଗ୍ ନାହିଁ।",
+  "quoteHistoryAll": "ସବୁ",
+  "quoteHistoryHired": "ନିଯୁକ୍ତ",
+  "quoteHistoryPending": "ବାକି",
+  "quoteHistoryRejected": "ଅସ୍ୱୀକୃତ",
+  "notificationsTitle": "ନୋଟିଫିକେସନ୍",
+  "notificationsPauseAllTitle": "ସବୁ ପଜ୍",
+  "notificationsPauseAllSubtitle": "ସମସ୍ତ ନୋଟିଫିକେସନ୍ କିଛି ସମୟ ପାଇଁ ପଜ୍ କରନ୍ତୁ",
+  "notificationsPushOnlyInfo": "ଏହି ସେଟିଂସ୍ କେବଳ ପୁଶ୍ ନୋଟିଫିକେସନ୍‌କୁ ପ୍ରଭାବିତ କରେ। ଇନ୍-ଆପ୍ ଆଲର୍ଟ ଏବଂ ଚାଟ୍ ବ୍ୟାନର୍ ତଥାପି ଦେଖାଯିବ।",
+  "notificationsSystemAlerts": "ସିଷ୍ଟମ୍ ଆଲର୍ଟ",
+  "notificationsSocialSection": "ସୋସିଆଲ୍",
+  "notificationsNewGigPostings": "ନୂତନ ଗିଗ୍ ପୋଷ୍ଟିଂ",
+  "notificationsQuoteStatusUpdates": "ବିଡ୍ ସ୍ଥିତି ଅପଡେଟ୍",
+  "notificationsLikes": "ଲାଇକ୍",
+  "notificationsFollows": "ଫଲୋ",
+  "notificationsMessagesSection": "ସନ୍ଦେଶ",
+  "notificationsDirectMessages": "ସିଧା ସନ୍ଦେଶ",
+  "notificationsComments": "ମନ୍ତବ୍ୟ",
+  "notificationsMentions": "ଉଲ୍ଲେଖ",
+  "notificationsReplies": "ଉତ୍ତର",
+  "notificationsVideoSection": "ଭିଡିଓ",
+  "notificationsVideoUpdates": "ଭିଡିଓ ଅପଡେଟ୍",
+  "notificationsPromotionSection": "ପ୍ରମୋସନ୍",
+  "notificationsPersonalizedOffers": "ବ୍ୟକ୍ତିଗତ ଅଫର୍",
+  "notificationsNewsletter": "ନ୍ୟୁଜଲେଟର୍",
+  "contactSupportIntro": "ଆମ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ କିମ୍ବା ନିମ୍ନରେ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ। ସମ୍ଭବ ହେଲେ ଆମ ଟିମ୍ ଶୀଘ୍ର ଆପଣଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରିବ।",
+  "contactSupportSectionCustomerSupport": "ଗ୍ରାହକ ସମର୍ଥନ",
+  "contactSupportEmailLabel": "ଇମେଲ୍ ଠିକଣା",
+  "contactSupportEmailValue": "hello@neosenth.com",
+  "contactSupportReportProblemSubtitle": "ଏଠାରେ ଏକ ସମସ୍ୟା କିମ୍ବା ପ୍ରାଯୁକ୍ତିକ ଅଭିଯୋଗ ଦାଖଲ କରନ୍ତୁ",
+  "helpSupportSectionContactUs": "ଆମ ସହିତ ଯୋଗାଯୋଗ",
+  "helpSupportSectionFaq": "ସାଧାରଣ ପ୍ରଶ୍ନ",
+  "helpSupportContactSupportButton": "ସମର୍ଥନ ସହିତ ଯୋଗାଯୋଗ",
+  "helpSupportFaqQ1": "ଗିଗ୍ କିପରି ପୋଷ୍ଟ କରିବେ?",
+  "helpSupportFaqA1": "Feed ଟ୍ୟାବ୍‌କୁ ଯାଇ + ବଟନ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ, କିମ୍ବା Gigs ବିଭାଗ ଖୋଲି \"Post a gig\" ଟ୍ୟାପ୍ କରନ୍ତୁ। ବିବରଣୀ ପୂରଣ କରି ପ୍ରକାଶ କରନ୍ତୁ।",
+  "helpSupportFaqQ2": "କେଉଁ ପେମେଣ୍ଟ ପ୍ରଣାଳୀ ସମର୍ଥିତ?",
+  "helpSupportFaqA2": "ଆମେ କାର୍ଡ୍ ପେମେଣ୍ଟ, UPI ଏବଂ ୱାଲେଟ୍ ସମର୍ଥନ କରୁଛୁ। ସେଟିଂସ୍‌ରେ ପେମେଣ୍ଟ ପ୍ରଣାଳୀ ଯୋଡ଼ିବା କିମ୍ବା ବଦଳାଇପାରିବେ।",
+  "helpSupportFaqQ3": "ମୁଁ ମୋ ଆକାଉଣ୍ଟ କିପରି ଯାଞ୍ଚ କରିବି?",
+  "helpSupportFaqA3": "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ ଏବଂ ଫୋନ୍ ନମ୍ବର ଯୋଡ଼ନ୍ତୁ। ଆପଣଙ୍କ ପରିଚୟ ଯାଞ୍ଚ ପାଇଁ ଆମେ କୋଡ୍ କିମ୍ବା ଲିଙ୍କ୍ ପଠାଇପାରୁ।",
+  "helpSupportFaqQ4": "ମୁଁ ନିଯୁକ୍ତ ସେବା ବାତିଲ୍ କରିପାରିବି କି?",
+  "helpSupportFaqA4": "ହଁ। କାମ ଆରମ୍ଭ ହେବା ପୂର୍ବରୁ ଗିଗ୍ କିମ୍ବା ବିଡ୍ ବିବରଣୀ ଖୋଲି \"Cancel\" ବ୍ୟବହାର କରନ୍ତୁ। ରିଫଣ୍ଡ ଆମ ବାତିଲ୍ ନୀତି ଅନୁସରେ ହେବ।",
+  "reportProblemIssueTitleLabel": "ସମସ୍ୟା ଶୀର୍ଷକ",
+  "reportProblemIssueTitleHint": "ଉଦାହରଣ: ଗିଗ୍ ଭିଡିଓ ଅପଲୋଡ୍ କରିପାରୁନି",
+  "reportProblemDescriptionLabel": "ବର୍ଣ୍ଣନା",
+  "reportProblemDescriptionHint": "ଆପଣଙ୍କ ସମସ୍ୟା ଏଠାରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ",
+  "reportProblemSupportingText": "ସହାୟକ ଟେକ୍ସଟ୍",
+  "reportProblemUploadProofLabel": "ପ୍ରମାଣ ଅପଲୋଡ୍",
+  "reportProblemUploadButtonTitle": "ଛବି କିମ୍ବା ଭିଡିଓ ଯୋଡ଼ନ୍ତୁ",
+  "reportProblemUploadButtonSubtitle": "ଅଧିକତମ 3 ଫାଇଲ୍ (ପ୍ରତିଟି ସର୍ବାଧିକ 100MB)",
+  "reportProblemSubmitButton": "ଦାଖଲ",
+  "customerReviews": "ଗ୍ରାହକ ରିଭ୍ୟୁ",
+  "gigDetailsAccept": "ଗ୍ରହଣ",
+  "gigQuoteUnavailable": "ବିଡ୍ (ଉପଲବ୍ଧ ନୁହେଁ)",
+  "gigViewQuote": "ବିଡ୍ ଦେଖନ୍ତୁ",
+  "gigQuoteAction": "ବିଡ୍",
+  "selectedDate": "ବାଛାଯାଇଥିବା ତାରିଖ",
+  "myQuotesTitle": "ମୋ ବିଡ୍",
+  "quotesFilterAll": "ସବୁ",
+  "quotesFilterHired": "ନିଯୁକ୍ତ",
+  "quotesFilterPending": "ବାକି",
+  "quotesFilterRejected": "ଅସ୍ୱୀକୃତ",
+  "quotesNoQuotes": "ଏଯାଏଁ କୌଣସି ବିଡ୍ ନାହିଁ।",
+  "quotesCancelConfirmTitle": "ଏହି ବିଡ୍ ବାତିଲ୍ କରିବେ?",
+  "quotesCancelConfirmMessage": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ ଏହି ବିଡ୍ ବାତିଲ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି? ଏହି କାର୍ଯ୍ୟ ପୁଣି ଫେରାଇହେବ ନାହିଁ।",
+  "quotesKeepQuote": "ବିଡ୍ ରଖନ୍ତୁ",
+  "quotesConfirmCancel": "ବାତିଲ୍ ନିଶ୍ଚିତ",
+  "quotesCancelSuccess": "ବିଡ୍ ସଫଳତାର ସହିତ ବାତିଲ୍ ହେଲା",
+  "quotesCancelError": "ବିଡ୍ ବାତିଲ୍ କରିବାରେ ବିଫଳ",
+  "quotesViewDetails": "ବିବରଣୀ ଦେଖନ୍ତୁ",
+  "quotesCancelling": "ବାତିଲ୍ ହେଉଛି...",
+  "quotesCancelQuote": "ବିଡ୍ ବାତିଲ୍",
+  "quotesStatusPending": "ବାକି",
+  "quotesStatusAccepted": "ଗ୍ରହଣ ହୋଇଛି",
+  "quotesStatusRejected": "ଅସ୍ୱୀକୃତ",
+  "quotesStatusWithdrawn": "ପଛେଇ ନିଆଯାଇଛି",
+  "quotesStatusHired": "ନିଯୁକ୍ତ",
+  "quotesStatusUnknown": "ଅଜଣା",
+  "quoteDetailsYourAmount": "ଆପଣଙ୍କ ବିଡ୍ ରାଶି",
+  "quoteDetailsGigDescription": "ଗିଗ୍ ବର୍ଣ୍ଣନା",
+  "quoteDetailsSubmittedAt": "{time}ରେ ଦାଖଲ",
+  "@quoteDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteDetailsEmployer": "ନିଯୁକ୍ତିଦାତା",
+  "quoteDetailsRejectedMessage": "ଏହି ବିଡ୍ ବାଛାଯାଇନି। ଅନ୍ୟ ଗିଗ୍ ଦେଖନ୍ତୁ ଏବଂ ଆବେଦନ କରୁଥାନ୍ତୁ।",
+  "quoteDetailsChatWithClient": "କ୍ଲାଇଏଣ୍ଟ ସହିତ ଚାଟ୍",
+  "gigDetailTitle": "ଗିଗ୍",
+  "quotesSectionTitle": "ବିଡ୍",
+  "couldNotLoadQuotes": "ବିଡ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
+  "quoteAcceptedMessage": "ବିଡ୍ ଗ୍ରହଣ ହେଲା",
+  "quoteRejectedMessage": "ବିଡ୍ ଅସ୍ୱୀକୃତ ହେଲା",
+  "failedToAcceptQuote": "ବିଡ୍ ଗ୍ରହଣ କରିବାରେ ବିଫଳ",
+  "failedToRejectQuote": "ବିଡ୍ ଅସ୍ୱୀକାର କରିବାରେ ବିଫଳ",
+  "hiredSuccessMessage": "ନିଯୁକ୍ତ! ଆପଣ କଥୋପକଥନରେ ଚାଟ୍ କରିପାରିବେ।",
+  "failedToHire": "ନିଯୁକ୍ତ କରିବାରେ ବିଫଳ",
+  "quoterLabel": "ବିଡ୍ଦାତା",
+  "chatAction": "ଚାଟ୍",
+  "gigNotFound": "ଗିଗ୍ ମିଳିଲା ନାହିଁ",
+  "gigQuoteCount": "{count, plural, =1{1 ବିଡ୍} other{{count} ବିଡ୍}}",
+  "@gigQuoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gigPostedByYou": "ଆପଣ ଏହି ଗିଗ୍ ପୋଷ୍ଟ କରିଛନ୍ତି। ଗିଗ୍ ବିବରଣୀରୁ ବିଡ୍ ଦେଖନ୍ତୁ।",
+  "gigQuotedingClosed": "ଏହି ଗିଗ୍ ପାଇଁ ବିଡ୍ ଦେବା ବନ୍ଦ ହୋଇଛି।",
+  "quotesLeftToday": "ଆଜି ଅବଶିଷ୍ଟ ବିଡ୍: {count}",
+  "@quotesLeftToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noQuotesLeftToday": "ଆଜି ଆପଣଙ୍କ ପାଖରେ କୌଣସି ବିଡ୍ ବାକି ନାହିଁ। କାଲି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "quoteAmountLabel": "ରାଶି (INR)",
+  "quotePitchLabel": "ପିଚ୍ (ଇଚ୍ଛାନୁସାରେ)",
+  "submitQuoteAction": "ବିଡ୍ ଦାଖଲ",
+  "enterValidAmount": "ଏକ ବୈଧ ରାଶି ଦିଅନ୍ତୁ",
+  "pitchTooLong": "ପିଚ୍ ବହୁତ ଲମ୍ବା",
+  "quoteQueuedOffline": "ଅନଲାଇନ୍ ହେଲେ ବିଡ୍ ଦିଆଯିବ",
+  "quotePlacedSuccess": "ବିଡ୍ ସଫଳତାର ସହିତ ଦିଆଗଲା",
+  "quoteSourceUnavailable": "ସୋର୍ସ ଭିଡିଓ ଉପଲବ୍ଧ ନାହିଁ। ଏହି ଗିଗ୍ ଆଉ ବିଡ୍ ଗ୍ରହଣ କରିପାରିବ ନାହିଁ।",
+  "quotePlaceError": "ବିଡ୍ ଦେବାରେ ବିଫଳ",
+  "quotesQuotaUnavailable": "କୋଟା ଉପଲବ୍ଧ ନାହିଁ",
+  "quotesTimeJustNow": "ଏମାତ୍ର",
+  "quotesTimeMinsAgo": "{minutes} ମିନିଟ୍ ପୂର୍ବରୁ",
+  "@quotesTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesTimeHrsAgo": "{hours} ଘଣ୍ଟା ପୂର୍ବରୁ",
+  "@quotesTimeHrsAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesTimeDaysAgo": "{days} ଦିନ ପୂର୍ବରୁ",
+  "@quotesTimeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "quotesLeft": "{left}/{total} ବାକି",
+  "@quotesLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gigLabel": "ଗିଗ୍",
+  "quoteCountLabel": "{count, plural, =1{1 ବିଡ୍} other{{count} ବିଡ୍}}",
+  "@quoteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remoteLabel": "ରିମୋଟ୍",
+  "distanceAwayLabel": "{km} କି.ମି. ଦୂରେ",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "moreLabel": "ଅଧିକ",
+  "lessLabel": "କମ୍",
+  "editPostLabel": "ପୋଷ୍ଟ ସମ୍ପାଦନ",
+  "deletePostLabel": "ଡିଲିଟ୍",
+  "deleteVideoTitle": "ଭିଡିଓ ଡିଲିଟ୍",
+  "deleteVideoConfirmation": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ ଏହି ଭିଡିଓ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି? ଏହି କାର୍ଯ୍ୟ ପୁଣି ଫେରାଇହେବ ନାହିଁ।",
+  "notInterestedInPost": "ଏହି ପୋଷ୍ଟରେ ଆଗ୍ରହୀ ନୁହେଁ",
+  "reportLabel": "ରିପୋର୍ଟ",
+  "interestedInPost": "ଏହି ପୋଷ୍ଟରେ ଆଗ୍ରହୀ",
+  "notInterestedInVideo": "ମୁଁ ଏହି ଭିଡିଓରେ ଆଗ୍ରହୀ ନୁହେଁ",
+  "notInterestedInCreator": "ମୁଁ @{username} ପ୍ରତି ଆଗ୍ରହୀ ନୁହେଁ",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadySeenVideo": "ମୁଁ ଏହି ଭିଡିଓ ପୂର୍ବରୁ ଦେଖିଛି",
+  "otherLabel": "ଅନ୍ୟ",
+  "notInterestedTitle": "ଆଗ୍ରହୀ ନୁହେଁ",
+  "reportReasonHateSpeech": "ଘୃଣାମୂଳକ ଭାଷା",
+  "reportReasonViolence": "ହିଂସା",
+  "reportReasonNudity": "ନଗ୍ନତା",
+  "reportReasonMisinformation": "ଭ୍ରାନ୍ତ ସୂଚନା",
+  "reportReasonCopyright": "କପିରାଇଟ୍",
+  "reportReasonSelfHarm": "ନିଜକୁ କ୍ଷତି",
+  "reportVideoReasonFake": "ନକଲି କିମ୍ବା ଭ୍ରମଜନକ",
+  "reportVideoReasonScam": "ଠକେଇ କିମ୍ବା ଧୋଖା ଚେଷ୍ଟା",
+  "reportVideoReasonInappropriate": "ଅନୁଚିତ କିମ୍ବା ଅପମାନଜନକ ବିଷୟବସ୍ତୁ",
+  "reportVideoReasonDangerous": "ବିପଜ୍ଜନକ କିମ୍ବା ଅବୈଧ କାର୍ଯ୍ୟ",
+  "reportVideoReasonHarassment": "ହାରାସ୍‌ମେଣ୍ଟ କିମ୍ବା ଅପମାନଜନକ ଭାଷା",
+  "reportVideoReasonNudity": "ନଗ୍ନତା କିମ୍ବା ଯୌନ କାର୍ଯ୍ୟ",
+  "reportVideoReasonPrivacy": "ଗୋପନୀୟତା ଉଲ୍ଲଂଘନ",
+  "originalSoundLabel": "ମୂଳ ଧ୍ୱନି",
+  "creatorLabel": "ସୃଷ୍ଟା",
+  "userLabel": "ୟୁଜର୍",
+  "searchHint": "ଖୋଜନ୍ତୁ",
+  "copyLinkLabel": "ଲିଙ୍କ୍ କପି",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
+  "moreShareLabel": "ଅଧିକ",
+  "linkCopiedMessage": "ଲିଙ୍କ୍ କ୍ଲିପବୋର୍ଡକୁ କପି ହେଲା",
+  "commentsTitle": "ମନ୍ତବ୍ୟ",
+  "noCommentsMessage": "ଏଯାଏଁ କୌଣସି ମନ୍ତବ୍ୟ ନାହିଁ।",
+  "writeCommentHint": "ଆପଣ କ’ଣ ଭାବୁଛନ୍ତି?",
+  "replyAction": "ଉତ୍ତର",
+  "viewReplies": "{count, plural, =1{1 ଉତ୍ତର ଦେଖନ୍ତୁ} other{{count} ଉତ୍ତର ଦେଖନ୍ତୁ}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideReplies": "ଉତ୍ତର ଲୁଚାନ୍ତୁ",
+  "editCommentAction": "ମନ୍ତବ୍ୟ ସମ୍ପାଦନ",
+  "deleteCommentAction": "ମନ୍ତବ୍ୟ ଡିଲିଟ୍",
+  "deleteCommentTitle": "ମନ୍ତବ୍ୟ ଡିଲିଟ୍ କରିବେ?",
+  "deleteCommentConfirmation": "ଏହି ମନ୍ତବ୍ୟ ହଟାଯିବ।",
+  "reportCommentTitle": "ମନ୍ତବ୍ୟ ରିପୋର୍ଟ",
+  "commentReportedMessage": "ମନ୍ତବ୍ୟ ରିପୋର୍ଟ ହେଲା। କମ୍ୟୁନିଟିକୁ ସୁରକ୍ଷିତ ରଖିବାରେ ଧନ୍ୟବାଦ।",
+  "alreadyReportedComment": "ଆପଣ ଏହି ମନ୍ତବ୍ୟକୁ ପୂର୍ବରୁ ରିପୋର୍ଟ କରିଛନ୍ତି।",
+  "commentTooLongError": "ମନ୍ତବ୍ୟ {max} ଅକ୍ଷର କିମ୍ବା କମ୍ ହେବା ଉଚିତ",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "replyingToLabel": "@{username}ଙ୍କୁ ଉତ୍ତର ଦେଉଛନ୍ତି",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "editingCommentLabel": "ମନ୍ତବ୍ୟ ସମ୍ପାଦନ ହେଉଛି",
+  "alertsFilterAll": "ସବୁ",
+  "alertsFilterQuotes": "ବିଡ୍",
+  "alertsFilterLikes": "ଲାଇକ୍",
+  "alertsFilterComments": "ମନ୍ତବ୍ୟ",
+  "alertsFilterFollowers": "ଫଲୋଅର୍",
+  "alertTitleNewLike": "ନୂତନ ଲାଇକ୍",
+  "alertTitleNewComment": "ନୂତନ ମନ୍ତବ୍ୟ",
+  "alertTitleMention": "ଉଲ୍ଲେଖ",
+  "alertTitleReply": "ଉତ୍ତର",
+  "alertTitleNewFollower": "ନୂତନ ଫଲୋଅର୍",
+  "alertTitleNewMessage": "ନୂତନ ସନ୍ଦେଶ",
+  "alertTitleVideoReady": "ଭିଡିଓ ପ୍ରସ୍ତୁତ",
+  "alertTitleMilestone": "ମାଇଲସ୍ଟୋନ୍",
+  "alertTitleAlert": "ଆଲର୍ଟ",
+  "alertTitleQuoteAlert": "ବିଡ୍ ଆଲର୍ଟ",
+  "alertSubtitleNewFollowerNoActor": "ଆପଣଙ୍କ ପାଖରେ ନୂତନ ଫଲୋଅର୍ ଅଛନ୍ତି।",
+  "alertSubtitleNewFollowerActor": "{actor} ଆପଣଙ୍କୁ ଫଲୋ କରିବା ଆରମ୍ଭ କଲେ।",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertSubtitleDefaultNoActor": "ଆପଣଙ୍କ ପାଖରେ ନୂତନ ଅପଡେଟ୍ ଅଛି।",
+  "alertSubtitleDefaultActor": "{actor} ଏକ ଅପଡେଟ୍ ପଠାଇଛନ୍ତି।",
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertQuoteBestMatch": "ସର୍ବୋତ୍ତମ ମ୍ୟାଚ୍",
+  "alertQuoteHighlyRated": "ଉଚ୍ଚ ରେଟେଡ୍",
+  "alertQuoteSubtitle": "{actor} ଏକ ବିଡ୍ ପଠାଇଛନ୍ତି।",
+  "@alertQuoteSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "alertQuoteSubtitleFallback": "କେହି ଏକ ବିଡ୍ ପଠାଇଛନ୍ତି।",
+  "alertQuoteOutcomeAccepted": "ଆପଣଙ୍କ ବିଡ୍ ଗ୍ରହଣ ହେଲା।",
+  "alertQuoteOutcomeRejected": "ଆପଣଙ୍କ ବିଡ୍ ବାଛାଯାଇନି।",
+  "alertQuoteQuotaRefunded": "ଆପଣଙ୍କ ବିଡ୍ କୋଟା ଫେରତ ହୋଇଛି।",
+  "alertSectionToday": "ଆଜି",
+  "alertSectionYesterday": "ଗତକାଲି",
+  "alertSectionLast7Days": "ଗତ 7 ଦିନ",
+  "alertSectionOlder": "ପୁରୁଣା",
+  "alertActorAnd": "ଏବଂ",
+  "alertActorOthers": "{count} ଜଣ ଅନ୍ୟ",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "ଆପଣଙ୍କ ଭିଡିଓକୁ ଲାଇକ୍ କଲେ",
+  "alertTailStartedFollowingYou": "ଆପଣଙ୍କୁ ଫଲୋ କରିବା ଆରମ୍ଭ କଲେ",
+  "alertTailCommented": "ମନ୍ତବ୍ୟ କଲେ:",
+  "alertTailCommentedOnYourVideo": "ଆପଣଙ୍କ ଭିଡିଓରେ ମନ୍ତବ୍ୟ କଲେ",
+  "alertTailMentionedYou": "ଆପଣଙ୍କୁ ଉଲ୍ଲେଖ କଲେ:",
+  "alertTailMentionedYouInComments": "ମନ୍ତବ୍ୟରେ ଆପଣଙ୍କୁ ଉଲ୍ଲେଖ କଲେ",
+  "alertTailRepliedToYourComment": "ଆପଣଙ୍କ ମନ୍ତବ୍ୟକୁ ଉତ୍ତର ଦେଲେ।",
+  "alertTailRepliedToYourCommentGrouped": "ଆପଣଙ୍କ ମନ୍ତବ୍ୟକୁ ଉତ୍ତର ଦେଲେ",
+  "alertTailSentAQuote": "ଏକ ବିଡ୍ ପଠାଇଲେ।",
+  "alertTailSharedYourVideo": "ଆପଣଙ୍କ ଭିଡିଓ ସେୟାର୍ କଲେ",
+  "alertQuoteAccepted": "ଗ୍ରହଣ",
+  "alertQuoteDenied": "ଅସ୍ୱୀକୃତ",
+  "alertQuoteCompleted": "ସମାପ୍ତ",
+  "alertActionAccept": "ଗ୍ରହଣ",
+  "alertActionDeny": "ଅସ୍ୱୀକାର",
+  "alertActionChat": "ଚାଟ୍",
+  "alertActionOpen": "ଖୋଲନ୍ତୁ",
+  "alertActionView": "ଦେଖନ୍ତୁ",
+  "alertActionProfile": "ପ୍ରୋଫାଇଲ୍",
+  "alertActionDefault": "କାର୍ଯ୍ୟ",
+  "alertActionMessage": "ସନ୍ଦେଶ",
+  "alertActionFollowBack": "ପଛୁଆ ଫଲୋ",
+  "viewQuoteTitle": "ବିଡ୍ ଦେଖନ୍ତୁ",
+  "viewQuoteQuotedPrice": "ଦିଆଯାଇଥିବା ଦର",
+  "viewQuoteWithdrawn": "ପଛେଇ ନିଆଯାଇଛି",
+  "chatUnknownUser": "ଅଜଣା",
+  "chatPeerUnknown": "ଚାଟ୍",
+  "chatPeerLoadFailed": "ପ୍ରୋଫାଇଲ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
+  "chatPeerOnline": "ଅନଲାଇନ୍",
+  "chatPeerLastSeen": "ଶେଷ ଦେଖାଯାଇଥିଲେ {time}",
+  "@chatPeerLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "searchGigsPeopleOrServices": "ଗିଗ୍, ଲୋକ କିମ୍ବା ସେବା ଖୋଜନ୍ତୁ...",
+  "searchHintShort": "ଖୋଜନ୍ତୁ",
+  "recentSearchesTitle": "ସମ୍ପ୍ରତି",
+  "suggestionsTitle": "ପରାମର୍ଶ",
+  "continueTypingPrompt": "ପରାମର୍ଶ ଦେଖିବାକୁ ଟାଇପ୍ କରୁଥାନ୍ତୁ।",
+  "searchOverlayEmptyMessage": "ଜବ୍, ଲୋକ କିମ୍ବା ବିଷୟ ଖୋଜନ୍ତୁ।",
+  "seeAllLabel": "ସବୁ ଦେଖନ୍ତୁ",
+  "searchActionLabel": "ଖୋଜନ୍ତୁ",
+  "retryLabel": "ପୁଣି ଚେଷ୍ଟା",
+  "noResultsFoundLabel": "କୌଣସି ଫଳାଫଳ ମିଳିଲା ନାହିଁ",
+  "videosTabLabel": "ଭିଡିଓ",
+  "peopleTabLabel": "ଲୋକ",
+  "topicsTabLabel": "ବିଷୟ",
+  "urgentJobsTitle": "ତୁରନ୍ତ ଜବ୍",
+  "nearbyJobsTitle": "ନିକଟସ୍ଥ ଜବ୍",
+  "remoteHybridJobsTitle": "ରିମୋଟ୍ ଓ ହାଇବ୍ରିଡ୍",
+  "discoverEmptyStateMessage": "ଏଯାଏଁ ଦେଖାଇବାକୁ କିଛି ମିଳିଲା ନାହିଁ।",
+  "discoverPeopleEmptyMessage": "ଏଯାଏଁ କୌଣସି ଲୋକ ପରାମର୍ଶ ନାହିଁ।",
+  "discoverTopicsEmptyMessage": "ଏଯାଏଁ କୌଣସି ବିଷୟ ପରାମର୍ଶ ନାହିଁ।",
+  "locationPermissionNeededTitle": "ନିକଟସ୍ଥ ଜବ୍ ପାଇଁ ଲୋକେସନ୍ ସକ୍ରିୟ କରନ୍ତୁ",
+  "locationPermissionNeededMessage": "ନିକଟସ୍ଥ ଅନ-ସାଇଟ୍ ଗିଗ୍ ଏବଂ ଭଲ ସ୍ଥାନୀୟ ପରାମର୍ଶ ପାଇଁ ଲୋକେସନ୍ ଅନୁମତି ଚାଲୁ କରନ୍ତୁ।",
+  "locationServiceOffTitle": "ଲୋକେସନ୍ ସେବା ଚାଲୁ କରନ୍ତୁ",
+  "locationServiceOffMessage": "ଲୋକେସନ୍ ସେବା ଏବେ ବନ୍ଦ ଅଛି, ତେଣୁ ନିକଟସ୍ଥ ଜବ୍ ବିଭାଗ ସୀମିତ ହୋଇପାରେ।",
+  "kmAwayLabel": "{count} କି.ମି. ଦୂରେ",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} ପୋଷ୍ଟ",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} ଭ୍ୟୁ",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} ଲାଇକ୍",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "ପୁଣି ଚେଷ୍ଟା",
+  "useCamera": "କ୍ୟାମେରା ବ୍ୟବହାର",
+  "useGallery": "ଗ୍ୟାଲେରୀ ବ୍ୟବହାର",
+  "photosTab": "ଫଟୋ",
+  "albumsTab": "ଆଲବମ୍",
+  "permissionNotificationPrimerMessage": "ଆପଣଙ୍କ ପାଇଁ ଜରୁରୀ ସନ୍ଦେଶ, ବିଡ୍ ଏବଂ କାର୍ଯ୍ୟକଳାପ ଉପରେ ନଜର ରଖିବାକୁ ନୋଟିଫିକେସନ୍ ଚାଲୁ କରନ୍ତୁ।",
+  "permissionNotificationPrimerFooter": "ଗୋପନୀୟତା ପ୍ରଥମେ: ଆପଣ ଏହାକୁ ଯେକେବେଳେ ସେଟିଂସ୍‌ରେ ବଦଳାଇପାରିବେ।",
+  "permissionMicrophonePrimerMessage": "ଭଏସ୍‌ଓଭର୍ ରେକର୍ଡ୍ କରିବା କିମ୍ବା ଧ୍ୱନି ସହିତ ଭିଡିଓ ଧରିବାକୁ ଚାହିଲେ ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "permissionMicrophonePrimerFooter": "ଗୋପନୀୟତା ପ୍ରଥମେ: ଆପଣ ରେକର୍ଡ୍ କରିବାକୁ ବାଛିଲେ ମାତ୍ର ଅଡିଓ ଧରାଯାଏ।",
+  "permissionPhotosPrimerMessage": "ଆପଣ ସେୟାର୍ କିମ୍ବା କଣ୍ଟେଣ୍ଟ ଅପଡେଟ୍ କରିବାକୁ ଚାହିଲେ ଲାଇବ୍ରେରୀରୁ ଛବି ଓ ଭିଡିଓ ଦେଖିବାକୁ ଫଟୋ ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "permissionCameraPrimerMessage": "ViHi ରେ ନୂତନ କଣ୍ଟେଣ୍ଟ ସୃଷ୍ଟି କରିବାକୁ ବାଛିଲେ ଫଟୋ ଏବଂ ଭିଡିଓ ଧରିବା ପାଇଁ କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "permissionLocationTitle": "ଲୋକେସନ୍ ଅନୁମତି",
+  "permissionLocationPrimerMessage": "ପୋଷ୍ଟ ଟ୍ୟାଗ୍ କରିବା, ନିକଟସ୍ଥ ମ୍ୟାଚ୍ ଭଲ କରିବା ଏବଂ ବ୍ୟବହାର ସମୟରେ ଲୋକେସନ୍-ଆଧାରିତ ସୁବିଧା ଚାଲୁ କରିବାକୁ ଲୋକେସନ୍ ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "permissionMicrophoneBlockedTitle": "ମାଇକ୍ରୋଫୋନ୍ ଅକ୍ଷମ",
+  "permissionMicrophoneBlockedMessage": "ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ଅକ୍ଷମ ଅଛି। ଅଡିଓ ରେକର୍ଡ୍ କରିବାକୁ ସେଟିଂସ୍‌ରେ ଏହାକୁ ସକ୍ରିୟ କରନ୍ତୁ।",
+  "permissionMicrophoneRequired": "ଅଡିଓ ରେକର୍ଡ୍ ପାଇଁ ମାଇକ୍ରୋଫୋନ୍ ଅନୁମତି ଆବଶ୍ୟକ।",
+  "mediaPickerPermissionMessage": "ଆପଣଙ୍କ ଲାଇବ୍ରେରୀରୁ ଛବି ଏବଂ ଭିଡିଓ ଦେଖିବାକୁ ଫଟୋ ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "mediaPickerPermissionBlockedMessage": "ଫଟୋ ଅନୁମତି ବନ୍ଦ ଅଛି। ଆପଣଙ୍କ ଲାଇବ୍ରେରୀ ଦେଖିବାକୁ ସେଟିଂସ୍ ଖୋଲନ୍ତୁ।",
+  "mediaPickerNoAlbumsFound": "କୌଣସି ଆଲବମ୍ ମିଳିଲା ନାହିଁ।",
+  "cameraScreenPermissionMessage": "ViHi ରେ ଫଟୋ ଏବଂ ଭିଡିଓ ଧରିବାକୁ କ୍ୟାମେରା ଅନୁମତି ଦିଅନ୍ତୁ।",
+  "mediaPickerSelectedCount": "{count} ଚୟନିତ",
+  "@mediaPickerSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerHdLabel": "HD",
+  "cameraModeVideo": "ଭିଡିଓ",
+  "cameraModePhoto": "ଫଟୋ",
+  "createPostLocationPermissionRequiredMessage": "ପୋଷ୍ଟ ସୃଷ୍ଟି କରିବା ଏବଂ AI ବିଶ୍ଳେଷଣ ଚାଲାଇବାକୁ ଲୋକେସନ୍ ଅନୁମତି ଆବଶ୍ୟକ।",
+  "createPostInProgressMessage": "ବର୍ତ୍ତମାନ ପୋଷ୍ଟ ସମାପ୍ତ ହେଉଅବଧି ଦୟାକରି ଅପେକ୍ଷା କରନ୍ତୁ।",
+  "createPostDialogTitle": "ଆପଣ କ’ଣ\nପୋଷ୍ଟ କରିବାକୁ ଚାହୁଁଛନ୍ତି?",
+  "createPostNormalOptionTitle": "ସାଧାରଣ ପୋଷ୍ଟ",
+  "createPostNormalOptionSubtitle": "ସାଧାରଣ ଭିଡିଓ ସେୟାର୍ କରନ୍ତୁ",
+  "createPostGigOptionTitle": "ଗିଗ୍ ପୋଷ୍ଟ",
+  "createPostGigOptionSubtitle": "ଗିଗ୍ ଭିଡିଓ ସେୟାର୍ କରନ୍ତୁ",
+  "alertGenericLikedYourVideo": "ଆପଣଙ୍କ ଭିଡିଓକୁ ଲାଇକ୍ କରାଗଲା",
+  "alertGenericStartedFollowingYou": "ଆପଣଙ୍କ ପାଖରେ ନୂତନ ଫଲୋଅର୍ ଅଛନ୍ତି",
+  "alertGenericCommented": "ନୂତନ ମନ୍ତବ୍ୟ:",
+  "alertGenericCommentedOnYourVideo": "ଆପଣଙ୍କ ଭିଡିଓରେ ନୂତନ ମନ୍ତବ୍ୟ",
+  "alertGenericMentionedYou": "ଆପଣଙ୍କୁ ଉଲ୍ଲେଖ କରାଗଲା:",
+  "alertGenericMentionedYouInComments": "ମନ୍ତବ୍ୟରେ ଆପଣଙ୍କୁ ଉଲ୍ଲେଖ କରାଗଲା",
+  "alertGenericRepliedToYourComment": "ଆପଣଙ୍କ ମନ୍ତବ୍ୟକୁ ନୂତନ ଉତ୍ତର ଆସିଛି।",
+  "alertGenericRepliedToYourCommentGrouped": "ଆପଣଙ୍କ ମନ୍ତବ୍ୟକୁ ନୂତନ ଉତ୍ତର ଆସିଛି",
+  "alertGenericSentAQuote": "କେହି ଏକ ବିଡ୍ ପଠାଇଛନ୍ତି।",
+  "alertGenericSharedYourVideo": "ଆପଣଙ୍କ ଭିଡିଓ ସେୟାର୍ କରାଗଲା",
+  "chatBlockTitle": "{username}ଙ୍କୁ ବ୍ଲକ୍ କରିବେ?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "ସେମାନେ ଆପଣଙ୍କୁ ସନ୍ଦେଶ ପଠାଇପାରିବେ ନାହିଁ, କଲ୍ କରିପାରିବେ ନାହିଁ, କିମ୍ବା ଚାଟ୍‌ରେ ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ଖୋଜିପାରିବେ ନାହିଁ।",
+  "chatAlsoReportLabel": "ରିପୋର୍ଟ ମଧ୍ୟ କରନ୍ତୁ",
+  "chatAlsoReportMessage": "ଆମ ଟିମ୍ ଏହି ଆକାଉଣ୍ଟକୁ ରିଭ୍ୟୁ କରିପାରିବା ପାଇଁ ରିପୋର୍ଟ ପଠାନ୍ତୁ।",
+  "chatAlsoBlockLabel": "{username}ଙ୍କୁ ମଧ୍ୟ ବ୍ଲକ୍ କରନ୍ତୁ",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "ସେମାନେ ViHi ରେ ପୁଣି ଆପଣଙ୍କୁ ଯୋଗାଯୋଗ କରିପାରିବେ ନାହିଁ।",
+  "chatReportAndBlock": "ରିପୋର୍ଟ ଏବଂ ବ୍ଲକ୍",
+  "chatBlockRestrictedByWorkflow": "ଆପଣମାନଙ୍କ ମଧ୍ୟରେ ସକ୍ରିୟ ନିଯୁକ୍ତ ଗିଗ୍ ଥିବାବେଳେ ଏହି ୟୁଜର୍‌କୁ ବ୍ଲକ୍ କରିପାରିବେ ନାହିଁ।",
+  "seeOriginal": "ମୂଳ ଦେଖନ୍ତୁ",
+  "seeTranslated": "ଅନୁବାଦିତ ଦେଖନ୍ତୁ",
+  "identityVerificationTitle": "Identity verification",
+  "verificationStatusVerified": "Verified",
+  "verificationStatusFailed": "Failed",
+  "verificationStatusInProgress": "In progress",
+  "verificationStatusReviewing": "Reviewing",
+  "verificationStatusExpired": "Expired",
+  "verificationStatusRevoked": "Revoked",
+  "verificationStatusNotStarted": "Not started",
+  "verificationStatusPreparing": "Preparing",
+  "verificationStatusReady": "Ready",
+  "verificationStatusCheckingResult": "Checking result",
+  "verificationStatusDigiLocker": "DigiLocker",
+  "verifyNow": "Verify now",
+  "agreeAndStart": "Agree and start",
+  "verificationCancelled": "Verification was cancelled.",
+  "verificationTimedOut": "Verification did not finish in time. Please check your connection and try again.",
+  "verificationFailedTitle": "Verification failed",
+  "identitySelfieVerificationTitle": "Selfie verification",
+  "identitySelfieVerificationSubtitle": "A quick video check before you place quotes.",
+  "identityVerifySelfie": "Verify selfie",
+  "identityAadhaarVerificationTitle": "Aadhaar verification",
+  "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
+  "identityAadhaarLaterSubtitle": "Secure DigiLocker check after {count} completed gigs.",
+  "@identityAadhaarLaterSubtitle": {"placeholders": {"count": {"type": "int"}}},
+  "identityVerifyAadhaar": "Verify Aadhaar",
+  "identityRequiredBadge": "Required",
+  "identityOverviewVerifiedTitle": "Verified and ready",
+  "identityOverviewSelfieTitle": "Ready to quote",
+  "identityOverviewRequiredTitle": "Verify to start quoting",
+  "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
+  "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after {count} completed gigs.",
+  "@identityOverviewSelfieMessage": {"placeholders": {"count": {"type": "int"}}},
+  "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
+  "identityAadhaarMilestoneTitle": "Aadhaar milestone",
+  "identityAadhaarMilestoneVerified": "Aadhaar verified",
+  "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
+  "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
+  "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
+  "@identityAadhaarMilestoneProgress": {"placeholders": {"completed": {"type": "int"}, "total": {"type": "int"}}},
+  "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
+  "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
+  "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
+  "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
+  "@identityAadhaarMilestoneDescription": {"placeholders": {"count": {"type": "int"}}},
+  "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
+  "selfieStageCheckingVideo": "Checking video",
+  "selfieStageUploadingSecurely": "Uploading securely",
+  "selfieStageRecordingChallenge": "Recording challenge",
+  "selfieStageCheckingFace": "Checking face",
+  "selfieStageRequiredBeforeQuoting": "Required before quoting",
+  "selfiePreparingTitle": "Preparing verification",
+  "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
+  "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
+  "selfieUploadingMessage": "Uploading selfie artifacts. {percent}%",
+  "@selfieUploadingMessage": {"placeholders": {"percent": {"type": "int"}}},
+  "selfieProcessingMessage": "AI verification is checking the challenge video. Attempt {attempt}.",
+  "@selfieProcessingMessage": {"placeholders": {"attempt": {"type": "int"}}},
+  "selfieVerifiedTitle": "Selfie verified",
+  "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
+  "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
+  "selfieRecordVideo": "Record selfie video",
+  "selfieKeepFaceCentered": "Keep your face centered",
+  "selfieCameraPermissionRequired": "Camera permission is required for selfie verification.",
+  "selfieCouldNotStart": "Could not start selfie verification.",
+  "selfieLocationPermissionRequired": "Location permission is required for selfie verification.",
+  "selfieNoCameraAvailable": "No camera is available on this device.",
+  "selfieOneFaceRequired": "Please keep exactly one face clearly visible, then try again.",
+  "selfieVideoTooShort": "The selfie video was too short. Please try again.",
+  "selfieRecordingInterrupted": "Recording was interrupted. Please try again.",
+  "selfieVideoNotRecorded": "Selfie video could not be recorded.",
+  "selfieVideoUploadTargetMissing": "Selfie video upload target is missing.",
+  "selfieImageUploadFailed": "Image upload failed.",
+  "selfieVideoUploadFailed": "Video upload failed.",
+  "selfieCouldNotSubmit": "Selfie verification could not be submitted.",
+  "selfieChecklistFrontCamera": "Front camera selfie video",
+  "selfieChecklistOneFace": "One clear face in good lighting",
+  "selfieChecklistLocation": "Location saved with the attempt",
+  "selfieConsentText": "I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.",
+  "selfieRecordingAutoStops": "Keep your face centered until recording stops automatically.",
+  "selfieDuringRecordingTitle": "During recording",
+  "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
+  "aadhaarStartingTitle": "Starting verification",
+  "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
+  "aadhaarConfirmingTitle": "Confirming with Digio",
+  "aadhaarWaitingResult": "Waiting for the final verification result.",
+  "aadhaarStillCheckingResult": "Still checking the final result.",
+  "aadhaarVerifiedTitle": "Aadhaar verified",
+  "aadhaarVerifiedMessage": "Your profile can now show the government ID verified badge.",
+  "aadhaarFailedMessage": "The verification could not be completed. Please start again with DigiLocker.",
+  "aadhaarDigiLockerOnlyTitle": "DigiLocker only",
+  "aadhaarDigiLockerOnlySubtitle": "Aadhaar is fetched through your DigiLocker account.",
+  "aadhaarLimitedStorageTitle": "Limited storage",
+  "aadhaarLimitedStorageSubtitle": "ViHi stores the result and minimized ID metadata.",
+  "aadhaarLocationCapturedTitle": "Location captured",
+  "aadhaarLocationCapturedSubtitle": "Location is attached to this verification attempt.",
+  "aadhaarConsentText": "I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.",
+  "aadhaarLoadingDigiLockerTitle": "Loading DigiLocker",
+  "aadhaarLoadingDigiLockerMessage": "Opening the secure verification screen.",
+  "aadhaarCompletedVerification": "I completed verification",
+  "aadhaarCouldNotStart": "Could not start Aadhaar verification.",
+  "aadhaarDigiLockerLoadFailed": "DigiLocker could not be loaded. Please check your connection and try again.",
+  "aadhaarLocationPermissionRequired": "Location permission is required for Aadhaar verification.",
+  "aadhaarAttemptUnavailable": "Aadhaar verification attempt is unavailable.",
+  "aadhaarNotApproved": "Aadhaar verification was not approved.",
+  "aadhaarCouldNotBeStarted": "Aadhaar verification could not be started.",
+  "profileGovernmentIdVerifiedTitle": "Government ID verified",
+  "profileGovernmentIdVerifiedMessage": "This person has completed government ID verification.",
+  "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
+  "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
+  "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",
+  "quoteSelfieVerificationRequiredMessage": "Complete selfie verification before placing this quote.",
+  "quoteSelfieVerificationPanelMessage": "Complete selfie verification before placing quotes.",
+  "identityCouldNotLoadVerificationStatus": "Could not load verification status.",
+  "verificationStatusUnavailable": "Verification status is not available yet.",
+  "verificationFileUnavailable": "Verification file is unavailable.",
+  "verificationFileTooLarge": "Verification file is too large. Please try again.",
+  "verificationUploadFailed": "Verification upload failed ({statusCode}).",
+  "@verificationUploadFailed": {"placeholders": {"statusCode": {"type": "String"}}},
+  "verificationUploadTimedOut": "Verification upload timed out. Please try again.",
+  "verificationResultUnavailable": "Verification result is not available yet."
+}

@@ -17,11 +17,10 @@ import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
@@ -32,10 +31,8 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
-import '../../../video_editor/data/native_export_config.dart';
-import '../../../video_editor/data/video_export_service.dart';
-import '../../../video_editor/domain/video_editor_composition.dart';
-import '../../../video_editor/domain/video_segment.dart';
+import '../../../video_editor/data/video_compression_service.dart';
+import '../../../video_editor/data/video_thumbnail_service.dart';
 
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -1169,10 +1166,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<String?> _generateVideoThumbnailJpeg(String videoPath) async {
     try {
       final dir = await getTemporaryDirectory();
-      final thumb = await VideoThumbnail.thumbnailFile(
-        video: videoPath,
-        thumbnailPath: dir.path,
-        imageFormat: ImageFormat.JPEG,
+      final thumb = await VideoThumbnailService.thumbnailFile(
+        videoPath: videoPath,
+        thumbnailDirectory: dir.path,
         maxWidth: 480,
         quality: 75,
       );
@@ -1185,20 +1181,46 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  Future<File?> _waitForPreviewMediaFile(String path) async {
+    try {
+      await MediaExportTracker.waitFor(path);
+      final file = File(path);
+      if (!await file.exists()) {
+        debugPrint('[ChatScreen] Preview media missing after export: $path');
+        return null;
+      }
+      if (await file.length() <= 0) {
+        debugPrint('[ChatScreen] Preview media empty after export: $path');
+        return null;
+      }
+      return file;
+    } catch (error) {
+      debugPrint('[ChatScreen] Preview media is not ready: $error');
+      return null;
+    }
+  }
+
+  void _showMediaPrepareFailedSnack() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not prepare media. Please try again.'),
+      ),
+    );
+  }
+
   Future<String?> _generateImageThumbnailJpeg(String imagePath) async {
     try {
       final dir = await getTemporaryDirectory();
       final target =
           '${dir.path}/thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
-      final out = await FlutterImageCompress.compressAndGetFile(
+      final out = await ImageCompressionService.compressToJpegFile(
         imagePath,
         target,
-        format: CompressFormat.jpeg,
         quality: 75,
-        minWidth: 480,
-        minHeight: 480,
+        maxWidth: 480,
+        maxHeight: 480,
         // Do not preserve EXIF (privacy + smaller files).
-        keepExif: false,
       );
       if (out == null) return null;
       final f = File(out.path);
@@ -1347,7 +1369,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final xFile = assets[i];
       final path = xFile.path;
       if (path.isEmpty) continue;
-      final file = File(path);
+      final file = await _waitForPreviewMediaFile(path);
+      if (file == null) {
+        _showMediaPrepareFailedSnack();
+        continue;
+      }
       final sniffed = await ChatFileSniffer.sniff(
         filePath: path,
         filename: xFile.name,
@@ -1373,7 +1399,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       String? localThumb;
       if (isVideo) {
         localThumb = await _generateVideoThumbnailJpeg(file.path);
-        // Fallback to pre-generated thumb from editor if the path doesn't exist yet (background export)
+        // Fallback to the editor's thumbnail if native thumbnail extraction fails.
         if (localThumb == null && videoThumbnails != null) {
           localThumb = videoThumbnails[i];
         }
@@ -1539,21 +1565,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (isHd || videoSize >= maxSkipSize) {
           try {
             String? compressedPath;
-            final config = isHd
-                ? const NativeExportConfig.ultra()
-                : const NativeExportConfig.balanced();
             final task = await queue.enqueueProcessing(
               tag: 'chat_compress',
               execute: (onProgress) async {
-                final composition = VideoEditorComposition(
-                  segments: [
-                    VideoSegment(id: 'chat_compress_seg', videoPath: filePath),
-                  ],
-                );
-                final service = VideoExportService();
-                final (file, error) = await service.exportWithConfig(
-                  composition,
-                  config: config,
+                final (
+                  file,
+                  error,
+                ) = await VideoCompressionService.compressForChat(
+                  filePath,
+                  isHd: isHd,
                   onProgress: onProgress,
                 );
                 if (error != null) {
@@ -1768,6 +1788,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     for (int i = 0; i < files.length; i++) {
       final file = files[i];
       if (!mounted) break;
+      final readyFile = await _waitForPreviewMediaFile(file.path);
+      if (readyFile == null) {
+        _showMediaPrepareFailedSnack();
+        continue;
+      }
       final sniffed = await ChatFileSniffer.sniff(
         filePath: file.path,
         filename: file.name,
@@ -1798,11 +1823,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final mediaMetadata = _buildChatMediaMetadata(
         originalFilename: uploadFilename,
         contentType: mimeType,
-        fileSize: await File(file.path).length(),
+        fileSize: await readyFile.length(),
       );
       String? localThumb;
       if (actualIsVideo) {
-        await MediaExportTracker.waitFor(file.path);
         localThumb = await _generateVideoThumbnailJpeg(file.path);
         if (localThumb == null && videoThumbnails != null) {
           localThumb = videoThumbnails[i];
@@ -2043,6 +2067,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           final caption = captions != null && captions.length > i
               ? captions[i].trim()
               : '';
+          final readyFile = await _waitForPreviewMediaFile(file.path);
+          if (readyFile == null) {
+            _showMediaPrepareFailedSnack();
+            continue;
+          }
 
           final sniffed = await ChatFileSniffer.sniff(
             filePath: file.path,
@@ -2057,11 +2086,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           final mediaMetadata = _buildChatMediaMetadata(
             originalFilename: uploadFilename,
             contentType: sniffed.contentType,
-            fileSize: await File(file.path).length(),
+            fileSize: await readyFile.length(),
           );
           String? localThumb;
           if (isVideo) {
-            await MediaExportTracker.waitFor(file.path);
             localThumb = await _generateVideoThumbnailJpeg(file.path);
             if (localThumb == null && videoThumbnails != null) {
               localThumb = videoThumbnails[i];

@@ -136,6 +136,12 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const _RowDivider(),
                   _SettingsRow(
+                    icon: Icons.verified_user_outlined,
+                    label: 'Identity verification',
+                    onTap: () => context.push(AppRoutes.identityVerification),
+                  ),
+                  const _RowDivider(),
+                  _SettingsRow(
                     icon: Iconsax.close_circle_copy,
                     label: l10n.blockedAccounts,
                     onTap: () => context.push(AppRoutes.blockedAccounts),
