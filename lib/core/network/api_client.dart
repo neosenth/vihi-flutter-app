@@ -83,7 +83,10 @@ final transportProvider = Provider<Transport>((ref) {
     ),
     createMediaCookieInterceptor(
       storage,
-      onToken: (t) => ref.read(mediaTokenProvider.notifier).setToken(t),
+      onToken: (t) {
+        if (!ref.mounted) return;
+        ref.read(mediaTokenProvider.notifier).setToken(t);
+      },
     ),
   ];
 

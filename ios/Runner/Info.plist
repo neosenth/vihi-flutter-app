@@ -95,12 +95,18 @@
 	<string>ViHi needs access to your microphone to record audio for videos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ViHi uses your location to tag posts, suggest nearby services, improve gig analysis, and share location in chat.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>ViHi uses your location while you use location features to tag posts, suggest nearby services, improve gig analysis, share location in chat, and attach location to verification attempts.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>ViHi uses your location while you use location features to tag posts, suggest nearby services, improve gig analysis, share location in chat, and attach location to verification attempts.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>create_post_location</key>
 		<string>ViHi uses a more precise location briefly so we can tag your post and suggest nearby services more accurately.</string>
 	</dict>
 	<key>GMSApiKey</key>
+	<string>$(GOOGLE_MAPS_IOS_API_KEY)</string>
+	<key>GMSApiKeyFallback</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 </dict>
 </plist>

@@ -66,6 +66,36 @@ Future<void> _drain() async {
 }
 
 void main() {
+  test('merged unread total derives directly from inbox state', () {
+    final state = InboxState(
+      baseConversations: [
+        chatpb.Conversation(id: 'conv-1'),
+        chatpb.Conversation(id: 'conv-2'),
+      ],
+      baseUnreadCounts: const {'conv-1': 2},
+      unreadDeltas: const {'conv-2': 3},
+    );
+
+    expect(
+      mergedInboxTotalUnreadFromState(state: state, currentUserId: 'viewer-1'),
+      5,
+    );
+  });
+
+  test('merged unread total supports restored inbox snapshots', () {
+    final state = InboxState(
+      restoredSnapshot: const [
+        {'conversationId': 'conv-cached-1', 'unreadCount': 2},
+        {'conversationId': 'conv-cached-2', 'unreadCount': 4},
+      ],
+    );
+
+    expect(
+      mergedInboxTotalUnreadFromState(state: state, currentUserId: 'viewer-1'),
+      6,
+    );
+  });
+
   test(
     'inbox restores a cached snapshot before the network refresh completes',
     () async {
@@ -140,53 +170,58 @@ void main() {
     },
   );
 
-  test('inbox overwrites stale snapshot when the server returns no conversations', () async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    final cacheService = SqliteApiCacheService(database: database);
-    final repo = _FakeChatRepository();
-    final container = ProviderContainer(
-      overrides: [
-        authStateProvider.overrideWith(_StaticAuthNotifier.new),
-        chatRepositoryProvider.overrideWithValue(repo),
-        sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
-      ],
-    );
-    addTearDown(() async {
-      container.dispose();
-      await database.close();
-    });
+  test(
+    'inbox overwrites stale snapshot when the server returns no conversations',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final cacheService = SqliteApiCacheService(database: database);
+      final repo = _FakeChatRepository();
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(_StaticAuthNotifier.new),
+          chatRepositoryProvider.overrideWithValue(repo),
+          sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
 
-    await container.read(inboxSnapshotCacheProvider).put(
-      viewerId: 'viewer-1',
-      items: const [
-        {
-          'name': 'Cached Alice',
-          'message': 'Cached last message',
-          'time': '1m',
-          'avatarUrl': '',
-          'conversationId': 'conv-cached',
-          'otherUserId': 'user-2',
-          'unreadCount': 2,
-        },
-      ],
-    );
+      await container
+          .read(inboxSnapshotCacheProvider)
+          .put(
+            viewerId: 'viewer-1',
+            items: const [
+              {
+                'name': 'Cached Alice',
+                'message': 'Cached last message',
+                'time': '1m',
+                'avatarUrl': '',
+                'conversationId': 'conv-cached',
+                'otherUserId': 'user-2',
+                'unreadCount': 2,
+              },
+            ],
+          );
 
-    final sub = container.listen(inboxStateNotifierProvider, (prev, next) {});
-    addTearDown(sub.close);
-    await _drain();
+      final sub = container.listen(inboxStateNotifierProvider, (prev, next) {});
+      addTearDown(sub.close);
+      await _drain();
 
-    repo.conversationsCompleter.complete(
-      ChatResult.success(chatpb.GetConversationsResponse()),
-    );
-    repo.unreadCountsCompleter.complete(
-      ChatResult.success(chatpb.GetUnreadCountsResponse()),
-    );
-    await _drain();
+      repo.conversationsCompleter.complete(
+        ChatResult.success(chatpb.GetConversationsResponse()),
+      );
+      repo.unreadCountsCompleter.complete(
+        ChatResult.success(chatpb.GetUnreadCountsResponse()),
+      );
+      await _drain();
 
-    final cached = await container.read(inboxSnapshotCacheProvider).get(
-      viewerId: 'viewer-1',
-    );
-    expect(cached, isNotNull);
-    expect(cached!.value, isEmpty);
-  });
+      final cached = await container
+          .read(inboxSnapshotCacheProvider)
+          .get(viewerId: 'viewer-1');
+      expect(cached, isNotNull);
+      expect(cached!.value, isEmpty);
+    },
+  );
 }

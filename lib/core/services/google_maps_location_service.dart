@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
@@ -166,8 +167,7 @@ class GoogleMapsLocationService {
     Future<String> Function()? nativeApiKeyLoader,
     PlatformGeocodingClient? platformGeocodingClient,
   }) : _httpClient = httpClient ?? http.Client(),
-       _configuredApiKey = (apiKey ?? dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '')
-           .trim(),
+       _configuredApiKey = _configuredMapsApiKey(apiKey),
        _nativeApiKeyLoader =
            nativeApiKeyLoader ?? AppConfigChannel.getMapsApiKey,
        _platformGeocodingClient =
@@ -739,6 +739,30 @@ class GoogleMapsLocationService {
       _apiKeyFuture = null;
     });
     return _apiKeyFuture!;
+  }
+}
+
+String _configuredMapsApiKey(String? explicitApiKey) {
+  if (explicitApiKey != null) return explicitApiKey.trim();
+
+  for (final key in _mapsApiKeyEnvCandidates()) {
+    final value = dotenv.env[key]?.trim() ?? '';
+    if (value.isNotEmpty) return value;
+  }
+  return '';
+}
+
+List<String> _mapsApiKeyEnvCandidates() {
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.android:
+      return const ['GOOGLE_MAPS_ANDROID_API_KEY', 'GOOGLE_MAPS_API_KEY'];
+    case TargetPlatform.iOS:
+      return const ['GOOGLE_MAPS_IOS_API_KEY', 'GOOGLE_MAPS_API_KEY'];
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.linux:
+    case TargetPlatform.macOS:
+    case TargetPlatform.windows:
+      return const ['GOOGLE_MAPS_API_KEY'];
   }
 }
 

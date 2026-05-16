@@ -106,6 +106,77 @@ class MergedInboxData {
   });
 }
 
+Map<String, int> mergedInboxUnreadCountsFromState({
+  required InboxState state,
+  required String currentUserId,
+}) {
+  if (state.restoredSnapshot != null && state.restoredSnapshot!.isNotEmpty) {
+    final unreadCounts = <String, int>{};
+    for (final item in state.restoredSnapshot!) {
+      final cid = item['conversationId'] as String?;
+      final count = item['unreadCount'];
+      if (cid != null && count != null) {
+        unreadCounts[cid] = count is int ? count : 0;
+      }
+    }
+    return unreadCounts;
+  }
+
+  final base = state.baseConversations ?? [];
+  final baseUnread = state.baseUnreadCounts ?? {};
+  final unreadDeltas = state.unreadDeltas;
+  final optimisticClear = state.optimisticClearedUnreadIds;
+  final streamDiscovered = state.streamDiscoveredConversations;
+  final baseIds = base.map((c) => c.id).toSet();
+  final streamOnly = streamDiscovered.values
+      .where((c) => !baseIds.contains(c.id))
+      .toList();
+  final combined = [...base, ...streamOnly];
+  final deduped = dedupeDirectConversations(
+    currentUserId: currentUserId,
+    conversations: combined,
+  );
+  final canonicalIds = deduped.canonicalConversationIdByConversationId;
+
+  final unreadCounts = <String, int>{};
+  for (final c in base) {
+    final canonicalId = canonicalIds[c.id] ?? c.id;
+    unreadCounts[canonicalId] =
+        (unreadCounts[canonicalId] ?? 0) +
+        inboxMergedUnreadCount(
+          conversationId: c.id,
+          isStreamOnlyConversation: false,
+          baseUnread: baseUnread[c.id] ?? 0,
+          unreadDelta: unreadDeltas[c.id] ?? 0,
+          optimisticClearedUnreadIds: optimisticClear,
+        );
+  }
+  for (final c in streamOnly) {
+    final canonicalId = canonicalIds[c.id] ?? c.id;
+    unreadCounts[canonicalId] =
+        (unreadCounts[canonicalId] ?? 0) +
+        inboxMergedUnreadCount(
+          conversationId: c.id,
+          isStreamOnlyConversation: true,
+          baseUnread: 0,
+          unreadDelta: unreadDeltas[c.id] ?? 0,
+          optimisticClearedUnreadIds: optimisticClear,
+        );
+  }
+  return unreadCounts;
+}
+
+int mergedInboxTotalUnreadFromState({
+  required InboxState state,
+  required String currentUserId,
+}) {
+  final unreadCounts = mergedInboxUnreadCountsFromState(
+    state: state,
+    currentUserId: currentUserId,
+  );
+  return unreadCounts.values.fold<int>(0, (sum, count) => sum + count);
+}
+
 /// Max delta keys to keep so long-running sessions don't grow unbounded.
 const int _kMaxDeltaKeys = 100;
 const Duration _kWorkflowInboxRefreshDebounce = Duration(milliseconds: 350);
@@ -765,21 +836,20 @@ final inboxStateNotifierProvider =
     });
 
 /// Merged inbox data: base list sorted by last message time with stream overrides applied.
-final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
-  ref,
-) {
+///
+/// This is intentionally not auto-disposed. It is shared by the inbox route and
+/// other surfaces that may be paused by Flutter's [TickerMode] during route
+/// transitions; keeping it alive avoids Riverpod pause/resume churn while the
+/// underlying [inboxStateNotifierProvider] already owns the durable state.
+final inboxMergedProvider = Provider<AsyncValue<MergedInboxData>>((ref) {
   final asyncState = ref.watch(inboxStateNotifierProvider);
   return asyncState.when(
     data: (s) {
       if (s.restoredSnapshot != null && s.restoredSnapshot!.isNotEmpty) {
-        final unreadCounts = <String, int>{};
-        for (final item in s.restoredSnapshot!) {
-          final cid = item['conversationId'] as String?;
-          final count = item['unreadCount'];
-          if (cid != null && count != null) {
-            unreadCounts[cid] = count is int ? count : 0;
-          }
-        }
+        final unreadCounts = mergedInboxUnreadCountsFromState(
+          state: s,
+          currentUserId: ref.read(authStateProvider).value?.user?.id ?? '',
+        );
         return AsyncValue.data(
           MergedInboxData(
             filter: s.filter,

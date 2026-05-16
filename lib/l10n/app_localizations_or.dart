@@ -2325,7 +2325,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get selfieStageUploadingSecurely => 'Uploading securely';
 
   @override
-  String get selfieStageRecordingChallenge => 'Recording challenge';
+  String get selfieStageRecordingChallenge => 'Recording selfie';
 
   @override
   String get selfieStageCheckingFace => 'Checking face';
@@ -2351,7 +2351,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String selfieProcessingMessage(int attempt) {
-    return 'AI verification is checking the challenge video. Attempt $attempt.';
+    return 'AI verification is checking your selfie video. Attempt $attempt.';
   }
 
   @override
@@ -2434,6 +2434,75 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get selfieDuringRecordingTitle => 'During recording';
+
+  @override
+  String get selfieStartVerification => 'Start verification';
+
+  @override
+  String get selfiePreparingCamera => 'Preparing camera';
+
+  @override
+  String get selfieInstructionPositionFace => 'Position your face';
+
+  @override
+  String get selfieInstructionMoveCloser => 'Move closer';
+
+  @override
+  String get selfieInstructionMoveFarther => 'Move farther';
+
+  @override
+  String get selfieInstructionCenterFace => 'Center your face';
+
+  @override
+  String get selfieInstructionLookStraight => 'Look straight';
+
+  @override
+  String get selfieInstructionHoldStill => 'Hold still';
+
+  @override
+  String get selfieInstructionBlinkOnce => 'Blink once';
+
+  @override
+  String get selfieInstructionRecording => 'Recording';
+
+  @override
+  String get selfiePassiveIntroHelper =>
+      'Keep one clear face inside the circle. We will record a short video after your face is steady.';
+
+  @override
+  String get selfiePassivePositioningHelper =>
+      'Keep one face inside the circle in good light.';
+
+  @override
+  String get selfiePassiveRecordingHelper =>
+      'Keep looking at the camera while we record a short video.';
+
+  @override
+  String get selfieUploadingHelper =>
+      'Uploading your selfie video and photo securely.';
+
+  @override
+  String get selfiePositioningTimedOut =>
+      'We could not get a clear face in time. Please try again in good light.';
+
+  @override
+  String get selfieMultipleFacesRestart =>
+      'Only one face can be in the frame. Starting again.';
+
+  @override
+  String get selfieFramingLostRestart =>
+      'Your face moved out of frame. Starting again.';
+
+  @override
+  String get selfiePassiveCheckFailed =>
+      'We could not confirm liveness. Please try again.';
+
+  @override
+  String get selfieImageNotCaptured => 'Selfie photo could not be captured.';
+
+  @override
+  String get selfieImageUploadTargetMissing =>
+      'Selfie photo upload target is missing.';
 
   @override
   String get governmentIdHeroSubtitle =>
@@ -4900,7 +4969,7 @@ class AppLocalizationsOrIn extends AppLocalizationsOr {
   String get selfieStageUploadingSecurely => 'Uploading securely';
 
   @override
-  String get selfieStageRecordingChallenge => 'Recording challenge';
+  String get selfieStageRecordingChallenge => 'Recording selfie';
 
   @override
   String get selfieStageCheckingFace => 'Checking face';
@@ -4926,7 +4995,7 @@ class AppLocalizationsOrIn extends AppLocalizationsOr {
 
   @override
   String selfieProcessingMessage(int attempt) {
-    return 'AI verification is checking the challenge video. Attempt $attempt.';
+    return 'AI verification is checking your selfie video. Attempt $attempt.';
   }
 
   @override
@@ -5009,6 +5078,75 @@ class AppLocalizationsOrIn extends AppLocalizationsOr {
 
   @override
   String get selfieDuringRecordingTitle => 'During recording';
+
+  @override
+  String get selfieStartVerification => 'Start verification';
+
+  @override
+  String get selfiePreparingCamera => 'Preparing camera';
+
+  @override
+  String get selfieInstructionPositionFace => 'Position your face';
+
+  @override
+  String get selfieInstructionMoveCloser => 'Move closer';
+
+  @override
+  String get selfieInstructionMoveFarther => 'Move farther';
+
+  @override
+  String get selfieInstructionCenterFace => 'Center your face';
+
+  @override
+  String get selfieInstructionLookStraight => 'Look straight';
+
+  @override
+  String get selfieInstructionHoldStill => 'Hold still';
+
+  @override
+  String get selfieInstructionBlinkOnce => 'Blink once';
+
+  @override
+  String get selfieInstructionRecording => 'Recording';
+
+  @override
+  String get selfiePassiveIntroHelper =>
+      'Keep one clear face inside the circle. We will record a short video after your face is steady.';
+
+  @override
+  String get selfiePassivePositioningHelper =>
+      'Keep one face inside the circle in good light.';
+
+  @override
+  String get selfiePassiveRecordingHelper =>
+      'Keep looking at the camera while we record a short video.';
+
+  @override
+  String get selfieUploadingHelper =>
+      'Uploading your selfie video and photo securely.';
+
+  @override
+  String get selfiePositioningTimedOut =>
+      'We could not get a clear face in time. Please try again in good light.';
+
+  @override
+  String get selfieMultipleFacesRestart =>
+      'Only one face can be in the frame. Starting again.';
+
+  @override
+  String get selfieFramingLostRestart =>
+      'Your face moved out of frame. Starting again.';
+
+  @override
+  String get selfiePassiveCheckFailed =>
+      'We could not confirm liveness. Please try again.';
+
+  @override
+  String get selfieImageNotCaptured => 'Selfie photo could not be captured.';
+
+  @override
+  String get selfieImageUploadTargetMissing =>
+      'Selfie photo upload target is missing.';
 
   @override
   String get governmentIdHeroSubtitle =>

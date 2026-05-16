@@ -15,15 +15,12 @@ class VideoMessageBubble extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback? onTap;
   final VoidCallback? onRetry;
-  @Deprecated('Auth is now handled by VihiImage / AppMediaCacheManager.')
-  final String? mediaToken;
 
   const VideoMessageBubble({
     super.key,
     required this.message,
     this.onTap,
     this.onRetry,
-    this.mediaToken,
   });
 
   @override

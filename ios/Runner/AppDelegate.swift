@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import GoogleMaps
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -19,9 +20,13 @@ import GoogleMaps
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    if let apiKey = Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String,
-       !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+    let apiKey = mapsApiKey()
+    if !apiKey.isEmpty {
       GMSServices.provideAPIKey(apiKey)
+    }
+
+    if #available(iOS 10.0, *) {
+      UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -37,13 +42,10 @@ import GoogleMaps
     configChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "isMapsApiKeyConfigured":
-        let apiKey = (Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String)?
-          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let apiKey = self.mapsApiKey()
         result(apiKey.isEmpty == false)
       case "getMapsApiKey":
-        let apiKey = (Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String)?
-          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        result(apiKey)
+        result(self.mapsApiKey())
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -110,5 +112,65 @@ import GoogleMaps
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  private func mapsApiKey() -> String {
+    for key in ["GMSApiKey", "GMSApiKeyFallback"] {
+      let infoPlistKey = (Bundle.main.object(forInfoDictionaryKey: key) as? String)?
+        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      if isUsableMapsApiKey(infoPlistKey) {
+        return infoPlistKey
+      }
+    }
+    return bundledDotEnvMapsApiKey()
+  }
+
+  private func isUsableMapsApiKey(_ value: String) -> Bool {
+    return !value.isEmpty && !value.contains("$(")
+  }
+
+  private func bundledDotEnvMapsApiKey() -> String {
+    let envURL = Bundle.main.bundleURL
+      .appendingPathComponent("Frameworks/App.framework/flutter_assets/.env")
+    guard let contents = try? String(contentsOf: envURL, encoding: .utf8) else {
+      return ""
+    }
+
+    var valuesByKey: [String: String] = [:]
+    for rawLine in contents.components(separatedBy: .newlines) {
+      let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+      if line.isEmpty || line.hasPrefix("#") {
+        continue
+      }
+
+      let parts = line.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+      guard parts.count == 2 else {
+        continue
+      }
+      let key = parts[0].trimmingCharacters(in: .whitespacesAndNewlines)
+      guard key == "GOOGLE_MAPS_IOS_API_KEY" || key == "GOOGLE_MAPS_API_KEY" else {
+        continue
+      }
+
+      var value = parts[1].trimmingCharacters(in: .whitespacesAndNewlines)
+      if value.count >= 2 {
+        let first = value.first
+        let last = value.last
+        if (first == "\"" && last == "\"") || (first == "'" && last == "'") {
+          value.removeFirst()
+          value.removeLast()
+        }
+      }
+      valuesByKey[key] = value
+    }
+
+    for key in ["GOOGLE_MAPS_IOS_API_KEY", "GOOGLE_MAPS_API_KEY"] {
+      let value = valuesByKey[key] ?? ""
+      if isUsableMapsApiKey(value) {
+        return value
+      }
+    }
+
+    return ""
   }
 }

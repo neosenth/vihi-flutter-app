@@ -20,8 +20,13 @@ class AppLifecycleNotifier extends Notifier<AppLifecycleState> {
 class CurrentOpenChat {
   final String? conversationId;
   final String? otherUserId;
+  final Object? _ownerToken;
 
-  const CurrentOpenChat({this.conversationId, this.otherUserId});
+  const CurrentOpenChat({
+    this.conversationId,
+    this.otherUserId,
+    Object? ownerToken,
+  }) : _ownerToken = ownerToken;
 
   bool get isNone =>
       (conversationId == null || conversationId!.isEmpty) &&
@@ -53,16 +58,33 @@ class CurrentOpenChatNotifier extends Notifier<CurrentOpenChat> {
   @override
   CurrentOpenChat build() => const CurrentOpenChat();
 
-  void setOpenChat({String? conversationId, String? otherUserId}) {
+  void setOpenChat({
+    String? conversationId,
+    String? otherUserId,
+    Object? ownerToken,
+  }) {
+    if (!ref.mounted) return;
     state = CurrentOpenChat(
-      conversationId: conversationId,
-      otherUserId: otherUserId,
+      conversationId: _normalizeChatId(conversationId),
+      otherUserId: _normalizeChatId(otherUserId),
+      ownerToken: ownerToken,
     );
   }
 
   void clear() {
+    if (!ref.mounted || (state.isNone && state._ownerToken == null)) return;
     state = const CurrentOpenChat();
   }
+
+  void clearIfOpenedBy(Object ownerToken) {
+    if (!ref.mounted || !identical(state._ownerToken, ownerToken)) return;
+    clear();
+  }
+}
+
+String? _normalizeChatId(String? value) {
+  final trimmed = value?.trim() ?? '';
+  return trimmed.isEmpty ? null : trimmed;
 }
 
 /// Pending in-app notification to show (banner). Cleared on tap or dismiss.

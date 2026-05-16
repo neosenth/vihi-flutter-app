@@ -11,14 +11,11 @@ import '../../../domain/entities/chat_message.dart';
 class LocationMessageBubble extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback onTap;
-  @Deprecated('Auth is now handled by VihiImage / AppMediaCacheManager.')
-  final String? mediaToken;
 
   const LocationMessageBubble({
     super.key,
     required this.message,
     required this.onTap,
-    this.mediaToken,
   });
 
   @override

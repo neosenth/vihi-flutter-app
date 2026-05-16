@@ -4315,7 +4315,7 @@ abstract class AppLocalizations {
   /// No description provided for @selfieStageRecordingChallenge.
   ///
   /// In en_IN, this message translates to:
-  /// **'Recording challenge'**
+  /// **'Recording selfie'**
   String get selfieStageRecordingChallenge;
 
   /// No description provided for @selfieStageCheckingFace.
@@ -4357,7 +4357,7 @@ abstract class AppLocalizations {
   /// No description provided for @selfieProcessingMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'AI verification is checking the challenge video. Attempt {attempt}.'**
+  /// **'AI verification is checking your selfie video. Attempt {attempt}.'**
   String selfieProcessingMessage(int attempt);
 
   /// No description provided for @selfieVerifiedTitle.
@@ -4497,6 +4497,126 @@ abstract class AppLocalizations {
   /// In en_IN, this message translates to:
   /// **'During recording'**
   String get selfieDuringRecordingTitle;
+
+  /// No description provided for @selfieStartVerification.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Start verification'**
+  String get selfieStartVerification;
+
+  /// No description provided for @selfiePreparingCamera.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Preparing camera'**
+  String get selfiePreparingCamera;
+
+  /// No description provided for @selfieInstructionPositionFace.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Position your face'**
+  String get selfieInstructionPositionFace;
+
+  /// No description provided for @selfieInstructionMoveCloser.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Move closer'**
+  String get selfieInstructionMoveCloser;
+
+  /// No description provided for @selfieInstructionMoveFarther.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Move farther'**
+  String get selfieInstructionMoveFarther;
+
+  /// No description provided for @selfieInstructionCenterFace.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Center your face'**
+  String get selfieInstructionCenterFace;
+
+  /// No description provided for @selfieInstructionLookStraight.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Look straight'**
+  String get selfieInstructionLookStraight;
+
+  /// No description provided for @selfieInstructionHoldStill.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Hold still'**
+  String get selfieInstructionHoldStill;
+
+  /// No description provided for @selfieInstructionBlinkOnce.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Blink once'**
+  String get selfieInstructionBlinkOnce;
+
+  /// No description provided for @selfieInstructionRecording.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Recording'**
+  String get selfieInstructionRecording;
+
+  /// No description provided for @selfiePassiveIntroHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep one clear face inside the circle. We will record a short video after your face is steady.'**
+  String get selfiePassiveIntroHelper;
+
+  /// No description provided for @selfiePassivePositioningHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep one face inside the circle in good light.'**
+  String get selfiePassivePositioningHelper;
+
+  /// No description provided for @selfiePassiveRecordingHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep looking at the camera while we record a short video.'**
+  String get selfiePassiveRecordingHelper;
+
+  /// No description provided for @selfieUploadingHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Uploading your selfie video and photo securely.'**
+  String get selfieUploadingHelper;
+
+  /// No description provided for @selfiePositioningTimedOut.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'We could not get a clear face in time. Please try again in good light.'**
+  String get selfiePositioningTimedOut;
+
+  /// No description provided for @selfieMultipleFacesRestart.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Only one face can be in the frame. Starting again.'**
+  String get selfieMultipleFacesRestart;
+
+  /// No description provided for @selfieFramingLostRestart.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Your face moved out of frame. Starting again.'**
+  String get selfieFramingLostRestart;
+
+  /// No description provided for @selfiePassiveCheckFailed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'We could not confirm liveness. Please try again.'**
+  String get selfiePassiveCheckFailed;
+
+  /// No description provided for @selfieImageNotCaptured.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie photo could not be captured.'**
+  String get selfieImageNotCaptured;
+
+  /// No description provided for @selfieImageUploadTargetMissing.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Selfie photo upload target is missing.'**
+  String get selfieImageUploadTargetMissing;
 
   /// No description provided for @governmentIdHeroSubtitle.
   ///

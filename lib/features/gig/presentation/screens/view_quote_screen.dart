@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:vihi/core/network/media_token_provider.dart';
-import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
@@ -565,11 +563,8 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
   }
 
   Widget _quoterAvatar(String rawUrl) {
-    final mediaToken = ref.watch(mediaTokenProvider);
     final sanitized = SafeUrl.sanitizeNetworkUrl(rawUrl);
-    final resolved = sanitized == null
-        ? null
-        : _resolveMediaUrl(sanitized, mediaToken);
+    final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
     return CircleAvatar(
       radius: 26,
       backgroundColor: AppColors.border,
@@ -585,11 +580,8 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     required double width,
     required double height,
   }) {
-    final mediaToken = ref.watch(mediaTokenProvider);
     final sanitized = SafeUrl.sanitizeNetworkUrl(rawUrl);
-    final resolved = sanitized == null
-        ? null
-        : _resolveMediaUrl(sanitized, mediaToken);
+    final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
     if (resolved == null) {
       return Container(
         width: width,
@@ -712,15 +704,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     );
   }
 
-  String? _resolveMediaUrl(String url, String? mediaToken) {
-    if (!isMediaCdnUrl(url)) {
-      return url;
-    }
-    if (mediaToken == null || mediaToken.isEmpty) {
-      return null;
-    }
-    return addMediaTokenToCdnUrl(url, mediaToken);
-  }
+  String? _resolveMediaUrl(String url) => url;
 }
 
 class _QuoteViewData {

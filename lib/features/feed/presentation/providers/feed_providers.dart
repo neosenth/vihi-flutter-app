@@ -1345,12 +1345,13 @@ final feedVideosProvider =
 /// Total unread message count across all conversations. Use for inbox badge.
 /// Clamp display to 99+ in UI.
 final inboxTotalUnreadProvider = Provider.autoDispose<int>((ref) {
-  final merged = ref.watch(inboxMergedProvider);
-  return merged.when(
-    data: (m) {
-      final total = m.unreadCounts.values.fold<int>(0, (s, c) => s + c);
-      return total;
-    },
+  final inboxState = ref.watch(inboxStateNotifierProvider);
+  final currentUserId = ref.watch(authStateProvider).value?.user?.id ?? '';
+  return inboxState.when(
+    data: (state) => mergedInboxTotalUnreadFromState(
+      state: state,
+      currentUserId: currentUserId,
+    ),
     loading: () => 0,
     error: (_, _) => 0,
   );

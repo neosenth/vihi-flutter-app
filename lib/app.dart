@@ -13,6 +13,7 @@ import 'package:vihi_api/user/v1/user.connect.client.dart';
 import 'core/cache/app_media_cache_manager.dart';
 import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
+import 'core/network/media_token_provider.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/app_realtime_supervisor.dart';
@@ -83,6 +84,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Wire up the media token refresh callback so AuthenticatedFileService
     // can recover from 403s by fetching a fresh token via GetMe.
+    ref.read(mediaTokenProvider);
     MediaTokenAccessor.onTokenExpired = () async {
       if (AppShutdownCoordinator.instance.isShuttingDown ||
           ref.read(sessionTeardownProvider).inProgress) {

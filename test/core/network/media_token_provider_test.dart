@@ -34,4 +34,26 @@ void main() {
     expect(container.read(mediaTokenProvider), isNull);
     expect(MediaTokenAccessor.currentToken, isNull);
   });
+
+  test('setToken does not notify listeners when token is unchanged', () {
+    final container = ProviderContainer(
+      overrides: [authStorageProvider.overrideWithValue(_FakeAuthStorage())],
+    );
+    addTearDown(container.dispose);
+
+    var notifications = 0;
+    final subscription = container.listen<String?>(
+      mediaTokenProvider,
+      (_, _) => notifications++,
+    );
+    addTearDown(subscription.close);
+
+    final notifier = container.read(mediaTokenProvider.notifier);
+    notifier.setToken('token-123');
+    notifier.setToken('token-123');
+
+    expect(notifications, 1);
+    expect(container.read(mediaTokenProvider), 'token-123');
+    expect(MediaTokenAccessor.currentToken, 'token-123');
+  });
 }

@@ -20,18 +20,27 @@ class MediaTokenNotifier extends Notifier<String?> {
   Future<void> _hydrate() async {
     final storage = ref.read(authStorageProvider);
     final persisted = await storage.getMediaToken();
-    if (persisted != null && persisted.isNotEmpty) {
-      state = persisted;
-      MediaTokenAccessor.currentToken = persisted;
+    if (!ref.mounted || persisted == null || persisted.isEmpty) return;
+    if (state == persisted && MediaTokenAccessor.currentToken == persisted) {
+      return;
     }
+    state = persisted;
+    MediaTokenAccessor.currentToken = persisted;
   }
 
   void setToken(String? token) {
-    state = token;
-    MediaTokenAccessor.currentToken = token;
+    if (!ref.mounted) return;
+    final normalized = token?.isNotEmpty == true ? token : null;
+    if (state == normalized && MediaTokenAccessor.currentToken == normalized) {
+      return;
+    }
+    state = normalized;
+    MediaTokenAccessor.currentToken = normalized;
   }
 
   void clear() {
+    if (!ref.mounted) return;
+    if (state == null && MediaTokenAccessor.currentToken == null) return;
     state = null;
     MediaTokenAccessor.currentToken = null;
   }

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:vihi/core/network/media_token_provider.dart';
-import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
@@ -768,11 +766,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (shouldShowSkeleton) {
       return _circleSkeleton(radius: radius);
     }
-    final mediaToken = ref.watch(mediaTokenProvider);
     final sanitized = SafeUrl.sanitizeNetworkUrl(actor?.avatarUrl ?? '');
-    final resolved = sanitized == null
-        ? null
-        : _resolveMediaUrl(sanitized, mediaToken);
+    final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.border,
@@ -789,7 +784,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required gigv1.QuoteNotificationView? quoteView,
     bool compact = false,
   }) {
-    final mediaToken = ref.watch(mediaTokenProvider);
     final contentThumbnailUrl = _contentThumbnailUrl(
       state,
       item,
@@ -801,9 +795,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       contentThumbnailUrl,
     );
     final sanitized = SafeUrl.sanitizeNetworkUrl(rawUrl);
-    final resolved = sanitized == null
-        ? null
-        : _resolveMediaUrl(sanitized, mediaToken);
+    final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
     final width = compact ? 60.0 : 60.0;
     final height = compact ? 60.0 : 68.0;
     final isPending = _isThumbnailPending(
@@ -815,22 +807,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     Widget child;
     if (resolved == null) {
       child = isPending
-          ? _thumbnailSkeleton(
-              item.id,
+          ? _thumbnailSkeleton(item.id, width: width, height: height)
+          : Container(
+              key: ValueKey<String>(
+                'notification-trailing-thumbnail:${item.id}',
+              ),
               width: width,
               height: height,
-            )
-          : Container(
-        key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: AppColors.border,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        alignment: Alignment.center,
-        child: const Icon(Icons.image_outlined, color: Colors.white),
-      );
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(Icons.image_outlined, color: Colors.white),
+            );
     } else {
       child = ClipRRect(
         key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
@@ -847,11 +837,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               if (wasSynchronouslyLoaded || frame != null) {
                 return child;
               }
-              return _thumbnailSkeleton(
-                item.id,
-                width: width,
-                height: height,
-              );
+              return _thumbnailSkeleton(item.id, width: width, height: height);
             },
             errorBuilder: (context, error, stackTrace) => Container(
               color: AppColors.border,
@@ -874,15 +860,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  String? _resolveMediaUrl(String url, String? mediaToken) {
-    if (!isMediaCdnUrl(url)) {
-      return url;
-    }
-    if (mediaToken == null || mediaToken.isEmpty) {
-      return null;
-    }
-    return addMediaTokenToCdnUrl(url, mediaToken);
-  }
+  String? _resolveMediaUrl(String url) => url;
 
   bool _hasThumbnailTarget(notification.NotificationThread item) {
     if (!item.hasNavigationTarget()) return false;
@@ -1640,12 +1618,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final contentId = item.navigationTarget.contentId.trim();
     if (contentId.isNotEmpty &&
         (item.navigationTarget.routeType ==
-                notification.AlertRouteTargetType
+                notification
+                    .AlertRouteTargetType
                     .ALERT_ROUTE_TARGET_TYPE_VIDEO ||
             _isQuoteThread(item))) {
       return true;
     }
-    return _isQuoteThread(item) && _quoteId(item).isNotEmpty && quoteView == null;
+    return _isQuoteThread(item) &&
+        _quoteId(item).isNotEmpty &&
+        quoteView == null;
   }
 }
 

@@ -75,7 +75,6 @@ import '../widgets/message_bubbles/schedule_message_bubble.dart';
 import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../widgets/message_bubbles/video_share_message_bubble.dart';
 import '../../data/repositories/chat_repository.dart';
-import '../../../../core/network/media_token_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
@@ -148,6 +147,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Cached for use in stream callback and dispose (ref is unsafe after unmount).
   ChatMessagesCacheNotifier? _cacheNotifier;
   CurrentOpenChatNotifier? _openChatNotifier;
+  final Object _openChatOwnerToken = Object();
 
   // Unread divider + viewport-based read marking
   Timer? _markReadDebounce;
@@ -321,6 +321,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool get _blockedByPeer => _blockStatus?.targetBlockedRequester ?? false;
   bool get _isConversationBlocked => _blockStatus?.blocked ?? false;
 
+  void _setCurrentOpenChat({String? conversationId, String? otherUserId}) {
+    final CurrentOpenChatNotifier notifier =
+        _openChatNotifier ?? ref.read(currentOpenChatNotifierProvider.notifier);
+    _openChatNotifier = notifier;
+    notifier.setOpenChat(
+      conversationId: conversationId,
+      otherUserId: otherUserId,
+      ownerToken: _openChatOwnerToken,
+    );
+  }
+
+  void _clearCurrentOpenChatIfOwnedNow() {
+    final CurrentOpenChatNotifier notifier =
+        _openChatNotifier ?? ref.read(currentOpenChatNotifierProvider.notifier);
+    _openChatNotifier = notifier;
+    notifier.clearIfOpenedBy(_openChatOwnerToken);
+  }
+
+  void _scheduleClearCurrentOpenChatIfOwned() {
+    final notifier = _openChatNotifier;
+    if (notifier == null) return;
+    unawaited(
+      Future<void>(() {
+        notifier.clearIfOpenedBy(_openChatOwnerToken);
+      }),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -340,14 +368,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Defer provider updates to avoid "modify provider during build" (run after first frame).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref
-          .read(currentOpenChatNotifierProvider.notifier)
-          .setOpenChat(
-            conversationId: widget.args.conversationId,
-            otherUserId: widget.args.otherUserId?.trim().isNotEmpty == true
-                ? widget.args.otherUserId!.trim()
-                : null,
-          );
+      _setCurrentOpenChat(
+        conversationId: widget.args.conversationId,
+        otherUserId: widget.args.otherUserId,
+      );
       final pending = ref.read(inAppChatNotificationNotifierProvider);
       if (pending != null) {
         final sameConv =
@@ -413,7 +437,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
-    _openChatNotifier?.clear();
+    _scheduleClearCurrentOpenChatIfOwned();
     _itemPositionsListener.itemPositions.removeListener(_handleViewportChange);
     _markReadDebounce?.cancel();
     _textController.dispose();
@@ -437,6 +461,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _flushMarkReadUpTo() async {
+    if (!mounted) return;
     final cid = _effectiveConversationId;
     final msgId = _latestSeenUnreadMessageId;
     final upToIndex = _latestSeenUnreadIndex;
@@ -759,7 +784,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final conversationId =
         _effectiveConversationId ?? widget.args.conversationId;
     if (conversationId == null || conversationId.isEmpty) {
-      ref.read(currentOpenChatNotifierProvider.notifier).clear();
+      _clearCurrentOpenChatIfOwnedNow();
       context.pop();
       return;
     }
@@ -771,7 +796,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     if (result.isSuccess) {
       ref.read(inboxStateNotifierProvider.notifier).refresh();
-      ref.read(currentOpenChatNotifierProvider.notifier).clear();
+      _clearCurrentOpenChatIfOwnedNow();
       AppSnackbar.show(context, message: context.l10n.chatDeleteChatSuccess);
       context.pop();
       return;
@@ -908,6 +933,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       localThumbnailPath: localThumbnailPath,
     );
 
+    if (!mounted) return;
     _scheduleScrollToBottom();
 
     if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
@@ -2847,14 +2873,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       var messagesAppendedAtTail = false;
       if (prev?.resolvedConversationId == null &&
           next.resolvedConversationId != null) {
-        ref
-            .read(currentOpenChatNotifierProvider.notifier)
-            .setOpenChat(
-              conversationId: next.resolvedConversationId,
-              otherUserId: widget.args.otherUserId?.trim().isNotEmpty == true
-                  ? widget.args.otherUserId!.trim()
-                  : null,
-            );
+        _setCurrentOpenChat(
+          conversationId: next.resolvedConversationId,
+          otherUserId: widget.args.otherUserId,
+        );
         _flushPendingShareContent();
         _flushPendingShareProfile();
       }
@@ -2935,7 +2957,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         leadingWidth: 48,
         leading: GestureDetector(
           onTap: () {
-            ref.read(currentOpenChatNotifierProvider.notifier).clear();
+            _clearCurrentOpenChatIfOwnedNow();
             context.pop();
           },
           child: Container(
@@ -3646,7 +3668,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildMessageBubble(ChatMessage msg) {
-    final mediaToken = ref.watch(mediaTokenProvider);
     switch (msg.type) {
       case MessageType.text:
         return Container(
@@ -3687,7 +3708,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       msg.data?['uploadFailed'] == true)
               ? () => _retryQueuedMessage(msg)
               : null,
-          mediaToken: mediaToken,
         );
       case MessageType.video:
         _preloadHlsForMessage(msg);
@@ -3700,7 +3720,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       msg.data?['uploadFailed'] == true)
               ? () => _retryQueuedMessage(msg)
               : null,
-          mediaToken: mediaToken,
         );
       case MessageType.contentShare:
         _preloadHlsForMessage(msg);
@@ -3713,7 +3732,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       case MessageType.location:
         return LocationMessageBubble(
           message: msg,
-          mediaToken: mediaToken,
           onTap: () async {
             final data = msg.data;
             final geo = data?['geo'] as String? ?? data?['path'] as String?;

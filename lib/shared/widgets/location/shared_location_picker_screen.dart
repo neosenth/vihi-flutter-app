@@ -912,8 +912,8 @@ class _SharedLocationPickerScreenState
           const SizedBox(height: 8),
           const Text(
             'Add a Google Maps API key and rebuild the app.\n\n'
-            'Android: set GOOGLE_MAPS_API_KEY in .env or android/local.properties.\n'
-            'iOS: set GOOGLE_MAPS_API_KEY in ios/Runner/Info.plist.',
+            'Android: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\n'
+            'iOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.',
             textAlign: TextAlign.center,
           ),
         ],

@@ -42,8 +42,11 @@ fun loadDotEnvValue(key: String): String? {
 }
 
 val mapsApiKey: String =
-    System.getenv("MAPS_API_KEY")
-        ?: localProperties.getProperty("MAPS_API_KEY")
+    System.getenv("GOOGLE_MAPS_ANDROID_API_KEY")
+        ?: localProperties.getProperty("GOOGLE_MAPS_ANDROID_API_KEY")
+        ?: loadDotEnvValue("GOOGLE_MAPS_ANDROID_API_KEY")
+        ?: System.getenv("GOOGLE_MAPS_API_KEY")
+        ?: localProperties.getProperty("GOOGLE_MAPS_API_KEY")
         ?: loadDotEnvValue("GOOGLE_MAPS_API_KEY")
         ?: ""
 
