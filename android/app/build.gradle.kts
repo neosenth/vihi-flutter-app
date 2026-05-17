@@ -70,6 +70,13 @@ android {
         implementation("com.google.android.play:app-update:2.1.0")
         implementation("com.google.android.play:app-update-ktx:2.1.0")
         implementation("com.google.android.gms:play-services-auth:21.5.1")
+        val cameraXVersion = "1.4.2"
+        implementation("androidx.camera:camera-core:$cameraXVersion")
+        implementation("androidx.camera:camera-camera2:$cameraXVersion")
+        implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
+        implementation("androidx.camera:camera-video:$cameraXVersion")
+        implementation("androidx.camera:camera-view:$cameraXVersion")
+        implementation("com.google.mlkit:face-detection:16.1.7")
         val media3Version = "1.9.0"
         implementation("androidx.media3:media3-common:$media3Version")
         implementation("androidx.media3:media3-transformer:$media3Version")

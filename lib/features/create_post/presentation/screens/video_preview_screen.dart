@@ -7,7 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 
 /// Full-screen preview of a single video file (e.g. exported post video).
 /// Route extra: [path] (String) or [filePath] (String).
@@ -36,20 +36,20 @@ class VideoPreviewScreen extends StatefulWidget {
 }
 
 Future<VideoPlayerController> openCreatePostPreviewController(File file) async {
-  final controller = createShutdownAwareFileVideoController(
+  final controller = createFileVideoController(
     file,
     videoPlayerOptions: VideoPlayerOptions(
       mixWithOthers: true,
       allowBackgroundPlayback: false,
     ),
   );
-  final configured = await configureShutdownAwareVideoController(
+  final configured = await configureVideoController(
     controller,
     looping: true,
     autoplay: true,
   );
   if (!configured) {
-    await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+    await disposeVideoController(controller, pauseFirst: false);
     throw StateError('Video preview cancelled during app shutdown');
   }
   return controller;
@@ -78,7 +78,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
     if (mounted) {
       setState(() {});
     }
-    await disposeShutdownAwareVideoController(controller);
+    await disposeVideoController(controller);
   }
 
   Future<void> _openAndPlay() async {
@@ -97,16 +97,13 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       final VideoPlayerController resolvedController;
       if (controller != null) {
         resolvedController = controller;
-        final configured = await configureShutdownAwareVideoController(
+        final configured = await configureVideoController(
           resolvedController,
           looping: true,
           autoplay: true,
         );
         if (!configured) {
-          await disposeShutdownAwareVideoController(
-            resolvedController,
-            pauseFirst: false,
-          );
+          await disposeVideoController(resolvedController, pauseFirst: false);
           return;
         }
       } else {
@@ -114,10 +111,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       }
       _controller = resolvedController;
       if (!mounted || _controller != resolvedController) {
-        await disposeShutdownAwareVideoController(
-          resolvedController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(resolvedController, pauseFirst: false);
         return;
       }
       if (mounted) setState(() => _initialized = true);
@@ -136,10 +130,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
     final controller = _controller;
     _controller = null;
     if (controller != null) {
-      disposeShutdownAwareVideoControllerSoon(
-        controller,
-        pauseFirst: !isAppShuttingDown,
-      );
+      disposeVideoControllerSoon(controller, pauseFirst: !isAppShuttingDown);
     }
     super.dispose();
   }

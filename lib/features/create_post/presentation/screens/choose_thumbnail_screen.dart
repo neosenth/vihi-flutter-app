@@ -11,7 +11,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../domain/entities/post_metadata.dart';
@@ -185,19 +185,14 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     if (!mounted) return;
     setState(() => _isGenerating = true);
     try {
-      final controller = createShutdownAwareFileVideoController(file);
-      final initialized = await initializeShutdownAwareVideoController(
-        controller,
-      );
+      final controller = createFileVideoController(file);
+      final initialized = await initializeVideoController(controller);
       if (!initialized) {
-        await disposeShutdownAwareVideoController(
-          controller,
-          pauseFirst: false,
-        );
+        await disposeVideoController(controller, pauseFirst: false);
         return;
       }
       final totalMs = controller.value.duration.inMilliseconds;
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
       if (totalMs <= 0) return;
 
       final timestamps = List.generate(10, (i) {

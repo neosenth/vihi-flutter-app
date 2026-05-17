@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
   private val imageCompressionChannelName = "com.neosenth.vihi/image_compression"
   private var videoExportPlugin: VideoExportPlugin? = null
   private var imageCompressionPlugin: ImageCompressionPlugin? = null
+  private var selfieCapturePlugin: SelfieCapturePlugin? = null
   private var pendingPhoneNumberHintResult: MethodChannel.Result? = null
   private val phoneNumberHintRequestCode = 7301
 
@@ -78,6 +79,11 @@ class MainActivity : FlutterActivity() {
       appContext = applicationContext
     )
     imageCompressionPlugin = ImageCompressionPlugin()
+    selfieCapturePlugin = SelfieCapturePlugin(
+      activity = this,
+      messenger = flutterEngine.dartExecutor.binaryMessenger,
+      registry = flutterEngine.platformViewsController.registry
+    )
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, configChannelName)
       .setMethodCallHandler { call, result ->
         when (call.method) {
@@ -138,6 +144,8 @@ class MainActivity : FlutterActivity() {
   override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
     imageCompressionPlugin?.shutdown()
     imageCompressionPlugin = null
+    selfieCapturePlugin?.shutdown()
+    selfieCapturePlugin = null
     videoExportPlugin = null
     super.cleanUpFlutterEngine(flutterEngine)
   }

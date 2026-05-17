@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/services/video_controller.dart';
 import '../../domain/video_editor_composition.dart';
 import '../../domain/video_segment.dart';
 import '../providers/video_editor_provider.dart';
@@ -102,12 +103,7 @@ mixin VideoEditorSegmentOps<T extends StatefulWidget> on State<T> {
       selectedTimelineSegmentId = null;
       activePlaybackSegmentId = null;
       controller?.removeListener(onControllerUpdate);
-      try {
-        await controller?.pause();
-      } catch (_) {}
-      try {
-        await controller?.dispose();
-      } catch (_) {}
+      await disposeVideoController(controller);
       controller = null;
       currentPosition.value = Duration.zero;
       setState(() {});

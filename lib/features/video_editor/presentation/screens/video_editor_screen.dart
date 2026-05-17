@@ -12,7 +12,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/audio_track.dart';
@@ -136,20 +136,15 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   Future<void> _initVideo(String path, {String? assetId}) async {
     final file = File(path);
     if (!file.existsSync()) return;
-    final controller = createShutdownAwareFileVideoController(file);
+    final controller = createFileVideoController(file);
     _controller = controller;
     _controllerVideoPath = path;
     controller.addListener(_onControllerUpdate);
     try {
-      final initialized = await initializeShutdownAwareVideoController(
-        controller,
-      );
+      final initialized = await initializeVideoController(controller);
       if (!initialized) {
         controller.removeListener(_onControllerUpdate);
-        await disposeShutdownAwareVideoController(
-          controller,
-          pauseFirst: false,
-        );
+        await disposeVideoController(controller, pauseFirst: false);
         if (identical(_controller, controller)) {
           _controller = null;
         }
@@ -181,7 +176,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               .setVoiceoverPath(_pendingVoiceoverPath);
         }
         controller.setLooping(false);
-        await pauseShutdownAwareVideoController(controller);
+        await pauseVideoController(controller);
       } else {
         ref.read(videoEditorProvider.notifier).setSegments([segment]);
         _selectedTimelineSegmentId = segment.id;
@@ -272,10 +267,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (notifyUi && mounted) {
       setState(() {});
     }
-    await disposeShutdownAwareVideoController(
-      controller,
-      pauseFirst: !isAppShuttingDown,
-    );
+    await disposeVideoController(controller, pauseFirst: !isAppShuttingDown);
   }
 
   void _onSnapTick() {
@@ -454,34 +446,24 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _selectedTimelineSegmentId ??= segment.id;
         if (autoplay) {
           if (!reused.value.isPlaying) {
-            await playShutdownAwareVideoController(reused);
+            await playVideoController(reused);
           }
         } else if (reused.value.isPlaying) {
-          await pauseShutdownAwareVideoController(reused);
+          await pauseVideoController(reused);
         }
         if (mounted) setState(() {});
         return;
       }
 
-      newController = createShutdownAwareFileVideoController(
-        File(segment.videoPath),
-      );
-      final initialized = await initializeShutdownAwareVideoController(
-        newController,
-      );
+      newController = createFileVideoController(File(segment.videoPath));
+      final initialized = await initializeVideoController(newController);
       if (!initialized) {
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
         return;
       }
       if (!mounted || requestId != _playbackSwitchRequestId) {
         newController.removeListener(_onControllerUpdate);
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
         return;
       }
       await newController.seekTo(safeLocal);
@@ -493,19 +475,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       _selectedTimelineSegmentId ??= segment.id;
       if (prev != null) {
         prev.removeListener(_onControllerUpdate);
-        await disposeShutdownAwareVideoController(prev);
+        await disposeVideoController(prev);
       }
       if (autoplay) {
-        await playShutdownAwareVideoController(newController);
+        await playVideoController(newController);
       }
       if (mounted) setState(() {});
     } catch (_) {
       if (newController != null) {
         newController.removeListener(_onControllerUpdate);
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
       }
     } finally {
       if (requestId == _playbackSwitchRequestId) {
@@ -542,7 +521,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // End of composition.
     final c = _controller;
     if (c != null && c.value.isPlaying) {
-      await pauseShutdownAwareVideoController(c);
+      await pauseVideoController(c);
     }
     _currentPosition.value = composition.totalDuration;
     if (mounted) setState(() {});
@@ -551,9 +530,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   Future<Duration?> _readVideoDuration(String path) async {
     final file = File(path);
     if (!file.existsSync()) return null;
-    final probe = createShutdownAwareFileVideoController(file);
+    final probe = createFileVideoController(file);
     try {
-      final initialized = await initializeShutdownAwareVideoController(probe);
+      final initialized = await initializeVideoController(probe);
       if (!initialized) {
         return null;
       }
@@ -561,7 +540,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     } catch (_) {
       return null;
     } finally {
-      await disposeShutdownAwareVideoController(probe, pauseFirst: false);
+      await disposeVideoController(probe, pauseFirst: false);
     }
   }
 
@@ -715,7 +694,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
       if (segment == null) return;
       if (c.value.isPlaying) {
-        await pauseShutdownAwareVideoController(c);
+        await pauseVideoController(c);
         _pauseAudio();
       } else {
         final timelineEnd = comp.totalDuration;
@@ -728,7 +707,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           _currentPosition.value = _segmentTimelineStart(comp, segment.id);
         }
         await _syncAudioPositions(comp);
-        await playShutdownAwareVideoController(c);
+        await playVideoController(c);
         _playAudio(comp);
       }
       if (mounted) setState(() {});
@@ -764,7 +743,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _pendingSeek = mapped.localTime;
       }
       if (shouldAutoplay && !_controller!.value.isPlaying) {
-        unawaited(playShutdownAwareVideoController(_controller));
+        unawaited(playVideoController(_controller));
       }
       setState(() {});
       return;
@@ -814,7 +793,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _timelineDragSeekTimer?.cancel();
     _timelineDragSeekTimer = null;
     if (_controller?.value.isPlaying == true) {
-      unawaited(pauseShutdownAwareVideoController(_controller));
+      unawaited(pauseVideoController(_controller));
     }
   }
 
@@ -965,7 +944,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       ref.read(videoEditorProvider.notifier).clearSegments();
       _selectedTimelineSegmentId = null;
       _activePlaybackSegmentId = null;
-      unawaited(pauseShutdownAwareVideoController(_controller));
+      unawaited(pauseVideoController(_controller));
       setState(() {});
       return;
     }

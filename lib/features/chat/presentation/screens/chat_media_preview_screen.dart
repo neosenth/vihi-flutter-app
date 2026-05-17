@@ -10,7 +10,7 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../domain/entities/chat_media_item.dart';
 
@@ -230,17 +230,14 @@ class ChatMediaPreviewPlaybackController {
     final controller = activeController;
     activeController = null;
     activeControllerPageIndex = null;
-    await disposeShutdownAwareVideoController(
-      controller,
-      pauseFirst: !isAppShuttingDown,
-    );
+    await disposeVideoController(controller, pauseFirst: !isAppShuttingDown);
   }
 
   Future<void> openLocalVideo(File file, int pageIndex) async {
     await disposeActiveController();
     final controller =
         controllerFactory?.call(file) ??
-        createShutdownAwareFileVideoController(
+        createFileVideoController(
           file,
           videoPlayerOptions: VideoPlayerOptions(
             mixWithOthers: true,
@@ -249,7 +246,7 @@ class ChatMediaPreviewPlaybackController {
         );
     activeController = controller;
     activeControllerPageIndex = pageIndex;
-    final configured = await configureShutdownAwareVideoController(
+    final configured = await configureVideoController(
       controller,
       looping: true,
       autoplay: false,
@@ -259,20 +256,20 @@ class ChatMediaPreviewPlaybackController {
         activeController = null;
         activeControllerPageIndex = null;
       }
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
       return;
     }
     if (activeController != controller) {
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
       return;
     }
     if (isAppShuttingDown) {
       activeController = null;
       activeControllerPageIndex = null;
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
       return;
     }
-    await playShutdownAwareVideoController(controller);
+    await playVideoController(controller);
   }
 }
 

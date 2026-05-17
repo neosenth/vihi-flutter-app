@@ -7,7 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/cache/hls_proxy_cache.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../core/services/telemetry_service.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../core/video_source_resolver.dart';
@@ -284,7 +284,7 @@ class VideoPlayerPool extends ChangeNotifier {
           final staleEntryIndex = _positionToEntryIndex[slot];
           final staleController = _entries[staleEntryIndex].controller;
           if (staleController?.value.isPlaying ?? false) {
-            unawaited(pauseShutdownAwareVideoController(staleController));
+            unawaited(pauseVideoController(staleController));
           }
         }
         continue;
@@ -302,7 +302,7 @@ class VideoPlayerPool extends ChangeNotifier {
         if (slot != _currentSlot) {
           final reusedController = _entries[reusedEntryIndex].controller;
           if (reusedController?.value.isPlaying ?? false) {
-            unawaited(pauseShutdownAwareVideoController(reusedController));
+            unawaited(pauseVideoController(reusedController));
           }
         }
         continue;
@@ -430,7 +430,7 @@ class VideoPlayerPool extends ChangeNotifier {
     if (!_ownerRegistry.canMutate(ownerId)) return;
     final controller = _currentController;
     if (controller == null || !controller.value.isInitialized) return;
-    unawaited(pauseShutdownAwareVideoController(controller));
+    unawaited(pauseVideoController(controller));
     notifyListeners();
   }
 
@@ -444,7 +444,7 @@ class VideoPlayerPool extends ChangeNotifier {
     final controller = _currentController;
     if (controller == null || !controller.value.isInitialized) return;
     if (controller.value.isPlaying) {
-      unawaited(pauseShutdownAwareVideoController(controller));
+      unawaited(pauseVideoController(controller));
     } else {
       final video = _currentVideo;
       final source = _currentSource;
@@ -468,7 +468,7 @@ class VideoPlayerPool extends ChangeNotifier {
       return;
     }
     await _pauseAllExcept(entryIndex);
-    await playShutdownAwareVideoController(controller);
+    await playVideoController(controller);
     _ensureExclusivePlayback(trigger: 'play_current');
     _maybeLogFirstFrame(controller);
   }
@@ -602,9 +602,7 @@ class VideoPlayerPool extends ChangeNotifier {
     }
 
     try {
-      final initialized = await initializeShutdownAwareVideoController(
-        controller,
-      );
+      final initialized = await initializeVideoController(controller);
       if (!initialized) {
         _detachEntryControllerIfMatches(entryIndex, controller);
         await _disposeControllers(<VideoPlayerController>[controller]);
@@ -642,7 +640,7 @@ class VideoPlayerPool extends ChangeNotifier {
           await _playController(controller, entryIndex: entryIndex);
         }
       } else if (controller.value.isPlaying) {
-        await pauseShutdownAwareVideoController(controller);
+        await pauseVideoController(controller);
         _ensureExclusivePlayback(trigger: 'warm_open_complete');
       }
 
@@ -670,13 +668,13 @@ class VideoPlayerPool extends ChangeNotifier {
 
   VideoPlayerController _buildController(String source) {
     if (source.startsWith('file://')) {
-      return createShutdownAwareFileVideoController(
+      return createFileVideoController(
         File.fromUri(Uri.parse(source)),
         videoPlayerOptions: _playerOptions,
       );
     }
 
-    return createShutdownAwareNetworkVideoController(
+    return createNetworkVideoController(
       Uri.parse(source),
       formatHint: _inferFormat(source),
       videoPlayerOptions: _playerOptions,
@@ -810,7 +808,7 @@ class VideoPlayerPool extends ChangeNotifier {
           !controller.value.isPlaying) {
         continue;
       }
-      await pauseShutdownAwareVideoController(controller);
+      await pauseVideoController(controller);
     }
   }
 
@@ -827,7 +825,7 @@ class VideoPlayerPool extends ChangeNotifier {
           !controller.value.isPlaying) {
         continue;
       }
-      unawaited(pauseShutdownAwareVideoController(controller));
+      unawaited(pauseVideoController(controller));
     }
     if (notify) {
       notifyListeners();
@@ -851,7 +849,7 @@ class VideoPlayerPool extends ChangeNotifier {
       playingCount++;
       if (i == currentEntryIndex) continue;
       pausedCount++;
-      unawaited(pauseShutdownAwareVideoController(controller));
+      unawaited(pauseVideoController(controller));
     }
     if (playingCount > 1) {
       unawaited(
@@ -1047,7 +1045,7 @@ class VideoPlayerPool extends ChangeNotifier {
 
   void _disposeController(VideoPlayerController? controller) {
     if (controller == null) return;
-    unawaited(pauseShutdownAwareVideoController(controller));
+    unawaited(pauseVideoController(controller));
     unawaited(_disposeControllers(<VideoPlayerController>[controller]));
   }
 
@@ -1104,7 +1102,7 @@ class VideoPlayerPool extends ChangeNotifier {
     // before we start tearing platform players down.
     await Future<void>.delayed(_platformDisposeDetachDelay);
     for (final controller in controllers) {
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
     }
   }
 

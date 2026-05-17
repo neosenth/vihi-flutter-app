@@ -4,34 +4,38 @@ import 'dart:io';
 import 'package:video_player/video_player.dart';
 
 import 'app_shutdown_coordinator.dart';
+import 'video_playback_tracker.dart';
 
 bool get isAppShuttingDown => AppShutdownCoordinator.instance.isShuttingDown;
 
-VideoPlayerController createShutdownAwareFileVideoController(
+VideoPlayerController createFileVideoController(
   File file, {
   VideoPlayerOptions? videoPlayerOptions,
 }) {
-  return VideoPlayerController.file(
+  final controller = VideoPlayerController.file(
     file,
     videoPlayerOptions: videoPlayerOptions,
   );
+  VideoPlaybackTracker.instance.register(controller);
+  return controller;
 }
 
-VideoPlayerController createShutdownAwareNetworkVideoController(
+VideoPlayerController createNetworkVideoController(
   Uri uri, {
   VideoFormat? formatHint,
   VideoPlayerOptions? videoPlayerOptions,
 }) {
-  return VideoPlayerController.networkUrl(
+  final controller = VideoPlayerController.networkUrl(
     uri,
     formatHint: formatHint,
     videoPlayerOptions: videoPlayerOptions,
   );
+  VideoPlaybackTracker.instance.register(controller);
+  return controller;
 }
 
-Future<bool> initializeShutdownAwareVideoController(
-  VideoPlayerController controller,
-) async {
+Future<bool> initializeVideoController(VideoPlayerController controller) async {
+  VideoPlaybackTracker.instance.register(controller);
   if (AppShutdownCoordinator.instance.isShuttingDown) {
     return false;
   }
@@ -39,12 +43,12 @@ Future<bool> initializeShutdownAwareVideoController(
   return !AppShutdownCoordinator.instance.isShuttingDown;
 }
 
-Future<bool> configureShutdownAwareVideoController(
+Future<bool> configureVideoController(
   VideoPlayerController controller, {
   bool looping = false,
   bool autoplay = false,
 }) async {
-  final initialized = await initializeShutdownAwareVideoController(controller);
+  final initialized = await initializeVideoController(controller);
   if (!initialized) {
     return false;
   }
@@ -58,40 +62,26 @@ Future<bool> configureShutdownAwareVideoController(
     if (AppShutdownCoordinator.instance.isShuttingDown) {
       return false;
     }
-    await controller.play();
+    await playVideoController(controller);
   }
   return !AppShutdownCoordinator.instance.isShuttingDown;
 }
 
-Future<void> pauseShutdownAwareVideoController(
-  VideoPlayerController? controller,
-) async {
+Future<void> pauseVideoController(VideoPlayerController? controller) async {
   if (controller == null) {
     return;
   }
-  if (AppShutdownCoordinator.instance.isShuttingDown) {
-    return;
-  }
-  try {
-    await controller.pause();
-  } catch (_) {}
+  await VideoPlaybackTracker.instance.pause(controller);
 }
 
-Future<void> playShutdownAwareVideoController(
-  VideoPlayerController? controller,
-) async {
+Future<void> playVideoController(VideoPlayerController? controller) async {
   if (controller == null) {
     return;
   }
-  if (AppShutdownCoordinator.instance.isShuttingDown) {
-    return;
-  }
-  try {
-    await controller.play();
-  } catch (_) {}
+  await VideoPlaybackTracker.instance.play(controller);
 }
 
-Future<void> disposeShutdownAwareVideoController(
+Future<void> disposeVideoController(
   VideoPlayerController? controller, {
   bool pauseFirst = true,
 }) async {
@@ -100,10 +90,9 @@ Future<void> disposeShutdownAwareVideoController(
   }
   final coordinator = AppShutdownCoordinator.instance;
   if (pauseFirst && !coordinator.isDetached) {
-    try {
-      await controller.pause();
-    } catch (_) {}
+    await pauseVideoController(controller);
   }
+  VideoPlaybackTracker.instance.unregister(controller);
   if (coordinator.isDetached) {
     return;
   }
@@ -112,11 +101,9 @@ Future<void> disposeShutdownAwareVideoController(
   } catch (_) {}
 }
 
-void disposeShutdownAwareVideoControllerSoon(
+void disposeVideoControllerSoon(
   VideoPlayerController? controller, {
   bool pauseFirst = true,
 }) {
-  unawaited(
-    disposeShutdownAwareVideoController(controller, pauseFirst: pauseFirst),
-  );
+  unawaited(disposeVideoController(controller, pauseFirst: pauseFirst));
 }

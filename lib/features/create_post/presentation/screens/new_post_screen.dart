@@ -18,7 +18,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/l10n/localized_text_value.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/util/currency_catalog.dart';
 import '../../../../core/util/currency_format.dart';
@@ -2620,17 +2620,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   Future<Duration?> _readVideoDuration(String path) async {
     final file = File(path);
     if (!file.existsSync()) return null;
-    final controller = createShutdownAwareFileVideoController(file);
+    final controller = createFileVideoController(file);
     try {
-      final initialized = await initializeShutdownAwareVideoController(
-        controller,
-      );
+      final initialized = await initializeVideoController(controller);
       if (!initialized) return null;
       return controller.value.duration;
     } catch (_) {
       return null;
     } finally {
-      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      await disposeVideoController(controller, pauseFirst: false);
     }
   }
 

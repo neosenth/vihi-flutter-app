@@ -17,7 +17,7 @@ import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';

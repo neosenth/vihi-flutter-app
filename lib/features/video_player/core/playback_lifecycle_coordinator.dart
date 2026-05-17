@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/services/app_shutdown_coordinator.dart';
+import '../../../core/services/video_playback_tracker.dart';
 import '../presentation/controllers/video_player_pool.dart';
 
 /// Shared lifecycle/visibility policy for pooled platform-video playback.
@@ -43,10 +44,8 @@ class PlaybackLifecycleCoordinator {
     if (AppShutdownCoordinator.instance.isShuttingDown) {
       return;
     }
-    if (state == AppLifecycleState.paused) {
-      if (!isCommentSheetOpen) {
-        _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
-      }
+    if (isVideoBackgroundLifecycleState(state)) {
+      _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
       return;
     }
     if (state == AppLifecycleState.resumed &&

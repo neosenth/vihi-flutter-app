@@ -4,6 +4,7 @@ import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/video_controller.dart';
 
 class VideoControlBar extends StatelessWidget {
   final VideoPlayerController? controller;
@@ -36,9 +37,9 @@ class VideoControlBar extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       if (isPlaying) {
-                        controller!.pause();
+                        pauseVideoController(controller);
                       } else {
-                        controller!.play();
+                        playVideoController(controller);
                       }
                     },
                     child: Container(

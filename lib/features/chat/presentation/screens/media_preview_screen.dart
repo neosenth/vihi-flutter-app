@@ -19,7 +19,7 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
 
 enum MediaPreviewSource { gallery, camera, document }
@@ -109,12 +109,10 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
     if (isVideo) {
       if (!_videoControllers.containsKey(_currentIndex)) {
-        final controller = createShutdownAwareFileVideoController(
-          File(file.path),
-        );
+        final controller = createFileVideoController(File(file.path));
         _videoControllers[_currentIndex] = controller;
 
-        initializeShutdownAwareVideoController(controller).then((initialized) {
+        initializeVideoController(controller).then((initialized) {
           if (!initialized) {
             return;
           }
@@ -362,7 +360,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       controller.dispose();
     }
     for (final controller in controllers) {
-      await disposeShutdownAwareVideoController(controller);
+      await disposeVideoController(controller);
     }
   }
 
@@ -370,7 +368,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     // Pause all other videos
     _videoControllers.forEach((key, controller) {
       if (key != index && controller.value.isPlaying) {
-        unawaited(pauseShutdownAwareVideoController(controller));
+        unawaited(pauseVideoController(controller));
       }
     });
 
@@ -400,7 +398,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     );
     _videoControllers.clear();
     for (final controller in controllers) {
-      disposeShutdownAwareVideoControllerSoon(controller, pauseFirst: true);
+      disposeVideoControllerSoon(controller, pauseFirst: true);
     }
     for (var controller in _proVideoControllers.values) {
       controller.dispose();
@@ -652,13 +650,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                             final controller =
                                 _videoControllers[_currentIndex]!;
                             if (controller.value.isPlaying) {
-                              unawaited(
-                                pauseShutdownAwareVideoController(controller),
-                              );
+                              unawaited(pauseVideoController(controller));
                             } else {
-                              unawaited(
-                                playShutdownAwareVideoController(controller),
-                              );
+                              unawaited(playVideoController(controller));
                             }
                           });
                         },
@@ -865,7 +859,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                                                       _videoControllers.remove(
                                                         index,
                                                       );
-                                                      disposeShutdownAwareVideoControllerSoon(
+                                                      disposeVideoControllerSoon(
                                                         removedController,
                                                         pauseFirst: true,
                                                       );
@@ -1583,7 +1577,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
       // Pause preview player before background render to avoid context conflicts
       if (_videoControllers[index]?.value.isPlaying ?? false) {
-        await pauseShutdownAwareVideoController(_videoControllers[index]);
+        await pauseVideoController(_videoControllers[index]);
       }
 
       final exportModel = pve.VideoRenderData(
@@ -1763,10 +1757,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           // Invalidate video controllers so they reload with new file if we didn't pop
           _proVideoControllers.remove(index);
           final removedController = _videoControllers.remove(index);
-          disposeShutdownAwareVideoControllerSoon(
-            removedController,
-            pauseFirst: true,
-          );
+          disposeVideoControllerSoon(removedController, pauseFirst: true);
           // Don't remove thumbnails entirely as we just updated the first one with high quality
         });
         _initializeCurrentPage();

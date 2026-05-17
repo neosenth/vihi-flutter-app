@@ -2505,6 +2505,38 @@ class AppLocalizationsOr extends AppLocalizations {
       'Selfie photo upload target is missing.';
 
   @override
+  String get selfiePreviewTitle => 'Local capture preview';
+
+  @override
+  String get selfiePreviewHelper =>
+      'Review the recorded clip and telemetry before server upload is enabled.';
+
+  @override
+  String get selfiePreviewLocalOnly =>
+      'Temporary test mode: nothing is uploaded or submitted.';
+
+  @override
+  String get selfiePreviewMetadataTitle => 'Capture metadata';
+
+  @override
+  String get selfiePreviewLocalPass => 'Local pass';
+
+  @override
+  String get selfiePreviewVideoFile => 'Video';
+
+  @override
+  String get selfiePreviewStillFile => 'Photo';
+
+  @override
+  String get selfiePreviewRetake => 'Record again';
+
+  @override
+  String get selfiePreviewYes => 'Yes';
+
+  @override
+  String get selfiePreviewNo => 'No';
+
+  @override
   String get governmentIdHeroSubtitle =>
       'Government ID verification unlocks continued quoting after completed gigs.';
 
@@ -2646,6 +2678,34 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String get verificationResultUnavailable =>
       'Verification result is not available yet.';
+
+  @override
+  String get selfieBackendOnlyRecordingHelper =>
+      'Keep looking at the camera while we record. The server will check the full video.';
+
+  @override
+  String get selfiePreviewCaptureMode => 'Mode';
+
+  @override
+  String get selfiePreviewQuality => 'Quality';
+
+  @override
+  String get selfiePreviewLocalCheck => 'Local check';
+
+  @override
+  String get selfieCaptureModeParallel => 'Live check + server review';
+
+  @override
+  String get selfieCaptureModeBackendOnly => 'Server review';
+
+  @override
+  String get selfieCaptureModeUnsupported => 'Unsupported';
+
+  @override
+  String get selfieLocalCheckPassed => 'Passed';
+
+  @override
+  String get selfieLocalCheckNeedsServer => 'Server decides';
 }
 
 /// The translations for Oriya, as used in India (`or_IN`).
@@ -5149,6 +5209,38 @@ class AppLocalizationsOrIn extends AppLocalizationsOr {
       'Selfie photo upload target is missing.';
 
   @override
+  String get selfiePreviewTitle => 'Local capture preview';
+
+  @override
+  String get selfiePreviewHelper =>
+      'Review the recorded clip and telemetry before server upload is enabled.';
+
+  @override
+  String get selfiePreviewLocalOnly =>
+      'Temporary test mode: nothing is uploaded or submitted.';
+
+  @override
+  String get selfiePreviewMetadataTitle => 'Capture metadata';
+
+  @override
+  String get selfiePreviewLocalPass => 'Local pass';
+
+  @override
+  String get selfiePreviewVideoFile => 'Video';
+
+  @override
+  String get selfiePreviewStillFile => 'Photo';
+
+  @override
+  String get selfiePreviewRetake => 'Record again';
+
+  @override
+  String get selfiePreviewYes => 'Yes';
+
+  @override
+  String get selfiePreviewNo => 'No';
+
+  @override
   String get governmentIdHeroSubtitle =>
       'Government ID verification unlocks continued quoting after completed gigs.';
 
@@ -5290,4 +5382,32 @@ class AppLocalizationsOrIn extends AppLocalizationsOr {
   @override
   String get verificationResultUnavailable =>
       'Verification result is not available yet.';
+
+  @override
+  String get selfieBackendOnlyRecordingHelper =>
+      'Keep looking at the camera while we record. The server will check the full video.';
+
+  @override
+  String get selfiePreviewCaptureMode => 'Mode';
+
+  @override
+  String get selfiePreviewQuality => 'Quality';
+
+  @override
+  String get selfiePreviewLocalCheck => 'Local check';
+
+  @override
+  String get selfieCaptureModeParallel => 'Live check + server review';
+
+  @override
+  String get selfieCaptureModeBackendOnly => 'Server review';
+
+  @override
+  String get selfieCaptureModeUnsupported => 'Unsupported';
+
+  @override
+  String get selfieLocalCheckPassed => 'Passed';
+
+  @override
+  String get selfieLocalCheckNeedsServer => 'Server decides';
 }

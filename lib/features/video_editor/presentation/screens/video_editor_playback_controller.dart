@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/services/video_controller.dart';
 import '../../domain/video_editor_composition.dart';
 import '../../domain/video_segment.dart';
 import '../providers/video_editor_provider.dart';
@@ -108,7 +108,7 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
         segmentById(comp, activePlaybackSegmentId) ?? comp.primarySegment;
     if (segment == null) return;
     if (c.value.isPlaying) {
-      unawaited(pauseShutdownAwareVideoController(c));
+      unawaited(pauseVideoController(c));
     } else {
       final timelineEnd = comp.totalDuration;
       if (currentPosition.value >= timelineEnd && timelineEnd > Duration.zero) {
@@ -118,7 +118,7 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
         c.seekTo(segment.trimStart);
         currentPosition.value = segmentTimelineStart(comp, segment.id);
       }
-      unawaited(playShutdownAwareVideoController(c));
+      unawaited(playVideoController(c));
     }
     setState(() {});
   }
@@ -147,7 +147,7 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
         controller!.value.isInitialized) {
       controller!.seekTo(mapped.localTime);
       if (shouldAutoplay && !controller!.value.isPlaying) {
-        unawaited(playShutdownAwareVideoController(controller));
+        unawaited(playVideoController(controller));
       }
       setState(() {});
       return;
@@ -189,34 +189,24 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
         selectedTimelineSegmentId ??= segment.id;
         if (autoplay) {
           if (!reused.value.isPlaying) {
-            await playShutdownAwareVideoController(reused);
+            await playVideoController(reused);
           }
         } else if (reused.value.isPlaying) {
-          await pauseShutdownAwareVideoController(reused);
+          await pauseVideoController(reused);
         }
         if (mounted) setState(() {});
         return;
       }
 
-      newController = createShutdownAwareFileVideoController(
-        File(segment.videoPath),
-      );
-      final initialized = await initializeShutdownAwareVideoController(
-        newController,
-      );
+      newController = createFileVideoController(File(segment.videoPath));
+      final initialized = await initializeVideoController(newController);
       if (!initialized) {
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
         return;
       }
       if (!mounted || requestId != playbackSwitchRequestId) {
         newController.removeListener(onControllerUpdate);
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
         return;
       }
       await newController.seekTo(safeLocal);
@@ -227,19 +217,16 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
       selectedTimelineSegmentId ??= segment.id;
       if (prev != null) {
         prev.removeListener(onControllerUpdate);
-        await disposeShutdownAwareVideoController(prev);
+        await disposeVideoController(prev);
       }
       if (autoplay) {
-        await playShutdownAwareVideoController(newController);
+        await playVideoController(newController);
       }
       if (mounted) setState(() {});
     } catch (_) {
       if (newController != null) {
         newController.removeListener(onControllerUpdate);
-        await disposeShutdownAwareVideoController(
-          newController,
-          pauseFirst: false,
-        );
+        await disposeVideoController(newController, pauseFirst: false);
       }
     } finally {
       if (requestId == playbackSwitchRequestId) {
@@ -278,7 +265,7 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
     // End of composition.
     final c = controller;
     if (c != null && c.value.isPlaying) {
-      await pauseShutdownAwareVideoController(c);
+      await pauseVideoController(c);
     }
     currentPosition.value = composition.totalDuration;
     if (mounted) setState(() {});
@@ -289,9 +276,9 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
   Future<Duration?> readVideoDuration(String path) async {
     final file = File(path);
     if (!file.existsSync()) return null;
-    final probe = createShutdownAwareFileVideoController(file);
+    final probe = createFileVideoController(file);
     try {
-      final initialized = await initializeShutdownAwareVideoController(probe);
+      final initialized = await initializeVideoController(probe);
       if (!initialized) {
         return null;
       }
@@ -299,7 +286,7 @@ mixin VideoEditorPlaybackMixin<T extends StatefulWidget> on State<T> {
     } catch (_) {
       return null;
     } finally {
-      await disposeShutdownAwareVideoController(probe, pauseFirst: false);
+      await disposeVideoController(probe, pauseFirst: false);
     }
   }
 }

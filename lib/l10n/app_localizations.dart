@@ -4618,6 +4618,66 @@ abstract class AppLocalizations {
   /// **'Selfie photo upload target is missing.'**
   String get selfieImageUploadTargetMissing;
 
+  /// No description provided for @selfiePreviewTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Local capture preview'**
+  String get selfiePreviewTitle;
+
+  /// No description provided for @selfiePreviewHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Review the recorded clip and telemetry before server upload is enabled.'**
+  String get selfiePreviewHelper;
+
+  /// No description provided for @selfiePreviewLocalOnly.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Temporary test mode: nothing is uploaded or submitted.'**
+  String get selfiePreviewLocalOnly;
+
+  /// No description provided for @selfiePreviewMetadataTitle.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Capture metadata'**
+  String get selfiePreviewMetadataTitle;
+
+  /// No description provided for @selfiePreviewLocalPass.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Local pass'**
+  String get selfiePreviewLocalPass;
+
+  /// No description provided for @selfiePreviewVideoFile.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Video'**
+  String get selfiePreviewVideoFile;
+
+  /// No description provided for @selfiePreviewStillFile.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Photo'**
+  String get selfiePreviewStillFile;
+
+  /// No description provided for @selfiePreviewRetake.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Record again'**
+  String get selfiePreviewRetake;
+
+  /// No description provided for @selfiePreviewYes.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Yes'**
+  String get selfiePreviewYes;
+
+  /// No description provided for @selfiePreviewNo.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'No'**
+  String get selfiePreviewNo;
+
   /// No description provided for @governmentIdHeroSubtitle.
   ///
   /// In en_IN, this message translates to:
@@ -4851,6 +4911,60 @@ abstract class AppLocalizations {
   /// In en_IN, this message translates to:
   /// **'Verification result is not available yet.'**
   String get verificationResultUnavailable;
+
+  /// No description provided for @selfieBackendOnlyRecordingHelper.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Keep looking at the camera while we record. The server will check the full video.'**
+  String get selfieBackendOnlyRecordingHelper;
+
+  /// No description provided for @selfiePreviewCaptureMode.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Mode'**
+  String get selfiePreviewCaptureMode;
+
+  /// No description provided for @selfiePreviewQuality.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Quality'**
+  String get selfiePreviewQuality;
+
+  /// No description provided for @selfiePreviewLocalCheck.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Local check'**
+  String get selfiePreviewLocalCheck;
+
+  /// No description provided for @selfieCaptureModeParallel.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Live check + server review'**
+  String get selfieCaptureModeParallel;
+
+  /// No description provided for @selfieCaptureModeBackendOnly.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Server review'**
+  String get selfieCaptureModeBackendOnly;
+
+  /// No description provided for @selfieCaptureModeUnsupported.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Unsupported'**
+  String get selfieCaptureModeUnsupported;
+
+  /// No description provided for @selfieLocalCheckPassed.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Passed'**
+  String get selfieLocalCheckPassed;
+
+  /// No description provided for @selfieLocalCheckNeedsServer.
+  ///
+  /// In en_IN, this message translates to:
+  /// **'Server decides'**
+  String get selfieLocalCheckNeedsServer;
 }
 
 class _AppLocalizationsDelegate

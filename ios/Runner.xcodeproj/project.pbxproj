@@ -14,6 +14,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		74858FB11ED2DC5600515811 /* VideoExportPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FB01ED2DC5600515811 /* VideoExportPlugin.swift */; };
 		74858FB31ED2DC5600515812 /* ImageCompressionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FB21ED2DC5600515812 /* ImageCompressionPlugin.swift */; };
+		74858FB51ED2DC5600515813 /* SelfieCapturePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FB41ED2DC5600515813 /* SelfieCapturePlugin.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		8CF3D98898C2E58A10740949 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 342F2413F23F0E5D4694D323 /* GoogleService-Info.plist */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -63,6 +64,7 @@
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		74858FB01ED2DC5600515811 /* VideoExportPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VideoExportPlugin.swift; sourceTree = "<group>"; };
 		74858FB21ED2DC5600515812 /* ImageCompressionPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageCompressionPlugin.swift; sourceTree = "<group>"; };
+		74858FB41ED2DC5600515813 /* SelfieCapturePlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SelfieCapturePlugin.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7AFA3C8F1D35360C0083092F /* Profile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Profile.xcconfig; path = Flutter/Profile.xcconfig; sourceTree = "<group>"; };
@@ -166,6 +168,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				74858FB01ED2DC5600515811 /* VideoExportPlugin.swift */,
 				74858FB21ED2DC5600515812 /* ImageCompressionPlugin.swift */,
+				74858FB41ED2DC5600515813 /* SelfieCapturePlugin.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				342F2413F23F0E5D4694D323 /* GoogleService-Info.plist */,
 			);
@@ -430,6 +433,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				74858FB11ED2DC5600515811 /* VideoExportPlugin.swift in Sources */,
 				74858FB31ED2DC5600515812 /* ImageCompressionPlugin.swift in Sources */,
+				74858FB51ED2DC5600515813 /* SelfieCapturePlugin.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

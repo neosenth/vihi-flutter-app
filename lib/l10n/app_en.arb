@@ -968,7 +968,13 @@
   "identityAadhaarVerificationTitle": "Aadhaar verification",
   "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
   "identityAadhaarLaterSubtitle": "Secure DigiLocker check after {count} completed gigs.",
-  "@identityAadhaarLaterSubtitle": {"placeholders": {"count": {"type": "int"}}},
+  "@identityAadhaarLaterSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "identityVerifyAadhaar": "Verify Aadhaar",
   "identityRequiredBadge": "Required",
   "identityOverviewVerifiedTitle": "Verified and ready",
@@ -976,19 +982,40 @@
   "identityOverviewRequiredTitle": "Verify to start quoting",
   "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
   "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after {count} completed gigs.",
-  "@identityOverviewSelfieMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@identityOverviewSelfieMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
   "identityAadhaarMilestoneTitle": "Aadhaar milestone",
   "identityAadhaarMilestoneVerified": "Aadhaar verified",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
   "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
   "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
-  "@identityAadhaarMilestoneProgress": {"placeholders": {"completed": {"type": "int"}, "total": {"type": "int"}}},
+  "@identityAadhaarMilestoneProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
   "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
   "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
   "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
-  "@identityAadhaarMilestoneDescription": {"placeholders": {"count": {"type": "int"}}},
+  "@identityAadhaarMilestoneDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
   "selfieStageCheckingVideo": "Checking video",
   "selfieStageUploadingSecurely": "Uploading securely",
@@ -999,9 +1026,21 @@
   "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
   "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
   "selfieUploadingMessage": "Uploading selfie artifacts. {percent}%",
-  "@selfieUploadingMessage": {"placeholders": {"percent": {"type": "int"}}},
+  "@selfieUploadingMessage": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "selfieProcessingMessage": "AI verification is checking your selfie video. Attempt {attempt}.",
-  "@selfieProcessingMessage": {"placeholders": {"attempt": {"type": "int"}}},
+  "@selfieProcessingMessage": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
   "selfieVerifiedTitle": "Selfie verified",
   "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
   "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
@@ -1045,6 +1084,16 @@
   "selfiePassiveCheckFailed": "We could not confirm liveness. Please try again.",
   "selfieImageNotCaptured": "Selfie photo could not be captured.",
   "selfieImageUploadTargetMissing": "Selfie photo upload target is missing.",
+  "selfiePreviewTitle": "Local capture preview",
+  "selfiePreviewHelper": "Review the recorded clip and telemetry before server upload is enabled.",
+  "selfiePreviewLocalOnly": "Temporary test mode: nothing is uploaded or submitted.",
+  "selfiePreviewMetadataTitle": "Capture metadata",
+  "selfiePreviewLocalPass": "Local pass",
+  "selfiePreviewVideoFile": "Video",
+  "selfiePreviewStillFile": "Photo",
+  "selfiePreviewRetake": "Record again",
+  "selfiePreviewYes": "Yes",
+  "selfiePreviewNo": "No",
   "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
   "aadhaarStartingTitle": "Starting verification",
   "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
@@ -1082,7 +1131,22 @@
   "verificationFileUnavailable": "Verification file is unavailable.",
   "verificationFileTooLarge": "Verification file is too large. Please try again.",
   "verificationUploadFailed": "Verification upload failed ({statusCode}).",
-  "@verificationUploadFailed": {"placeholders": {"statusCode": {"type": "String"}}},
+  "@verificationUploadFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "String"
+      }
+    }
+  },
   "verificationUploadTimedOut": "Verification upload timed out. Please try again.",
-  "verificationResultUnavailable": "Verification result is not available yet."
+  "verificationResultUnavailable": "Verification result is not available yet.",
+  "selfieBackendOnlyRecordingHelper": "Keep looking at the camera while we record. The server will check the full video.",
+  "selfiePreviewCaptureMode": "Mode",
+  "selfiePreviewQuality": "Quality",
+  "selfiePreviewLocalCheck": "Local check",
+  "selfieCaptureModeParallel": "Live check + server review",
+  "selfieCaptureModeBackendOnly": "Server review",
+  "selfieCaptureModeUnsupported": "Unsupported",
+  "selfieLocalCheckPassed": "Passed",
+  "selfieLocalCheckNeedsServer": "Server decides"
 }
