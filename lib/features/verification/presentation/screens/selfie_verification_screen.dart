@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -87,7 +88,6 @@ class _SelfieVerificationScreenState
   PassiveSelfieFrameSample? _latestSample;
   String? _error;
   String? _deviceId;
-  int _pollCount = 0;
   double _uploadProgress = 0;
   bool _isRestarting = false;
   bool _isStoppingRecording = false;
@@ -125,7 +125,7 @@ class _SelfieVerificationScreenState
           _stage == _SelfieStage.recording ||
           _stage == _SelfieStage.captureIssue);
 
-  bool get _serverSubmissionEnabledForDebug => false;
+  bool get _showDebugPreview => kDebugMode;
 
   Future<void> _enableWakeLock() async {
     if (_wakeLockToken != null) return;
@@ -300,6 +300,7 @@ class _SelfieVerificationScreenState
           statusColor: _statusColor,
           showCheck: _showFaceReadyCheck,
           showNativePreview: _shouldShowNativePreview,
+          showScanning: _stage == _SelfieStage.recording,
         ),
         SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xxl),
         Text(
@@ -335,76 +336,97 @@ class _SelfieVerificationScreenState
     final metadata = _previewMetadata(summary);
     final prettyJson = const JsonEncoder.withIndent('  ').convert(metadata);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.selfiePreviewTitle,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.selfiePreviewLocalOnly,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textSecondary,
-            height: 1.35,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Expanded(
-          flex: 5,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            child: Container(
-              color: Colors.black,
-              alignment: Alignment.center,
-              child:
-                  _previewVideoReady &&
-                      _previewVideoController != null &&
-                      _previewVideoController!.value.isInitialized
-                  ? AspectRatio(
-                      aspectRatio: _previewVideoController!.value.aspectRatio,
-                      child: VideoPlayer(_previewVideoController!),
-                    )
-                  : const CircularProgressIndicator(),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.selfiePreviewTitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w800,
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _PreviewSummaryRow(
-          label: l10n.selfiePreviewCaptureMode,
-          value: _modeLabel(_capability?.mode),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _PreviewSummaryRow(
-          label: l10n.selfiePreviewQuality,
-          value: _capability?.qualityProfile ?? '-',
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _PreviewSummaryRow(
-          label: l10n.selfiePreviewLocalCheck,
-          value: _localCheckLabel(summary),
-          color: _localCheckColor(summary),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _PreviewSummaryRow(
-          label: l10n.selfiePreviewVideoFile,
-          value: _fileLabel(_videoPath),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _PreviewSummaryRow(
-          label: l10n.selfiePreviewStillFile,
-          value: _fileLabel(_stillImagePath),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Expanded(
-          flex: 4,
-          child: Container(
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.selfiePreviewLocalOnly,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 220,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+              child: Container(
+                color: Colors.black,
+                alignment: Alignment.center,
+                child:
+                    _previewVideoReady &&
+                        _previewVideoController != null &&
+                        _previewVideoController!.value.isInitialized
+                    ? AspectRatio(
+                        aspectRatio: _previewVideoController!.value.aspectRatio,
+                        child: VideoPlayer(_previewVideoController!),
+                      )
+                    : const CircularProgressIndicator(),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            child: Container(
+              height: 180,
+              color: AppColors.backgroundSecondary,
+              alignment: Alignment.center,
+              child:
+                  _stillImagePath != null && File(_stillImagePath!).existsSync()
+                  ? Image.file(
+                      File(_stillImagePath!),
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                    )
+                  : Text(
+                      l10n.selfieImageNotCaptured,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _PreviewSummaryRow(
+            label: l10n.selfiePreviewCaptureMode,
+            value: _modeLabel(_capability?.mode),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _PreviewSummaryRow(
+            label: l10n.selfiePreviewQuality,
+            value: _capability?.qualityProfile ?? '-',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _PreviewSummaryRow(
+            label: l10n.selfiePreviewLocalCheck,
+            value: _localCheckLabel(summary),
+            color: _localCheckColor(summary),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _PreviewSummaryRow(
+            label: l10n.selfiePreviewVideoFile,
+            value: _fileLabel(_videoPath),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _PreviewSummaryRow(
+            label: l10n.selfiePreviewStillFile,
+            value: _fileLabel(_stillImagePath),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.backgroundSecondary,
@@ -422,23 +444,19 @@ class _SelfieVerificationScreenState
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      prettyJson,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        fontFamily: 'monospace',
-                        height: 1.25,
-                      ),
-                    ),
+                SelectableText(
+                  prettyJson,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontFamily: 'monospace',
+                    height: 1.25,
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -470,10 +488,25 @@ class _SelfieVerificationScreenState
         icon: Icons.refresh_rounded,
         onPressed: _retryPositioningAfterIssue,
       ),
-      _SelfieStage.preview => VihiButton(
-        text: l10n.selfiePreviewRetake,
-        icon: Icons.refresh_rounded,
-        onPressed: _retakeLocalCapture,
+      _SelfieStage.preview => Row(
+        children: [
+          Expanded(
+            child: VihiButton(
+              text: l10n.selfiePreviewRetake,
+              icon: Icons.refresh_rounded,
+              variant: VihiButtonVariant.outlined,
+              onPressed: _retakeLocalCapture,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: VihiButton(
+              text: l10n.verifyNow,
+              icon: Icons.cloud_upload_outlined,
+              onPressed: _uploadAndSubmit,
+            ),
+          ),
+        ],
       ),
       _SelfieStage.uploading => VihiButton(
         text: l10n.selfieUploadingMessage((_uploadProgress * 100).round()),
@@ -481,9 +514,8 @@ class _SelfieVerificationScreenState
         onPressed: null,
       ),
       _SelfieStage.processing => VihiButton(
-        text: l10n.verificationStatusCheckingResult,
-        isLoading: true,
-        onPressed: null,
+        text: l10n.done,
+        onPressed: () => context.go(AppRoutes.identityVerification),
       ),
       _SelfieStage.success => VihiButton(
         text: l10n.done,
@@ -550,7 +582,7 @@ class _SelfieVerificationScreenState
       _SelfieStage.captureIssue => l10n.selfiePassivePositioningHelper,
       _SelfieStage.preview => l10n.selfiePreviewHelper,
       _SelfieStage.uploading => l10n.selfieUploadingHelper,
-      _SelfieStage.processing => l10n.selfieProcessingMessage(_pollCount + 1),
+      _SelfieStage.processing => l10n.selfieProcessingAsyncMessage,
       _SelfieStage.success => l10n.selfieVerifiedMessage,
       _SelfieStage.failed => l10n.selfieFailedMessage,
     };
@@ -581,7 +613,6 @@ class _SelfieVerificationScreenState
       _error = null;
       _attempt = null;
       _uploadProgress = 0;
-      _pollCount = 0;
     });
 
     try {
@@ -900,10 +931,12 @@ class _SelfieVerificationScreenState
         ? result.completedAtUnix
         : _unixSeconds();
     try {
-      if (_serverSubmissionEnabledForDebug) {
+      if (_showDebugPreview) {
+        await _openLocalPreview();
+      } else if (_shouldAutoSubmitCapture()) {
         await _uploadAndSubmit();
       } else {
-        await _openLocalPreview();
+        await _showLocalCaptureFailure();
       }
     } catch (e) {
       if (!mounted) return;
@@ -919,6 +952,25 @@ class _SelfieVerificationScreenState
       _isStoppingRecording = false;
       _recordingStartRequested = false;
     }
+  }
+
+  bool _shouldAutoSubmitCapture() {
+    if (!_isParallelCapture) {
+      return _positioningSamples.isNotEmpty && _videoPath != null;
+    }
+    if (_recordingSamples.isEmpty) return false;
+    return PassiveSelfieLivenessPolicy.summarize(_recordingSamples).isLocalPass;
+  }
+
+  Future<void> _showLocalCaptureFailure() async {
+    try {
+      await _captureController.stopRecording().timeout(_nativeStopTimeout);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _stage = _SelfieStage.failed;
+      _error = context.l10n.selfiePassiveCheckFailed;
+    });
   }
 
   Future<void> _stopNativeRecording() async {
@@ -1199,58 +1251,11 @@ class _SelfieVerificationScreenState
     }
 
     _attempt = submitResult.data!.attempt;
-    await _waitForDecision(session.attempt.id);
-  }
-
-  Future<void> _waitForDecision(String attemptId) async {
-    final verificationTimedOut = context.l10n.verificationTimedOut;
+    await ref.read(identityVerificationProvider.notifier).refresh();
     if (!mounted) return;
     setState(() {
       _stage = _SelfieStage.processing;
-      _pollCount = 0;
-    });
-
-    for (var i = 0; i < 30; i++) {
-      await Future<void>.delayed(const Duration(seconds: 2));
-      if (!mounted) return;
-      setState(() => _pollCount = i);
-
-      final result = await ref
-          .read(verificationRepositoryProvider)
-          .refreshVerificationAttempt(attemptId);
-      if (!mounted) return;
-      if (!result.isSuccess || result.data == null) continue;
-
-      _attempt = result.data!.attempt;
-
-      switch (_attempt!.status) {
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED:
-          await ref.read(identityVerificationProvider.notifier).refresh();
-          if (!mounted) return;
-          setState(() => _stage = _SelfieStage.success);
-          return;
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED:
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_EXPIRED:
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_REVOKED:
-          await ref.read(identityVerificationProvider.notifier).refresh();
-          if (!mounted) return;
-          setState(() => _stage = _SelfieStage.failed);
-          return;
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_PENDING:
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_PROCESSING:
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_NOT_STARTED:
-        case verificationv1
-            .VerificationStatus
-            .VERIFICATION_STATUS_MANUAL_REVIEW:
-        case verificationv1.VerificationStatus.VERIFICATION_STATUS_UNSPECIFIED:
-          break;
-      }
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _stage = _SelfieStage.failed;
-      _error = verificationTimedOut;
+      _error = null;
     });
   }
 
@@ -1343,7 +1348,7 @@ class _SelfieVerificationScreenState
     final video = _videoPath == null ? null : File(_videoPath!);
     final image = _stillImagePath == null ? null : File(_stillImagePath!);
     return <String, Object?>{
-      'submission_disabled': true,
+      'debug_preview': true,
       'capture_profile_version': _captureProfileVersion,
       'liveness_mode': _livenessMode,
       'capture_mode': _capability?.mode.wireValue ?? 'unknown',
@@ -1407,7 +1412,6 @@ class _SelfieVerificationScreenState
       _error = null;
       _attempt = null;
       _uploadProgress = 0;
-      _pollCount = 0;
       _stillImagePath = null;
       _videoPath = null;
       _previewVideoReady = false;
@@ -1485,6 +1489,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
     required this.statusColor,
     required this.showCheck,
     required this.showNativePreview,
+    required this.showScanning,
   });
 
   final NativeSelfieCaptureController controller;
@@ -1492,6 +1497,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
   final Color statusColor;
   final bool showCheck;
   final bool showNativePreview;
+  final bool showScanning;
 
   @override
   Widget build(BuildContext context) {
@@ -1533,6 +1539,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
                         child: const _SelfiePreviewPlaceholder(),
                       ),
                     ),
+                    if (showScanning) const _ScanningOverlay(),
                   ],
                 ),
               ),
@@ -1584,6 +1591,80 @@ class _SelfiePreviewPlaceholder extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+class _ScanningOverlay extends StatefulWidget {
+  const _ScanningOverlay();
+
+  @override
+  State<_ScanningOverlay> createState() => _ScanningOverlayState();
+}
+
+class _ScanningOverlayState extends State<_ScanningOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return CustomPaint(
+            painter: _ScanningPainter(progress: _controller.value),
+            child: const SizedBox.expand(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ScanningPainter extends CustomPainter {
+  const _ScanningPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height * (0.16 + progress * 0.68);
+    final rect = Rect.fromLTWH(0, y - 22, size.width, 44);
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x00FF6A2F), Color(0x66FF6A2F), Color(0x00FF6A2F)],
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+    final linePaint = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.50)
+      ..strokeWidth = 1.2;
+    canvas.drawLine(
+      Offset(size.width * 0.16, y),
+      Offset(size.width * 0.84, y),
+      linePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanningPainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
 

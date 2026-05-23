@@ -10,7 +10,24 @@ String? resolveNotificationRoute(Map<String, String> data) {
     data['kind'],
     data['notification_kind'],
   ).toLowerCase();
+  final deepLinkRoute = _routeFromDeepLink(
+    _firstNonEmpty(
+      data['action_deep_link'],
+      data['actionDeepLink'],
+      data['deep_link'],
+      data['deepLink'],
+    ),
+  );
+  if (deepLinkRoute == AppRoutes.identityVerification ||
+      data['route'] == 'identity_verification') {
+    return AppRoutes.identityVerification;
+  }
   switch (type) {
+    case 'selfie_verification':
+    case 'identity_verification':
+    case 'verification_selfie_verified':
+    case 'verification_selfie_failed':
+      return AppRoutes.identityVerification;
     case 'chat':
     case 'message':
     case 'smart_message':
@@ -75,7 +92,7 @@ String? resolveNotificationRoute(Map<String, String> data) {
       }
       return AppRoutes.viewQuoteWith(quoteId);
     default:
-      return AppRoutes.notifications;
+      return deepLinkRoute ?? AppRoutes.notifications;
   }
 }
 
@@ -115,4 +132,18 @@ String? _quoteIdFromDeepLink(String? rawLink) {
   return sanitizeRouteId(
     uri.pathSegments.isEmpty ? null : uri.pathSegments.last,
   );
+}
+
+String? _routeFromDeepLink(String? rawLink) {
+  final link = rawLink?.trim();
+  if (link == null || link.isEmpty) return null;
+
+  final uri = Uri.tryParse(link);
+  if (uri == null || uri.scheme != 'vihi') return null;
+  if (uri.host == 'settings' &&
+      uri.pathSegments.length == 1 &&
+      uri.pathSegments.first == 'identity-verification') {
+    return AppRoutes.identityVerification;
+  }
+  return null;
 }

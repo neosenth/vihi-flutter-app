@@ -11,6 +11,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/util/age_policy.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_button.dart';
@@ -123,10 +124,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
   bool get _isDobValid {
     final date = DateTime(_selectedYear, _selectedMonth, _selectedDay);
-    final now = DateTime.now();
-    if (date.isAfter(now)) return false;
-    final adultCutoff = DateTime(now.year - 18, now.month, now.day);
-    return !date.isAfter(adultCutoff);
+    return AgePolicy.isEligibleDateOfBirth(date);
   }
 
   bool get _isProfileValid =>
@@ -436,6 +434,29 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 ),
               ),
             ),
+            if (!_isDobValid) ...[
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Iconsax.info_circle_copy,
+                    size: 18,
+                    color: colorScheme.error,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      context.l10n.minimumAgeRequirement,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: AppSpacing.xxxl),
             SizedBox(
               height: 250,
@@ -805,6 +826,18 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                         style: textTheme.displayLarge,
                         textAlign: TextAlign.center,
                       ),
+                      if (_stepIndex == 1) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          context.l10n.onboardingDobSubtitle,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.72,
+                            ),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                       SizedBox(
                         height: isKeyboardVisible
                             ? AppSpacing.xl

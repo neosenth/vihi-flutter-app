@@ -27,11 +27,13 @@ void main() {
       expect(infoPlist, contains('NSCameraUsageDescription'));
       expect(infoPlist, contains('NSMicrophoneUsageDescription'));
       expect(infoPlist, contains('NSPhotoLibraryUsageDescription'));
+      expect(infoPlist, contains('NSPhotoLibraryAddUsageDescription'));
       expect(infoPlist, contains('NSLocationWhenInUseUsageDescription'));
       expect(
         infoPlist,
-        isNot(contains('NSLocationAlwaysAndWhenInUseUsageDescription')),
+        contains('NSLocationAlwaysAndWhenInUseUsageDescription'),
       );
+      expect(infoPlist, isNot(contains('needs access')));
     });
 
     test('can use iOS-specific or shared maps key config', () {

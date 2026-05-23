@@ -1023,10 +1023,13 @@ class _CameraScreenState extends State<CameraScreen>
     final l10n = context.l10n;
     final primaryLabel = _cameraPermissionStatus.isBlocked
         ? l10n.openSettings
-        : (_didRequestCameraPermission ? l10n.tryAgain : l10n.allowAccess);
+        : l10n.continueButton;
     final message = _cameraPermissionStatus.isBlocked
         ? l10n.cameraDisabledMessage
         : l10n.cameraScreenPermissionMessage;
+    final showGalleryShortcut =
+        widget.showGalleryShortcut &&
+        (_cameraPermissionStatus.isBlocked || _didRequestCameraPermission);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -1073,7 +1076,7 @@ class _CameraScreenState extends State<CameraScreen>
                   text: primaryLabel,
                   onPressed: () => _prepareCamera(promptUser: true),
                 ),
-                if (widget.showGalleryShortcut) ...[
+                if (showGalleryShortcut) ...[
                   const SizedBox(height: AppSpacing.sm),
                   TextButton(
                     onPressed: _openGalleryShortcut,

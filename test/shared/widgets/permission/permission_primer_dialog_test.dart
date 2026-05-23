@@ -26,9 +26,8 @@ void main() {
                   config: PermissionPrimerDialogConfig(
                     title: 'Voice Access',
                     message:
-                        'Allow microphone access when you want to record voiceovers or capture video with sound.',
-                    confirmLabel: 'Grant Access',
-                    cancelLabel: 'Not Today',
+                        'ViHi uses your microphone when you record voiceovers or videos with sound.',
+                    confirmLabel: 'Continue',
                     footer:
                         'PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.',
                     icon: Icons.mic,
@@ -44,8 +43,10 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Grant Access'), findsOneWidget);
-      expect(find.text('Not Today'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Allow Access'), findsNothing);
+      expect(find.text('Not Now'), findsNothing);
+      expect(find.byType(TextButton), findsNothing);
       expect(find.byType(VihiButton), findsOneWidget);
 
       final dialog = tester.widget<Dialog>(find.byType(Dialog));
@@ -53,7 +54,7 @@ void main() {
 
       final dialogRect = tester.getRect(find.byType(Dialog));
       final primaryButtonRect = tester.getRect(
-        find.widgetWithText(ElevatedButton, 'Grant Access'),
+        find.widgetWithText(ElevatedButton, 'Continue'),
       );
       expect(primaryButtonRect.bottom, lessThanOrEqualTo(dialogRect.bottom));
     },

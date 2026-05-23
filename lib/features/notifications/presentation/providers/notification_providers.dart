@@ -114,8 +114,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   final Set<String> _queuedQuoteHydrationIds = <String>{};
   final Set<String> _queuedActorHydrationIds = <String>{};
   final Set<String> _queuedContentHydrationIds = <String>{};
-  final Map<NotificationsFilter, _NotificationsFilterSnapshot> _filterSnapshots =
-      <NotificationsFilter, _NotificationsFilterSnapshot>{};
+  final Map<NotificationsFilter, _NotificationsFilterSnapshot>
+  _filterSnapshots = <NotificationsFilter, _NotificationsFilterSnapshot>{};
   bool _hydrationFlushScheduled = false;
   bool _persistCurrentPageScheduled = false;
 
@@ -211,10 +211,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final realtimeState = ref.read(notificationsRealtimeSessionProvider);
     _replaceState(
       NotificationsState(
-      filter: state.filter,
-      unreadCount: realtimeState.unreadCount,
-      streamConnected: realtimeState.streamConnected,
-      isLoading: true,
+        filter: state.filter,
+        unreadCount: realtimeState.unreadCount,
+        streamConnected: realtimeState.streamConnected,
+        isLoading: true,
       ),
     );
     final generation = _sessionGeneration;
@@ -238,8 +238,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final realtimeState = ref.read(notificationsRealtimeSessionProvider);
     _replaceState(
       NotificationsState(
-      unreadCount: realtimeState.unreadCount,
-      streamConnected: realtimeState.streamConnected,
+        unreadCount: realtimeState.unreadCount,
+        streamConnected: realtimeState.streamConnected,
       ),
     );
   }
@@ -252,9 +252,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         previous != null && previous.connectionEpoch != next.connectionEpoch;
     _replaceState(
       state.copyWith(
-      unreadCount: next.unreadCount,
-      streamConnected: next.streamConnected,
-      clearError: true,
+        unreadCount: next.unreadCount,
+        streamConnected: next.streamConnected,
+        clearError: true,
       ),
     );
     if (connectionEpochChanged &&
@@ -294,10 +294,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         debugPrint('[NotificationsScreen] bootstrap error: $error');
       }
       _replaceState(
-        state.copyWith(
-        isLoading: false,
-        error: 'Notifications unavailable',
-        ),
+        state.copyWith(isLoading: false, error: 'Notifications unavailable'),
       );
     } finally {
       if (_isSessionActive(userId: userId, generation: generation)) {
@@ -382,17 +379,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final snapshot = cached.value;
     _replaceState(
       state.copyWith(
-      filter: filter,
-      alerts: snapshot.alerts,
-      quoteViews: snapshot.quoteViews,
-      actorViews: snapshot.actorViews,
-      contentViews: snapshot.contentViews,
-      nextCursor: snapshot.nextCursor,
-      hasMore: snapshot.hasMore,
-      unreadCount: snapshot.unreadCount,
-      isLoading: false,
-      isLoadingMore: false,
-      clearError: true,
+        filter: filter,
+        alerts: snapshot.alerts,
+        quoteViews: snapshot.quoteViews,
+        actorViews: snapshot.actorViews,
+        contentViews: snapshot.contentViews,
+        nextCursor: snapshot.nextCursor,
+        hasMore: snapshot.hasMore,
+        unreadCount: snapshot.unreadCount,
+        isLoading: false,
+        isLoadingMore: false,
+        clearError: true,
       ),
     );
     _rememberSnapshot(snapshot);
@@ -404,15 +401,15 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         _filterSnapshots[filter] ?? _deriveSnapshotFromCurrentState(filter);
     _replaceState(
       state.copyWith(
-      filter: filter,
-      alerts: snapshot?.alerts ?? const [],
-      quoteViews: snapshot?.quoteViews ?? const {},
-      actorViews: snapshot?.actorViews ?? const {},
-      contentViews: snapshot?.contentViews ?? const {},
-      nextCursor: snapshot?.nextCursor ?? '',
-      hasMore: snapshot?.hasMore ?? true,
-      isLoading: _currentUserId.isNotEmpty && snapshot == null,
-      clearError: true,
+        filter: filter,
+        alerts: snapshot?.alerts ?? const [],
+        quoteViews: snapshot?.quoteViews ?? const {},
+        actorViews: snapshot?.actorViews ?? const {},
+        contentViews: snapshot?.contentViews ?? const {},
+        nextCursor: snapshot?.nextCursor ?? '',
+        hasMore: snapshot?.hasMore ?? true,
+        isLoading: _currentUserId.isNotEmpty && snapshot == null,
+        clearError: true,
       ),
     );
     if (snapshot != null) {
@@ -443,9 +440,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     if (_currentUserId.isEmpty) return;
     _replaceState(
       state.copyWith(
-      isLoading: showLoading,
-      isLoadingMore: false,
-      clearError: true,
+        isLoading: showLoading,
+        isLoadingMore: false,
+        clearError: true,
       ),
     );
     await _loadPage(cursor: '', replace: true);
@@ -483,8 +480,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     updated[index] = next;
     _replaceState(
       state.copyWith(
-      alerts: _sortThreads(updated),
-      unreadCount: (state.unreadCount - 1).clamp(0, 1 << 30).toInt(),
+        alerts: _sortThreads(updated),
+        unreadCount: (state.unreadCount - 1).clamp(0, 1 << 30).toInt(),
       ),
     );
 
@@ -492,9 +489,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     if (!res.isSuccess) {
       _replaceState(
         state.copyWith(
-        alerts: previousAlerts,
-        unreadCount: previousUnreadCount,
-        error: res.error ?? 'Failed to mark as read',
+          alerts: previousAlerts,
+          unreadCount: previousUnreadCount,
+          error: res.error ?? 'Failed to mark as read',
         ),
       );
       return;
@@ -518,14 +515,16 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           return next;
         })
         .toList(growable: false);
-    _replaceState(state.copyWith(alerts: _sortThreads(updated), unreadCount: 0));
+    _replaceState(
+      state.copyWith(alerts: _sortThreads(updated), unreadCount: 0),
+    );
     final res = await _repo.markAllNotificationsRead();
     if (!res.isSuccess) {
       _replaceState(
         state.copyWith(
-        alerts: previousAlerts,
-        unreadCount: previousUnreadCount,
-        error: res.error ?? 'Failed to mark all as read',
+          alerts: previousAlerts,
+          unreadCount: previousUnreadCount,
+          error: res.error ?? 'Failed to mark all as read',
         ),
       );
     }
@@ -554,9 +553,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     if (!res.isSuccess || res.data == null) {
       _replaceState(
         state.copyWith(
-        isLoading: false,
-        isLoadingMore: false,
-        error: res.error ?? 'Failed to load notifications',
+          isLoading: false,
+          isLoadingMore: false,
+          error: res.error ?? 'Failed to load notifications',
         ),
       );
       return;
@@ -572,13 +571,13 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
 
     _replaceState(
       state.copyWith(
-      alerts: _sortThreads(nextAlerts),
-      nextCursor: response.nextCursor,
-      hasMore: response.nextCursor.isNotEmpty,
-      isLoading: false,
-      isLoadingMore: false,
-      unreadCount: response.unreadCount,
-      clearError: true,
+        alerts: _sortThreads(nextAlerts),
+        nextCursor: response.nextCursor,
+        hasMore: response.nextCursor.isNotEmpty,
+        isLoading: false,
+        isLoadingMore: false,
+        unreadCount: response.unreadCount,
+        clearError: true,
       ),
     );
     await _hydrateThreads(
@@ -606,9 +605,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       userScope: userId,
       args: {'filter': state.filter.name},
     );
-    final cachedAlerts = state.alerts
-        .take(120)
-        .toList(growable: false);
+    final cachedAlerts = state.alerts.take(120).toList(growable: false);
     final cachedQuoteViews = _prunedQuoteViewsForAlerts(
       cachedAlerts,
       current: state.quoteViews,
@@ -631,7 +628,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           ttl: policy.ttl,
           version: policy.version,
           payload: {
-            'alerts': cachedAlerts.map(encodeNotificationForCache)
+            'alerts': cachedAlerts
+                .map(encodeNotificationForCache)
                 .toList(growable: false),
             'quoteViews': cachedQuoteViews.values
                 .map(encodeQuoteNotificationViewForCache)
@@ -659,20 +657,20 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
               .toList(growable: false);
           _replaceState(
             state.copyWith(
-            alerts: remaining,
-            quoteViews: _prunedQuoteViewsForAlerts(
-              remaining,
-              current: state.quoteViews,
-            ),
-            actorViews: _prunedActorViewsForAlerts(
-              remaining,
-              current: state.actorViews,
-            ),
-            contentViews: _prunedContentViewsForAlerts(
-              remaining,
-              current: state.contentViews,
-              quoteViews: state.quoteViews,
-            ),
+              alerts: remaining,
+              quoteViews: _prunedQuoteViewsForAlerts(
+                remaining,
+                current: state.quoteViews,
+              ),
+              actorViews: _prunedActorViewsForAlerts(
+                remaining,
+                current: state.actorViews,
+              ),
+              contentViews: _prunedContentViewsForAlerts(
+                remaining,
+                current: state.contentViews,
+                quoteViews: state.quoteViews,
+              ),
             ),
           );
           return;
@@ -688,20 +686,20 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             .toList(growable: false);
         _replaceState(
           state.copyWith(
-          alerts: remaining,
-          quoteViews: _prunedQuoteViewsForAlerts(
-            remaining,
-            current: state.quoteViews,
-          ),
-          actorViews: _prunedActorViewsForAlerts(
-            remaining,
-            current: state.actorViews,
-          ),
-          contentViews: _prunedContentViewsForAlerts(
-            remaining,
-            current: state.contentViews,
-            quoteViews: state.quoteViews,
-          ),
+            alerts: remaining,
+            quoteViews: _prunedQuoteViewsForAlerts(
+              remaining,
+              current: state.quoteViews,
+            ),
+            actorViews: _prunedActorViewsForAlerts(
+              remaining,
+              current: state.actorViews,
+            ),
+            contentViews: _prunedContentViewsForAlerts(
+              remaining,
+              current: state.contentViews,
+              quoteViews: state.quoteViews,
+            ),
           ),
         );
         return;
@@ -738,14 +736,20 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final sorted = _sortThreads(current);
     _replaceState(
       state.copyWith(
-      alerts: sorted,
-      quoteViews: _prunedQuoteViewsForAlerts(sorted, current: state.quoteViews),
-      actorViews: _prunedActorViewsForAlerts(sorted, current: state.actorViews),
-      contentViews: _prunedContentViewsForAlerts(
-        sorted,
-        current: state.contentViews,
-        quoteViews: state.quoteViews,
-      ),
+        alerts: sorted,
+        quoteViews: _prunedQuoteViewsForAlerts(
+          sorted,
+          current: state.quoteViews,
+        ),
+        actorViews: _prunedActorViewsForAlerts(
+          sorted,
+          current: state.actorViews,
+        ),
+        contentViews: _prunedContentViewsForAlerts(
+          sorted,
+          current: state.contentViews,
+          quoteViews: state.quoteViews,
+        ),
       ),
     );
   }
@@ -932,10 +936,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (pruneToCurrentState) {
         _replaceState(
           state.copyWith(
-          quoteViews: _prunedQuoteViewsForAlerts(
-            state.alerts,
-            current: state.quoteViews,
-          ),
+            quoteViews: _prunedQuoteViewsForAlerts(
+              state.alerts,
+              current: state.quoteViews,
+            ),
           ),
         );
       }
@@ -972,14 +976,14 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         : nextViews;
     _replaceState(
       state.copyWith(
-      quoteViews: resolvedQuoteViews,
-      contentViews: pruneToCurrentState
-          ? _prunedContentViewsForAlerts(
-              state.alerts,
-              current: state.contentViews,
-              quoteViews: resolvedQuoteViews,
-            )
-          : state.contentViews,
+        quoteViews: resolvedQuoteViews,
+        contentViews: pruneToCurrentState
+            ? _prunedContentViewsForAlerts(
+                state.alerts,
+                current: state.contentViews,
+                quoteViews: resolvedQuoteViews,
+              )
+            : state.contentViews,
       ),
     );
     _schedulePersistCurrentPage(userId: userId, generation: generation);
@@ -1011,10 +1015,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (pruneToCurrentState) {
         _replaceState(
           state.copyWith(
-          actorViews: _prunedActorViewsForAlerts(
-            state.alerts,
-            current: state.actorViews,
-          ),
+            actorViews: _prunedActorViewsForAlerts(
+              state.alerts,
+              current: state.actorViews,
+            ),
           ),
         );
       }
@@ -1042,9 +1046,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
     _replaceState(
       state.copyWith(
-      actorViews: pruneToCurrentState
-          ? _prunedActorViewsForAlerts(state.alerts, current: nextViews)
-          : nextViews,
+        actorViews: pruneToCurrentState
+            ? _prunedActorViewsForAlerts(state.alerts, current: nextViews)
+            : nextViews,
       ),
     );
     _schedulePersistCurrentPage(userId: userId, generation: generation);
@@ -1066,11 +1070,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (pruneToCurrentState) {
         _replaceState(
           state.copyWith(
-          contentViews: _prunedContentViewsForAlerts(
-            state.alerts,
-            current: state.contentViews,
-            quoteViews: state.quoteViews,
-          ),
+            contentViews: _prunedContentViewsForAlerts(
+              state.alerts,
+              current: state.contentViews,
+              quoteViews: state.quoteViews,
+            ),
           ),
         );
       }
@@ -1098,22 +1102,19 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
     _replaceState(
       state.copyWith(
-      contentViews: pruneToCurrentState
-          ? _prunedContentViewsForAlerts(
-              state.alerts,
-              current: nextViews,
-              quoteViews: state.quoteViews,
-            )
-          : nextViews,
+        contentViews: pruneToCurrentState
+            ? _prunedContentViewsForAlerts(
+                state.alerts,
+                current: nextViews,
+                quoteViews: state.quoteViews,
+              )
+            : nextViews,
       ),
     );
     _schedulePersistCurrentPage(userId: userId, generation: generation);
   }
 
-  void _replaceState(
-    NotificationsState next, {
-    bool rememberSnapshot = true,
-  }) {
+  void _replaceState(NotificationsState next, {bool rememberSnapshot = true}) {
     state = next;
     if (rememberSnapshot) {
       _rememberSnapshot(_snapshotFromState(next));
@@ -1192,7 +1193,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     if (direct != null) {
       return direct;
     }
-    final source = _filterSnapshots[NotificationsFilter.all] ??
+    final source =
+        _filterSnapshots[NotificationsFilter.all] ??
         ((state.filter == NotificationsFilter.all || state.filter == filter)
             ? _snapshotFromState()
             : null);
@@ -1310,11 +1312,19 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     notification.NotificationThread thread,
     NotificationsFilter filter,
   ) {
-    if (!_isSupportedAlertKind(thread.kind) ||
-        _isHiddenLegacyWorkflowKind(thread.kind)) {
+    if (_isHiddenLegacyWorkflowKind(thread.kind)) {
       return false;
     }
-    if (filter == NotificationsFilter.all) return true;
+    final isIdentityVerification = _isIdentityVerificationThread(thread);
+    if (!_isSupportedAlertKind(thread.kind) && !isIdentityVerification) {
+      return false;
+    }
+    if (filter == NotificationsFilter.all) {
+      return true;
+    }
+    if (isIdentityVerification) {
+      return false;
+    }
     if (filter == NotificationsFilter.likes) {
       return thread.kind ==
           notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
@@ -1373,6 +1383,14 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         thread.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
+  }
+
+  static bool _isIdentityVerificationThread(
+    notification.NotificationThread thread,
+  ) {
+    return thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_SYSTEM &&
+        thread.presentation.messageKey == 'identity_verification';
   }
 
   static bool _isSupportedAlertKind(notification.NotificationKind kind) {

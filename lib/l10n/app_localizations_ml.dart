@@ -106,7 +106,10 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get onboardingDobSubtitle =>
-      'നിങ്ങളുടെ അനുഭവം മെച്ചപ്പെടുത്താൻ നിങ്ങളുടെ ജന്മദിനം ഞങ്ങളെ സഹായിക്കുന്നു';
+      'ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.';
+
+  @override
+  String get minimumAgeRequirement => 'You must be at least 18 to use ViHi.';
 
   @override
   String get selectDate => 'തിയതി തിരഞ്ഞെടുക്കുക';
@@ -413,17 +416,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get cameraAccessMessage =>
-      'നിങ്ങളുടെ പ്രൊഫൈൽ ഫോട്ടോ എടുക്കുന്നതിന് ViHi-ക്ക് ക്യാമറ ആക്സസ് ആവശ്യമാണ്. ഇത് മറ്റുള്ളവർക്ക് നിങ്ങളെ തിരിച്ചറിയാൻ സഹായിക്കും.';
+      'ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'പ്രൊഫൈൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ViHi-ക്ക് ഫോട്ടോകളിലേക്ക് ആക്സസ് ആവശ്യമാണ്. ഇത് മറ്റുള്ളവർക്ക് നിങ്ങളെ തിരിച്ചറിയാൻ സഹായിക്കും.';
-
-  @override
-  String get allowAccess => 'അനുമതി നൽകുക';
-
-  @override
-  String get notNow => 'ഇപ്പോൾ വേണ്ട';
+      'ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.';
 
   @override
   String get openSettings => 'ക്രമീകരണങ്ങൾ തുറക്കുക';
@@ -441,16 +438,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get photosDisabledMessage =>
       'ഫോട്ടോ ലൈബ്രറി ആക്സസ് പ്രവർത്തനരഹିതമാണ്. ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ദയവായി ക്രമീകരണങ്ങളിൽ ഇത് സജീവമാക്കുക.';
-
-  @override
-  String get allowVihiCameraGallery =>
-      'ഈ ഉപകരണത്തിലെ ക്യാമറയും ഗാലറിയും ആക്സസ് ചെയ്യാൻ ViHi-യെ അനുവദിക്കണോ?';
-
-  @override
-  String get allowAllTheTime => 'എപ്പോഴും അനുവദിക്കുക';
-
-  @override
-  String get allowOnlyWhileUsing => 'ആപ്പ് ഉപയോഗിക്കുമ്പോൾ മാത്രം അനുവദിക്കുക';
 
   @override
   String get deny => 'നിരസിക്കുക';
@@ -2035,7 +2022,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട സന്ദേശങ്ങൾ, ബിഡുകൾ, പ്രവർത്തനങ്ങൾ എന്നിവ അറിയാൻ അറിയിപ്പുകൾ ഓണാക്കുക.';
+      'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -2043,7 +2030,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get permissionMicrophonePrimerMessage =>
-      'വോയ്സ്ഓവർ റെക്കോർഡ് ചെയ്യാനും ശബ്ദത്തോടെ വീഡിയോ പകർത്താനും മൈക്രോഫോൺ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your microphone when you record voiceovers or videos with sound.';
 
   @override
   String get permissionMicrophonePrimerFooter =>
@@ -2051,18 +2038,18 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get permissionPhotosPrimerMessage =>
-      'ഉള്ളടക്കം പങ്കിടാനോ അപ്ഡേറ്റ് ചെയ്യാനോ ആഗ്രഹിക്കുമ്പോൾ നിങ്ങളുടെ ലൈബ്രറിയിലെ ഫോട്ടോകളും വീഡിയോകളും കാണാൻ ഫോട്ടോ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.';
 
   @override
   String get permissionCameraPrimerMessage =>
-      'പുതിയ ഉള്ളടക്കം സൃഷ്ടിക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുമ്പോഴെല്ലാം ViHi ൽ ഫോട്ടോകളും വീഡിയോകളും പകർത്താൻ ക്യാമറ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your camera so you can capture photos and videos when you choose to create content.';
 
   @override
   String get permissionLocationTitle => 'ലൊക്കേഷൻ ആക്സസ്';
 
   @override
   String get permissionLocationPrimerMessage =>
-      'പോസ്റ്റുകൾ ടാഗ് ചെയ്യാനും സമീപമുള്ള പൊരുത്തങ്ങൾ മെച്ചപ്പെടുത്താനും ലൊക്കേഷൻ അടിസ്ഥാനത്തിലുള്ള സൗകര്യങ്ങൾ ഉപയോഗിക്കാനും ലൊക്കേഷൻ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.';
 
   @override
   String get permissionMicrophoneBlockedTitle => 'മൈക്രോഫോൺ പ്രവർത്തനരഹിതമാണ്';
@@ -2077,7 +2064,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get mediaPickerPermissionMessage =>
-      'നിങ്ങളുടെ ലൈബ്രറിയിലെ ഫോട്ടോകളും വീഡിയോകളും കാണാൻ ഫോട്ടോ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your photo library so you can browse photos and videos.';
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
@@ -2088,7 +2075,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get cameraScreenPermissionMessage =>
-      'ViHi ൽ ഫോട്ടോകളും വീഡിയോകളും പകർത്താൻ ക്യാമറ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your camera so you can capture photos and videos in ViHi.';
 
   @override
   String mediaPickerSelectedCount(int count) {
@@ -2236,6 +2223,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get verificationStatusCheckingResult => 'Checking result';
 
   @override
+  String get verificationStatusChecking => 'Checking';
+
+  @override
   String get verificationStatusDigiLocker => 'DigiLocker';
 
   @override
@@ -2262,19 +2252,25 @@ class AppLocalizationsMl extends AppLocalizations {
       'A quick video check before you place quotes.';
 
   @override
+  String get identityRetryAfterCooldown => 'Try again after the cooldown.';
+
+  @override
   String get identityVerifySelfie => 'Verify selfie';
 
   @override
   String get identityAadhaarVerificationTitle => 'Aadhaar verification';
 
   @override
+  String get identityCompleteSelfieFirst =>
+      'Complete selfie verification first.';
+
+  @override
   String get identityAadhaarRequiredNowSubtitle =>
       'Required now to keep quoting safely.';
 
   @override
-  String identityAadhaarLaterSubtitle(int count) {
-    return 'Secure DigiLocker check after $count completed gigs.';
-  }
+  String get identityAadhaarLaterSubtitle =>
+      'Secure DigiLocker check after your completed-gig milestone.';
 
   @override
   String get identityVerifyAadhaar => 'Verify Aadhaar';
@@ -2296,13 +2292,89 @@ class AppLocalizationsMl extends AppLocalizations {
       'Your identity checks are complete. Your profile can show the verified badge.';
 
   @override
-  String identityOverviewSelfieMessage(int count) {
-    return 'You can place quotes now. Aadhaar verification is needed after $count completed gigs.';
-  }
+  String get identityOverviewSelfieMessage =>
+      'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.';
 
   @override
   String get identityOverviewRequiredMessage =>
       'Complete a quick selfie check before placing your first quote.';
+
+  @override
+  String get identityOverviewAadhaarProcessingTitle =>
+      'Aadhaar verification in progress';
+
+  @override
+  String get identityOverviewAadhaarProcessingMessage =>
+      'We are checking your Aadhaar verification result.';
+
+  @override
+  String get identityOverviewAadhaarFailedTitle =>
+      'Aadhaar verification failed';
+
+  @override
+  String get identityOverviewAadhaarFailedMessage =>
+      'Try Aadhaar verification again to continue quoting.';
+
+  @override
+  String get identityOverviewAadhaarRequiredTitle =>
+      'Aadhaar verification required';
+
+  @override
+  String get identityOverviewAadhaarRequiredMessage =>
+      'Complete Aadhaar verification to keep quoting.';
+
+  @override
+  String get identityOverviewSelfieProcessingTitle =>
+      'Selfie verification in progress';
+
+  @override
+  String get identityOverviewSelfieProcessingMessage =>
+      'We are checking your selfie verification result.';
+
+  @override
+  String get identityOverviewSelfieCooldownTitle => 'Selfie retry cooldown';
+
+  @override
+  String get identityOverviewSelfieCooldownMessage =>
+      'Please wait before trying selfie verification again.';
+
+  @override
+  String get identityOverviewSelfieFailedTitle => 'Selfie verification failed';
+
+  @override
+  String get identityOverviewSelfieFailedMessage =>
+      'Try the selfie check again to continue.';
+
+  @override
+  String get identitySelfieVerifiedSubtitle => 'Selfie verification complete.';
+
+  @override
+  String get identitySelfieCheckingSubtitle =>
+      'Checking your selfie verification.';
+
+  @override
+  String get identitySelfieCooldownSubtitle =>
+      'You can retry selfie verification after the cooldown.';
+
+  @override
+  String get identitySelfieFailedSubtitle =>
+      'Selfie verification needs another attempt.';
+
+  @override
+  String get identityAadhaarVerifiedSubtitle =>
+      'Aadhaar verification complete.';
+
+  @override
+  String get identityAadhaarCheckingSubtitle =>
+      'Checking your Aadhaar verification.';
+
+  @override
+  String get identityAadhaarFailedSubtitle =>
+      'Aadhaar verification needs another attempt.';
+
+  @override
+  String get identityAadhaarLockedSubtitle =>
+      'Complete selfie verification before Aadhaar.';
 
   @override
   String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
@@ -2344,6 +2416,10 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get selfieStageCheckingVideo => 'Checking video';
+
+  @override
+  String get selfieProcessingAsyncMessage =>
+      'You can leave this screen while we process your selfie verification.';
 
   @override
   String get selfieStageUploadingSecurely => 'Uploading securely';
@@ -2834,7 +2910,10 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get onboardingDobSubtitle =>
-      'നിങ്ങളുടെ അനുഭവം മെച്ചപ്പെടുത്താൻ നിങ്ങളുടെ ജന്മദിനം ഞങ്ങളെ സഹായിക്കുന്നു';
+      'ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.';
+
+  @override
+  String get minimumAgeRequirement => 'You must be at least 18 to use ViHi.';
 
   @override
   String get selectDate => 'തിയതി തിരഞ്ഞെടുക്കുക';
@@ -3141,17 +3220,11 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get cameraAccessMessage =>
-      'നിങ്ങളുടെ പ്രൊഫൈൽ ഫോട്ടോ എടുക്കുന്നതിന് ViHi-ക്ക് ക്യാമറ ആക്സസ് ആവശ്യമാണ്. ഇത് മറ്റുള്ളവർക്ക് നിങ്ങളെ തിരിച്ചറിയാൻ സഹായിക്കും.';
+      'ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'പ്രൊഫൈൽ ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ViHi-ക്ക് ഫോട്ടോകളിലേക്ക് ആക്സസ് ആവശ്യമാണ്. ഇത് മറ്റുള്ളവർക്ക് നിങ്ങളെ തിരിച്ചറിയാൻ സഹായിക്കും.';
-
-  @override
-  String get allowAccess => 'അനുമതി നൽകുക';
-
-  @override
-  String get notNow => 'ഇപ്പോൾ വേണ്ട';
+      'ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.';
 
   @override
   String get openSettings => 'ക്രമീകരണങ്ങൾ തുറക്കുക';
@@ -3169,16 +3242,6 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
   @override
   String get photosDisabledMessage =>
       'ഫോട്ടോ ലൈബ്രറി ആക്സസ് പ്രവർത്തനരഹିതമാണ്. ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ദയവായി ക്രമീകരണങ്ങളിൽ ഇത് സജീവമാക്കുക.';
-
-  @override
-  String get allowVihiCameraGallery =>
-      'ഈ ഉപകരണത്തിലെ ക്യാമറയും ഗാലറിയും ആക്സസ് ചെയ്യാൻ ViHi-യെ അനുവദിക്കണോ?';
-
-  @override
-  String get allowAllTheTime => 'എപ്പോഴും അനുവദിക്കുക';
-
-  @override
-  String get allowOnlyWhileUsing => 'ആപ്പ് ഉപയോഗിക്കുമ്പോൾ മാത്രം അനുവദിക്കുക';
 
   @override
   String get deny => 'നിരസിക്കുക';
@@ -4763,7 +4826,7 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട സന്ദേശങ്ങൾ, ബിഡുകൾ, പ്രവർത്തനങ്ങൾ എന്നിവ അറിയാൻ അറിയിപ്പുകൾ ഓണാക്കുക.';
+      'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -4771,7 +4834,7 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get permissionMicrophonePrimerMessage =>
-      'വോയ്സ്ഓവർ റെക്കോർഡ് ചെയ്യാനും ശബ്ദത്തോടെ വീഡിയോ പകർത്താനും മൈക്രോഫോൺ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your microphone when you record voiceovers or videos with sound.';
 
   @override
   String get permissionMicrophonePrimerFooter =>
@@ -4779,18 +4842,18 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get permissionPhotosPrimerMessage =>
-      'ഉള്ളടക്കം പങ്കിടാനോ അപ്ഡേറ്റ് ചെയ്യാനോ ആഗ്രഹിക്കുമ്പോൾ നിങ്ങളുടെ ലൈബ്രറിയിലെ ഫോട്ടോകളും വീഡിയോകളും കാണാൻ ഫോട്ടോ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.';
 
   @override
   String get permissionCameraPrimerMessage =>
-      'പുതിയ ഉള്ളടക്കം സൃഷ്ടിക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുമ്പോഴെല്ലാം ViHi ൽ ഫോട്ടോകളും വീഡിയോകളും പകർത്താൻ ക്യാമറ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your camera so you can capture photos and videos when you choose to create content.';
 
   @override
   String get permissionLocationTitle => 'ലൊക്കേഷൻ ആക്സസ്';
 
   @override
   String get permissionLocationPrimerMessage =>
-      'പോസ്റ്റുകൾ ടാഗ് ചെയ്യാനും സമീപമുള്ള പൊരുത്തങ്ങൾ മെച്ചപ്പെടുത്താനും ലൊക്കേഷൻ അടിസ്ഥാനത്തിലുള്ള സൗകര്യങ്ങൾ ഉപയോഗിക്കാനും ലൊക്കേഷൻ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.';
 
   @override
   String get permissionMicrophoneBlockedTitle => 'മൈക്രോഫോൺ പ്രവർത്തനരഹിതമാണ്';
@@ -4805,7 +4868,7 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get mediaPickerPermissionMessage =>
-      'നിങ്ങളുടെ ലൈബ്രറിയിലെ ഫോട്ടോകളും വീഡിയോകളും കാണാൻ ഫോട്ടോ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your photo library so you can browse photos and videos.';
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
@@ -4816,7 +4879,7 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get cameraScreenPermissionMessage =>
-      'ViHi ൽ ഫോട്ടോകളും വീഡിയോകളും പകർത്താൻ ക്യാമറ ആക്സസ് അനുവദിക്കുക.';
+      'ViHi uses your camera so you can capture photos and videos in ViHi.';
 
   @override
   String mediaPickerSelectedCount(int count) {
@@ -4964,6 +5027,9 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
   String get verificationStatusCheckingResult => 'Checking result';
 
   @override
+  String get verificationStatusChecking => 'Checking';
+
+  @override
   String get verificationStatusDigiLocker => 'DigiLocker';
 
   @override
@@ -4990,19 +5056,25 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
       'A quick video check before you place quotes.';
 
   @override
+  String get identityRetryAfterCooldown => 'Try again after the cooldown.';
+
+  @override
   String get identityVerifySelfie => 'Verify selfie';
 
   @override
   String get identityAadhaarVerificationTitle => 'Aadhaar verification';
 
   @override
+  String get identityCompleteSelfieFirst =>
+      'Complete selfie verification first.';
+
+  @override
   String get identityAadhaarRequiredNowSubtitle =>
       'Required now to keep quoting safely.';
 
   @override
-  String identityAadhaarLaterSubtitle(int count) {
-    return 'Secure DigiLocker check after $count completed gigs.';
-  }
+  String get identityAadhaarLaterSubtitle =>
+      'Secure DigiLocker check after your completed-gig milestone.';
 
   @override
   String get identityVerifyAadhaar => 'Verify Aadhaar';
@@ -5024,13 +5096,89 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
       'Your identity checks are complete. Your profile can show the verified badge.';
 
   @override
-  String identityOverviewSelfieMessage(int count) {
-    return 'You can place quotes now. Aadhaar verification is needed after $count completed gigs.';
-  }
+  String get identityOverviewSelfieMessage =>
+      'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.';
 
   @override
   String get identityOverviewRequiredMessage =>
       'Complete a quick selfie check before placing your first quote.';
+
+  @override
+  String get identityOverviewAadhaarProcessingTitle =>
+      'Aadhaar verification in progress';
+
+  @override
+  String get identityOverviewAadhaarProcessingMessage =>
+      'We are checking your Aadhaar verification result.';
+
+  @override
+  String get identityOverviewAadhaarFailedTitle =>
+      'Aadhaar verification failed';
+
+  @override
+  String get identityOverviewAadhaarFailedMessage =>
+      'Try Aadhaar verification again to continue quoting.';
+
+  @override
+  String get identityOverviewAadhaarRequiredTitle =>
+      'Aadhaar verification required';
+
+  @override
+  String get identityOverviewAadhaarRequiredMessage =>
+      'Complete Aadhaar verification to keep quoting.';
+
+  @override
+  String get identityOverviewSelfieProcessingTitle =>
+      'Selfie verification in progress';
+
+  @override
+  String get identityOverviewSelfieProcessingMessage =>
+      'We are checking your selfie verification result.';
+
+  @override
+  String get identityOverviewSelfieCooldownTitle => 'Selfie retry cooldown';
+
+  @override
+  String get identityOverviewSelfieCooldownMessage =>
+      'Please wait before trying selfie verification again.';
+
+  @override
+  String get identityOverviewSelfieFailedTitle => 'Selfie verification failed';
+
+  @override
+  String get identityOverviewSelfieFailedMessage =>
+      'Try the selfie check again to continue.';
+
+  @override
+  String get identitySelfieVerifiedSubtitle => 'Selfie verification complete.';
+
+  @override
+  String get identitySelfieCheckingSubtitle =>
+      'Checking your selfie verification.';
+
+  @override
+  String get identitySelfieCooldownSubtitle =>
+      'You can retry selfie verification after the cooldown.';
+
+  @override
+  String get identitySelfieFailedSubtitle =>
+      'Selfie verification needs another attempt.';
+
+  @override
+  String get identityAadhaarVerifiedSubtitle =>
+      'Aadhaar verification complete.';
+
+  @override
+  String get identityAadhaarCheckingSubtitle =>
+      'Checking your Aadhaar verification.';
+
+  @override
+  String get identityAadhaarFailedSubtitle =>
+      'Aadhaar verification needs another attempt.';
+
+  @override
+  String get identityAadhaarLockedSubtitle =>
+      'Complete selfie verification before Aadhaar.';
 
   @override
   String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
@@ -5072,6 +5220,10 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get selfieStageCheckingVideo => 'Checking video';
+
+  @override
+  String get selfieProcessingAsyncMessage =>
+      'You can leave this screen while we process your selfie verification.';
 
   @override
   String get selfieStageUploadingSecurely => 'Uploading securely';

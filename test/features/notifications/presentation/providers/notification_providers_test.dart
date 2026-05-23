@@ -97,8 +97,9 @@ class _DelayedNotificationRepository extends NotificationRepository {
   _DelayedNotificationRepository({
     required List<notification.ListNotificationsResponse> immediateResponses,
     required this.delayedResponse,
-  }) : _immediateResponses =
-           List<notification.ListNotificationsResponse>.from(immediateResponses),
+  }) : _immediateResponses = List<notification.ListNotificationsResponse>.from(
+         immediateResponses,
+       ),
        super(_NoopTransport());
 
   final List<notification.ListNotificationsResponse> _immediateResponses;
@@ -587,93 +588,165 @@ void main() {
     expect(state.alerts.single.id, 'like-1');
   });
 
-  test('bootstrap refreshes follow actor relationship from hydration', () async {
-    final repo = _FakeNotificationRepository(
-      listResponses: [
-        notification.ListNotificationsResponse(
-          notifications: [
-            notification.NotificationThread(
-              id: 'follow-1',
-              kind: notification
-                  .NotificationKind
-                  .NOTIFICATION_KIND_FOLLOW_RECEIVED,
-              state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-              presentation: notification.NotificationPresentation(
-                messageKey: 'follow_received',
-                actorPreviews: [
-                  notification.NotificationActor(
-                    userId: 'actor-1',
-                    username: 'maya.chen',
-                    displayName: 'Maya Chen',
-                    avatarUrl: 'https://cdn.example.com/maya.png',
-                  ),
-                ],
-                groupedCount: 1,
-                lastActivityAt: Int64(1730000000),
+  test(
+    'bootstrap includes identity verification system alerts in All',
+    () async {
+      final repo = _FakeNotificationRepository(
+        listResponses: [
+          notification.ListNotificationsResponse(
+            notifications: [
+              notification.NotificationThread(
+                id: 'identity-1',
+                kind: notification.NotificationKind.NOTIFICATION_KIND_SYSTEM,
+                state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+                presentation: notification.NotificationPresentation(
+                  messageKey: 'identity_verification',
+                  headline: 'Congratulations, your selfie is verified',
+                  snippet: 'You can now quote on gigs safely.',
+                  groupedCount: 1,
+                  lastActivityAt: Int64(1730000000),
+                ),
+                createdAt: Int64(1730000000),
+                updatedAt: Int64(1730000000),
               ),
-              navigationTarget: notification.AlertNavigationTarget(
-                routeType: notification
-                    .AlertRouteTargetType
-                    .ALERT_ROUTE_TARGET_TYPE_PROFILE,
-                userId: 'actor-1',
-              ),
-              createdAt: Int64(1730000000),
-              updatedAt: Int64(1730000000),
-            ),
-          ],
-          unreadCount: 1,
-        ),
-      ],
-    );
-    final hydrationRepo = _FakeNotificationHydrationRepository(
-      actorViews: [
-        NotificationActorView(
-          userId: 'actor-1',
-          displayName: 'Maya Chen',
-          avatarUrl: 'https://cdn.example.com/maya.png',
-          isFollowing: true,
-        ),
-      ],
-    );
+            ],
+            unreadCount: 1,
+          ),
+        ],
+      );
 
-    final container = ProviderContainer(
-      overrides: [
-        authStateProvider.overrideWith(
-          () => _StaticAuthNotifier(
-            AuthState(
-              status: AuthStatus.authenticated,
-              user: User(id: 'viewer-1', username: 'viewer'),
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1', username: 'viewer'),
+              ),
             ),
           ),
-        ),
-        notificationsRealtimeSessionProvider.overrideWith(
-          () => _TestNotificationsRealtimeNotifier(
-            const NotificationsRealtimeState(),
+          notificationsRealtimeSessionProvider.overrideWith(
+            () => _TestNotificationsRealtimeNotifier(
+              const NotificationsRealtimeState(),
+            ),
           ),
-        ),
-        notificationRepositoryProvider.overrideWithValue(repo),
-        notificationHydrationRepositoryProvider.overrideWithValue(
-          hydrationRepo,
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+          notificationRepositoryProvider.overrideWithValue(repo),
+          notificationHydrationRepositoryProvider.overrideWithValue(
+            _FakeNotificationHydrationRepository(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    final subscription = container.listen<NotificationsState>(
-      notificationsNotifierProvider,
-      (previous, next) {},
-      fireImmediately: true,
-    );
-    addTearDown(subscription.close);
+      final subscription = container.listen<NotificationsState>(
+        notificationsNotifierProvider,
+        (previous, next) {},
+        fireImmediately: true,
+      );
+      addTearDown(subscription.close);
 
-    await _pumpAsync();
+      await _pumpAsync();
 
-    final state = subscription.read();
-    expect(hydrationRepo.actorRequests, [
-      ['actor-1'],
-    ]);
-    expect(state.actorViews['actor-1']?.isFollowing, isTrue);
-  });
+      final state = subscription.read();
+      expect(repo.listCalls, 1);
+      expect(state.alerts.single.id, 'identity-1');
+      expect(
+        state.alerts.single.presentation.messageKey,
+        'identity_verification',
+      );
+    },
+  );
+
+  test(
+    'bootstrap refreshes follow actor relationship from hydration',
+    () async {
+      final repo = _FakeNotificationRepository(
+        listResponses: [
+          notification.ListNotificationsResponse(
+            notifications: [
+              notification.NotificationThread(
+                id: 'follow-1',
+                kind: notification
+                    .NotificationKind
+                    .NOTIFICATION_KIND_FOLLOW_RECEIVED,
+                state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+                presentation: notification.NotificationPresentation(
+                  messageKey: 'follow_received',
+                  actorPreviews: [
+                    notification.NotificationActor(
+                      userId: 'actor-1',
+                      username: 'maya.chen',
+                      displayName: 'Maya Chen',
+                      avatarUrl: 'https://cdn.example.com/maya.png',
+                    ),
+                  ],
+                  groupedCount: 1,
+                  lastActivityAt: Int64(1730000000),
+                ),
+                navigationTarget: notification.AlertNavigationTarget(
+                  routeType: notification
+                      .AlertRouteTargetType
+                      .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+                  userId: 'actor-1',
+                ),
+                createdAt: Int64(1730000000),
+                updatedAt: Int64(1730000000),
+              ),
+            ],
+            unreadCount: 1,
+          ),
+        ],
+      );
+      final hydrationRepo = _FakeNotificationHydrationRepository(
+        actorViews: [
+          NotificationActorView(
+            userId: 'actor-1',
+            displayName: 'Maya Chen',
+            avatarUrl: 'https://cdn.example.com/maya.png',
+            isFollowing: true,
+          ),
+        ],
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1', username: 'viewer'),
+              ),
+            ),
+          ),
+          notificationsRealtimeSessionProvider.overrideWith(
+            () => _TestNotificationsRealtimeNotifier(
+              const NotificationsRealtimeState(),
+            ),
+          ),
+          notificationRepositoryProvider.overrideWithValue(repo),
+          notificationHydrationRepositoryProvider.overrideWithValue(
+            hydrationRepo,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final subscription = container.listen<NotificationsState>(
+        notificationsNotifierProvider,
+        (previous, next) {},
+        fireImmediately: true,
+      );
+      addTearDown(subscription.close);
+
+      await _pumpAsync();
+
+      final state = subscription.read();
+      expect(hydrationRepo.actorRequests, [
+        ['actor-1'],
+      ]);
+      expect(state.actorViews['actor-1']?.isFollowing, isTrue);
+    },
+  );
 
   test('notificationsUnreadCountProvider reads realtime session only', () {
     final container = ProviderContainer(

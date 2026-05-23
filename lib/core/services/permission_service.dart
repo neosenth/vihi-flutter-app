@@ -132,19 +132,12 @@ class PermissionService {
     }
 
     if (!context.mounted) return PermissionRequestOutcome.denied;
-    final shouldRequest = await PermissionPrimerDialog.show(
+    await PermissionPrimerDialog.show(
       context,
       config: _primerConfig(context, kind),
       barrierDismissible: false,
     );
-
-    if (!shouldRequest) {
-      if (respectCooldown) {
-        await PermissionPreferences.setLastDeniedAt(storageKey);
-      }
-      onDenied?.call();
-      return PermissionRequestOutcome.deferred;
-    }
+    if (!context.mounted) return PermissionRequestOutcome.denied;
 
     final granted = await _requestSystemPermission(kind);
     if (granted) {
@@ -191,8 +184,7 @@ class PermissionService {
     if (!openedSettings) {
       return false;
     }
-    await openAppSettings();
-    return true;
+    return openAppSettings();
   }
 
   static PermissionPrimerDialogConfig _primerConfig(
@@ -205,8 +197,7 @@ class PermissionService {
         return PermissionPrimerDialogConfig(
           title: l10n.notificationPermission,
           message: l10n.permissionNotificationPrimerMessage,
-          confirmLabel: l10n.allowAccess,
-          cancelLabel: l10n.notNow,
+          confirmLabel: l10n.continueButton,
           footer: l10n.permissionNotificationPrimerFooter,
           icon: primerIconForKind('notification'),
           variant: PermissionPrimerVariant.spotlight,
@@ -216,8 +207,7 @@ class PermissionService {
         return PermissionPrimerDialogConfig(
           title: l10n.microphonePermission,
           message: l10n.permissionMicrophonePrimerMessage,
-          confirmLabel: l10n.allowAccess,
-          cancelLabel: l10n.notNow,
+          confirmLabel: l10n.continueButton,
           footer: l10n.permissionMicrophonePrimerFooter,
           icon: primerIconForKind('microphone'),
           variant: PermissionPrimerVariant.spotlight,
@@ -227,8 +217,7 @@ class PermissionService {
         return PermissionPrimerDialogConfig(
           title: l10n.photoLibraryAccess,
           message: l10n.permissionPhotosPrimerMessage,
-          confirmLabel: l10n.allowAccess,
-          cancelLabel: l10n.notNow,
+          confirmLabel: l10n.continueButton,
           icon: primerIconForKind('photos'),
           accentColor: AppColors.primary,
         );
@@ -236,8 +225,7 @@ class PermissionService {
         return PermissionPrimerDialogConfig(
           title: l10n.cameraAccess,
           message: l10n.permissionCameraPrimerMessage,
-          confirmLabel: l10n.allowAccess,
-          cancelLabel: l10n.notNow,
+          confirmLabel: l10n.continueButton,
           icon: primerIconForKind('camera'),
           accentColor: AppColors.primary,
         );
@@ -245,8 +233,7 @@ class PermissionService {
         return PermissionPrimerDialogConfig(
           title: l10n.permissionLocationTitle,
           message: l10n.permissionLocationPrimerMessage,
-          confirmLabel: l10n.allowAccess,
-          cancelLabel: l10n.notNow,
+          confirmLabel: l10n.continueButton,
           icon: primerIconForKind('location'),
           accentColor: AppColors.primary,
         );

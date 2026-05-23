@@ -243,6 +243,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         resolvedPrice <= 0 && _isQuotePricePending(item, quoteView);
     final badgeLabels = _quoteBadgeLabels(context, quoteView, item);
 
+    final thumbnail = _thumbnail(state, item, quoteView: quoteView);
+
     return VihiPressable(
       borderRadius: BorderRadius.circular(24),
       onTap: () => _openQuoteDetail(item),
@@ -353,8 +355,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   _pricePill(priceLabel, isSkeleton: isPricePending),
-                  const SizedBox(height: 8),
-                  _thumbnail(state, item, quoteView: quoteView),
+                  if (thumbnail != null) ...[
+                    const SizedBox(height: 8),
+                    thumbnail,
+                  ],
                 ],
               ),
             ),
@@ -383,6 +387,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final isFollowing = isSingleFollow ? actorView?.isFollowing : null;
     final followActionBusy = _followActionInFlight.contains(item.id);
     final message = _activityMessage(context, state, item);
+    final canOpenActorProfile = primaryActorId.isNotEmpty && !_isSystem(item);
 
     return VihiPressable(
       borderRadius: BorderRadius.circular(20),
@@ -408,13 +413,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               );
             } else if (isGroupedFollow) {
               trailing = null;
-            } else {
+            } else if (_shouldShowActivityThumbnail(item)) {
               trailing = _thumbnail(
                 state,
                 item,
                 quoteView: null,
                 compact: true,
               );
+            } else {
+              trailing = null;
             }
 
             return Column(
@@ -423,11 +430,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _openPrimaryActorProfile(item),
-                      child: _leadingAvatar(state, item, radius: 27),
-                    ),
+                    if (canOpenActorProfile)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _openPrimaryActorProfile(item),
+                        child: _leadingVisual(state, item, radius: 27),
+                      )
+                    else
+                      _leadingVisual(state, item, radius: 27),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -583,6 +593,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return;
     }
 
+    if (_opensIdentityVerification(item)) {
+      context.push(AppRoutes.identityVerification);
+      return;
+    }
+
     if (!item.hasNavigationTarget()) {
       return;
     }
@@ -618,6 +633,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .ALERT_ROUTE_TARGET_TYPE_UNSPECIFIED:
         return;
     }
+  }
+
+  bool _opensIdentityVerification(notification.NotificationThread item) {
+    return item.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_SYSTEM &&
+        item.presentation.messageKey == 'identity_verification';
   }
 
   Future<void> _openQuoteDetail(notification.NotificationThread item) async {
@@ -716,6 +737,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
+  Widget _leadingVisual(
+    NotificationsState state,
+    notification.NotificationThread item, {
+    required double radius,
+    bool forceSingle = false,
+  }) {
+    if (_isSystem(item)) {
+      return _systemAvatar(item, radius: radius);
+    }
+    return _leadingAvatar(
+      state,
+      item,
+      radius: radius,
+      forceSingle: forceSingle,
+    );
+  }
+
   Widget _leadingAvatar(
     NotificationsState state,
     notification.NotificationThread item, {
@@ -744,6 +782,28 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _systemAvatar(
+    notification.NotificationThread item, {
+    required double radius,
+  }) {
+    final isIdentityVerification = _opensIdentityVerification(item);
+    final color = isIdentityVerification
+        ? AppColors.success
+        : AppColors.primary;
+    return CircleAvatar(
+      key: ValueKey<String>('notification-system-leading:${item.id}'),
+      radius: radius,
+      backgroundColor: color.withValues(alpha: 0.12),
+      child: Icon(
+        isIdentityVerification
+            ? Icons.verified_user_outlined
+            : Icons.notifications_none_rounded,
+        color: color,
+        size: radius * 1.05,
       ),
     );
   }
@@ -778,7 +838,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _thumbnail(
+  Widget? _thumbnail(
     NotificationsState state,
     notification.NotificationThread item, {
     required gigv1.QuoteNotificationView? quoteView,
@@ -804,50 +864,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       resolvedContentThumbnailUrl: contentThumbnailUrl,
     );
 
-    Widget child;
     if (resolved == null) {
-      child = isPending
+      return isPending
           ? _thumbnailSkeleton(item.id, width: width, height: height)
-          : Container(
-              key: ValueKey<String>(
-                'notification-trailing-thumbnail:${item.id}',
-              ),
-              width: width,
-              height: height,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(Icons.image_outlined, color: Colors.white),
-            );
-    } else {
-      child = ClipRRect(
-        key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
-        borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Image(
-            key: ValueKey<String>('notification-thumbnail:$resolved'),
-            image: VihiImage.provider(resolved),
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-              if (wasSynchronouslyLoaded || frame != null) {
-                return child;
-              }
-              return _thumbnailSkeleton(item.id, width: width, height: height);
-            },
-            errorBuilder: (context, error, stackTrace) => Container(
-              color: AppColors.border,
-              alignment: Alignment.center,
-              child: const Icon(Icons.image_not_supported_outlined),
-            ),
+          : null;
+    }
+
+    final child = ClipRRect(
+      key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Image(
+          key: ValueKey<String>('notification-thumbnail:$resolved'),
+          image: VihiImage.provider(resolved),
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+            if (wasSynchronouslyLoaded || frame != null) {
+              return child;
+            }
+            return _thumbnailSkeleton(item.id, width: width, height: height);
+          },
+          errorBuilder: (context, error, stackTrace) => Container(
+            color: AppColors.border,
+            alignment: Alignment.center,
+            child: const Icon(Icons.image_not_supported_outlined),
           ),
         ),
-      );
-    }
+      ),
+    );
 
     if (!_hasThumbnailTarget(item)) {
       return child;
@@ -871,6 +918,38 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             notification
                 .AlertRouteTargetType
                 .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL;
+  }
+
+  bool _shouldShowActivityThumbnail(notification.NotificationThread item) {
+    if (_isSystem(item) ||
+        item.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED ||
+        _isQuoteThread(item)) {
+      return false;
+    }
+    if (item.hasNavigationTarget() &&
+        item.navigationTarget.routeType ==
+            notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO) {
+      return true;
+    }
+    return _isContentActivityKind(item.kind) &&
+        item.hasMedia() &&
+        item.media.thumbnailUrl.trim().isNotEmpty;
+  }
+
+  bool _isContentActivityKind(notification.NotificationKind kind) {
+    switch (kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
+      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
+        return true;
+      default:
+        return false;
+    }
   }
 
   Widget _pricePill(String label, {bool isSkeleton = false}) {
@@ -994,6 +1073,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
 
     switch (item.presentation.messageKey) {
+      case 'identity_verification':
+        final headline = item.presentation.headline.trim().isNotEmpty
+            ? item.presentation.headline.trim()
+            : context.l10n.identityVerificationTitle;
+        return _ActivityMessage(
+          primary: TextSpan(text: headline, style: boldStyle),
+          secondary: snippet.isEmpty
+              ? TextSpan(children: [timeSpan])
+              : TextSpan(
+                  children: [
+                    TextSpan(text: snippet, style: secondaryStyle),
+                    timeSpan,
+                  ],
+                ),
+        );
       case 'social_like':
         if (!hasActorPhrase) {
           return _ActivityMessage(
@@ -1422,6 +1516,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
+  }
+
+  bool _isSystem(notification.NotificationThread item) {
+    return item.kind == notification.NotificationKind.NOTIFICATION_KIND_SYSTEM;
   }
 
   bool _isGrouped(notification.NotificationThread item) {

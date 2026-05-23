@@ -40,11 +40,11 @@ class AppConfig {
   /// Production configuration
   static const AppConfig production = AppConfig(
     environment: Environment.production,
-    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: false,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://dev.vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://vihi.neosenth.com',
   );
 
   bool get isDevelopment => environment == Environment.development;
@@ -64,16 +64,22 @@ bool _parseLogApiRequestsFromEnv() {
   return fromDefine == '1' || fromDefine == 'true' || fromDefine == 'yes';
 }
 
-String _readConfigValue(String key) {
-  final fromDotenv = dotenv.env[key]?.trim();
-  if (fromDotenv != null && fromDotenv.isNotEmpty) {
-    return fromDotenv;
+String _readConfigValue(String key, {bool includeDotenv = true}) {
+  final fromDefine = String.fromEnvironment(key, defaultValue: '').trim();
+  if (fromDefine.isNotEmpty) {
+    return fromDefine;
   }
-  return String.fromEnvironment(key, defaultValue: '').trim();
+  if (!includeDotenv) {
+    return '';
+  }
+  return dotenv.env[key]?.trim() ?? '';
 }
 
 Environment _resolveEnvironment() {
-  final value = _readConfigValue('APP_ENV').toLowerCase();
+  final value = _readConfigValue(
+    'APP_ENV',
+    includeDotenv: !kReleaseMode,
+  ).toLowerCase();
   switch (value) {
     case 'dev':
     case 'development':
@@ -102,20 +108,38 @@ final appConfigProvider = Provider<AppConfig>((ref) {
     throw StateError('Release builds cannot run with development environment');
   }
 
-  final configuredApiBaseUrl = _readConfigValue('API_BASE_URL');
+  final configuredApiBaseUrl = _readConfigValue(
+    'API_BASE_URL',
+    includeDotenv: !kReleaseMode,
+  );
   final apiBaseUrl = configuredApiBaseUrl.isEmpty
       ? base.apiBaseUrl
       : configuredApiBaseUrl;
   if (kReleaseMode && apiBaseUrl.startsWith('http://')) {
     throw StateError('Release API_BASE_URL must use HTTPS');
   }
+  if (kReleaseMode &&
+      Uri.tryParse(apiBaseUrl)?.host != 'api.vihi.neosenth.com') {
+    throw StateError(
+      'Release API_BASE_URL must point to api.vihi.neosenth.com',
+    );
+  }
 
-  final configuredShareBaseUrl = _readConfigValue('SHARE_LINK_BASE_URL');
+  final configuredShareBaseUrl = _readConfigValue(
+    'SHARE_LINK_BASE_URL',
+    includeDotenv: !kReleaseMode,
+  );
   final shareLinkBaseUrl = configuredShareBaseUrl.isEmpty
       ? base.shareLinkBaseUrl
       : configuredShareBaseUrl;
   if (kReleaseMode && shareLinkBaseUrl.startsWith('http://')) {
     throw StateError('Release SHARE_LINK_BASE_URL must use HTTPS');
+  }
+  if (kReleaseMode &&
+      Uri.tryParse(shareLinkBaseUrl)?.host != 'vihi.neosenth.com') {
+    throw StateError(
+      'Release SHARE_LINK_BASE_URL must point to vihi.neosenth.com',
+    );
   }
 
   final enableApiRequestLogging = kReleaseMode

@@ -14,6 +14,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/util/age_policy.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -49,6 +50,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   int get _bioRemaining =>
       (_bioMaxLength - _bioController.text.length).clamp(0, _bioMaxLength);
+
+  bool get _isDateOfBirthEligible =>
+      _dateOfBirth == null || AgePolicy.isEligibleDateOfBirth(_dateOfBirth!);
 
   @override
   void dispose() {
@@ -143,6 +147,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Future<void> _save() async {
     final user = _user;
     if (user == null) return;
+    if (!_isDateOfBirthEligible) {
+      setState(() => _errorMessage = context.l10n.minimumAgeRequirement);
+      return;
+    }
     setState(() {
       _saving = true;
       _errorMessage = null;
@@ -476,11 +484,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                   child: VihiPressable(
                     onTap: () async {
+                      final adultCutoff = AgePolicy.adultCutoff();
+                      final initialDate =
+                          _dateOfBirth != null &&
+                              !AgePolicy.dateOnly(
+                                _dateOfBirth!,
+                              ).isAfter(adultCutoff)
+                          ? _dateOfBirth!
+                          : adultCutoff;
                       final picked = await showDatePicker(
                         context: context,
-                        initialDate: _dateOfBirth ?? DateTime.now(),
+                        initialDate: initialDate,
                         firstDate: DateTime(1900),
-                        lastDate: DateTime.now(),
+                        lastDate: adultCutoff,
                       );
                       if (picked != null) {
                         setState(() => _dateOfBirth = picked);
@@ -494,6 +510,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                   ),
                 ),
+                if (!_isDateOfBirthEligible) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    context.l10n.minimumAgeRequirement,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 Align(
                   alignment: Alignment.centerRight,

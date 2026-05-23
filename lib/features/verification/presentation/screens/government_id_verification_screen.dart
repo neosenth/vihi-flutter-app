@@ -50,12 +50,15 @@ class _GovernmentIdVerificationScreenState
   bool get _isBusy =>
       _stage == _GovernmentIdStage.preparing ||
       _stage == _GovernmentIdStage.checking;
+  bool get _isWebFlow => _stage == _GovernmentIdStage.webview;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: _isWebFlow
+          ? Colors.white
+          : AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -65,9 +68,7 @@ class _GovernmentIdVerificationScreenState
             Iconsax.arrow_left_2_copy,
             color: AppColors.iconPrimary,
           ),
-          onPressed: _isBusy
-              ? null
-              : () => context.go(AppRoutes.identityVerification),
+          onPressed: _isBusy ? null : _closeToIdentityVerification,
         ),
         title: Text(
           l10n.identityAadhaarVerificationTitle,
@@ -79,28 +80,36 @@ class _GovernmentIdVerificationScreenState
         ),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pagePaddingHorizontal,
-            vertical: AppSpacing.lg,
-          ),
-          children: [
-            _buildHero(),
-            const SizedBox(height: AppSpacing.lg),
-            if (_error != null) ...[
-              _InlineMessage(
-                icon: Icons.error_outline,
-                color: AppColors.error,
-                message: _error!,
+      body: _isWebFlow
+          ? SafeArea(child: _buildWebView())
+          : SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePaddingHorizontal,
+                  vertical: AppSpacing.lg,
+                ),
+                children: [
+                  _buildHero(),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (_error != null) ...[
+                    _InlineMessage(
+                      icon: Icons.error_outline,
+                      color: AppColors.error,
+                      message: _error!,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  _buildStageBody(),
+                ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            _buildStageBody(),
-          ],
-        ),
-      ),
+            ),
     );
+  }
+
+  Future<void> _closeToIdentityVerification() async {
+    await ref.read(identityVerificationProvider.notifier).refresh();
+    if (!mounted) return;
+    context.go(AppRoutes.identityVerification);
   }
 
   Widget _buildHero() {
@@ -109,7 +118,7 @@ class _GovernmentIdVerificationScreenState
       _GovernmentIdStage.success => l10n.verificationStatusVerified,
       _GovernmentIdStage.failed => l10n.verificationStatusFailed,
       _GovernmentIdStage.checking => l10n.verificationStatusCheckingResult,
-      _GovernmentIdStage.webview => l10n.verificationStatusDigiLocker,
+      _GovernmentIdStage.webview => l10n.identityAadhaarVerificationTitle,
       _GovernmentIdStage.preparing => l10n.verificationStatusPreparing,
       _GovernmentIdStage.intro => l10n.identityAadhaarVerificationTitle,
     };
@@ -206,40 +215,23 @@ class _GovernmentIdVerificationScreenState
 
   Widget _buildIntro() {
     final l10n = context.l10n;
+    final verificationState = ref.watch(identityVerificationProvider);
+    final selfieVerified = verificationState.selfieVerified;
+    final waitingForStatus =
+        verificationState.isLoading && verificationState.summary == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            border: Border.all(color: AppColors.border),
+        if (!selfieVerified) ...[
+          _InlineMessage(
+            icon: Icons.lock_outline,
+            color: AppColors.primary,
+            message: waitingForStatus
+                ? l10n.verificationStatusChecking
+                : l10n.identityCompleteSelfieFirst,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ChecklistRow(
-                icon: Icons.account_balance_wallet_outlined,
-                title: l10n.aadhaarDigiLockerOnlyTitle,
-                subtitle: l10n.aadhaarDigiLockerOnlySubtitle,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _ChecklistRow(
-                icon: Icons.privacy_tip_outlined,
-                title: l10n.aadhaarLimitedStorageTitle,
-                subtitle: l10n.aadhaarLimitedStorageSubtitle,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _ChecklistRow(
-                icon: Icons.location_on_outlined,
-                title: l10n.aadhaarLocationCapturedTitle,
-                subtitle: l10n.aadhaarLocationCapturedSubtitle,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -259,8 +251,10 @@ class _GovernmentIdVerificationScreenState
         VihiButton(
           text: l10n.agreeAndStart,
           icon: Icons.arrow_forward_rounded,
-          isLoading: _isBusy,
-          onPressed: _beginVerification,
+          isLoading: _isBusy || waitingForStatus,
+          onPressed: selfieVerified && !waitingForStatus
+              ? _beginVerification
+              : null,
         ),
       ],
     );
@@ -275,36 +269,16 @@ class _GovernmentIdVerificationScreenState
       );
     }
 
-    return Column(
+    return Stack(
       children: [
-        Container(
-          height: 560,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            border: Border.all(color: AppColors.border),
+        Positioned.fill(child: WebViewWidget(controller: controller)),
+        if (_isPageLoading)
+          const Positioned.fill(
+            child: ColoredBox(
+              color: Color(0x33FFFFFF),
+              child: Center(child: CircularProgressIndicator()),
+            ),
           ),
-          child: Stack(
-            children: [
-              WebViewWidget(controller: controller),
-              if (_isPageLoading)
-                const Positioned.fill(
-                  child: ColoredBox(
-                    color: Color(0x33FFFFFF),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        VihiButton(
-          text: context.l10n.aadhaarCompletedVerification,
-          icon: Icons.verified_outlined,
-          variant: VihiButtonVariant.outlined,
-          onPressed: _checkStatus,
-        ),
       ],
     );
   }
@@ -316,16 +290,26 @@ class _GovernmentIdVerificationScreenState
     final couldNotStart = l10n.aadhaarCouldNotStart;
     final digilockerLoadFailed = l10n.aadhaarDigiLockerLoadFailed;
     final couldNotBeStarted = l10n.aadhaarCouldNotBeStarted;
-    setState(() {
-      _stage = _GovernmentIdStage.preparing;
-      _error = null;
-      _attempt = null;
-      _controller = null;
-      _hasHandledRedirect = false;
-      _pollCount = 0;
-    });
-
     try {
+      await ref.read(identityVerificationProvider.notifier).refresh();
+      if (!mounted) return;
+      if (!ref.read(identityVerificationProvider).selfieVerified) {
+        setState(() {
+          _stage = _GovernmentIdStage.intro;
+          _error = l10n.identityCompleteSelfieFirst;
+        });
+        return;
+      }
+
+      setState(() {
+        _stage = _GovernmentIdStage.preparing;
+        _error = null;
+        _attempt = null;
+        _controller = null;
+        _hasHandledRedirect = false;
+        _pollCount = 0;
+      });
+
       final geoEvidence = await _captureGeoEvidence();
       final deviceMetadata = await ref.read(appDeviceMetadataProvider).load();
       final request = verificationv1.InitiateGovernmentIdVerificationRequest(
@@ -439,15 +423,16 @@ class _GovernmentIdVerificationScreenState
   Future<void> _handleReturnRedirect(Uri? uri) async {
     if (_hasHandledRedirect || !mounted) return;
     _hasHandledRedirect = true;
-    await _waitForDecision();
+    await _waitForDecision(
+      closeOnTerminal: true,
+      closeWhenStillProcessing: true,
+    );
   }
 
-  Future<void> _checkStatus() async {
-    if (_stage == _GovernmentIdStage.checking) return;
-    await _waitForDecision();
-  }
-
-  Future<void> _waitForDecision() async {
+  Future<void> _waitForDecision({
+    bool closeOnTerminal = false,
+    bool closeWhenStillProcessing = false,
+  }) async {
     final l10n = context.l10n;
     final attemptUnavailable = l10n.aadhaarAttemptUnavailable;
     final notApproved = l10n.aadhaarNotApproved;
@@ -489,6 +474,10 @@ class _GovernmentIdVerificationScreenState
         case verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED:
           await ref.read(identityVerificationProvider.notifier).refresh();
           if (!mounted) return;
+          if (closeOnTerminal) {
+            context.go(AppRoutes.identityVerification);
+            return;
+          }
           setState(() => _stage = _GovernmentIdStage.success);
           return;
         case verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED:
@@ -496,6 +485,10 @@ class _GovernmentIdVerificationScreenState
         case verificationv1.VerificationStatus.VERIFICATION_STATUS_REVOKED:
           await ref.read(identityVerificationProvider.notifier).refresh();
           if (!mounted) return;
+          if (closeOnTerminal) {
+            context.go(AppRoutes.identityVerification);
+            return;
+          }
           setState(() {
             _stage = _GovernmentIdStage.failed;
             _error = notApproved;
@@ -512,7 +505,12 @@ class _GovernmentIdVerificationScreenState
       }
     }
 
+    await ref.read(identityVerificationProvider.notifier).refresh();
     if (!mounted) return;
+    if (closeWhenStillProcessing) {
+      context.go(AppRoutes.identityVerification);
+      return;
+    }
     setState(() {
       _stage = _GovernmentIdStage.failed;
       _error = timedOut;
@@ -525,59 +523,6 @@ class _GovernmentIdVerificationScreenState
     return uri.scheme == expected.scheme &&
         uri.host == expected.host &&
         uri.path == expected.path;
-  }
-}
-
-class _ChecklistRow extends StatelessWidget {
-  const _ChecklistRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 19),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                subtitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 }
 

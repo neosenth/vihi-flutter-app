@@ -14,7 +14,6 @@ class PermissionPrimerDialogConfig {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    required this.cancelLabel,
     required this.icon,
     this.footer,
     this.variant = PermissionPrimerVariant.compact,
@@ -24,7 +23,6 @@ class PermissionPrimerDialogConfig {
   final String title;
   final String message;
   final String confirmLabel;
-  final String cancelLabel;
   final IconData icon;
   final String? footer;
   final PermissionPrimerVariant variant;
@@ -36,12 +34,12 @@ class PermissionPrimerDialog extends StatelessWidget {
 
   final PermissionPrimerDialogConfig config;
 
-  static Future<bool> show(
+  static Future<void> show(
     BuildContext context, {
     required PermissionPrimerDialogConfig config,
     bool barrierDismissible = false,
   }) async {
-    final result = await showGeneralDialog<bool>(
+    await showGeneralDialog<void>(
       context: context,
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -65,7 +63,6 @@ class PermissionPrimerDialog extends StatelessWidget {
         return PermissionPrimerDialog(config: config);
       },
     );
-    return result ?? false;
   }
 
   @override
@@ -147,19 +144,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                   SizedBox(height: spotlight ? AppSpacing.md : AppSpacing.sm),
                   VihiButton(
                     text: config.confirmLabel,
-                    onPressed: () => Navigator.of(context).pop(true),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(
-                      config.cancelLabel,
-                      textAlign: TextAlign.center,
-                      style: context.appTypography.buttonMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   if (config.footer != null &&
                       config.footer!.trim().isNotEmpty) ...[

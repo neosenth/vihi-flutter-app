@@ -563,10 +563,13 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     final l10n = context.l10n;
     final primaryLabel = _permissionStatus.isBlocked
         ? l10n.openSettings
-        : (_didRequestPermission ? l10n.tryAgain : l10n.allowAccess);
+        : l10n.continueButton;
     final message = _permissionStatus.isBlocked
         ? l10n.mediaPickerPermissionBlockedMessage
         : l10n.mediaPickerPermissionMessage;
+    final showCameraShortcut =
+        _config.showCameraTile &&
+        (_permissionStatus.isBlocked || _didRequestPermission);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -607,7 +610,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             ),
             const SizedBox(height: AppSpacing.xl),
             VihiButton(text: primaryLabel, onPressed: _requestPhotoAccess),
-            if (_config.showCameraTile) ...[
+            if (showCameraShortcut) ...[
               const SizedBox(height: AppSpacing.sm),
               TextButton(
                 onPressed: _onCameraTileTapped,

@@ -59,7 +59,6 @@ class _AddPostScreenState extends State<AddPostScreen> {
   List<AssetEntity> _selectedMediaList = [];
   bool _isLoading = true;
   bool _hasMediaPermission = false;
-  bool _didRequestMediaPermission = false;
   PermissionAccessStatus _mediaPermissionStatus = PermissionAccessStatus.denied;
   int _page = 0;
   bool _hasMore = true;
@@ -136,7 +135,6 @@ class _AddPostScreenState extends State<AddPostScreen> {
   }
 
   Future<void> _requestMediaPermission() async {
-    setState(() => _didRequestMediaPermission = true);
     final outcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.photos,
@@ -799,7 +797,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Widget _buildPermissionState(AppLocalizations l10n) {
     final primaryLabel = _mediaPermissionStatus.isBlocked
         ? l10n.openSettings
-        : (_didRequestMediaPermission ? l10n.tryAgain : l10n.allowAccess);
+        : l10n.continueButton;
 
     final message = _mediaPermissionStatus.isBlocked
         ? l10n.mediaPickerPermissionBlockedMessage

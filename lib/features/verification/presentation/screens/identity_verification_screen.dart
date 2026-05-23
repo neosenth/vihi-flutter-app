@@ -9,15 +9,32 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/identity_verification_provider.dart';
 import '../utils/verification_error_messages.dart';
 
-class IdentityVerificationScreen extends ConsumerWidget {
+class IdentityVerificationScreen extends ConsumerStatefulWidget {
   const IdentityVerificationScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IdentityVerificationScreen> createState() =>
+      _IdentityVerificationScreenState();
+}
+
+class _IdentityVerificationScreenState
+    extends ConsumerState<IdentityVerificationScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(identityVerificationProvider.notifier).refresh();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(identityVerificationProvider);
     final summary = state.summary;
@@ -30,6 +47,14 @@ class IdentityVerificationScreen extends ConsumerWidget {
     final completedGigs = summary?.completedGigsAsProCount ?? 0;
     final governmentThreshold = summary?.governmentIdRequiredAfterGigs ?? 3;
     final governmentRequired = summary?.governmentIdRequired ?? false;
+    final selfieVerified = state.selfieVerified;
+    final selfieProcessing = _isVerificationProcessing(selfieStatus);
+    final governmentIdProcessing = _isVerificationProcessing(
+      governmentIdStatus,
+    );
+    final selfieCooldownUntil = summary?.selfieCooldownUntil.toInt() ?? 0;
+    final selfieCooldownActive =
+        selfieCooldownUntil > DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -77,14 +102,15 @@ class IdentityVerificationScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
               ],
               if (state.isLoading && summary == null)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                const _IdentityVerificationSkeleton()
               else ...[
                 _OverviewCard(
-                  selfieVerified: state.selfieVerified,
+                  selfieVerified: selfieVerified,
+                  selfieStatus: selfieStatus,
+                  selfieCooldownActive: selfieCooldownActive,
                   governmentIdVerified: state.governmentIdVerified,
+                  governmentIdStatus: governmentIdStatus,
+                  governmentRequired: governmentRequired,
                   completedGigs: completedGigs,
                   governmentThreshold: governmentThreshold,
                 ),
@@ -92,12 +118,19 @@ class IdentityVerificationScreen extends ConsumerWidget {
                 _VerificationStatusCard(
                   icon: Icons.face_retouching_natural_outlined,
                   title: l10n.identitySelfieVerificationTitle,
-                  subtitle: l10n.identitySelfieVerificationSubtitle,
+                  subtitle: _selfieCardSubtitle(
+                    l10n,
+                    selfieStatus,
+                    selfieCooldownActive,
+                  ),
                   status: selfieStatus,
-                  actionLabel: state.selfieVerified
+                  actionLabel: selfieVerified || selfieProcessing
                       ? null
+                      : selfieCooldownActive
+                      ? l10n.identityRetryAfterCooldown
                       : l10n.identityVerifySelfie,
-                  onAction: state.selfieVerified
+                  onAction:
+                      selfieVerified || selfieProcessing || selfieCooldownActive
                       ? null
                       : () => context.push(AppRoutes.selfieVerification),
                 ),
@@ -105,17 +138,26 @@ class IdentityVerificationScreen extends ConsumerWidget {
                 _VerificationStatusCard(
                   icon: Icons.badge_outlined,
                   title: l10n.identityAadhaarVerificationTitle,
-                  subtitle: governmentRequired
-                      ? l10n.identityAadhaarRequiredNowSubtitle
-                      : l10n.identityAadhaarLaterSubtitle(governmentThreshold),
+                  subtitle: _aadhaarCardSubtitle(
+                    l10n,
+                    governmentIdStatus,
+                    selfieVerified,
+                    governmentRequired,
+                  ),
                   status: governmentIdStatus,
-                  actionLabel: state.governmentIdVerified
+                  actionLabel:
+                      state.governmentIdVerified || governmentIdProcessing
                       ? null
-                      : l10n.identityVerifyAadhaar,
+                      : selfieVerified
+                      ? l10n.identityVerifyAadhaar
+                      : l10n.identityCompleteSelfieFirst,
                   badgeLabel: governmentRequired
                       ? l10n.identityRequiredBadge
                       : null,
-                  onAction: state.governmentIdVerified
+                  onAction:
+                      state.governmentIdVerified ||
+                          governmentIdProcessing ||
+                          !selfieVerified
                       ? null
                       : () => context.push(AppRoutes.governmentIdVerification),
                 ),
@@ -128,16 +170,214 @@ class IdentityVerificationScreen extends ConsumerWidget {
   }
 }
 
+class _IdentityVerificationSkeleton extends StatelessWidget {
+  const _IdentityVerificationSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: const [
+        _SkeletonCard(height: 190),
+        SizedBox(height: AppSpacing.lg),
+        _SkeletonCard(height: 150),
+        SizedBox(height: AppSpacing.lg),
+        _SkeletonCard(height: 150),
+      ],
+    );
+  }
+}
+
+({String title, String message}) _overviewCopy(
+  AppLocalizations l10n, {
+  required bool selfieVerified,
+  required verificationv1.VerificationStatus selfieStatus,
+  required bool selfieCooldownActive,
+  required bool governmentIdVerified,
+  required verificationv1.VerificationStatus governmentIdStatus,
+  required bool governmentRequired,
+}) {
+  if (governmentIdVerified) {
+    return (
+      title: l10n.identityOverviewVerifiedTitle,
+      message: l10n.identityOverviewVerifiedMessage,
+    );
+  }
+  if (_isVerificationProcessing(governmentIdStatus)) {
+    return (
+      title: l10n.identityOverviewAadhaarProcessingTitle,
+      message: l10n.identityOverviewAadhaarProcessingMessage,
+    );
+  }
+  if (_isVerificationFailed(governmentIdStatus)) {
+    return (
+      title: l10n.identityOverviewAadhaarFailedTitle,
+      message: l10n.identityOverviewAadhaarFailedMessage,
+    );
+  }
+  if (governmentRequired) {
+    return (
+      title: l10n.identityOverviewAadhaarRequiredTitle,
+      message: l10n.identityOverviewAadhaarRequiredMessage,
+    );
+  }
+  if (selfieVerified) {
+    return (
+      title: l10n.identityOverviewSelfieTitle,
+      message: l10n.identityOverviewSelfieMessage,
+    );
+  }
+  if (_isVerificationProcessing(selfieStatus)) {
+    return (
+      title: l10n.identityOverviewSelfieProcessingTitle,
+      message: l10n.identityOverviewSelfieProcessingMessage,
+    );
+  }
+  if (selfieCooldownActive) {
+    return (
+      title: l10n.identityOverviewSelfieCooldownTitle,
+      message: l10n.identityOverviewSelfieCooldownMessage,
+    );
+  }
+  if (_isVerificationFailed(selfieStatus)) {
+    return (
+      title: l10n.identityOverviewSelfieFailedTitle,
+      message: l10n.identityOverviewSelfieFailedMessage,
+    );
+  }
+  return (
+    title: l10n.identityOverviewRequiredTitle,
+    message: l10n.identityOverviewRequiredMessage,
+  );
+}
+
+String _selfieCardSubtitle(
+  AppLocalizations l10n,
+  verificationv1.VerificationStatus status,
+  bool cooldownActive,
+) {
+  if (status ==
+      verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED) {
+    return l10n.identitySelfieVerifiedSubtitle;
+  }
+  if (_isVerificationProcessing(status)) {
+    return l10n.identitySelfieCheckingSubtitle;
+  }
+  if (cooldownActive) {
+    return l10n.identitySelfieCooldownSubtitle;
+  }
+  if (_isVerificationFailed(status)) {
+    return l10n.identitySelfieFailedSubtitle;
+  }
+  return l10n.identitySelfieVerificationSubtitle;
+}
+
+String _aadhaarCardSubtitle(
+  AppLocalizations l10n,
+  verificationv1.VerificationStatus status,
+  bool selfieVerified,
+  bool governmentRequired,
+) {
+  if (status ==
+      verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED) {
+    return l10n.identityAadhaarVerifiedSubtitle;
+  }
+  if (_isVerificationProcessing(status)) {
+    return l10n.identityAadhaarCheckingSubtitle;
+  }
+  if (_isVerificationFailed(status)) {
+    return l10n.identityAadhaarFailedSubtitle;
+  }
+  if (!selfieVerified) {
+    return l10n.identityAadhaarLockedSubtitle;
+  }
+  if (governmentRequired) {
+    return l10n.identityAadhaarRequiredNowSubtitle;
+  }
+  return l10n.identityAadhaarLaterSubtitle;
+}
+
+bool _isVerificationProcessing(verificationv1.VerificationStatus status) {
+  return status ==
+          verificationv1.VerificationStatus.VERIFICATION_STATUS_PENDING ||
+      status ==
+          verificationv1.VerificationStatus.VERIFICATION_STATUS_PROCESSING ||
+      status ==
+          verificationv1.VerificationStatus.VERIFICATION_STATUS_MANUAL_REVIEW;
+}
+
+bool _isVerificationFailed(verificationv1.VerificationStatus status) {
+  return status ==
+          verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED ||
+      status == verificationv1.VerificationStatus.VERIFICATION_STATUS_EXPIRED ||
+      status == verificationv1.VerificationStatus.VERIFICATION_STATUS_REVOKED;
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SkeletonLine(width: 160, height: 22),
+          const SizedBox(height: AppSpacing.md),
+          _SkeletonLine(width: double.infinity, height: 14),
+          const SizedBox(height: AppSpacing.sm),
+          _SkeletonLine(width: 220, height: 14),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonLine extends StatelessWidget {
+  const _SkeletonLine({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.border.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
+      ),
+    );
+  }
+}
+
 class _OverviewCard extends StatelessWidget {
   const _OverviewCard({
     required this.selfieVerified,
+    required this.selfieStatus,
+    required this.selfieCooldownActive,
     required this.governmentIdVerified,
+    required this.governmentIdStatus,
+    required this.governmentRequired,
     required this.completedGigs,
     required this.governmentThreshold,
   });
 
   final bool selfieVerified;
+  final verificationv1.VerificationStatus selfieStatus;
+  final bool selfieCooldownActive;
   final bool governmentIdVerified;
+  final verificationv1.VerificationStatus governmentIdStatus;
+  final bool governmentRequired;
   final int completedGigs;
   final int governmentThreshold;
 
@@ -147,16 +387,15 @@ class _OverviewCard extends StatelessWidget {
     final progress = governmentThreshold <= 0
         ? 0.0
         : (completedGigs / governmentThreshold).clamp(0.0, 1.0).toDouble();
-    final title = governmentIdVerified
-        ? l10n.identityOverviewVerifiedTitle
-        : selfieVerified
-        ? l10n.identityOverviewSelfieTitle
-        : l10n.identityOverviewRequiredTitle;
-    final message = governmentIdVerified
-        ? l10n.identityOverviewVerifiedMessage
-        : selfieVerified
-        ? l10n.identityOverviewSelfieMessage(governmentThreshold)
-        : l10n.identityOverviewRequiredMessage;
+    final copy = _overviewCopy(
+      l10n,
+      selfieVerified: selfieVerified,
+      selfieStatus: selfieStatus,
+      selfieCooldownActive: selfieCooldownActive,
+      governmentIdVerified: governmentIdVerified,
+      governmentIdStatus: governmentIdStatus,
+      governmentRequired: governmentRequired,
+    );
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -189,7 +428,7 @@ class _OverviewCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
-                  title,
+                  copy.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -203,7 +442,7 @@ class _OverviewCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            message,
+            copy.message,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: AppColors.textSecondary,
               height: 1.35,
@@ -478,7 +717,7 @@ class _ErrorBanner extends StatelessWidget {
       return (label: l10n.verificationStatusVerified, color: AppColors.success);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_PENDING:
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_PROCESSING:
-      return (label: l10n.verificationStatusInProgress, color: AppColors.info);
+      return (label: l10n.verificationStatusChecking, color: AppColors.info);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_MANUAL_REVIEW:
       return (label: l10n.verificationStatusReviewing, color: AppColors.info);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED:
