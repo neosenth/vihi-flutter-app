@@ -64,6 +64,9 @@ class _FakeNetworkRecoveryService implements NetworkRecoveryService {
   ValueNotifier<bool> get isOfflineNotifier => ValueNotifier<bool>(false);
 
   @override
+  void markReachable() {}
+
+  @override
   void dispose() {}
 }
 

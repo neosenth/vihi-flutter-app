@@ -291,7 +291,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   void _openSearchOverlay({
     DiscoverSearchOverlayArgs args = const DiscoverSearchOverlayArgs(),
   }) {
-    context.push(AppRoutes.discoverSearchOverlay, extra: args);
+    context.push(AppRoutes.search, extra: args);
   }
 
   void _openSection(DiscoverSectionRouteArgs args) {

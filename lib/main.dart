@@ -51,6 +51,11 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
     return AuthStatus.unauthenticated;
   }
 
+  final deletionPending = await storage.read(key: 'deletion_pending');
+  if (deletionPending == 'true') {
+    return AuthStatus.deletionPending;
+  }
+
   // Logged in - check if needs onboarding
   final onboardingCompleted = await storage.read(key: 'onboarding_completed');
   final isNewUser = await storage.read(key: 'is_new_user');

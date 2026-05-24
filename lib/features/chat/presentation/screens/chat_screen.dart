@@ -20,6 +20,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:photo_manager/photo_manager.dart' show RequestType;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -1801,7 +1802,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     final CameraCaptureResult? result = await context.push<CameraCaptureResult>(
       AppRoutes.camera,
-      extra: {'mediaFlow': MediaFlow.chat},
+      extra: {
+        'mediaFlow': MediaFlow.chat,
+        'pickerRequestType': RequestType.common,
+      },
     );
     if (result == null || !mounted) return;
 

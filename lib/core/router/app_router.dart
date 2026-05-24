@@ -50,6 +50,8 @@ import '../../features/verification/presentation/screens/identity_verification_s
 import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
+import '../../features/profile/presentation/screens/account_deletion_pending_screen.dart';
+import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
 import '../../features/profile/presentation/screens/gig_history_screen.dart';
 import '../../features/profile/presentation/screens/quote_history_screen.dart';
@@ -148,7 +150,7 @@ CustomTransitionPage<T> buildSlideTransition<T>({
 }
 
 /// Shell root paths for back handling (must match [AppBackButtonDispatcher]).
-const _shellRootPaths = {'/feed', '/search', '/notifications', '/profile'};
+const _shellRootPaths = {'/feed', '/discover', '/notifications', '/profile'};
 
 /// Wraps the shell UI in [PopScope] so back at tab roots is handled when the
 /// framework receives the back event (Android predictive back can bypass
@@ -347,6 +349,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       initialLocation = AppRoutes.feed;
     case AuthStatus.onboarding:
       initialLocation = AppRoutes.onboardingName;
+    case AuthStatus.deletionPending:
+      initialLocation = AppRoutes.accountDeletionPending;
     case AuthStatus.unauthenticated:
     case AuthStatus.initial:
       initialLocation = AppRoutes.splash;
@@ -405,6 +409,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           currentPath.startsWith('/v/') ||
           currentPath.startsWith('/u/') ||
           currentPath.startsWith('/s/');
+
+      if (status == AuthStatus.deletionPending) {
+        if (currentPath != AppRoutes.accountDeletionPending) {
+          return AppRoutes.accountDeletionPending;
+        }
+        return null;
+      }
 
       // If unauthenticated, only allow auth routes
       if (status == AuthStatus.unauthenticated) {
@@ -513,6 +524,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           child: const OnboardingFlowScreen(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.accountDeletionPending,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const AccountDeletionPendingScreen(),
+        ),
+      ),
       // Follow suggestions route removed - not used in current flow
 
       // Main app shell with bottom nav: only feed, search, notifications, profile.
@@ -526,7 +545,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
           const tabPaths = [
             AppRoutes.feed,
-            AppRoutes.search,
+            AppRoutes.discover,
             AppRoutes.notifications,
             AppRoutes.profile,
           ];
@@ -538,7 +557,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             );
           }
 
-          // Bar index: 0=feed, 1=search, 2=add, 3=notifications, 4=profile
+          // Bar index: 0=feed, 1=discover, 2=add, 3=notifications, 4=profile
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
           return _MainShellWithBanner(
             navigationShell: navigationShell,
@@ -563,7 +582,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.search,
+                path: AppRoutes.discover,
                 builder: (context, state) => const DiscoverScreen(),
               ),
             ],
@@ -586,8 +605,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Full-screen overlay routes (outside shell; bottom nav hidden)
-      // Use root navigator so back pops to previous screen (e.g. Inbox → Feed).
+      // Full-screen routes outside the shell; bottom nav is hidden.
+      // Use the root navigator so back returns to the previous screen.
       GoRoute(
         path: AppRoutes.inbox,
         parentNavigatorKey: rootNavigatorKey,
@@ -604,6 +623,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const SettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const DeleteAccountScreen(),
         ),
       ),
       GoRoute(
@@ -634,7 +662,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.discoverSearchOverlay,
+        path: AppRoutes.search,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,

@@ -51,6 +51,7 @@ class VideoPlayerPool extends ChangeNotifier {
   VideoPlayerController? _boundCurrentController;
   bool _shutdownPrepared = false;
   bool _disposed = false;
+  bool _notificationScheduled = false;
   Future<void>? _shutdownFuture;
 
   int _assignGeneration = 0;
@@ -138,7 +139,7 @@ class VideoPlayerPool extends ChangeNotifier {
     _resetStartupMeasurement();
     _forcePauseAll(notify: false);
     _logOwnerChange('acquire', ownerId);
-    notifyListeners();
+    _notifyListeners();
     return true;
   }
 
@@ -152,7 +153,7 @@ class VideoPlayerPool extends ChangeNotifier {
     _resetStartupMeasurement();
     _forcePauseAll(notify: false);
     _logOwnerChange('suspend', ownerId);
-    notifyListeners();
+    _notifyListeners();
   }
 
   void releaseOwner(String ownerId) {
@@ -165,7 +166,7 @@ class VideoPlayerPool extends ChangeNotifier {
     _resetStartupMeasurement();
     _forcePauseAll(notify: false);
     _logOwnerChange('release', ownerId);
-    notifyListeners();
+    _notifyListeners();
   }
 
   Future<void> reset() async {
@@ -195,7 +196,7 @@ class VideoPlayerPool extends ChangeNotifier {
     currentPosition.value = Duration.zero;
     currentDuration.value = Duration.zero;
 
-    notifyListeners();
+    _notifyListeners();
     await _disposeControllers(controllerEntries);
   }
 
@@ -238,7 +239,7 @@ class VideoPlayerPool extends ChangeNotifier {
       currentPosition.value = Duration.zero;
       currentDuration.value = Duration.zero;
       _forcePauseAll(notify: false);
-      notifyListeners();
+      _notifyListeners();
       return;
     }
 
@@ -381,7 +382,7 @@ class VideoPlayerPool extends ChangeNotifier {
         previousWindowStart != _windowStart ||
         !_listEquals(previousMapping, _positionToEntryIndex);
     if (assignmentChanged || entriesChanged) {
-      notifyListeners();
+      _notifyListeners();
     }
   }
 
@@ -420,7 +421,7 @@ class VideoPlayerPool extends ChangeNotifier {
       _beginStartupMeasurement(video: video, source: source, ownerId: ownerId);
     }
     unawaited(_playController(controller, entryIndex: _currentEntryIndex));
-    notifyListeners();
+    _notifyListeners();
   }
 
   void pauseCurrent({String? ownerId}) {
@@ -431,7 +432,7 @@ class VideoPlayerPool extends ChangeNotifier {
     final controller = _currentController;
     if (controller == null || !controller.value.isInitialized) return;
     unawaited(pauseVideoController(controller));
-    notifyListeners();
+    _notifyListeners();
   }
 
   void togglePlayPauseCurrent({String? ownerId}) {
@@ -457,7 +458,7 @@ class VideoPlayerPool extends ChangeNotifier {
       }
       unawaited(_playController(controller, entryIndex: _currentEntryIndex));
     }
-    notifyListeners();
+    _notifyListeners();
   }
 
   Future<void> _playController(
@@ -499,7 +500,7 @@ class VideoPlayerPool extends ChangeNotifier {
       autoplay: true,
       trackFailure: true,
     );
-    notifyListeners();
+    _notifyListeners();
   }
 
   String? _resolvePlaybackSource(FeedContent video) {
@@ -792,7 +793,7 @@ class VideoPlayerPool extends ChangeNotifier {
       return;
     }
     if (!_disposed) {
-      notifyListeners();
+      _notifyListeners();
     }
   }
 
@@ -828,7 +829,7 @@ class VideoPlayerPool extends ChangeNotifier {
       unawaited(pauseVideoController(controller));
     }
     if (notify) {
-      notifyListeners();
+      _notifyListeners();
     }
   }
 
@@ -1088,8 +1089,31 @@ class VideoPlayerPool extends ChangeNotifier {
     _windowStart = 0;
     currentPosition.value = Duration.zero;
     currentDuration.value = Duration.zero;
-    notifyListeners();
+    _notifyListeners();
     return controllers;
+  }
+
+  void _notifyListeners() {
+    if (_disposed) {
+      return;
+    }
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      notifyListeners();
+      return;
+    }
+    if (_notificationScheduled) {
+      return;
+    }
+    _notificationScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _notificationScheduled = false;
+      if (_disposed) {
+        return;
+      }
+      notifyListeners();
+    });
   }
 
   Future<void> _disposeControllers(

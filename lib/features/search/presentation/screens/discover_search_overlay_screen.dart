@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
@@ -37,6 +38,7 @@ class _DiscoverSearchOverlayScreenState
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   Timer? _autocompleteTimer;
+  bool _isOpeningResult = false;
 
   @override
   void initState() {
@@ -109,10 +111,8 @@ class _DiscoverSearchOverlayScreenState
                       state: state,
                       onTabChanged: notifier.setActiveTab,
                       onLoadMore: notifier.loadMoreActiveTab,
-                      onOpenUser: (userId) =>
-                          context.push(AppRoutes.viewProfileWithUser(userId)),
-                      onOpenVideo: (contentId) =>
-                          context.push(AppRoutes.videoShareWith(contentId)),
+                      onOpenUser: _openUserResult,
+                      onOpenVideo: _openVideoResult,
                       onOpenTopic: _openTopicResult,
                     )
                   : _SearchSuggestionsView(
@@ -162,6 +162,46 @@ class _DiscoverSearchOverlayScreenState
     final notifier = ref.read(searchOverlayProvider.notifier);
     await notifier.updateQuery(query);
     await notifier.submitSearch(query: query, tab: DiscoverTab.videos);
+  }
+
+  void _openUserResult(String rawUserId) {
+    final userId = rawUserId.trim();
+    if (userId.isEmpty || _isOpeningResult) {
+      return;
+    }
+
+    final currentUserId = ref.read(authStateProvider).value?.user?.id;
+    if (currentUserId != null && currentUserId == userId) {
+      _isOpeningResult = true;
+      _focusNode.unfocus();
+      context.go(AppRoutes.profile);
+      return;
+    }
+
+    unawaited(_pushResultRoute(AppRoutes.viewProfileWithUser(userId)));
+  }
+
+  void _openVideoResult(String rawContentId) {
+    final contentId = rawContentId.trim();
+    if (contentId.isEmpty) {
+      return;
+    }
+    unawaited(_pushResultRoute(AppRoutes.videoShareWith(contentId)));
+  }
+
+  Future<void> _pushResultRoute(String route) async {
+    if (_isOpeningResult) {
+      return;
+    }
+    _isOpeningResult = true;
+    _focusNode.unfocus();
+    try {
+      await context.push(route);
+    } finally {
+      if (mounted) {
+        _isOpeningResult = false;
+      }
+    }
   }
 
   List<String> _filteredRecents(SearchOverlayState state) {

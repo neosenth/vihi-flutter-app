@@ -99,7 +99,7 @@ class BottomNavBar extends ConsumerWidget {
                   useLightStyle: useLightStyle,
                   onTap: () => onTabTap != null
                       ? _onTap(1)
-                      : context.go(AppRoutes.search),
+                      : context.go(AppRoutes.discover),
                 ),
               ),
               Expanded(

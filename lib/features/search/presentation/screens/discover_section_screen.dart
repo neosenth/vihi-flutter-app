@@ -145,7 +145,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
                       (topic) => DiscoverHashtagTile(
                         hashtag: topic,
                         onTap: () => context.push(
-                          AppRoutes.discoverSearchOverlay,
+                          AppRoutes.search,
                           extra: DiscoverSearchOverlayArgs(
                             initialQuery: '#${topic.name}',
                             initialTab: DiscoverTab.videos,
@@ -171,7 +171,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
                       (query) => DiscoverTrendingSearchTile(
                         query: query,
                         onTap: () => context.push(
-                          AppRoutes.discoverSearchOverlay,
+                          AppRoutes.search,
                           extra: DiscoverSearchOverlayArgs(
                             initialQuery: query.query,
                             initialTab: DiscoverTab.videos,

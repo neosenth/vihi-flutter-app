@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:vihi/core/services/app_shutdown_coordinator.dart';
@@ -41,6 +42,28 @@ void main() {
 
   setUp(shutdownCoordinator.resetForTest);
   tearDown(shutdownCoordinator.resetForTest);
+
+  testWidgets('releaseOwner during widget disposal defers notifications', (
+    tester,
+  ) async {
+    final pool = VideoPlayerPool();
+    addTearDown(pool.dispose);
+
+    expect(pool.acquireOwner('route'), isTrue);
+
+    await tester.pumpWidget(
+      AnimatedBuilder(
+        animation: pool,
+        builder: (context, child) =>
+            _ReleaseOwnerOnDispose(pool: pool, ownerId: 'route'),
+      ),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
 
   test(
     'pool only exposes a controller for the active owner and matching video',
@@ -422,4 +445,25 @@ void main() {
       expect(disposeIndex, greaterThan(pauseIndex));
     },
   );
+}
+
+class _ReleaseOwnerOnDispose extends StatefulWidget {
+  const _ReleaseOwnerOnDispose({required this.pool, required this.ownerId});
+
+  final VideoPlayerPool pool;
+  final String ownerId;
+
+  @override
+  State<_ReleaseOwnerOnDispose> createState() => _ReleaseOwnerOnDisposeState();
+}
+
+class _ReleaseOwnerOnDisposeState extends State<_ReleaseOwnerOnDispose> {
+  @override
+  void dispose() {
+    widget.pool.releaseOwner(widget.ownerId);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

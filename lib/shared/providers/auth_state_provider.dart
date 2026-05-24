@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -9,7 +10,13 @@ import '../../core/services/notification_service.dart';
 import '../../core/storage/auth_storage.dart';
 
 /// Authentication state
-enum AuthStatus { initial, unauthenticated, authenticated, onboarding }
+enum AuthStatus {
+  initial,
+  unauthenticated,
+  authenticated,
+  onboarding,
+  deletionPending,
+}
 
 /// Authentication state class
 class AuthState {
@@ -94,10 +101,30 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     final username = await _storage.getUsername();
     final displayName = await _storage.getDisplayName();
     final avatarUrl = await _storage.getAvatarUrl();
+    final deletionPending = await _storage.getDeletionPending();
+    final deletionScheduledAt = await _storage.getDeletionScheduledAt();
 
     final user = userId != null
         ? User(id: userId, username: username ?? '', avatarUrl: avatarUrl ?? '')
         : null;
+    if (user != null) {
+      user.deletionPending = deletionPending;
+      if (deletionScheduledAt != null) {
+        user.deletionScheduledAt = fixnum.Int64(deletionScheduledAt);
+      }
+    }
+
+    if (deletionPending) {
+      return AuthState(
+        status: AuthStatus.deletionPending,
+        user: user,
+        username: username,
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+        onboardingCompleted: onboardingCompleted,
+        isNewUser: isNewUser,
+      );
+    }
 
     final hasIncompleteProfile =
         (displayName == null || displayName.isEmpty) ||
@@ -135,6 +162,24 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
       user.firstName,
       user.lastName,
     ].where((s) => s.isNotEmpty).join(' ');
+
+    await _storage.setDeletionPending(user.deletionPending);
+    await _storage.setDeletionScheduledAt(user.deletionScheduledAt.toInt());
+
+    if (user.deletionPending) {
+      state = AsyncValue.data(
+        state.value!.copyWith(
+          status: AuthStatus.deletionPending,
+          user: user,
+          username: user.username,
+          displayName: displayName.isNotEmpty ? displayName : null,
+          avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+          isNewUser: false,
+          onboardingCompleted: true,
+        ),
+      );
+      return;
+    }
 
     final needsOnboarding =
         isNewUser || user.firstName.isEmpty || user.username.isEmpty;

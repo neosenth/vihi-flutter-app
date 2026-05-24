@@ -146,6 +146,12 @@ class SettingsScreen extends ConsumerWidget {
                     label: l10n.blockedAccounts,
                     onTap: () => context.push(AppRoutes.blockedAccounts),
                   ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Iconsax.trash_copy,
+                    label: 'Delete Account',
+                    onTap: () => context.push(AppRoutes.deleteAccount),
+                  ),
                 ],
               ),
               SizedBox(height: AppSpacing.xl),

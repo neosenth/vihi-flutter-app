@@ -53,48 +53,90 @@ void main() {
   setUp(shutdownCoordinator.resetForTest);
   tearDown(shutdownCoordinator.resetForTest);
 
-  test('cookie interceptor persists media token while app is running', () async {
-    final storage = _FakeAuthStorage();
-    String? callbackToken;
-    final interceptor = createMediaCookieInterceptor(
-      storage,
-      onToken: (token) => callbackToken = token,
-    );
+  test(
+    'cookie interceptor persists media token while app is running',
+    () async {
+      final storage = _FakeAuthStorage();
+      String? callbackToken;
+      final interceptor = createMediaCookieInterceptor(
+        storage,
+        onToken: (token) => callbackToken = token,
+      );
 
-    final response = await interceptor<String, String>(
-      (request) async => _buildResponse(
-        'vihi_media_token=token-123; Path=/; HttpOnly',
-      ),
-    )(_buildRequest());
+      final response = await interceptor<String, String>(
+        (request) async =>
+            _buildResponse('vihi_media_token=token-123; Path=/; HttpOnly'),
+      )(_buildRequest());
 
-    expect(response.headers['set-cookie'], contains('token-123'));
-    expect(storage.setMediaTokenCalls, 1);
-    expect(storage.storedToken, 'token-123');
-    expect(callbackToken, 'token-123');
-  });
+      expect(response.headers['set-cookie'], contains('token-123'));
+      expect(storage.setMediaTokenCalls, 1);
+      expect(storage.storedToken, 'token-123');
+      expect(callbackToken, 'token-123');
+    },
+  );
 
-  test('cookie interceptor skips persistence once shutdown has started', () async {
-    final storage = _FakeAuthStorage();
-    String? callbackToken;
-    final interceptor = createMediaCookieInterceptor(
-      storage,
-      onToken: (token) => callbackToken = token,
-    );
+  test(
+    'cookie interceptor skips persistence once shutdown has started',
+    () async {
+      final storage = _FakeAuthStorage();
+      String? callbackToken;
+      final interceptor = createMediaCookieInterceptor(
+        storage,
+        onToken: (token) => callbackToken = token,
+      );
 
-    await shutdownCoordinator.beginExit(
-      beforeExit: () async {},
-      exitApp: () async {},
-    );
+      await shutdownCoordinator.beginExit(
+        beforeExit: () async {},
+        exitApp: () async {},
+      );
 
-    final response = await interceptor<String, String>(
-      (request) async => _buildResponse(
-        'vihi_media_token=token-123; Path=/; HttpOnly',
-      ),
-    )(_buildRequest());
+      final response = await interceptor<String, String>(
+        (request) async =>
+            _buildResponse('vihi_media_token=token-123; Path=/; HttpOnly'),
+      )(_buildRequest());
 
-    expect(response.headers['set-cookie'], contains('token-123'));
-    expect(storage.setMediaTokenCalls, 0);
-    expect(storage.storedToken, isNull);
-    expect(callbackToken, isNull);
-  });
+      expect(response.headers['set-cookie'], contains('token-123'));
+      expect(storage.setMediaTokenCalls, 0);
+      expect(storage.storedToken, isNull);
+      expect(callbackToken, isNull);
+    },
+  );
+
+  test(
+    'reachability interceptor marks network reachable after success',
+    () async {
+      var reachableCalls = 0;
+      final interceptor = createConnectivityReachabilityInterceptor(
+        () => reachableCalls++,
+      );
+
+      final response = await interceptor<String, String>(
+        (request) async => _buildResponse(null),
+      )(_buildRequest());
+
+      expect((response as UnaryResponse<String, String>).message, 'output');
+      expect(reachableCalls, 1);
+    },
+  );
+
+  test(
+    'reachability interceptor does not mark reachable during shutdown',
+    () async {
+      var reachableCalls = 0;
+      final interceptor = createConnectivityReachabilityInterceptor(
+        () => reachableCalls++,
+      );
+
+      await shutdownCoordinator.beginExit(
+        beforeExit: () async {},
+        exitApp: () async {},
+      );
+
+      await interceptor<String, String>(
+        (request) async => _buildResponse(null),
+      )(_buildRequest());
+
+      expect(reachableCalls, 0);
+    },
+  );
 }

@@ -123,6 +123,8 @@ class AuthRepository {
         avatarUrl: response.user.avatarUrl.isNotEmpty
             ? response.user.avatarUrl
             : null,
+        deletionPending: response.user.deletionPending,
+        deletionScheduledAt: response.user.deletionScheduledAt.toInt(),
       );
 
       return AuthResult.success(response);
@@ -210,6 +212,39 @@ class AuthRepository {
   Future<AuthResult<GetMeResponse>> getMe() async {
     try {
       final response = await _userService.getMe(GetMeRequest());
+      return AuthResult.success(response);
+    } on ConnectException catch (e) {
+      return AuthResult.failure(e.message);
+    } catch (e) {
+      return AuthResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<AuthResult<RequestAccountDeletionResponse>> requestAccountDeletion({
+    required String userId,
+  }) async {
+    try {
+      final response = await _userService.requestAccountDeletion(
+        RequestAccountDeletionRequest(userId: userId),
+      );
+      await _storage.setDeletionPending(true);
+      return AuthResult.success(response);
+    } on ConnectException catch (e) {
+      return AuthResult.failure(e.message);
+    } catch (e) {
+      return AuthResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<AuthResult<CancelAccountDeletionResponse>> cancelAccountDeletion({
+    required String userId,
+  }) async {
+    try {
+      final response = await _userService.cancelAccountDeletion(
+        CancelAccountDeletionRequest(userId: userId),
+      );
+      await _storage.setDeletionPending(false);
+      await _storage.setDeletionScheduledAt(null);
       return AuthResult.success(response);
     } on ConnectException catch (e) {
       return AuthResult.failure(e.message);

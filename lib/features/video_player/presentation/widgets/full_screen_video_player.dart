@@ -1371,7 +1371,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       return;
     }
     context.push(
-      AppRoutes.discoverSearchOverlay,
+      AppRoutes.search,
       extra: DiscoverSearchOverlayArgs(
         initialQuery: '#$trimmedHashtag',
         initialTab: DiscoverTab.videos,

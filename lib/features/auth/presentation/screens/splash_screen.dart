@@ -124,7 +124,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted || attempt != _startupAttempt) return;
 
     if (authState.status == AuthStatus.authenticated ||
-        authState.status == AuthStatus.onboarding) {
+        authState.status == AuthStatus.onboarding ||
+        authState.status == AuthStatus.deletionPending) {
       _runStartupUpdateCheck();
       return;
     }

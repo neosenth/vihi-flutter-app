@@ -9,6 +9,7 @@ import '../services/app_shutdown_coordinator.dart';
 import '../storage/auth_storage.dart';
 import 'auth_interceptor.dart';
 import 'media_cdn_config.dart';
+import 'network_recovery_notifier.dart';
 import 'retry_interceptor.dart';
 import 'media_token_provider.dart';
 import 'token_refresh_service.dart';
@@ -69,6 +70,7 @@ final tokenRefreshServiceProvider = Provider<TokenRefreshService>((ref) {
 final transportProvider = Provider<Transport>((ref) {
   final config = ref.watch(appConfigProvider);
   final storage = ref.watch(authStorageProvider);
+  final networkRecovery = ref.watch(networkRecoveryServiceProvider);
   final tokenRefreshService = ref.watch(tokenRefreshServiceProvider);
 
   // Create HTTP/2 client (required for bidirectional streaming e.g. MessageStream)
@@ -77,6 +79,7 @@ final transportProvider = Provider<Transport>((ref) {
   // Create interceptors (order: retry wraps auth wraps cookie wraps logging)
   final interceptors = <Interceptor>[
     createRetryInterceptor(),
+    createConnectivityReachabilityInterceptor(networkRecovery.markReachable),
     createAuthInterceptor(
       getAccessToken: () => storage.getAccessToken(),
       tokenRefreshService: tokenRefreshService,
@@ -107,6 +110,21 @@ final transportProvider = Provider<Transport>((ref) {
     interceptors: interceptors,
   );
 });
+
+/// Interceptor to capture media tokens from Set-Cookie headers
+Interceptor createConnectivityReachabilityInterceptor(
+  void Function() onReachable,
+) {
+  return <I extends Object, O extends Object>(AnyFn<I, O> next) {
+    return (Request<I, O> req) async {
+      final response = await next(req);
+      if (!AppShutdownCoordinator.instance.isShuttingDown) {
+        onReachable();
+      }
+      return response;
+    };
+  };
+}
 
 /// Interceptor to capture media tokens from Set-Cookie headers
 Interceptor createMediaCookieInterceptor(

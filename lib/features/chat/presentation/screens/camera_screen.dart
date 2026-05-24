@@ -156,7 +156,12 @@ class _CameraScreenState extends State<CameraScreen>
           !_isInitializingCamera &&
           _operationState != _CameraOperationState.stopping &&
           _operationState != _CameraOperationState.completing) {
-        unawaited(_initializeCamera(enableAudio: _controllerHasAudio));
+        unawaited(
+          _initializeCamera(
+            enableAudio: _controllerHasAudio,
+            prepareForVideo: !_isPhotoMode || _videoOnlyCapture,
+          ),
+        );
       }
     }
   }
@@ -198,6 +203,7 @@ class _CameraScreenState extends State<CameraScreen>
 
     final initialized = await _initializeCamera(
       enableAudio: _controllerHasAudio,
+      prepareForVideo: false,
     );
     if (!mounted) {
       return;
@@ -209,7 +215,10 @@ class _CameraScreenState extends State<CameraScreen>
     });
   }
 
-  Future<bool> _initializeCamera({required bool enableAudio}) async {
+  Future<bool> _initializeCamera({
+    required bool enableAudio,
+    required bool prepareForVideo,
+  }) async {
     if (_isInitializingCamera) {
       return false;
     }
@@ -219,6 +228,22 @@ class _CameraScreenState extends State<CameraScreen>
     final previousController = _controller;
 
     try {
+      if (previousController != null) {
+        _controller = null;
+        _previewLayer = null;
+        _hasPreparedVideoMode = false;
+        if (mounted) {
+          setState(() {});
+        }
+        await disposeCameraControllerSafely(
+          previousController,
+          reason: 'camera_screen_reinitialize_controller',
+        );
+        if (!mounted || requestId != _initializeRequestId) {
+          return false;
+        }
+      }
+
       if (_cameras.isEmpty) {
         _cameras = await availableCameras();
       }
@@ -238,7 +263,7 @@ class _CameraScreenState extends State<CameraScreen>
 
       await controller.initialize();
       await _applyInitializedControllerDefaults(controller);
-      if (enableAudio) {
+      if (prepareForVideo) {
         try {
           await controller.prepareForVideoRecording();
         } catch (error) {
@@ -254,13 +279,9 @@ class _CameraScreenState extends State<CameraScreen>
         return false;
       }
 
-      await disposeCameraControllerSafely(
-        previousController,
-        reason: 'camera_screen_replace_controller',
-      );
-
       _controller = controller;
       _controllerHasAudio = enableAudio;
+      _hasPreparedVideoMode = prepareForVideo;
       _isVideoExposureLocked = false;
       _flashMode = FlashMode.off;
       _previewIdentity++;
@@ -285,6 +306,12 @@ class _CameraScreenState extends State<CameraScreen>
       await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
     } catch (error) {
       debugPrint('Error locking portrait capture orientation: $error');
+    }
+
+    try {
+      await controller.setFlashMode(FlashMode.off);
+    } catch (error) {
+      debugPrint('Error resetting initialized flash mode: $error');
     }
 
     try {
@@ -340,7 +367,12 @@ class _CameraScreenState extends State<CameraScreen>
     }
 
     if (mounted) {
-      setState(() => _operationState = _CameraOperationState.preparingVideo);
+      setState(() {
+        if (switchMode) {
+          _isPhotoMode = false;
+        }
+        _operationState = _CameraOperationState.preparingVideo;
+      });
     }
 
     bool enableAudio = _controllerHasAudio;
@@ -368,15 +400,18 @@ class _CameraScreenState extends State<CameraScreen>
       }
     }
 
-    final initialized = await _initializeCamera(enableAudio: enableAudio);
+    final initialized = await _initializeCamera(
+      enableAudio: enableAudio,
+      prepareForVideo: true,
+    );
     if (!mounted) {
       return false;
     }
 
     setState(() {
       _hasPreparedVideoMode = initialized;
-      if (switchMode && initialized) {
-        _isPhotoMode = false;
+      if (switchMode && !initialized) {
+        _isPhotoMode = true;
       }
       _operationState = initialized
           ? _CameraOperationState.idle
@@ -445,6 +480,7 @@ class _CameraScreenState extends State<CameraScreen>
     setState(() => _operationState = _CameraOperationState.booting);
     final initialized = await _initializeCamera(
       enableAudio: _controllerHasAudio,
+      prepareForVideo: _hasPreparedVideoMode || !_isPhotoMode,
     );
     if (!mounted) {
       return;
@@ -462,11 +498,11 @@ class _CameraScreenState extends State<CameraScreen>
     }
 
     if (photoMode) {
-      await _setVideoExposureLocked(false);
-      await _resetFlash();
       if (mounted) {
         setState(() => _isPhotoMode = true);
       }
+      await _setVideoExposureLocked(false);
+      await _resetFlash();
       return;
     }
 
@@ -606,8 +642,14 @@ class _CameraScreenState extends State<CameraScreen>
       return;
     }
 
-    if (!_hasPreparedVideoMode && !_videoOnlyCapture) {
-      return;
+    if (!_hasPreparedVideoMode) {
+      final ready = await _prepareVideoMode(
+        promptUser: true,
+        switchMode: false,
+      );
+      if (!ready || !mounted) {
+        return;
+      }
     }
     await _startVideoRecording();
   }
@@ -640,8 +682,14 @@ class _CameraScreenState extends State<CameraScreen>
     }
 
     try {
-      await _resetFlash();
       await _setVideoExposureLocked(true);
+      if (_flashMode == FlashMode.torch) {
+        try {
+          await controller.setFlashMode(FlashMode.torch);
+        } catch (error) {
+          debugPrint('Error applying video torch before recording: $error');
+        }
+      }
       await controller.startVideoRecording();
       if (!mounted) {
         return;

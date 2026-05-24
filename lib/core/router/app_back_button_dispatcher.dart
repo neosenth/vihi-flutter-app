@@ -33,7 +33,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   // Shell root paths
   static const Set<String> _shellRootPaths = {
     '/feed',
-    '/search',
+    '/discover',
     '/notifications',
     '/profile',
   };
@@ -146,7 +146,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       return true;
     }
 
-    // On search/notifications/profile root: go to feed
+    // On discover/notifications/profile root: go to feed
     debugPrint('[Back] shell root "$path" -> router.go(/feed)');
     router.go('/feed');
     return true;

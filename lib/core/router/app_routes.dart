@@ -15,14 +15,16 @@ class AppRoutes {
 
   // Main tabs (shell)
   static const String feed = '/feed';
+  static const String discover = '/discover';
   static const String search = '/search';
-  static const String discoverSearchOverlay = '/search/overlay';
   static const String discoverSection = '/discover/section';
   static const String notifications = '/notifications';
   static const String profile = '/profile';
 
   // Profile & settings
   static const String settings = '/settings';
+  static const String deleteAccount = '/settings/deleteAccount';
+  static const String accountDeletionPending = '/accountDeletionPending';
   static const String identityVerification = '/settings/identityVerification';
   static const String selfieVerification =
       '/settings/identityVerification/selfie';

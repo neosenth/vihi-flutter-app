@@ -14,6 +14,8 @@ class AuthStorageKeys {
   static const String expiresAt = 'expires_at';
   static const String isNewUser = 'is_new_user';
   static const String onboardingCompleted = 'onboarding_completed';
+  static const String deletionPending = 'deletion_pending';
+  static const String deletionScheduledAt = 'deletion_scheduled_at';
   static const String mediaToken = 'media_token';
   static const String notificationDeviceId = 'notification_device_id';
   static const String installDeviceId = 'install_device_id';
@@ -192,6 +194,46 @@ class AuthStorage {
     );
   }
 
+  // Account deletion grace-period state
+  Future<bool> getDeletionPending() async {
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.deletionPending),
+    );
+    return value == 'true';
+  }
+
+  Future<void> setDeletionPending(bool pending) async {
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.deletionPending,
+        value: pending.toString(),
+      ),
+    );
+  }
+
+  Future<int?> getDeletionScheduledAt() async {
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.deletionScheduledAt),
+    );
+    if (value == null || value.isEmpty) return null;
+    return int.tryParse(value);
+  }
+
+  Future<void> setDeletionScheduledAt(int? scheduledAt) async {
+    await _writeGuarded(() async {
+      if (scheduledAt == null || scheduledAt <= 0) {
+        await _storage.delete(key: AuthStorageKeys.deletionScheduledAt);
+      } else {
+        await _storage.write(
+          key: AuthStorageKeys.deletionScheduledAt,
+          value: scheduledAt.toString(),
+        );
+      }
+    });
+  }
+
   // Media Playback Token (vihi_media_token)
   Future<String?> getMediaToken() async {
     return _readGuarded(
@@ -248,6 +290,8 @@ class AuthStorage {
     String? username,
     String? displayName,
     String? avatarUrl,
+    bool deletionPending = false,
+    int? deletionScheduledAt,
   }) async {
     await Future.wait([
       setAccessToken(accessToken),
@@ -258,6 +302,8 @@ class AuthStorage {
       if (username != null) setUsername(username),
       if (displayName != null) setDisplayName(displayName),
       if (avatarUrl != null) setAvatarUrl(avatarUrl),
+      setDeletionPending(deletionPending),
+      setDeletionScheduledAt(deletionScheduledAt),
     ]);
   }
 
@@ -300,6 +346,8 @@ class AuthStorage {
         _storage.delete(key: AuthStorageKeys.expiresAt),
         _storage.delete(key: AuthStorageKeys.isNewUser),
         _storage.delete(key: AuthStorageKeys.onboardingCompleted),
+        _storage.delete(key: AuthStorageKeys.deletionPending),
+        _storage.delete(key: AuthStorageKeys.deletionScheduledAt),
         _storage.delete(key: AuthStorageKeys.mediaToken),
         _storage.delete(key: AuthStorageKeys.notificationDeviceId),
       ]),

@@ -362,7 +362,7 @@ void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
     final path = Uri.parse(route).path;
     const shellRoots = {
       AppRoutes.feed,
-      AppRoutes.search,
+      AppRoutes.discover,
       AppRoutes.notifications,
       AppRoutes.profile,
     };
