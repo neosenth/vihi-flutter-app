@@ -260,9 +260,14 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       });
     }
 
+    final initialMessages = _initialMessagesFromMemory(parts);
+    final initialWorkflowViews = _initialWorkflowViewsFromMemory(parts);
+
     return ChatSessionState(
+      messages: initialMessages,
       conversationIdFromArgs: parts.conversationId,
       otherUserIdFromArgs: parts.otherUserId,
+      workflowViews: initialWorkflowViews,
     );
   }
 
@@ -280,6 +285,142 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     return list.sublist(list.length - ChatSessionState.kInitialPageSize);
   }
 
+  String? _existingDirectConversationIdForUser(String otherUserId) {
+    final normalizedOtherUserId = otherUserId.trim();
+    if (normalizedOtherUserId.isEmpty) return null;
+
+    final inboxState = ref
+        .read(inboxStateNotifierProvider)
+        .whenOrNull(data: (value) => value);
+    if (inboxState == null) return null;
+
+    final existingConversation = findExistingDirectConversationForUser(
+      currentUserId: _currentUserId(),
+      otherUserId: normalizedOtherUserId,
+      conversations: [
+        ...?inboxState.baseConversations,
+        ...inboxState.streamDiscoveredConversations.values,
+      ],
+    );
+    final conversationId = existingConversation?.id.trim() ?? '';
+    return conversationId.isEmpty ? null : conversationId;
+  }
+
+  List<String> _initialMessageCacheKeys(
+    ({String? conversationId, String? otherUserId}) parts,
+  ) {
+    final keys = <String>[];
+    final conversationId = parts.conversationId?.trim();
+    if (conversationId != null && conversationId.isNotEmpty) {
+      keys.add(conversationId);
+    }
+
+    final otherUserId = parts.otherUserId?.trim();
+    if (otherUserId != null && otherUserId.isNotEmpty) {
+      final existingConversationId = _existingDirectConversationIdForUser(
+        otherUserId,
+      );
+      if (existingConversationId != null) {
+        keys.add(existingConversationId);
+      }
+      keys.add('user:$otherUserId');
+    }
+
+    return keys.toSet().toList(growable: false);
+  }
+
+  List<ChatMessage> _initialMessagesFromMemory(
+    ({String? conversationId, String? otherUserId}) parts,
+  ) {
+    final memoryCache = ref.read(chatMessagesCacheProvider);
+    List<ChatMessage>? bestMessages;
+    DateTime? bestLastMessageTime;
+
+    for (final key in _initialMessageCacheKeys(parts)) {
+      final messages = memoryCache[key];
+      if (messages == null || messages.isEmpty) continue;
+      final lastMessageTime = messages.last.time;
+      if (bestMessages == null ||
+          bestLastMessageTime == null ||
+          lastMessageTime.isAfter(bestLastMessageTime)) {
+        bestMessages = messages;
+        bestLastMessageTime = lastMessageTime;
+      }
+    }
+
+    if (bestMessages == null || bestMessages.isEmpty) {
+      return const <ChatMessage>[];
+    }
+    return List<ChatMessage>.from(_trimToLastChunk(bestMessages));
+  }
+
+  bool _memoryCacheHasMessages(String key) {
+    return ref.read(chatMessagesCacheProvider)[key]?.isNotEmpty ?? false;
+  }
+
+  void _setMessagesCacheIfMissing(String key, List<ChatMessage> messages) {
+    if (key.trim().isEmpty ||
+        messages.isEmpty ||
+        _memoryCacheHasMessages(key)) {
+      return;
+    }
+    ref
+        .read(chatMessagesCacheProvider.notifier)
+        .setMessages(key, List<ChatMessage>.from(messages));
+  }
+
+  void _copyCacheKeyIfNewer(String fromKey, String toKey) {
+    final normalizedFromKey = fromKey.trim();
+    final normalizedToKey = toKey.trim();
+    if (normalizedFromKey.isEmpty || normalizedToKey.isEmpty) return;
+
+    final cache = ref.read(chatMessagesCacheProvider);
+    final fromMessages = cache[normalizedFromKey];
+    if (fromMessages == null || fromMessages.isEmpty) return;
+
+    final toMessages = cache[normalizedToKey];
+    if (toMessages != null && toMessages.isNotEmpty) {
+      final fromLastTime = fromMessages.last.time;
+      final toLastTime = toMessages.last.time;
+      if (!fromLastTime.isAfter(toLastTime)) return;
+    }
+
+    ref
+        .read(chatMessagesCacheProvider.notifier)
+        .copyKey(normalizedFromKey, normalizedToKey);
+  }
+
+  String? _initialWorkflowConversationIdFromMemory(
+    ({String? conversationId, String? otherUserId}) parts,
+  ) {
+    final conversationId = parts.conversationId?.trim();
+    if (conversationId != null && conversationId.isNotEmpty) {
+      return conversationId;
+    }
+    final otherUserId = parts.otherUserId?.trim();
+    if (otherUserId == null || otherUserId.isEmpty) {
+      return null;
+    }
+    return _existingDirectConversationIdForUser(otherUserId);
+  }
+
+  List<chatpb.ConversationWorkflowView> _initialWorkflowViewsFromMemory(
+    ({String? conversationId, String? otherUserId}) parts,
+  ) {
+    final conversationId = _initialWorkflowConversationIdFromMemory(parts);
+    if (conversationId == null || conversationId.isEmpty) {
+      return const <chatpb.ConversationWorkflowView>[];
+    }
+
+    final workflowViews = ref.read(
+      chatWorkflowViewsCacheProvider,
+    )[conversationId];
+    if (workflowViews == null || workflowViews.isEmpty) {
+      return const <chatpb.ConversationWorkflowView>[];
+    }
+    return _sortWorkflowViews(workflowViews);
+  }
+
   Future<void> _hydrateFromCacheThenLoad() async {
     final viewerId = await _currentViewerIdForCache();
     if (!_mounted) {
@@ -294,12 +435,12 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         return;
       }
       if (cachedMessages.isNotEmpty) {
-        state = state.copyWith(
-          messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
-        );
-        ref
-            .read(chatMessagesCacheProvider.notifier)
-            .setMessages(key, List<ChatMessage>.from(cachedMessages));
+        if (state.messages.isEmpty) {
+          state = state.copyWith(
+            messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
+          );
+        }
+        _setMessagesCacheIfMissing(key, cachedMessages);
       }
     }
     final conversationId = state.effectiveConversationId;
@@ -313,9 +454,11 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         return;
       }
       if (cachedWorkflowViews.isNotEmpty) {
-        state = state.copyWith(
-          workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-        );
+        if (state.workflowViews.isEmpty) {
+          state = state.copyWith(
+            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+          );
+        }
         ref
             .read(chatWorkflowViewsCacheProvider.notifier)
             .setViews(conversationId, cachedWorkflowViews);
@@ -348,12 +491,12 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       return;
     }
     if (cachedMessages.isNotEmpty) {
-      state = state.copyWith(
-        messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
-      );
-      ref
-          .read(chatMessagesCacheProvider.notifier)
-          .setMessages(userKey, List<ChatMessage>.from(cachedMessages));
+      if (state.messages.isEmpty) {
+        state = state.copyWith(
+          messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
+        );
+      }
+      _setMessagesCacheIfMissing(userKey, cachedMessages);
     }
 
     state = state.copyWith(
@@ -375,9 +518,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         ],
       );
       if (existingConversation != null) {
-        ref
-            .read(chatMessagesCacheProvider.notifier)
-            .copyKey(userKey, existingConversation.id);
+        _copyCacheKeyIfNewer(userKey, existingConversation.id);
         state = state.copyWith(
           resolvedConversationId: existingConversation.id,
           resolveConversationInProgress: false,
@@ -395,9 +536,11 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
           return;
         }
         if (cachedWorkflowViews.isNotEmpty) {
-          state = state.copyWith(
-            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-          );
+          if (state.workflowViews.isEmpty) {
+            state = state.copyWith(
+              workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+            );
+          }
           ref
               .read(chatWorkflowViewsCacheProvider.notifier)
               .setViews(existingConversation.id, cachedWorkflowViews);
@@ -414,7 +557,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
     if (result.isSuccess && result.data != null) {
       final cid = result.data!.conversation.id;
-      ref.read(chatMessagesCacheProvider.notifier).copyKey(userKey, cid);
+      _copyCacheKeyIfNewer(userKey, cid);
       state = state.copyWith(
         resolvedConversationId: cid,
         resolveConversationInProgress: false,
@@ -429,9 +572,11 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         return;
       }
       if (cachedWorkflowViews.isNotEmpty) {
-        state = state.copyWith(
-          workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-        );
+        if (state.workflowViews.isEmpty) {
+          state = state.copyWith(
+            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+          );
+        }
         ref
             .read(chatWorkflowViewsCacheProvider.notifier)
             .setViews(cid, cachedWorkflowViews);

@@ -332,6 +332,7 @@ class _DelayedChatRepository extends ChatRepository {
 
   final Completer<ChatResult<chatpb.GetMessagesResponse>> messagesCompleter =
       Completer<ChatResult<chatpb.GetMessagesResponse>>();
+  int getMessagesCalls = 0;
 
   @override
   Future<ChatResult<chatpb.GetMessagesResponse>> getMessages(
@@ -339,6 +340,7 @@ class _DelayedChatRepository extends ChatRepository {
     int page = 1,
     int pageSize = 50,
   }) {
+    getMessagesCalls++;
     return messagesCompleter.future;
   }
 
@@ -564,6 +566,96 @@ void main() {
       expect(state.messages.single.id, equals('msg-1'));
       expect(state.messages.single.isPersisted, isTrue);
       expect(state.messages.single.conversationSeq, equals(42));
+    },
+  );
+
+  test(
+    'chat session seeds initial state from in-memory messages cache',
+    () async {
+      final chatRepository = _DelayedChatRepository();
+      final harness = _buildContainer(chatRepository: chatRepository);
+      final container = harness.container;
+      addTearDown(container.dispose);
+
+      final cachedMessage = ChatMessage(
+        id: 'memory-message',
+        text: 'Already here',
+        isMe: false,
+        time: DateTime.fromMillisecondsSinceEpoch(1700000002000),
+      );
+      container.read(chatMessagesCacheProvider.notifier).setMessages('conv-1', [
+        cachedMessage,
+      ]);
+
+      final provider = chatSessionNotifierProvider('c:conv-1');
+      final subscription = container.listen(provider, (previous, next) {});
+      addTearDown(subscription.close);
+
+      final initialState = container.read(provider);
+      expect(initialState.messages, hasLength(1));
+      expect(initialState.messages.single.id, 'memory-message');
+      expect(initialState.loadedFromApi, isFalse);
+
+      chatRepository.messagesCompleter.complete(
+        ChatResult.success(chatpb.GetMessagesResponse()),
+      );
+      await _drainAsyncWork();
+    },
+  );
+
+  test(
+    'persisted hydration does not replace warmer in-memory messages',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final chatRepository = _DelayedChatRepository();
+      final harness = _buildContainer(
+        chatRepository: chatRepository,
+        database: database,
+      );
+      final container = harness.container;
+      addTearDown(container.dispose);
+
+      await container
+          .read(chatSnapshotCacheProvider)
+          .putRecentMessages(
+            viewerId: 'viewer-1',
+            cacheKey: 'conv-1',
+            messages: [
+              ChatMessage(
+                id: 'persisted-message',
+                text: 'Older disk state',
+                isMe: false,
+                time: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+              ),
+            ],
+          );
+
+      container.read(chatMessagesCacheProvider.notifier).setMessages('conv-1', [
+        ChatMessage(
+          id: 'memory-message',
+          text: 'Warmer memory state',
+          isMe: false,
+          time: DateTime.fromMillisecondsSinceEpoch(1700000002000),
+        ),
+      ]);
+
+      final provider = chatSessionNotifierProvider('c:conv-1');
+      final subscription = container.listen(provider, (previous, next) {});
+      addTearDown(subscription.close);
+
+      expect(container.read(provider).messages.single.id, 'memory-message');
+
+      await _waitForCondition(() => chatRepository.getMessagesCalls == 1);
+
+      final hydratedState = container.read(provider);
+      expect(hydratedState.messages, hasLength(1));
+      expect(hydratedState.messages.single.id, 'memory-message');
+      expect(hydratedState.isLoadingMessagesInBackground, isTrue);
+
+      chatRepository.messagesCompleter.complete(
+        ChatResult.success(chatpb.GetMessagesResponse()),
+      );
+      await _drainAsyncWork();
     },
   );
 

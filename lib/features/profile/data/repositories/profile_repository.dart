@@ -1063,6 +1063,18 @@ class ProfileRepository {
         _userService.getUser(GetUserRequest(id: userId)),
         () async {
           try {
+            return await _feedService.getCreatorFeed(
+              feedv1.GetCreatorFeedRequest(
+                creatorId: userId,
+                pagination: common.PaginationRequest(page: 1, pageSize: 1),
+              ),
+            );
+          } catch (_) {
+            return feedv1.GetCreatorFeedResponse();
+          }
+        }(),
+        () async {
+          try {
             return await _gigService.getUserRatingSummary(
               gigv1.GetUserRatingSummaryRequest(userId: userId),
             );
@@ -1085,10 +1097,14 @@ class ProfileRepository {
         }(),
       ]);
       final user = (futures[0] as GetUserResponse).user;
+      final creatorFeed = futures[1] as feedv1.GetCreatorFeedResponse;
       final ratingSummary =
-          (futures[1] as gigv1.GetUserRatingSummaryResponse).summary;
+          (futures[2] as gigv1.GetUserRatingSummaryResponse).summary;
       final gigSummary =
-          (futures[2] as gigv1.GetUserGigSummaryResponse).summary;
+          (futures[3] as gigv1.GetUserGigSummaryResponse).summary;
+      final postsCount = creatorFeed.hasPagination()
+          ? creatorFeed.pagination.totalItems.toInt()
+          : creatorFeed.items.length;
       final displayName = [
         user.firstName,
         user.lastName,
@@ -1100,8 +1116,7 @@ class ProfileRepository {
         bio: user.bio.isNotEmpty ? user.bio : null,
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
         followersCount: user.followerCount.toString(),
-        postsCount:
-            '0', // Not in PublicUser; can be wired from feed/video API later
+        postsCount: postsCount.toString(),
         rating: ratingSummary.avgRating.toStringAsFixed(1),
         gigsCount: gigSummary.gigsCount.toString(),
         totalRatings: ratingSummary.totalRatings.toString(),

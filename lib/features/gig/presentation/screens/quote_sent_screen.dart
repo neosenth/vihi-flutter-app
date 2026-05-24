@@ -69,6 +69,8 @@ class QuoteSentSheetBody extends StatelessWidget {
     this.primaryButtonLabel = 'Close',
     this.onSeePost,
     this.primaryColor,
+    this.showHandle = true,
+    this.darkSurface = false,
   });
 
   final QuoteSentArguments arguments;
@@ -76,34 +78,50 @@ class QuoteSentSheetBody extends StatelessWidget {
   final String primaryButtonLabel;
   final VoidCallback? onSeePost;
   final Color? primaryColor;
+  final bool showHandle;
+  final bool darkSurface;
 
   @override
   Widget build(BuildContext context) {
     final resolvedPrimaryColor = primaryColor ?? Theme.of(context).primaryColor;
+    final isDark =
+        darkSurface || Theme.of(context).brightness == Brightness.dark;
+    final titleColor = isDark ? Colors.white : const Color(0xFF111827);
+    final bodyColor = isDark
+        ? Colors.white.withValues(alpha: 0.72)
+        : const Color(0xFF6B7280);
+    final metadataColor = isDark
+        ? Colors.white.withValues(alpha: 0.45)
+        : const Color(0xFFADB5BD);
+    final handleColor = isDark
+        ? Colors.white.withValues(alpha: 0.18)
+        : const Color(0xFFE5E7EB);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 12),
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE5E7EB),
-                borderRadius: BorderRadius.circular(2),
+          if (showHandle) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: handleColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 24),
           Center(
             child: SizedBox(
               width: 200,
               height: 200,
               child: Lottie.asset(
-                'assets/animations/contact-email.lottie',
+                'assets/animations/sent-animation.json',
                 fit: BoxFit.contain,
                 repeat: true,
                 animate: true,
@@ -124,12 +142,12 @@ class QuoteSentSheetBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Your Quote is Sent!',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF111827),
+              color: titleColor,
               letterSpacing: -0.5,
             ),
             textAlign: TextAlign.center,
@@ -139,11 +157,7 @@ class QuoteSentSheetBody extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               'Your quote of ${arguments.formattedAmount} has been sent to ${arguments.recipientName} for this gig.',
-              style: const TextStyle(
-                fontSize: 15,
-                color: Color(0xFF6B7280),
-                height: 1.5,
-              ),
+              style: TextStyle(fontSize: 15, color: bodyColor, height: 1.5),
               textAlign: TextAlign.center,
             ),
           ),
@@ -153,7 +167,7 @@ class QuoteSentSheetBody extends StatelessWidget {
             children: [
               Text(
                 arguments.date,
-                style: const TextStyle(fontSize: 14, color: Color(0xFFADB5BD)),
+                style: TextStyle(fontSize: 14, color: metadataColor),
               ),
               if (onSeePost != null) ...[
                 const SizedBox(width: 8),

@@ -95,7 +95,7 @@ class FeedHeaderOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 34),
+              const SizedBox(height: 8),
               SizedBox(
                 key: const ValueKey('feed-top-header'),
                 child: Stack(

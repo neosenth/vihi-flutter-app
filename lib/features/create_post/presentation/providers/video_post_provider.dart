@@ -14,6 +14,7 @@ import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/domain/gig_type.dart';
 import '../../../gig/domain/gig_urgency.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/video_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -465,6 +466,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
             creatorId: currentUserId,
             contentId: contentId,
           );
+        }
+        if (currentUserId.isNotEmpty) {
+          ref.invalidate(userVideosListProvider(currentUserId));
         }
 
         // Final state: preserve partial-failure message if gig creation failed.

@@ -44,18 +44,54 @@ void showPlaceQuoteBottomSheet(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: SafeArea(
         top: false,
-        child: _PlaceQuoteSheetFrame(
+        child: _PlaceQuoteSheetScaffold(
           gigId: gigId,
-          forceDarkMode: true,
-          child: _PlaceQuoteSheetContent(
-            gigId: gigId,
-            contentId: contentId,
-            recipientName: recipientName,
-          ),
+          contentId: contentId,
+          recipientName: recipientName,
         ),
       ),
     ),
   );
+}
+
+class _PlaceQuoteSheetScaffold extends StatefulWidget {
+  const _PlaceQuoteSheetScaffold({
+    required this.gigId,
+    this.contentId,
+    this.recipientName,
+  });
+
+  final String gigId;
+  final String? contentId;
+  final String? recipientName;
+
+  @override
+  State<_PlaceQuoteSheetScaffold> createState() =>
+      _PlaceQuoteSheetScaffoldState();
+}
+
+class _PlaceQuoteSheetScaffoldState extends State<_PlaceQuoteSheetScaffold> {
+  bool _isQuoteSent = false;
+
+  void _handleQuoteSentStateChanged(bool value) {
+    if (_isQuoteSent == value) return;
+    setState(() => _isQuoteSent = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _PlaceQuoteSheetFrame(
+      gigId: widget.gigId,
+      forceDarkMode: true,
+      showTranslationTag: !_isQuoteSent,
+      child: _PlaceQuoteSheetContent(
+        gigId: widget.gigId,
+        contentId: widget.contentId,
+        recipientName: widget.recipientName,
+        onQuoteSentStateChanged: _handleQuoteSentStateChanged,
+      ),
+    );
+  }
 }
 
 class _PlaceQuoteSheetFrame extends ConsumerWidget {
@@ -63,11 +99,13 @@ class _PlaceQuoteSheetFrame extends ConsumerWidget {
     required this.gigId,
     required this.child,
     this.forceDarkMode = false,
+    this.showTranslationTag = true,
   });
 
   final String gigId;
   final Widget child;
   final bool forceDarkMode;
+  final bool showTranslationTag;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,49 +128,55 @@ class _PlaceQuoteSheetFrame extends ConsumerWidget {
           },
           orElse: () => false,
         );
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.75,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
-        ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Column(
-            children: [
-              const SizedBox(height: 16),
-              Container(
-                width: 32,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black12,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Expanded(
-                child: forceDarkMode
-                    ? Theme(
-                        data: AppTheme.darkTheme(
-                          Localizations.localeOf(context),
-                        ),
-                        child: child,
-                      )
-                    : child,
-              ),
-            ],
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
           ),
-          if (hasTranslatedGigText)
-            const Positioned(
-              top: 34,
-              right: 0,
-              child: LocalizedTranslationEdgeTag(visible: true),
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 16),
+                Container(
+                  width: 32,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white24 : Colors.black12,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: forceDarkMode
+                      ? Theme(
+                          data: AppTheme.darkTheme(
+                            Localizations.localeOf(context),
+                          ),
+                          child: child,
+                        )
+                      : child,
+                ),
+              ],
             ),
-        ],
+            if (showTranslationTag && hasTranslatedGigText)
+              const Positioned(
+                top: 34,
+                right: 0,
+                child: LocalizedTranslationEdgeTag(visible: true),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -143,11 +187,13 @@ class _PlaceQuoteSheetContent extends ConsumerStatefulWidget {
     required this.gigId,
     this.contentId,
     this.recipientName,
+    this.onQuoteSentStateChanged,
   });
 
   final String gigId;
   final String? contentId;
   final String? recipientName;
+  final ValueChanged<bool>? onQuoteSentStateChanged;
 
   @override
   ConsumerState<_PlaceQuoteSheetContent> createState() =>
@@ -176,6 +222,8 @@ class _PlaceQuoteSheetContentState
       return QuoteSentSheetBody(
         arguments: successArguments,
         primaryButtonLabel: 'Close',
+        showHandle: false,
+        darkSurface: true,
         onPrimaryPressed: () =>
             Navigator.of(context, rootNavigator: true).pop(),
         onSeePost: successArguments.contentId == null
@@ -463,6 +511,7 @@ class _PlaceQuoteSheetContentState
           contentId: widget.contentId,
         );
       });
+      widget.onQuoteSentStateChanged?.call(true);
       return;
     }
 

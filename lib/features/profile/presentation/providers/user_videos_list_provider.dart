@@ -21,6 +21,7 @@ class UserVideosListState {
   final bool hasMore;
   final bool isLoading;
   final bool isLoadingMore;
+  final int? totalItems;
   final String? error;
 
   const UserVideosListState({
@@ -29,8 +30,11 @@ class UserVideosListState {
     this.hasMore = false,
     this.isLoading = false,
     this.isLoadingMore = false,
+    this.totalItems,
     this.error,
   });
+
+  int get bestKnownTotalItems => totalItems ?? videos.length;
 
   UserVideosListState copyWith({
     List<feedv1.FeedItem>? videos,
@@ -38,6 +42,7 @@ class UserVideosListState {
     bool? hasMore,
     bool? isLoading,
     bool? isLoadingMore,
+    int? totalItems,
     String? error,
   }) {
     return UserVideosListState(
@@ -46,6 +51,7 @@ class UserVideosListState {
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      totalItems: totalItems ?? this.totalItems,
       error: error,
     );
   }
@@ -189,6 +195,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         page: 2,
         hasMore: hasNext,
         isLoading: false,
+        totalItems: pagination.totalItems.toInt(),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
@@ -259,6 +266,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         page: state.page + 1,
         hasMore: hasNext,
         isLoadingMore: false,
+        totalItems: pagination.totalItems.toInt(),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;

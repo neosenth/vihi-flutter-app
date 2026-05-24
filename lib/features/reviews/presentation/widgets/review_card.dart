@@ -557,12 +557,13 @@ class _RatingStars extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (index) {
+        final isSelected = index < score;
         return Padding(
           padding: EdgeInsets.only(right: index == 4 ? 0 : 1),
           child: Icon(
-            Iconsax.star_copy,
+            isSelected ? Iconsax.star : Iconsax.star_copy,
             size: size,
-            color: index < score
+            color: isSelected
                 ? const Color(0xFFFFC107)
                 : const Color(0xFFD9DEE7),
           ),

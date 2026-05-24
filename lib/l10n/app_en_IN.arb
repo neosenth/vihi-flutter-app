@@ -1126,7 +1126,7 @@
   "aadhaarNotApproved": "Aadhaar verification was not approved.",
   "aadhaarCouldNotBeStarted": "Aadhaar verification could not be started.",
   "profileGovernmentIdVerifiedTitle": "Government ID verified",
-  "profileGovernmentIdVerifiedMessage": "This person has completed government ID verification.",
+  "profileGovernmentIdVerifiedMessage": "This person's identity is verified by government ID.",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
   "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
   "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",

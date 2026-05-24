@@ -4957,7 +4957,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileGovernmentIdVerifiedMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'This person has completed government ID verification.'**
+  /// **'This person\'s identity is verified by government ID.'**
   String get profileGovernmentIdVerifiedMessage;
 
   /// No description provided for @quoteAadhaarVerificationRequiredTitle.

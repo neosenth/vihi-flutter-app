@@ -128,6 +128,75 @@ Future<void> _openLocationInExternalApps({
   }
 }
 
+class _ChatMessagesSkeleton extends StatelessWidget {
+  const _ChatMessagesSkeleton();
+
+  static const List<double> _widthFactors = <double>[
+    0.44,
+    0.68,
+    0.56,
+    0.74,
+    0.50,
+    0.62,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final maxBubbleWidth = (screenWidth * 0.72).clamp(190.0, 340.0);
+
+    return IgnorePointer(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final minHeight = constraints.hasBoundedHeight
+              ? constraints.maxHeight
+              : 0.0;
+          return SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: minHeight),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: List<Widget>.generate(_widthFactors.length, (
+                    index,
+                  ) {
+                    final isMine = index.isOdd;
+                    final width = maxBubbleWidth * _widthFactors[index];
+                    final height = index == 1 || index == 3 ? 58.0 : 42.0;
+                    return Align(
+                      alignment: isMine
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Container(
+                        width: width,
+                        height: height,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: isMine
+                              ? AppColors.primary.withValues(alpha: 0.16)
+                              : Colors.white.withValues(alpha: 0.82),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(isMine ? 16 : 4),
+                            topRight: const Radius.circular(16),
+                            bottomLeft: const Radius.circular(16),
+                            bottomRight: Radius.circular(isMine ? 4 : 16),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _textController = TextEditingController();
   final ItemScrollController _itemScrollController = ItemScrollController();
@@ -162,37 +231,66 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// While > 0, [UserScrollNotification] does not set [_userScrolledManually] (programmatic scroll).
   int _programmaticScrollSuppressionDepth = 0;
+  int _manualScrollEpoch = 0;
   bool _listInitialized = false;
   int _initialItemIndex = 0;
   double _initialAlignment = 1.0;
+  String? _revealedMetaMessageKey;
+  int? _metaTapPointer;
+  Offset? _metaTapStartPosition;
+  final Map<String, DateTime> _pendingEntranceMessageKeys =
+      <String, DateTime>{};
+  final Set<String> _autoRevealedUnreadMessageIds = <String>{};
 
   static const int _kHeaderItems = 1; // top loading/spacer row
   static const int _kFooterItems =
       1; // trailing anchor so auto-scroll targets list end, not message top
+  static const int _kAutoScrollSettleAttempts = 3;
+  static const Duration _kAutoScrollSettleDelay = Duration(milliseconds: 90);
+  static const Duration _kAutoScrollSettleDuration = Duration(milliseconds: 90);
+  static const double _kMessageMetaTapSlop = 12.0;
+  static const Duration _kMessageMetaAnimationDuration = Duration(
+    milliseconds: 190,
+  );
+  static const Duration _kMessageEntranceAnimationDuration = Duration(
+    milliseconds: 280,
+  );
+  static const Duration _kMessageEntranceAnimationWindow = Duration(seconds: 4);
   Map<String, String> _latestLoadedWorkflowMessageIds =
       const <String, String>{};
 
-  int? _firstUnreadIndex() {
-    for (int i = 0; i < _msg.length; i++) {
-      final m = _msg[i];
+  int? _firstUnreadIndex() => _firstUnreadIndexFor(_msg);
+
+  int? _firstUnreadIndexFor(List<ChatMessage> messages) {
+    for (int i = 0; i < messages.length; i++) {
+      final m = messages[i];
       if (m.isMe) continue;
       final id = m.id;
       if (id == null || id.isEmpty) continue;
+      if (_autoRevealedUnreadMessageIds.contains(id)) continue;
       if (!m.readByMe) return i;
     }
     return null;
   }
 
-  int _totalListItemCount() {
-    final dividerIdx = _firstUnreadIndex();
+  int _totalListItemCount() => _totalListItemCountFor(_msg);
+
+  int _totalListItemCountFor(List<ChatMessage> messages) {
+    final dividerIdx = _firstUnreadIndexFor(messages);
     return _kHeaderItems +
-        _msg.length +
+        messages.length +
         (dividerIdx != null ? 1 : 0) +
         _kFooterItems;
   }
 
-  int _virtualIndexForMessageIndex(int messageIndex) {
-    final dividerIdx = _firstUnreadIndex();
+  int _virtualIndexForMessageIndex(int messageIndex) =>
+      _virtualIndexForMessageIndexIn(_msg, messageIndex);
+
+  int _virtualIndexForMessageIndexIn(
+    List<ChatMessage> messages,
+    int messageIndex,
+  ) {
+    final dividerIdx = _firstUnreadIndexFor(messages);
     final shift = (dividerIdx != null && messageIndex >= dividerIdx) ? 1 : 0;
     return _kHeaderItems + messageIndex + shift;
   }
@@ -212,13 +310,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return msgIdx;
   }
 
-  bool _isAtBottom() {
+  bool _isAtBottom({List<ChatMessage>? messages}) {
     if (!_itemScrollController.isAttached) return true;
-    final last = _totalListItemCount() - 1;
-    if (last < 0) return true;
+    final visibleMessages = messages ?? _msg;
+    if (visibleMessages.isEmpty) return true;
+    final total = _totalListItemCountFor(visibleMessages);
+    if (total <= 0) return true;
     final positions = _itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) return true;
+    final footerIndex = total - 1;
+    final lastMessageIndex = visibleMessages.isEmpty
+        ? null
+        : _virtualIndexForMessageIndexIn(
+            visibleMessages,
+            visibleMessages.length - 1,
+          );
     for (final p in positions) {
-      if (p.index == last && p.itemTrailingEdge >= 0.95) return true;
+      if (p.index == footerIndex &&
+          p.itemLeadingEdge <= 1.08 &&
+          p.itemTrailingEdge >= 0.92) {
+        return true;
+      }
+      if (lastMessageIndex != null &&
+          p.index == lastMessageIndex &&
+          p.itemLeadingEdge < 1.0 &&
+          p.itemTrailingEdge >= 0.86 &&
+          p.itemTrailingEdge <= 1.18) {
+        return true;
+      }
     }
     return false;
   }
@@ -485,17 +604,69 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   /// [ScrollablePositionedList] may not be attached in the same frame as [setState]; retry briefly.
-  void _scheduleScrollToBottom({bool animated = true, int attempt = 0}) {
+  void _scheduleScrollToBottom({
+    bool animated = true,
+    int attempt = 0,
+    int? manualScrollEpoch,
+    int settleAttempts = _kAutoScrollSettleAttempts,
+    Duration settleDelay = _kAutoScrollSettleDelay,
+    Duration? initialDuration,
+    Duration settleDuration = _kAutoScrollSettleDuration,
+    Curve curve = Curves.easeOutCubic,
+  }) {
+    final capturedManualScrollEpoch = manualScrollEpoch ?? _manualScrollEpoch;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (_manualScrollEpoch != capturedManualScrollEpoch) return;
       if (_msg.isEmpty) return;
       if (_itemScrollController.isAttached) {
-        _scrollToBottom(animated: animated);
+        _scrollToBottom(
+          animated: animated,
+          duration: attempt == 0
+              ? (initialDuration ?? _kMessageEntranceAnimationDuration)
+              : settleDuration,
+          curve: curve,
+        );
+        if (attempt < settleAttempts) {
+          Future<void>.delayed(settleDelay, () {
+            if (!mounted) return;
+            if (_manualScrollEpoch != capturedManualScrollEpoch) return;
+            _scheduleScrollToBottom(
+              animated: animated,
+              attempt: attempt + 1,
+              manualScrollEpoch: capturedManualScrollEpoch,
+              settleAttempts: settleAttempts,
+              settleDelay: settleDelay,
+              initialDuration: initialDuration,
+              settleDuration: settleDuration,
+              curve: curve,
+            );
+          });
+        }
         return;
       }
-      if (attempt >= 2) return;
-      _scheduleScrollToBottom(animated: animated, attempt: attempt + 1);
+      if (attempt >= settleAttempts) return;
+      _scheduleScrollToBottom(
+        animated: animated,
+        attempt: attempt + 1,
+        manualScrollEpoch: capturedManualScrollEpoch,
+        settleAttempts: settleAttempts,
+        settleDelay: settleDelay,
+        initialDuration: initialDuration,
+        settleDuration: settleDuration,
+        curve: curve,
+      );
     });
+  }
+
+  void _scheduleAppendAutoScrollToBottom() {
+    _scheduleScrollToBottom(
+      initialDuration: const Duration(milliseconds: 220),
+      settleAttempts: 1,
+      settleDelay:
+          _kMessageEntranceAnimationDuration + const Duration(milliseconds: 24),
+      settleDuration: const Duration(milliseconds: 120),
+    );
   }
 
   void _clearPendingNewMessages({bool resetManualScroll = false}) {
@@ -935,7 +1106,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
 
     if (!mounted) return;
-    _scheduleScrollToBottom();
+    _scheduleAppendAutoScrollToBottom();
 
     if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
       _showAcceptOfferDialog();
@@ -943,7 +1114,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   /// [animated] false: jump to bottom immediately (use when opening chat so list doesn't scroll from top).
-  void _scrollToBottom({bool animated = true}) {
+  void _scrollToBottom({
+    bool animated = true,
+    Duration duration = const Duration(milliseconds: 250),
+    Curve curve = Curves.easeOutCubic,
+  }) {
     if (!_itemScrollController.isAttached) return;
     if (_msg.isEmpty) return;
     final targetIndex = _totalListItemCount() - 1;
@@ -956,11 +1131,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     if (animated) {
-      _itemScrollController.scrollTo(
-        index: targetIndex,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-        alignment: 1.0,
+      _programmaticScrollSuppressionDepth++;
+      unawaited(
+        _itemScrollController
+            .scrollTo(
+              index: targetIndex,
+              duration: duration,
+              curve: curve,
+              alignment: 1.0,
+            )
+            .whenComplete(releaseSuppression),
       );
     } else {
       // jumpTo can emit [UserScrollNotification] in the same frame; avoid marking as manual.
@@ -1451,7 +1631,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         localThumbnailPath: localThumb,
         isHd: isHd,
       );
-      _scheduleScrollToBottom();
+      _scheduleAppendAutoScrollToBottom();
     }
   }
 
@@ -1873,7 +2053,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         mediaMetadata: mediaMetadata,
         localThumbnailPath: localThumb,
       );
-      _scheduleScrollToBottom();
+      _scheduleAppendAutoScrollToBottom();
     }
   }
 
@@ -2184,7 +2364,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           messageType: MessageType.file,
           mediaMetadata: mediaMetadata,
         );
-        _scheduleScrollToBottom();
+        _scheduleAppendAutoScrollToBottom();
       }
       if (mounted) setState(() => _isSendingMedia = false);
     }
@@ -2829,9 +3009,230 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return '${msg.time.microsecondsSinceEpoch}_${msg.isMe ? 'me' : 'peer'}_${msg.type.name}_${msg.text ?? ''}_$dataKey';
   }
 
+  String _messageEntranceKey(ChatMessage msg) {
+    final data = msg.data;
+    final localMessageId = data?['localMessageId'];
+    if (localMessageId is String && localMessageId.trim().isNotEmpty) {
+      return 'local:${localMessageId.trim()}';
+    }
+    final uploadKey = data?['uploadKey'];
+    if (uploadKey is String && uploadKey.trim().isNotEmpty) {
+      return 'upload:${uploadKey.trim()}';
+    }
+    final id = msg.id?.trim();
+    if (id != null && id.isNotEmpty) return 'id:$id';
+    return 'fallback:${_messageAnimationKey(msg)}';
+  }
+
+  void _queueMessageEntranceAnimations(Iterable<ChatMessage> messages) {
+    final now = DateTime.now();
+    _prunePendingMessageEntranceAnimations(now);
+    for (final message in messages) {
+      if (_isSystemMessage(message.type)) continue;
+      _pendingEntranceMessageKeys[_messageEntranceKey(message)] = now;
+    }
+  }
+
+  void _markInboundMessagesAutoRevealed(Iterable<ChatMessage> messages) {
+    for (final message in messages) {
+      if (message.isMe || message.readByMe) continue;
+      final id = message.id?.trim();
+      if (id == null || id.isEmpty) continue;
+      _autoRevealedUnreadMessageIds.add(id);
+    }
+  }
+
+  void _pruneAutoRevealedUnreadMessages(List<ChatMessage> messages) {
+    if (_autoRevealedUnreadMessageIds.isEmpty) return;
+    final activeUnreadIds = <String>{};
+    for (final message in messages) {
+      if (message.isMe || message.readByMe) continue;
+      final id = message.id?.trim();
+      if (id != null && id.isNotEmpty) {
+        activeUnreadIds.add(id);
+      }
+    }
+    _autoRevealedUnreadMessageIds.removeWhere(
+      (id) => !activeUnreadIds.contains(id),
+    );
+  }
+
+  void _prunePendingMessageEntranceAnimations([DateTime? now]) {
+    final reference = now ?? DateTime.now();
+    _pendingEntranceMessageKeys.removeWhere(
+      (_, queuedAt) =>
+          reference.difference(queuedAt).abs() >
+          _kMessageEntranceAnimationWindow,
+    );
+  }
+
+  String _messageMetaKey(ChatMessage msg) {
+    final id = msg.id?.trim();
+    if (id != null && id.isNotEmpty) return 'id:$id';
+    return 'local:${_messageAnimationKey(msg)}';
+  }
+
+  int? _lastNonSystemMessageIndex(List<ChatMessage> messages) {
+    for (int index = messages.length - 1; index >= 0; index--) {
+      if (!_isSystemMessage(messages[index].type)) return index;
+    }
+    return null;
+  }
+
+  bool _shouldShowMessageMeta({
+    required ChatMessage message,
+    required int messageIndex,
+    required int? lastNonSystemMessageIndex,
+  }) {
+    if (_isSystemMessage(message.type)) return false;
+    if (messageIndex == lastNonSystemMessageIndex) return true;
+    return _revealedMetaMessageKey == _messageMetaKey(message);
+  }
+
+  void _toggleMessageMeta(ChatMessage message) {
+    if (_isSystemMessage(message.type)) return;
+    final key = _messageMetaKey(message);
+    setState(() {
+      _revealedMetaMessageKey = _revealedMetaMessageKey == key ? null : key;
+    });
+  }
+
+  void _beginMessageMetaTap(int pointer, Offset position) {
+    _metaTapPointer = pointer;
+    _metaTapStartPosition = position;
+  }
+
+  void _cancelMessageMetaTap(int pointer) {
+    if (_metaTapPointer != pointer) return;
+    _metaTapPointer = null;
+    _metaTapStartPosition = null;
+  }
+
+  void _endMessageMetaTap({
+    required int pointer,
+    required Offset position,
+    required ChatMessage message,
+  }) {
+    final startPosition = _metaTapStartPosition;
+    final isTap =
+        _metaTapPointer == pointer &&
+        startPosition != null &&
+        (position - startPosition).distance <= _kMessageMetaTapSlop;
+    _cancelMessageMetaTap(pointer);
+    if (isTap) {
+      _toggleMessageMeta(message);
+    }
+  }
+
+  Widget _buildMessageMeta(ChatMessage message, {required bool visible}) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: visible ? 1 : 0),
+      duration: _kMessageMetaAnimationDuration,
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        final progress = value.clamp(0.0, 1.0);
+        return ClipRect(
+          child: Align(
+            alignment: message.isMe ? Alignment.topRight : Alignment.topLeft,
+            heightFactor: progress,
+            child: Opacity(opacity: progress, child: child),
+          ),
+        );
+      },
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: 4,
+          left: message.isMe ? 0 : 40,
+          right: message.isMe ? 8 : 0,
+        ),
+        child: Text(
+          _messageMetaLabel(message),
+          style: TextStyle(fontSize: 10, color: AppColors.textTertiary),
+        ),
+      ),
+    );
+  }
+
+  double _messageBubbleMaxWidth(BuildContext context, ChatMessage message) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final listPadding = AppSpacing.md * 2;
+    final avatarRail = message.isMe ? 0.0 : 40.0; // 32 avatar + 8 gap
+    final availableWidth = (screenWidth - listPadding - avatarRail)
+        .clamp(160.0, screenWidth)
+        .toDouble();
+    final screenFraction = screenWidth >= 720
+        ? 0.58
+        : screenWidth >= 480
+        ? 0.68
+        : 0.76;
+    final widthCap = screenWidth >= 720 ? 520.0 : 420.0;
+    final upperBound = availableWidth < widthCap ? availableWidth : widthCap;
+    final preferredMin = screenWidth < 360 ? 200.0 : 240.0;
+    final lowerBound = preferredMin > upperBound ? upperBound : preferredMin;
+    final target = screenWidth * screenFraction;
+
+    if (target < lowerBound) return lowerBound;
+    if (target > upperBound) return upperBound;
+    return target;
+  }
+
   bool _shouldAnimateMessageEntrance(ChatMessage msg) {
-    return DateTime.now().difference(msg.time).abs() <=
-        const Duration(seconds: 4);
+    final key = _messageEntranceKey(msg);
+    final queuedAt = _pendingEntranceMessageKeys[key];
+    if (queuedAt == null) return false;
+    if (DateTime.now().difference(queuedAt).abs() >
+        _kMessageEntranceAnimationWindow) {
+      _pendingEntranceMessageKeys.remove(key);
+      return false;
+    }
+    return true;
+  }
+
+  void _completeMessageEntranceAnimation(ChatMessage msg) {
+    _pendingEntranceMessageKeys.remove(_messageEntranceKey(msg));
+  }
+
+  Widget _buildMessageEntranceTransition({
+    required ChatMessage message,
+    required Widget child,
+  }) {
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<String>('entrance_${_messageEntranceKey(message)}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: _kMessageEntranceAnimationDuration,
+      curve: Curves.easeOutCubic,
+      onEnd: () => _completeMessageEntranceAnimation(message),
+      child: child,
+      builder: (context, value, child) {
+        final progress = value.clamp(0.0, 1.0);
+        final eased = Curves.easeOutCubic.transform(progress);
+        final opacity = Curves.easeOut.transform(
+          (progress * 1.2).clamp(0.0, 1.0),
+        );
+        final slide = (message.isMe ? 12.0 : 10.0) * (1 - eased);
+        final scale = 0.985 + (0.015 * eased);
+
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: eased,
+            child: Opacity(
+              opacity: opacity,
+              child: Transform.translate(
+                offset: Offset(0, slide),
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: message.isMe
+                      ? Alignment.bottomRight
+                      : Alignment.bottomLeft,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -2873,8 +3274,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ) {
       if (!mounted) return;
       final wasAutoReviewPromptArmed = _autoReviewPromptArmed;
-      final wasAtBottom = _isAtBottom();
+      final wasAtBottom = _isAtBottom(messages: prev?.messages);
       var messagesAppendedAtTail = false;
+      _pruneAutoRevealedUnreadMessages(next.messages);
       if (prev?.resolvedConversationId == null &&
           next.resolvedConversationId != null) {
         _setCurrentOpenChat(
@@ -2885,7 +3287,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _flushPendingShareProfile();
       }
       if (prev != null && next.messages.length > prev.messages.length) {
-        if (prev.messages.isNotEmpty &&
+        final isInitialMessagePresentation =
+            prev.messages.isEmpty &&
+            next.messages.isNotEmpty &&
+            !_listInitialized;
+        if (isInitialMessagePresentation) {
+          messagesAppendedAtTail = false;
+          _pendingEntranceMessageKeys.clear();
+        } else if (prev.messages.isNotEmpty &&
             next.messages.isNotEmpty &&
             prev.messages.last.id != null &&
             prev.messages.last.id == next.messages.last.id) {
@@ -2893,20 +3302,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         } else {
           messagesAppendedAtTail = true;
           final nNew = next.messages.length - prev.messages.length;
-          final appendedMessages = next.messages.skip(prev.messages.length);
+          final appendedMessages = next.messages
+              .skip(prev.messages.length)
+              .toList(growable: false);
+          _queueMessageEntranceAnimations(appendedMessages);
           final inboundNewCount = appendedMessages.where((m) => !m.isMe).length;
           if (nNew > 1) {
             if (wasAtBottom) {
-              _scheduleScrollToBottom(animated: false);
+              _markInboundMessagesAutoRevealed(appendedMessages);
+              _scheduleAppendAutoScrollToBottom();
             } else {
               _incrementPendingNewMessages(inboundNewCount);
             }
           } else {
             final last = next.messages.last;
             if (last.isMe) {
-              _scheduleScrollToBottom();
+              _scheduleAppendAutoScrollToBottom();
             } else if (wasAtBottom) {
-              _scheduleScrollToBottom();
+              _markInboundMessagesAutoRevealed([last]);
+              _scheduleAppendAutoScrollToBottom();
             } else {
               _incrementPendingNewMessages(1);
             }
@@ -2941,6 +3355,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final bool hasMessages = session.messages.isNotEmpty;
     final int listItemCount = hasMessages ? _totalListItemCount() : 0;
     final showResolveError = session.resolveConversationError != null;
+    final isInitialMessageLoadPending =
+        !hasMessages &&
+        !showResolveError &&
+        (!session.loadedFromApi || session.resolveConversationInProgress);
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     ref.watch(
       presenceStaticDemandProvider(
@@ -3112,20 +3530,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       child: Container(
                         color: AppColors.backgroundSecondary,
                         child: !hasMessages
-                            ? const Center(
-                                child: Text(
-                                  'Start a conversation',
-                                  style: TextStyle(
-                                    color: AppColors.textTertiary,
-                                  ),
-                                ),
-                              )
+                            ? isInitialMessageLoadPending
+                                  ? const _ChatMessagesSkeleton()
+                                  : const Center(
+                                      child: Text(
+                                        'Start a conversation',
+                                        style: TextStyle(
+                                          color: AppColors.textTertiary,
+                                        ),
+                                      ),
+                                    )
                             : Builder(
                                 builder: (context) {
                                   if (!_listInitialized) {
                                     _ensureInitialListPosition();
                                   }
                                   final unreadIdx = _firstUnreadIndex();
+                                  final lastNonSystemMessageIndex =
+                                      _lastNonSystemMessageIndex(_msg);
 
                                   return NotificationListener<
                                     UserScrollNotification
@@ -3137,6 +3559,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             0) {
                                           return false;
                                         }
+                                        _manualScrollEpoch++;
                                         _userScrolledManually = true;
                                         FocusScope.of(context).unfocus();
                                         if (_showAttributes) {
@@ -3245,9 +3668,72 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                         final msg = _msg[messageIndex];
                                         final bool isSystemMessage =
                                             _isSystemMessage(msg.type);
-                                        final bubble = Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 24,
+                                        final bool showMeta =
+                                            _shouldShowMessageMeta(
+                                              message: msg,
+                                              messageIndex: messageIndex,
+                                              lastNonSystemMessageIndex:
+                                                  lastNonSystemMessageIndex,
+                                            );
+                                        final bool canToggleMeta =
+                                            !isSystemMessage &&
+                                            messageIndex !=
+                                                lastNonSystemMessageIndex;
+                                        final messageBubble =
+                                            _buildMessageBubble(msg);
+                                        final constrainedBubble =
+                                            isSystemMessage
+                                            ? messageBubble
+                                            : Align(
+                                                alignment: msg.isMe
+                                                    ? Alignment.centerRight
+                                                    : Alignment.centerLeft,
+                                                widthFactor: 1,
+                                                child: ConstrainedBox(
+                                                  constraints: BoxConstraints(
+                                                    maxWidth:
+                                                        _messageBubbleMaxWidth(
+                                                          context,
+                                                          msg,
+                                                        ),
+                                                  ),
+                                                  child: Listener(
+                                                    behavior: HitTestBehavior
+                                                        .translucent,
+                                                    onPointerDown: canToggleMeta
+                                                        ? (event) =>
+                                                              _beginMessageMetaTap(
+                                                                event.pointer,
+                                                                event.position,
+                                                              )
+                                                        : null,
+                                                    onPointerCancel:
+                                                        canToggleMeta
+                                                        ? (event) =>
+                                                              _cancelMessageMetaTap(
+                                                                event.pointer,
+                                                              )
+                                                        : null,
+                                                    onPointerUp: canToggleMeta
+                                                        ? (event) =>
+                                                              _endMessageMetaTap(
+                                                                pointer: event
+                                                                    .pointer,
+                                                                position: event
+                                                                    .position,
+                                                                message: msg,
+                                                              )
+                                                        : null,
+                                                    child: messageBubble,
+                                                  ),
+                                                ),
+                                              );
+                                        final bubble = AnimatedPadding(
+                                          duration:
+                                              _kMessageMetaAnimationDuration,
+                                          curve: Curves.easeOutCubic,
+                                          padding: EdgeInsets.only(
+                                            bottom: showMeta ? 18 : 10,
                                           ),
                                           child: Column(
                                             crossAxisAlignment: isSystemMessage
@@ -3302,27 +3788,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                     const SizedBox(width: 8),
                                                   ],
                                                   Flexible(
-                                                    child: _buildMessageBubble(
-                                                      msg,
-                                                    ),
+                                                    fit: FlexFit.loose,
+                                                    child: constrainedBubble,
                                                   ),
                                                 ],
                                               ),
                                               if (!isSystemMessage)
-                                                Padding(
-                                                  padding: EdgeInsets.only(
-                                                    top: 4,
-                                                    left: msg.isMe ? 0 : 40,
-                                                    right: msg.isMe ? 8 : 0,
-                                                  ),
-                                                  child: Text(
-                                                    _messageMetaLabel(msg),
-                                                    style: TextStyle(
-                                                      fontSize: 10,
-                                                      color: AppColors
-                                                          .textTertiary,
-                                                    ),
-                                                  ),
+                                                _buildMessageMeta(
+                                                  msg,
+                                                  visible: showMeta,
                                                 ),
                                             ],
                                           ),
@@ -3332,69 +3806,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             _shouldAnimateMessageEntrance(msg);
                                         final animatedBubble =
                                             shouldAnimateEntrance
-                                            ? TweenAnimationBuilder<double>(
-                                                key: ValueKey<String>(
-                                                  'bubble_${_messageAnimationKey(msg)}',
-                                                ),
-                                                tween: Tween(begin: 0, end: 1),
-                                                duration: const Duration(
-                                                  milliseconds: 240,
-                                                ),
-                                                curve: Curves.easeOutCubic,
+                                            ? _buildMessageEntranceTransition(
+                                                message: msg,
                                                 child: bubble,
-                                                builder: (context, value, child) {
-                                                  final slideFrom = msg.isMe
-                                                      ? 14 * (1 - value)
-                                                      : 10 * (1 - value);
-                                                  final scale =
-                                                      0.985 + (0.015 * value);
-                                                  return Opacity(
-                                                    opacity: value,
-                                                    child: Transform.translate(
-                                                      offset: Offset(
-                                                        0,
-                                                        slideFrom,
-                                                      ),
-                                                      child: Transform.scale(
-                                                        scale: scale,
-                                                        alignment: msg.isMe
-                                                            ? Alignment
-                                                                  .bottomRight
-                                                            : Alignment
-                                                                  .bottomLeft,
-                                                        child: child,
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
                                               )
                                             : bubble;
 
-                                        final shouldTrack =
-                                            !msg.isMe &&
-                                            msg.id != null &&
-                                            msg.id!.isNotEmpty &&
-                                            !msg.readByMe;
-                                        if (!shouldTrack) {
-                                          return animatedBubble;
+                                        final trackingMessageId = msg.id
+                                            ?.trim();
+                                        if (!msg.isMe &&
+                                            trackingMessageId != null &&
+                                            trackingMessageId.isNotEmpty) {
+                                          return VisibilityDetector(
+                                            key: ValueKey<String>(
+                                              'msg_$trackingMessageId',
+                                            ),
+                                            onVisibilityChanged: (info) {
+                                              if (!mounted) return;
+                                              if (info.visibleFraction < 0.6) {
+                                                return;
+                                              }
+                                              _preloadHlsForMessage(msg);
+                                              if (!msg.readByMe) {
+                                                _onUnreadMessageVisible(
+                                                  messageIndex,
+                                                  msg,
+                                                );
+                                              }
+                                            },
+                                            child: animatedBubble,
+                                          );
                                         }
 
-                                        return VisibilityDetector(
-                                          key: ValueKey<String>(
-                                            'msg_${msg.id}',
-                                          ),
-                                          onVisibilityChanged: (info) {
-                                            if (!mounted) return;
-                                            if (info.visibleFraction >= 0.6) {
-                                              _onUnreadMessageVisible(
-                                                messageIndex,
-                                                msg,
-                                              );
-                                              _preloadHlsForMessage(msg);
-                                            }
-                                          },
-                                          child: animatedBubble,
-                                        );
+                                        return animatedBubble;
                                       },
                                     ),
                                   );

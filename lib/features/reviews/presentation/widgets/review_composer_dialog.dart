@@ -249,13 +249,14 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (index) {
+                  final isSelected = index < _rating;
                   return GestureDetector(
                     onTap: () => setState(() => _rating = index + 1),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Icon(
-                        Iconsax.star_copy,
-                        color: index < _rating
+                        isSelected ? Iconsax.star : Iconsax.star_copy,
+                        color: isSelected
                             ? const Color(0xFFFFC107)
                             : const Color(0xFFE0E0E0),
                         size: 40,

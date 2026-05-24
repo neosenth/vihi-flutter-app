@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/storage/auth_storage.dart';
 import 'package:vihi/features/profile/data/repositories/profile_repository.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
@@ -235,6 +237,51 @@ void main() {
   });
 
   group('ProfileRepository gig summaries', () {
+    test('getUserProfile maps creator feed total into posts count', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/GetUser',
+          (message) => userv1.GetUserResponse(
+            user: userv1.PublicUser(
+              id: 'user-1',
+              username: 'worker1',
+              followerCount: Int64(42),
+            ),
+          ),
+        )
+        ..registerUnary(
+          '/feed.v1.FeedService/GetCreatorFeed',
+          (message) => feedv1.GetCreatorFeedResponse(
+            pagination: common.PaginationResponse(totalItems: Int64(7)),
+          ),
+        )
+        ..registerUnary(
+          '/gig.v1.GigService/GetUserRatingSummary',
+          (message) => gigv1.GetUserRatingSummaryResponse(
+            summary: gigv1.UserRatingSummary(),
+          ),
+        )
+        ..registerUnary(
+          '/gig.v1.GigService/GetUserGigSummary',
+          (message) =>
+              gigv1.GetUserGigSummaryResponse(summary: gigv1.UserGigSummary()),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+      final result = await repository.getUserProfile('user-1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data?.postsCount, '7');
+
+      final request = transport.lastRequestFor<feedv1.GetCreatorFeedRequest>(
+        '/feed.v1.FeedService/GetCreatorFeed',
+      );
+      expect(request, isNotNull);
+      expect(request!.creatorId, 'user-1');
+      expect(request.pagination.page, 1);
+      expect(request.pagination.pageSize, 1);
+    });
+
     test('maps get user gig summary response', () async {
       final transport = _FakeTransport()
         ..registerUnary(

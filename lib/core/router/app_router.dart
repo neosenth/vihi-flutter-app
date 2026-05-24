@@ -149,6 +149,29 @@ CustomTransitionPage<T> buildSlideTransition<T>({
   );
 }
 
+class _InvalidRouteScreen extends StatelessWidget {
+  const _InvalidRouteScreen({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Shell root paths for back handling (must match [AppBackButtonDispatcher]).
 const _shellRootPaths = {'/feed', '/discover', '/notifications', '/profile'};
 
@@ -1291,10 +1314,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               );
             }
           }
+          if (args == null) {
+            return buildSlideTransition(
+              context: context,
+              state: state,
+              child: const _InvalidRouteScreen(
+                message: 'Could not open editor. Please choose a video again.',
+              ),
+            );
+          }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: CreatePostVideoEditorScreen(args: args!),
+            child: CreatePostVideoEditorScreen(args: args),
           );
         },
       ),
@@ -1420,10 +1452,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               flowKind: PostFlowKind.normal,
             );
           }
+          if (args == null) {
+            return buildSlideTransition(
+              context: context,
+              state: state,
+              child: const _InvalidRouteScreen(
+                message: 'Could not open post details. Please try again.',
+              ),
+            );
+          }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: NewPostScreen(args: args!),
+            child: NewPostScreen(args: args),
           );
         },
       ),

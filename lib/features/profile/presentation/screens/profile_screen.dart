@@ -27,6 +27,7 @@ import '../../../presence/presentation/providers/global_presence_providers.dart'
 import '../../../presence/presentation/widgets/presence_status_text.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/profile_reviews_provider.dart';
+import '../providers/user_videos_list_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../providers/followers_following_provider.dart';
@@ -256,6 +257,11 @@ class _OwnProfileContent extends ConsumerWidget {
     final reviewSummary = reviewSummaryAsync.asData?.value;
     final gigSummaryAsync = ref.watch(profileGigSummaryProvider(user.id));
     final gigSummary = gigSummaryAsync.asData?.value;
+    final postsCount = ref.watch(
+      userVideosListProvider(
+        user.id,
+      ).select((state) => state.bestKnownTotalItems),
+    );
     final displayName = [
       user.firstName,
       user.lastName,
@@ -360,7 +366,7 @@ class _OwnProfileContent extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _ProfileStat(
-                      value: '0',
+                      value: _formatCount(postsCount),
                       label: context.l10n.profilePosts,
                       showStar: false,
                     ),
@@ -550,7 +556,7 @@ class _OwnProfileContent extends ConsumerWidget {
   }
 }
 
-class _ViewerProfileContent extends StatelessWidget {
+class _ViewerProfileContent extends ConsumerWidget {
   const _ViewerProfileContent({
     required this.profile,
     required this.presence,
@@ -572,11 +578,19 @@ class _ViewerProfileContent extends StatelessWidget {
   final Future<void> Function() onConfirmUnfollow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final headerUsername = profile.username.isNotEmpty
         ? profile.username
         : profile.displayName;
+    final fallbackPostsCount = int.tryParse(profile.postsCount) ?? 0;
+    final postsCount = ref.watch(
+      userVideosListProvider(profile.userId).select((state) {
+        if (state.totalItems != null) return state.totalItems!;
+        if (state.videos.isNotEmpty) return state.videos.length;
+        return fallbackPostsCount;
+      }),
+    );
 
     return DefaultTabController(
       length: 3,
@@ -689,7 +703,7 @@ class _ViewerProfileContent extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _ProfileStat(
-                      value: profile.postsCount,
+                      value: _formatCount(postsCount),
                       label: context.l10n.profilePosts,
                       showStar: false,
                     ),

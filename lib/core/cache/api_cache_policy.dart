@@ -19,6 +19,7 @@ class ApiCachePolicies {
   static const viewerProfile = ApiCachePolicy(
     namespace: 'profile.viewer',
     ttl: Duration(minutes: 15),
+    version: 2,
   );
 
   static const followersList = ApiCachePolicy(

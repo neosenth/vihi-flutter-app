@@ -2729,7 +2729,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get profileGovernmentIdVerifiedMessage =>
-      'This person has completed government ID verification.';
+      'This person\'s identity is verified by government ID.';
 
   @override
   String get quoteAadhaarVerificationRequiredTitle =>
@@ -5533,7 +5533,7 @@ class AppLocalizationsMlIn extends AppLocalizationsMl {
 
   @override
   String get profileGovernmentIdVerifiedMessage =>
-      'This person has completed government ID verification.';
+      'This person\'s identity is verified by government ID.';
 
   @override
   String get quoteAadhaarVerificationRequiredTitle =>

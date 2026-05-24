@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/verification/v1/verification.pb.dart'
     as verificationv1;
 
@@ -77,17 +78,13 @@ class _GovernmentIdVerifiedBadge extends StatelessWidget {
           child: Semantics(
             button: true,
             label: l10n.profileGovernmentIdVerifiedTitle,
-            child: Container(
+            child: SizedBox(
               width: 20,
               height: 20,
-              decoration: BoxDecoration(
-                color: AppColors.success,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-              ),
               child: const Icon(
-                Icons.check_rounded,
-                size: 15,
-                color: Colors.white,
+                Iconsax.verify,
+                size: 20,
+                color: AppColors.success,
               ),
             ),
           ),
