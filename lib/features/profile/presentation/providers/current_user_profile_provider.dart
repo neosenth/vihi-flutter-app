@@ -24,6 +24,7 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
     return;
   }
   final auth = await ref.watch(authStateProvider.future);
+  if (!ref.mounted) return;
   if (auth.status != AuthStatus.authenticated ||
       ref.read(sessionTeardownInProgressProvider) ||
       ref.read(sessionTeardownEpochProvider) != sessionEpoch) {
@@ -44,6 +45,7 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
   );
 
   bool isSessionCurrent() {
+    if (!ref.mounted) return false;
     if (ref.read(sessionTeardownInProgressProvider)) return false;
     if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) return false;
     final authState = ref.read(authStateProvider).value;

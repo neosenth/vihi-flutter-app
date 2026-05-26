@@ -144,6 +144,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
   private let detector: FaceDetector
   private var selectedProfile = CaptureQualityProfile.preferred
   private var captureMode = CaptureMode.parallelMlkit
+  private var lastKnownImageOrientation: UIImage.Orientation = .leftMirrored
   private var fallbackReason: String?
   private var phase = "idle"
   private var phaseStartedAtMs: Int64 = 0
@@ -283,8 +284,12 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       }
       session.addOutput(videoDataOutput)
       if let connection = videoDataOutput.connection(with: .video) {
-        connection.videoOrientation = .portrait
-        connection.isVideoMirrored = true
+        // ML Kit receives the raw camera buffer and uses VisionImage.orientation
+        // below to interpret it. Physically rotating/mirroring this output here
+        // can double-apply orientation and make face detection fail on iOS.
+        if connection.isVideoMirroringSupported {
+          connection.isVideoMirrored = false
+        }
       }
     }
 
@@ -305,6 +310,22 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     }
 
     session.commitConfiguration()
+    configurePreviewConnection()
+  }
+
+  private func configurePreviewConnection() {
+    DispatchQueue.main.async { [weak self] in
+      guard let self,
+            let connection = self.container.previewLayer.connection else {
+        return
+      }
+      if connection.isVideoOrientationSupported {
+        connection.videoOrientation = .portrait
+      }
+      if connection.isVideoMirroringSupported {
+        connection.isVideoMirrored = true
+      }
+    }
   }
 
   private func probeCapabilities() throws {
@@ -473,12 +494,32 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     isProcessingFrame = true
 
     let image = VisionImage(buffer: sampleBuffer)
-    image.orientation = .leftMirrored
+    image.orientation = mlKitImageOrientation()
     detector.process(image) { [weak self] faces, _ in
       guard let self else { return }
       self.emit(self.telemetryMap(faces: faces ?? [], sampleBuffer: sampleBuffer))
       self.isProcessingFrame = false
     }
+  }
+
+  private func mlKitImageOrientation() -> UIImage.Orientation {
+    let orientation: UIImage.Orientation
+    switch UIDevice.current.orientation {
+    case .portrait:
+      orientation = .leftMirrored
+    case .landscapeLeft:
+      orientation = .downMirrored
+    case .portraitUpsideDown:
+      orientation = .rightMirrored
+    case .landscapeRight:
+      orientation = .upMirrored
+    case .faceDown, .faceUp, .unknown:
+      orientation = lastKnownImageOrientation
+    @unknown default:
+      orientation = lastKnownImageOrientation
+    }
+    lastKnownImageOrientation = orientation
+    return orientation
   }
 
   private func telemetryMap(faces: [Face], sampleBuffer: CMSampleBuffer) -> [String: Any?] {

@@ -22,6 +22,7 @@ final viewerProfileProvider = StreamProvider.family<ViewerProfileData?, String>(
       return;
     }
     final auth = await ref.watch(authStateProvider.future);
+    if (!ref.mounted) return;
     final currentUserId = auth.status == AuthStatus.authenticated
         ? auth.user?.id.trim() ?? ''
         : '';
@@ -42,6 +43,7 @@ final viewerProfileProvider = StreamProvider.family<ViewerProfileData?, String>(
     );
 
     bool isSessionCurrent() {
+      if (!ref.mounted) return false;
       if (ref.read(sessionTeardownInProgressProvider)) return false;
       if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) return false;
       final authState = ref.read(authStateProvider).value;
