@@ -217,6 +217,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				B0F45E5D8A7F4D4B9C1A2E3F /* Fix objective_c Native Asset Architecture */,
 				FEC7905EE62F2F0857093096 /* [CP] Copy Pods Resources */,
 				30808DCE77B7D124CB70B7B5 /* [CP] Embed Pods Frameworks */,
 			);
@@ -360,6 +361,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		B0F45E5D8A7F4D4B9C1A2E3F /* Fix objective_c Native Asset Architecture */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Fix objective_c Native Asset Architecture";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/scripts/fix_objective_c_native_asset.sh\"";
 		};
 		7398876A0D7C5E6891DEE59F /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

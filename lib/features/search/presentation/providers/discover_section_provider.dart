@@ -67,9 +67,24 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
   bool _bootstrapped = false;
   int _generation = 0;
   String _sessionSignature = '';
+  bool _refreshedAfterFreshLocation = false;
 
   @override
   DiscoverSectionListState build() {
+    ref.listen<ViewerLocationFeedStatus>(viewerLocationFeedStatusProvider, (
+      previous,
+      next,
+    ) {
+      if ((previous?.hasFreshLocation ?? false) || !next.hasFreshLocation) {
+        return;
+      }
+      if (_refreshedAfterFreshLocation) {
+        return;
+      }
+      _refreshedAfterFreshLocation = true;
+      unawaited(_refreshAfterFreshLocation());
+    });
+
     final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
     final isSessionTeardownInProgress = ref.watch(
       sessionTeardownInProgressProvider,
@@ -87,6 +102,7 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
       _sessionSignature = sessionSignature;
       _generation++;
       _bootstrapped = false;
+      _refreshedAfterFreshLocation = false;
     }
     if (viewerId.isEmpty || isSessionTeardownInProgress) {
       return const DiscoverSectionListState();
@@ -134,6 +150,13 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
   }
 
   Future<void> refresh() async {
+    await _loadPage(page: 1, replace: true);
+  }
+
+  Future<void> _refreshAfterFreshLocation() async {
+    if (!_isSessionCurrent(generation: _generation, viewerId: _viewerId)) {
+      return;
+    }
     await _loadPage(page: 1, replace: true);
   }
 

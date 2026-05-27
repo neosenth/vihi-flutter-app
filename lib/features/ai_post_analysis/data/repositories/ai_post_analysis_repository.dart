@@ -44,7 +44,7 @@ class AiPostAnalysisRepository {
   Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
     required io.File file,
     required PostFlowKind flowKind,
-    String contentType = 'video/mp4',
+    String? contentType,
     double? latitude,
     double? longitude,
     String? clientRequestId,
@@ -64,6 +64,8 @@ class AiPostAnalysisRepository {
 
     try {
       final filename = file.path.split('/').last;
+      final resolvedContentType =
+          contentType ?? aiAnalysisVideoContentTypeForFilename(filename);
       final fileSize = await file.length();
       final jobType = _jobTypeForFlow(flowKind);
       final init = await _client.initiatePostMediaAnalysisUpload(
@@ -71,7 +73,7 @@ class AiPostAnalysisRepository {
           jobType: jobType,
           filename: filename,
           fileSize: Int64(fileSize),
-          contentType: contentType,
+          contentType: resolvedContentType,
         ),
       );
 
@@ -245,6 +247,15 @@ class AiPostAnalysisRepository {
       return AiPostAnalysisResult.failure(e.toString());
     }
   }
+}
+
+String aiAnalysisVideoContentTypeForFilename(String filename) {
+  final lower = filename.toLowerCase();
+  if (lower.endsWith('.mov')) return 'video/quicktime';
+  if (lower.endsWith('.m4v')) return 'video/x-m4v';
+  if (lower.endsWith('.3gp')) return 'video/3gpp';
+  if (lower.endsWith('.webm')) return 'video/webm';
+  return 'video/mp4';
 }
 
 AiPostAnalysisData aiAnalysisDataFromProto(

@@ -209,6 +209,14 @@ void main() {
       expect(freshLocation, isNotNull);
       expect(freshLocation!.latitude, 12.9716);
       expect(freshLocation.longitude, 77.5946);
+      expect(
+        container.read(viewerLocationFeedStatusProvider).availability,
+        ViewerLocationAvailabilityState.available,
+      );
+      expect(
+        container.read(viewerLocationFeedStatusProvider).hasFreshLocation,
+        isTrue,
+      );
 
       now = now.add(const Duration(minutes: 31));
       expect(coordinator.freshLocationProtoForFeed(), isNull);
@@ -381,7 +389,39 @@ void main() {
         .requestForegroundRefresh();
 
     expect(repository.updateCalls, 0);
+    final status = container.read(viewerLocationFeedStatusProvider);
+    expect(
+      status.availability,
+      ViewerLocationAvailabilityState.permissionDenied,
+    );
+    expect(status.hasFreshLocation, isFalse);
   });
+
+  test(
+    'available permission without a fresh coordinate does not look permission denied',
+    () async {
+      final now = DateTime(2026, 4, 7, 10, 0, 0);
+      final repository = _FakeFeedRepository();
+      final deviceClient = _FakeViewerLocationDeviceClient()
+        ..currentError = TimeoutException('timed out');
+      final container = _buildContainer(
+        repository: repository,
+        deviceClient: deviceClient,
+        clock: () => now,
+      );
+      addTearDown(container.dispose);
+      await _primeAuth(container);
+
+      await container
+          .read(viewerLocationCoordinatorProvider)
+          .requestForegroundRefresh();
+
+      final status = container.read(viewerLocationFeedStatusProvider);
+      expect(status.availability, ViewerLocationAvailabilityState.available);
+      expect(status.hasFreshLocation, isFalse);
+      expect(repository.updateCalls, 0);
+    },
+  );
 
   test(
     'ensureFreshLocationForFeed starts a refresh and tolerates timeouts',

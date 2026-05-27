@@ -47,7 +47,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
 
           final effectiveNotice = _effectiveNotice(
             context,
-            ref.read(viewerLocationCoordinatorProvider).availabilityState,
+            ref.watch(viewerLocationFeedStatusProvider).availability,
             sectionState.notice,
           );
 
@@ -225,6 +225,12 @@ class DiscoverSectionScreen extends ConsumerWidget {
         title: context.l10n.locationServiceOffTitle,
         message: context.l10n.locationServiceOffMessage,
       );
+    }
+    if (serverNotice?.type ==
+        feedv1
+            .DiscoverHomeNoticeType
+            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION) {
+      return null;
     }
     return serverNotice;
   }

@@ -145,7 +145,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final videosSection = home.sectionFor(
       feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_VIDEOS,
     );
-    final items = videosSection?.feedItems ?? const <FeedContent>[];
+    final recommendedSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED,
+    );
+    final items = videosSection?.feedItems.isNotEmpty == true
+        ? videosSection!.feedItems
+        : recommendedSection?.feedItems ?? const <FeedContent>[];
     if (items.isEmpty) {
       return [
         SliverFillRemaining(
@@ -264,9 +269,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
-    final availability = ref
-        .read(viewerLocationCoordinatorProvider)
-        .availabilityState;
+    final locationStatus = ref.watch(viewerLocationFeedStatusProvider);
+    final availability = locationStatus.availability;
     if (availability == ViewerLocationAvailabilityState.permissionDenied) {
       return DiscoverNoticeData(
         type: feedv1
@@ -285,7 +289,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         message: context.l10n.locationServiceOffMessage,
       );
     }
+    if (_isMissingLocationNotice(home.notice)) {
+      return null;
+    }
     return home.notice;
+  }
+
+  bool _isMissingLocationNotice(DiscoverNoticeData? notice) {
+    return notice?.type ==
+        feedv1
+            .DiscoverHomeNoticeType
+            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION;
   }
 
   void _openSearchOverlay({

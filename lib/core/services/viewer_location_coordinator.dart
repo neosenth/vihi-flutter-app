@@ -129,6 +129,32 @@ enum ViewerLocationAvailabilityState {
   permissionDenied,
 }
 
+class ViewerLocationFeedStatus {
+  const ViewerLocationFeedStatus({
+    this.availability = ViewerLocationAvailabilityState.unknown,
+    this.hasFreshLocation = false,
+  });
+
+  final ViewerLocationAvailabilityState availability;
+  final bool hasFreshLocation;
+}
+
+class ViewerLocationFeedStatusNotifier
+    extends Notifier<ViewerLocationFeedStatus> {
+  @override
+  ViewerLocationFeedStatus build() => const ViewerLocationFeedStatus();
+
+  void setStatus(ViewerLocationFeedStatus status) {
+    state = status;
+  }
+}
+
+final viewerLocationFeedStatusProvider =
+    NotifierProvider<
+      ViewerLocationFeedStatusNotifier,
+      ViewerLocationFeedStatus
+    >(ViewerLocationFeedStatusNotifier.new);
+
 class ViewerLocationSnapshot {
   const ViewerLocationSnapshot({
     required this.latitude,
@@ -249,18 +275,18 @@ class ViewerLocationCoordinator {
       final enabled = await deviceClient.isLocationServiceEnabled();
       if (!enabled || _disposed || !_isLifecycleResumed) {
         _allowPeriodicRefresh = false;
-        _availabilityState = ViewerLocationAvailabilityState.servicesDisabled;
+        _setAvailabilityState(ViewerLocationAvailabilityState.servicesDisabled);
         return;
       }
 
       final permission = await deviceClient.checkPermission();
       if (!_isGranted(permission) || _disposed || !_isLifecycleResumed) {
         _allowPeriodicRefresh = false;
-        _availabilityState = ViewerLocationAvailabilityState.permissionDenied;
+        _setAvailabilityState(ViewerLocationAvailabilityState.permissionDenied);
         return;
       }
       _allowPeriodicRefresh = true;
-      _availabilityState = ViewerLocationAvailabilityState.available;
+      _setAvailabilityState(ViewerLocationAvailabilityState.available);
 
       final lastKnown = await _safeLastKnownPosition(deviceClient);
       var syncedLastKnown = false;
@@ -360,7 +386,7 @@ class ViewerLocationCoordinator {
 
     _lastSyncedLocation = snapshot;
     _lastSyncSucceededAt = now;
-    _availabilityState = ViewerLocationAvailabilityState.available;
+    _setAvailabilityState(ViewerLocationAvailabilityState.available);
     return true;
   }
 
@@ -439,9 +465,28 @@ class ViewerLocationCoordinator {
     _lastSyncSucceededAt = null;
     _lastSyncedLocation = null;
     _allowPeriodicRefresh = true;
-    _availabilityState = ViewerLocationAvailabilityState.unknown;
+    _setAvailabilityState(ViewerLocationAvailabilityState.unknown);
     _periodicTimer?.cancel();
     _periodicTimer = null;
+  }
+
+  void _setAvailabilityState(ViewerLocationAvailabilityState availability) {
+    _availabilityState = availability;
+    _publishFeedStatus();
+  }
+
+  void _publishFeedStatus() {
+    if (_disposed) {
+      return;
+    }
+    _ref
+        .read(viewerLocationFeedStatusProvider.notifier)
+        .setStatus(
+          ViewerLocationFeedStatus(
+            availability: _availabilityState,
+            hasFreshLocation: freshLocationProtoForFeed() != null,
+          ),
+        );
   }
 
   bool get _isAuthenticated => _currentViewerId.isNotEmpty;

@@ -90,6 +90,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
   /// Debounce delay so we don't regenerate on every frame while user drags trim.
   static const Duration _debounceDuration = Duration(milliseconds: 400);
+  static const int _maxConcurrentThumbnailExtractions = 4;
 
   /// Dynamic thumb count based on duration and interval.
   int get _thumbCount {
@@ -244,10 +245,10 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       final outDir = '${dir.path}/video_editor_thumbs';
       await Directory(outDir).create(recursive: true);
 
-      // Group thumbnails by source video path for batch extraction.
-      // Each group will use a single native call to extract all frames.
-      final groupedByVideo =
-          <String, List<({int index, int localTimeMs, String outputPath})>>{};
+      final pendingItems =
+          <
+            ({int index, String videoPath, int localTimeMs, String outputPath})
+          >[];
       final cachedPaths = List<String?>.filled(count, null);
       var allCached = true;
 
@@ -280,9 +281,9 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         }
 
         allCached = false;
-        groupedByVideo.putIfAbsent(videoPath, () => []);
-        groupedByVideo[videoPath]!.add((
+        pendingItems.add((
           index: index,
+          videoPath: videoPath,
           localTimeMs: localTimeMs,
           outputPath: thumbFile,
         ));
@@ -309,44 +310,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         return;
       }
 
-      // Execute batch extraction per video source in parallel
-      final futures = <Future<void>>[];
-      for (final entry in groupedByVideo.entries) {
-        final videoPath = entry.key;
-        final items = entry.value;
-
-        final requests = items
-            .map(
-              (item) => <String, dynamic>{
-                'outputPath': item.outputPath,
-                'timeMs': item.localTimeMs,
-                'quality': 70,
-                'maxHeight': 128,
-                'maxWidth': 0,
-              },
-            )
-            .toList();
-
-        futures.add(
-          VideoExportNative.batchExtractThumbnails(
-            videoPath: videoPath,
-            requests: requests,
-          ).then((List<String> resultPaths) {
-            if (id != _generationId || !mounted) return;
-            final resultSet = resultPaths.toSet();
-            setState(() {
-              for (final item in items) {
-                if (resultSet.contains(item.outputPath) &&
-                    item.index < _thumbPaths.length) {
-                  _thumbPaths[item.index] = item.outputPath;
-                }
-              }
-            });
-          }),
-        );
-      }
-
-      await Future.wait(futures);
+      await _generatePendingThumbnails(id, pendingItems);
       if (id != _generationId || !mounted) return;
       setState(() => _thumbLoading = false);
       widget.onThumbnailsGenerated?.call(
@@ -359,6 +323,49 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         _thumbLoading = false;
       });
     }
+  }
+
+  Future<void> _generatePendingThumbnails(
+    int generationId,
+    List<({int index, String videoPath, int localTimeMs, String outputPath})>
+    items,
+  ) async {
+    if (items.isEmpty) return;
+    var nextIndex = 0;
+    final workerCount = items.length < _maxConcurrentThumbnailExtractions
+        ? items.length
+        : _maxConcurrentThumbnailExtractions;
+
+    Future<void> worker() async {
+      while (true) {
+        if (generationId != _generationId || !mounted) return;
+        final current = nextIndex++;
+        if (current >= items.length) return;
+        final item = items[current];
+        final path = await VideoExportNative.extractThumbnail(
+          videoPath: item.videoPath,
+          outputPath: item.outputPath,
+          timeMs: item.localTimeMs,
+          quality: 70,
+          maxHeight: 128,
+          maxWidth: 0,
+        );
+        if (generationId != _generationId || !mounted) return;
+        if (path == null || path.isEmpty || item.index >= _thumbPaths.length) {
+          continue;
+        }
+        final file = File(path);
+        final isUsable = file.existsSync() && file.lengthSync() > 0;
+        if (!isUsable) continue;
+        setState(() {
+          if (item.index < _thumbPaths.length) {
+            _thumbPaths[item.index] = path;
+          }
+        });
+      }
+    }
+
+    await Future.wait(List.generate(workerCount, (_) => worker()));
   }
 
   double _durationToFraction(Duration d) {

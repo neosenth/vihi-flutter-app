@@ -23,6 +23,7 @@ import '../../domain/video_editor_config.dart';
 import '../../domain/video_duration_limit.dart';
 import '../../domain/video_segment.dart';
 import '../../data/video_export_native.dart';
+import '../../data/video_source_materializer.dart';
 import '../providers/video_editor_provider.dart';
 import '../widgets/overlay_rasterizer.dart';
 import '../widgets/video_editor_playback_bar.dart';
@@ -134,6 +135,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   }
 
   Future<void> _initVideo(String path, {String? assetId}) async {
+    final materializedPath =
+        await VideoSourceMaterializer.materializeForEditing(
+          path,
+          assetId: assetId ?? widget.config.initialAssetId,
+        );
+    if (materializedPath == null || materializedPath.isEmpty) return;
+    path = materializedPath;
     final file = File(path);
     if (!file.existsSync()) return;
     final controller = createFileVideoController(file);
@@ -556,8 +564,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (!mounted || asset == null) return;
     final file = await asset.file;
     if (!mounted || file == null) return;
-    final path = file.path;
-    if (path.isEmpty) return;
+    final rawPath = file.path;
+    if (rawPath.isEmpty) return;
+    final path = await VideoSourceMaterializer.materializeForEditing(
+      rawPath,
+      assetId: asset.id,
+    );
+    if (path == null || path.isEmpty) return;
     final duration = await _readVideoDuration(path);
     if (duration == null || !mounted) return;
     ref
@@ -875,7 +888,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _pendingSeekDuringSwitch = null;
     await _shutdownEditorPlayer();
     setState(() {});
-    await _initVideo(path);
+    await _initVideo(path, assetId: asset.id);
   }
 
   Future<void> _onAddClip() async {
@@ -925,12 +938,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       } else {
         final file = await asset.file;
         if (file == null || file.path.isEmpty) continue;
+        final videoPath = await VideoSourceMaterializer.materializeForEditing(
+          file.path,
+          assetId: asset.id,
+        );
+        if (videoPath == null || videoPath.isEmpty) continue;
 
         final duration = Duration(seconds: asset.duration);
         final segment = VideoSegment(
           id: _newSegmentId(),
           assetId: asset.id,
-          videoPath: file.path,
+          videoPath: videoPath,
           trimStart: Duration.zero,
           trimEnd: duration,
           originalDuration: duration,

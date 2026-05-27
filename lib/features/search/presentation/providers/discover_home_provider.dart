@@ -14,9 +14,24 @@ import 'discover_follow_support.dart';
 class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
   int _generation = 0;
   String _sessionSignature = '';
+  bool _refreshedAfterFreshLocation = false;
 
   @override
   FutureOr<DiscoverHomeData> build() async {
+    ref.listen<ViewerLocationFeedStatus>(viewerLocationFeedStatusProvider, (
+      previous,
+      next,
+    ) {
+      if ((previous?.hasFreshLocation ?? false) || !next.hasFreshLocation) {
+        return;
+      }
+      if (_refreshedAfterFreshLocation) {
+        return;
+      }
+      _refreshedAfterFreshLocation = true;
+      unawaited(_refreshAfterFreshLocation());
+    });
+
     final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
     final isSessionTeardownInProgress = ref.watch(
       sessionTeardownInProgressProvider,
@@ -30,6 +45,7 @@ class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
     if (_sessionSignature != sessionSignature) {
       _sessionSignature = sessionSignature;
       _generation++;
+      _refreshedAfterFreshLocation = false;
     }
     if (viewerId.isEmpty || isSessionTeardownInProgress) {
       return const DiscoverHomeData();
@@ -46,6 +62,26 @@ class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
     state = await AsyncValue.guard(
       () => _load(generation: _generation, viewerId: viewerId),
     );
+  }
+
+  Future<void> _refreshAfterFreshLocation() async {
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    try {
+      final next = await _load(generation: generation, viewerId: viewerId);
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
+      state = AsyncData(next);
+    } catch (error, stackTrace) {
+      if (state.value == null &&
+          _isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        state = AsyncError(error, stackTrace);
+      }
+    }
   }
 
   Future<void> toggleFollow(String userId) async {

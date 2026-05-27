@@ -67,6 +67,7 @@ class AndroidMedia3ExportEngine(
     private val muteVoiceover: Boolean,
     private val audioTracks: List<AudioTrackSpec>,
     private val exportConfig: ExportConfig,
+    private val expectAudioOutput: Boolean,
     private val exportSessionId: String,
     private val clientExportId: String?,
     private val clientAttemptIndex: Int?,
@@ -704,6 +705,39 @@ class AndroidMedia3ExportEngine(
         }
     }
 
+    private fun outputHasAudioTrack(path: String): Boolean =
+        inspectLocalMedia(path).hasAudioTrack
+
+    private fun compositionHasExpectedAudioSource(totalDurationMs: Long): Boolean {
+        if (exportConfig.removeAudio) return false
+        if (!muteOriginal) {
+            for (seg in segmentSpecs) {
+                if (mediaHasAudioInRange(seg.videoPath, seg.trimStartMs, seg.trimEndMs)) {
+                    return true
+                }
+            }
+        }
+        if (!musicPath.isNullOrEmpty() && !muteMusic &&
+            mediaHasAudioInRange(musicPath, 0L, totalDurationMs)
+        ) {
+            return true
+        }
+        if (!voicePath.isNullOrEmpty() && !muteVoiceover &&
+            mediaHasAudioInRange(voicePath, 0L, totalDurationMs)
+        ) {
+            return true
+        }
+        for (track in audioTracks) {
+            if (track.muted || track.path.isEmpty()) continue
+            if (track.endMs <= track.startMs || track.startMs >= totalDurationMs) continue
+            val effectiveEndMs = track.endMs.coerceAtMost(totalDurationMs).coerceAtLeast(track.startMs)
+            if (mediaHasAudioInRange(track.path, 0L, effectiveEndMs - track.startMs)) {
+                return true
+            }
+        }
+        return false
+    }
+
     private fun runStrategyAttempt(
         strategy: ExportStrategy,
         startElapsedMs: Long,
@@ -712,7 +746,8 @@ class AndroidMedia3ExportEngine(
         totalDurationMs: Long,
         hasMusic: Boolean,
         hasVoice: Boolean,
-        hasExtraTracks: Boolean
+        hasExtraTracks: Boolean,
+        preserveAudioExpected: Boolean
     ): String? {
         try {
             val outFile = File(outputPath)
@@ -768,11 +803,18 @@ class AndroidMedia3ExportEngine(
         }
 
         val sequences = mutableListOf<EditedMediaItemSequence>()
-        sequences.add(
-            EditedMediaItemSequence.Builder(mainEditedItems)
-                .setIsLooping(false)
-                .build()
-        )
+        val firstSegmentHasAudio = !muteOriginal && segmentSpecs.firstOrNull()?.let {
+            mediaHasAudioInRange(it.videoPath, it.trimStartMs, it.trimEndMs)
+        } == true
+        val laterSegmentHasAudio = !muteOriginal && segmentSpecs.drop(1).any {
+            mediaHasAudioInRange(it.videoPath, it.trimStartMs, it.trimEndMs)
+        }
+        val mainSequenceBuilder = EditedMediaItemSequence.Builder(mainEditedItems)
+            .setIsLooping(false)
+        if (!firstSegmentHasAudio && laterSegmentHasAudio) {
+            mainSequenceBuilder.experimentalSetForceAudioTrack(true)
+        }
+        sequences.add(mainSequenceBuilder.build())
 
         if (hasMusic) {
             val keepMs = totalDurationMs.coerceAtLeast(1L)
@@ -968,6 +1010,10 @@ class AndroidMedia3ExportEngine(
             cleanupRuntime(transformerThread)
             return fail("E_OUTPUT_INVALID", "Output file is missing, empty, or has no video track")
         }
+        if (preserveAudioExpected && !outputHasAudioTrack(outputPath)) {
+            cleanupRuntime(transformerThread)
+            return fail("E_AUDIO_DROPPED", "Audio could not be preserved in the exported video")
+        }
 
         telemetry(
             stage = "audio",
@@ -1014,6 +1060,27 @@ class AndroidMedia3ExportEngine(
 
         telemetry(stage = "export", status = "start", startElapsedMs = startElapsedMs)
         val totalDurationMs = totalDurationMs()
+        val nativeAudioExpected = compositionHasExpectedAudioSource(totalDurationMs)
+        val preserveAudioExpected = expectAudioOutput || nativeAudioExpected
+        if (expectAudioOutput && !nativeAudioExpected) {
+            telemetry(
+                stage = "preflight",
+                status = "error",
+                code = "E_AUDIO_DROPPED",
+                details = mapOf(
+                    "expectAudioOutput" to true,
+                    "removeAudio" to exportConfig.removeAudio,
+                    "muteOriginal" to muteOriginal,
+                    "segmentCount" to segmentSpecs.size,
+                    "audioTrackCount" to audioTracks.size
+                ),
+                startElapsedMs = startElapsedMs
+            )
+            return fail(
+                "E_AUDIO_DROPPED",
+                "Audio could not be preserved in the exported video"
+            )
+        }
         val hasMusic = !musicPath.isNullOrEmpty() && !muteMusic
         val hasVoice = !voicePath.isNullOrEmpty() && !muteVoiceover
         val hasExtraTracks = hasActiveExtraTracks(totalDurationMs)
@@ -1028,6 +1095,9 @@ class AndroidMedia3ExportEngine(
                 "inputWidth" to capabilities.inputInfo?.width,
                 "inputHeight" to capabilities.inputInfo?.height,
                 "inputFps" to capabilities.inputInfo?.frameRate,
+                "expectAudioOutput" to expectAudioOutput,
+                "nativeAudioExpected" to nativeAudioExpected,
+                "preserveAudioExpected" to preserveAudioExpected,
                 "avcSupported" to capabilities.avcSupported,
                 "hevcSupported" to capabilities.hevcSupported,
                 "strategyCount" to strategies.size
@@ -1046,7 +1116,8 @@ class AndroidMedia3ExportEngine(
                 totalDurationMs = totalDurationMs,
                 hasMusic = hasMusic,
                 hasVoice = hasVoice,
-                hasExtraTracks = hasExtraTracks
+                hasExtraTracks = hasExtraTracks,
+                preserveAudioExpected = preserveAudioExpected
             )
             if (err == null) {
                 val out = File(outputPath)

@@ -13,6 +13,7 @@ import '../../domain/entities/create_post_flow.dart';
 import '../../../video_editor/domain/video_editor_callbacks.dart';
 import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../../video_editor/domain/video_editor_config.dart';
+import '../../../video_editor/data/video_source_materializer.dart';
 import '../../../video_editor/presentation/screens/video_editor_screen.dart';
 import '../../../video_editor/presentation/utils/composition_thumbnails.dart';
 import '../providers/create_post_draft_provider.dart';
@@ -95,8 +96,24 @@ class _CreatePostVideoEditorScreenState
       });
       return;
     }
+    final materializedPath =
+        await VideoSourceMaterializer.materializeForEditing(
+          path,
+          assetId: widget.asset.id,
+          registerTempFile: (file) {
+            ref.read(createPostDraftProvider.notifier).registerTempFile(file);
+          },
+        );
+    if (!mounted) return;
+    if (materializedPath == null || materializedPath.isEmpty) {
+      setState(() {
+        _loading = false;
+        _error = 'Could not prepare video for editing';
+      });
+      return;
+    }
     setState(() {
-      _videoPath = path;
+      _videoPath = materializedPath;
       _loading = false;
     });
   }

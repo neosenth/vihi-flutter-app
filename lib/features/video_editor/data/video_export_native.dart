@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show debugPrint, kDebugMode, kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:path/path.dart' as p;
@@ -47,6 +48,82 @@ const String _kFilterMatrix = 'filterMatrix';
 const String _kClientExportId = 'clientExportId';
 const String _kClientAttemptIndex = 'clientAttemptIndex';
 const String _kForegroundPhase = 'foregroundPhase';
+const String _kExpectAudioOutput = 'expectAudioOutput';
+
+typedef MediaInspectionLoader =
+    Future<NativeMediaInspection?> Function(String path);
+
+class NativeMediaInspection {
+  const NativeMediaInspection({
+    required this.path,
+    this.fileExists = false,
+    this.fileSizeBytes = 0,
+    this.durationMs,
+    this.videoTrackCount = 0,
+    this.audioTrackCount = 0,
+    this.audioDurationMs,
+    this.audioChannels,
+    this.audioSampleRate,
+    this.width,
+    this.height,
+    this.rotationDegrees,
+    this.videoMime,
+    this.audioMime,
+    this.error,
+  });
+
+  final String path;
+  final bool fileExists;
+  final int fileSizeBytes;
+  final int? durationMs;
+  final int videoTrackCount;
+  final int audioTrackCount;
+  final int? audioDurationMs;
+  final int? audioChannels;
+  final int? audioSampleRate;
+  final int? width;
+  final int? height;
+  final int? rotationDegrees;
+  final String? videoMime;
+  final String? audioMime;
+  final String? error;
+
+  bool get hasAudioTrack => audioTrackCount > 0;
+
+  bool hasAudioInRange({required int trimStartMs, required int trimEndMs}) {
+    if (!hasAudioTrack || trimEndMs <= trimStartMs) return false;
+    final audioDuration = audioDurationMs;
+    if (audioDuration == null || audioDuration <= 0) return true;
+    return trimStartMs < audioDuration && trimEndMs > 0;
+  }
+
+  static NativeMediaInspection fromMap(Map<dynamic, dynamic> raw) {
+    final map = Map<String, dynamic>.from(raw);
+    int? nullableInt(String key) {
+      final value = map[key];
+      if (value is num) return value.toInt();
+      return int.tryParse(value?.toString() ?? '');
+    }
+
+    return NativeMediaInspection(
+      path: map['path']?.toString() ?? '',
+      fileExists: map['fileExists'] == true,
+      fileSizeBytes: nullableInt('fileSizeBytes') ?? 0,
+      durationMs: nullableInt('durationMs'),
+      videoTrackCount: nullableInt('videoTrackCount') ?? 0,
+      audioTrackCount: nullableInt('audioTrackCount') ?? 0,
+      audioDurationMs: nullableInt('audioDurationMs'),
+      audioChannels: nullableInt('audioChannels'),
+      audioSampleRate: nullableInt('audioSampleRate'),
+      width: nullableInt('width'),
+      height: nullableInt('height'),
+      rotationDegrees: nullableInt('rotationDegrees'),
+      videoMime: map['videoMime']?.toString(),
+      audioMime: map['audioMime']?.toString(),
+      error: map[_kError]?.toString(),
+    );
+  }
+}
 
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
@@ -88,6 +165,8 @@ class VideoExportNative {
         case 'E_AUDIO':
         case 'E_AUDIO_APPEND':
           return 'Audio processing failed during export. Try muting one audio source.';
+        case 'E_AUDIO_DROPPED':
+          return 'Audio could not be preserved during export. Check mute settings and try again.';
         case 'E_STALL':
           return 'Export got stuck on one clip. Try trimming that clip slightly and export again.';
         case 'E_NO_FRAMES':
@@ -124,6 +203,10 @@ class VideoExportNative {
     }
     if (lower.contains('append audio sample')) {
       return 'Audio processing failed during export. Try muting one audio source.';
+    }
+    if (lower.contains('audio could not be preserved') ||
+        lower.contains('audio was dropped')) {
+      return 'Audio could not be preserved during export. Check mute settings and try again.';
     }
     if (lower.contains('failed to produce audio track')) {
       return 'Could not produce audio for this export. Check mute settings or source audio.';
@@ -393,6 +476,133 @@ class VideoExportNative {
     }
   }
 
+  static Future<NativeMediaInspection?> inspectMedia(String path) async {
+    if (kIsWeb || path.trim().isEmpty) return null;
+    try {
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'inspectMedia',
+        <String, dynamic>{_kPath: path},
+      );
+      if (result == null) return null;
+      return NativeMediaInspection.fromMap(result);
+    } on PlatformException catch (e) {
+      return NativeMediaInspection(path: path, error: e.message ?? e.code);
+    } catch (e) {
+      return NativeMediaInspection(path: path, error: e.toString());
+    }
+  }
+
+  @visibleForTesting
+  static Future<bool> audioExpectedForExportForTesting({
+    required VideoEditorComposition composition,
+    required NativeExportConfig config,
+    required MediaInspectionLoader inspect,
+  }) {
+    final serializedSegments = composition.segments
+        .map(
+          (s) => <String, dynamic>{
+            _kVideoPath: s.videoPath,
+            _kTrimStartMs: s.trimStart.inMilliseconds,
+            _kTrimEndMs: s.trimEnd.inMilliseconds,
+          },
+        )
+        .toList(growable: false);
+    final totalDurationMs = composition.totalDuration.inMilliseconds;
+    final audioTracks = composition.audioTracks
+        .map(
+          (track) => <String, dynamic>{
+            'path': track.path,
+            'startMs': track.startTime.inMilliseconds,
+            'endMs': track.endTime.inMilliseconds,
+            'muted': track.muted,
+          },
+        )
+        .toList(growable: false);
+    return _audioExpectedForExport(
+      removeAudio: config.removeAudio,
+      muteOriginal: composition.muteOriginal,
+      muteMusic: composition.muteMusic,
+      muteVoiceover: composition.muteVoiceover,
+      segments: serializedSegments,
+      totalDurationMs: totalDurationMs,
+      musicPath: composition.musicPath,
+      voicePath: composition.voiceoverPath,
+      audioTracks: audioTracks,
+      inspect: inspect,
+    );
+  }
+
+  static Future<bool> _audioExpectedForExport({
+    required bool removeAudio,
+    required bool muteOriginal,
+    required bool muteMusic,
+    required bool muteVoiceover,
+    required List<Map<String, dynamic>> segments,
+    required int totalDurationMs,
+    required String? musicPath,
+    required String? voicePath,
+    required List<Map<String, dynamic>> audioTracks,
+    MediaInspectionLoader? inspect,
+  }) async {
+    if (removeAudio) return false;
+    final inspectMediaSource = inspect ?? inspectMedia;
+
+    Future<bool> mediaHasAudio(String path, {int? startMs, int? endMs}) async {
+      if (path.trim().isEmpty) return false;
+      final info = await inspectMediaSource(path);
+      if (info == null || info.error != null || !info.fileExists) return false;
+      return info.hasAudioInRange(
+        trimStartMs: startMs ?? 0,
+        trimEndMs: endMs ?? (info.durationMs ?? totalDurationMs),
+      );
+    }
+
+    if (!muteOriginal) {
+      for (final segment in segments) {
+        final path = segment[_kVideoPath] as String? ?? '';
+        final startMs = (segment[_kTrimStartMs] as num?)?.toInt() ?? 0;
+        final endMs = (segment[_kTrimEndMs] as num?)?.toInt() ?? startMs;
+        if (await mediaHasAudio(path, startMs: startMs, endMs: endMs)) {
+          return true;
+        }
+      }
+    }
+
+    if (!muteMusic && musicPath != null) {
+      final hasMusicAudio = await mediaHasAudio(
+        musicPath,
+        startMs: 0,
+        endMs: totalDurationMs,
+      );
+      if (hasMusicAudio) return true;
+    }
+    if (!muteVoiceover && voicePath != null) {
+      final hasVoiceAudio = await mediaHasAudio(
+        voicePath,
+        startMs: 0,
+        endMs: totalDurationMs,
+      );
+      if (hasVoiceAudio) return true;
+    }
+    for (final track in audioTracks) {
+      final path = track['path'] as String? ?? '';
+      final muted = track['muted'] == true;
+      final startMs = (track['startMs'] as num?)?.toInt() ?? 0;
+      final endMs = (track['endMs'] as num?)?.toInt() ?? 0;
+      if (muted || endMs <= startMs || startMs >= totalDurationMs) continue;
+      final effectiveEndMs = endMs.clamp(startMs, totalDurationMs).toInt();
+      if (await mediaHasAudio(
+        path,
+        startMs: 0,
+        endMs: effectiveEndMs - startMs,
+      )) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   /// Exports [composition] to a video file using [NativeExportConfig] for
   /// full control over resolution, bitrate, fps, speed multiplier, and audio.
   ///
@@ -592,8 +802,8 @@ class VideoExportNative {
       if (safeOverlayPath == null) return null;
       args[_kOverlayPath] = safeOverlayPath;
     }
+    final safeAudioTracks = <Map<String, dynamic>>[];
     if (composition.audioTracks.isNotEmpty) {
-      final safeAudioTracks = <Map<String, dynamic>>[];
       for (final track in composition.audioTracks) {
         final safeTrackPath = await sanitizePath(
           track.path,
@@ -609,10 +819,13 @@ class VideoExportNative {
           'vol': 1.0,
         });
       }
-      args[_kAudioTracks] = safeAudioTracks;
+      if (safeAudioTracks.isNotEmpty) {
+        args[_kAudioTracks] = safeAudioTracks;
+      }
     }
+    String? safeMusicPath;
     if (composition.musicPath != null && composition.musicPath!.isNotEmpty) {
-      final safeMusicPath = await sanitizePath(
+      safeMusicPath = await sanitizePath(
         composition.musicPath!,
         'music',
         allowedExt: _kAllowedAudioExtensions,
@@ -620,9 +833,10 @@ class VideoExportNative {
       if (safeMusicPath == null) return null;
       args[_kMusicPath] = safeMusicPath;
     }
+    String? safeVoicePath;
     if (composition.voiceoverPath != null &&
         composition.voiceoverPath!.isNotEmpty) {
-      final safeVoicePath = await sanitizePath(
+      safeVoicePath = await sanitizePath(
         composition.voiceoverPath!,
         'voice',
         allowedExt: _kAllowedAudioExtensions,
@@ -630,6 +844,20 @@ class VideoExportNative {
       if (safeVoicePath == null) return null;
       args[_kVoicePath] = safeVoicePath;
     }
+
+    final expectAudioOutput = await _audioExpectedForExport(
+      removeAudio: config.removeAudio,
+      muteOriginal: composition.muteOriginal,
+      muteMusic: composition.muteMusic,
+      muteVoiceover: composition.muteVoiceover,
+      segments: safeSegments,
+      totalDurationMs: totalDurationMs,
+      musicPath: safeMusicPath,
+      voicePath: safeVoicePath,
+      audioTracks: safeAudioTracks,
+      inspect: inspectMedia,
+    );
+    args[_kExpectAudioOutput] = expectAudioOutput;
 
     final startTime = DateTime.now();
     if (kDebugMode) {
@@ -737,7 +965,7 @@ class VideoExportNative {
     return completer.future;
   }
 
-  /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory
+  /// Deletes export temp files in the app temp directory
   /// that are older than [maxAge]. Call periodically to avoid disk buildup (e.g. on app start).
   static Future<int> clearStaleExportTempFiles({
     Duration maxAge = const Duration(hours: 1),
@@ -747,7 +975,11 @@ class VideoExportNative {
       final dir = await getTemporaryDirectory();
       final files = dir.listSync().whereType<File>().where((f) {
         final name = f.uri.pathSegments.last;
-        return name.startsWith('video_editor_export_') && name.endsWith('.mp4');
+        final lower = name.toLowerCase();
+        return name.startsWith('video_editor_export_') &&
+            (lower.endsWith('.mp4') ||
+                lower.endsWith('.mov') ||
+                lower.endsWith('.m4v'));
       });
       final cutoff = DateTime.now().subtract(maxAge);
       var deleted = 0;

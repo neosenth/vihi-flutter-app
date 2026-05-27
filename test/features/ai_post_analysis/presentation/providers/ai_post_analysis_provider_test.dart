@@ -12,7 +12,7 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
   Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
     required File file,
     required PostFlowKind flowKind,
-    String contentType = 'video/mp4',
+    String? contentType,
     double? latitude,
     double? longitude,
     String? clientRequestId,
@@ -50,7 +50,7 @@ class _FakeFailureRepo implements AiPostAnalysisRepository {
   Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
     required File file,
     required PostFlowKind flowKind,
-    String contentType = 'video/mp4',
+    String? contentType,
     double? latitude,
     double? longitude,
     String? clientRequestId,
@@ -65,6 +65,21 @@ class _FakeFailureRepo implements AiPostAnalysisRepository {
 }
 
 void main() {
+  test('ai upload content type follows exported video container', () {
+    expect(
+      aiAnalysisVideoContentTypeForFilename('/tmp/video_editor_export_1.mp4'),
+      'video/mp4',
+    );
+    expect(
+      aiAnalysisVideoContentTypeForFilename('/tmp/video_editor_export_1.MOV'),
+      'video/quicktime',
+    );
+    expect(
+      aiAnalysisVideoContentTypeForFilename('/tmp/video_editor_export_1.m4v'),
+      'video/x-m4v',
+    );
+  });
+
   test('ai provider transitions to success with result data', () async {
     final container = ProviderContainer(
       overrides: [

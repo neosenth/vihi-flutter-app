@@ -265,6 +265,7 @@ class VideoExportPlugin(
                 val filterMatrix = call.argument<List<Number>>("filterMatrix")
                     ?.map { it.toFloat() }
                 val foregroundPhase = call.argument<String>("foregroundPhase") ?: "exporting"
+                val expectAudioOutput = call.argument<Boolean>("expectAudioOutput") ?: false
                 val musicPath = call.argument<String>("musicPath")
                 val voicePath = call.argument<String>("voicePath")
                 val muteOriginal = call.argument<Boolean>("muteOriginal") ?: false
@@ -290,25 +291,29 @@ class VideoExportPlugin(
                 val originalSink = progressSink
                 val sink = object : EventChannel.EventSink {
                     override fun success(event: Any?) {
-                        if (event is Map<*, *>) {
-                            val p = (event["progress"] as? Number)?.toDouble()
-                            if (p != null) {
-                                val intProgress = (p * 100).toInt()
-                                mainHandler.post {
+                        mainHandler.post {
+                            if (event is Map<*, *>) {
+                                val p = (event["progress"] as? Number)?.toDouble()
+                                if (p != null) {
+                                    val intProgress = (p * 100).toInt()
                                     // Don't overwrite AI analysis notification when user is waiting for AI.
                                     if (mediaProcessingWakeLockCount.get() == 0) {
                                         MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, foregroundPhase, intProgress)
                                     }
                                 }
                             }
+                            originalSink?.success(event)
                         }
-                        originalSink?.success(event)
                     }
                     override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
-                        originalSink?.error(errorCode, errorMessage, errorDetails)
+                        mainHandler.post {
+                            originalSink?.error(errorCode, errorMessage, errorDetails)
+                        }
                     }
                     override fun endOfStream() {
-                        originalSink?.endOfStream()
+                        mainHandler.post {
+                            originalSink?.endOfStream()
+                        }
                     }
                 }
                 acquireForegroundService(foregroundPhase)
@@ -335,6 +340,7 @@ class VideoExportPlugin(
                             muteVoiceover = muteVoiceover || exportConfig.removeAudio,
                             audioTracks = if (exportConfig.removeAudio) emptyList() else audioTracks,
                             exportConfig = exportConfig,
+                            expectAudioOutput = expectAudioOutput,
                             exportSessionId = sessionId,
                             clientExportId = clientExportId,
                             clientAttemptIndex = clientAttemptIndex,
@@ -413,6 +419,16 @@ class VideoExportPlugin(
                             result.success(mapOf("error" to "Video duration unavailable"))
                         }
                     }
+                }
+            }
+            "inspectMedia" -> {
+                val path = call.argument<String>("path") ?: run {
+                    result.success(mapOf("error" to "path required"))
+                    return
+                }
+                executor.execute {
+                    val inspection = inspectLocalMedia(path).toChannelMap()
+                    mainHandler.post { result.success(inspection) }
                 }
             }
             "extractFrameAtTime" -> {
