@@ -15,7 +15,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -24,9 +23,12 @@ import '../../domain/entities/profile_review.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
-import '../../../presence/presentation/widgets/presence_status_text.dart';
+import '../../../reviews/presentation/widgets/review_rating_stars.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/profile_reviews_provider.dart';
+import '../providers/user_bookmark_videos_list_provider.dart';
+import '../providers/user_gig_done_videos_list_provider.dart';
+import '../providers/user_gig_posted_videos_list_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
@@ -49,6 +51,91 @@ String _formatCount(int n) {
     return '${(n / 1000).toStringAsFixed(1)}k';
   }
   return n.toString();
+}
+
+bool _profileRefreshNotificationPredicate(ScrollNotification notification) {
+  return notification.metrics.axis == Axis.vertical &&
+      notification.metrics.extentBefore == 0;
+}
+
+Future<void> _ignoreRefreshError(Future<dynamic> task) async {
+  try {
+    await task;
+  } catch (_) {
+    // Refreshed providers expose their own error state in the UI.
+  }
+}
+
+Future<void> _refreshOwnProfile(WidgetRef ref, String userId) async {
+  final trimmedUserId = userId.trim();
+  if (trimmedUserId.isEmpty) return;
+
+  final cache = ref.read(sqliteApiCacheServiceProvider);
+  await cache.invalidate(
+    namespace: ApiCachePolicies.currentUserProfile.namespace,
+    userScope: trimmedUserId,
+  );
+
+  ref.invalidate(currentUserProfileProvider);
+  ref.invalidate(profileReviewSummaryProvider(trimmedUserId));
+  ref.invalidate(profileReviewStripProvider(trimmedUserId));
+  ref.invalidate(profileGigSummaryProvider(trimmedUserId));
+
+  final tasks = <Future<dynamic>>[
+    ref.read(currentUserProfileProvider.future),
+    ref.read(profileReviewSummaryProvider(trimmedUserId).future),
+    ref.read(profileReviewStripProvider(trimmedUserId).future),
+    ref.read(profileGigSummaryProvider(trimmedUserId).future),
+    ref.read(userVideosListProvider(trimmedUserId).notifier).loadInitial(),
+    ref
+        .read(userGigPostedVideosListProvider(trimmedUserId).notifier)
+        .loadInitial(),
+    ref
+        .read(userGigDoneVideosListProvider(trimmedUserId).notifier)
+        .loadInitial(),
+    ref.read(userBookmarkVideosListProvider.notifier).loadInitial(),
+  ];
+
+  await Future.wait(tasks.map(_ignoreRefreshError));
+}
+
+Future<void> _refreshViewedProfile(WidgetRef ref, String userId) async {
+  final trimmedUserId = userId.trim();
+  if (trimmedUserId.isEmpty) return;
+
+  final currentViewerId =
+      ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+  if (currentViewerId.isNotEmpty) {
+    final cache = ref.read(sqliteApiCacheServiceProvider);
+    await cache.invalidate(
+      namespace: ApiCachePolicies.viewerProfile.namespace,
+      userScope: '$currentViewerId::$trimmedUserId',
+    );
+  }
+
+  _ProfileScreenState._followStateCache.remove(trimmedUserId);
+  _ProfileScreenState._followersCountCache.remove(trimmedUserId);
+
+  ref.invalidate(viewerProfileProvider(trimmedUserId));
+  ref.invalidate(profileReviewSummaryProvider(trimmedUserId));
+  ref.invalidate(profileReviewStripProvider(trimmedUserId));
+  ref.invalidate(profileGigSummaryProvider(trimmedUserId));
+
+  final tasks = <Future<dynamic>>[
+    ref.read(viewerProfileProvider(trimmedUserId).future),
+    ref.read(profileReviewSummaryProvider(trimmedUserId).future),
+    ref.read(profileReviewStripProvider(trimmedUserId).future),
+    ref.read(profileGigSummaryProvider(trimmedUserId).future),
+    ref.read(userVideosListProvider(trimmedUserId).notifier).loadInitial(),
+    ref
+        .read(userGigPostedVideosListProvider(trimmedUserId).notifier)
+        .loadInitial(),
+    ref
+        .read(userGigDoneVideosListProvider(trimmedUserId).notifier)
+        .loadInitial(),
+  ];
+
+  await Future.wait(tasks.map(_ignoreRefreshError));
 }
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -252,7 +339,6 @@ class _OwnProfileContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final reviewSummaryAsync = ref.watch(profileReviewSummaryProvider(user.id));
     final reviewSummary = reviewSummaryAsync.asData?.value;
     final gigSummaryAsync = ref.watch(profileGigSummaryProvider(user.id));
@@ -283,270 +369,232 @@ class _OwnProfileContent extends ConsumerWidget {
       length: 4,
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 40), // balance settings icon on the right
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      user.username,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+          _PinnedOwnProfileIdentity(
+            user: user,
+            name: name,
+            bio: bio,
+            avatarUrl: avatarUrl,
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              notificationPredicate: _profileRefreshNotificationPredicate,
+              onRefresh: () => _refreshOwnProfile(ref, user.id),
+              child: NestedScrollView(
+                physics: const ClampingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Column(
+                            children: [
+                              SizedBox(height: AppSpacing.lg),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  _ProfileStat(
+                                    value: _formatCount(postsCount),
+                                    label: context.l10n.profilePosts,
+                                    showStar: false,
+                                  ),
+                                  SizedBox(width: AppSpacing.xxl),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.push(
+                                      AppRoutes.followersFollowing,
+                                      extra: {
+                                        'username': user.username,
+                                        'initialTab': 'followers',
+                                      },
+                                    ),
+                                    child: _ProfileStat(
+                                      value: _formatCount(followers.toInt()),
+                                      label: context.l10n.profileFollowers,
+                                      showStar: false,
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.xxl),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.push(
+                                      AppRoutes.ratingsReviews,
+                                      extra: RatingsReviewsRouteArgs(
+                                        userId: user.id,
+                                        returnTo:
+                                            RatingsReviewsReturnTo.profile,
+                                      ),
+                                    ),
+                                    child: _ProfileStat(
+                                      value: ratingValue,
+                                      label: context.l10n.profileRatings,
+                                      showStar: true,
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.xxl),
+                                  _ProfileStat(
+                                    value: gigsCountValue,
+                                    label: context.l10n.profileGigs,
+                                    showStar: false,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Column(
+                            children: [
+                              SizedBox(height: AppSpacing.lg),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 34,
+                                      child: OutlinedButton(
+                                        onPressed: () =>
+                                            context.push(AppRoutes.editProfile),
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFE9ECEF,
+                                          ),
+                                          side: BorderSide.none,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Iconsax.edit_copy,
+                                              size: 18,
+                                              color: Colors.black,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              context.l10n.editProfile,
+                                              style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 14,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 34,
+                                      child: OutlinedButton(
+                                        onPressed: () {
+                                          ShareProfileBottomSheet.show(
+                                            context,
+                                            userId: user.id,
+                                            username: user.username,
+                                          );
+                                        },
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFE9ECEF,
+                                          ),
+                                          side: BorderSide.none,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Iconsax.share_copy,
+                                              size: 18,
+                                              color: Colors.black,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                context.l10n.shareProfile,
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 14,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              _ProfileReviewsStrip(
+                                userId: user.id,
+                                returnTo: RatingsReviewsReturnTo.profile,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Iconsax.menu_copy),
-                  onPressed: () => context.push(AppRoutes.settings),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Column(
-              children: [
-                SizedBox(height: AppSpacing.sm),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundColor: const Color(0xFFE0E0E0),
-                      backgroundImage: avatarUrl != null
-                          ? VihiImage.provider(avatarUrl)
-                          : null,
-                      child: avatarUrl == null
-                          ? const Icon(
-                              Iconsax.user_copy,
-                              size: 40,
-                              color: Colors.white,
-                            )
-                          : null,
-                    ),
-                    SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ProfileVerifiedName(
-                            userId: user.id,
-                            name: name,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (bio != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              bio,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey[600],
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _PinnedTabBarDelegate(
+                      child: _ProfileScreenTabBar(
+                        labels: [
+                          context.l10n.profileTabVideos,
+                          context.l10n.profileTabGigsPosted,
+                          context.l10n.profileTabGigsDone,
+                          context.l10n.profileTabSaved,
                         ],
                       ),
                     ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _ProfileStat(
-                      value: _formatCount(postsCount),
-                      label: context.l10n.profilePosts,
-                      showStar: false,
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context.push(
-                        AppRoutes.followersFollowing,
-                        extra: {
-                          'username': user.username,
-                          'initialTab': 'followers',
-                        },
-                      ),
-                      child: _ProfileStat(
-                        value: _formatCount(followers.toInt()),
-                        label: context.l10n.profileFollowers,
-                        showStar: false,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context.push(
-                        AppRoutes.ratingsReviews,
-                        extra: RatingsReviewsRouteArgs(
-                          userId: user.id,
-                          returnTo: RatingsReviewsReturnTo.profile,
-                        ),
-                      ),
-                      child: _ProfileStat(
-                        value: ratingValue,
-                        label: context.l10n.profileRatings,
-                        showStar: true,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    _ProfileStat(
-                      value: gigsCountValue,
-                      label: context.l10n.profileGigs,
-                      showStar: false,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Column(
-                      children: [
-                        SizedBox(height: AppSpacing.lg),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 34,
-                                child: OutlinedButton(
-                                  onPressed: () =>
-                                      context.push(AppRoutes.editProfile),
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFE9ECEF),
-                                    side: BorderSide.none,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Iconsax.edit_copy,
-                                        size: 18,
-                                        color: Colors.black,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        context.l10n.editProfile,
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 14,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: SizedBox(
-                                height: 34,
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    ShareProfileBottomSheet.show(
-                                      context,
-                                      userId: user.id,
-                                      username: user.username,
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFE9ECEF),
-                                    side: BorderSide.none,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Iconsax.share_copy,
-                                        size: 18,
-                                        color: Colors.black,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          context.l10n.shareProfile,
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 14,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        _ProfileReviewsStrip(
-                          userId: user.id,
-                          returnTo: RatingsReviewsReturnTo.profile,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                    ),
                   ),
-                ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _PinnedTabBarDelegate(
-                    child: _ProfileScreenTabBar(
-                      labels: [
-                        context.l10n.profileTabVideos,
-                        context.l10n.profileTabGigsPosted,
-                        context.l10n.profileTabGigsDone,
-                        context.l10n.profileTabSaved,
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              body: TabBarView(
-                children: [
-                  ProfileVideosGrid(userId: user.id, username: user.username),
-                  ProfileGigsPostedGrid(
-                    creatorId: user.id,
-                    username: user.username,
-                  ),
-                  ProfileGigsDoneGrid(userId: user.id, username: user.username),
-                  const ProfileSavedGrid(),
                 ],
+                body: TabBarView(
+                  children: [
+                    ProfileVideosGrid(userId: user.id, username: user.username),
+                    ProfileGigsPostedGrid(
+                      creatorId: user.id,
+                      username: user.username,
+                    ),
+                    ProfileGigsDoneGrid(
+                      userId: user.id,
+                      username: user.username,
+                    ),
+                    const ProfileSavedGrid(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -579,7 +627,6 @@ class _ViewerProfileContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final headerUsername = profile.username.isNotEmpty
         ? profile.username
         : profile.displayName;
@@ -596,232 +643,231 @@ class _ViewerProfileContent extends ConsumerWidget {
       length: 3,
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Iconsax.arrow_left_2_copy),
-                  onPressed: () => context.pop(),
-                ),
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      headerUsername,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Iconsax.more_2_copy, size: 20),
-                  onPressed: () => _showProfileActionsSheet(context),
-                ),
-              ],
-            ),
+          _ViewerPinnedProfileIdentity(
+            profile: profile,
+            presence: presence,
+            headerUsername: headerUsername,
+            onMore: () => _showProfileActionsSheet(context),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Column(
-              children: [
-                SizedBox(height: AppSpacing.sm),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundColor: const Color(0xFFE0E0E0),
-                      backgroundImage: () {
-                        final url = SafeUrl.sanitizeNetworkUrl(
-                          profile.avatarUrl,
-                        );
-                        return url != null ? VihiImage.provider(url) : null;
-                      }(),
-                      child: () {
-                        final url = SafeUrl.sanitizeNetworkUrl(
-                          profile.avatarUrl,
-                        );
-                        return url == null
-                            ? const Icon(
-                                Iconsax.user_copy,
-                                size: 40,
-                                color: Colors.white,
-                              )
-                            : null;
-                      }(),
-                    ),
-                    SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ProfileVerifiedName(
-                            userId: profile.userId,
-                            name: profile.displayName,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (PresenceStatusText.isVisible(presence)) ...[
-                            const SizedBox(height: 4),
-                            PresenceStatusText(
-                              presence: presence,
-                              showDot: true,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: presence is PresenceOnline
-                                    ? AppColors.success
-                                    : AppColors.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                          if (profile.bio != null &&
-                              (profile.bio as String).isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              profile.bio as String,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey[600],
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _ProfileStat(
-                      value: _formatCount(postsCount),
-                      label: context.l10n.profilePosts,
-                      showStar: false,
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context.push(
-                        AppRoutes.followersFollowing,
-                        extra: {
-                          'username': profile.username.isNotEmpty
-                              ? profile.username
-                              : profile.displayName,
-                          'userId': profile.userId,
-                          'initialTab': 'followers',
-                        },
-                      ),
-                      child: _ProfileStat(
-                        value: _formatCount(followersCount.clamp(0, 1 << 30)),
-                        label: context.l10n.profileFollowers,
-                        showStar: false,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context.push(
-                        AppRoutes.ratingsReviews,
-                        extra: RatingsReviewsRouteArgs(
-                          userId: profile.userId,
-                          returnTo: RatingsReviewsReturnTo.viewProfile,
-                        ),
-                      ),
-                      child: _ProfileStat(
-                        value: profile.rating,
-                        label: context.l10n.profileRatings,
-                        showStar: true,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xxl),
-                    _ProfileStat(
-                      value: profile.gigsCount,
-                      label: context.l10n.profileGigs,
-                      showStar: false,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
           Expanded(
-            child: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: RefreshIndicator(
+              notificationPredicate: _profileRefreshNotificationPredicate,
+              onRefresh: () => _refreshViewedProfile(ref, profile.userId),
+              child: NestedScrollView(
+                physics: const ClampingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                  SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        SizedBox(height: AppSpacing.lg),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                height: 34,
-                                child: OutlinedButton(
-                                  onPressed: followLoading
-                                      ? null
-                                      : () {
-                                          if (isFollowing) {
-                                            RemoveFollowerBottomSheet.show(
-                                              context,
-                                              username: profile.username,
-                                              displayName: profile.displayName,
-                                              avatarUrl: profile.avatarUrl,
-                                              isFollowing: true,
-                                              onRemove: onConfirmUnfollow,
-                                            );
-                                          } else {
-                                            onToggleFollow();
-                                          }
-                                        },
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFE9ECEF),
-                                    side: BorderSide.none,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Column(
+                            children: [
+                              SizedBox(height: AppSpacing.lg),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  _ProfileStat(
+                                    value: _formatCount(postsCount),
+                                    label: context.l10n.profilePosts,
+                                    showStar: false,
+                                  ),
+                                  SizedBox(width: AppSpacing.xxl),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.push(
+                                      AppRoutes.followersFollowing,
+                                      extra: {
+                                        'username': profile.username.isNotEmpty
+                                            ? profile.username
+                                            : profile.displayName,
+                                        'userId': profile.userId,
+                                        'initialTab': 'followers',
+                                      },
                                     ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                                    child: _ProfileStat(
+                                      value: _formatCount(
+                                        followersCount.clamp(0, 1 << 30),
+                                      ),
+                                      label: context.l10n.profileFollowers,
+                                      showStar: false,
                                     ),
                                   ),
-                                  child: followLoading
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.black54,
+                                  SizedBox(width: AppSpacing.xxl),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => context.push(
+                                      AppRoutes.ratingsReviews,
+                                      extra: RatingsReviewsRouteArgs(
+                                        userId: profile.userId,
+                                        returnTo:
+                                            RatingsReviewsReturnTo.viewProfile,
+                                      ),
+                                    ),
+                                    child: _ProfileStat(
+                                      value: profile.rating,
+                                      label: context.l10n.profileRatings,
+                                      showStar: true,
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.xxl),
+                                  _ProfileStat(
+                                    value: profile.gigsCount,
+                                    label: context.l10n.profileGigs,
+                                    showStar: false,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Column(
+                            children: [
+                              SizedBox(height: AppSpacing.lg),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 34,
+                                      child: OutlinedButton(
+                                        onPressed: followLoading
+                                            ? null
+                                            : () {
+                                                if (isFollowing) {
+                                                  RemoveFollowerBottomSheet.show(
+                                                    context,
+                                                    username: profile.username,
+                                                    displayName:
+                                                        profile.displayName,
+                                                    avatarUrl:
+                                                        profile.avatarUrl,
+                                                    isFollowing: true,
+                                                    onRemove: onConfirmUnfollow,
+                                                  );
+                                                } else {
+                                                  onToggleFollow();
+                                                }
+                                              },
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFE9ECEF,
                                           ),
-                                        )
-                                      : Row(
+                                          side: BorderSide.none,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                        child: followLoading
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.black54,
+                                                    ),
+                                              )
+                                            : Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(
+                                                    isFollowing
+                                                        ? Iconsax
+                                                              .tick_circle_copy
+                                                        : Iconsax.user_add_copy,
+                                                    size: 18,
+                                                    color: Colors.black,
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Flexible(
+                                                    child: Text(
+                                                      isFollowing
+                                                          ? context
+                                                                .l10n
+                                                                .following
+                                                          : context.l10n.follow,
+                                                      style: TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 14,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: SizedBox(
+                                      height: 34,
+                                      child: OutlinedButton(
+                                        onPressed: () {
+                                          final queryParams = <String, String>{
+                                            'userName': profile.displayName,
+                                          };
+                                          if (profile.avatarUrl != null &&
+                                              (profile.avatarUrl as String)
+                                                  .isNotEmpty) {
+                                            queryParams['userAvatar'] =
+                                                profile.avatarUrl as String;
+                                          }
+                                          context.push(
+                                            Uri(
+                                              path: AppRoutes.chatWithUser(
+                                                profile.userId,
+                                              ),
+                                              queryParameters: queryParams,
+                                            ).toString(),
+                                          );
+                                        },
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFE9ECEF,
+                                          ),
+                                          side: BorderSide.none,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              24,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                        ),
+                                        child: Row(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(
-                                              isFollowing
-                                                  ? Iconsax.tick_circle_copy
-                                                  : Iconsax.user_add_copy,
+                                            const Icon(
+                                              Iconsax.message_copy,
                                               size: 18,
                                               color: Colors.black,
                                             ),
                                             const SizedBox(width: 6),
                                             Flexible(
                                               child: Text(
-                                                isFollowing
-                                                    ? context.l10n.following
-                                                    : context.l10n.follow,
+                                                'Message',
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 14,
@@ -831,108 +877,52 @@ class _ViewerProfileContent extends ConsumerWidget {
                                             ),
                                           ],
                                         ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: SizedBox(
-                                height: 34,
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    final queryParams = <String, String>{
-                                      'userName': profile.displayName,
-                                    };
-                                    if (profile.avatarUrl != null &&
-                                        (profile.avatarUrl as String)
-                                            .isNotEmpty) {
-                                      queryParams['userAvatar'] =
-                                          profile.avatarUrl as String;
-                                    }
-                                    context.push(
-                                      Uri(
-                                        path: AppRoutes.chatWithUser(
-                                          profile.userId,
-                                        ),
-                                        queryParameters: queryParams,
-                                      ).toString(),
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFE9ECEF),
-                                    side: BorderSide.none,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                                      ),
                                     ),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Iconsax.message_copy,
-                                        size: 18,
-                                        color: Colors.black,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          'Message',
-                                          style: TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 14,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: AppSpacing.lg),
+                              _ProfileReviewsStrip(
+                                userId: profile.userId,
+                                returnTo: RatingsReviewsReturnTo.viewProfile,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-                        _ProfileReviewsStrip(
-                          userId: profile.userId,
-                          returnTo: RatingsReviewsReturnTo.viewProfile,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
                       ],
                     ),
                   ),
-                ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _PinnedTabBarDelegate(
-                    child: _ProfileScreenTabBar(
-                      labels: [
-                        context.l10n.profileTabVideos,
-                        context.l10n.profileTabGigsPosted,
-                        context.l10n.profileTabGigsDone,
-                      ],
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _PinnedTabBarDelegate(
+                      child: _ProfileScreenTabBar(
+                        labels: [
+                          context.l10n.profileTabVideos,
+                          context.l10n.profileTabGigsPosted,
+                          context.l10n.profileTabGigsDone,
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              ],
-              body: TabBarView(
-                children: [
-                  ProfileVideosGrid(
-                    userId: profile.userId,
-                    username: profile.displayName,
-                  ),
-                  ProfileGigsPostedGrid(
-                    creatorId: profile.userId,
-                    username: profile.displayName,
-                  ),
-                  ProfileGigsDoneGrid(
-                    userId: profile.userId,
-                    username: profile.displayName,
                   ),
                 ],
+                body: TabBarView(
+                  children: [
+                    ProfileVideosGrid(
+                      userId: profile.userId,
+                      username: profile.displayName,
+                    ),
+                    ProfileGigsPostedGrid(
+                      creatorId: profile.userId,
+                      username: profile.displayName,
+                    ),
+                    ProfileGigsDoneGrid(
+                      userId: profile.userId,
+                      username: profile.displayName,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1091,6 +1081,239 @@ class _ViewerProfileContent extends ConsumerWidget {
   }
 }
 
+class _PinnedOwnProfileIdentity extends StatelessWidget {
+  const _PinnedOwnProfileIdentity({
+    required this.user,
+    required this.name,
+    required this.bio,
+    required this.avatarUrl,
+  });
+
+  final userpb.User user;
+  final String name;
+  final String? bio;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _PinnedProfileIdentitySurface(
+      topBar: Row(
+        children: [
+          const SizedBox(width: 40),
+          Expanded(
+            child: Center(
+              child: Text(
+                user.username,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Iconsax.menu_copy),
+            onPressed: () => context.push(AppRoutes.settings),
+          ),
+        ],
+      ),
+      identity: _PinnedProfileIdentityRow(
+        userId: user.id,
+        name: name,
+        bio: bio,
+        avatarUrl: avatarUrl,
+        showOnlineDot: false,
+      ),
+    );
+  }
+}
+
+class _ViewerPinnedProfileIdentity extends StatelessWidget {
+  const _ViewerPinnedProfileIdentity({
+    required this.profile,
+    required this.presence,
+    required this.headerUsername,
+    required this.onMore,
+  });
+
+  final ViewerProfileData profile;
+  final PresenceState presence;
+  final String headerUsername;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _PinnedProfileIdentitySurface(
+      topBar: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Iconsax.arrow_left_2_copy),
+            onPressed: () => context.pop(),
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                headerUsername,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Iconsax.more_2_copy, size: 20),
+            onPressed: onMore,
+          ),
+        ],
+      ),
+      identity: _PinnedProfileIdentityRow(
+        userId: profile.userId,
+        name: profile.displayName,
+        bio: profile.bio?.isNotEmpty == true ? profile.bio : null,
+        avatarUrl: SafeUrl.sanitizeNetworkUrl(profile.avatarUrl),
+        showOnlineDot: presence is PresenceOnline,
+      ),
+    );
+  }
+}
+
+class _PinnedProfileIdentitySurface extends StatelessWidget {
+  const _PinnedProfileIdentitySurface({
+    required this.topBar,
+    required this.identity,
+  });
+
+  final Widget topBar;
+  final Widget identity;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Colors.white),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm,
+            ),
+            child: topBar,
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: identity,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PinnedProfileIdentityRow extends StatelessWidget {
+  const _PinnedProfileIdentityRow({
+    required this.userId,
+    required this.name,
+    required this.bio,
+    required this.avatarUrl,
+    required this.showOnlineDot,
+  });
+
+  final String userId;
+  final String name;
+  final String? bio;
+  final String? avatarUrl;
+  final bool showOnlineDot;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _PinnedProfileAvatar(
+          avatarUrl: avatarUrl,
+          showOnlineDot: showOnlineDot,
+        ),
+        SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ProfileVerifiedName(
+                userId: userId,
+                name: name,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (bio != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  bio!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PinnedProfileAvatar extends StatelessWidget {
+  const _PinnedProfileAvatar({
+    required this.avatarUrl,
+    required this.showOnlineDot,
+  });
+
+  final String? avatarUrl;
+  final bool showOnlineDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        CircleAvatar(
+          radius: 40,
+          backgroundColor: const Color(0xFFE0E0E0),
+          backgroundImage: avatarUrl != null
+              ? VihiImage.provider(avatarUrl!)
+              : null,
+          child: avatarUrl == null
+              ? const Icon(Iconsax.user_copy, size: 40, color: Colors.white)
+              : null,
+        ),
+        if (showOnlineDot)
+          Positioned(
+            right: 2,
+            bottom: 2,
+            child: Container(
+              width: 17,
+              height: 17,
+              decoration: BoxDecoration(
+                color: AppColors.success,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _ProfileReviewsStrip extends ConsumerStatefulWidget {
   const _ProfileReviewsStrip({required this.userId, required this.returnTo});
 
@@ -1102,12 +1325,18 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
       _ProfileReviewsStripState();
 }
 
-const double _kReviewStripCompactHeight = 152.0;
-const double _kReviewStripMediaHeight = 224.0;
+const double _kReviewStripBaseHeight = 112.0;
+
+double _reviewStripHeight(BuildContext context) {
+  final textScale = MediaQuery.textScalerOf(context).scale(1);
+  if (textScale >= 1.3) return 148;
+  if (textScale >= 1.15) return 128;
+  return _kReviewStripBaseHeight;
+}
 
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
   late final PageController _pageController = PageController(
-    viewportFraction: 0.88,
+    viewportFraction: 0.86,
   );
   int _currentPage = 0;
 
@@ -1194,7 +1423,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         reviewsAsync.when(
           data: (reviews) {
             if (reviews.isEmpty) {
@@ -1203,9 +1432,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
 
             _ensureCurrentPageInRange(reviews.length);
             final activePage = _currentPage.clamp(0, reviews.length - 1);
-            final stripHeight = reviews.any((review) => review.hasMedia)
-                ? _kReviewStripMediaHeight
-                : _kReviewStripCompactHeight;
+            final stripHeight = _reviewStripHeight(context);
             return Column(
               children: [
                 SizedBox(
@@ -1234,16 +1461,16 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                   ),
                 ),
                 if (reviews.length > 1) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(reviews.length, (index) {
                       final isActive = index == activePage;
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: 8,
-                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: 6,
+                        height: 6,
                         decoration: BoxDecoration(
                           color: isActive
                               ? const Color(0xFFF16D34)
@@ -1273,10 +1500,10 @@ class _ReviewStripLoadingState extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        height: _kReviewStripCompactHeight,
+        height: _reviewStripHeight(context),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0xFFE9ECEF)),
         ),
         child: const Center(child: CircularProgressIndicator()),
@@ -1295,18 +1522,18 @@ class _ReviewStripError extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        height: _kReviewStripCompactHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        height: _reviewStripHeight(context),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0xFFE9ECEF)),
         ),
         child: Row(
           children: [
             const Icon(
               Iconsax.warning_2_copy,
-              size: 20,
+              size: 18,
               color: Color(0xFFF16D34),
             ),
             const SizedBox(width: 12),
@@ -1314,7 +1541,7 @@ class _ReviewStripError extends StatelessWidget {
               child: Text(
                 'Unable to load reviews right now.',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontFamily: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.fontFamily,
@@ -1335,40 +1562,63 @@ class _EmptyReviewStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SizedBox(
-        height: _kReviewStripCompactHeight,
+        height: _reviewStripHeight(context),
         width: double.infinity,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: const Color(0xFFE9ECEF)),
           ),
-          child: const VihiEmptyState(
-            title: 'No reviews yet',
-            message: 'Completed gig reviews will appear here.',
-            icon: Iconsax.star_copy,
-            iconColor: Color(0xFFF16D34),
-            iconBackgroundColor: Color(0xFFFFF3ED),
-            contentPadding: EdgeInsets.zero,
-            iconSize: 20,
-            iconPadding: EdgeInsets.all(10),
-            spacingAfterIcon: 10,
-            spacingAfterTitle: 6,
-            titleStyle: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-            messageStyle: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              height: 1.35,
-            ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFF3ED),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Iconsax.star_copy,
+                  size: 19,
+                  color: Color(0xFFF16D34),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'No reviews yet',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Completed gig reviews will appear here.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1387,62 +1637,63 @@ class _StripReviewCard extends StatelessWidget {
         ? review.reviewText.trim()
         : (review.hasMedia ? 'Shared photo/video feedback.' : 'Left a rating.');
     final media = review.primaryMedia;
+    final theme = Theme.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE9ECEF)),
         boxShadow: const [
           BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.06),
-            blurRadius: 18,
-            offset: Offset(0, 6),
+            color: Color.fromRGBO(15, 23, 42, 0.045),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _StripReviewAvatar(review: review),
-              const SizedBox(width: 12),
+              const SizedBox(width: 9),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Text(
                             review.reviewerName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: Theme.of(
-                                context,
-                              ).textTheme.titleLarge?.fontFamily,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        _StripReviewStars(score: review.score),
+                        const SizedBox(width: 6),
+                        ReviewRatingStars(
+                          score: review.score,
+                          size: 14,
+                          spacing: 1,
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       DateFormat('dd MMM yyyy').format(review.createdAt),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontFamily: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.fontFamily,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textSecondary,
                       ),
@@ -1452,34 +1703,31 @@ class _StripReviewCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
                   reviewBody,
-                  maxLines: media == null ? 2 : 3,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    height: 1.45,
+                    height: 1.25,
                     color: const Color(0xFF343A40),
                   ),
                 ),
-                if (media != null) ...[
-                  const SizedBox(height: 12),
-                  _StripReviewMediaPreview(
-                    media: media,
-                    extraCount: math.max(0, review.media.length - 1),
-                  ),
-                ],
+              ),
+              if (media != null) ...[
+                const SizedBox(width: 9),
+                _StripReviewMediaPreview(
+                  media: media,
+                  extraCount: math.max(0, review.media.length - 1),
+                ),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -1500,11 +1748,11 @@ class _StripReviewMediaPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final previewUrl = SafeUrl.sanitizeNetworkUrl(media.previewUrl);
     return Container(
-      width: 86,
-      height: 86,
+      width: 44,
+      height: 44,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         color: const Color(0xFFF3F4F6),
       ),
       child: Stack(
@@ -1517,25 +1765,25 @@ class _StripReviewMediaPreview extends StatelessWidget {
           if (media.isVideo)
             Center(
               child: Container(
-                width: 34,
-                height: 34,
+                width: 24,
+                height: 24,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.92),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Iconsax.play_copy,
-                  size: 18,
+                  size: 13,
                   color: AppColors.textPrimary,
                 ),
               ),
             ),
           if (extraCount > 0)
             Positioned(
-              right: 8,
-              top: 8,
+              right: 5,
+              top: 5,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.65),
                   borderRadius: BorderRadius.circular(999),
@@ -1544,7 +1792,7 @@ class _StripReviewMediaPreview extends StatelessWidget {
                   '+$extraCount',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 9,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1571,8 +1819,8 @@ class _StripReviewAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatarUrl = SafeUrl.sanitizeNetworkUrl(review.reviewerAvatarUrl);
     return Container(
-      width: 48,
-      height: 48,
+      width: 34,
+      height: 34,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
@@ -1589,7 +1837,7 @@ class _StripReviewAvatar extends StatelessWidget {
               child: Text(
                 _fallbackInitial,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 14,
                   fontFamily: Theme.of(
                     context,
                   ).textTheme.titleLarge?.fontFamily,
@@ -1598,31 +1846,6 @@ class _StripReviewAvatar extends StatelessWidget {
                 ),
               ),
             ),
-    );
-  }
-}
-
-class _StripReviewStars extends StatelessWidget {
-  const _StripReviewStars({required this.score});
-
-  final int score;
-
-  @override
-  Widget build(BuildContext context) {
-    final clampedScore = score.clamp(0, 5);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
-        final filled = index < clampedScore;
-        return Padding(
-          padding: EdgeInsets.only(right: index == 4 ? 0 : 1),
-          child: Icon(
-            Icons.star_rounded,
-            size: 18,
-            color: filled ? const Color(0xFFF6B11E) : const Color(0xFFD7DCE1),
-          ),
-        );
-      }),
     );
   }
 }

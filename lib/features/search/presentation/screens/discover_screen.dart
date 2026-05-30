@@ -178,7 +178,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             crossAxisCount: 3,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 0.74,
+            childAspectRatio: 3 / 4,
           ),
         ),
       ),
@@ -378,7 +378,7 @@ class _RecommendedRail extends StatelessWidget {
         DiscoverSectionHeader(title: title, onSeeAll: onSeeAll),
         const SizedBox(height: 12),
         SizedBox(
-          height: 210,
+          height: 232,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: items.length,

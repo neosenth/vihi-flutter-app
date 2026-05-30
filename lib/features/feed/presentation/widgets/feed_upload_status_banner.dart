@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -64,6 +65,8 @@ class FeedHeaderOverlay extends StatelessWidget {
     this.thumbnailFilePath,
   });
 
+  static const double _minimumTopGap = 56;
+
   final bool showStatusBanner;
   final bool isUploading;
   final bool isProcessing;
@@ -75,6 +78,8 @@ class FeedHeaderOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topInset = MediaQuery.viewPaddingOf(context).top;
+    final topGap = math.max(topInset + 8, _minimumTopGap);
     final bannerTitle = buildFeedStatusBannerTitle(
       username: username,
       isCompleted: false,
@@ -90,12 +95,11 @@ class FeedHeaderOverlay extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SafeArea(
-          bottom: false,
+        Padding(
+          padding: EdgeInsets.only(top: topGap),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
               SizedBox(
                 key: const ValueKey('feed-top-header'),
                 child: Stack(

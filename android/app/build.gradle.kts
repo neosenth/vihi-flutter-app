@@ -65,6 +65,7 @@ android {
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
         // Play Feature Delivery: Android 14-compatible replacement for deprecated play:core.
         // Required by Flutter embedding (PlayStoreDeferredComponentManager, SplitCompat).
+        implementation("androidx.core:core-ktx:1.17.0")
         implementation("com.google.android.play:feature-delivery:2.1.0")
         implementation("com.google.android.play:feature-delivery-ktx:2.1.0")
         implementation("com.google.android.play:app-update:2.1.0")

@@ -88,6 +88,67 @@ class NewPostScreen extends ConsumerStatefulWidget {
   ConsumerState<NewPostScreen> createState() => _NewPostScreenState();
 }
 
+@visibleForTesting
+class BackToEditorConfirmationCopy {
+  const BackToEditorConfirmationCopy({
+    required this.title,
+    required this.message,
+    required this.cancelLabel,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String message;
+  final String cancelLabel;
+  final String confirmLabel;
+}
+
+@visibleForTesting
+BackToEditorConfirmationCopy backToEditorConfirmationCopyFor(
+  VideoExportState export,
+) {
+  if (export.isExporting || export.aiPreviewExporting) {
+    return const BackToEditorConfirmationCopy(
+      title: 'Go back to editor?',
+      message:
+          'Your video is still being prepared. If you go back now, we will stop this step and you will need to prepare the video again before posting.',
+      cancelLabel: 'Stay here',
+      confirmLabel: 'Stop and go back',
+    );
+  }
+
+  final hasExportError =
+      export.error?.trim().isNotEmpty == true ||
+      export.aiPreviewError?.trim().isNotEmpty == true;
+  if (hasExportError) {
+    return const BackToEditorConfirmationCopy(
+      title: 'Go back to editor?',
+      message:
+          'The video did not finish preparing. You can stay here and try again, or go back to edit your video.',
+      cancelLabel: 'Stay here',
+      confirmLabel: 'Go back',
+    );
+  }
+
+  if (export.processedFile != null) {
+    return const BackToEditorConfirmationCopy(
+      title: 'Go back to editor?',
+      message:
+          'Your video is ready for posting. Going back will discard this prepared version, so you will need to prepare it again after editing.',
+      cancelLabel: 'Keep editing post',
+      confirmLabel: 'Go back',
+    );
+  }
+
+  return const BackToEditorConfirmationCopy(
+    title: 'Go back to editor?',
+    message:
+        'Your video is not ready yet. Going back will return you to the editor, and you will need to prepare it again before posting.',
+    cancelLabel: 'Stay here',
+    confirmLabel: 'Go back',
+  );
+}
+
 class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   /// Sanitizes hashtags for API: only alphanumeric, underscore, hyphen allowed.
   /// Replaces spaces with underscores and strips invalid characters.
@@ -328,26 +389,23 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<bool> _showBackToEditorConfirmation() async {
-    final l10n = AppLocalizations.of(context);
+    final export = ref.read(videoExportProvider);
+    final copy = backToEditorConfirmationCopyFor(export);
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(l10n?.stopExportTitle ?? 'Stop export?'),
-        content: Text(
-          l10n?.backToEditorExportMessage ??
-              'If you go back to the editor, the current export will be stopped '
-                  'and you\'ll need to export again. Go back?',
-        ),
+        title: Text(copy.title),
+        content: Text(copy.message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n?.stay ?? 'Stay'),
+            child: Text(copy.cancelLabel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(l10n?.goBack ?? 'Go back'),
+            child: Text(copy.confirmLabel),
           ),
         ],
       ),

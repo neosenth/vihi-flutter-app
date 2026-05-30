@@ -10,6 +10,7 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/domain/entities/chat_media_item.dart';
 import '../../../chat/presentation/screens/chat_media_preview_screen.dart';
 import '../../domain/entities/review_models.dart';
+import 'review_rating_stars.dart';
 
 class ReviewCard extends StatefulWidget {
   const ReviewCard({
@@ -244,9 +245,10 @@ class _ReviewCardState extends State<ReviewCard> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _RatingStars(
+                  ReviewRatingStars(
                     score: review.score,
                     size: widget.compact ? 16 : 18,
+                    spacing: 1,
                   ),
                   if (!widget.compact && (canManage || canReport))
                     PopupMenuButton<String>(
@@ -542,33 +544,6 @@ class _ReviewerAvatar extends StatelessWidget {
               ),
             )
           : null,
-    );
-  }
-}
-
-class _RatingStars extends StatelessWidget {
-  const _RatingStars({required this.score, required this.size});
-
-  final int score;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
-        final isSelected = index < score;
-        return Padding(
-          padding: EdgeInsets.only(right: index == 4 ? 0 : 1),
-          child: Icon(
-            isSelected ? Iconsax.star : Iconsax.star_copy,
-            size: size,
-            color: isSelected
-                ? const Color(0xFFFFC107)
-                : const Color(0xFFD9DEE7),
-          ),
-        );
-      }),
     );
   }
 }

@@ -1,17 +1,24 @@
-import 'dart:async';
 import 'dart:io' as io;
 
 import 'package:connectrpc/connect.dart' as connect;
-import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/ai/v1/ai.connect.client.dart';
 import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
 
 import '../../../../core/network/api_client.dart';
-import '../../../../core/services/background_media_queue.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/ai_analysis_contract.dart';
 import '../../domain/entities/ai_post_analysis.dart';
+
+const int aiInlinePreviewMaxBytes = 20 * 1024 * 1024;
+const List<Duration> _defaultAiPreviewRetryDelays = [
+  Duration(seconds: 2),
+  Duration(seconds: 4),
+  Duration(seconds: 8),
+  Duration(seconds: 12),
+  Duration(seconds: 20),
+  Duration(seconds: 30),
+];
 
 class AiPostAnalysisResult<T> {
   final T? data;
@@ -35,9 +42,14 @@ class AiAnalysisJobResult {
 }
 
 class AiPostAnalysisRepository {
-  AiPostAnalysisRepository(this._transport);
+  AiPostAnalysisRepository(
+    this._transport, {
+    List<Duration>? analysisRetryDelays,
+  }) : _analysisRetryDelays =
+           analysisRetryDelays ?? _defaultAiPreviewRetryDelays;
 
   final connect.Transport _transport;
+  final List<Duration> _analysisRetryDelays;
 
   AIServiceClient get _client => AIServiceClient(_transport);
 
@@ -53,6 +65,7 @@ class AiPostAnalysisRepository {
     Duration pollInterval = const Duration(seconds: 2),
     void Function(double progress, String stage)? onUploadProgress,
     void Function(String stage)? onStageChanged,
+    void Function(Duration delay, int attempt)? onRetryScheduled,
   }) async {
     if (!file.existsSync()) {
       return AiPostAnalysisResult.failure('AI export file not found.');
@@ -60,182 +73,79 @@ class AiPostAnalysisRepository {
 
     // Caller (Export & Analysis screen) holds the foreground service with phase
     // 'processing_with_ai' for the whole flow. No acquire/release here.
-    final queue = BackgroundMediaQueue.instance;
-
     try {
       final filename = file.path.split('/').last;
       final resolvedContentType =
           contentType ?? aiAnalysisVideoContentTypeForFilename(filename);
       final fileSize = await file.length();
-      final jobType = _jobTypeForFlow(flowKind);
-      final init = await _client.initiatePostMediaAnalysisUpload(
-        aiv1.InitiatePostMediaAnalysisUploadRequest(
-          jobType: jobType,
-          filename: filename,
-          fileSize: Int64(fileSize),
-          contentType: resolvedContentType,
-        ),
-      );
-
-      final uploadedParts = <aiv1.UploadPartResult>[];
-      var etag = '';
-
-      if (init.isMultipart) {
-        var uploadedBytes = 0;
-        for (final part in init.parts) {
-          final start = part.startByte.toInt();
-          final end = part.endByte.toInt();
-          final partSize = (end - start) + 1;
-
-          final task = await queue.enqueueUpload(
-            filePath: file.path,
-            uploadUrl: part.uploadUrl,
-            headers: Map<String, String>.from(init.headers),
-            fileSize: partSize,
-            tag: 'ai_analysis',
-            rangeStart: start,
-            rangeEnd: end,
-          );
-
-          final completed = await queue.awaitTask(task.id);
-          if (completed.status != MediaTaskStatus.completed) {
-            return AiPostAnalysisResult.failure(
-              'AI upload part ${part.partNumber} failed: ${completed.error}',
-            );
-          }
-
-          uploadedParts.add(
-            aiv1.UploadPartResult(
-              partNumber: part.partNumber,
-              etag: (completed as UploadTask).etag?.replaceAll('"', '') ?? '',
-            ),
-          );
-          uploadedBytes += partSize.round();
-          final progress = fileSize <= 0
-              ? 0.0
-              : (uploadedBytes / fileSize).clamp(0.0, 1.0);
-          onUploadProgress?.call(progress, 'Uploading AI video');
-        }
-      } else {
-        final task = await queue.enqueueUpload(
-          filePath: file.path,
-          uploadUrl: init.uploadUrl,
-          headers: Map<String, String>.from(init.headers),
-          fileSize: fileSize,
-          tag: 'ai_analysis',
+      if (fileSize <= 0) {
+        return AiPostAnalysisResult.failure('AI preview file is empty.');
+      }
+      if (fileSize > aiInlinePreviewMaxBytes) {
+        return AiPostAnalysisResult.failure(
+          'AI preview is too large. Please retry after trimming the video.',
         );
-
-        final sub = queue.watchTask(task.id).listen((update) {
-          onUploadProgress?.call(update.progress, 'Uploading AI video');
-        });
-
-        try {
-          final completed = await queue.awaitTask(task.id);
-          if (completed.status != MediaTaskStatus.completed) {
-            return AiPostAnalysisResult.failure(
-              'AI upload failed: ${completed.error}',
-            );
-          }
-          etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
-        } finally {
-          await sub.cancel();
-        }
+      }
+      onUploadProgress?.call(0.1, 'Preparing AI preview');
+      final media = await file.readAsBytes();
+      if (media.length > aiInlinePreviewMaxBytes) {
+        return AiPostAnalysisResult.failure(
+          'AI preview is too large. Please retry after trimming the video.',
+        );
       }
 
-      final submit = aiv1.SubmitPostMediaAnalysisRequest(
+      final jobType = _jobTypeForFlow(flowKind);
+      final request = aiv1.AnalyzePostMediaPreviewRequest(
         jobType: jobType,
-        s3Bucket: init.s3Bucket,
-        s3Key: init.s3Key,
-        uploadSessionId: init.uploadSessionId,
-        uploadId: init.uploadId,
+        filename: filename,
+        contentType: resolvedContentType,
+        media: media,
         forceRerun: forceRerun,
         clientRequestId: clientRequestId ?? '',
       );
-      if (latitude != null) submit.locationLatitude = latitude;
-      if (longitude != null) submit.locationLongitude = longitude;
-      if (init.isMultipart) {
-        submit.parts.addAll(uploadedParts);
-      } else {
-        submit.etag = etag;
-      }
+      if (latitude != null) request.locationLatitude = latitude;
+      if (longitude != null) request.locationLongitude = longitude;
 
-      onStageChanged?.call('Submitting AI analysis');
-      final submitResp = await _client.submitPostMediaAnalysis(submit);
-      final submittedJob = submitResp.job;
-      if (submittedJob.id.trim().isEmpty) {
+      onUploadProgress?.call(0.35, 'Uploading AI preview');
+      onStageChanged?.call('Analyzing preview');
+      final response = await _analyzePreviewWithRetry(
+        request,
+        timeout: pollTimeout,
+        onRetryScheduled: onRetryScheduled,
+      );
+      final job = response.job;
+      if (job.id.trim().isEmpty) {
         return AiPostAnalysisResult.failure(
-          'AI analysis submission failed: missing job id.',
+          'AI analysis failed: missing job id.',
         );
       }
-
-      {
-        var lastPollTime = DateTime.now();
-        var deadline = lastPollTime.add(pollTimeout);
-        while (DateTime.now().isBefore(deadline)) {
-          onStageChanged?.call('Analyzing your video');
-          final poll = await _client.getPostMediaAnalysisJob(
-            aiv1.GetPostMediaAnalysisJobRequest(jobId: submittedJob.id),
-          );
-
-          // Extend deadline if app was backgrounded (Future.delayed freezes).
-          final now = DateTime.now();
-          final elapsed = now.difference(lastPollTime);
-          if (elapsed > pollInterval + const Duration(seconds: 5)) {
-            final backgroundDuration = elapsed - pollInterval;
-            deadline = deadline.add(backgroundDuration);
-          }
-          lastPollTime = now;
-
-          final polled = poll.job;
-          switch (polled.status) {
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED:
-              if (!polled.hasResult()) {
-                return AiPostAnalysisResult.failure(
-                  'AI analysis completed without usable result.',
-                );
-              }
-              return AiPostAnalysisResult.success(
-                AiAnalysisJobResult(
-                  jobId: polled.id,
-                  deduplicated: submitResp.deduplicated,
-                  analysis: aiAnalysisDataFromProto(
-                    polled.result,
-                    flowKind: flowKind,
-                    analysisJobId: polled.id,
-                  ),
-                ),
-              );
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_FAILED:
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_CANCELLED:
-              return AiPostAnalysisResult.failure(
-                polled.errorMessage.isNotEmpty
-                    ? polled.errorMessage
-                    : 'AI analysis failed.',
-              );
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_QUEUED:
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_PROCESSING:
-            case aiv1
-                .PostMediaAnalysisJobStatus
-                .POST_MEDIA_ANALYSIS_JOB_STATUS_UNSPECIFIED:
-              await Future.delayed(pollInterval);
-              break;
-          }
-        }
-
+      if (job.status !=
+          aiv1
+              .PostMediaAnalysisJobStatus
+              .POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED) {
         return AiPostAnalysisResult.failure(
-          'AI analysis timed out. Please retry before posting.',
+          job.errorMessage.isNotEmpty
+              ? job.errorMessage
+              : 'AI analysis failed.',
         );
       }
+      if (!job.hasResult()) {
+        return AiPostAnalysisResult.failure(
+          'AI analysis completed without usable result.',
+        );
+      }
+      onUploadProgress?.call(1.0, 'Analyzing preview');
+      return AiPostAnalysisResult.success(
+        AiAnalysisJobResult(
+          jobId: job.id,
+          deduplicated: response.deduplicated,
+          analysis: aiAnalysisDataFromProto(
+            job.result,
+            flowKind: flowKind,
+            analysisJobId: job.id,
+          ),
+        ),
+      );
     } on connect.ConnectException catch (e) {
       if (e.code == connect.Code.unauthenticated) {
         return AiPostAnalysisResult.failure(
@@ -247,6 +157,44 @@ class AiPostAnalysisRepository {
       return AiPostAnalysisResult.failure(e.toString());
     }
   }
+
+  Future<aiv1.AnalyzePostMediaPreviewResponse> _analyzePreviewWithRetry(
+    aiv1.AnalyzePostMediaPreviewRequest request, {
+    required Duration timeout,
+    void Function(Duration delay, int attempt)? onRetryScheduled,
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    var attempt = 0;
+
+    while (true) {
+      try {
+        return await _client.analyzePostMediaPreview(request);
+      } on connect.ConnectException catch (e) {
+        if (!_isRetryablePreviewAnalysisError(e) ||
+            attempt >= _analysisRetryDelays.length) {
+          rethrow;
+        }
+
+        final delay = _analysisRetryDelays[attempt];
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= delay) {
+          rethrow;
+        }
+
+        attempt += 1;
+        onRetryScheduled?.call(delay, attempt);
+        if (delay > Duration.zero) {
+          await Future<void>.delayed(delay);
+        }
+      }
+    }
+  }
+}
+
+bool _isRetryablePreviewAnalysisError(connect.ConnectException error) {
+  return error.code == connect.Code.resourceExhausted ||
+      error.code == connect.Code.unavailable ||
+      error.code == connect.Code.deadlineExceeded;
 }
 
 String aiAnalysisVideoContentTypeForFilename(String filename) {

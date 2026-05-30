@@ -9,6 +9,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -205,13 +206,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     super.dispose();
   }
 
-  static const SystemUiOverlayStyle _feedOverlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.black,
-    systemNavigationBarIconBrightness: Brightness.light,
-  );
+  static const SystemUiOverlayStyle _feedOverlayStyle =
+      VihiSystemUiStyles.darkFullscreen;
 
   bool _isFeedForegroundVisible(bool isFeedTabVisible) {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
@@ -366,6 +362,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final draft = ref.watch(createPostDraftProvider);
     final authState = ref.watch(authStateProvider).value;
     final mode = ref.watch(feedModeProvider);
+    final feedState = ref.watch(feedFeedNotifierProvider(mode));
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
     final path = ref.watch(currentRoutePathProvider);
@@ -460,6 +457,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               videos: videosAsync,
               poolOwnerId: 'feed',
               initialIndex: 0,
+              onRefresh: feedNotifier.refresh,
+              isRefreshing: feedState.isRefreshing,
+              isLoadingMore: feedState.isLoadingMore,
               onLoadMore: feedNotifier.loadMore,
               onNotInterested: (video, {contentId, contentType, reason}) =>
                   feedNotifier.markNotInterested(

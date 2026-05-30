@@ -12,6 +12,7 @@ import '../../../video_player/presentation/widgets/full_screen_video_player.dart
 import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../../../create_post/data/repositories/content_repository.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/system_ui_styles.dart';
 import '../providers/profile_feed_list_providers.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
@@ -183,13 +184,8 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
     );
   }
 
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.black,
-    systemNavigationBarIconBrightness: Brightness.light,
-  );
+  static const SystemUiOverlayStyle _overlayStyle =
+      VihiSystemUiStyles.darkFullscreen;
 
   static Widget _profilePlaceholder(
     BuildContext context,

@@ -13,6 +13,7 @@ import '../../../reviews/data/repositories/reviews_repository.dart';
 import '../../../reviews/presentation/widgets/report_review_bottom_sheet.dart';
 import '../../../reviews/presentation/widgets/review_card.dart';
 import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
+import '../../../reviews/presentation/widgets/review_rating_stars.dart';
 import '../../domain/entities/profile_review.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/profile_reviews_provider.dart';
@@ -474,19 +475,11 @@ class _ReviewSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  children: List.generate(5, (index) {
-                    return Padding(
-                      padding: EdgeInsets.only(right: index == 4 ? 0 : 2),
-                      child: Icon(
-                        Iconsax.star_copy,
-                        size: 18,
-                        color: index < summary.averageRating.floor()
-                            ? const Color(0xFFF6B11E)
-                            : const Color(0xFFDDE2E7),
-                      ),
-                    );
-                  }),
+                ReviewRatingStars(
+                  score: summary.averageRating,
+                  size: 18,
+                  spacing: 2,
+                  inactiveColor: const Color(0xFFDDE2E7),
                 ),
                 const SizedBox(height: 10),
                 Text(

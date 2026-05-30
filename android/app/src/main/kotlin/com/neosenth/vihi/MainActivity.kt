@@ -10,7 +10,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.util.Base64
+import androidx.core.view.WindowCompat
 import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest
 import com.google.android.gms.auth.api.identity.Identity
 import io.flutter.embedding.android.FlutterActivity
@@ -29,6 +31,11 @@ class MainActivity : FlutterActivity() {
   private var selfieCapturePlugin: SelfieCapturePlugin? = null
   private var pendingPhoneNumberHintResult: MethodChannel.Result? = null
   private val phoneNumberHintRequestCode = 7301
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    super.onCreate(savedInstanceState)
+  }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
     if (requestCode != phoneNumberHintRequestCode) {

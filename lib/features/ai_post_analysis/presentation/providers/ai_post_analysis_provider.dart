@@ -14,6 +14,7 @@ enum AiAnalysisPhase {
   uploading,
   submitting,
   polling,
+  retrying,
   succeeded,
   failed,
   cancelled,
@@ -30,6 +31,7 @@ class AiPostAnalysisState {
   final String? analysisJobId;
   final AiPostAnalysisData? data;
   final bool started;
+  final int retryAttempt;
 
   const AiPostAnalysisState({
     this.phase = AiAnalysisPhase.idle,
@@ -40,6 +42,7 @@ class AiPostAnalysisState {
     this.analysisJobId,
     this.data,
     this.started = false,
+    this.retryAttempt = 0,
   });
 
   bool get isTerminal =>
@@ -56,6 +59,7 @@ class AiPostAnalysisState {
     Object? analysisJobId = _unset,
     AiPostAnalysisData? data,
     bool? started,
+    int? retryAttempt,
   }) {
     return AiPostAnalysisState(
       phase: phase ?? this.phase,
@@ -68,6 +72,7 @@ class AiPostAnalysisState {
           : analysisJobId as String?,
       data: data ?? this.data,
       started: started ?? this.started,
+      retryAttempt: retryAttempt ?? this.retryAttempt,
     );
   }
 }
@@ -88,7 +93,8 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     final base = state.isTerminal ? const AiPostAnalysisState() : state;
     state = base.copyWith(
       phase: AiAnalysisPhase.waitingForExport,
-      stageMessage: 'Preparing AI export',
+      stageMessage: 'Preparing your video',
+      retryAttempt: 0,
     );
   }
 
@@ -105,11 +111,12 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       started: true,
       phase: AiAnalysisPhase.uploading,
       uploadProgress: 0,
-      stageMessage: 'Uploading AI video',
+      stageMessage: 'Preparing your video',
       error: null,
       warning: null,
       analysisJobId: null,
       data: null,
+      retryAttempt: 0,
     );
 
     final repo = ref.read(aiPostAnalysisRepositoryProvider);
@@ -125,16 +132,16 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
         state = state.copyWith(
           phase: AiAnalysisPhase.uploading,
           uploadProgress: progress,
-          stageMessage: stage,
+          stageMessage: _friendlyUploadStage(stage),
         );
       },
       onStageChanged: (stage) {
         if (token != _runToken) return;
-        if (stage.contains('Submitting')) {
-          setSubmitting();
-          return;
-        }
         setPolling();
+      },
+      onRetryScheduled: (delay, attempt) {
+        if (token != _runToken) return;
+        setRetrying(attempt: attempt);
       },
     );
 
@@ -143,16 +150,17 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     if (result.isSuccess && result.data != null) {
       state = state.copyWith(
         phase: AiAnalysisPhase.succeeded,
-        stageMessage: 'AI analysis complete',
+        stageMessage: 'Ready for the next step',
         analysisJobId: result.data!.jobId,
         data: result.data!.analysis,
+        retryAttempt: 0,
       );
     } else {
       state = state.copyWith(
         phase: AiAnalysisPhase.failed,
         error: result.error ?? 'AI analysis failed.',
         warning:
-            'AI analysis is required before posting. Please retry or go back to edit the video.',
+            'We need to finish preparing this video before posting. Please retry or go back to edit.',
       );
     }
   }
@@ -161,7 +169,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     if (!state.started || state.isTerminal) return;
     state = state.copyWith(
       phase: AiAnalysisPhase.submitting,
-      stageMessage: 'Submitting AI analysis',
+      stageMessage: 'Sending your video',
     );
   }
 
@@ -169,7 +177,17 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     if (!state.started || state.isTerminal) return;
     state = state.copyWith(
       phase: AiAnalysisPhase.polling,
-      stageMessage: 'Analyzing your video',
+      stageMessage: 'Looking through the details',
+      retryAttempt: 0,
+    );
+  }
+
+  void setRetrying({required int attempt}) {
+    if (!state.started || state.isTerminal) return;
+    state = state.copyWith(
+      phase: AiAnalysisPhase.retrying,
+      stageMessage: 'Finding a clear moment',
+      retryAttempt: attempt,
     );
   }
 
@@ -177,7 +195,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     _runToken++;
     state = state.copyWith(
       phase: AiAnalysisPhase.cancelled,
-      warning: 'AI analysis cancelled. Run analysis before posting.',
+      warning: 'Video preparation was cancelled. Run it again before posting.',
     );
   }
 
@@ -207,3 +225,11 @@ final aiPostAnalysisProvider =
     NotifierProvider<AiPostAnalysisNotifier, AiPostAnalysisState>(
       AiPostAnalysisNotifier.new,
     );
+
+String _friendlyUploadStage(String stage) {
+  final lower = stage.toLowerCase();
+  if (lower.contains('preparing')) return 'Preparing your video';
+  if (lower.contains('upload')) return 'Sending your video';
+  if (lower.contains('analyz')) return 'Looking through the details';
+  return 'Getting your video ready';
+}

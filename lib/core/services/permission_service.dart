@@ -78,6 +78,17 @@ class PermissionService {
     return (await getStatus(kind)).hasAccess;
   }
 
+  static Future<PermissionAccessStatus> presentLimitedPhotoLibrary({
+    RequestType type = RequestType.common,
+  }) async {
+    final status = await getStatus(AppPermissionKind.photos);
+    if (status != PermissionAccessStatus.limited) {
+      return status;
+    }
+    await PhotoManager.presentLimited(type: type);
+    return getStatus(AppPermissionKind.photos);
+  }
+
   static Future<bool> canPrompt(AppPermissionKind kind) async {
     final status = await getStatus(kind);
     if (status.hasAccess) return false;

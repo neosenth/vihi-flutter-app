@@ -619,6 +619,7 @@ class FeedFeedState {
   final int page;
   final bool hasMore;
   final bool isLoading;
+  final bool isRefreshing;
   final bool isLoadingMore;
   final String? error;
 
@@ -627,6 +628,7 @@ class FeedFeedState {
     this.page = 1,
     this.hasMore = false,
     this.isLoading = false,
+    this.isRefreshing = false,
     this.isLoadingMore = false,
     this.error,
   });
@@ -636,6 +638,7 @@ class FeedFeedState {
     int? page,
     bool? hasMore,
     bool? isLoading,
+    bool? isRefreshing,
     bool? isLoadingMore,
     String? error,
   }) {
@@ -644,6 +647,7 @@ class FeedFeedState {
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: error,
     );
@@ -876,11 +880,16 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
+    final hasVisibleVideos = state.videos.isNotEmpty;
+    state = state.copyWith(
+      isLoading: !hasVisibleVideos,
+      isRefreshing: hasVisibleVideos,
+      error: null,
+    );
     await _loadInitial(
       viewerId: viewerId,
       generation: generation,
-      showBlocking: state.videos.isEmpty,
+      showBlocking: !hasVisibleVideos,
     );
   }
 
@@ -965,6 +974,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           }
           state = state.copyWith(
             isLoading: false,
+            isRefreshing: false,
             error: result.error ?? 'Failed to load feed',
           );
           return;
@@ -999,6 +1009,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           }
           state = state.copyWith(
             isLoading: false,
+            isRefreshing: false,
             error: result.error ?? 'Failed to load feed',
           );
           return;
@@ -1027,6 +1038,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         page: 2,
         hasMore: hasNext,
         isLoading: false,
+        isRefreshing: false,
       );
       if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         unawaited(
@@ -1113,7 +1125,11 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         debugPrint('[Feed] _loadInitial error: $e');
         debugPrint('[Feed] $st');
       }
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        isRefreshing: false,
+        error: e.toString(),
+      );
     }
   }
 

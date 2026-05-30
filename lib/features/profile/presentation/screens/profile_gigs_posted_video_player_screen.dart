@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
@@ -94,13 +95,8 @@ class ProfileGigsPostedVideoPlayerScreen extends ConsumerWidget {
     );
   }
 
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.black,
-    systemNavigationBarIconBrightness: Brightness.light,
-  );
+  static const SystemUiOverlayStyle _overlayStyle =
+      VihiSystemUiStyles.darkFullscreen;
 
   static Widget _placeholder(
     BuildContext context,

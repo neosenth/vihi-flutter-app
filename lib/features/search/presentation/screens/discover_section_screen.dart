@@ -75,6 +75,10 @@ class DiscoverSectionScreen extends ConsumerWidget {
             );
           }
 
+          final isRecommendedSection =
+              args.sectionType ==
+              feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED;
+
           return RefreshIndicator(
             color: AppColors.primary,
             onRefresh: sectionNotifier.refresh,
@@ -104,6 +108,8 @@ class DiscoverSectionScreen extends ConsumerWidget {
                     ...section.feedItems.map(
                       (video) => DiscoverFeedVideoTile(
                         video: video,
+                        showDistanceBadge: isRecommendedSection,
+                        showEngagementStats: isRecommendedSection,
                         onTap: () => context.push(
                           AppRoutes.videoShareWith(video.contentId),
                         ),

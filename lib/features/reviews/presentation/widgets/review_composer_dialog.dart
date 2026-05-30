@@ -14,6 +14,7 @@ import '../../../chat/presentation/screens/chat_media_preview_screen.dart';
 import '../../data/repositories/reviews_repository.dart';
 import '../../data/services/review_attachment_processing.dart';
 import '../../domain/entities/review_models.dart';
+import 'review_rating_stars.dart';
 
 class ReviewComposerDialog extends ConsumerStatefulWidget {
   const ReviewComposerDialog({
@@ -246,24 +247,16 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (index) {
-                  final isSelected = index < _rating;
-                  return GestureDetector(
-                    onTap: () => setState(() => _rating = index + 1),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        isSelected ? Iconsax.star : Iconsax.star_copy,
-                        color: isSelected
-                            ? const Color(0xFFFFC107)
-                            : const Color(0xFFE0E0E0),
-                        size: 40,
-                      ),
-                    ),
-                  );
-                }),
+              Center(
+                child: ReviewRatingStars(
+                  score: _rating,
+                  size: 40,
+                  spacing: 0,
+                  inactiveColor: const Color(0xFFE0E0E0),
+                  tapPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  onChanged: (rating) => setState(() => _rating = rating),
+                  semanticLabel: 'Select review rating',
+                ),
               ),
               const SizedBox(height: 24),
               TextField(

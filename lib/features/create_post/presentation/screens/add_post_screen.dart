@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
+import '../../../../shared/widgets/media_picker/limited_photo_access_banner.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -42,7 +43,8 @@ class AddPostScreen extends StatefulWidget {
   State<AddPostScreen> createState() => _AddPostScreenState();
 }
 
-class _AddPostScreenState extends State<AddPostScreen> {
+class _AddPostScreenState extends State<AddPostScreen>
+    with WidgetsBindingObserver {
   static const int _pageSize = 80;
   static const int _loadMoreThreshold = 200;
 
@@ -77,6 +79,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
     _loadInitialSelected();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -105,10 +108,24 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(_loadMediaPermissionState());
+    }
+  }
+
+  bool get _hasLimitedMediaAccess =>
+      _mediaPermissionStatus == PermissionAccessStatus.limited;
+
+  RequestType get _limitedAccessRequestType =>
+      widget.isPicker ? RequestType.video : RequestType.common;
 
   void _onScroll() {
     if (!_hasMore || _isLoadingMore || _isLoading) return;
@@ -148,6 +165,28 @@ class _AddPostScreenState extends State<AddPostScreen> {
       return;
     }
     setState(() => _isLoading = false);
+  }
+
+  Future<void> _reloadMediaAfterPermissionChange() async {
+    _thumbnailCache.clear();
+    _loadGeneration++;
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _isLoadingMore = false;
+      _mediaList = [];
+      _page = 0;
+      _hasMore = true;
+    });
+    await _loadMediaPermissionState();
+  }
+
+  Future<void> _addMoreLimitedMedia() async {
+    await PermissionService.presentLimitedPhotoLibrary(
+      type: _limitedAccessRequestType,
+    );
+    if (!mounted) return;
+    await _reloadMediaAfterPermissionChange();
   }
 
   Future<void> _fetchPathsAndInitialAssets() async {
@@ -694,6 +733,12 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   ],
                 ),
               ),
+              if (_hasLimitedMediaAccess)
+                LimitedPhotoAccessBanner(
+                  dark: true,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  onAddMore: _addMoreLimitedMedia,
+                ),
               Expanded(
                 child: Stack(
                   children: [

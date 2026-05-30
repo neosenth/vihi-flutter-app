@@ -63,62 +63,56 @@ class ProfileGigsPostedGrid extends ConsumerWidget {
       );
     }
     if (listState.videos.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () => ref
-            .read(userGigPostedVideosListProvider(creatorId).notifier)
-            .loadInitial(),
-        child: const VihiScrollableEmptyState(
-          title: 'No gigs posted yet',
-          message: 'Posted gigs will show up here.',
-        ),
+      return const VihiScrollableEmptyState(
+        title: 'No gigs posted yet',
+        message: 'Posted gigs will show up here.',
+        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => ref
-          .read(userGigPostedVideosListProvider(creatorId).notifier)
-          .loadInitial(),
-      child: GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 130 / 201,
-        ),
-        itemCount: videos.length,
-        itemBuilder: (context, index) {
-          final video = videos[index];
-          final thumbnailUrl = video.thumbnailUrl;
-          return ProfileVideosGrid.buildVideoGridCell(
-            thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
-                ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
-                : null,
-            viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
-            showGigPill: video.isGigPost,
-            onTap: () {
-              if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
-                unawaited(
-                  ref
-                      .read(videoPlaybackPreloadServiceProvider)
-                      .preloadResolvedUrls([video.hlsUrl!], max: 1),
-                );
-              } else if (video.heroMediaAssetId.isNotEmpty) {
-                unawaited(
-                  ref
-                      .read(videoPlaybackPreloadServiceProvider)
-                      .preloadByVideoIds([video.heroMediaAssetId], max: 1),
-                );
-              }
-              context.push(
-                AppRoutes.gigsPostedVideosWith(creatorId),
-                extra: {'initialIndex': index, 'username': username},
-              );
-            },
-          );
-        },
+    return GridView.builder(
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 130 / 201,
+      ),
+      itemCount: videos.length,
+      itemBuilder: (context, index) {
+        final video = videos[index];
+        final thumbnailUrl = video.thumbnailUrl;
+        return ProfileVideosGrid.buildVideoGridCell(
+          thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
+              ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
+              : null,
+          viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
+          showGigPill: video.isGigPost,
+          onTap: () {
+            if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
+              unawaited(
+                ref
+                    .read(videoPlaybackPreloadServiceProvider)
+                    .preloadResolvedUrls([video.hlsUrl!], max: 1),
+              );
+            } else if (video.heroMediaAssetId.isNotEmpty) {
+              unawaited(
+                ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds(
+                  [video.heroMediaAssetId],
+                  max: 1,
+                ),
+              );
+            }
+            context.push(
+              AppRoutes.gigsPostedVideosWith(creatorId),
+              extra: {'initialIndex': index, 'username': username},
+            );
+          },
+        );
+      },
     );
   }
 }

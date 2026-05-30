@@ -85,6 +85,7 @@ void main() {
 
       expect(find.text('Getting your post ready'), findsOneWidget);
       expect(find.text('Adding your cover...'), findsOneWidget);
+      expect(headerRect.top, 56);
       expect(bannerRect.top, greaterThan(headerRect.bottom));
       expect(bannerRect.left, greaterThan(0));
       expect(bannerRect.right, lessThan(scaffoldRect.right));
@@ -93,6 +94,32 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     },
   );
+
+  testWidgets('FeedHeaderOverlay preserves larger notch top spacing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        mediaQueryData: const MediaQueryData(
+          size: Size(390, 844),
+          padding: EdgeInsets.only(top: 59),
+          viewPadding: EdgeInsets.only(top: 59),
+        ),
+        child: const FeedHeaderOverlay(
+          showStatusBanner: false,
+          isUploading: false,
+          isProcessing: false,
+          username: null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final headerRect = tester.getRect(
+      find.byKey(const ValueKey('feed-top-header')),
+    );
+    expect(headerRect.top, 67);
+  });
 
   testWidgets('FeedUploadStatusBanner shows completed success state', (
     tester,
@@ -117,7 +144,7 @@ void main() {
   });
 }
 
-Widget _buildTestApp({required Widget child}) {
+Widget _buildTestApp({required Widget child, MediaQueryData? mediaQueryData}) {
   return ProviderScope(
     overrides: [
       inboxTotalUnreadProvider.overrideWith((ref) => 0),
@@ -132,10 +159,13 @@ Widget _buildTestApp({required Widget child}) {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
-        data: const MediaQueryData(
-          size: Size(390, 844),
-          padding: EdgeInsets.only(top: 24),
-        ),
+        data:
+            mediaQueryData ??
+            const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(top: 24),
+              viewPadding: EdgeInsets.only(top: 24),
+            ),
         child: Scaffold(body: child),
       ),
     ),

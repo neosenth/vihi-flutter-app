@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
@@ -23,13 +24,8 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
 
   final PostReadyVideoOverlayArgs args;
 
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.black,
-    systemNavigationBarIconBrightness: Brightness.light,
-  );
+  static const SystemUiOverlayStyle _overlayStyle =
+      VihiSystemUiStyles.darkFullscreen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

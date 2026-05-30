@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -14,6 +15,7 @@ import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/permission_service.dart';
 import 'camera_capture_result.dart';
+import 'limited_photo_access_banner.dart';
 import '../vihi_button.dart';
 import '../vihi_pressable.dart';
 import 'media_picker_config.dart';
@@ -56,7 +58,8 @@ class MediaPickerBottomSheet extends StatefulWidget {
   State<MediaPickerBottomSheet> createState() => _MediaPickerBottomSheetState();
 }
 
-class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
+class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
+    with WidgetsBindingObserver {
   List<AssetEntity> _assets = [];
   List<AssetPathEntity> _albums = [];
   AssetPathEntity? _selectedAlbum;
@@ -71,10 +74,12 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
   PermissionAccessStatus _permissionStatus = PermissionAccessStatus.denied;
 
   MediaPickerConfig get _config => widget.config;
+  bool get _isSingleSelection => _config.effectiveMaxSelection == 1;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadPermissionState();
     });
@@ -82,8 +87,19 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(_loadPermissionState());
+    }
+  }
+
+  bool get _hasLimitedMediaAccess =>
+      _permissionStatus == PermissionAccessStatus.limited;
 
   Future<void> _loadPermissionState() async {
     final status = await PermissionService.getStatus(AppPermissionKind.photos);
@@ -120,6 +136,26 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return;
     }
     setState(() => _isLoading = false);
+  }
+
+  Future<void> _reloadMediaAfterPermissionChange() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _assets = [];
+      _albums = [];
+      _selectedAlbum = null;
+      _isViewingAlbumContent = false;
+    });
+    await _loadPermissionState();
+  }
+
+  Future<void> _addMoreLimitedMedia() async {
+    await PermissionService.presentLimitedPhotoLibrary(
+      type: _config.effectiveRequestType,
+    );
+    if (!mounted) return;
+    await _reloadMediaAfterPermissionChange();
   }
 
   Future<void> _fetchAssets() async {
@@ -185,10 +221,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     setState(() {
       if (_selectedAssets.contains(asset)) {
         _selectedAssets.remove(asset);
+      } else if (_isSingleSelection) {
+        _selectedAssets
+          ..clear()
+          ..add(asset);
       } else if (_selectedAssets.length < max) {
-        if (max == 1) {
-          _selectedAssets.clear();
-        }
         _selectedAssets.add(asset);
       }
     });
@@ -317,6 +354,16 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
           child: Column(
             children: [
               _buildHeader(),
+              if (_hasLimitedMediaAccess)
+                LimitedPhotoAccessBanner(
+                  margin: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                  ),
+                  onAddMore: _addMoreLimitedMedia,
+                ),
               Expanded(child: _buildContent()),
               if (_selectedAssets.isNotEmpty) _buildFooter(),
             ],
@@ -688,15 +735,18 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             ],
           ),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
+          if (_isSingleSelection)
+            const Spacer()
+          else
+            Expanded(
+              child: Text(
+                context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
-          ),
           const SizedBox(width: AppSpacing.md),
           GestureDetector(
             onTap: _onSendTapped,
@@ -716,9 +766,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                       ),
                     )
                   : Icon(
-                      _config.effectiveMaxSelection == 1
-                          ? Icons.check
-                          : Iconsax.send_1_copy,
+                      _isSingleSelection ? Icons.check : Iconsax.send_1_copy,
                       color: Colors.white,
                       size: 24,
                     ),
@@ -786,14 +834,20 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
               ),
               child: isSelected
                   ? Center(
-                      child: Text(
-                        '${idx + 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      child: _isSingleSelection
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 16,
+                            )
+                          : Text(
+                              '${idx + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     )
                   : null,
             ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -66,6 +67,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     required this.videos,
     required this.poolOwnerId,
     this.initialIndex = 0,
+    this.onRefresh,
+    this.isRefreshing = false,
+    this.isLoadingMore = false,
     this.onLoadMore,
     this.onLike,
     this.onShare,
@@ -102,6 +106,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final AsyncValue<List<FeedContent>> videos;
   final String poolOwnerId;
   final int initialIndex;
+  final Future<void> Function()? onRefresh;
+  final bool isRefreshing;
+  final bool isLoadingMore;
   final VoidCallback? onLoadMore;
   final void Function(FeedContent video)? onLike;
   final void Function(FeedContent video)? onShare;
@@ -238,6 +245,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   final Set<String> _readinessInFlight = <String>{};
   final Set<String> _watchedReadinessKeys = <String>{};
   static const int _loadMoreThreshold = 4;
+  static const double _edgeRefreshTriggerExtent = 88;
+  static const double _edgeRefreshMaxExtent = 128;
+  static const double _edgeRefreshResistance = 0.62;
   static const int _readinessNeighborRadius = 1;
   static const List<Duration> _readinessBackoff = <Duration>[
     Duration(seconds: 5),
@@ -264,6 +274,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   final Object _shutdownHookToken = Object();
   bool _commentOpenTrackedForActiveView = false;
   bool _skipTrackedForActiveView = false;
+  double _edgeRefreshPullExtent = 0;
+  bool _edgeRefreshArmed = false;
+  bool _edgeRefreshInFlight = false;
   late final InteractionRepository _interactionRepository;
   late final ContentBehavioralTracker _behavioralTracker;
   late final ContentInteractionOverridesNotifier _contentInteractionOverrides;
@@ -409,6 +422,100 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         widget.onLoadMore!();
       }
     }
+  }
+
+  bool _handleVideoScrollNotification(
+    ScrollNotification notification,
+    List<FeedContent> videos,
+  ) {
+    if (notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+
+    if (notification is OverscrollNotification) {
+      _handleTopEdgeOverscroll(notification.overscroll, videos);
+    } else if (notification is ScrollEndNotification) {
+      _finishEdgeRefreshGesture();
+      _onScrollEnd(videos);
+    }
+
+    return false;
+  }
+
+  void _handleTopEdgeOverscroll(double overscroll, List<FeedContent> videos) {
+    final canRefresh =
+        widget.onRefresh != null &&
+        videos.isNotEmpty &&
+        _currentPageIndex == 0 &&
+        overscroll < 0 &&
+        !_edgeRefreshInFlight &&
+        !widget.isRefreshing;
+    if (!canRefresh) return;
+
+    final nextExtent =
+        (_edgeRefreshPullExtent + (-overscroll * _edgeRefreshResistance)).clamp(
+          0.0,
+          _edgeRefreshMaxExtent,
+        );
+    final nextArmed = nextExtent >= _edgeRefreshTriggerExtent;
+    if (nextArmed && !_edgeRefreshArmed) {
+      unawaited(HapticFeedback.selectionClick());
+    }
+    if (nextExtent == _edgeRefreshPullExtent &&
+        nextArmed == _edgeRefreshArmed) {
+      return;
+    }
+    setState(() {
+      _edgeRefreshPullExtent = nextExtent;
+      _edgeRefreshArmed = nextArmed;
+    });
+  }
+
+  void _finishEdgeRefreshGesture() {
+    if (_edgeRefreshPullExtent <= 0 ||
+        _edgeRefreshInFlight ||
+        widget.isRefreshing) {
+      return;
+    }
+    if (!_edgeRefreshArmed || widget.onRefresh == null) {
+      _resetEdgeRefreshPull();
+      return;
+    }
+
+    unawaited(HapticFeedback.mediumImpact());
+    setState(() {
+      _edgeRefreshInFlight = true;
+      _edgeRefreshPullExtent = _edgeRefreshTriggerExtent;
+      _edgeRefreshArmed = false;
+    });
+
+    final refresh = widget.onRefresh!;
+    unawaited(() async {
+      try {
+        await refresh();
+      } catch (error, stackTrace) {
+        if (kDebugMode) {
+          debugPrint('[VideoFeedRefresh] refresh failed: $error');
+          debugPrint('$stackTrace');
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _edgeRefreshInFlight = false;
+            _edgeRefreshPullExtent = 0;
+            _edgeRefreshArmed = false;
+          });
+        }
+      }
+    }());
+  }
+
+  void _resetEdgeRefreshPull() {
+    if (_edgeRefreshPullExtent == 0 && !_edgeRefreshArmed) return;
+    setState(() {
+      _edgeRefreshPullExtent = 0;
+      _edgeRefreshArmed = false;
+    });
   }
 
   bool _isSurfaceVisible() {
@@ -1670,11 +1777,18 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         : widget.onNotInterested;
     final effectiveCurrentUsername = widget.currentUsername ?? builtInUsername;
 
-    final videoStack = NotificationListener<ScrollEndNotification>(
-      onNotification: (ScrollEndNotification notification) {
-        _onScrollEnd(videos);
-        return false;
-      },
+    final showRefreshOverlay =
+        widget.isRefreshing ||
+        _edgeRefreshInFlight ||
+        _edgeRefreshPullExtent > 0;
+    final showLoadMoreOverlay =
+        widget.isLoadingMore &&
+        videos.isNotEmpty &&
+        _currentPageIndex >= videos.length - _loadMoreThreshold;
+
+    final videoStack = NotificationListener<ScrollNotification>(
+      onNotification: (notification) =>
+          _handleVideoScrollNotification(notification, videos),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -1728,6 +1842,28 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               bottom: 0,
               child: SafeArea(child: widget.bottomBar!),
             ),
+          Positioned(
+            top: MediaQuery.viewPaddingOf(context).top + 96,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: _FeedEdgeRefreshOverlay(
+                visible: showRefreshOverlay,
+                pullExtent: _edgeRefreshPullExtent,
+                isArmed: _edgeRefreshArmed,
+                isRefreshing: widget.isRefreshing || _edgeRefreshInFlight,
+                triggerExtent: _edgeRefreshTriggerExtent,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: MediaQuery.viewPaddingOf(context).bottom + 88,
+            child: IgnorePointer(
+              child: _FeedLoadMoreOverlay(visible: showLoadMoreOverlay),
+            ),
+          ),
         ],
       ),
     );
@@ -2409,6 +2545,159 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 ),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedEdgeRefreshOverlay extends StatelessWidget {
+  const _FeedEdgeRefreshOverlay({
+    required this.visible,
+    required this.pullExtent,
+    required this.isArmed,
+    required this.isRefreshing,
+    required this.triggerExtent,
+  });
+
+  final bool visible;
+  final double pullExtent;
+  final bool isArmed;
+  final bool isRefreshing;
+  final double triggerExtent;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (pullExtent / triggerExtent).clamp(0.0, 1.0);
+    final label = isRefreshing
+        ? 'Refreshing feed...'
+        : isArmed
+        ? 'Release to refresh'
+        : 'Pull down to refresh';
+
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 160),
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, -0.22),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        child: Center(
+          child: Transform.translate(
+            offset: Offset(0, isRefreshing ? 0 : progress * 12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.58),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.24),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 150),
+                      child: isRefreshing
+                          ? const SizedBox(
+                              key: ValueKey('refreshing'),
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : Icon(
+                              key: ValueKey(isArmed),
+                              isArmed ? Iconsax.arrow_down_1 : Iconsax.refresh,
+                              size: 17,
+                              color: Colors.white,
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 140),
+                      child: Text(
+                        label,
+                        key: ValueKey(label),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedLoadMoreOverlay extends StatelessWidget {
+  const _FeedLoadMoreOverlay({required this.visible});
+
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 160),
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, 0.18),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        child: Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.52),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Finding more videos...',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

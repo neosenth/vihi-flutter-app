@@ -45,19 +45,28 @@ class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
 }
 
 class _ExportAndAnalysisProgressScreenState
-    extends ConsumerState<ExportAndAnalysisProgressScreen> {
+    extends ConsumerState<ExportAndAnalysisProgressScreen>
+    with SingleTickerProviderStateMixin {
   Timer? _thumbTimer;
+  Timer? _messageTimer;
   int _currentThumbIndex = 0;
+  int _currentMessageIndex = 0;
   bool _navigatedToDescription = false;
   bool _startedAiAnalysis = false;
   bool _startedExports = false;
   bool _holdAcquired = false;
   String? _acquireError;
+  late final AnimationController _glowController;
 
   @override
   void initState() {
     super.initState();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat(reverse: true);
     _startThumbCycle();
+    _startMessageCycle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _kickOffExports();
@@ -72,7 +81,7 @@ class _ExportAndAnalysisProgressScreenState
 
   void _startThumbCycle() {
     _thumbTimer?.cancel();
-    _thumbTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+    _thumbTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (!mounted) return;
       final draft = ref.read(createPostDraftProvider);
       final thumbs = draft.compositionThumbnails;
@@ -83,10 +92,20 @@ class _ExportAndAnalysisProgressScreenState
     });
   }
 
+  void _startMessageCycle() {
+    _messageTimer?.cancel();
+    _messageTimer = Timer.periodic(const Duration(milliseconds: 2200), (_) {
+      if (!mounted) return;
+      setState(() => _currentMessageIndex++);
+    });
+  }
+
   @override
   void dispose() {
     _releaseHold();
     _thumbTimer?.cancel();
+    _messageTimer?.cancel();
+    _glowController.dispose();
     super.dispose();
   }
 
@@ -176,7 +195,7 @@ class _ExportAndAnalysisProgressScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('AI-ready video not found. Please try again.'),
+          content: Text('Prepared video not found. Please try again.'),
         ),
       );
       return;
@@ -211,7 +230,7 @@ class _ExportAndAnalysisProgressScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Could not prepare AI video. Please go back and retry.',
+            'Could not prepare this video. Please go back and retry.',
           ),
         ),
       );
@@ -300,7 +319,7 @@ class _ExportAndAnalysisProgressScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'We could not detect your area for AI analysis. Please adjust it on the map.',
+            'We could not detect your area. Please adjust it on the map.',
           ),
         ),
       );
@@ -328,8 +347,8 @@ class _ExportAndAnalysisProgressScreenState
           ? 'Detected area is a little old'
           : 'Location may be broad',
       message: location.quality == PostLocationQuality.stale
-          ? 'We found ${location.displayLabel}, but the fix is a little old. You can keep it or refine it on the map before AI analysis.'
-          : 'We detected ${location.displayLabel}, but the location is still a little broad. You can keep this area or refine it on the map before AI analysis.',
+          ? 'We found ${location.displayLabel}, but the fix is a little old. You can keep it or refine it on the map before preparing your task.'
+          : 'We detected ${location.displayLabel}, but the location is still a little broad. You can keep this area or refine it on the map before preparing your task.',
     );
     if (!mounted) return null;
     if (decision == PostLocationConfirmationDecision.useDetectedArea) {
@@ -382,28 +401,6 @@ class _ExportAndAnalysisProgressScreenState
     unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
   }
 
-  String _phaseText(VideoExportState export, AiPostAnalysisState ai) {
-    if (export.aiPreviewExporting) {
-      return 'Phase 1/3: Preparing AI-ready video';
-    }
-    if (ai.phase == AiAnalysisPhase.uploading ||
-        ai.phase == AiAnalysisPhase.submitting) {
-      return 'Phase 2/3: Uploading for AI analysis';
-    }
-    if (ai.phase == AiAnalysisPhase.polling ||
-        ai.phase == AiAnalysisPhase.waitingForExport) {
-      return 'Phase 3/3: Running AI analysis';
-    }
-    if (ai.phase == AiAnalysisPhase.succeeded) {
-      return 'AI analysis complete';
-    }
-    if (ai.phase == AiAnalysisPhase.failed ||
-        ai.phase == AiAnalysisPhase.cancelled) {
-      return 'AI analysis required before posting';
-    }
-    return 'Preparing AI workflow';
-  }
-
   @override
   Widget build(BuildContext context) {
     // Watch AI preview export completion -> kick off AI analysis.
@@ -452,17 +449,27 @@ class _ExportAndAnalysisProgressScreenState
     final draft = ref.watch(createPostDraftProvider);
     final thumbs = draft.compositionThumbnails ?? [];
 
-    // Progress: AI preview export progress -> AI upload progress.
-    final progress = export.aiPreviewExporting
-        ? export.aiPreviewProgress.clamp(0.0, 1.0)
-        : ai.uploadProgress.clamp(0.0, 1.0);
-    final progressPercent = (progress * 100).toStringAsFixed(1);
-
     final hasError =
         _acquireError != null ||
         export.aiPreviewError != null ||
         ai.error != null;
-    final errorText = _acquireError ?? export.aiPreviewError ?? ai.error ?? '';
+    final errorText = _friendlyErrorText(
+      _acquireError ?? export.aiPreviewError ?? ai.error ?? '',
+    );
+    final copy = aiAnalysisScreenCopyFor(
+      widget.flowKind,
+      export: export,
+      ai: ai,
+      hasError: hasError,
+    );
+    final overlayMessages = copy.overlayMessages;
+    final overlayIndex = _currentMessageIndex % overlayMessages.length;
+    final overlayText = overlayMessages[overlayIndex];
+    final overlayIcon = copy.overlayIconAt(overlayIndex);
+    final disableAnimations = MediaQuery.of(context).disableAnimations;
+    final layoutMetrics = aiAnalysisLayoutMetricsFor(
+      MediaQuery.sizeOf(context),
+    );
 
     return PopScope(
       canPop: false,
@@ -471,78 +478,72 @@ class _ExportAndAnalysisProgressScreenState
         _onClose();
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xFF090B12),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: layoutMetrics.toolbarHeight,
+          leadingWidth: layoutMetrics.leadingWidth,
           leading: IconButton(
-            icon: const Icon(Icons.close, color: Colors.white),
+            icon: Icon(
+              Icons.close,
+              color: Colors.white,
+              size: layoutMetrics.closeIconSize,
+            ),
             onPressed: _onClose,
           ),
         ),
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.fromLTRB(
+              layoutMetrics.horizontalPadding,
+              0,
+              layoutMetrics.horizontalPadding,
+              layoutMetrics.bottomPadding,
+            ),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  ai.phase == AiAnalysisPhase.succeeded
-                      ? '100%'
-                      : '$progressPercent%',
-                  style: const TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _phaseText(export, ai),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.85),
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 40),
+                _AiAnalysisHeader(copy: copy, metrics: layoutMetrics),
+                SizedBox(height: layoutMetrics.headerNoticeGap),
+                _KeepOpenNotice(metrics: layoutMetrics),
+                SizedBox(height: layoutMetrics.noticeMediaGap),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-                    child: _PhoneFrameWithArc(
-                      progress: progress,
-                      child: thumbs.isEmpty
-                          ? Container(
-                              color: Colors.grey[900],
-                              child: const Center(
-                                child: Icon(
-                                  Icons.videocam_off_outlined,
-                                  color: Colors.white38,
-                                  size: 48,
-                                ),
-                              ),
-                            )
-                          : _thumbWidget(thumbs),
-                    ),
+                  child: _AiAnalysisMediaCard(
+                    metrics: layoutMetrics,
+                    glowController: _glowController,
+                    overlayIcon: overlayIcon,
+                    overlayTitle: overlayText,
+                    overlaySubtitle: copy.overlaySubtitle,
+                    disableAnimations: disableAnimations,
+                    child: thumbs.isEmpty
+                        ? const _VideoPlaceholder()
+                        : _thumbWidget(thumbs),
                   ),
                 ),
+                SizedBox(height: layoutMetrics.mediaTipGap),
+                _AiTipCard(copy: copy, metrics: layoutMetrics),
                 if (hasError) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: layoutMetrics.errorGap),
                   Text(
                     errorText,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontSize: layoutMetrics.errorFontSize,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
                 if (ai.warning != null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: layoutMetrics.warningGap),
                   Text(
                     ai.warning!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.orange, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.primaryLight.withValues(alpha: 0.9),
+                      fontSize: layoutMetrics.errorFontSize,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -550,7 +551,7 @@ class _ExportAndAnalysisProgressScreenState
                 if (_acquireError != null ||
                     ai.error != null ||
                     export.aiPreviewError != null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: layoutMetrics.actionsGap),
                   Row(
                     children: [
                       if (_acquireError == null) ...[
@@ -558,10 +559,10 @@ class _ExportAndAnalysisProgressScreenState
                           child: OutlinedButton(
                             onPressed: _retryRequiredAiWorkflow,
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white70),
+                              side: const BorderSide(color: AppColors.primary),
                               foregroundColor: Colors.white,
                             ),
-                            child: const Text('Retry AI'),
+                            child: const Text('Try again'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -579,7 +580,6 @@ class _ExportAndAnalysisProgressScreenState
                     ],
                   ),
                 ],
-                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -594,7 +594,7 @@ class _ExportAndAnalysisProgressScreenState
       return Container(color: Colors.grey[900]);
     }
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 700),
       child: Image.file(
         file,
         key: ValueKey(file.path),
@@ -606,75 +606,592 @@ class _ExportAndAnalysisProgressScreenState
   }
 }
 
-class _PhoneFrameWithArc extends StatelessWidget {
-  final double progress;
+@visibleForTesting
+class AiAnalysisScreenCopy {
+  const AiAnalysisScreenCopy({
+    required this.title,
+    required this.subtitle,
+    required this.overlayMessages,
+    required this.overlayIcons,
+    required this.overlaySubtitle,
+    required this.tipTitle,
+    required this.tipBody,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<String> overlayMessages;
+  final List<IconData> overlayIcons;
+  final String overlaySubtitle;
+  final String tipTitle;
+  final String tipBody;
+
+  IconData overlayIconAt(int index) {
+    if (overlayIcons.isEmpty) return Icons.auto_awesome_rounded;
+    return overlayIcons[index % overlayIcons.length];
+  }
+}
+
+@visibleForTesting
+AiAnalysisScreenCopy aiAnalysisScreenCopyFor(
+  PostFlowKind flowKind, {
+  required VideoExportState export,
+  required AiPostAnalysisState ai,
+  required bool hasError,
+}) {
+  if (hasError || ai.phase == AiAnalysisPhase.failed) {
+    return const AiAnalysisScreenCopy(
+      title: 'We hit a bump',
+      subtitle: 'Your video is safe. Try again when you are ready.',
+      overlayMessages: ['Ready when you are'],
+      overlayIcons: [Icons.refresh_rounded],
+      overlaySubtitle: 'We can continue from here.',
+      tipTitle: 'Nothing has been posted yet.',
+      tipBody: 'You can retry or go back to edit your video.',
+    );
+  }
+
+  if (ai.phase == AiAnalysisPhase.retrying) {
+    return const AiAnalysisScreenCopy(
+      title: 'Finding a clear moment',
+      subtitle: "We'll keep going automatically.",
+      overlayMessages: [
+        'Finding a clear moment...',
+        'Keeping your video ready...',
+        'Almost back on track...',
+      ],
+      overlayIcons: [
+        Icons.wifi_tethering_rounded,
+        Icons.hourglass_empty_rounded,
+        Icons.restart_alt_rounded,
+      ],
+      overlaySubtitle: 'This usually clears in a few seconds.',
+      tipTitle: 'No need to restart.',
+      tipBody: "Keep the app open and we'll continue for you.",
+    );
+  }
+
+  if (flowKind.isGig) {
+    return AiAnalysisScreenCopy(
+      title: 'Understanding your task',
+      subtitle: export.aiPreviewExporting
+          ? "We're preparing your video so we can understand the job clearly."
+          : "We're looking at the details so your gig is easier to describe.",
+      overlayMessages: const [
+        'Understanding your task...',
+        'Spotting service details...',
+        'Preparing a clear gig draft...',
+        'Checking useful service context...',
+      ],
+      overlayIcons: const [
+        Icons.manage_search_rounded,
+        Icons.construction_rounded,
+        Icons.description_rounded,
+        Icons.lightbulb_outline_rounded,
+      ],
+      overlaySubtitle: 'This may take a few moments.',
+      tipTitle: 'Tip: Clear details help.',
+      tipBody: "We'll suggest a title, description, and useful service info.",
+    );
+  }
+
+  return AiAnalysisScreenCopy(
+    title: 'Getting your post ready',
+    subtitle: export.aiPreviewExporting
+        ? "We're preparing your video for smart suggestions."
+        : "We're reading your video to suggest a caption, topics, and audio details.",
+    overlayMessages: const [
+      'Reading the scene...',
+      'Finding caption ideas...',
+      'Listening for speech...',
+      'Picking useful tags...',
+    ],
+    overlayIcons: const [
+      Icons.visibility_rounded,
+      Icons.edit_note_rounded,
+      Icons.graphic_eq_rounded,
+      Icons.tag_rounded,
+    ],
+    overlaySubtitle: 'This may take a few moments.',
+    tipTitle: 'Tip: Better context, better post.',
+    tipBody: "We'll help with caption ideas, topics, and language hints.",
+  );
+}
+
+String _friendlyErrorText(String message) {
+  final lower = message.toLowerCase();
+  if (lower.contains('resource_exhausted') ||
+      lower.contains('resource exhausted') ||
+      lower.contains('unavailable') ||
+      lower.contains('deadline') ||
+      lower.contains('capacity') ||
+      lower.contains('api') ||
+      lower.contains('ai preview') ||
+      lower.contains('ai analysis')) {
+    return 'We could not finish preparing your video. Please try again.';
+  }
+  return message;
+}
+
+@visibleForTesting
+class AiAnalysisLayoutMetrics {
+  const AiAnalysisLayoutMetrics({
+    required this.compact,
+    required this.tight,
+    required this.toolbarHeight,
+    required this.leadingWidth,
+    required this.closeIconSize,
+    required this.horizontalPadding,
+    required this.bottomPadding,
+    required this.headerIconSize,
+    required this.headerIconRadius,
+    required this.headerIconSymbolSize,
+    required this.headerGlowBlur,
+    required this.headerTitleGap,
+    required this.titleSubtitleGap,
+    required this.titleFontSize,
+    required this.subtitleFontSize,
+    required this.headerNoticeGap,
+    required this.noticeHorizontalPadding,
+    required this.noticeVerticalPadding,
+    required this.noticeIconSize,
+    required this.noticeIconRadius,
+    required this.noticeIconSymbolSize,
+    required this.noticeTextGap,
+    required this.noticeTitleFontSize,
+    required this.noticeBodyFontSize,
+    required this.noticeMediaGap,
+    required this.mediaMinHeight,
+    required this.mediaBorderRadius,
+    required this.mediaClipRadius,
+    required this.mediaBorderWidth,
+    required this.mediaOverlayHorizontalPadding,
+    required this.mediaGlowSize,
+    required this.mediaGlowInnerSize,
+    required this.mediaGlowInnerRadius,
+    required this.mediaGlowIconSize,
+    required this.mediaOverlayIconGap,
+    required this.mediaOverlayTitleFontSize,
+    required this.mediaOverlaySubtitleGap,
+    required this.mediaOverlaySubtitleFontSize,
+    required this.mediaTipGap,
+    required this.tipHorizontalPadding,
+    required this.tipVerticalPadding,
+    required this.tipIconSize,
+    required this.tipIconSymbolSize,
+    required this.tipTextGap,
+    required this.tipTitleFontSize,
+    required this.tipBodyFontSize,
+    required this.errorGap,
+    required this.warningGap,
+    required this.actionsGap,
+    required this.errorFontSize,
+  });
+
+  final bool compact;
+  final bool tight;
+  final double toolbarHeight;
+  final double leadingWidth;
+  final double closeIconSize;
+  final double horizontalPadding;
+  final double bottomPadding;
+  final double headerIconSize;
+  final double headerIconRadius;
+  final double headerIconSymbolSize;
+  final double headerGlowBlur;
+  final double headerTitleGap;
+  final double titleSubtitleGap;
+  final double titleFontSize;
+  final double subtitleFontSize;
+  final double headerNoticeGap;
+  final double noticeHorizontalPadding;
+  final double noticeVerticalPadding;
+  final double noticeIconSize;
+  final double noticeIconRadius;
+  final double noticeIconSymbolSize;
+  final double noticeTextGap;
+  final double noticeTitleFontSize;
+  final double noticeBodyFontSize;
+  final double noticeMediaGap;
+  final double mediaMinHeight;
+  final double mediaBorderRadius;
+  final double mediaClipRadius;
+  final double mediaBorderWidth;
+  final double mediaOverlayHorizontalPadding;
+  final double mediaGlowSize;
+  final double mediaGlowInnerSize;
+  final double mediaGlowInnerRadius;
+  final double mediaGlowIconSize;
+  final double mediaOverlayIconGap;
+  final double mediaOverlayTitleFontSize;
+  final double mediaOverlaySubtitleGap;
+  final double mediaOverlaySubtitleFontSize;
+  final double mediaTipGap;
+  final double tipHorizontalPadding;
+  final double tipVerticalPadding;
+  final double tipIconSize;
+  final double tipIconSymbolSize;
+  final double tipTextGap;
+  final double tipTitleFontSize;
+  final double tipBodyFontSize;
+  final double errorGap;
+  final double warningGap;
+  final double actionsGap;
+  final double errorFontSize;
+}
+
+@visibleForTesting
+AiAnalysisLayoutMetrics aiAnalysisLayoutMetricsFor(Size size) {
+  final compact = size.width < 390 || size.height < 780;
+  final tight = size.width < 360 || size.height < 700;
+
+  return AiAnalysisLayoutMetrics(
+    compact: compact,
+    tight: tight,
+    toolbarHeight: tight ? 44 : (compact ? 48 : 56),
+    leadingWidth: tight ? 48 : 56,
+    closeIconSize: tight ? 26 : 28,
+    horizontalPadding: tight ? 16 : (compact ? 20 : 24),
+    bottomPadding: tight ? 12 : (compact ? 14 : 18),
+    headerIconSize: tight ? 42 : (compact ? 48 : 56),
+    headerIconRadius: tight ? 14 : (compact ? 16 : 18),
+    headerIconSymbolSize: tight ? 21 : (compact ? 24 : 28),
+    headerGlowBlur: tight ? 18 : (compact ? 21 : 24),
+    headerTitleGap: tight ? 12 : (compact ? 14 : 18),
+    titleSubtitleGap: tight ? 8 : (compact ? 10 : 12),
+    titleFontSize: tight ? 23 : (compact ? 26 : 30),
+    subtitleFontSize: tight ? 14 : (compact ? 15 : 16),
+    headerNoticeGap: tight ? 12 : (compact ? 14 : 18),
+    noticeHorizontalPadding: tight ? 14 : (compact ? 16 : 18),
+    noticeVerticalPadding: tight ? 11 : (compact ? 12 : 14),
+    noticeIconSize: tight ? 34 : (compact ? 36 : 38),
+    noticeIconRadius: tight ? 11 : 12,
+    noticeIconSymbolSize: tight ? 19 : (compact ? 20 : 22),
+    noticeTextGap: tight ? 12 : 14,
+    noticeTitleFontSize: tight ? 13.5 : (compact ? 14 : 15),
+    noticeBodyFontSize: tight ? 12 : (compact ? 12.5 : 13),
+    noticeMediaGap: tight ? 14 : (compact ? 16 : 20),
+    mediaMinHeight: tight ? 220 : (compact ? 250 : 280),
+    mediaBorderRadius: tight ? 22 : (compact ? 24 : 26),
+    mediaClipRadius: tight ? 20 : (compact ? 22 : 24),
+    mediaBorderWidth: compact ? 1.4 : 1.6,
+    mediaOverlayHorizontalPadding: tight ? 18 : (compact ? 22 : 24),
+    mediaGlowSize: tight ? 72 : (compact ? 82 : 92),
+    mediaGlowInnerSize: tight ? 38 : (compact ? 42 : 46),
+    mediaGlowInnerRadius: tight ? 13 : (compact ? 15 : 16),
+    mediaGlowIconSize: tight ? 20 : (compact ? 22 : 24),
+    mediaOverlayIconGap: tight ? 14 : (compact ? 16 : 20),
+    mediaOverlayTitleFontSize: tight ? 18 : (compact ? 20 : 22),
+    mediaOverlaySubtitleGap: tight ? 6 : 8,
+    mediaOverlaySubtitleFontSize: tight ? 13 : (compact ? 14 : 15),
+    mediaTipGap: tight ? 14 : (compact ? 16 : 18),
+    tipHorizontalPadding: tight ? 14 : (compact ? 16 : 18),
+    tipVerticalPadding: tight ? 12 : (compact ? 14 : 16),
+    tipIconSize: tight ? 36 : (compact ? 38 : 42),
+    tipIconSymbolSize: tight ? 20 : (compact ? 22 : 24),
+    tipTextGap: tight ? 12 : 14,
+    tipTitleFontSize: tight ? 13 : (compact ? 13.5 : 14),
+    tipBodyFontSize: tight ? 12 : (compact ? 12.5 : 13),
+    errorGap: tight ? 12 : 16,
+    warningGap: tight ? 10 : 12,
+    actionsGap: tight ? 10 : 12,
+    errorFontSize: tight ? 11.5 : 12,
+  );
+}
+
+class _AiAnalysisHeader extends StatelessWidget {
+  const _AiAnalysisHeader({required this.copy, required this.metrics});
+
+  final AiAnalysisScreenCopy copy;
+  final AiAnalysisLayoutMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: metrics.headerIconSize,
+          height: metrics.headerIconSize,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(metrics.headerIconRadius),
+            border: Border.all(color: AppColors.primaryLight, width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.22),
+                blurRadius: metrics.headerGlowBlur,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.auto_awesome_rounded,
+            color: AppColors.primaryLight,
+            size: metrics.headerIconSymbolSize,
+          ),
+        ),
+        SizedBox(height: metrics.headerTitleGap),
+        Text(
+          copy.title,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: metrics.titleFontSize,
+            fontWeight: FontWeight.w800,
+            height: 1.08,
+            letterSpacing: 0,
+          ),
+        ),
+        SizedBox(height: metrics.titleSubtitleGap),
+        Text(
+          copy.subtitle,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.72),
+            fontSize: metrics.subtitleFontSize,
+            fontWeight: FontWeight.w500,
+            height: 1.45,
+            letterSpacing: 0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _KeepOpenNotice extends StatelessWidget {
+  const _KeepOpenNotice({required this.metrics});
+
+  final AiAnalysisLayoutMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.noticeHorizontalPadding,
+        vertical: metrics.noticeVerticalPadding,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111522),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: metrics.noticeIconSize,
+            height: metrics.noticeIconSize,
+            decoration: BoxDecoration(
+              color: const Color(0xFF192844),
+              borderRadius: BorderRadius.circular(metrics.noticeIconRadius),
+            ),
+            child: Icon(
+              Icons.lock_outline_rounded,
+              color: const Color(0xFF77A7FF),
+              size: metrics.noticeIconSymbolSize,
+            ),
+          ),
+          SizedBox(width: metrics.noticeTextGap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Please don't close the app",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: metrics.noticeTitleFontSize,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Closing the app may stop this step.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.64),
+                    fontSize: metrics.noticeBodyFontSize,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiAnalysisMediaCard extends StatelessWidget {
+  const _AiAnalysisMediaCard({
+    required this.metrics,
+    required this.glowController,
+    required this.overlayIcon,
+    required this.child,
+    required this.overlayTitle,
+    required this.overlaySubtitle,
+    required this.disableAnimations,
+  });
+
+  final AiAnalysisLayoutMetrics metrics;
+  final AnimationController glowController;
+  final IconData overlayIcon;
   final Widget child;
+  final String overlayTitle;
+  final String overlaySubtitle;
+  final bool disableAnimations;
 
-  const _PhoneFrameWithArc({required this.progress, required this.child});
-
-  static const double _aspectRatio = 9 / 16;
+  static const double _aspectRatio = 0.82;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        double width = constraints.maxWidth;
-        double height = constraints.maxHeight;
-
-        if (width / height > _aspectRatio) {
-          width = height * _aspectRatio;
-        } else {
-          height = width / _aspectRatio;
+        final cardWidth = constraints.maxWidth;
+        final cardHeight = constraints.maxHeight;
+        if (cardWidth <= 0 || cardHeight <= 0) {
+          return const SizedBox.shrink();
         }
-
-        const strokePadding = 16.0;
-        const gapPadding = 16.0;
-        final totalPadding = strokePadding + gapPadding;
-
-        final contentWidth = width - (totalPadding * 2);
-        final contentHeight = height - (totalPadding * 2);
+        final fittedWidth = cardWidth / cardHeight > _aspectRatio
+            ? cardHeight * _aspectRatio
+            : cardWidth;
+        final fittedHeight = fittedWidth / _aspectRatio;
+        final minHeight = cardHeight < metrics.mediaMinHeight
+            ? cardHeight
+            : metrics.mediaMinHeight;
 
         return Center(
           child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: contentWidth,
-                  height: contentHeight,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white24, width: 1.5),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14.5),
-                      child: child,
-                    ),
-                  ),
+            width: fittedWidth,
+            height: fittedHeight.clamp(minHeight, cardHeight).toDouble(),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(metrics.mediaBorderRadius),
+                border: Border.all(
+                  color: AppColors.primaryLight,
+                  width: metrics.mediaBorderWidth,
                 ),
-                SizedBox(
-                  width: width - (strokePadding * 2),
-                  height: height - (strokePadding * 2),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: progress),
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) => CustomPaint(
-                      painter: _ProgressBorderPainter(
-                        progress: value,
-                        cornerRadius: 24,
-                        strokeWidth: 16,
-                        color: AppColors.primary,
-                        trackColor: Colors.grey.withValues(alpha: 0.3),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.28),
+                    blurRadius: 34,
+                    spreadRadius: -8,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(metrics.mediaClipRadius),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    child,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.16),
+                            Colors.black.withValues(alpha: 0.48),
+                            Colors.black.withValues(alpha: 0.70),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+                    Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: metrics.mediaOverlayHorizontalPadding,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 380),
+                              transitionBuilder: (child, animation) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: ScaleTransition(
+                                    scale: Tween<double>(
+                                      begin: 0.88,
+                                      end: 1,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                );
+                              },
+                              child: _AiGlowIndicator(
+                                key: ValueKey(
+                                  'overlay-icon-${overlayIcon.codePoint}-$overlayTitle',
+                                ),
+                                metrics: metrics,
+                                controller: glowController,
+                                icon: overlayIcon,
+                                disableAnimations: disableAnimations,
+                              ),
+                            ),
+                            SizedBox(height: metrics.mediaOverlayIconGap),
+                            AnimatedSwitcher(
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 380),
+                              transitionBuilder: (child, animation) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 0.08),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                overlayTitle,
+                                key: ValueKey(overlayTitle),
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: metrics.mediaOverlayTitleFontSize,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: metrics.mediaOverlaySubtitleGap),
+                            Text(
+                              overlaySubtitle,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                fontSize: metrics.mediaOverlaySubtitleFontSize,
+                                fontWeight: FontWeight.w500,
+                                height: 1.35,
+                                letterSpacing: 0,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -683,70 +1200,161 @@ class _PhoneFrameWithArc extends StatelessWidget {
   }
 }
 
-class _ProgressBorderPainter extends CustomPainter {
-  final double progress;
-  final double cornerRadius;
-  final double strokeWidth;
-  final Color color;
-  final Color trackColor;
-
-  _ProgressBorderPainter({
-    required this.progress,
-    required this.cornerRadius,
-    required this.strokeWidth,
-    required this.color,
-    this.trackColor = Colors.transparent,
+class _AiGlowIndicator extends StatelessWidget {
+  const _AiGlowIndicator({
+    super.key,
+    required this.metrics,
+    required this.controller,
+    required this.icon,
+    required this.disableAnimations,
   });
 
+  final AiAnalysisLayoutMetrics metrics;
+  final AnimationController controller;
+  final IconData icon;
+  final bool disableAnimations;
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final r = cornerRadius;
-    final w = size.width;
-    final h = size.height;
-
-    final path = Path();
-    path.moveTo(w / 2, 0);
-    path.lineTo(w - r, 0);
-    path.arcToPoint(Offset(w, r), radius: Radius.circular(r));
-    path.lineTo(w, h - r);
-    path.arcToPoint(Offset(w - r, h), radius: Radius.circular(r));
-    path.lineTo(r, h);
-    path.arcToPoint(Offset(0, h - r), radius: Radius.circular(r));
-    path.lineTo(0, r);
-    path.arcToPoint(Offset(r, 0), radius: Radius.circular(r));
-    path.lineTo(w / 2, 0);
-
-    if (trackColor != Colors.transparent) {
-      final trackPaint = Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
-      canvas.drawPath(path, trackPaint);
+  Widget build(BuildContext context) {
+    if (disableAnimations) {
+      return _indicator(1);
     }
-
-    if (progress <= 0) return;
-
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    final pathMetric = path.computeMetrics().first;
-    final extractPath = pathMetric.extractPath(
-      0.0,
-      pathMetric.length * progress,
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => Transform.scale(
+        scale: 0.96 + (controller.value * 0.08),
+        child: _indicator(controller.value),
+      ),
     );
-
-    canvas.drawPath(extractPath, paint);
   }
 
+  Widget _indicator(double value) {
+    return Container(
+      width: metrics.mediaGlowSize,
+      height: metrics.mediaGlowSize,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.black.withValues(alpha: 0.46),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryLight.withValues(
+              alpha: 0.26 + value * 0.24,
+            ),
+            blurRadius: 22 + (value * 18),
+            spreadRadius: 1 + (value * 4),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Container(
+          width: metrics.mediaGlowInnerSize,
+          height: metrics.mediaGlowInnerSize,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(metrics.mediaGlowInnerRadius),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.38),
+                blurRadius: 18,
+              ),
+            ],
+          ),
+          child: Icon(
+            icon,
+            color: AppColors.primary,
+            size: metrics.mediaGlowIconSize,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AiTipCard extends StatelessWidget {
+  const _AiTipCard({required this.copy, required this.metrics});
+
+  final AiAnalysisScreenCopy copy;
+  final AiAnalysisLayoutMetrics metrics;
+
   @override
-  bool shouldRepaint(covariant _ProgressBorderPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.color != color ||
-        oldDelegate.trackColor != trackColor ||
-        oldDelegate.strokeWidth != strokeWidth;
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: metrics.tipHorizontalPadding,
+        vertical: metrics.tipVerticalPadding,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17223A),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: metrics.tipIconSize,
+            height: metrics.tipIconSize,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.lightbulb_outline_rounded,
+              color: const Color(0xFF9DBBFF),
+              size: metrics.tipIconSymbolSize,
+            ),
+          ),
+          SizedBox(width: metrics.tipTextGap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  copy.tipTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: metrics.tipTitleFontSize,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  copy.tipBody,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.66),
+                    fontSize: metrics.tipBodyFontSize,
+                    fontWeight: FontWeight.w500,
+                    height: 1.32,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoPlaceholder extends StatelessWidget {
+  const _VideoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF111522),
+      child: Center(
+        child: Icon(
+          Icons.movie_creation_outlined,
+          color: Colors.white.withValues(alpha: 0.28),
+          size: 48,
+        ),
+      ),
+    );
   }
 }

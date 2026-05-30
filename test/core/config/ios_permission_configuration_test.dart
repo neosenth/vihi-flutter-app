@@ -28,6 +28,10 @@ void main() {
       expect(infoPlist, contains('NSMicrophoneUsageDescription'));
       expect(infoPlist, contains('NSPhotoLibraryUsageDescription'));
       expect(infoPlist, contains('NSPhotoLibraryAddUsageDescription'));
+      expect(
+        infoPlist,
+        contains('PHPhotoLibraryPreventAutomaticLimitedAccessAlert'),
+      );
       expect(infoPlist, contains('NSLocationWhenInUseUsageDescription'));
       expect(
         infoPlist,

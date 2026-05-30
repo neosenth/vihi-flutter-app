@@ -50,60 +50,53 @@ class ProfileSavedGrid extends ConsumerWidget {
       );
     }
     if (listState.videos.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: () =>
-            ref.read(userBookmarkVideosListProvider.notifier).loadInitial(),
-        child: const VihiScrollableEmptyState(
-          title: 'No saved videos yet',
-          message: 'Videos you save will show up here.',
-        ),
+      return const VihiScrollableEmptyState(
+        title: 'No saved videos yet',
+        message: 'Videos you save will show up here.',
+        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () =>
-          ref.read(userBookmarkVideosListProvider.notifier).loadInitial(),
-      child: GridView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 130 / 201,
-        ),
-        itemCount: videos.length,
-        itemBuilder: (context, index) {
-          final video = videos[index];
-          final thumbnailUrl = video.thumbnailUrl;
-          return ProfileVideosGrid.buildVideoGridCell(
-            thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
-                ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
-                : null,
-            viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
-            showGigPill: video.isGigPost,
-            onTap: () {
-              if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
-                unawaited(
-                  ref
-                      .read(videoPlaybackPreloadServiceProvider)
-                      .preloadResolvedUrls([video.hlsUrl!], max: 1),
-                );
-              } else if (video.heroMediaAssetId.isNotEmpty) {
-                unawaited(
-                  ref
-                      .read(videoPlaybackPreloadServiceProvider)
-                      .preloadByVideoIds([video.heroMediaAssetId], max: 1),
-                );
-              }
-              context.push(
-                AppRoutes.savedVideos,
-                extra: {'initialIndex': index},
-              );
-            },
-          );
-        },
+    return GridView.builder(
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 130 / 201,
+      ),
+      itemCount: videos.length,
+      itemBuilder: (context, index) {
+        final video = videos[index];
+        final thumbnailUrl = video.thumbnailUrl;
+        return ProfileVideosGrid.buildVideoGridCell(
+          thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
+              ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
+              : null,
+          viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
+          showGigPill: video.isGigPost,
+          onTap: () {
+            if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
+              unawaited(
+                ref
+                    .read(videoPlaybackPreloadServiceProvider)
+                    .preloadResolvedUrls([video.hlsUrl!], max: 1),
+              );
+            } else if (video.heroMediaAssetId.isNotEmpty) {
+              unawaited(
+                ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds(
+                  [video.heroMediaAssetId],
+                  max: 1,
+                ),
+              );
+            }
+            context.push(AppRoutes.savedVideos, extra: {'initialIndex': index});
+          },
+        );
+      },
     );
   }
 }

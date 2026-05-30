@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/controllers/video_player_pool.dart';
@@ -25,13 +26,8 @@ class ChatSharedVideoFeedScreen extends ConsumerStatefulWidget {
   final String contentId;
   final String? conversationId;
 
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.black,
-    systemNavigationBarIconBrightness: Brightness.light,
-  );
+  static const SystemUiOverlayStyle _overlayStyle =
+      VihiSystemUiStyles.darkFullscreen;
 
   @override
   ConsumerState<ChatSharedVideoFeedScreen> createState() =>

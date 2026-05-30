@@ -19,6 +19,7 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../../core/services/video_controller.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
 
@@ -1272,7 +1273,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
               Colors.black, // Keep App Bar Black for UI aesthetics if visible
           foregroundColor: Colors.white,
           elevation: 0,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
+          systemOverlayStyle: VihiSystemUiStyles.darkFullscreen,
         ),
         dialogTheme: DialogThemeData(backgroundColor: const Color(0xFF00FF00)),
       ),

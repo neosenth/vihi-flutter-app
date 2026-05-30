@@ -344,14 +344,23 @@ class DiscoverSearchVideoTile extends StatelessWidget {
     super.key,
     required this.video,
     required this.onTap,
+    this.showDistanceBadge = false,
+    this.showEngagementStats = false,
   });
+
+  static const double _thumbnailWidth = 84;
+  static const double _thumbnailHeight = 112;
 
   final ContentSearchResult video;
   final VoidCallback onTap;
+  final bool showDistanceBadge;
+  final bool showEngagementStats;
 
   @override
   Widget build(BuildContext context) {
-    final badgeText = discoverDistanceLabelForSearchResult(context, video);
+    final badgeText = showDistanceBadge
+        ? discoverDistanceLabelForSearchResult(context, video)
+        : null;
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return VihiPressable(
       onTap: onTap,
@@ -360,8 +369,8 @@ class DiscoverSearchVideoTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 92,
-            height: 110,
+            width: _thumbnailWidth,
+            height: _thumbnailHeight,
             child: Stack(
               children: [
                 Positioned.fill(
@@ -370,13 +379,13 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                     child: thumbUrl != null
                         ? VihiImage(
                             url: thumbUrl,
-                            width: 92,
-                            height: 110,
+                            width: _thumbnailWidth,
+                            height: _thumbnailHeight,
                             fit: BoxFit.cover,
                           )
                         : Container(
-                            width: 92,
-                            height: 110,
+                            width: _thumbnailWidth,
+                            height: _thumbnailHeight,
                             color: AppColors.backgroundSecondary,
                             child: const Icon(
                               Iconsax.video_circle_copy,
@@ -388,8 +397,8 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                 if (_isGigContentType(video.contentType))
                   const Positioned.fill(
                     child: VihiGigPillOverlay(
-                      thumbnailWidth: 92,
-                      thumbnailHeight: 110,
+                      thumbnailWidth: _thumbnailWidth,
+                      thumbnailHeight: _thumbnailHeight,
                     ),
                   ),
               ],
@@ -429,21 +438,23 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                const SizedBox(height: 8),
-                Text(
-                  [
-                    AppLocalizations.of(
-                      context,
-                    )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
-                    AppLocalizations.of(
-                      context,
-                    )!.likesCountLabel(discoverCompactCount(video.likeCount)),
-                  ].join(' • '),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+                if (showEngagementStats) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    [
+                      AppLocalizations.of(
+                        context,
+                      )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
+                      AppLocalizations.of(
+                        context,
+                      )!.likesCountLabel(discoverCompactCount(video.likeCount)),
+                    ].join(' • '),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -458,14 +469,23 @@ class DiscoverFeedVideoTile extends StatelessWidget {
     super.key,
     required this.video,
     required this.onTap,
+    this.showDistanceBadge = false,
+    this.showEngagementStats = false,
   });
+
+  static const double _thumbnailWidth = 84;
+  static const double _thumbnailHeight = 112;
 
   final FeedContent video;
   final VoidCallback onTap;
+  final bool showDistanceBadge;
+  final bool showEngagementStats;
 
   @override
   Widget build(BuildContext context) {
-    final badgeText = discoverDistanceLabelForFeedContent(context, video);
+    final badgeText = showDistanceBadge
+        ? discoverDistanceLabelForFeedContent(context, video)
+        : null;
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return VihiPressable(
       onTap: onTap,
@@ -474,8 +494,8 @@ class DiscoverFeedVideoTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 92,
-            height: 110,
+            width: _thumbnailWidth,
+            height: _thumbnailHeight,
             child: Stack(
               children: [
                 Positioned.fill(
@@ -484,13 +504,13 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                     child: thumbUrl != null
                         ? VihiImage(
                             url: thumbUrl,
-                            width: 92,
-                            height: 110,
+                            width: _thumbnailWidth,
+                            height: _thumbnailHeight,
                             fit: BoxFit.cover,
                           )
                         : Container(
-                            width: 92,
-                            height: 110,
+                            width: _thumbnailWidth,
+                            height: _thumbnailHeight,
                             color: AppColors.backgroundSecondary,
                             child: const Icon(
                               Iconsax.video_circle_copy,
@@ -502,8 +522,8 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                 if (video.isGigPost)
                   const Positioned.fill(
                     child: VihiGigPillOverlay(
-                      thumbnailWidth: 92,
-                      thumbnailHeight: 110,
+                      thumbnailWidth: _thumbnailWidth,
+                      thumbnailHeight: _thumbnailHeight,
                     ),
                   ),
               ],
@@ -545,21 +565,23 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                const SizedBox(height: 8),
-                Text(
-                  [
-                    AppLocalizations.of(
-                      context,
-                    )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
-                    AppLocalizations.of(
-                      context,
-                    )!.likesCountLabel(discoverCompactCount(video.likeCount)),
-                  ].join(' • '),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+                if (showEngagementStats) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    [
+                      AppLocalizations.of(
+                        context,
+                      )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
+                      AppLocalizations.of(
+                        context,
+                      )!.likesCountLabel(discoverCompactCount(video.likeCount)),
+                    ].join(' • '),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -572,6 +594,9 @@ class DiscoverFeedVideoTile extends StatelessWidget {
 class DiscoverRailCard extends StatelessWidget {
   const DiscoverRailCard({super.key, required this.video, required this.onTap});
 
+  static const double _cardWidth = 174;
+  static const double _cardHeight = 232;
+
   final FeedContent video;
   final VoidCallback onTap;
 
@@ -580,7 +605,7 @@ class DiscoverRailCard extends StatelessWidget {
     final badgeText = discoverDistanceLabelForFeedContent(context, video);
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return SizedBox(
-      width: 170,
+      width: _cardWidth,
       child: VihiPressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
@@ -591,13 +616,13 @@ class DiscoverRailCard extends StatelessWidget {
               child: thumbUrl != null
                   ? VihiImage(
                       url: thumbUrl,
-                      height: 210,
-                      width: 170,
+                      height: _cardHeight,
+                      width: _cardWidth,
                       fit: BoxFit.cover,
                     )
                   : Container(
-                      height: 210,
-                      width: 170,
+                      height: _cardHeight,
+                      width: _cardWidth,
                       color: AppColors.backgroundSecondary,
                     ),
             ),
@@ -630,23 +655,10 @@ class DiscoverRailCard extends StatelessWidget {
             if (video.isGigPost)
               const Positioned.fill(
                 child: VihiGigPillOverlay(
-                  thumbnailWidth: 170,
-                  thumbnailHeight: 210,
+                  thumbnailWidth: _cardWidth,
+                  thumbnailHeight: _cardHeight,
                 ),
               ),
-            const Positioned.fill(
-              child: Center(
-                child: CircleAvatar(
-                  radius: 22,
-                  backgroundColor: Colors.white,
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: AppColors.textPrimary,
-                    size: 26,
-                  ),
-                ),
-              ),
-            ),
             Positioned(
               left: 12,
               right: 12,
@@ -678,15 +690,19 @@ class DiscoverGridVideoTile extends StatelessWidget {
     super.key,
     required this.video,
     required this.onTap,
+    this.showDistanceBadge = false,
   });
 
   final FeedContent video;
   final VoidCallback onTap;
+  final bool showDistanceBadge;
 
   @override
   Widget build(BuildContext context) {
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
-    final badgeText = discoverDistanceLabelForFeedContent(context, video);
+    final badgeText = showDistanceBadge
+        ? discoverDistanceLabelForFeedContent(context, video)
+        : null;
     return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -728,25 +744,6 @@ class DiscoverGridVideoTile extends StatelessWidget {
                     : Iconsax.location_copy,
               ),
             ),
-          Positioned(
-            left: 10,
-            right: 10,
-            bottom: 10,
-            child: Row(
-              children: [
-                const Icon(Iconsax.eye_copy, size: 16, color: Colors.white),
-                const SizedBox(width: 6),
-                Text(
-                  discoverCompactCount(video.viewCount),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );

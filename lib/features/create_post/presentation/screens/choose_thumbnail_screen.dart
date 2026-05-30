@@ -11,6 +11,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/system_ui_styles.dart';
 import '../../../../core/services/video_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
@@ -524,16 +525,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     final canContinue = exportReady && _selectedThumbFile != null;
     final canDoneFromDescription = widget.fromDescription && exportReady;
 
-    const overlay = SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      statusBarBrightness: Brightness.dark, // iOS
-      systemNavigationBarColor: Colors.black,
-      systemNavigationBarIconBrightness: Brightness.light,
-    );
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlay,
+      value: VihiSystemUiStyles.darkFullscreen,
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,9 +22,10 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
     Duration pollInterval = const Duration(seconds: 2),
     void Function(double progress, String stage)? onUploadProgress,
     void Function(String stage)? onStageChanged,
+    void Function(Duration delay, int attempt)? onRetryScheduled,
   }) async {
-    onUploadProgress?.call(0.5, 'Uploading AI video');
-    onStageChanged?.call('Analyzing your video');
+    onUploadProgress?.call(0.5, 'Uploading AI preview');
+    onStageChanged?.call('Analyzing preview');
     return AiPostAnalysisResult.success(
       const AiAnalysisJobResult(
         jobId: 'job_1',
@@ -59,8 +61,35 @@ class _FakeFailureRepo implements AiPostAnalysisRepository {
     Duration pollInterval = const Duration(seconds: 2),
     void Function(double progress, String stage)? onUploadProgress,
     void Function(String stage)? onStageChanged,
+    void Function(Duration delay, int attempt)? onRetryScheduled,
   }) async {
     return AiPostAnalysisResult.failure('timeout');
+  }
+}
+
+class _FakeRetryingRepo implements AiPostAnalysisRepository {
+  final completer = Completer<AiPostAnalysisResult<AiAnalysisJobResult>>();
+
+  String? capturedClientRequestId;
+
+  @override
+  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
+    required File file,
+    required PostFlowKind flowKind,
+    String? contentType,
+    double? latitude,
+    double? longitude,
+    String? clientRequestId,
+    bool forceRerun = false,
+    Duration pollTimeout = const Duration(minutes: 2),
+    Duration pollInterval = const Duration(seconds: 2),
+    void Function(double progress, String stage)? onUploadProgress,
+    void Function(String stage)? onStageChanged,
+    void Function(Duration delay, int attempt)? onRetryScheduled,
+  }) {
+    capturedClientRequestId = clientRequestId;
+    onRetryScheduled?.call(Duration.zero, 1);
+    return completer.future;
   }
 }
 
@@ -99,6 +128,31 @@ void main() {
     expect(state.analysisJobId, 'job_1');
     expect(state.data?.title, 'Fix leaking sink');
     expect(state.data?.audioPrimaryLocale, 'hi-IN');
+    expect(state.stageMessage, 'Ready for the next step');
+  });
+
+  test('ai provider enters calm retrying state for retryable delays', () async {
+    final repo = _FakeRetryingRepo();
+    final container = ProviderContainer(
+      overrides: [aiPostAnalysisRepositoryProvider.overrideWith((ref) => repo)],
+    );
+    addTearDown(container.dispose);
+
+    final future = container
+        .read(aiPostAnalysisProvider.notifier)
+        .startAnalysis(file: File('/tmp/fake.mp4'), flowKind: PostFlowKind.gig);
+
+    await Future<void>.delayed(Duration.zero);
+
+    final retrying = container.read(aiPostAnalysisProvider);
+    expect(retrying.phase, AiAnalysisPhase.retrying);
+    expect(retrying.stageMessage, 'Finding a clear moment');
+    expect(retrying.retryAttempt, 1);
+    expect(retrying.stageMessage, isNot(contains('resource exhausted')));
+    expect(repo.capturedClientRequestId, isNotEmpty);
+
+    repo.completer.complete(AiPostAnalysisResult.failure('capacity'));
+    await future;
   });
 
   test('ai provider transitions to failed on repository failure', () async {

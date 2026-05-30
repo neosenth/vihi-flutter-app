@@ -72,12 +72,12 @@ class NativeExportConfig {
       segmentStallTimeoutMs = 12000,
       removeAudio = false;
 
-  /// 480x854, 0.9 Mbps, 24 fps, 1x speed with audio — for AI analysis upload.
+  /// 480x854, 220 Kbps, 1 fps, 1x speed with audio — for AI preview analysis.
   const NativeExportConfig.aiPreview()
     : outputWidth = 480,
       outputHeight = 854,
-      bitrate = 900000,
-      frameRate = 24,
+      bitrate = 220000,
+      frameRate = 1,
       speedMultiplier = aiPreviewSpeedMultiplier,
       segmentStallTimeoutMs = 12000,
       removeAudio = aiPreviewRemoveAudio;

@@ -12,6 +12,7 @@ import 'core/cache/hls_proxy_cache.dart';
 import 'core/db/app_database.dart';
 import 'core/native/app_config_channel.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/system_ui_styles.dart';
 import 'core/services/telemetry_service.dart';
 import 'shared/providers/auth_state_provider.dart';
 
@@ -143,15 +144,8 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Set system UI overlay style
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ),
-  );
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(VihiSystemUiStyles.lightSurface);
 
   runApp(
     ProviderScope(
