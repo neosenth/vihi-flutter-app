@@ -46,12 +46,33 @@ void main() {
           caption: 'Nearby electrician',
           creatorUsername: 'r.rajesh',
           distanceKm: 2.4,
+          gigType: 'onsite',
         ),
         onTap: () {},
       ),
     );
 
     expect(find.text('2 km away'), findsOneWidget);
+  });
+
+  testWidgets('DiscoverSearchVideoTile hides distance for normal posts', (
+    tester,
+  ) async {
+    await pumpLocalized(
+      tester,
+      DiscoverSearchVideoTile(
+        video: const ContentSearchResult(
+          id: 'content-3',
+          userId: 'user-3',
+          caption: 'Neighborhood clip',
+          creatorUsername: 'rita',
+          distanceKm: 2.4,
+        ),
+        onTap: () {},
+      ),
+    );
+
+    expect(find.text('2 km away'), findsNothing);
   });
 
   testWidgets('DiscoverUserTile does not render a verified badge', (

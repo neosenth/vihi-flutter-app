@@ -27,8 +27,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   VihiPhoneFieldValue? _phoneFieldValue;
   bool _autoPhoneHintAttempted = false;
   bool _phoneHintInFlight = false;
-  bool _autoSubmitNextPhoneChange = false;
-  String? _lastAutoSubmittedPhoneNumber;
 
   @override
   void initState() {
@@ -85,10 +83,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     }
 
     if (result.hasSelectedPhoneNumber) {
-      _autoSubmitNextPhoneChange = true;
       final applied = _phoneFieldController.setPhoneNumber(result.phoneNumber!);
       if (!applied) {
-        _autoSubmitNextPhoneChange = false;
         debugPrint('Phone number hint selected value could not be parsed');
       }
     } else if (result.status == PhoneNumberHintStatus.error) {
@@ -103,47 +99,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
   }
 
   void _onPhoneFieldChanged(VihiPhoneFieldValue value) {
-    final previousValue = _phoneFieldValue;
-    final shouldAutoSubmit =
-        value.isValid &&
-        (_autoSubmitNextPhoneChange ||
-            _looksLikeAutofilledPhoneNumber(previousValue, value));
-
     setState(() {
       _phoneFieldValue = value;
-    });
-
-    if (_autoSubmitNextPhoneChange) {
-      _autoSubmitNextPhoneChange = false;
-    }
-    if (shouldAutoSubmit) {
-      _submitAutofilledPhoneNumber(value);
-    }
-  }
-
-  bool _looksLikeAutofilledPhoneNumber(
-    VihiPhoneFieldValue? previousValue,
-    VihiPhoneFieldValue value,
-  ) {
-    final previousLength = previousValue?.nationalNumber.length ?? 0;
-    final currentLength = value.nationalNumber.length;
-    final jumpedToValidNumber = currentLength - previousLength > 1;
-    return previousValue?.isValid != true && jumpedToValidNumber;
-  }
-
-  void _submitAutofilledPhoneNumber(VihiPhoneFieldValue value) {
-    if (_lastAutoSubmittedPhoneNumber == value.e164) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final currentValue = _phoneFieldValue;
-      if (currentValue == null ||
-          !currentValue.isValid ||
-          currentValue.e164 != value.e164 ||
-          _lastAutoSubmittedPhoneNumber == currentValue.e164) {
-        return;
-      }
-      _lastAutoSubmittedPhoneNumber = currentValue.e164;
-      _sendOtp(currentValue);
     });
   }
 

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,44 +6,17 @@ import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/video_post_provider.dart';
-import '../providers/post_location_capture_provider.dart';
 import '../../domain/entities/create_post_flow.dart';
 
 class CreatePostDialog extends StatelessWidget {
   const CreatePostDialog({super.key});
 
-  static Future<bool> _ensureLocationPermission(BuildContext context) async {
-    final current = await PermissionService.getStatus(
-      AppPermissionKind.location,
-    );
-    if (!context.mounted) return false;
-    if (current.hasAccess) {
-      return true;
-    }
-
-    final outcome = await PermissionService.requestPermission(
-      context,
-      kind: AppPermissionKind.location,
-    );
-    if (outcome == PermissionRequestOutcome.granted) {
-      return true;
-    }
-    return false;
-  }
-
   static Future<void> show(BuildContext context) async {
-    final locationGranted = await _ensureLocationPermission(context);
-    if (!locationGranted || !context.mounted) {
-      return;
-    }
+    if (!context.mounted) return;
 
     final container = ProviderScope.containerOf(context, listen: false);
-    unawaited(
-      container.read(postLocationCaptureProvider.notifier).startSession(),
-    );
     final isPostInProgress = container.read(videoPostProvider).isPostInProgress;
     if (isPostInProgress) {
       if (context.mounted) {

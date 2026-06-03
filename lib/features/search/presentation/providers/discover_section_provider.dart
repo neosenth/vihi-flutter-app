@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/feed/v1/feed.pb.dart' as feedpb;
 import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
-import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
@@ -67,24 +65,9 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
   bool _bootstrapped = false;
   int _generation = 0;
   String _sessionSignature = '';
-  bool _refreshedAfterFreshLocation = false;
 
   @override
   DiscoverSectionListState build() {
-    ref.listen<ViewerLocationFeedStatus>(viewerLocationFeedStatusProvider, (
-      previous,
-      next,
-    ) {
-      if ((previous?.hasFreshLocation ?? false) || !next.hasFreshLocation) {
-        return;
-      }
-      if (_refreshedAfterFreshLocation) {
-        return;
-      }
-      _refreshedAfterFreshLocation = true;
-      unawaited(_refreshAfterFreshLocation());
-    });
-
     final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
     final isSessionTeardownInProgress = ref.watch(
       sessionTeardownInProgressProvider,
@@ -102,7 +85,6 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
       _sessionSignature = sessionSignature;
       _generation++;
       _bootstrapped = false;
-      _refreshedAfterFreshLocation = false;
     }
     if (viewerId.isEmpty || isSessionTeardownInProgress) {
       return const DiscoverSectionListState();
@@ -125,11 +107,7 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
         .getDiscoverSection(
           viewerId: viewerId,
           sectionKey: _sectionType.name,
-          locationSignature: _locationSignature(
-            ref
-                .read(viewerLocationCoordinatorProvider)
-                .freshLocationProtoForFeed(),
-          ),
+          locationSignature: _locationSignature,
         );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
@@ -150,13 +128,6 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
   }
 
   Future<void> refresh() async {
-    await _loadPage(page: 1, replace: true);
-  }
-
-  Future<void> _refreshAfterFreshLocation() async {
-    if (!_isSessionCurrent(generation: _generation, viewerId: _viewerId)) {
-      return;
-    }
     await _loadPage(page: 1, replace: true);
   }
 
@@ -231,21 +202,10 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
       error: null,
     );
 
-    final viewerLocationCoordinator = ref.read(
-      viewerLocationCoordinatorProvider,
-    );
-    if (replace) {
-      await viewerLocationCoordinator.ensureFreshLocationForFeed();
-      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
-        return;
-      }
-    }
-
     final result = await ref
         .read(feedRepositoryProvider)
         .getDiscoverSection(
           sectionType: _sectionType,
-          userLocation: viewerLocationCoordinator.freshLocationProtoForFeed(),
           page: page,
           pageSize: _pageSize,
         );
@@ -296,9 +256,7 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
           .putDiscoverSection(
             viewerId: viewerId,
             sectionKey: _sectionType.name,
-            locationSignature: _locationSignature(
-              viewerLocationCoordinator.freshLocationProtoForFeed(),
-            ),
+            locationSignature: _locationSignature,
             snapshot: DiscoverSectionCacheSnapshot(
               section: mapped.section,
               page: mapped.page,
@@ -326,12 +284,7 @@ class DiscoverSectionListNotifier extends Notifier<DiscoverSectionListState> {
     return (authState?.user?.id.trim() ?? '') == viewerId;
   }
 
-  String _locationSignature(feedpb.Location? location) {
-    if (location == null) {
-      return 'none';
-    }
-    return '${location.latitude.toStringAsFixed(2)}:${location.longitude.toStringAsFixed(2)}';
-  }
+  String get _locationSignature => 'none';
 
   void _patchCreator(
     String userId,

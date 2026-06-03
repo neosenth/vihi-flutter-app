@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +17,6 @@ import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
-import '../providers/post_location_capture_provider.dart';
 import '../widgets/select_album_bottom_sheet.dart';
 
 class AddPostScreen extends StatefulWidget {
@@ -61,6 +59,9 @@ class _AddPostScreenState extends State<AddPostScreen>
   List<AssetEntity> _selectedMediaList = [];
   bool _isLoading = true;
   bool _hasMediaPermission = false;
+  bool _autoRequestedMediaPermission = false;
+  bool _isRequestingMediaPermission = false;
+  bool _awaitingSettingsPermissionRefresh = false;
   PermissionAccessStatus _mediaPermissionStatus = PermissionAccessStatus.denied;
   int _page = 0;
   bool _hasMore = true;
@@ -85,12 +86,6 @@ class _AddPostScreenState extends State<AddPostScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_loadMediaPermissionState());
-      unawaited(
-        ProviderScope.containerOf(
-          context,
-          listen: false,
-        ).read(postLocationCaptureProvider.notifier).ensureSession(),
-      );
     });
   }
 
@@ -117,7 +112,7 @@ class _AddPostScreenState extends State<AddPostScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
-      unawaited(_loadMediaPermissionState());
+      unawaited(_reloadMediaPermissionAfterResume());
     }
   }
 
@@ -138,25 +133,54 @@ class _AddPostScreenState extends State<AddPostScreen>
   Future<void> _loadMediaPermissionState() async {
     final status = await PermissionService.getStatus(AppPermissionKind.photos);
     if (!mounted) return;
+    final shouldAutoRequest =
+        !status.hasAccess &&
+        !status.isBlocked &&
+        !_autoRequestedMediaPermission &&
+        !_isRequestingMediaPermission &&
+        !PermissionService.isRequestInFlight;
     setState(() {
       _mediaPermissionStatus = status;
       _hasMediaPermission = status.hasAccess;
-      _isLoading = status.hasAccess;
+      _isLoading = status.hasAccess || shouldAutoRequest;
       if (!status.hasAccess) {
         _mediaList = [];
       }
     });
     if (status.hasAccess) {
       await _fetchPathsAndInitialAssets();
+      return;
+    }
+
+    if (shouldAutoRequest) {
+      _autoRequestedMediaPermission = true;
+      await _requestMediaPermission(auto: true);
     }
   }
 
-  Future<void> _requestMediaPermission() async {
+  Future<void> _requestMediaPermission({bool auto = false}) async {
+    if (_isRequestingMediaPermission) return;
+    if (_mediaPermissionStatus.isBlocked && !auto) {
+      _awaitingSettingsPermissionRefresh = true;
+      await PermissionService.openSettings();
+      if (!mounted) return;
+      await _loadMediaPermissionState();
+      return;
+    }
+
+    setState(() {
+      _isRequestingMediaPermission = true;
+      if (auto) {
+        _isLoading = true;
+      }
+    });
     final outcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.photos,
+      deniedRationale: null,
     );
     if (!mounted) return;
+    setState(() => _isRequestingMediaPermission = false);
     if (outcome == PermissionRequestOutcome.granted ||
         outcome == PermissionRequestOutcome.blocked ||
         outcome == PermissionRequestOutcome.openedSettings ||
@@ -165,6 +189,15 @@ class _AddPostScreenState extends State<AddPostScreen>
       return;
     }
     setState(() => _isLoading = false);
+  }
+
+  Future<void> _reloadMediaPermissionAfterResume() async {
+    await _loadMediaPermissionState();
+    if (!_awaitingSettingsPermissionRefresh || !mounted) return;
+    _awaitingSettingsPermissionRefresh = false;
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    await _loadMediaPermissionState();
   }
 
   Future<void> _reloadMediaAfterPermissionChange() async {
@@ -385,6 +418,10 @@ class _AddPostScreenState extends State<AddPostScreen>
     final cameraOutcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.camera,
+      deniedRationale: PermissionService.defaultDeniedRationale(
+        context,
+        AppPermissionKind.camera,
+      ),
     );
     if (cameraOutcome != PermissionRequestOutcome.granted || !mounted) {
       return;
@@ -889,7 +926,12 @@ class _AddPostScreenState extends State<AddPostScreen>
               ),
             ),
             const SizedBox(height: 24),
-            VihiButton(text: primaryLabel, onPressed: _requestMediaPermission),
+            VihiButton(
+              text: primaryLabel,
+              onPressed: _isRequestingMediaPermission
+                  ? null
+                  : () => _requestMediaPermission(),
+            ),
           ],
         ),
       ),

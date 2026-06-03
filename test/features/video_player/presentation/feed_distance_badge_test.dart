@@ -18,11 +18,21 @@ void main() {
     expect(badge.roundedKm, isNull);
   });
 
-  test('returns rounded distance badge for normal and on-site content', () {
+  test('returns no distance badge for normal posts', () {
     const video = FeedContent(id: 'video-1', distanceKm: 2.6);
 
-    final badge = buildFeedDistanceBadge(video);
+    expect(buildFeedDistanceBadge(video), isNull);
+  });
 
+  test('returns rounded distance badge for on-site gigs', () {
+    const video = FeedContent(
+      id: 'gig-2',
+      contentType: 'gig_post',
+      gigSummary: FeedGigSummary(gigId: 'gig-2', gigType: 'onsite'),
+      distanceKm: 2.6,
+    );
+
+    final badge = buildFeedDistanceBadge(video);
     expect(badge, isNotNull);
     expect(badge!.kind, FeedDistanceBadgeKind.distance);
     expect(badge.roundedKm, 3);

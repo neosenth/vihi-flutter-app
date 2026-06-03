@@ -181,6 +181,7 @@ class _CameraScreenState extends State<CameraScreen>
       final outcome = await PermissionService.requestPermission(
         context,
         kind: AppPermissionKind.camera,
+        deniedRationale: null,
       );
       if (!mounted) {
         return;
@@ -213,6 +214,20 @@ class _CameraScreenState extends State<CameraScreen>
           ? _CameraOperationState.idle
           : _CameraOperationState.booting;
     });
+  }
+
+  Future<void> _handleCameraPermissionAction() async {
+    if (_cameraPermissionStatus.isBlocked) {
+      await PermissionService.openSettings();
+      if (!mounted) return;
+      final status = await PermissionService.getStatus(
+        AppPermissionKind.camera,
+      );
+      if (!mounted) return;
+      setState(() => _cameraPermissionStatus = status);
+      return;
+    }
+    await _prepareCamera(promptUser: true);
   }
 
   Future<bool> _initializeCamera({
@@ -390,6 +405,10 @@ class _CameraScreenState extends State<CameraScreen>
       final outcome = await PermissionService.requestPermission(
         context,
         kind: AppPermissionKind.microphone,
+        deniedRationale: PermissionService.defaultDeniedRationale(
+          context,
+          AppPermissionKind.microphone,
+        ),
       );
       if (!mounted) {
         return false;
@@ -1122,7 +1141,7 @@ class _CameraScreenState extends State<CameraScreen>
                 const SizedBox(height: AppSpacing.xl),
                 VihiButton(
                   text: primaryLabel,
-                  onPressed: () => _prepareCamera(promptUser: true),
+                  onPressed: _handleCameraPermissionAction,
                 ),
                 if (showGalleryShortcut) ...[
                   const SizedBox(height: AppSpacing.sm),

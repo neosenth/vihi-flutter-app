@@ -397,6 +397,11 @@ class _GovernmentIdVerificationScreenState
     final locationOutcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.location,
+      deniedRationale: PermissionDeniedRationale(
+        title: l10n.permissionLocationTitle,
+        message: locationPermissionRequired,
+        allowOpenSettings: true,
+      ),
     );
     if (!mounted) {
       throw StateError(verificationCancelled);

@@ -24,4 +24,23 @@ class AppConfigChannel {
       return '';
     }
   }
+
+  static Future<Map<String, String>> getMapsPlatformHeaders() async {
+    try {
+      final raw = await _channel.invokeMapMethod<String, String>(
+        'getMapsPlatformHeaders',
+      );
+      if (raw == null || raw.isEmpty) return const {};
+      return Map.unmodifiable(
+        Map.fromEntries(
+          raw.entries.where(
+            (entry) =>
+                entry.key.trim().isNotEmpty && entry.value.trim().isNotEmpty,
+          ),
+        ),
+      );
+    } catch (_) {
+      return const {};
+    }
+  }
 }

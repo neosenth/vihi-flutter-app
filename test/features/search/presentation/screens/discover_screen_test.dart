@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vihi/core/services/viewer_location_coordinator.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/search/domain/entities/discover_home_data.dart';
 import 'package:vihi/features/search/presentation/providers/discover_home_provider.dart';
@@ -23,27 +22,11 @@ class _StaticDiscoverHomeNotifier extends DiscoverHomeNotifier {
   FutureOr<DiscoverHomeData> build() => _home;
 }
 
-class _StaticViewerLocationFeedStatusNotifier
-    extends ViewerLocationFeedStatusNotifier {
-  _StaticViewerLocationFeedStatusNotifier(this._status);
-
-  final ViewerLocationFeedStatus _status;
-
-  @override
-  ViewerLocationFeedStatus build() => _status;
-}
-
-Widget _wrapDiscover({
-  required DiscoverHomeData home,
-  ViewerLocationFeedStatus locationStatus = const ViewerLocationFeedStatus(),
-}) {
+Widget _wrapDiscover({required DiscoverHomeData home}) {
   return ProviderScope(
     overrides: [
       discoverHomeProvider.overrideWith(
         () => _StaticDiscoverHomeNotifier(home),
-      ),
-      viewerLocationFeedStatusProvider.overrideWith(
-        () => _StaticViewerLocationFeedStatusNotifier(locationStatus),
       ),
     ],
     child: MaterialApp(
@@ -81,7 +64,7 @@ void main() {
   });
 
   testWidgets(
-    'suppresses backend missing-location notice when local location is available',
+    'shows backend missing-location notice without local permission override',
     (tester) async {
       const home = DiscoverHomeData(
         notice: DiscoverNoticeData(
@@ -93,18 +76,11 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        _wrapDiscover(
-          home: home,
-          locationStatus: const ViewerLocationFeedStatus(
-            availability: ViewerLocationAvailabilityState.available,
-          ),
-        ),
-      );
+      await tester.pumpWidget(_wrapDiscover(home: home));
       await tester.pumpAndSettle();
 
-      expect(find.text('Enable location'), findsNothing);
-      expect(find.text('Turn on location access.'), findsNothing);
+      expect(find.text('Enable location'), findsOneWidget);
+      expect(find.text('Turn on location access.'), findsOneWidget);
     },
   );
 
@@ -132,14 +108,7 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(
-      _wrapDiscover(
-        home: home,
-        locationStatus: const ViewerLocationFeedStatus(
-          availability: ViewerLocationAvailabilityState.available,
-        ),
-      ),
-    );
+    await tester.pumpWidget(_wrapDiscover(home: home));
     await tester.pumpAndSettle();
 
     expect(find.byType(DiscoverGridVideoTile), findsOneWidget);

@@ -619,6 +619,10 @@ class _SelfieVerificationScreenState
       final cameraOutcome = await PermissionService.requestPermission(
         context,
         kind: AppPermissionKind.camera,
+        deniedRationale: PermissionService.defaultDeniedRationale(
+          context,
+          AppPermissionKind.camera,
+        ),
       );
       if (!mounted) return;
       if (cameraOutcome != PermissionRequestOutcome.granted) {
@@ -658,6 +662,11 @@ class _SelfieVerificationScreenState
     final locationOutcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.location,
+      deniedRationale: PermissionDeniedRationale(
+        title: l10n.permissionLocationTitle,
+        message: locationPermissionRequired,
+        allowOpenSettings: true,
+      ),
     );
     if (!mounted) {
       throw StateError(verificationCancelled);

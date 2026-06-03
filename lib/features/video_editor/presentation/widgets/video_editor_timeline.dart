@@ -1338,17 +1338,21 @@ class _AddTrackButton extends StatelessWidget {
       child: Container(
         height: 44,
         alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: fullWidth ? 16 : 10),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white60, size: 24),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
+            Icon(icon, color: Colors.white60, size: fullWidth ? 24 : 22),
+            SizedBox(width: fullWidth ? 12 : 8),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: Colors.white60,
+                  fontSize: fullWidth ? 14 : 13,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

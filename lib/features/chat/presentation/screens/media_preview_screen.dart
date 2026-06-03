@@ -1608,9 +1608,17 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   ? metadata.duration
                   : (_videoControllers[index]?.value.duration ??
                         Duration.zero)),
-        imageBytes: parameters.image.isNotEmpty ? parameters.image : null,
+        imageLayers: parameters.image.isNotEmpty
+            ? [
+                pve.ImageLayer(
+                  image: pve.EditorLayerImage.memory(parameters.image),
+                ),
+              ]
+            : const [],
         blur: parameters.blur,
-        colorMatrixList: parameters.colorFilters,
+        colorFilters: parameters.colorFilters
+            .map((matrix) => pve.ColorFilter(matrix: matrix))
+            .toList(),
         transform: pve.ExportTransform(
           width: cropW & ~1,
           height: cropH & ~1,

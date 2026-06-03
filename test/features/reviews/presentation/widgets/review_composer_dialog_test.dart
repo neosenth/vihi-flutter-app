@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/core/storage/auth_storage.dart';
 import 'package:vihi/features/reviews/data/repositories/reviews_repository.dart';
 import 'package:vihi/features/reviews/domain/entities/review_models.dart';
@@ -129,7 +128,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Iconsax.star_copy).at(3));
+    await tester.tap(find.byIcon(Icons.star_rounded).at(3));
     await tester.enterText(find.byType(TextField), 'Solid work');
     await tester.tap(find.text('Submit review'));
     await tester.pumpAndSettle();

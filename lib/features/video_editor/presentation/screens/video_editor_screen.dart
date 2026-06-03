@@ -1059,14 +1059,21 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       return;
     }
 
-    if (!mounted) return;
-    setState(() => _isExportFlowBusy = true);
-
-    // Show preparing dialog
-    _showPreparingDialog();
-
     String? overlayPath;
     try {
+      if (!mounted) return;
+      setState(() => _isExportFlowBusy = true);
+
+      final canContinue = await widget.callbacks.onBeforeExportRequested(
+        composition,
+      );
+      if (!mounted || !canContinue) {
+        return;
+      }
+
+      // Show preparing dialog
+      _showPreparingDialog();
+
       final tempDir = await getTemporaryDirectory();
       final cacheDir = await getApplicationCacheDirectory();
       final sandboxRoots = [tempDir.path, cacheDir.path];

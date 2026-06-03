@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/repositories/profile_repository.dart';
 
@@ -107,9 +110,39 @@ class _AppNotificationsScreenState
     }
   }
 
-  void _updatePreference(VoidCallback update) {
+  Future<void> _updatePreference(
+    VoidCallback update, {
+    bool enablesPush = false,
+  }) async {
+    if (enablesPush) {
+      final allowed = await _ensureSystemNotificationPermission();
+      if (!allowed || !mounted) return;
+    }
     setState(update);
-    _saveNotificationPreferences();
+    await _saveNotificationPreferences();
+  }
+
+  Future<bool> _ensureSystemNotificationPermission() async {
+    final status = await PermissionService.getStatus(
+      AppPermissionKind.notification,
+    );
+    if (status.hasAccess) return true;
+    if (!mounted) return false;
+
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.notification,
+    );
+    if (!mounted) return false;
+    final granted = outcome == PermissionRequestOutcome.granted;
+    if (!granted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Notifications stay off until permission is enabled.'),
+        ),
+      );
+    }
+    return granted;
   }
 
   @override
@@ -199,9 +232,11 @@ class _AppNotificationsScreenState
                     value: _newGigPostings ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _newGigPostings = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _newGigPostings = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -209,9 +244,11 @@ class _AppNotificationsScreenState
                     value: _quoteStatusUpdates ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _quoteStatusUpdates = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _quoteStatusUpdates = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                 ],
               ),
@@ -225,9 +262,11 @@ class _AppNotificationsScreenState
                     value: _likes ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _likes = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _likes = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -235,9 +274,11 @@ class _AppNotificationsScreenState
                     value: _comments ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _comments = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _comments = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -245,9 +286,11 @@ class _AppNotificationsScreenState
                     value: _mentions ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _mentions = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _mentions = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -255,9 +298,11 @@ class _AppNotificationsScreenState
                     value: _replies ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _replies = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _replies = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -265,9 +310,11 @@ class _AppNotificationsScreenState
                     value: _follows ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _follows = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _follows = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                 ],
               ),
@@ -281,9 +328,11 @@ class _AppNotificationsScreenState
                     value: _directMessages ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _directMessages = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _directMessages = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                 ],
               ),
@@ -297,9 +346,11 @@ class _AppNotificationsScreenState
                     value: _videoUpdates ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _videoUpdates = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _videoUpdates = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                 ],
               ),
@@ -313,9 +364,11 @@ class _AppNotificationsScreenState
                     value: _personalizedOffers ?? false,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _personalizedOffers = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _personalizedOffers = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -323,9 +376,11 @@ class _AppNotificationsScreenState
                     value: _newsletter ?? false,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => _updatePreference(() {
-                            _newsletter = v;
-                          }),
+                        : (v) => unawaited(
+                            _updatePreference(() {
+                              _newsletter = v;
+                            }, enablesPush: v),
+                          ),
                   ),
                 ],
               ),
@@ -394,7 +449,9 @@ class _AppNotificationsScreenState
               child: Switch(
                 value: _pauseAll,
                 onChanged: (v) {
-                  _updatePreference(() => _pauseAll = v);
+                  unawaited(
+                    _updatePreference(() => _pauseAll = v, enablesPush: !v),
+                  );
                 },
                 activeThumbColor: AppColors.primary,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

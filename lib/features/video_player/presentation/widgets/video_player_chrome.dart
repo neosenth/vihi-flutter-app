@@ -22,6 +22,11 @@ import 'video_scrubber.dart';
 
 enum GigPlaybackCtaMode { viewDetails, quoteHistory, quote, unavailable }
 
+const List<Shadow> _kCcButtonTextShadows = <Shadow>[
+  Shadow(color: Color(0x73000000), offset: Offset.zero, blurRadius: 3),
+  Shadow(color: Color(0x40000000), offset: Offset.zero, blurRadius: 8),
+];
+
 GigPlaybackCtaMode resolveGigPlaybackCtaMode({
   required FeedContent video,
   required bool hasGigTarget,
@@ -366,13 +371,7 @@ class _CCButton extends StatelessWidget {
                 color: Colors.white,
                 fontWeight: FontWeight.w800,
                 fontSize: 12,
-                shadows: [
-                  Shadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    offset: const Offset(0, 1),
-                    blurRadius: 4,
-                  ),
-                ],
+                shadows: _kCcButtonTextShadows,
               ),
             ),
           ),

@@ -120,7 +120,7 @@ flutter_launcher_icons:
 
 flutter:
   config:
-    enable-swift-package-manager: true
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
 

@@ -59,6 +59,10 @@ final postLocationLabelResolverProvider = Provider<PostLocationLabelResolver>((
 });
 
 abstract class PostLocationDeviceClient {
+  Future<bool> isLocationServiceEnabled();
+
+  Future<LocationPermission> checkPermission();
+
   Future<LocationAccuracyStatus> getLocationAccuracyStatus();
 
   Future<Position?> getLastKnownPosition();
@@ -78,6 +82,16 @@ abstract class PostLocationDeviceClient {
 }
 
 class GeolocatorPostLocationDeviceClient implements PostLocationDeviceClient {
+  @override
+  Future<bool> isLocationServiceEnabled() {
+    return Geolocator.isLocationServiceEnabled();
+  }
+
+  @override
+  Future<LocationPermission> checkPermission() {
+    return Geolocator.checkPermission();
+  }
+
   @override
   Future<LocationAccuracyStatus> getLocationAccuracyStatus() async {
     try {
@@ -355,6 +369,13 @@ class PostLocationCaptureNotifier extends Notifier<PostLocationCaptureState> {
     final completer = Completer<void>();
     _captureCompleter = completer;
     try {
+      final canUseLocation = await _canUseDeviceLocation();
+      if (!_isTokenCurrent(token)) return;
+      if (!canUseLocation) {
+        state = state.copyWith(started: false, isCapturing: false, error: null);
+        return;
+      }
+
       final accuracyStatus = await _deviceClient.getLocationAccuracyStatus();
       if (!_isTokenCurrent(token)) return;
       state = state.copyWith(permissionAccuracyStatus: accuracyStatus);
@@ -403,6 +424,16 @@ class PostLocationCaptureNotifier extends Notifier<PostLocationCaptureState> {
         }
       }
     } catch (error, stackTrace) {
+      if (_isPermissionDeniedError(error)) {
+        if (_isTokenCurrent(token)) {
+          state = state.copyWith(
+            started: false,
+            isCapturing: false,
+            error: null,
+          );
+        }
+        return;
+      }
       debugPrint(
         'PostLocationCaptureNotifier._runCapture failed: $error\n$stackTrace',
       );
@@ -423,6 +454,23 @@ class PostLocationCaptureNotifier extends Notifier<PostLocationCaptureState> {
         _captureCompleter = null;
       }
     }
+  }
+
+  Future<bool> _canUseDeviceLocation() async {
+    try {
+      final serviceEnabled = await _deviceClient.isLocationServiceEnabled();
+      if (!serviceEnabled) return false;
+      final permission = await _deviceClient.checkPermission();
+      return permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isPermissionDeniedError(Object error) {
+    return error is PermissionDeniedException ||
+        error.toString().toLowerCase().contains('denied');
   }
 
   Future<void> _listenForRefinedFixes(int token) async {

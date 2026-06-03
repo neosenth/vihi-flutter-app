@@ -49,6 +49,8 @@ import UserNotifications
         result(apiKey.isEmpty == false)
       case "getMapsApiKey":
         result(self.mapsApiKey())
+      case "getMapsPlatformHeaders":
+        result(self.mapsPlatformHeaders())
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -130,6 +132,15 @@ import UserNotifications
 
   private func isUsableMapsApiKey(_ value: String) -> Bool {
     return !value.isEmpty && !value.contains("$(")
+  }
+
+  private func mapsPlatformHeaders() -> [String: String] {
+    guard let bundleIdentifier = Bundle.main.bundleIdentifier?
+      .trimmingCharacters(in: .whitespacesAndNewlines),
+      !bundleIdentifier.isEmpty else {
+      return [:]
+    }
+    return ["X-Ios-Bundle-Identifier": bundleIdentifier]
   }
 
   private func bundledDotEnvMapsApiKey() -> String {

@@ -8,7 +8,6 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
-import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../data/feed_creator_cache.dart';
 import '../../data/feed_creator_resolver.dart';
 import '../../data/feed_playback_cache.dart';
@@ -951,17 +950,10 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       List<feedv1.FeedItem> protos;
       bool hasNext;
       if (mode == FeedMode.forYou) {
-        final viewerLocationCoordinator = ref.read(
-          viewerLocationCoordinatorProvider,
-        );
-        await viewerLocationCoordinator.ensureFreshLocationForFeed();
-        final userLocation = viewerLocationCoordinator
-            .freshLocationProtoForFeed();
         if (kDebugMode) debugPrint('[Feed] Calling getForYouFeed...');
         final result = await _feedRepo.getForYouFeed(
           page: 1,
           pageSize: _pageSize,
-          userLocation: userLocation,
         );
         if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
           return;
@@ -986,17 +978,10 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           debugPrint('[Feed] GetForYouFeed success: ${protos.length} videos');
         }
       } else {
-        final viewerLocationCoordinator = ref.read(
-          viewerLocationCoordinatorProvider,
-        );
-        await viewerLocationCoordinator.ensureFreshLocationForFeed();
-        final userLocation = viewerLocationCoordinator
-            .freshLocationProtoForFeed();
         if (kDebugMode) debugPrint('[Feed] Calling getFollowingFeed...');
         final result = await _feedRepo.getFollowingFeed(
           page: 1,
           pageSize: _pageSize,
-          userLocation: userLocation,
         );
         if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
           return;
@@ -1146,13 +1131,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     List<feedv1.FeedItem> protos;
     bool hasNext;
     if (mode == FeedMode.forYou) {
-      final userLocation = ref
-          .read(viewerLocationCoordinatorProvider)
-          .freshLocationProtoForFeed();
       final result = await _feedRepo.getForYouFeed(
         page: state.page,
         pageSize: _pageSize,
-        userLocation: userLocation,
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
@@ -1168,13 +1149,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       protos = response.items;
       hasNext = response.pagination.hasNext || (protos.length >= _pageSize);
     } else {
-      final userLocation = ref
-          .read(viewerLocationCoordinatorProvider)
-          .freshLocationProtoForFeed();
       final result = await _feedRepo.getFollowingFeed(
         page: state.page,
         pageSize: _pageSize,
-        userLocation: userLocation,
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;

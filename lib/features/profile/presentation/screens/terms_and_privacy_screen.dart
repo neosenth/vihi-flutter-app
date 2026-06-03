@@ -259,12 +259,12 @@ class _PrivacyPolicyContent extends StatelessWidget {
         _Section(
           title: '2. Information We Collect',
           body:
-              'We may collect the following types of information:\n\na. Personal Information\nName, phone number, email address\nProfile details (skills, experience, location)\nIdentity verification details (where required)\n\nb. Account & Usage Information\nLogin activity and device information\nInteraction data such as searches, bookings, and messages\n\nc. Payment Information\nTransaction details and payment status',
+              'We may collect the following types of information:\n\na. Personal Information\nName, phone number, email address\nProfile details (skills, experience, location)\nIdentity verification details (where required)\n\nb. Account & Usage Information\nLogin activity and device information\nCoarse IP-derived city or region when precise location is not available\nInteraction data such as searches, bookings, and messages\n\nc. Payment Information\nTransaction details and payment status',
         ),
         _Section(
           title: '3. How We Use Your Information',
           body:
-              'We use your information to:\n• Create and manage user accounts\n• Match clients with service providers\n• Process payments and send transaction updates\n• Improve app functionality and user experience\n• Ensure safety, security, and fraud prevention\n• Communicate important updates, alerts, or support messages',
+              'We use your information to:\n• Create and manage user accounts\n• Match clients with service providers\n• Improve regional discovery results when precise location is not available\n• Process payments and send transaction updates\n• Improve app functionality and user experience\n• Ensure safety, security, and fraud prevention\n• Communicate important updates, alerts, or support messages',
         ),
         _Section(
           title: '4. Sharing of Information',
@@ -280,6 +280,11 @@ class _PrivacyPolicyContent extends StatelessWidget {
           title: '6. User Control & Choices',
           body:
               'You have the right to:\n• Access and update your personal information\n• Delete or deactivate your account\n• Opt out of non-essential notifications',
+        ),
+        _Section(
+          title: '7. IP Geolocation Attribution',
+          body:
+              'Coarse IP geolocation is used only to improve regional discovery when precise location is not available. IP geolocation by DB-IP (https://db-ip.com).',
         ),
         const SizedBox(height: 24),
       ],

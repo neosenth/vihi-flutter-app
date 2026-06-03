@@ -82,11 +82,8 @@ class _ReorderSegmentsScreenState extends State<ReorderSegmentsScreen> {
                           horizontal: horizontalPadding,
                         ),
                         itemCount: _currentSegments.length,
-                        onReorder: (int oldIndex, int newIndex) {
+                        onReorderItem: (int oldIndex, int newIndex) {
                           setState(() {
-                            if (newIndex > oldIndex) {
-                              newIndex -= 1;
-                            }
                             final segment = _currentSegments.removeAt(oldIndex);
                             _currentSegments.insert(newIndex, segment);
                           });

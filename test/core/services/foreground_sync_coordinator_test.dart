@@ -21,7 +21,6 @@ void main() {
     var notificationsCalls = 0;
     var inboxCalls = 0;
     var chatCalls = 0;
-    var viewerLocationCalls = 0;
     final order = <String>[];
     Map<String, String>? lastPushData;
 
@@ -61,12 +60,6 @@ void main() {
             lastPushData = pushData;
           };
         }),
-        viewerLocationForegroundSyncActionProvider.overrideWith((ref) {
-          return () async {
-            viewerLocationCalls++;
-            order.add('viewer_location');
-          };
-        }),
       ],
     );
     addTearDown(container.dispose);
@@ -81,8 +74,7 @@ void main() {
     expect(notificationsCalls, 1);
     expect(inboxCalls, 1);
     expect(chatCalls, 1);
-    expect(viewerLocationCalls, 1);
-    expect(order, ['viewer_location', 'notifications', 'inbox', 'chat']);
+    expect(order, ['notifications', 'inbox', 'chat']);
     expect(lastPushData?['conversation_id'], 'conv-1');
   });
 
@@ -91,7 +83,6 @@ void main() {
     () async {
       var now = DateTime(2026, 3, 26, 12, 30, 0);
       var notificationsCalls = 0;
-      var viewerLocationCalls = 0;
 
       final container = ProviderContainer(
         overrides: [
@@ -121,11 +112,6 @@ void main() {
           activeChatForegroundSyncActionProvider.overrideWith((ref) {
             return ({Map<String, String>? pushData}) async {};
           }),
-          viewerLocationForegroundSyncActionProvider.overrideWith((ref) {
-            return () async {
-              viewerLocationCalls++;
-            };
-          }),
         ],
       );
       addTearDown(container.dispose);
@@ -138,7 +124,6 @@ void main() {
         reason: ForegroundSyncReason.foregroundResume,
       );
       expect(notificationsCalls, 1);
-      expect(viewerLocationCalls, 1);
 
       now = now.add(const Duration(seconds: 10));
       await coordinator.requestForegroundSync(
@@ -146,14 +131,12 @@ void main() {
         pushData: const {'type': 'chat'},
       );
       expect(notificationsCalls, 2);
-      expect(viewerLocationCalls, 2);
 
       now = now.add(const Duration(seconds: 16));
       await coordinator.requestForegroundSync(
         reason: ForegroundSyncReason.foregroundResume,
       );
       expect(notificationsCalls, 3);
-      expect(viewerLocationCalls, 3);
     },
   );
 }

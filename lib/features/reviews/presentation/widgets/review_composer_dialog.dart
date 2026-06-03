@@ -293,12 +293,9 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                     scrollDirection: Axis.horizontal,
                     buildDefaultDragHandles: false,
                     itemCount: _attachments.length,
-                    onReorder: (oldIndex, newIndex) {
+                    onReorderItem: (oldIndex, newIndex) {
                       setState(() {
                         _attachmentsChanged = true;
-                        if (newIndex > oldIndex) {
-                          newIndex -= 1;
-                        }
                         final item = _attachments.removeAt(oldIndex);
                         _attachments.insert(newIndex, item);
                       });

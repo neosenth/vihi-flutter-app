@@ -32,6 +32,9 @@ String? discoverDistanceLabelForSearchResult(
   if (gigTypeIsRemote(video.gigType)) {
     return AppLocalizations.of(context)!.remoteLabel;
   }
+  if (video.gigType.trim().isEmpty) {
+    return null;
+  }
   final distanceKm = video.distanceKm;
   if (distanceKm == null || distanceKm <= 0) {
     return null;
@@ -344,7 +347,7 @@ class DiscoverSearchVideoTile extends StatelessWidget {
     super.key,
     required this.video,
     required this.onTap,
-    this.showDistanceBadge = false,
+    this.showDistanceBadge = true,
     this.showEngagementStats = false,
   });
 

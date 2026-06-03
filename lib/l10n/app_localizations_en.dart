@@ -424,11 +424,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraDisabledMessage =>
-      'Camera access is disabled. Please enable it in Settings to take photos.';
+      'Camera access is disabled. Open Settings, allow Camera for ViHi, then return here to take photos.';
 
   @override
   String get photosDisabledMessage =>
-      'Photo library access is disabled. Please enable it in Settings to select photos.';
+      'Photo library access is disabled. Open Settings, allow Photos for ViHi, then return here to select photos.';
 
   @override
   String get deny => 'Deny';
@@ -607,14 +607,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsDisabledMessage =>
-      'Notifications are disabled. Please enable them in Settings to receive updates.';
+      'Notifications are disabled. Open Settings, allow Notifications for ViHi, then return here to receive updates.';
 
   @override
   String get locationDisabled => 'Location Disabled';
 
   @override
   String get locationDisabledMessage =>
-      'Location access is disabled. Please enable it in Settings to use this feature.';
+      'Location access is disabled. Open Settings, allow Location for ViHi, then return here to use this feature.';
 
   @override
   String get reportUser => 'Report User';
@@ -2026,7 +2026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionMicrophoneBlockedMessage =>
-      'Microphone access is disabled. Please enable it in Settings to record audio.';
+      'Microphone access is disabled. Open Settings, allow Microphone for ViHi, then return here to record audio.';
 
   @override
   String get permissionMicrophoneRequired =>
@@ -2038,7 +2038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
-      'Photo access is turned off. Open Settings to continue browsing your library.';
+      'Photo access is turned off. Open Settings, allow Photos for ViHi, then return here to browse your library.';
 
   @override
   String get mediaPickerNoAlbumsFound => 'No albums found.';
@@ -3194,11 +3194,11 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
 
   @override
   String get cameraDisabledMessage =>
-      'Camera access is disabled. Please enable it in Settings to take photos.';
+      'Camera access is disabled. Open Settings, allow Camera for ViHi, then return here to take photos.';
 
   @override
   String get photosDisabledMessage =>
-      'Photo library access is disabled. Please enable it in Settings to select photos.';
+      'Photo library access is disabled. Open Settings, allow Photos for ViHi, then return here to select photos.';
 
   @override
   String get deny => 'Deny';
@@ -3377,14 +3377,14 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
 
   @override
   String get notificationsDisabledMessage =>
-      'Notifications are disabled. Please enable them in Settings to receive updates.';
+      'Notifications are disabled. Open Settings, allow Notifications for ViHi, then return here to receive updates.';
 
   @override
   String get locationDisabled => 'Location Disabled';
 
   @override
   String get locationDisabledMessage =>
-      'Location access is disabled. Please enable it in Settings to use this feature.';
+      'Location access is disabled. Open Settings, allow Location for ViHi, then return here to use this feature.';
 
   @override
   String get reportUser => 'Report User';
@@ -4796,7 +4796,7 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
 
   @override
   String get permissionMicrophoneBlockedMessage =>
-      'Microphone access is disabled. Please enable it in Settings to record audio.';
+      'Microphone access is disabled. Open Settings, allow Microphone for ViHi, then return here to record audio.';
 
   @override
   String get permissionMicrophoneRequired =>
@@ -4808,7 +4808,7 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
-      'Photo access is turned off. Open Settings to continue browsing your library.';
+      'Photo access is turned off. Open Settings, allow Photos for ViHi, then return here to browse your library.';
 
   @override
   String get mediaPickerNoAlbumsFound => 'No albums found.';

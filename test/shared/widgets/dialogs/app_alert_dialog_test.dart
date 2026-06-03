@@ -53,5 +53,10 @@ void main() {
     final cancelButton = find.widgetWithText(TextButton, 'Not Right Now');
     expect(tester.getSize(confirmButton).height, greaterThan(0));
     expect(tester.getSize(cancelButton).height, greaterThan(0));
+    expect(
+      tester.getTopLeft(cancelButton).dy,
+      greaterThan(tester.getBottomLeft(confirmButton).dy),
+    );
+    expect(tester.getSize(confirmButton).height, 48);
   });
 }

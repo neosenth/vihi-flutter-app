@@ -13,12 +13,14 @@ class _FakePlatformGeocodingClient implements PlatformGeocodingClient {
 
   final Map<String, List<PlatformGeocodingPlacemark>> placemarksByCoordinate;
   final Map<String, List<PlatformGeocodingLocation>> locationsByAddress;
+  int placemarkCallCount = 0;
 
   @override
   Future<List<PlatformGeocodingPlacemark>> placemarkFromCoordinates(
     double latitude,
     double longitude,
   ) async {
+    placemarkCallCount += 1;
     final key =
         '${latitude.toStringAsFixed(5)},${longitude.toStringAsFixed(5)}';
     return placemarksByCoordinate[key] ?? const [];
@@ -68,6 +70,36 @@ void main() {
       expect(capturedUri.queryParameters['key'], 'native-key');
     },
   );
+
+  test('google requests include mobile platform restriction headers', () async {
+    late Map<String, String> capturedHeaders;
+    final client = MockClient((request) async {
+      capturedHeaders = request.headers;
+      return http.Response(
+        jsonEncode({
+          'status': 'OK',
+          'predictions': [
+            {
+              'place_id': 'place_123',
+              'structured_formatting': {'main_text': 'Cafe Example'},
+            },
+          ],
+        }),
+        200,
+      );
+    });
+    final service = GoogleMapsLocationService(
+      httpClient: client,
+      apiKey: 'maps-key',
+      platformHeadersLoader: () async => const {
+        'X-Ios-Bundle-Identifier': 'com.neosenth.vihi',
+      },
+    );
+
+    await service.autocompletePlaces('Cafe');
+
+    expect(capturedHeaders['X-Ios-Bundle-Identifier'], 'com.neosenth.vihi');
+  });
 
   test('reverseGeocode derives locality label and full address', () async {
     final client = MockClient((request) async {
@@ -154,6 +186,38 @@ void main() {
     expect(results.first.latitude, closeTo(12.9716, 0.0001));
     expect(results.first.longitude, closeTo(77.6408, 0.0001));
   });
+
+  test(
+    'nearbyPlaces does not fall back to platform reverse geocoding',
+    () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'status': 'REQUEST_DENIED',
+            'error_message': 'Places API is not enabled',
+          }),
+          200,
+        );
+      });
+      final platform = _FakePlatformGeocodingClient(
+        placemarksByCoordinate: {
+          '12.97160,77.64080': const [
+            PlatformGeocodingPlacemark(name: 'Synthetic place'),
+          ],
+        },
+      );
+      final service = GoogleMapsLocationService(
+        httpClient: client,
+        apiKey: 'maps-key',
+        platformGeocodingClient: platform,
+      );
+
+      final results = await service.nearbyPlaces(12.9716, 77.6408);
+
+      expect(results, isEmpty);
+      expect(platform.placemarkCallCount, 0);
+    },
+  );
 
   test(
     'reverseGeocode falls back to platform placemark when Google fails',

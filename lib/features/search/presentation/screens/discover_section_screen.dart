@@ -6,7 +6,6 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../domain/entities/discover_home_data.dart';
@@ -45,11 +44,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
             );
           }
 
-          final effectiveNotice = _effectiveNotice(
-            context,
-            ref.watch(viewerLocationFeedStatusProvider).availability,
-            sectionState.notice,
-          );
+          final effectiveNotice = _effectiveNotice(sectionState.notice);
 
           if (sectionState.error != null && sectionState.section == null) {
             return _SectionErrorState(
@@ -205,41 +200,8 @@ class DiscoverSectionScreen extends ConsumerWidget {
     );
   }
 
-  DiscoverNoticeData? _effectiveNotice(
-    BuildContext context,
-    ViewerLocationAvailabilityState availability,
-    DiscoverNoticeData? serverNotice,
-  ) {
-    if (availability == ViewerLocationAvailabilityState.permissionDenied) {
-      return DiscoverNoticeData(
-        type:
-            serverNotice?.type ??
-            feedv1
-                .DiscoverHomeNoticeType
-                .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
-        title: context.l10n.locationPermissionNeededTitle,
-        message: context.l10n.locationPermissionNeededMessage,
-      );
-    }
-    if (availability == ViewerLocationAvailabilityState.servicesDisabled) {
-      return DiscoverNoticeData(
-        type:
-            serverNotice?.type ??
-            feedv1
-                .DiscoverHomeNoticeType
-                .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
-        title: context.l10n.locationServiceOffTitle,
-        message: context.l10n.locationServiceOffMessage,
-      );
-    }
-    if (serverNotice?.type ==
-        feedv1
-            .DiscoverHomeNoticeType
-            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION) {
-      return null;
-    }
-    return serverNotice;
-  }
+  DiscoverNoticeData? _effectiveNotice(DiscoverNoticeData? serverNotice) =>
+      serverNotice;
 }
 
 class _SectionEmptyState extends StatelessWidget {

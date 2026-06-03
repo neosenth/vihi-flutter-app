@@ -12,6 +12,10 @@
 .swiftpm/
 migrate_working_dir/
 
+# iOS intentionally uses CocoaPods for Flutter native dependencies.
+ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+ios/Runner.xcworkspace/xcshareddata/swiftpm/
+
 # IntelliJ related
 *.iml
 *.ipr

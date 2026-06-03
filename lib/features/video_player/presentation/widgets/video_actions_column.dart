@@ -5,6 +5,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
+const List<Shadow> _kVideoActionTextShadows = <Shadow>[
+  Shadow(color: Color(0x73000000), offset: Offset.zero, blurRadius: 3),
+  Shadow(color: Color(0x40000000), offset: Offset.zero, blurRadius: 8),
+];
+
 /// Right-side action column (like, comment, share, save) TikTok-style.
 /// When callbacks are null, buttons are shown disabled (greyed, no action).
 class VideoActionsColumn extends StatelessWidget {
@@ -148,18 +153,10 @@ class _ActionButton extends StatelessWidget {
                 transitionBuilder: (child, animation) {
                   return ScaleTransition(scale: animation, child: child);
                 },
-                child: Icon(
-                  effectiveIcon,
+                child: _ShadowedActionIcon(
                   key: ValueKey(effectiveIcon),
+                  icon: effectiveIcon,
                   color: color,
-                  size: 28,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      offset: const Offset(0, 1),
-                      blurRadius: 4,
-                    ),
-                  ],
                 ),
               ),
             ),
@@ -178,13 +175,7 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                     letterSpacing: 0.36,
                     height: 1.0,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        offset: const Offset(0, 1),
-                        blurRadius: 4,
-                      ),
-                    ],
+                    shadows: _kVideoActionTextShadows,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -194,5 +185,95 @@ class _ActionButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _ShadowedActionIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _ShadowedActionIcon({
+    super.key,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 38,
+      height: 38,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _ActionIconShadowPainter(
+                icon: icon,
+                textDirection: Directionality.of(context),
+              ),
+            ),
+          ),
+          Icon(icon, color: color, size: 28),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionIconShadowPainter extends CustomPainter {
+  final IconData icon;
+  final TextDirection textDirection;
+
+  const _ActionIconShadowPainter({
+    required this.icon,
+    required this.textDirection,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          inherit: false,
+          fontFamily: icon.fontFamily,
+          fontFamilyFallback: icon.fontFamilyFallback,
+          package: icon.fontPackage,
+          fontSize: 28,
+          height: 1,
+          foreground: Paint()
+            ..color = Colors.black.withValues(alpha: 0.48)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+        ),
+      ),
+      textDirection: textDirection,
+    )..layout();
+
+    final offset = Offset(
+      (size.width - textPainter.width) / 2,
+      (size.height - textPainter.height) / 2,
+    );
+
+    if (icon.matchTextDirection && textDirection == TextDirection.rtl) {
+      canvas
+        ..save()
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+      textPainter.paint(
+        canvas,
+        Offset(size.width - offset.dx - textPainter.width, offset.dy),
+      );
+      canvas.restore();
+      return;
+    }
+
+    textPainter.paint(canvas, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ActionIconShadowPainter oldDelegate) {
+    return oldDelegate.icon != icon ||
+        oldDelegate.textDirection != textDirection;
   }
 }

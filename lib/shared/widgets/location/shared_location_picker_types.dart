@@ -45,41 +45,62 @@ class SharedLocationPickerArgs {
     required this.mode,
     this.initialSelection,
     this.initialCameraLocation,
+    this.titleOverride,
+    this.confirmActionLabelOverride,
+    this.currentLocationActionLabelOverride,
   });
 
   const SharedLocationPickerArgs.chat({
     this.initialSelection,
     this.initialCameraLocation,
+    this.titleOverride,
+    this.confirmActionLabelOverride,
+    this.currentLocationActionLabelOverride,
   }) : mode = SharedLocationPickerMode.chat;
 
   const SharedLocationPickerArgs.post({
     this.initialSelection,
     this.initialCameraLocation,
+    this.titleOverride,
+    this.confirmActionLabelOverride,
+    this.currentLocationActionLabelOverride,
   }) : mode = SharedLocationPickerMode.post;
 
   final SharedLocationPickerMode mode;
   final SharedLocationPickerSeed? initialSelection;
   final SharedLocationPickerSeed? initialCameraLocation;
+  final String? titleOverride;
+  final String? confirmActionLabelOverride;
+  final String? currentLocationActionLabelOverride;
 
   SharedLocationPickerArgs forMode(SharedLocationPickerMode nextMode) {
     return SharedLocationPickerArgs(
       mode: nextMode,
       initialSelection: initialSelection,
       initialCameraLocation: initialCameraLocation,
+      titleOverride: titleOverride,
+      confirmActionLabelOverride: confirmActionLabelOverride,
+      currentLocationActionLabelOverride: currentLocationActionLabelOverride,
     );
   }
 
-  String get title => mode == SharedLocationPickerMode.chat
-      ? 'Send Location'
-      : 'Select Location';
+  String get title =>
+      titleOverride ??
+      (mode == SharedLocationPickerMode.chat
+          ? 'Send Location'
+          : 'Select Location');
 
-  String get confirmActionLabel => mode == SharedLocationPickerMode.chat
-      ? 'Send Location'
-      : 'Select Location';
+  String get confirmActionLabel =>
+      confirmActionLabelOverride ??
+      (mode == SharedLocationPickerMode.chat
+          ? 'Send This Location'
+          : 'Use This Location');
 
-  String get currentLocationActionLabel => mode == SharedLocationPickerMode.chat
-      ? 'Send your current location'
-      : 'Use current location';
+  String get currentLocationActionLabel =>
+      currentLocationActionLabelOverride ??
+      (mode == SharedLocationPickerMode.chat
+          ? 'Send your current location'
+          : 'Use current location');
 }
 
 @immutable

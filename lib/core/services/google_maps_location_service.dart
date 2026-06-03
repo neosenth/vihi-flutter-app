@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -165,20 +164,26 @@ class GoogleMapsLocationService {
     http.Client? httpClient,
     String? apiKey,
     Future<String> Function()? nativeApiKeyLoader,
+    Future<Map<String, String>> Function()? platformHeadersLoader,
     PlatformGeocodingClient? platformGeocodingClient,
   }) : _httpClient = httpClient ?? http.Client(),
        _configuredApiKey = _configuredMapsApiKey(apiKey),
        _nativeApiKeyLoader =
            nativeApiKeyLoader ?? AppConfigChannel.getMapsApiKey,
+       _platformHeadersLoader =
+           platformHeadersLoader ?? AppConfigChannel.getMapsPlatformHeaders,
        _platformGeocodingClient =
            platformGeocodingClient ?? GeocodingPlatformClient();
 
   final http.Client _httpClient;
   final String _configuredApiKey;
   final Future<String> Function() _nativeApiKeyLoader;
+  final Future<Map<String, String>> Function() _platformHeadersLoader;
   final PlatformGeocodingClient _platformGeocodingClient;
   String? _resolvedApiKey;
+  Map<String, String>? _resolvedPlatformHeaders;
   Future<String>? _apiKeyFuture;
+  Future<Map<String, String>>? _platformHeadersFuture;
 
   bool get isConfigured =>
       _configuredApiKey.isNotEmpty || (_resolvedApiKey?.isNotEmpty ?? false);
@@ -233,7 +238,10 @@ class GoogleMapsLocationService {
       '/maps/api/place/details/json',
       params,
     );
-    final resp = await _httpClient.get(uri);
+    final resp = await _httpClient.get(
+      uri,
+      headers: await _getPlatformHeaders(),
+    );
     if (resp.statusCode != 200) return null;
     final json = jsonDecode(resp.body) as Map<String, dynamic>;
     final status = json['status'] as String?;
@@ -283,13 +291,11 @@ class GoogleMapsLocationService {
     double longitude, {
     int radiusMeters = 1000,
   }) async {
-    final googlePlaces = await _nearbyPlacesWithGoogle(
+    return _nearbyPlacesWithGoogle(
       latitude,
       longitude,
       radiusMeters: radiusMeters,
     );
-    if (googlePlaces.isNotEmpty) return googlePlaces;
-    return _nearbyPlacesWithPlatform(latitude, longitude);
   }
 
   Future<List<GoogleMapsPlaceSuggestion>> _autocompletePlacesWithGoogle(
@@ -314,11 +320,19 @@ class GoogleMapsLocationService {
       '/maps/api/place/autocomplete/json',
       params,
     );
-    final resp = await _httpClient.get(uri);
+    final resp = await _httpClient.get(
+      uri,
+      headers: await _getPlatformHeaders(),
+    );
     if (resp.statusCode != 200) return const [];
     final json = jsonDecode(resp.body) as Map<String, dynamic>;
     final status = json['status'] as String?;
     if (status != 'OK' && status != 'ZERO_RESULTS') {
+      _debugGooglePlacesStatus(
+        operation: 'nearbyPlaces',
+        status: status,
+        errorMessage: json['error_message'] as String?,
+      );
       return const [];
     }
     final predictions = (json['predictions'] as List?) ?? const [];
@@ -402,7 +416,10 @@ class GoogleMapsLocationService {
       'latlng': '$latitude,$longitude',
       'key': apiKey,
     });
-    final resp = await _httpClient.get(uri);
+    final resp = await _httpClient.get(
+      uri,
+      headers: await _getPlatformHeaders(),
+    );
     if (resp.statusCode != 200) return null;
     final json = jsonDecode(resp.body) as Map<String, dynamic>;
     final status = json['status'] as String?;
@@ -448,7 +465,10 @@ class GoogleMapsLocationService {
         'key': apiKey,
       },
     );
-    final resp = await _httpClient.get(uri);
+    final resp = await _httpClient.get(
+      uri,
+      headers: await _getPlatformHeaders(),
+    );
     if (resp.statusCode != 200) return const [];
     final json = jsonDecode(resp.body) as Map<String, dynamic>;
     final status = json['status'] as String?;
@@ -479,53 +499,6 @@ class GoogleMapsLocationService {
         })
         .whereType<GoogleMapsNearbyPlace>()
         .toList(growable: false);
-  }
-
-  Future<List<GoogleMapsNearbyPlace>> _nearbyPlacesWithPlatform(
-    double latitude,
-    double longitude,
-  ) async {
-    try {
-      final samples = _buildNearbyFallbackSamples(latitude, longitude);
-      final placemarks = await Future.wait(
-        samples.map(
-          (sample) => _platformGeocodingClient
-              .placemarkFromCoordinates(sample.latitude, sample.longitude)
-              .then(
-                (results) => (sample: sample, placemark: results.firstOrNull),
-              ),
-        ),
-      );
-      final seen = <String>{};
-      final places = <GoogleMapsNearbyPlace>[];
-      for (final item in placemarks) {
-        final placemark = item.placemark;
-        if (placemark == null) continue;
-        final resolution = _resolutionFromPlacemark(
-          placemark,
-          latitude: item.sample.latitude,
-          longitude: item.sample.longitude,
-        );
-        if (resolution == null) continue;
-        final name = resolution.displayLabel.trim();
-        final address = resolution.fullAddress.trim();
-        if (name.isEmpty && address.isEmpty) continue;
-        final key = '${name.toLowerCase()}|${address.toLowerCase()}';
-        if (seen.contains(key)) continue;
-        seen.add(key);
-        places.add(
-          GoogleMapsNearbyPlace(
-            name: name,
-            address: address,
-            latitude: item.sample.latitude,
-            longitude: item.sample.longitude,
-          ),
-        );
-      }
-      return places;
-    } catch (_) {
-      return const [];
-    }
   }
 
   GoogleMapsPlaceResolution? _resolutionFromGoogleResult(
@@ -674,42 +647,30 @@ class GoogleMapsLocationService {
     return parts.join(', ');
   }
 
-  List<PlatformGeocodingLocation> _buildNearbyFallbackSamples(
-    double latitude,
-    double longitude,
-  ) {
-    const offsetMeters = 180.0;
-    final latOffset = offsetMeters / 111320.0;
-    final lngOffset =
-        offsetMeters /
-        (111320.0 * math.cos(latitude * math.pi / 180).abs().clamp(0.2, 1.0));
-    return [
-      PlatformGeocodingLocation(latitude: latitude, longitude: longitude),
-      PlatformGeocodingLocation(
-        latitude: latitude + latOffset,
-        longitude: longitude,
-      ),
-      PlatformGeocodingLocation(
-        latitude: latitude - latOffset,
-        longitude: longitude,
-      ),
-      PlatformGeocodingLocation(
-        latitude: latitude,
-        longitude: longitude + lngOffset,
-      ),
-      PlatformGeocodingLocation(
-        latitude: latitude,
-        longitude: longitude - lngOffset,
-      ),
-    ];
-  }
-
   String _joinNonEmpty(List<String?> values) {
     return values
         .map((value) => value?.trim() ?? '')
         .where((value) => value.isNotEmpty)
         .join(' ')
         .trim();
+  }
+
+  void _debugGooglePlacesStatus({
+    required String operation,
+    required String? status,
+    required String? errorMessage,
+  }) {
+    if (!kDebugMode) return;
+    final trimmedStatus = status?.trim();
+    final trimmedMessage = errorMessage?.trim();
+    final suffix = trimmedMessage?.isNotEmpty == true
+        ? ' message="$trimmedMessage"'
+        : '';
+    debugPrint(
+      '[GoogleMapsLocationService] $operation returned '
+      'status=${trimmedStatus?.isNotEmpty == true ? trimmedStatus : 'unknown'}'
+      '$suffix',
+    );
   }
 
   String _firstNonEmpty(List<String?> values) {
@@ -739,6 +700,28 @@ class GoogleMapsLocationService {
       _apiKeyFuture = null;
     });
     return _apiKeyFuture!;
+  }
+
+  Future<Map<String, String>> _getPlatformHeaders() {
+    final resolved = _resolvedPlatformHeaders;
+    if (resolved != null) return Future.value(resolved);
+    final pending = _platformHeadersFuture;
+    if (pending != null) return pending;
+    final future = _platformHeadersLoader().then((headers) {
+      final cleaned = <String, String>{};
+      for (final entry in headers.entries) {
+        final key = entry.key.trim();
+        final value = entry.value.trim();
+        if (key.isEmpty || value.isEmpty) continue;
+        cleaned[key] = value;
+      }
+      _resolvedPlatformHeaders = Map.unmodifiable(cleaned);
+      return _resolvedPlatformHeaders!;
+    });
+    _platformHeadersFuture = future.whenComplete(() {
+      _platformHeadersFuture = null;
+    });
+    return _platformHeadersFuture!;
   }
 }
 

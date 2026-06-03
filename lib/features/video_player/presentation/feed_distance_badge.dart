@@ -18,6 +18,9 @@ class FeedDistanceBadge {
 }
 
 FeedDistanceBadge? buildFeedDistanceBadge(FeedContent video) {
+  if (video.gigSummary == null) {
+    return null;
+  }
   if (gigTypeIsRemote(video.gigSummary?.gigType)) {
     return const FeedDistanceBadge.remote();
   }

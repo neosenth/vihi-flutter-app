@@ -925,13 +925,13 @@ abstract class AppLocalizations {
   /// No description provided for @cameraDisabledMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Camera access is disabled. Please enable it in Settings to take photos.'**
+  /// **'Camera access is disabled. Open Settings, allow Camera for ViHi, then return here to take photos.'**
   String get cameraDisabledMessage;
 
   /// No description provided for @photosDisabledMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Photo library access is disabled. Please enable it in Settings to select photos.'**
+  /// **'Photo library access is disabled. Open Settings, allow Photos for ViHi, then return here to select photos.'**
   String get photosDisabledMessage;
 
   /// No description provided for @deny.
@@ -1267,7 +1267,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDisabledMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Notifications are disabled. Please enable them in Settings to receive updates.'**
+  /// **'Notifications are disabled. Open Settings, allow Notifications for ViHi, then return here to receive updates.'**
   String get notificationsDisabledMessage;
 
   /// No description provided for @locationDisabled.
@@ -1279,7 +1279,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationDisabledMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Location access is disabled. Please enable it in Settings to use this feature.'**
+  /// **'Location access is disabled. Open Settings, allow Location for ViHi, then return here to use this feature.'**
   String get locationDisabledMessage;
 
   /// No description provided for @reportUser.
@@ -3811,7 +3811,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionMicrophoneBlockedMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Microphone access is disabled. Please enable it in Settings to record audio.'**
+  /// **'Microphone access is disabled. Open Settings, allow Microphone for ViHi, then return here to record audio.'**
   String get permissionMicrophoneBlockedMessage;
 
   /// No description provided for @permissionMicrophoneRequired.
@@ -3829,7 +3829,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaPickerPermissionBlockedMessage.
   ///
   /// In en_IN, this message translates to:
-  /// **'Photo access is turned off. Open Settings to continue browsing your library.'**
+  /// **'Photo access is turned off. Open Settings, allow Photos for ViHi, then return here to browse your library.'**
   String get mediaPickerPermissionBlockedMessage;
 
   /// No description provided for @mediaPickerNoAlbumsFound.

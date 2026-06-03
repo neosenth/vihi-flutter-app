@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -19,6 +20,8 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+import java.util.Locale
 
 class MainActivity : FlutterActivity() {
   private val configChannelName = "com.neosenth.vihi/app_config"
@@ -111,6 +114,9 @@ class MainActivity : FlutterActivity() {
             } catch (e: Exception) {
               result.success("")
             }
+          }
+          "getMapsPlatformHeaders" -> {
+            result.success(mapsPlatformHeaders())
           }
           else -> result.notImplemented()
         }
@@ -208,6 +214,51 @@ class MainActivity : FlutterActivity() {
           )
         )
       }
+  }
+
+  private fun mapsPlatformHeaders(): Map<String, String> {
+    val headers = mutableMapOf<String, String>()
+    val appPackageName = packageName.trim()
+    if (appPackageName.isNotEmpty()) {
+      headers["X-Android-Package"] = appPackageName
+    }
+    val certSha1 = signingCertificateSha1()
+    if (certSha1.isNotEmpty()) {
+      headers["X-Android-Cert"] = certSha1
+    }
+    return headers
+  }
+
+  private fun signingCertificateSha1(): String {
+    return try {
+      val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val packageInfo = packageManager.getPackageInfo(
+          packageName,
+          PackageManager.GET_SIGNING_CERTIFICATES
+        )
+        val signingInfo = packageInfo.signingInfo ?: return ""
+        if (signingInfo.hasMultipleSigners()) {
+          signingInfo.apkContentsSigners ?: emptyArray()
+        } else {
+          signingInfo.signingCertificateHistory ?: emptyArray()
+        }
+      } else {
+        @Suppress("DEPRECATION")
+        val packageInfo = packageManager.getPackageInfo(
+          packageName,
+          PackageManager.GET_SIGNATURES
+        )
+        @Suppress("DEPRECATION")
+        packageInfo.signatures ?: emptyArray()
+      }
+      val signature = signatures.firstOrNull() ?: return ""
+      val digest = MessageDigest.getInstance("SHA1").digest(signature.toByteArray())
+      digest.joinToString("") { byte ->
+        String.format(Locale.US, "%02x", byte.toInt() and 0xff)
+      }
+    } catch (_: Exception) {
+      ""
+    }
   }
 
   private fun getShareTargets(): List<Map<String, String>> {

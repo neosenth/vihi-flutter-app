@@ -8,6 +8,9 @@ import '../../../core/constants/app_typography.dart';
 /// Shared confirm/cancel alert with consistent styling and optional fade/scale animation.
 /// Use [AppAlert.show] for destructive actions (e.g. block, delete) with [isDestructive] true.
 class AppAlertDialog extends StatelessWidget {
+  static const double _maxWidth = 420;
+  static const double _stackedActionsBreakpoint = 320;
+
   final String title;
   final String message;
   final String confirmLabel;
@@ -85,90 +88,137 @@ class AppAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final typography = context.appTypography;
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.xl,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       ),
       elevation: 0,
       backgroundColor: AppColors.background,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: textTheme.titleLarge?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              message,
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: AppSpacing.sm,
-              overflowAlignment: OverflowBarAlignment.end,
-              overflowSpacing: AppSpacing.sm,
-              children: [
-                if (cancelLabel != null && onCancel != null) ...[
-                  TextButton(
-                    onPressed: onCancel,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, AppSpacing.buttonHeightSmall),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      cancelLabel!,
-                      style: context.appTypography.buttonMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 0),
-                  child: FilledButton(
-                    onPressed: onConfirm,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, AppSpacing.buttonHeightSmall),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      backgroundColor: isDestructive
-                          ? AppColors.error
-                          : AppColors.primary,
-                      foregroundColor: AppColors.textOnPrimary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: AppSpacing.sm,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.buttonRadius,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      confirmLabel,
-                      style: context.appTypography.buttonMedium.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                title,
+                style: typography.h5.copyWith(
+                  color: AppColors.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  height: 1.25,
                 ),
-              ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                message,
+                style: typography.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              _buildActions(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActions(BuildContext context) {
+    final hasCancel = cancelLabel != null && onCancel != null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final shouldStack =
+            hasCancel && constraints.maxWidth < _stackedActionsBreakpoint;
+        if (shouldStack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildConfirmButton(context),
+              const SizedBox(height: AppSpacing.sm),
+              _buildCancelButton(context),
+            ],
+          );
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (hasCancel) ...[
+              _buildCancelButton(context),
+              const SizedBox(width: AppSpacing.md),
+            ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 116),
+              child: _buildConfirmButton(context),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCancelButton(BuildContext context) {
+    return TextButton(
+      onPressed: onCancel,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, AppSpacing.buttonHeight),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: AppColors.textSecondary,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        ),
+      ),
+      child: Text(
+        cancelLabel!,
+        style: context.appTypography.buttonMedium.copyWith(
+          color: AppColors.textSecondary,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConfirmButton(BuildContext context) {
+    return FilledButton(
+      onPressed: onConfirm,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, AppSpacing.buttonHeight),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: isDestructive ? AppColors.error : AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        ),
+      ),
+      child: Text(
+        confirmLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.appTypography.buttonMedium.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

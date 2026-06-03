@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -9,13 +10,16 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_spacing.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
 import '../../../core/services/image_compression_service.dart';
 import '../../../core/services/permission_service.dart';
 import '../vihi_empty_state.dart';
 import '../vihi_button.dart';
+import '../dialogs/app_alert_dialog.dart';
 import 'shared_location_picker_types.dart';
 
 class SharedLocationPickerScreen extends StatefulWidget {
@@ -32,17 +36,23 @@ class _SharedLocationPickerScreenState
     extends State<SharedLocationPickerScreen> {
   static const LatLng _indiaFallback = LatLng(20.5937, 78.9629);
   static const Duration _initialLocationTimeout = Duration(milliseconds: 700);
-  static const double _collapsedSheetSize = 0.12;
-  static const double _defaultSheetSize = 0.35;
+  static const double _defaultSheetSize = 0.38;
   static const double _expandedSheetSize = 0.85;
-  static const double _collapsedThreshold = 0.16;
+  static const double _selectionFooterReserveHeight = 176;
+  static const Duration _mapLookupDebounceDuration = Duration(
+    milliseconds: 550,
+  );
+  static const double _mapLookupMinDistanceMeters = 35;
+  static const int _nearbySearchRadiusMeters = 2000;
 
   GoogleMapController? _map;
   late final TextEditingController _searchController;
+  late final FocusNode _searchFocusNode;
   late final GoogleMapsLocationService _googleMapsLocationService;
   late final String _sessionToken;
   late final DraggableScrollableController _sheetController;
   Timer? _searchDebounce;
+  Timer? _mapLookupDebounce;
 
   bool _mapsKeyOk = false;
   bool _placesKeyOk = false;
@@ -52,10 +62,15 @@ class _SharedLocationPickerScreenState
   bool _isSearching = false;
   bool _isCompleting = false;
   bool _suppressNextCameraIdle = false;
+  bool _sheetExpansionScheduled = false;
+  bool _autoRequestedLocationPermission = false;
+  bool _isRequestingLocationPermission = false;
+  double _sheetPullDownOffset = 0;
+  PermissionAccessStatus _locationPermissionStatus =
+      PermissionAccessStatus.denied;
 
   LatLng _initialTarget = _indiaFallback;
   double _initialZoom = 4;
-  double _sheetExtent = _defaultSheetSize;
 
   LatLng? _selected;
   LatLng? _mapCenter;
@@ -65,29 +80,37 @@ class _SharedLocationPickerScreenState
 
   List<GoogleMapsNearbyPlace> _nearbyPlaces = const [];
   List<GoogleMapsPlaceSuggestion> _searchSuggestions = const [];
+  final Map<String, SharedLocationPickerResult> _selectionResultCache = {};
+  final Map<String, List<GoogleMapsNearbyPlace>> _nearbyPlacesCache = {};
 
   int _nearbyGeneration = 0;
   int _searchGeneration = 0;
   int _resolveGeneration = 0;
+  LatLng? _lastLookupCenter;
+  LatLng? _lastResolvedCenter;
+  LatLng? _lastNearbyCenter;
 
   bool get _isSearchActive => _searchController.text.trim().isNotEmpty;
-  bool get _isSheetCollapsed => _sheetExtent <= _collapsedThreshold;
+  bool get _isSearchMode => _searchFocusNode.hasFocus || _isSearchActive;
 
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    _searchFocusNode = FocusNode();
+    _searchFocusNode.addListener(_handleSearchFocusChanged);
     _googleMapsLocationService = GoogleMapsLocationService();
     _sessionToken = const Uuid().v4();
     _sheetController = DraggableScrollableController();
-    _sheetController.addListener(_handleSheetExtentChanged);
     _bootstrap();
   }
 
   @override
   void dispose() {
     _searchDebounce?.cancel();
-    _sheetController.removeListener(_handleSheetExtentChanged);
+    _mapLookupDebounce?.cancel();
+    _searchFocusNode.removeListener(_handleSearchFocusChanged);
+    _searchFocusNode.dispose();
     _searchController.dispose();
     _googleMapsLocationService.dispose();
     super.dispose();
@@ -116,6 +139,12 @@ class _SharedLocationPickerScreenState
 
     if (initialState.shouldPrefetch) {
       unawaited(_refreshSelectionAndNearby(initialState.target));
+    }
+
+    if (mapsConfigured &&
+        widget.args.initialSelection == null &&
+        widget.args.initialCameraLocation == null) {
+      unawaited(_autoRequestCurrentLocation());
     }
   }
 
@@ -163,12 +192,122 @@ class _SharedLocationPickerScreenState
     );
   }
 
-  void _handleSheetExtentChanged() {
-    if (!_sheetController.isAttached || !mounted) return;
-    final nextExtent = _sheetController.size;
-    if ((nextExtent - _sheetExtent).abs() < 0.005) return;
-    setState(() {
-      _sheetExtent = nextExtent;
+  void _handleSearchFocusChanged() {
+    if (!mounted) return;
+    if (_searchFocusNode.hasFocus) {
+      _expandSheetForSearch();
+    }
+    setState(() {});
+  }
+
+  void _handleSheetDragUpdate(DragUpdateDetails details) {
+    if (!_sheetController.isAttached) return;
+    final height = MediaQuery.sizeOf(context).height;
+    if (height <= 0) return;
+    final delta = details.primaryDelta ?? details.delta.dy;
+
+    final isPullingBelowNormal =
+        _sheetPullDownOffset > 0 ||
+        (delta > 0 && _sheetController.size <= _defaultSheetSize + 0.005);
+    if (isPullingBelowNormal) {
+      final nextOffset = (_sheetPullDownOffset + delta * 0.35).clamp(0.0, 28.0);
+      if ((nextOffset - _sheetPullDownOffset).abs() > 0.2) {
+        setState(() => _sheetPullDownOffset = nextOffset);
+      }
+      if (nextOffset > 0 || delta > 0) return;
+    }
+
+    final nextSize = (_sheetController.size - delta / height).clamp(
+      _defaultSheetSize,
+      _expandedSheetSize,
+    );
+    _sheetController.jumpTo(nextSize);
+  }
+
+  void _handleSheetDragEnd(DragEndDetails details) {
+    if (!_sheetController.isAttached) return;
+    if (_sheetPullDownOffset > 0) {
+      setState(() => _sheetPullDownOffset = 0);
+    }
+    final velocity = details.primaryVelocity ?? 0;
+    final currentSize = _sheetController.size;
+    const snapSizes = <double>[_defaultSheetSize, _expandedSheetSize];
+
+    double target = snapSizes.first;
+    if (velocity < -500) {
+      target = snapSizes.firstWhere(
+        (size) => size > currentSize + 0.02,
+        orElse: () => _expandedSheetSize,
+      );
+    } else if (velocity > 500) {
+      target = snapSizes.lastWhere(
+        (size) => size < currentSize - 0.02,
+        orElse: () => _defaultSheetSize,
+      );
+    } else {
+      target = snapSizes.reduce((best, size) {
+        final bestDistance = (best - currentSize).abs();
+        final sizeDistance = (size - currentSize).abs();
+        return sizeDistance < bestDistance ? size : best;
+      });
+    }
+
+    unawaited(
+      _sheetController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  void _scheduleKeyboardSheetExpansion(bool keyboardVisible) {
+    if (!keyboardVisible || !_isSearchMode) {
+      _sheetExpansionScheduled = false;
+      return;
+    }
+    _expandSheetForSearch();
+  }
+
+  void _expandSheetForSearch() {
+    _scheduleSheetExpansion(_expandedSheetSize, requireSearchMode: true);
+  }
+
+  void _scheduleSheetExpansion(
+    double targetSize, {
+    bool requireSearchMode = false,
+  }) {
+    if (_sheetExpansionScheduled) return;
+    _sheetExpansionScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sheetExpansionScheduled = false;
+      if (!mounted || !_sheetController.isAttached) return;
+      if (requireSearchMode && !_isSearchMode) return;
+      final target = targetSize
+          .clamp(_defaultSheetSize, _expandedSheetSize)
+          .toDouble();
+      if ((_sheetController.size - target).abs() < 0.01) return;
+      unawaited(
+        _sheetController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    });
+  }
+
+  void _scheduleMapLookup(LatLng center, {bool force = false}) {
+    _mapLookupDebounce?.cancel();
+    if (!force &&
+        _lastLookupCenter != null &&
+        _distanceMeters(_lastLookupCenter!, center) <
+            _mapLookupMinDistanceMeters) {
+      return;
+    }
+    _mapLookupDebounce = Timer(_mapLookupDebounceDuration, () {
+      _lastLookupCenter = center;
+      unawaited(_refreshSelectionAndNearby(center));
     });
   }
 
@@ -178,6 +317,33 @@ class _SharedLocationPickerScreenState
       if (!_isSearchActive) _loadNearbyPlaces(target),
     ]);
   }
+
+  String _selectionCacheKey(LatLng center) {
+    return '${center.latitude.toStringAsFixed(4)},'
+        '${center.longitude.toStringAsFixed(4)}';
+  }
+
+  String _nearbyCacheKey(LatLng center) {
+    return '${center.latitude.toStringAsFixed(3)},'
+        '${center.longitude.toStringAsFixed(3)}';
+  }
+
+  double _distanceMeters(LatLng a, LatLng b) {
+    const earthRadiusMeters = 6371000.0;
+    final dLat = _degreesToRadians(b.latitude - a.latitude);
+    final dLng = _degreesToRadians(b.longitude - a.longitude);
+    final lat1 = _degreesToRadians(a.latitude);
+    final lat2 = _degreesToRadians(b.latitude);
+    final h =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
+    return earthRadiusMeters * 2 * math.atan2(math.sqrt(h), math.sqrt(1 - h));
+  }
+
+  double _degreesToRadians(double degrees) => degrees * math.pi / 180;
 
   void _onSearchChanged(String rawValue) {
     _searchDebounce?.cancel();
@@ -192,11 +358,12 @@ class _SharedLocationPickerScreenState
       });
       final center = _mapCenter ?? _selected;
       if (center != null) {
-        unawaited(_loadNearbyPlaces(center));
+        _scheduleMapLookup(center, force: true);
       }
       return;
     }
 
+    _expandSheetForSearch();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () async {
       final generation = ++_searchGeneration;
       setState(() {
@@ -219,6 +386,24 @@ class _SharedLocationPickerScreenState
 
   Future<void> _loadNearbyPlaces(LatLng center) async {
     if (!_placesKeyOk) return;
+    if (_lastNearbyCenter != null &&
+        _distanceMeters(_lastNearbyCenter!, center) <
+            _mapLookupMinDistanceMeters &&
+        _nearbyPlaces.isNotEmpty) {
+      return;
+    }
+    final cacheKey = _nearbyCacheKey(center);
+    final cachedPlaces = _nearbyPlacesCache[cacheKey];
+    if (cachedPlaces != null) {
+      _lastNearbyCenter = center;
+      if (!mounted || _isSearchActive) return;
+      setState(() {
+        _nearbyPlaces = cachedPlaces;
+        _isLoadingNearby = false;
+      });
+      return;
+    }
+
     final generation = ++_nearbyGeneration;
     setState(() {
       _isLoadingNearby = true;
@@ -226,13 +411,13 @@ class _SharedLocationPickerScreenState
     final places = await _googleMapsLocationService.nearbyPlaces(
       center.latitude,
       center.longitude,
+      radiusMeters: _nearbySearchRadiusMeters,
     );
     if (!mounted || generation != _nearbyGeneration || _isSearchActive) return;
-    final resolvedPlaces = places.isNotEmpty
-        ? places
-        : <GoogleMapsNearbyPlace>[_buildPinnedFallbackPlace(center)];
+    _nearbyPlacesCache[cacheKey] = places;
+    _lastNearbyCenter = center;
     setState(() {
-      _nearbyPlaces = resolvedPlaces;
+      _nearbyPlaces = places;
       _isLoadingNearby = false;
     });
   }
@@ -242,6 +427,35 @@ class _SharedLocationPickerScreenState
     bool updateCurrentLocationAddress = false,
   }) async {
     if (!_placesKeyOk) return;
+    final cacheKey = _selectionCacheKey(center);
+    final cachedResult = _selectionResultCache[cacheKey];
+    if (cachedResult != null) {
+      _lastResolvedCenter = center;
+      setState(() {
+        _selected = center;
+        _mapCenter = center;
+        _selectedResult = cachedResult;
+        _isResolvingSelection = false;
+        _selectionError = null;
+        if (updateCurrentLocationAddress ||
+            (_currentLocationAddress?.trim().isEmpty ?? true)) {
+          _currentLocationAddress = cachedResult.preciseDisplayLabel;
+        }
+      });
+      return;
+    }
+
+    if (_lastResolvedCenter != null &&
+        _distanceMeters(_lastResolvedCenter!, center) <
+            _mapLookupMinDistanceMeters &&
+        _selectedResult != null) {
+      setState(() {
+        _selected = center;
+        _mapCenter = center;
+      });
+      return;
+    }
+
     final generation = ++_resolveGeneration;
     setState(() {
       _selected = center;
@@ -266,6 +480,8 @@ class _SharedLocationPickerScreenState
           latitude: center.latitude,
           longitude: center.longitude,
         );
+    _selectionResultCache[cacheKey] = result;
+    _lastResolvedCenter = center;
 
     setState(() {
       _selectedResult = result;
@@ -278,26 +494,103 @@ class _SharedLocationPickerScreenState
     });
   }
 
-  Future<void> _handleMapCurrentLocation() async {
-    final outcome = await PermissionService.requestPermission(
-      context,
-      kind: AppPermissionKind.location,
-    );
-    if (!mounted || outcome != PermissionRequestOutcome.granted) {
+  Future<void> _autoRequestCurrentLocation() async {
+    if (_autoRequestedLocationPermission ||
+        _isRequestingLocationPermission ||
+        PermissionService.isRequestInFlight) {
       return;
     }
+    final allowed = await _ensureLocationPermission(auto: true);
+    if (!mounted || !allowed) return;
     await _updateFromCurrentLocation(completeSelection: false);
   }
 
+  Future<void> _handleMapCurrentLocation() async {
+    await _requestCurrentLocation(completeSelection: false);
+  }
+
   Future<void> _handleCurrentLocationAction() async {
-    final outcome = await PermissionService.requestPermission(
-      context,
-      kind: AppPermissionKind.location,
+    await _requestCurrentLocation(completeSelection: true);
+  }
+
+  Future<void> _requestCurrentLocation({
+    required bool completeSelection,
+  }) async {
+    final allowed = await _ensureLocationPermission(auto: false);
+    if (!mounted || !allowed) return;
+    await _updateFromCurrentLocation(completeSelection: completeSelection);
+  }
+
+  Future<bool> _ensureLocationPermission({required bool auto}) async {
+    if (_isRequestingLocationPermission) return false;
+
+    final currentStatus = await PermissionService.getStatus(
+      AppPermissionKind.location,
     );
-    if (!mounted || outcome != PermissionRequestOutcome.granted) {
-      return;
+    if (!mounted) return false;
+
+    setState(() {
+      _locationPermissionStatus = currentStatus;
+      if (!currentStatus.hasAccess) {
+        _autoRequestedLocationPermission = true;
+      }
+    });
+
+    if (currentStatus.hasAccess) return true;
+
+    if (currentStatus.isBlocked) {
+      if (!auto) {
+        await _showLocationSettingsDialog();
+        if (!mounted) return false;
+        final latestStatus = await PermissionService.getStatus(
+          AppPermissionKind.location,
+        );
+        if (!mounted) return false;
+        setState(() => _locationPermissionStatus = latestStatus);
+        return latestStatus.hasAccess;
+      }
+      return false;
     }
-    await _updateFromCurrentLocation(completeSelection: true);
+
+    if (PermissionService.isRequestInFlight) return false;
+
+    setState(() => _isRequestingLocationPermission = true);
+    PermissionRequestOutcome outcome = PermissionRequestOutcome.denied;
+    try {
+      outcome = await PermissionService.requestPermission(
+        context,
+        kind: AppPermissionKind.location,
+        deniedRationale: null,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isRequestingLocationPermission = false);
+      }
+    }
+
+    if (!mounted) return false;
+    final latestStatus = await PermissionService.getStatus(
+      AppPermissionKind.location,
+    );
+    if (!mounted) return false;
+    setState(() => _locationPermissionStatus = latestStatus);
+    return outcome == PermissionRequestOutcome.granted ||
+        latestStatus.hasAccess;
+  }
+
+  Future<void> _showLocationSettingsDialog() async {
+    if (!mounted) return;
+    final openSettings = await AppAlertDialog.show(
+      context,
+      title: 'Turn on location access',
+      message:
+          'To jump to your current location, open Settings and allow Location for ViHi. Then return here and tap the current-location button again.',
+      confirmLabel: context.l10n.openSettings,
+      cancelLabel: context.l10n.cancel,
+      barrierDismissible: true,
+    );
+    if (!mounted || !openSettings) return;
+    await PermissionService.openSettings();
   }
 
   Future<void> _updateFromCurrentLocation({
@@ -389,52 +682,21 @@ class _SharedLocationPickerScreenState
       return;
     }
 
-    setState(() {
-      _selected = LatLng(result.latitude, result.longitude);
-      _mapCenter = LatLng(result.latitude, result.longitude);
-      _selectedResult = result;
-      _currentLocationAddress ??= result.preciseDisplayLabel;
-    });
-    await _completeSelection(result);
+    await _previewSelection(result, clearSearch: true);
   }
 
   Future<void> _selectNearbyPlace(GoogleMapsNearbyPlace place) async {
     if (_isCompleting) return;
 
-    GoogleMapsPlaceResolution? details;
-    if (place.placeId != null && place.placeId!.isNotEmpty) {
-      details = await _googleMapsLocationService.getPlaceDetails(
-        place.placeId!,
-        sessionToken: _sessionToken,
-      );
-    }
-    details ??= await _googleMapsLocationService.reverseGeocode(
-      place.latitude,
-      place.longitude,
+    final result = _buildFallbackResult(
+      latitude: place.latitude,
+      longitude: place.longitude,
+      fallbackLabel: place.summaryLabel,
+      fallbackFullAddress: place.address,
+      placeId: place.placeId,
     );
 
-    final result =
-        _resultFromResolution(
-          details,
-          latitude: details?.latitude ?? place.latitude,
-          longitude: details?.longitude ?? place.longitude,
-          fallbackLabel: place.summaryLabel,
-          fallbackFullAddress: place.address,
-        ) ??
-        _buildFallbackResult(
-          latitude: place.latitude,
-          longitude: place.longitude,
-          fallbackLabel: place.summaryLabel,
-          fallbackFullAddress: place.address,
-          placeId: place.placeId,
-        );
-
-    setState(() {
-      _selected = LatLng(result.latitude, result.longitude);
-      _mapCenter = LatLng(result.latitude, result.longitude);
-      _selectedResult = result;
-    });
-    await _completeSelection(result);
+    await _previewSelection(result);
   }
 
   Future<void> _completeManualSelection() async {
@@ -479,6 +741,46 @@ class _SharedLocationPickerScreenState
     }
     await _map?.animateCamera(CameraUpdate.newLatLngZoom(target, zoom));
     await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+
+  Future<void> _previewSelection(
+    SharedLocationPickerResult result, {
+    bool clearSearch = false,
+  }) async {
+    FocusScope.of(context).unfocus();
+    _searchDebounce?.cancel();
+    final target = LatLng(result.latitude, result.longitude);
+    if (clearSearch) {
+      _searchController.clear();
+    }
+    setState(() {
+      if (clearSearch) {
+        _searchSuggestions = const [];
+        _isSearching = false;
+      }
+      _selected = target;
+      _mapCenter = target;
+      _selectedResult = result;
+      _selectionError = null;
+      _isResolvingSelection = false;
+      _currentLocationAddress ??= result.preciseDisplayLabel;
+    });
+    await _animateCameraTo(target, zoom: 17, suppressNextIdle: true);
+    if (!mounted) return;
+    if (!_isSearchActive) {
+      unawaited(_loadNearbyPlaces(target));
+    }
+    await _settleSheetAfterPreview();
+  }
+
+  Future<void> _settleSheetAfterPreview() async {
+    if (!_sheetController.isAttached) return;
+    if (_sheetController.size <= _defaultSheetSize + 0.02) return;
+    await _sheetController.animateTo(
+      _defaultSheetSize,
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Future<String?> _createSnapshotJpegPath() async {
@@ -566,19 +868,6 @@ class _SharedLocationPickerScreenState
     );
   }
 
-  GoogleMapsNearbyPlace _buildPinnedFallbackPlace(LatLng center) {
-    final fallback = _buildFallbackResult(
-      latitude: center.latitude,
-      longitude: center.longitude,
-    );
-    return GoogleMapsNearbyPlace(
-      name: 'Pinned location',
-      address: fallback.preciseDisplayLabel,
-      latitude: center.latitude,
-      longitude: center.longitude,
-    );
-  }
-
   String _preferredDisplayLabel({
     required String localityLabel,
     required String fullAddress,
@@ -607,63 +896,6 @@ class _SharedLocationPickerScreenState
 
   String _formatCoordinateLabel(double latitude, double longitude) {
     return '${latitude.toStringAsFixed(5)}, ${longitude.toStringAsFixed(5)}';
-  }
-
-  _SheetSummary _buildCollapsedSummary() {
-    if (_isSearchActive) {
-      if (_isSearching) {
-        return const _SheetSummary(
-          title: 'Searching...',
-          subtitle: 'Looking for matching places',
-          icon: Iconsax.search_normal_1,
-        );
-      }
-      if (_searchSuggestions.isNotEmpty) {
-        final first = _searchSuggestions.first;
-        return _SheetSummary(
-          title: first.primaryText,
-          subtitle: first.secondaryText.isNotEmpty
-              ? first.secondaryText
-              : 'Tap to select this result',
-          icon: Iconsax.search_normal_1,
-          onTap: () => _selectSearchSuggestion(first),
-        );
-      }
-      return const _SheetSummary(
-        title: 'No results found',
-        subtitle: 'Try a different search term',
-        icon: Iconsax.search_normal_1,
-      );
-    }
-
-    if (_nearbyPlaces.isNotEmpty) {
-      final first = _nearbyPlaces.first;
-      return _SheetSummary(
-        title: first.summaryLabel,
-        subtitle: first.address.trim().isNotEmpty
-            ? first.address
-            : 'Tap to select this nearby place',
-        icon: Iconsax.location,
-        onTap: () => _selectNearbyPlace(first),
-      );
-    }
-
-    if (_isLoadingNearby) {
-      return const _SheetSummary(
-        title: 'Loading nearby places',
-        subtitle: 'Looking around this area',
-        icon: Iconsax.location,
-      );
-    }
-
-    return _SheetSummary(
-      title: widget.args.currentLocationActionLabel,
-      subtitle: (_currentLocationAddress?.trim().isNotEmpty ?? false)
-          ? _currentLocationAddress!.trim()
-          : 'Use your device location',
-      icon: Iconsax.record,
-      onTap: _handleCurrentLocationAction,
-    );
   }
 
   List<Widget> _buildExpandedRows() {
@@ -773,88 +1005,91 @@ class _SharedLocationPickerScreenState
     );
   }
 
-  Widget _buildCollapsedPeek() {
-    final summary = _buildCollapsedSummary();
-    final row = ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: Icon(summary.icon, color: AppColors.primary, size: 20),
-      title: Text(
-        summary.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-      ),
-      subtitle: Text(
-        summary.subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: Colors.black45),
-      ),
-      onTap: _isCompleting ? null : summary.onTap,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            _isSearchActive ? 'Search results' : 'Nearby places',
-            style: const TextStyle(
-              color: Colors.black54,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-            ),
-          ),
-          row,
-        ],
-      ),
+  Widget _buildExpandedSheet(
+    ScrollController scrollController, {
+    required bool isKeyboardVisible,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (isKeyboardVisible || constraints.maxHeight < 280) {
+          return _buildScrollableExpandedSheet(
+            scrollController,
+            isKeyboardVisible: isKeyboardVisible,
+          );
+        }
+        return _buildFixedExpandedSheet(
+          scrollController,
+          isKeyboardVisible: isKeyboardVisible,
+        );
+      },
     );
   }
 
-  Widget _buildExpandedSheet(ScrollController scrollController) {
-    final selectedLabel =
-        _selectedResult?.labelForMode(widget.args.mode).trim() ?? '';
-    final helperText =
-        _selectionError ??
-        (_isResolvingSelection
-            ? 'Resolving this location...'
-            : (_selectedResult != null && !_selectedResult!.hasResolvedAddress)
-            ? 'Address is still unavailable. We will use this pin with precise coordinates.'
-            : selectedLabel.isNotEmpty
-            ? selectedLabel
-            : 'Move the map to choose a location');
+  double _selectionFooterReserve({required bool isKeyboardVisible}) {
+    if (isKeyboardVisible) return 0;
+    return _selectionFooterReserveHeight +
+        MediaQuery.viewPaddingOf(context).bottom;
+  }
+
+  Widget _buildScrollableExpandedSheet(
+    ScrollController scrollController, {
+    required bool isKeyboardVisible,
+  }) {
+    final bottomSafeInset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottomPadding =
+        16.0 +
+        (isKeyboardVisible ? bottomSafeInset : 0.0) +
+        _selectionFooterReserve(isKeyboardVisible: isKeyboardVisible);
+    final rows = _buildExpandedRows();
+
+    return CustomScrollView(
+      controller: scrollController,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16, 10, 16, bottomPadding),
+          sliver: SliverList.list(
+            children: [
+              _buildSheetDragHandle(),
+              const SizedBox(height: 6),
+              Text(
+                _isSearchActive ? 'Search results' : 'Nearby places',
+                style: const TextStyle(
+                  color: Colors.black54,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...rows,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFixedExpandedSheet(
+    ScrollController scrollController, {
+    required bool isKeyboardVisible,
+  }) {
+    final bottomSafeInset = MediaQuery.viewPaddingOf(context).bottom;
+    final listBottomPadding =
+        8.0 + _selectionFooterReserve(isKeyboardVisible: isKeyboardVisible);
     final rows = _buildExpandedRows();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        16 + (isKeyboardVisible ? bottomSafeInset : 0),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
+          _buildSheetDragHandle(),
+          const SizedBox(height: 6),
           Text(
             _isSearchActive ? 'Search results' : 'Nearby places',
             style: const TextStyle(
@@ -867,31 +1102,164 @@ class _SharedLocationPickerScreenState
           Expanded(
             child: CustomScrollView(
               controller: scrollController,
-              slivers: [SliverToBoxAdapter(child: Column(children: rows))],
+              slivers: [
+                SliverToBoxAdapter(child: Column(children: rows)),
+                SliverPadding(
+                  padding: EdgeInsets.only(bottom: listBottomPadding),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            helperText,
-            style: TextStyle(
-              color: _selectionError == null ? Colors.black54 : Colors.red,
-              fontSize: 12,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 10),
-          VihiButton(
-            text: widget.args.confirmActionLabel,
-            isLoading: _isCompleting,
-            onPressed:
-                (_selectedResult == null ||
-                    _isResolvingSelection ||
-                    _isCompleting)
-                ? null
-                : _completeManualSelection,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSheetDragHandle() {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: _handleSheetDragUpdate,
+      onVerticalDragEnd: _handleSheetDragEnd,
+      child: SizedBox(
+        height: 22,
+        child: Center(
+          child: Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectionFooter() {
+    final result = _selectedResult;
+    final selectedLabel = result?.labelForMode(widget.args.mode).trim() ?? '';
+    final preciseLabel = result?.preciseDisplayLabel.trim() ?? '';
+    final hasResolvedAddress = result?.hasResolvedAddress ?? false;
+
+    final footerTitle = _selectionError != null
+        ? 'Location needs attention'
+        : _isResolvingSelection
+        ? 'Resolving location...'
+        : selectedLabel.isNotEmpty
+        ? selectedLabel
+        : 'Move the map to choose a location';
+
+    final footerSubtitle =
+        _selectionError ??
+        (_isResolvingSelection
+            ? 'Getting the address for this pin.'
+            : result == null
+            ? 'Search, use the map, or drop a pin manually.'
+            : !hasResolvedAddress
+            ? 'We will use this pin with precise coordinates.'
+            : preciseLabel.isNotEmpty && preciseLabel != selectedLabel
+            ? preciseLabel
+            : 'Ready to use this pin.');
+
+    final canConfirm =
+        result != null && !_isResolvingSelection && !_isCompleting;
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: Material(
+        color: Colors.white,
+        elevation: 18,
+        shadowColor: Colors.black.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.divider.withValues(alpha: 0.85),
+            ),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Iconsax.location,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Selected',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            footerTitle,
+                            style: TextStyle(
+                              color: _selectionError == null
+                                  ? AppColors.textPrimary
+                                  : AppColors.error,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            footerSubtitle,
+                            style: TextStyle(
+                              color: _selectionError == null
+                                  ? AppColors.textSecondary
+                                  : AppColors.error,
+                              fontSize: 12,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: AppSpacing.buttonHeight,
+                  child: VihiButton(
+                    text: widget.args.confirmActionLabel,
+                    isLoading: _isCompleting,
+                    onPressed: canConfirm ? _completeManualSelection : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -923,6 +1291,9 @@ class _SharedLocationPickerScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+    _scheduleKeyboardSheetExpansion(isKeyboardVisible);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -957,7 +1328,7 @@ class _SharedLocationPickerScreenState
                         onMapCreated: (controller) {
                           _map = controller;
                         },
-                        myLocationEnabled: true,
+                        myLocationEnabled: _locationPermissionStatus.hasAccess,
                         myLocationButtonEnabled: false,
                         markers: const {},
                         onTap: (_) {
@@ -973,10 +1344,7 @@ class _SharedLocationPickerScreenState
                           }
                           final center = _mapCenter ?? _selected;
                           if (center == null) return;
-                          unawaited(_resolveSelectionForCenter(center));
-                          if (!_isSearchActive) {
-                            unawaited(_loadNearbyPlaces(center));
-                          }
+                          _scheduleMapLookup(center);
                         },
                       )
                     : _buildMapsNotConfigured(),
@@ -1011,7 +1379,9 @@ class _SharedLocationPickerScreenState
                     ),
                     child: TextField(
                       controller: _searchController,
+                      focusNode: _searchFocusNode,
                       enabled: _placesKeyOk,
+                      onTap: _expandSheetForSearch,
                       onChanged: _onSearchChanged,
                       decoration: InputDecoration(
                         hintText: 'Search or enter an address',
@@ -1098,44 +1468,58 @@ class _SharedLocationPickerScreenState
                     ),
                   ),
                 if (_mapsKeyOk)
-                  DraggableScrollableSheet(
-                    controller: _sheetController,
-                    initialChildSize: _defaultSheetSize,
-                    minChildSize: _collapsedSheetSize,
-                    maxChildSize: _expandedSheetSize,
-                    snap: true,
-                    snapSizes: const [
-                      _collapsedSheetSize,
-                      _defaultSheetSize,
-                      _expandedSheetSize,
-                    ],
-                    builder: (context, scrollController) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(24),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 10,
-                              offset: Offset(0, -5),
+                  Positioned.fill(
+                    child: AnimatedContainer(
+                      duration: _sheetPullDownOffset == 0
+                          ? const Duration(milliseconds: 220)
+                          : Duration.zero,
+                      curve: Curves.easeOutBack,
+                      transform: Matrix4.translationValues(
+                        0,
+                        _sheetPullDownOffset,
+                        0,
+                      ),
+                      child: DraggableScrollableSheet(
+                        controller: _sheetController,
+                        initialChildSize: _defaultSheetSize,
+                        minChildSize: _defaultSheetSize,
+                        maxChildSize: _expandedSheetSize,
+                        snap: true,
+                        snapSizes: const [
+                          _defaultSheetSize,
+                          _expandedSheetSize,
+                        ],
+                        builder: (context, scrollController) {
+                          return Material(
+                            color: Colors.white,
+                            elevation: 10,
+                            shadowColor: Colors.black26,
+                            clipBehavior: Clip.antiAlias,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(24),
                             ),
-                          ],
-                        ),
-                        child: _isSheetCollapsed
-                            ? CustomScrollView(
-                                controller: scrollController,
-                                slivers: [
-                                  SliverToBoxAdapter(
-                                    child: _buildCollapsedPeek(),
-                                  ),
-                                ],
-                              )
-                            : _buildExpandedSheet(scrollController),
-                      );
-                    },
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
+                              ),
+                              child: _buildExpandedSheet(
+                                scrollController,
+                                isKeyboardVisible: isKeyboardVisible,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                if (_mapsKeyOk && !isKeyboardVisible)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _buildSelectionFooter(),
                   ),
               ],
             ),
@@ -1176,18 +1560,4 @@ class _InitialPickerState {
   final double zoom;
   final SharedLocationPickerResult? result;
   final bool shouldPrefetch;
-}
-
-class _SheetSummary {
-  const _SheetSummary({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback? onTap;
 }

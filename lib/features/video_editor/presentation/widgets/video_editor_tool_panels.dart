@@ -1697,6 +1697,10 @@ Future<void> showVoiceRecordSheet(
   final permissionOutcome = await PermissionService.requestPermission(
     context,
     kind: AppPermissionKind.microphone,
+    deniedRationale: PermissionService.defaultDeniedRationale(
+      context,
+      AppPermissionKind.microphone,
+    ),
   );
   if (!context.mounted ||
       permissionOutcome != PermissionRequestOutcome.granted) {

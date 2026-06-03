@@ -11,7 +11,6 @@ import '../../features/chat/presentation/providers/inbox_state_notifier.dart';
 import '../router/chat_route_args.dart';
 import '../util/route_id_sanitizer.dart';
 import '../network/network_recovery_notifier.dart';
-import 'viewer_location_coordinator.dart';
 
 enum ForegroundSyncReason { pushOpen, foregroundResume, connectivityRestore }
 
@@ -70,15 +69,6 @@ final activeChatForegroundSyncActionProvider =
               ).notifier,
             )
             .syncAfterForegroundGap();
-      };
-    });
-
-final viewerLocationForegroundSyncActionProvider =
-    Provider<ForegroundSyncAction>((ref) {
-      return () async {
-        await ref
-            .read(viewerLocationCoordinatorProvider)
-            .requestForegroundRefresh();
       };
     });
 
@@ -152,11 +142,6 @@ class ForegroundSyncCoordinator {
   }
 
   Future<void> _runSyncBundle({Map<String, String>? pushData}) async {
-    await _runSyncStep(
-      'viewer_location',
-      () => _ref.read(viewerLocationForegroundSyncActionProvider).call(),
-    );
-    if (_disposed) return;
     await _runSyncStep(
       'notifications',
       () => _ref.read(notificationsForegroundSyncActionProvider).call(),

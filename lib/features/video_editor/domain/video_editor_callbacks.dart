@@ -19,6 +19,15 @@ abstract class VideoEditorCallbacks {
     String? overlayPngPath,
   }) async {}
 
+  /// Optional: called immediately after the user taps export/continue, before
+  /// the editor starts any export preparation. Return false to keep the user in
+  /// the editor and cancel the export request.
+  Future<bool> onBeforeExportRequested(
+    VideoEditorComposition composition,
+  ) async {
+    return true;
+  }
+
   /// Optional: called when editor is about to start background export (caller can set isExporting).
   void onExportStarted() {}
 
@@ -59,6 +68,8 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
     String? overlayPngPath,
   })?
   _onExportRequested;
+  final Future<bool> Function(VideoEditorComposition composition)?
+  _onBeforeExportRequested;
   final VoidCallback? _onExportStarted;
   final void Function(Object sessionToken)? _onExportSessionStarted;
   final void Function(double progress)? _onExportProgress;
@@ -74,6 +85,8 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
       String? overlayPngPath,
     })?
     onExportRequested,
+    Future<bool> Function(VideoEditorComposition composition)?
+    onBeforeExportRequested,
     VoidCallback? onExportStarted,
     void Function(Object sessionToken)? onExportSessionStarted,
     void Function(double progress)? onExportProgress,
@@ -83,6 +96,7 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
   }) : _onExport = onExport,
        _onCancel = onCancel,
        _onExportRequested = onExportRequested,
+       _onBeforeExportRequested = onBeforeExportRequested,
        _onExportStarted = onExportStarted,
        _onExportSessionStarted = onExportSessionStarted,
        _onExportProgress = onExportProgress,
@@ -102,6 +116,13 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
     String? overlayPngPath,
   }) async {
     await _onExportRequested?.call(composition, overlayPngPath: overlayPngPath);
+  }
+
+  @override
+  Future<bool> onBeforeExportRequested(
+    VideoEditorComposition composition,
+  ) async {
+    return _onBeforeExportRequested?.call(composition) ?? true;
   }
 
   @override

@@ -8,7 +8,6 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../domain/entities/discover_home_data.dart';
@@ -269,37 +268,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
-    final locationStatus = ref.watch(viewerLocationFeedStatusProvider);
-    final availability = locationStatus.availability;
-    if (availability == ViewerLocationAvailabilityState.permissionDenied) {
-      return DiscoverNoticeData(
-        type: feedv1
-            .DiscoverHomeNoticeType
-            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
-        title: context.l10n.locationPermissionNeededTitle,
-        message: context.l10n.locationPermissionNeededMessage,
-      );
-    }
-    if (availability == ViewerLocationAvailabilityState.servicesDisabled) {
-      return DiscoverNoticeData(
-        type: feedv1
-            .DiscoverHomeNoticeType
-            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
-        title: context.l10n.locationServiceOffTitle,
-        message: context.l10n.locationServiceOffMessage,
-      );
-    }
-    if (_isMissingLocationNotice(home.notice)) {
-      return null;
-    }
     return home.notice;
-  }
-
-  bool _isMissingLocationNotice(DiscoverNoticeData? notice) {
-    return notice?.type ==
-        feedv1
-            .DiscoverHomeNoticeType
-            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION;
   }
 
   void _openSearchOverlay({

@@ -8,16 +8,29 @@ import 'package:vihi/features/create_post/presentation/providers/post_location_c
 
 class _FakePostLocationDeviceClient implements PostLocationDeviceClient {
   _FakePostLocationDeviceClient({
+    this.serviceEnabled = true,
+    this.permission = LocationPermission.whileInUse,
     this.locationAccuracyStatus = LocationAccuracyStatus.precise,
     this.lastKnownPosition,
     this.streamPositions = const [],
     this.currentPosition,
+    this.throwLastKnownPermissionDenied = false,
   });
 
+  final bool serviceEnabled;
+  final LocationPermission permission;
   final LocationAccuracyStatus locationAccuracyStatus;
   final Position? lastKnownPosition;
   final List<Position> streamPositions;
   final Position? currentPosition;
+  final bool throwLastKnownPermissionDenied;
+
+  @override
+  Future<bool> isLocationServiceEnabled() async => serviceEnabled;
+
+  @override
+  Future<LocationPermission> checkPermission() async => permission;
+
   @override
   Future<LocationAccuracyStatus> getLocationAccuracyStatus() async {
     return locationAccuracyStatus;
@@ -25,6 +38,11 @@ class _FakePostLocationDeviceClient implements PostLocationDeviceClient {
 
   @override
   Future<Position?> getLastKnownPosition() async {
+    if (throwLastKnownPermissionDenied) {
+      throw const PermissionDeniedException(
+        "User denied permissions to access the device's location.",
+      );
+    }
     return lastKnownPosition;
   }
 
@@ -213,4 +231,93 @@ void main() {
     expect(state.needsConfirmation, isTrue);
     expect(state.isReadyForAutomaticUse, isFalse);
   });
+
+  test(
+    'denied location permission skips automatic capture without error',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          postLocationDeviceClientProvider.overrideWith((ref) {
+            return _FakePostLocationDeviceClient(
+              permission: LocationPermission.denied,
+              lastKnownPosition: _position(
+                latitude: 12.90,
+                longitude: 77.50,
+                accuracy: 2200,
+                timestamp: DateTime.now(),
+              ),
+            );
+          }),
+          postLocationLabelResolverProvider.overrideWith((ref) {
+            return _FakePostLocationLabelResolver();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(postLocationCaptureProvider.notifier).startSession();
+
+      final state = container.read(postLocationCaptureProvider);
+      expect(state.started, isFalse);
+      expect(state.isCapturing, isFalse);
+      expect(state.location, isNull);
+      expect(state.error, isNull);
+    },
+  );
+
+  test(
+    'disabled location service skips automatic capture without error',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          postLocationDeviceClientProvider.overrideWith((ref) {
+            return _FakePostLocationDeviceClient(
+              serviceEnabled: false,
+              permission: LocationPermission.whileInUse,
+            );
+          }),
+          postLocationLabelResolverProvider.overrideWith((ref) {
+            return _FakePostLocationLabelResolver();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(postLocationCaptureProvider.notifier).startSession();
+
+      final state = container.read(postLocationCaptureProvider);
+      expect(state.started, isFalse);
+      expect(state.isCapturing, isFalse);
+      expect(state.location, isNull);
+      expect(state.error, isNull);
+    },
+  );
+
+  test(
+    'permission exception during capture is treated as a quiet skip',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          postLocationDeviceClientProvider.overrideWith((ref) {
+            return _FakePostLocationDeviceClient(
+              permission: LocationPermission.whileInUse,
+              throwLastKnownPermissionDenied: true,
+            );
+          }),
+          postLocationLabelResolverProvider.overrideWith((ref) {
+            return _FakePostLocationLabelResolver();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(postLocationCaptureProvider.notifier).startSession();
+
+      final state = container.read(postLocationCaptureProvider);
+      expect(state.started, isFalse);
+      expect(state.isCapturing, isFalse);
+      expect(state.location, isNull);
+      expect(state.error, isNull);
+    },
+  );
 }

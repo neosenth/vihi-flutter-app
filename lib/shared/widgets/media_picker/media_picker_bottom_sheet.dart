@@ -69,6 +69,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   bool _isViewingAlbumContent = false;
   bool _hasPermission = false;
   bool _didRequestPermission = false;
+  bool _autoRequestedPermission = false;
+  bool _isRequestingPermission = false;
+  bool _awaitingSettingsPermissionRefresh = false;
   bool _isLoading = true;
   bool _isConverting = false;
   PermissionAccessStatus _permissionStatus = PermissionAccessStatus.denied;
@@ -94,7 +97,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
-      unawaited(_loadPermissionState());
+      unawaited(_reloadPermissionAfterResume());
     }
   }
 
@@ -104,11 +107,17 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   Future<void> _loadPermissionState() async {
     final status = await PermissionService.getStatus(AppPermissionKind.photos);
     if (!mounted) return;
+    final shouldAutoRequest =
+        !status.hasAccess &&
+        !status.isBlocked &&
+        !_autoRequestedPermission &&
+        !_isRequestingPermission &&
+        !PermissionService.isRequestInFlight;
 
     setState(() {
       _permissionStatus = status;
       _hasPermission = status.hasAccess;
-      _isLoading = status.hasAccess;
+      _isLoading = status.hasAccess || shouldAutoRequest;
       if (!status.hasAccess) {
         _assets = [];
         _albums = [];
@@ -118,16 +127,40 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
 
     if (status.hasAccess) {
       await _fetchAssets();
+      return;
+    }
+
+    if (shouldAutoRequest) {
+      _autoRequestedPermission = true;
+      await _requestPhotoAccess(auto: true);
     }
   }
 
-  Future<void> _requestPhotoAccess() async {
-    setState(() => _didRequestPermission = true);
+  Future<void> _requestPhotoAccess({bool auto = false}) async {
+    if (_isRequestingPermission) return;
+    if (_permissionStatus.isBlocked && !auto) {
+      setState(() => _didRequestPermission = true);
+      _awaitingSettingsPermissionRefresh = true;
+      await PermissionService.openSettings();
+      if (!mounted) return;
+      await _loadPermissionState();
+      return;
+    }
+
+    setState(() {
+      _didRequestPermission = true;
+      _isRequestingPermission = true;
+      if (auto) {
+        _isLoading = true;
+      }
+    });
     final outcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.photos,
+      deniedRationale: null,
     );
     if (!mounted) return;
+    setState(() => _isRequestingPermission = false);
     if (outcome == PermissionRequestOutcome.granted ||
         outcome == PermissionRequestOutcome.openedSettings ||
         outcome == PermissionRequestOutcome.blocked ||
@@ -136,6 +169,15 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
       return;
     }
     setState(() => _isLoading = false);
+  }
+
+  Future<void> _reloadPermissionAfterResume() async {
+    await _loadPermissionState();
+    if (!_awaitingSettingsPermissionRefresh || !mounted) return;
+    _awaitingSettingsPermissionRefresh = false;
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    await _loadPermissionState();
   }
 
   Future<void> _reloadMediaAfterPermissionChange() async {
@@ -249,6 +291,10 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
     final cameraOutcome = await PermissionService.requestPermission(
       context,
       kind: AppPermissionKind.camera,
+      deniedRationale: PermissionService.defaultDeniedRationale(
+        context,
+        AppPermissionKind.camera,
+      ),
     );
     if (!mounted || cameraOutcome != PermissionRequestOutcome.granted) {
       return;
@@ -656,7 +702,12 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            VihiButton(text: primaryLabel, onPressed: _requestPhotoAccess),
+            VihiButton(
+              text: primaryLabel,
+              onPressed: _isRequestingPermission
+                  ? null
+                  : () => _requestPhotoAccess(),
+            ),
             if (showCameraShortcut) ...[
               const SizedBox(height: AppSpacing.sm),
               TextButton(
