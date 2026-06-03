@@ -796,9 +796,9 @@ class _FollowerActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = switch (item.status) {
       _FollowStatus.follow => context.l10n.follow,
-      _FollowStatus.followBack => 'Follow back',
-      _FollowStatus.message => 'Message',
-      _FollowStatus.requested => 'Requested',
+      _FollowStatus.followBack => context.l10n.followBack,
+      _FollowStatus.message => context.l10n.messageAction,
+      _FollowStatus.requested => context.l10n.requested,
     };
 
     final bool filled =
@@ -828,16 +828,22 @@ class _FollowerActionChip extends StatelessWidget {
                     ),
                   ),
                 )
-              : Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 14,
-                    color: filled ? Colors.white : AppColors.primary,
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
+                        fontSize: 14,
+                        color: filled ? Colors.white : AppColors.primary,
+                      ),
+                    ),
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
         ),
       ),

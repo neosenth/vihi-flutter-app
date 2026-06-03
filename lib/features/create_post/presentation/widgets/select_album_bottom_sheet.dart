@@ -65,6 +65,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Material(
       color: Colors.transparent,
       child: Container(
@@ -99,8 +100,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    AppLocalizations.of(context)?.mediaPickerSelectAlbum ??
-                        'Select album',
+                    l10n.mediaPickerSelectAlbum,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
@@ -120,8 +120,8 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                   : _albums.isEmpty
                   ? Center(
                       child: VihiEmptyState(
-                        title: 'No albums found',
-                        message: 'Albums from your device will show up here.',
+                        title: l10n.mediaPickerNoAlbumsFound,
+                        message: l10n.mediaPickerNoAlbumsMessage,
                         icon: Iconsax.gallery_copy,
                       ),
                     )

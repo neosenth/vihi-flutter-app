@@ -39,7 +39,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get home => 'होम';
 
   @override
-  String get discover => 'अन्वेषण';
+  String get discover => 'Discover';
 
   @override
   String get retry => 'पुनः प्रयास करें';
@@ -58,24 +58,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneScreenTitle => 'अपना फ़ोन नंबर\nदर्ज करें';
 
   @override
-  String get phoneScreenSubtitle => 'हम आपको एक सत्यापन कोड भेजेंगे';
+  String get phoneScreenSubtitle => 'हम आपको एक सत्यापन भेजेंगे code';
 
   @override
   String get otpTitle => 'OTP दर्ज करें';
 
   @override
-  String get otpSubtitle => 'आपके फ़ोन पर 6 अंकों का कोड आया होगा';
+  String get otpSubtitle =>
+      'आपको अपने फ़ोन पर 6 अंकों का code प्राप्त हुआ होगा';
 
   @override
-  String get resendCode => 'कोड पुनः भेजें';
+  String get resendCode => 'पुनः भेजें Code';
 
   @override
   String resendCodeIn(int seconds) {
-    return '$seconds सेकंड में पुनः भेजें';
+    return 'code को ${seconds}s में पुनः भेजें';
   }
 
   @override
-  String get didNotReceiveCode => 'कोड नहीं मिला?';
+  String get didNotReceiveCode => 'code प्राप्त नहीं हुआ?';
 
   @override
   String get splashTitle => 'ViHi में आपका स्वागत है';
@@ -104,26 +105,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardingDobSubtitle =>
-      'ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.';
+      'ViHi आपके birthday का उपयोग यह पुष्टि करने के लिए करता है कि आप 18+ की आवश्यकता को पूरा करते हैं और आपके अनुभव को निजीकृत करते हैं।';
 
   @override
-  String get minimumAgeRequirement => 'You must be at least 18 to use ViHi.';
+  String get minimumAgeRequirement =>
+      'ViHi का उपयोग करने के लिए आपकी आयु कम से कम 18 वर्ष होनी चाहिए।';
 
   @override
   String get selectDate => 'तारीख चुनें';
 
   @override
-  String get onboardingProfileTitle => 'अपनी प्रोफाइल सेट करें';
+  String get onboardingProfileTitle => 'अपना profile सेट करें';
 
   @override
   String get onboardingProfileSubtitle =>
-      'अपनी प्रोफाइल पूरी करने के लिए फोटो और यूज़रनेम जोड़ें';
+      'अपना profile पूरा करने के लिए एक फ़ोटो और उपयोगकर्ता नाम जोड़ें';
 
   @override
   String get username => 'यूज़रनेम';
 
   @override
-  String get usernameAvailable => 'यूज़रनेम उपलब्ध है';
+  String get usernameAvailable => 'उपयोक्तानाम available है';
 
   @override
   String get usernameTaken => 'यूज़रनेम पहले से लिया गया है';
@@ -176,20 +178,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get following => 'फॉलो कर रहे हैं';
 
   @override
-  String get profileTitle => 'प्रोफाइल';
+  String get profileTitle => 'Profile';
 
   @override
   String get settings => 'सेटिंग्स';
 
   @override
-  String get gigRadius => 'कार्य क्षेत्र';
+  String get gigRadius => 'Gig त्रिज्या';
 
   @override
-  String get showOnlyNearbyGigs => 'सिर्फ आसपास की गिग्स दिखाएं';
+  String get showOnlyNearbyGigs => 'केवल आस-पास दिखाएं gigs';
 
   @override
   String get gigRadiusPreferenceSubtitle =>
-      'तेज़ यात्रा के लिए आपकी नौकरी खोज को नजदीकी इलाके तक सीमित करता है।';
+      'तेज़ यात्रा के लिए आपकी नौकरी discovery को तत्काल स्थानीय क्षेत्र तक सीमित करता है।';
 
   @override
   String gigRadiusValue(int value) {
@@ -222,7 +224,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get captionSizeExtraLarge => 'बहुत बड़ा';
 
   @override
-  String get captionPreview => 'कैप्शन पूर्वावलोकन';
+  String get captionPreview => 'कैप्शन preview';
 
   @override
   String get captionsPreparingTitle => 'कैप्शन तैयार हो रहे हैं';
@@ -256,13 +258,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get feedFollowing => 'फॉलोइंग';
 
   @override
-  String get feedGigs => 'नौकरियां';
+  String get feedGigs => 'Gigs';
 
   @override
-  String get quote => 'बोली लगाएं';
+  String get quote => 'Quote';
 
   @override
-  String get errorGeneric => 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।';
+  String get errorGeneric => 'कुछ ग़लत हो गया. कृपया again आज़माएँ।';
 
   @override
   String get errorNetwork => 'कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।';
@@ -272,7 +274,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।';
 
   @override
-  String get errorInvalidOtp => 'अमान्य OTP। कृपया पुनः प्रयास करें।';
+  String get errorInvalidOtp => 'अमान्य OTP. कृपया again आज़माएँ।';
 
   @override
   String get pageNotFound => 'पृष्ठ नहीं मिला';
@@ -287,10 +289,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get signWithGoogle => 'Google से साइन इन करें';
 
   @override
-  String get wrongCodeTryAgain => 'गलत कोड, कृपया पुनः प्रयास करें';
+  String get wrongCodeTryAgain => 'ग़लत Code, कृपया again आज़माएँ';
 
   @override
-  String get failedToGetIdToken => 'ID टोकन प्राप्त करने में विफल';
+  String get failedToGetIdToken => 'Faiको ID टोकन प्राप्त हुआ';
 
   @override
   String get phoneNumberNotSet => 'फ़ोन नंबर सेट नहीं है';
@@ -302,7 +304,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get unblock => 'अनब्लॉक करें';
 
   @override
-  String get editProfile => 'प्रोफाइल संपादित करें';
+  String get editProfile => 'संपादित करें Profile';
 
   @override
   String get fullName => 'पूरा नाम';
@@ -317,28 +319,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneNo => 'फ़ोन नं.';
 
   @override
-  String get gigHistory => 'नौकरी का इतिहास';
+  String get gigHistory => 'Gig इतिहास';
 
   @override
-  String get quoteHistory => 'बोली का इतिहास';
+  String get quoteHistory => 'Quote इतिहास';
 
   @override
-  String get profilePosts => 'पोस्ट';
+  String get profilePosts => 'Posts';
 
   @override
   String get profileFollowers => 'फॉलोअर';
 
   @override
-  String get profileRatings => 'रेटिंग';
+  String get profileRatings => 'Ratings';
 
   @override
-  String get profileGigs => 'नौकरियां';
+  String get profileGigs => 'Gigs';
 
   @override
-  String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';
+  String get postUploadedSuccess => 'Post सफलतापूर्वक अपलोड हो गया!';
 
   @override
-  String get videoFeedComingSoon => 'वीडियो फ़ीड जल्द आ रहा है';
+  String get videoFeedComingSoon => 'वीडियो Feed जल्द ही आ रहा है';
 
   @override
   String get connectBackendToLoadVideos =>
@@ -381,7 +383,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get exportError => 'एक्सपोर्ट त्रुटि';
 
   @override
-  String get failedToRenderVideo => 'वीडियो रेंडर करने में विफल';
+  String get failedToRenderVideo =>
+      'Faiने वीडियो प्रस्तुत करने का नेतृत्व किया';
 
   @override
   String get processingVideo => 'वीडियो प्रोसेस हो रहा है...';
@@ -391,7 +394,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get failedToDownloadMusic =>
-      'संगीत डाउनलोड करने में विफल। पुनः प्रयास करें।';
+      'Faiने संगीत डाउनलोड करने का नेतृत्व किया। Again आज़माएँ।';
 
   @override
   String get libraryMusicApplied => 'लाइब्रेरी संगीत लागू किया गया';
@@ -410,11 +413,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cameraAccessMessage =>
-      'ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.';
+      'ViHi आपके कैमरे का उपयोग करता है ताकि आप जब चाहें तब profile फ़ोटो ले सकें। इससे दूसरों को आपको पहचानने में मदद मिलती है.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.';
+      'ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि आप चुनते समय profile फोटो चुन सकें। इससे दूसरों को आपको पहचानने में मदद मिलती है.';
 
   @override
   String get openSettings => 'सेटिंग्स खोलें';
@@ -427,11 +430,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cameraDisabledMessage =>
-      'कैमरा एक्सेस अक्षम है। फोटो लेने के लिए सेटिंग्स में सक्षम करें।';
+      'कैमरा पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए कैमरा की अनुमति दें, फिर फ़ोटो लेने के लिए यहां वापस आएं।';
 
   @override
   String get photosDisabledMessage =>
-      'फोटो लाइब्रेरी एक्सेस अक्षम है। फोटो चुनने के लिए सेटिंग्स में सक्षम करें।';
+      'फ़ोटो लाइब्रेरी पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए फ़ोटो की अनुमति दें, फिर फ़ोटो चुनने के लिए यहां वापस आएं।';
 
   @override
   String get deny => 'अस्वीकार करें';
@@ -452,10 +455,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get inboxFilterUnread => 'अपठित';
 
   @override
-  String get inboxFilterGigs => 'गिग्स';
+  String get inboxFilterGigs => 'Gigs';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'कोट स्वीकार किया गया';
+  String get inboxWorkflowQuoteAccepted => 'Quote स्वीकृत';
 
   @override
   String get inboxWorkflowHired => 'हायर किया गया';
@@ -470,34 +473,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get inboxWorkflowCompletionRequested => 'पूरा करने का अनुरोध किया गया';
 
   @override
-  String get inboxWorkflowReviewPending => 'समीक्षा बाकी है';
+  String get inboxWorkflowReviewPending => 'Review लंबित';
 
   @override
   String get inboxWorkflowCancellationPending => 'रद्दीकरण बाकी है';
 
   @override
-  String get inboxWorkflowGigUpdate => 'गिग अपडेट';
+  String get inboxWorkflowGigUpdate => 'Gig अद्यतन';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count सक्रिय गिग्स';
+    return '$count सक्रिय gigs';
   }
 
   @override
-  String get typeAMessage => 'संदेश लिखें...';
+  String get typeAMessage => 'message टाइप करें...';
 
   @override
-  String get messages => 'संदेश';
+  String get messages => 'Messages';
 
   @override
-  String get noChatsYet => 'अभी तक कोई चैट नहीं';
+  String get noChatsYet => 'अभी तक कोई chats नहीं';
 
   @override
   String get noChatsDescription =>
       'जब आप किसी से जुड़ेंगे, तो बातचीत यहां दिखेगी।';
 
   @override
-  String get accept => 'स्वीकार करें';
+  String get accept => 'स्वीकार करो';
 
   @override
   String get reject => 'अस्वीकार करें';
@@ -509,7 +512,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get connectionRequest => 'कनेक्शन अनुरोध';
 
   @override
-  String get viewProfile => 'प्रोफाइल देखें';
+  String get viewProfile => 'देखेंProfile';
 
   @override
   String get hired => 'नियुक्त';
@@ -521,13 +524,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get confirmHiringTitle => 'आप नियुक्त करने जा रहे हैं';
 
   @override
-  String get addPost => 'पोस्ट जोड़ें';
+  String get addPost => 'Post जोड़ें';
 
   @override
-  String get newPost => 'नई पोस्ट';
+  String get newPost => 'नया Post';
 
   @override
-  String get createGigPost => 'नौकरी पोस्ट बनाएं';
+  String get createGigPost => 'Gig Post बनाएं';
 
   @override
   String get selectMedia => 'मीडिया चुनें';
@@ -546,7 +549,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'जब आपको सूचनाएं मिलेंगी, वे यहां दिखेंगी।';
 
   @override
-  String get ratingsAndReviews => 'रेटिंग और समीक्षाएं';
+  String get ratingsAndReviews => 'Ratings और Reviews';
 
   @override
   String get notificationSettings => 'सूचना सेटिंग्स';
@@ -576,7 +579,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get support => 'सहायता';
 
   @override
-  String get continueToChat => 'चैट पर जारी रखें';
+  String get continueToChat => 'chat पर जारी रखें';
 
   @override
   String get youAreHired => 'आप नियुक्त हैं!';
@@ -610,14 +613,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notificationsDisabledMessage =>
-      'सूचनाएं अक्षम हैं। अपडेट प्राप्त करने के लिए सेटिंग्स में सक्षम करें।';
+      'सूचनाएं अक्षम हैं. सेटिंग्स खोलें, ViHi के लिए नोटिफिकेशन की अनुमति दें, फिर अपडेट प्राप्त करने के लिए यहां वापस आएं।';
+
+  @override
+  String get notificationsDisabledInlineMessage =>
+      'संदेश, कोट्स और गतिविधि अपडेट के लिए इन्हें चालू करें।';
 
   @override
   String get locationDisabled => 'लोकेशन अक्षम';
 
   @override
   String get locationDisabledMessage =>
-      'लोकेशन एक्सेस अक्षम है। इस सुविधा का उपयोग करने के लिए सेटिंग्स में सक्षम करें।';
+      'स्थान पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए स्थान की अनुमति दें, फिर इस सुविधा का उपयोग करने के लिए यहां वापस आएं।';
 
   @override
   String get reportUser => 'उपयोगकर्ता रिपोर्ट करें';
@@ -634,14 +641,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportWhySubtitle =>
-      'आपकी रिपोर्ट गुमनाम है; खतरे की स्थिति में स्थानीय आपातकालीन सेवाओं से संपर्क करें।';
+      'आपकी रिपोर्ट गुमनाम है और ViHi को सुरक्षित रखने में मदद करती है।';
 
   @override
-  String get reportWhyPostTitle => 'आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं?';
+  String get reportWhyPostTitle => 'आप यह post क्यों रिपोर्ट कर रहे हैं?';
 
   @override
   String get reportWhyPostSubtitle =>
-      'आपकी रिपोर्ट अनाम है और ViHi को सुरक्षित रखने में मदद करती है।';
+      'आपकी रिपोर्ट गुमनाम है और ViHi को सुरक्षित रखने में मदद करती है।';
 
   @override
   String get reportReasonFake => 'नकली या किसी की नकल करना';
@@ -675,7 +682,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportThanksMessage =>
-      'ViHi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।';
+      'हमें बताने के लिए धन्यवाद. हमारी टीम शीघ्र ही इसे review कर देगी। आपकी रिपोर्ट गोपनीय है.';
 
   @override
   String get reportThanksButton => 'होम';
@@ -693,7 +700,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get blockUserMessage =>
-      'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।';
+      'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? अब आपको उनसे messages प्राप्त नहीं होगा।';
 
   @override
   String get chatSafetyActionError => 'यह कार्रवाई अभी पूरी नहीं की जा सकती।';
@@ -703,16 +710,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।';
 
   @override
-  String get chatDeleteChat => 'चैट हटाएं';
+  String get chatDeleteChat => 'chat हटाएं';
 
   @override
-  String get chatDeleteChatTitle => 'यह चैट हटाएं?';
+  String get chatDeleteChatTitle => 'यह chat हटाएं?';
 
   @override
   String get chatDeleteChatMessage => 'यह बातचीत आपके इनबॉक्स से हटा दी जाएगी।';
 
   @override
-  String get chatDeleteChatSuccess => 'चैट हटाई गई';
+  String get chatDeleteChatSuccess => 'Chat हटा दिया गया';
 
   @override
   String chatUnblockTitle(String username) {
@@ -720,10 +727,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get chatUnblockMessage => 'वे फिर से आपको संदेश भेज सकेंगे।';
+  String get chatUnblockMessage =>
+      'वे आपको message again करने में सक्षम होंगे।';
 
   @override
-  String get chatBlockedByPeerTitle => 'आप इस खाते को संदेश नहीं भेज सकते';
+  String get chatBlockedByPeerTitle => 'आप इस खाते को message नहीं कर सकते';
 
   @override
   String get chatBlockedByPeerMessage =>
@@ -731,11 +739,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatBlockedByYouMessage =>
-      'आपने इस खाते को ब्लॉक किया है। फिर से संदेश भेजने के लिए इसे अनब्लॉक करें।';
+      'आपने यह खाता ब्लॉक कर दिया है. messages again भेजने के लिए उन्हें अनब्लॉक करें।';
 
   @override
   String get chatBlockedSendMessageError =>
-      'आप अब इस बातचीत में संदेश नहीं भेज सकते।';
+      'अब आप इस वार्तालाप में messages नहीं भेज सकते.';
 
   @override
   String chatBlockSuccess(String username) {
@@ -751,16 +759,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get block => 'ब्लॉक';
 
   @override
-  String get shareProfile => 'प्रोफाइल साझा करें';
+  String get shareProfile => 'साझा करें profile';
 
   @override
   String get profileTabVideos => 'वीडियो';
 
   @override
-  String get profileTabGigsPosted => 'पोस्ट की गई नौकरियां';
+  String get profileTabGigsPosted => 'Gigs Posted';
 
   @override
-  String get profileTabGigsDone => 'पूरी की गई नौकरियां';
+  String get profileTabGigsDone => 'Gigs हो गया';
 
   @override
   String get profileTabSaved => 'सहेजे गए';
@@ -792,24 +800,24 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
+  String get tapAgainToExit => 'बाहर निकलने के लिए again टैप करें';
 
   @override
   String get stopExportTitle => 'एक्सपोर्ट रोकें?';
 
   @override
   String get backToEditorExportMessage =>
-      'यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?';
+      'यदि आप संपादक के पास वापस जाते हैं, तो वर्तमान निर्यात रोक दिया जाएगा और आपको again निर्यात करने की आवश्यकता होगी। वापस जाओ?';
 
   @override
   String get backExportGoBackMessage =>
-      'यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?';
+      'यदि आप वापस जाते हैं, तो निर्यात रोक दिया जाएगा और आपको again निर्यात करना होगा। जारी रखना?';
 
   @override
-  String get goBack => 'वापस जाएं';
+  String get goBack => 'वापस जाओ';
 
   @override
-  String get stay => 'रुकें';
+  String get stay => 'रहो';
 
   @override
   String get select => 'चुनें';
@@ -843,11 +851,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get remindMeIn5Min => '5 मिनट बाद याद दिलाएं';
 
   @override
-  String get updateAvailableTitle => 'अपडेट उपलब्ध';
+  String get updateAvailableTitle => 'avaiलेबल को अपडेट करें';
 
   @override
   String get updateAvailableMessage =>
-      'प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।';
+      'Play Store पर एक नया संस्करण उपलब्ध है। नवीनतम सुविधाएँ प्राप्त करने के लिए अभी अपडेट करें।';
 
   @override
   String get update => 'अपडेट करें';
@@ -856,10 +864,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdate => 'ऐप अपडेट';
 
   @override
-  String get appStore => 'ऐप स्टोर';
+  String get appStore => 'App Store';
 
   @override
-  String get playStore => 'प्ले स्टोर';
+  String get playStore => 'Play Store';
 
   @override
   String get shorebird => 'शोरबर्ड';
@@ -868,18 +876,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdateInstalledVersion => 'वर्तमान संस्करण';
 
   @override
-  String get appUpdateCheckAgain => 'फिर से जांचें';
+  String get appUpdateCheckAgain => 'Again की जाँच करें';
 
   @override
   String appUpdateCheckAgainCountdown(int seconds) {
-    return '$seconds सेकंड में फिर से जांचें';
+    return '${seconds}s में again की जाँच करें';
   }
 
   @override
   String get appUpdateStatusNotChecked => 'अभी तक जांचा नहीं गया';
 
   @override
-  String get appUpdateStatusUnsupported => 'उपलब्ध नहीं';
+  String get appUpdateStatusUnsupported => 'Unavaiयोग्य';
 
   @override
   String get appUpdateStatusChecking => 'अपडेट की जांच की जा रही है...';
@@ -888,7 +896,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdateStatusUpToDate => 'नवीनतम संस्करण';
 
   @override
-  String get appUpdateStatusAvailable => 'अपडेट उपलब्ध';
+  String get appUpdateStatusAvailable => 'avaiलेबल को अपडेट करें';
 
   @override
   String get appUpdateStatusInProgress => 'अपडेट जारी है';
@@ -897,7 +905,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdateStatusDownloaded => 'पूरा करने के लिए तैयार';
 
   @override
-  String get appUpdateStatusOpenStore => 'प्ले स्टोर में खोलें';
+  String get appUpdateStatusOpenStore => 'Play Store में खोलें';
 
   @override
   String get appUpdateStatusError => 'अभी जांच नहीं हो सकी';
@@ -909,7 +917,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdateRestartToInstall => 'पूरा करने के लिए पुनः प्रारंभ करें';
 
   @override
-  String get appUpdateOpenPlayStore => 'प्ले स्टोर खोलें';
+  String get appUpdateOpenPlayStore => 'Play Store खोलें';
 
   @override
   String get appUpdateDownloadPatch => 'अभी अपडेट करें';
@@ -924,32 +932,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appUpdatePatchForCurrentVersion => 'मौजूदा संस्करण के लिए पैच';
 
   @override
-  String get appUpdateShorebirdOutdated => 'पैच उपलब्ध';
+  String get appUpdateShorebirdOutdated => 'पैच avaiलेबल';
 
   @override
   String get appUpdateShorebirdRestartRequired => 'पुनः प्रारंभ आवश्यक';
 
   @override
-  String get appUpdateShorebirdUnavailable => 'इस बिल्ड में उपलब्ध नहीं';
+  String get appUpdateShorebirdUnavailable => 'इस निर्माण में Unavailable';
 
   @override
   String get appUpdateShorebirdBlockedByPlayStore =>
-      'प्ले स्टोर अपडेट को प्राथमिकता मिलेगी';
+      'Play Store अद्यतन प्राथमिकता लेता है';
 
   @override
-  String get appUpdateIosTitle => 'अपडेट ऐप स्टोर के माध्यम से मिलते हैं';
+  String get appUpdateIosTitle => 'अपडेट App Store के माध्यम से आते हैं';
 
   @override
   String get appUpdateIosPlaceholder =>
-      'iPhone पर नए संस्करण इंस्टॉल करने के लिए ऐप स्टोर का उपयोग करें। यदि पहले से डाउनलोड किए गए अपडेट को पूरा करने के लिए पुनः प्रारंभ करना हो, तो आप उसे यहां से कर सकते हैं।';
+      'iPhone पर App Store से नए संस्करण स्थापित करें। यदि पहले से डाउनलोड किए गए अपडेट को पुनरारंभ करने की आवश्यकता है, तो आप इसे यहां समाप्त कर सकते हैं।';
 
   @override
   String get appUpdateCheckingMessage =>
-      'हम जांच रहे हैं कि आपके ऐप के लिए नया संस्करण उपलब्ध है या नहीं।';
+      'हम जाँच कर रहे हैं कि नया संस्करण आपके ऐप के लिए available है या नहीं।';
 
   @override
   String get appUpdateUpToDateMessage =>
-      'आपके पास पहले से ही ऐप का नवीनतम उपलब्ध संस्करण है।';
+      'आपके पास पहले से ही ऐप का नवीनतम available संस्करण है।';
 
   @override
   String get appUpdateAvailableMessageSimple =>
@@ -957,15 +965,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdateStoreRequiredCardMessage =>
-      'Play Store में नया आवश्यक संस्करण उपलब्ध है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।';
+      'Play Store में एक नया आवश्यक संस्करण available है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।';
 
   @override
   String get appUpdateStoreInProgressCardMessage =>
-      'आवश्यक Play Store अपडेट पहले से चल रहा है। पूरा होने तक ऐप खुला रखें।';
+      'आवश्यक Play Store अद्यतन पहले से ही प्रगति पर है। ऐप को ख़त्म होने तक खुला रखें।';
 
   @override
   String get appUpdateStoreInstallReadyCardMessage =>
-      'आवश्यक Play Store अपडेट इंस्टॉल पूरा करने के लिए तैयार है।';
+      'आवश्यक Play Store अद्यतन इंस्टालेशन समाप्त करने के लिए तैयार है।';
 
   @override
   String get appUpdateInProgressMessage =>
@@ -977,7 +985,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdatePatchAvailableMessage =>
-      'इस डिवाइस पर पहले से इंस्टॉल संस्करण के लिए एक पैच उपलब्ध है।';
+      'इस डिवाइस पर पहले से इंस्टॉल किए गए संस्करण के लिए एक पैच available है।';
 
   @override
   String get appUpdatePatchReadyAutoRestartMessage =>
@@ -992,7 +1000,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdateOpenStoreMessage =>
-      'प्ले स्टोर से ऐप का नवीनतम संस्करण प्राप्त करें।';
+      'Play Store से नवीनतम संस्करण प्राप्त करें।';
 
   @override
   String get appUpdateStoreRequiredTitle => 'Play Store से आवश्यक';
@@ -1003,23 +1011,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdateStoreInstallRequiredTitle =>
-      'आवश्यक Play Store अपडेट पूरा करें';
+      'आवश्यक Play Store अद्यतन समाप्त करें';
 
   @override
   String get appUpdateStoreInstallRequiredMessage =>
-      'आवश्यक Play Store अपडेट इंस्टॉल करने के लिए तैयार है। इस डिवाइस को नवीनतम समर्थित संस्करण पर रखने के लिए अभी इंस्टॉल पूरा करें।';
+      'आवश्यक Play Store अद्यतन इंस्टॉल करने के लिए तैयार है। इसे अभी इंस्टॉल करना समाप्त करें ताकि यह डिवाइस नवीनतम समर्थित संस्करण पर बना रहे।';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>
-      'इस बिल्ड में अपडेट उपलब्ध नहीं हैं';
+      'इस बिल्ड में अपडेट available नहीं हैं';
 
   @override
   String get appUpdateUnsupportedBuildMessage =>
-      'इस डिवाइस पर ऐप का प्ले स्टोर संस्करण इंस्टॉल करें ताकि यहां अपडेट मिल सकें।';
+      'यहां अपडेट प्राप्त करने के लिए इस डिवाइस पर ऐप का Play Store संस्करण इंस्टॉल करें।';
 
   @override
   String get appUpdateErrorMessage =>
-      'अभी अपडेट जांच पूरी नहीं हो सकी। कृपया कुछ देर बाद फिर से प्रयास करें।';
+      'हम अभी अद्यतन जांच पूरी नहीं कर सके. कृपया एक क्षण में again आज़माएँ।';
 
   @override
   String appUpdateCurrentPatch(int number) {
@@ -1033,12 +1041,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String appUpdateAvailableVersionCode(int code) {
-    return 'उपलब्ध संस्करण कोड: $code';
+    return 'Avaiयोग्य संस्करण code: $code';
   }
 
   @override
   String appUpdateStalenessDays(int days) {
-    return '$days दिन से उपलब्ध';
+    return '$days दिन के लिए Avaiयोग्य';
   }
 
   @override
@@ -1051,7 +1059,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get whatsappStatus => 'WhatsApp स्टेटस';
 
   @override
-  String get snapchat => 'Snapchat';
+  String get snapchat => 'स्नैपchat';
 
   @override
   String get copyLink => 'लिंक कॉपी करें';
@@ -1072,19 +1080,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get gigDetailsUrgent => 'जरूरी';
 
   @override
-  String get gigDetailsGigCompleted => 'काम पूरा';
+  String get gigDetailsGigCompleted => 'Gig पूर्ण हुआ';
 
   @override
-  String get gigDetailsGigInProgress => 'काम चल रहा है';
+  String get gigDetailsGigInProgress => 'Gig प्रगति पर है';
 
   @override
   String get gigDetailsEngineerArriving => 'इंजीनियर आ रहा है';
 
   @override
-  String get gigDetailsGigStartPending => 'काम शुरू होने की प्रतीक्षा';
+  String get gigDetailsGigStartPending => 'Gig प्रारंभ लंबित';
 
   @override
-  String get gigDetailsCancelGig => 'काम रद्द करें';
+  String get gigDetailsCancelGig => 'रद्द करें Gig';
 
   @override
   String get gigDetailsReject => 'अस्वीकार';
@@ -1108,7 +1116,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get gigHistoryCompleted => 'पूर्ण';
 
   @override
-  String get gigHistoryEmpty => 'अभी तक कोई नौकरी नहीं।';
+  String get gigHistoryEmpty => 'अभी तक कोई gigs नहीं.';
 
   @override
   String get quoteHistoryAll => 'सभी';
@@ -1134,7 +1142,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'ये सेटिंग्स सिर्फ़ पुश नोटिफिकेशंस को प्रभावित करती हैं। इन-ऐप अलर्ट और चैट बैनर फिर भी दिखाई देंगे।';
+      'ये सेटिंग्स केवल पुश सूचनाओं को प्रभावित करती हैं। इन-ऐप अलर्ट और chat बैनर अभी भी दिखाई देंगे।';
 
   @override
   String get notificationsSystemAlerts => 'सिस्टम अलर्ट';
@@ -1143,10 +1151,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notificationsSocialSection => 'सोशल';
 
   @override
-  String get notificationsNewGigPostings => 'नई नौकरी पोस्टिंग्स';
+  String get notificationsNewGigPostings => 'नई Gig Postings';
 
   @override
-  String get notificationsQuoteStatusUpdates => 'बोली स्थिति अपडेट';
+  String get notificationsQuoteStatusUpdates => 'Quote स्थिति अद्यतन';
 
   @override
   String get notificationsLikes => 'लाइक्स';
@@ -1155,10 +1163,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notificationsFollows => 'फ़ॉलोज़';
 
   @override
-  String get notificationsMessagesSection => 'संदेश';
+  String get notificationsMessagesSection => 'Messages';
 
   @override
-  String get notificationsDirectMessages => 'प्रत्यक्ष संदेश';
+  String get notificationsDirectMessages => 'प्रत्यक्ष Messages';
 
   @override
   String get notificationsComments => 'टिप्पणियाँ';
@@ -1192,14 +1200,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get contactSupportSectionCustomerSupport => 'कस्टमर सपोर्ट';
 
   @override
-  String get contactSupportEmailLabel => 'ईमेल पता';
+  String get contactSupportEmailLabel => 'Email पता';
 
   @override
   String get contactSupportEmailValue => 'hello@neosenth.com';
 
   @override
   String get contactSupportReportProblemSubtitle =>
-      'यहां कोई समस्या या तकनीकी शिकायत दर्ज करें';
+      'कोई समस्या या तकनीकी शिकायत GL_0__nt यहां सबमिट करें';
 
   @override
   String get helpSupportSectionContactUs => 'संपर्क करें';
@@ -1211,11 +1219,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get helpSupportContactSupportButton => 'सपोर्ट से संपर्क करें';
 
   @override
-  String get helpSupportFaqQ1 => 'नौकरी कैसे पोस्ट करें?';
+  String get helpSupportFaqQ1 => 'post को gig कैसे करें?';
 
   @override
   String get helpSupportFaqA1 =>
-      'फ़ीड टैब पर जाएं और + बटन टैप करें, या जॉब्स सेक्शन खोलकर \"पोस्ट अ जॉब\" टैप करें। विवरण भरें और प्रकाशित करें।';
+      'Feed टैब पर जाएं और + बटन पर टैप करें, या Gigs अनुभाग खोलें और \"Post a gig\" पर टैप करें। Details भरें और प्रकाशित करें।';
 
   @override
   String get helpSupportFaqQ2 => 'कौन से भुगतान तरीके समर्थित हैं?';
@@ -1229,7 +1237,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpSupportFaqA3 =>
-      'अपनी प्रोफ़ाइल पूरी करें और मोबाइल नंबर जोड़ें। पहचਾਨ सत्यापित करने के लिए हम आपको ओटीपी या लिंक भेज सकते हैं।';
+      'अपना profile पूरा करें और एक फ़ोन नंबर जोड़ें। हम आपकी पहचान सत्यापित करने के लिए सत्यापन code या लिंक भेज सकते हैं।';
 
   @override
   String get helpSupportFaqQ4 =>
@@ -1237,14 +1245,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get helpSupportFaqA4 =>
-      'हाँ। काम शुरू होने से पहले संबंधित जॉब या बिड विवरण खोलें और \"कैंसल\" पर टैप करें। रिफंड हमारी रद्दीकरण नीति के अनुसार दिए जाएँगे।';
+      'हाँ. gig या quote details खोलें और काम शुरू होने से पहले \"रद्द करें\" का उपयोग करें। रिफंड हमारी रद्दीकरण नीति का पालन करते हैं।';
 
   @override
   String get reportProblemIssueTitleLabel => 'इश्यू टाइटल';
 
   @override
   String get reportProblemIssueTitleHint =>
-      'उदाहरण: जॉब वीडियो अपलोड नहीं हो रहा है';
+      'जैसे. gig वीडियो अपलोड करने में असमर्थ';
 
   @override
   String get reportProblemDescriptionLabel => 'विवरण';
@@ -1262,6 +1270,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportProblemUploadButtonTitle => 'इमेज या वीडियो जोड़ें';
 
   @override
+  String get reportProblemUploadMoreButtonTitle => 'और इमेज या वीडियो जोड़ें';
+
+  @override
+  String reportProblemAttachmentsSelected(int current, int max) {
+    return '$current/$max चुने गए';
+  }
+
+  @override
+  String get reportProblemVideoAttachment => 'वीडियो अटैचमेंट';
+
+  @override
+  String get reportProblemImageAttachment => 'इमेज अटैचमेंट';
+
+  @override
   String get reportProblemUploadButtonSubtitle =>
       'अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)';
 
@@ -1269,25 +1291,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportProblemSubmitButton => 'सबमिट';
 
   @override
-  String get customerReviews => 'कस्टमर रिव्यू';
+  String get customerReviews => 'ग्राहक reviews';
 
   @override
   String get gigDetailsAccept => 'स्वीकार करें';
 
   @override
-  String get gigQuoteUnavailable => 'बिड (अनुपलब्ध)';
+  String get gigQuoteUnavailable => 'QUOTE (Unavaiलेबल)';
 
   @override
-  String get gigViewQuote => 'बिड देखें';
+  String get gigViewQuote => 'VIEW QUOTE';
 
   @override
-  String get gigQuoteAction => 'बिड';
+  String get gigQuoteAction => 'QUOTE';
 
   @override
   String get selectedDate => 'चुनी गई तारीख';
 
   @override
-  String get myQuotesTitle => 'मेरी बोलियां';
+  String get myQuotesTitle => 'मेरा Quotes';
 
   @override
   String get quotesFilterAll => 'सभी';
@@ -1302,35 +1324,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quotesFilterRejected => 'अस्वीकृत';
 
   @override
-  String get quotesNoQuotes => 'अभी तक कोई बोली नहीं।';
+  String get quotesNoQuotes => 'अभी तक कोई quotes नहीं.';
 
   @override
-  String get quotesCancelConfirmTitle => 'क्या आप यह बोली रद्द करना चाहते हैं?';
+  String get quotesCancelConfirmTitle => 'यह Quote रद्द करें?';
 
   @override
   String get quotesCancelConfirmMessage =>
-      'क्या आप वाकई इस बोली को रद्द करना चाहते हैं? इस क्रिया को बदला नहीं जा सकता।';
+      'क्या आप वाकई इस quote को रद्द करना चाहते हैं? इस एक्शन को वापस नहीं किया जा सकता।';
 
   @override
-  String get quotesKeepQuote => 'बोली रखें';
+  String get quotesKeepQuote => 'Quote रखें';
 
   @override
   String get quotesConfirmCancel => 'निरस्त करने की पुष्टि करें';
 
   @override
-  String get quotesCancelSuccess => 'बोली सफलतापूर्वक रद्द कर दी गई';
+  String get quotesCancelSuccess => 'Quote सफलतापूर्वक रद्द किया गया';
 
   @override
-  String get quotesCancelError => 'बोली रद्द करने में विफल';
+  String get quotesCancelError => 'Faiने quote को रद्द कर दिया';
 
   @override
-  String get quotesViewDetails => 'विवरण देखें';
+  String get quotesViewDetails => 'Details देखें';
 
   @override
   String get quotesCancelling => 'रद्द किया जा रहा है...';
 
   @override
-  String get quotesCancelQuote => 'बोली रद्द करें';
+  String get quotesCancelQuote => 'रद्द करें Quote';
 
   @override
   String get quotesStatusPending => 'लंबित';
@@ -1351,10 +1373,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quotesStatusUnknown => 'अज्ञात';
 
   @override
-  String get quoteDetailsYourAmount => 'आपकी बोली राशि';
+  String get quoteDetailsYourAmount => 'YOUR QUOTE AMOUNT';
 
   @override
-  String get quoteDetailsGigDescription => 'कार्य का विवरण';
+  String get quoteDetailsGigDescription => 'GIG DESCRIPTION';
 
   @override
   String quoteDetailsSubmittedAt(String time) {
@@ -1366,74 +1388,75 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quoteDetailsRejectedMessage =>
-      'यह बोली नहीं चुनी गई। अन्य कार्यों का पता लगाएं और आवेदन करना जारी रखें।';
+      'यह quote चयनित नहीं था. अन्य gigs का अन्वेषण करें और आवेदन करते रहें।';
 
   @override
-  String get quoteDetailsChatWithClient => 'ग्राहक के साथ चैट करें';
+  String get quoteDetailsChatWithClient => 'क्लाइंट के साथ Chat';
 
   @override
-  String get gigDetailTitle => 'सूचना';
+  String get gigDetailTitle => 'Gig';
 
   @override
-  String get quotesSectionTitle => 'बोलियां';
+  String get quotesSectionTitle => 'Quotes';
 
   @override
-  String get couldNotLoadQuotes => 'बोलियां लोड नहीं हो सकीं';
+  String get couldNotLoadQuotes => 'quotes लोड नहीं हो सका';
 
   @override
-  String get quoteAcceptedMessage => 'बोली स्वीकार कर ली गई';
+  String get quoteAcceptedMessage => 'Quote स्वीकृत';
 
   @override
-  String get quoteRejectedMessage => 'बोली अस्वीकार कर दी गई';
+  String get quoteRejectedMessage => 'Quote अस्वीकृत';
 
   @override
-  String get failedToAcceptQuote => 'बोली स्वीकार करने में विफल';
+  String get failedToAcceptQuote =>
+      'Faiने quote को स्वीकार करने का नेतृत्व किया';
 
   @override
-  String get failedToRejectQuote => 'बोली अस्वीकार करने में विफल';
+  String get failedToRejectQuote => 'Faiने quote को अस्वीकार कर दिया';
 
   @override
   String get hiredSuccessMessage =>
-      'नियुक्त! अब आप बातचीत में चैट कर सकते हैं।';
+      'किराये पर लिया! आप बातचीत में chat कर सकते हैं।';
 
   @override
-  String get failedToHire => 'नियुक्त करने में विफल';
+  String get failedToHire => 'Faiने नौकरी पर रखा';
 
   @override
-  String get quoterLabel => 'बोली लगाने वाला';
+  String get quoterLabel => 'Quoter';
 
   @override
-  String get chatAction => 'चैट करें';
+  String get chatAction => 'Chat';
 
   @override
-  String get gigNotFound => 'काम नहीं मिला';
+  String get gigNotFound => 'Gig नहीं मिला';
 
   @override
   String gigQuoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count बिड',
-      one: '1 बिड',
+      other: '$count quotes',
+      one: '1 quote',
     );
     return '$_temp0';
   }
 
   @override
   String get gigPostedByYou =>
-      'आपने यह काम पोस्ट किया है। काम के विवरण से बिड देखें।';
+      'आपने इसे post__gig कर दिया है। quotes को gig detail से देखें।';
 
   @override
-  String get gigQuotedingClosed => 'इस काम के लिए बोली लगाना बंद है।';
+  String get gigQuotedingClosed => 'Quoteding इस gig के लिए बंद है।';
 
   @override
   String quotesLeftToday(int count) {
-    return 'आज शेष बिड: $count';
+    return 'Quotes आज बचा: $count';
   }
 
   @override
   String get noQuotesLeftToday =>
-      'आपके पास आज कोई बिड नहीं बची है। कल फिर प्रयास करें।';
+      'आज आपके पास कोई quotes नहीं बचा है। कल again आज़माएँ।';
 
   @override
   String get quoteAmountLabel => 'राशि (INR)';
@@ -1442,7 +1465,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quotePitchLabel => 'पिच (वैकल्पिक)';
 
   @override
-  String get submitQuoteAction => 'बिड जमा करें';
+  String get submitQuoteAction => 'सबमिट करें quote';
 
   @override
   String get enterValidAmount => 'एक मान्य राशि दर्ज करें';
@@ -1451,20 +1474,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pitchTooLong => 'पिच बहुत लंबी है';
 
   @override
-  String get quoteQueuedOffline => 'ऑनलाइन होने पर बिड लगाई जाएगी';
+  String get quoteQueuedOffline => 'ऑनलाइन होने पर Quote डाला जाएगा';
 
   @override
-  String get quotePlacedSuccess => 'बिड सफलतापूर्वक लगाई गई';
+  String get quotePlacedSuccess => 'Quote सफलतापूर्वक रखा गया';
 
   @override
   String get quoteSourceUnavailable =>
-      'स्रोत वीडियो अनुपलब्ध है। यह काम अब बिड स्वीकार नहीं कर सकता।';
+      'स्रोत वीडियो अप्राप्यजीएल_0__योग्य है। यह gig अब quotes को स्वीकार नहीं कर सकता.';
 
   @override
-  String get quotePlaceError => 'बिड लगाने में विफल';
+  String get quotePlaceError => 'Faiने quote को स्थान दिया';
 
   @override
-  String get quotesQuotaUnavailable => 'कोटा उपलब्ध नहीं है';
+  String get quotesQuotaUnavailable => 'कोटा unavaiयोग्य';
 
   @override
   String get quotesTimeJustNow => 'अभी-अभी';
@@ -1490,15 +1513,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get gigLabel => 'नौकरी';
+  String get gigLabel => 'Gig';
 
   @override
   String quoteCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count बोलियां',
-      one: '1 बोली',
+      other: '$count quotes',
+      one: '1 quote',
     );
     return '$_temp0';
   }
@@ -1518,7 +1541,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lessLabel => 'कम';
 
   @override
-  String get editPostLabel => 'पोस्ट संपादित करें';
+  String get editPostLabel => 'संपादित करें Post';
 
   @override
   String get deletePostLabel => 'हटाएं';
@@ -1531,13 +1554,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'क्या आप वाकई इस वीडियो को हटाना चाहते हैं? यह क्रिया वापस नहीं ली जा सकती।';
 
   @override
-  String get notInterestedInPost => 'इस पोस्ट में दिलचस्पी नहीं है';
+  String get notInterestedInPost => 'इसमें कोई रुचि नहीं है post';
 
   @override
   String get reportLabel => 'रिपोर्ट करें';
 
   @override
-  String get interestedInPost => 'इस पोस्ट में दिलचस्पी है';
+  String get interestedInPost => 'इसमें रुचि है post';
 
   @override
   String get notInterestedInVideo => 'मेरी इस वीडियो में दिलचस्पी नहीं है';
@@ -1611,16 +1634,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get copyLinkLabel => 'लिंक कॉपी करें';
 
   @override
-  String get whatsappLabel => 'WhatsApp';
+  String get whatsappLabel => 'व्हाट्सएप';
 
   @override
   String get smsLabel => 'SMS';
 
   @override
-  String get facebookLabel => 'Facebook';
+  String get facebookLabel => 'फेसबुक';
 
   @override
-  String get threadsLabel => 'Threads';
+  String get threadsLabel => 'धागे';
 
   @override
   String get moreShareLabel => 'अधिक';
@@ -1645,10 +1668,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count जवाब देखें',
-      one: '1 जवाब देखें',
+      other: '$count replies',
+      one: '1 reply',
     );
-    return '$_temp0';
+    return 'View $_temp0';
   }
 
   @override
@@ -1694,7 +1717,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertsFilterAll => 'सभी';
 
   @override
-  String get alertsFilterQuotes => 'कोट';
+  String get alertsFilterQuotes => 'Quotes';
 
   @override
   String get alertsFilterLikes => 'पसंद';
@@ -1721,7 +1744,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertTitleNewFollower => 'नया फ़ॉलोअर';
 
   @override
-  String get alertTitleNewMessage => 'नया मैसेज';
+  String get alertTitleNewMessage => 'नया Message';
 
   @override
   String get alertTitleVideoReady => 'वीडियो तैयार है';
@@ -1733,7 +1756,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertTitleAlert => 'अलर्ट';
 
   @override
-  String get alertTitleQuoteAlert => 'कोट अलर्ट';
+  String get alertTitleQuoteAlert => 'Quote चेतावनी';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'आपका एक नया फ़ॉलोअर है।';
@@ -1759,20 +1782,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor ने एक कोट भेजा।';
+    return '$actor ने quote भेजा.';
   }
 
   @override
-  String get alertQuoteSubtitleFallback => 'किसी ने एक कोट भेजा।';
+  String get alertQuoteSubtitleFallback => 'किसी ने quote भेजा।';
 
   @override
-  String get alertQuoteOutcomeAccepted => 'आपका कोट स्वीकार कर लिया गया।';
+  String get alertQuoteOutcomeAccepted => 'आपका quote स्वीकार कर लिया गया.';
 
   @override
-  String get alertQuoteOutcomeRejected => 'आपका कोट चयनित नहीं हुआ।';
+  String get alertQuoteOutcomeRejected => 'आपका quote चयनित नहीं किया गया.';
 
   @override
-  String get alertQuoteQuotaRefunded => 'आपका कोटा वापस कर दिया गया है।';
+  String get alertQuoteQuotaRefunded => 'आपका quote कोटा वापस कर दिया गया है।';
 
   @override
   String get alertSectionToday => 'आज';
@@ -1821,7 +1844,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'ने आपकी टिप्पणी का जवाब दिया';
 
   @override
-  String get alertTailSentAQuote => 'ने एक कोट भेजा।';
+  String get alertTailSentAQuote => 'एक quote भेजा।';
 
   @override
   String get alertTailSharedYourVideo => 'ने आपका वीडियो शेयर किया';
@@ -1842,7 +1865,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertActionDeny => 'अस्वीकार करें';
 
   @override
-  String get alertActionChat => 'चैट';
+  String get alertActionChat => 'Chat';
 
   @override
   String get alertActionOpen => 'खोलें';
@@ -1851,22 +1874,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertActionView => 'देखें';
 
   @override
-  String get alertActionProfile => 'प्रोफ़ाइल';
+  String get alertActionProfile => 'Profile';
 
   @override
   String get alertActionDefault => 'कार्रवाई';
 
   @override
-  String get alertActionMessage => 'संदेश';
+  String get alertActionMessage => 'Message';
 
   @override
   String get alertActionFollowBack => 'फ़ॉलो बैक';
 
   @override
-  String get viewQuoteTitle => 'कोट देखें';
+  String get viewQuoteTitle => 'देखेंQuote';
 
   @override
-  String get viewQuoteQuotedPrice => 'कोट की गई कीमत';
+  String get viewQuoteQuotedPrice => 'Quoted कीमत';
 
   @override
   String get viewQuoteWithdrawn => 'वापस लिया गया';
@@ -1875,10 +1898,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatUnknownUser => 'अज्ञात';
 
   @override
-  String get chatPeerUnknown => 'चैट';
+  String get chatPeerUnknown => 'Chat';
 
   @override
-  String get chatPeerLoadFailed => 'प्रोफ़ाइल लोड नहीं हो सकी';
+  String get chatPeerLoadFailed => 'profile लोड नहीं हो सका';
 
   @override
   String get chatPeerOnline => 'ऑनलाइन';
@@ -1889,7 +1912,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices => 'नौकरियां, लोग, या सेवाएं खोजें...';
+  String get searchGigsPeopleOrServices => 'gigs, लोग, या सेवाएँ खोजें...';
 
   @override
   String get searchHintShort => 'खोजें';
@@ -1954,7 +1977,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get locationPermissionNeededMessage =>
-      'आसपास की ऑन-साइट गिग्स और बेहतर स्थानीय सुझावों के लिए लोकेशन एक्सेस चालू करें।';
+      'आस-पास की ऑन-साइट gigs और बेहतर स्थानीय सुझावों को अनलॉक करने के लिए स्थान पहुंच चालू करें।';
 
   @override
   String get locationServiceOffTitle => 'लोकेशन सेवाएं चालू करें';
@@ -1970,7 +1993,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String postsCountLabel(String count) {
-    return '$count पोस्ट';
+    return '$count posts';
   }
 
   @override
@@ -1984,7 +2007,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get tryAgain => 'फिर से कोशिश करें';
+  String get tryAgain => 'Again आज़माएँ';
 
   @override
   String get useCamera => 'कैमरा इस्तेमाल करें';
@@ -2000,7 +2023,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.';
+      'ViHi आपको messages, quotes और आपके लिए महत्वपूर्ण गतिविधि के बारे में अपडेट रखने के लिए सूचनाओं का उपयोग करता है।';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -2008,7 +2031,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get permissionMicrophonePrimerMessage =>
-      'ViHi uses your microphone when you record voiceovers or videos with sound.';
+      'जब आप ध्वनि के साथ वॉयसओवर या वीडियो रिकॉर्ड करते हैं तो ViHi आपके माइक्रोफ़ोन का उपयोग करता है।';
 
   @override
   String get permissionMicrophonePrimerFooter =>
@@ -2016,25 +2039,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get permissionPhotosPrimerMessage =>
-      'ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.';
+      'ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि जब आप सामग्री साझा करना या अपडेट करना चाहें तो आप फ़ोटो और वीडियो ब्राउज़ कर सकें।';
 
   @override
   String get permissionCameraPrimerMessage =>
-      'ViHi uses your camera so you can capture photos and videos when you choose to create content.';
+      'ViHi आपके कैमरे का उपयोग करता है ताकि जब आप सामग्री बनाना चाहें तो आप फ़ोटो और वीडियो कैप्चर कर सकें।';
 
   @override
   String get permissionLocationTitle => 'लोकेशन एक्सेस';
 
   @override
   String get permissionLocationPrimerMessage =>
-      'ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.';
+      'ViHi आपके स्थान का उपयोग posts को टैग करने, आस-पास के मिलानों को बेहतर बनाने और जब आप उनका उपयोग करते हैं तो स्थान-आधारित सुविधाओं का समर्थन करने के लिए करता है।';
 
   @override
   String get permissionMicrophoneBlockedTitle => 'माइक्रोफोन अक्षम';
 
   @override
   String get permissionMicrophoneBlockedMessage =>
-      'माइक्रोफोन एक्सेस अक्षम है। ऑडियो रिकॉर्ड करने के लिए इसे सेटिंग्स में सक्षम करें।';
+      'माइक्रोफ़ोन पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए माइक्रोफ़ोन की अनुमति दें, फिर ऑडियो रिकॉर्ड करने के लिए यहां वापस आएं।';
 
   @override
   String get permissionMicrophoneRequired =>
@@ -2042,18 +2065,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mediaPickerPermissionMessage =>
-      'ViHi uses your photo library so you can browse photos and videos.';
+      'ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि आप फ़ोटो और वीडियो ब्राउज़ कर सकें।';
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
-      'फोटो एक्सेस बंद है। लाइब्रेरी ब्राउज़ करने के लिए सेटिंग्स खोलें।';
+      'फ़ोटो पहुंच बंद है. सेटिंग्स खोलें, ViHi के लिए फ़ोटो की अनुमति दें, फिर अपनी लाइब्रेरी ब्राउज़ करने के लिए यहां वापस आएं।';
 
   @override
   String get mediaPickerNoAlbumsFound => 'कोई एल्बम नहीं मिला।';
 
   @override
   String get cameraScreenPermissionMessage =>
-      'ViHi uses your camera so you can capture photos and videos in ViHi.';
+      'ViHi आपके कैमरे का उपयोग करता है ताकि आप ViHi में फ़ोटो और वीडियो कैप्चर कर सकें।';
 
   @override
   String mediaPickerSelectedCount(int count) {
@@ -2071,26 +2094,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get createPostLocationPermissionRequiredMessage =>
-      'पोस्ट बनाने और AI विश्लेषण चलाने के लिए लोकेशन एक्सेस आवश्यक है।';
+      'posts बनाने और AI विश्लेषण चलाने के लिए स्थान पहुंच आवश्यक है।';
 
   @override
   String get createPostInProgressMessage =>
-      'कृपया वर्तमान पोस्ट के पूरा होने तक प्रतीक्षा करें।';
+      'कृपया वर्तमान post को समाप्त करने के लिए wait करें।';
 
   @override
-  String get createPostDialogTitle => 'आप क्या\nपोस्ट करना चाहेंगे?';
+  String get createPostDialogTitle => 'आप क्या चाहेंगे\npost?';
 
   @override
-  String get createPostNormalOptionTitle => 'सामान्य पोस्ट';
+  String get createPostNormalOptionTitle => 'सामान्य Post';
 
   @override
   String get createPostNormalOptionSubtitle => 'एक सामान्य वीडियो साझा करें';
 
   @override
-  String get createPostGigOptionTitle => 'गिग पोस्ट';
+  String get createPostGigOptionTitle => 'Gig Post';
 
   @override
-  String get createPostGigOptionSubtitle => 'गिग वीडियो साझा करें';
+  String get createPostGigOptionSubtitle => 'gig वीडियो साझा करें';
 
   @override
   String get alertGenericLikedYourVideo => 'आपका वीडियो पसंद किया गया';
@@ -2121,7 +2144,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी टिप्पणी पर नया जवाब आया है';
 
   @override
-  String get alertGenericSentAQuote => 'किसी ने एक कोट भेजा।';
+  String get alertGenericSentAQuote => 'किसी ने quote भेजा।';
 
   @override
   String get alertGenericSharedYourVideo => 'आपका वीडियो शेयर किया गया';
@@ -2133,14 +2156,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatBlockDescription =>
-      'वे अब आपको मैसेज, कॉल या चैट में आपकी प्रोफ़ाइल नहीं ढूंढ पाएंगे।';
+      'वे आपको message नहीं कर पाएंगे, आपको कॉल नहीं कर पाएंगे, या chat में आपका profile नहीं ढूंढ पाएंगे।';
 
   @override
   String get chatAlsoReportLabel => 'साथ में रिपोर्ट करें';
 
   @override
   String get chatAlsoReportMessage =>
-      'रिपोर्ट भेजें ताकि हमारी टीम इस अकाउंट की समीक्षा कर सके।';
+      'एक रिपोर्ट भेजें ताकि हमारी टीम इस खाते को review कर सके।';
 
   @override
   String chatAlsoBlockLabel(String username) {
@@ -2149,3415 +2172,2143 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatAlsoBlockMessage =>
-      'वे अब ViHi पर आपसे संपर्क नहीं कर पाएंगे।';
+      'वे आपसे again ViHi पर संपर्क नहीं कर पाएंगे।';
 
   @override
   String get chatReportAndBlock => 'रिपोर्ट करें और ब्लॉक करें';
 
   @override
   String get chatBlockRestrictedByWorkflow =>
-      'जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।';
+      'आप इस उपयोगकर्ता को तब तक ब्लॉक नहीं कर सकते जब तक आपके बीच सक्रिय रूप से नियुक्त gig मौजूद हो।';
 
   @override
-  String get seeOriginal => 'See original';
+  String get seeOriginal => 'मूल देखें';
 
   @override
-  String get seeTranslated => 'See translated';
+  String get seeTranslated => 'अनुवादित देखें';
 
   @override
-  String get identityVerificationTitle => 'Identity verification';
+  String get identityVerificationTitle => 'पहचान सत्यापन';
 
   @override
-  String get verificationStatusVerified => 'Verified';
+  String get verificationStatusVerified => 'सत्यापित';
 
   @override
   String get verificationStatusFailed => 'Failed';
 
   @override
-  String get verificationStatusInProgress => 'In progress';
+  String get verificationStatusInProgress => 'प्रगति पर है';
 
   @override
   String get verificationStatusReviewing => 'Reviewing';
 
   @override
-  String get verificationStatusExpired => 'Expired';
+  String get verificationStatusExpired => 'समाप्त हो गया';
 
   @override
-  String get verificationStatusRevoked => 'Revoked';
+  String get verificationStatusRevoked => 'निरस्त किया गया';
 
   @override
-  String get verificationStatusNotStarted => 'Not started';
+  String get verificationStatusNotStarted => 'शुरू नहीं हुआ';
 
   @override
-  String get verificationStatusPreparing => 'Preparing';
+  String get verificationStatusPreparing => 'तैयारी';
 
   @override
-  String get verificationStatusReady => 'Ready';
+  String get verificationStatusReady => 'तैयार';
 
   @override
-  String get verificationStatusCheckingResult => 'Checking result';
+  String get verificationStatusCheckingResult => 'परिणाम की जाँच हो रही है';
 
   @override
-  String get verificationStatusChecking => 'Checking';
+  String get verificationStatusChecking => 'जाँच हो रही है';
 
   @override
   String get verificationStatusDigiLocker => 'DigiLocker';
 
   @override
-  String get verifyNow => 'Verify now';
+  String get verifyNow => 'अभी सत्यापित करें';
 
   @override
-  String get agreeAndStart => 'Agree and start';
+  String get agreeAndStart => 'सहमत हों और शुरू करें';
 
   @override
-  String get verificationCancelled => 'Verification was cancelled.';
+  String get verificationCancelled => 'सत्यापन रद्द कर दिया गया.';
 
   @override
   String get verificationTimedOut =>
-      'Verification did not finish in time. Please check your connection and try again.';
+      'सत्यापन समय पर पूरा नहीं हुआ. कृपया अपना कनेक्शन जांचें और again आज़माएं।';
 
   @override
-  String get verificationFailedTitle => 'Verification failed';
+  String get verificationFailedTitle => 'सत्यापन failed';
 
   @override
-  String get identitySelfieVerificationTitle => 'Selfie verification';
+  String get identitySelfieVerificationTitle => 'सेल्फी सत्यापन';
 
   @override
   String get identitySelfieVerificationSubtitle =>
-      'A quick video check before you place quotes.';
+      'quotes लगाने से पहले एक त्वरित वीडियो जांच।';
 
   @override
-  String get identityRetryAfterCooldown => 'Try again after the cooldown.';
+  String get identityRetryAfterCooldown => 'कूलडाउन के बाद again आज़माएँ।';
 
   @override
-  String get identityVerifySelfie => 'Verify selfie';
+  String get identityVerifySelfie => 'सेल्फी सत्यापित करें';
 
   @override
-  String get identityAadhaarVerificationTitle => 'Aadhaar verification';
+  String get identityAadhaarVerificationTitle => 'Aadhaar सत्यापन';
 
   @override
-  String get identityCompleteSelfieFirst =>
-      'Complete selfie verification first.';
+  String get identityCompleteSelfieFirst => 'पहले सेल्फी सत्यापन पूरा करें।';
 
   @override
   String get identityAadhaarRequiredNowSubtitle =>
-      'Required now to keep quoting safely.';
+      'quoting को सुरक्षित रूप से रखने के लिए अब आवश्यक है।';
 
   @override
   String get identityAadhaarLaterSubtitle =>
-      'Secure DigiLocker check after your completed-gig milestone.';
+      'आपके पूरा होने के बाद सुरक्षित DigiLocker जांच-gig मील का पत्थर।';
 
   @override
-  String get identityVerifyAadhaar => 'Verify Aadhaar';
+  String get identityVerifyAadhaar => 'सत्यापित करें Aadhaar';
 
   @override
-  String get identityRequiredBadge => 'Required';
+  String get identityRequiredBadge => 'आवश्यक';
 
   @override
-  String get identityOverviewVerifiedTitle => 'Verified and ready';
+  String get identityOverviewVerifiedTitle => 'सत्यापित और तैयार';
 
   @override
-  String get identityOverviewSelfieTitle => 'Ready to quote';
+  String get identityOverviewSelfieTitle => 'quote के लिए तैयार';
 
   @override
-  String get identityOverviewRequiredTitle => 'Verify to start quoting';
+  String get identityOverviewRequiredTitle =>
+      'quoting प्रारंभ करने के लिए सत्यापित करें';
 
   @override
   String get identityOverviewVerifiedMessage =>
-      'Your identity checks are complete. Your profile can show the verified badge.';
+      'आपकी पहचान की जांच पूरी हो गई है. आपका profile सत्यापित बैज दिखा सकता है।';
 
   @override
   String get identityOverviewSelfieMessage =>
-      'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.';
+      'अब आप quotes लगा सकते हैं। आपके पूरा होने के बाद Aadhaar सत्यापन की आवश्यकता है-gig मील का पत्थर।';
 
   @override
   String get identityOverviewRequiredMessage =>
-      'Complete a quick selfie check before placing your first quote.';
+      'अपना पहला quote रखने से पहले एक त्वरित सेल्फी जांच पूरी करें।';
 
   @override
   String get identityOverviewAadhaarProcessingTitle =>
-      'Aadhaar verification in progress';
+      'Aadhaar सत्यापन प्रगति पर है';
 
   @override
   String get identityOverviewAadhaarProcessingMessage =>
-      'We are checking your Aadhaar verification result.';
+      'हम आपके Aadhaar सत्यापन परिणाम की जाँच कर रहे हैं।';
 
   @override
-  String get identityOverviewAadhaarFailedTitle =>
-      'Aadhaar verification failed';
+  String get identityOverviewAadhaarFailedTitle => 'Aadhaar सत्यापन failed';
 
   @override
   String get identityOverviewAadhaarFailedMessage =>
-      'Try Aadhaar verification again to continue quoting.';
+      'quoting को जारी रखने के लिए Aadhaar सत्यापन again आज़माएं।';
 
   @override
   String get identityOverviewAadhaarRequiredTitle =>
-      'Aadhaar verification required';
+      'Aadhaar सत्यापन आवश्यक है';
 
   @override
   String get identityOverviewAadhaarRequiredMessage =>
-      'Complete Aadhaar verification to keep quoting.';
+      'quoting बनाए रखने के लिए Aadhaar सत्यापन पूरा करें।';
 
   @override
   String get identityOverviewSelfieProcessingTitle =>
-      'Selfie verification in progress';
+      'सेल्फी सत्यापन प्रगति पर है';
 
   @override
   String get identityOverviewSelfieProcessingMessage =>
-      'We are checking your selfie verification result.';
+      'हम आपके सेल्फी सत्यापन परिणाम की जांच कर रहे हैं।';
 
   @override
-  String get identityOverviewSelfieCooldownTitle => 'Selfie retry cooldown';
+  String get identityOverviewSelfieCooldownTitle =>
+      'सेल्फी पुनः प्रयास ठंडा हो गया';
 
   @override
   String get identityOverviewSelfieCooldownMessage =>
-      'Please wait before trying selfie verification again.';
+      'कृपया सेल्फी सत्यापन again आज़माने से पहले wait करें।';
 
   @override
-  String get identityOverviewSelfieFailedTitle => 'Selfie verification failed';
+  String get identityOverviewSelfieFailedTitle => 'सेल्फी सत्यापन failed';
 
   @override
   String get identityOverviewSelfieFailedMessage =>
-      'Try the selfie check again to continue.';
+      'जारी रखने के लिए सेल्फी चेक again आज़माएं।';
 
   @override
-  String get identitySelfieVerifiedSubtitle => 'Selfie verification complete.';
+  String get identitySelfieVerifiedSubtitle => 'सेल्फी सत्यापन पूरा हुआ.';
 
   @override
   String get identitySelfieCheckingSubtitle =>
-      'Checking your selfie verification.';
+      'आपकी सेल्फी सत्यापन की जाँच की जा रही है।';
 
   @override
   String get identitySelfieCooldownSubtitle =>
-      'You can retry selfie verification after the cooldown.';
+      'आप कूलडाउन के बाद सेल्फी सत्यापन का पुनः प्रयास कर सकते हैं।';
 
   @override
   String get identitySelfieFailedSubtitle =>
-      'Selfie verification needs another attempt.';
+      'सेल्फी सत्यापन के लिए एक और प्रयास की आवश्यकता है।';
 
   @override
-  String get identityAadhaarVerifiedSubtitle =>
-      'Aadhaar verification complete.';
+  String get identityAadhaarVerifiedSubtitle => 'Aadhaar सत्यापन पूर्ण.';
 
   @override
   String get identityAadhaarCheckingSubtitle =>
-      'Checking your Aadhaar verification.';
+      'आपके Aadhaar सत्यापन की जाँच की जा रही है।';
 
   @override
   String get identityAadhaarFailedSubtitle =>
-      'Aadhaar verification needs another attempt.';
+      'Aadhaar सत्यापन के लिए एक और प्रयास की आवश्यकता है।';
 
   @override
   String get identityAadhaarLockedSubtitle =>
-      'Complete selfie verification before Aadhaar.';
+      'Aadhaar से पहले सेल्फी सत्यापन पूरा करें।';
 
   @override
-  String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
+  String get identityAadhaarMilestoneTitle => 'Aadhaar मील का पत्थर';
 
   @override
-  String get identityAadhaarMilestoneVerified => 'Aadhaar verified';
+  String get identityAadhaarMilestoneVerified => 'Aadhaar सत्यापित';
 
   @override
-  String get identityAadhaarMilestoneRequiredNow => 'Aadhaar needed now';
+  String get identityAadhaarMilestoneRequiredNow => 'Aadhaar की अब आवश्यकता है';
 
   @override
-  String get identityAadhaarMilestoneNoGigs => 'No gigs completed yet';
+  String get identityAadhaarMilestoneNoGigs => 'अभी तक कोई gigs पूरा नहीं हुआ';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
-    return '$completed of $total gigs completed';
+    return '$total gigs में से $completed पूरा हुआ';
   }
 
   @override
   String get identityAadhaarMilestoneVerifiedDescription =>
-      'Your Aadhaar check is complete.';
+      'आपका Aadhaar चेक पूरा हो गया है.';
 
   @override
   String get identityAadhaarMilestoneRequiredDescription =>
-      'Verify Aadhaar to continue quoting.';
+      'quoting को जारी रखने के लिए Aadhaar को सत्यापित करें।';
 
   @override
   String get identityAadhaarMilestoneOneRemaining =>
-      '1 more completed gig before Aadhaar is required.';
+      'Aadhaar की आवश्यकता से पहले 1 और पूर्ण gig।';
 
   @override
   String identityAadhaarMilestoneDescription(int count) {
-    return 'After $count completed gigs, Aadhaar verification is required to keep quoting.';
+    return '$count द्वारा gigs पूर्ण करने के बाद, quoting को बनाए रखने के लिए Aadhaar सत्यापन आवश्यक है।';
   }
 
   @override
   String get selfieHeroSubtitle =>
-      'A short selfie video confirms the person quoting is real.';
+      'एक छोटा सेल्फी वीडियो पुष्टि करता है कि व्यक्ति quoting असली है।';
 
   @override
-  String get selfieStageCheckingVideo => 'Checking video';
+  String get selfieStageCheckingVideo => 'वीडियो की जांच हो रही है';
 
   @override
   String get selfieProcessingAsyncMessage =>
-      'You can leave this screen while we process your selfie verification.';
+      'जब तक हम आपकी सेल्फी सत्यापन की प्रक्रिया कर रहे हैं, तब तक आप इस स्क्रीन को छोड़ सकते हैं।';
 
   @override
-  String get selfieStageUploadingSecurely => 'Uploading securely';
+  String get selfieStageUploadingSecurely => 'सुरक्षित रूप से अपलोड हो रहा है';
 
   @override
-  String get selfieStageRecordingChallenge => 'Recording selfie';
+  String get selfieStageRecordingChallenge => 'सेल्फी रिकार्ड कर रहा हूँ';
 
   @override
-  String get selfieStageCheckingFace => 'Checking face';
+  String get selfieStageCheckingFace => 'चेहरा जांच रहा है';
 
   @override
-  String get selfieStageRequiredBeforeQuoting => 'Required before quoting';
+  String get selfieStageRequiredBeforeQuoting => 'quoting से पहले आवश्यक';
 
   @override
-  String get selfiePreparingTitle => 'Preparing verification';
+  String get selfiePreparingTitle => 'सत्यापन की तैयारी है';
 
   @override
   String get selfiePreparingMessage =>
-      'Checking permissions, location, and secure upload targets.';
+      'अनुमतियाँ, स्थान और सुरक्षित अपलोड लक्ष्य की जाँच करना।';
 
   @override
   String get selfieCheckingFaceMessage =>
-      'Keep your face clearly visible while we prepare recording.';
+      'जब हम रिकॉर्डिंग तैयार करें तो अपना चेहरा स्पष्ट रूप से दृश्यमान रखें।';
 
   @override
   String selfieUploadingMessage(int percent) {
-    return 'Uploading selfie artifacts. $percent%';
+    return 'सेल्फी कलाकृतियाँ अपलोड हो रही हैं। $percent%';
   }
 
   @override
   String selfieProcessingMessage(int attempt) {
-    return 'AI verification is checking your selfie video. Attempt $attempt.';
+    return 'AI सत्यापन आपके सेल्फी वीडियो की जाँच कर रहा है। प्रयास $attempt.';
   }
 
   @override
-  String get selfieVerifiedTitle => 'Selfie verified';
+  String get selfieVerifiedTitle => 'सेल्फी सत्यापित';
 
   @override
   String get selfieVerifiedMessage =>
-      'You can now quote on gigs that require selfie verification.';
+      'अब आप gigs पर quote कर सकते हैं जिसके लिए सेल्फी सत्यापन की आवश्यकता होती है।';
 
   @override
   String get selfieFailedMessage =>
-      'The selfie check did not pass. Please record again in better lighting.';
+      'सेल्फी जांच पास नहीं हुई. कृपया बेहतर रोशनी में again रिकॉर्ड करें।';
 
   @override
-  String get selfieRecordVideo => 'Record selfie video';
+  String get selfieRecordVideo => 'सेल्फी वीडियो रिकॉर्ड करें';
 
   @override
-  String get selfieKeepFaceCentered => 'Keep your face centered';
+  String get selfieKeepFaceCentered => 'अपना चेहरा केन्द्र में रखें';
 
   @override
   String get selfieCameraPermissionRequired =>
-      'Camera permission is required for selfie verification.';
+      'सेल्फी सत्यापन के लिए कैमरे की अनुमति आवश्यक है।';
 
   @override
-  String get selfieCouldNotStart => 'Could not start selfie verification.';
+  String get selfieCouldNotStart => 'सेल्फी सत्यापन प्रारंभ नहीं किया जा सका.';
 
   @override
   String get selfieLocationPermissionRequired =>
-      'Location permission is required for selfie verification.';
+      'सेल्फी सत्यापन के लिए स्थान की अनुमति आवश्यक है।';
 
   @override
   String get selfieNoCameraAvailable =>
-      'No camera is available on this device.';
+      'इस डिवाइस पर कोई कैमरा उपलब्ध नहीं है।';
 
   @override
   String get selfieOneFaceRequired =>
-      'Please keep exactly one face clearly visible, then try again.';
+      'कृपया बिल्कुल एक चेहरा स्पष्ट रूप से दृश्यमान रखें, फिर again आज़माएँ।';
 
   @override
   String get selfieVideoTooShort =>
-      'The selfie video was too short. Please try again.';
+      'सेल्फी वीडियो बहुत छोटा था. कृपया again आज़माएँ।';
 
   @override
   String get selfieRecordingInterrupted =>
-      'Recording was interrupted. Please try again.';
+      'रिकॉर्डिंग बाधित हो गई. कृपया again आज़माएँ।';
 
   @override
-  String get selfieVideoNotRecorded => 'Selfie video could not be recorded.';
+  String get selfieVideoNotRecorded =>
+      'सेल्फी वीडियो रिकॉर्ड नहीं किया जा सका.';
 
   @override
   String get selfieVideoUploadTargetMissing =>
-      'Selfie video upload target is missing.';
+      'सेल्फी वीडियो अपलोड लक्ष्य गुम है.';
 
   @override
-  String get selfieImageUploadFailed => 'Image upload failed.';
+  String get selfieImageUploadFailed => 'छवि अपलोड failed।';
 
   @override
-  String get selfieVideoUploadFailed => 'Video upload failed.';
+  String get selfieVideoUploadFailed => 'वीडियो अपलोड failed.';
 
   @override
   String get selfieCouldNotSubmit =>
-      'Selfie verification could not be submitted.';
+      'सेल्फी सत्यापन प्रस्तुत नहीं किया जा सका.';
 
   @override
-  String get selfieChecklistFrontCamera => 'Front camera selfie video';
+  String get selfieChecklistFrontCamera => 'फ्रंट कैमरा सेल्फी वीडियो';
 
   @override
-  String get selfieChecklistOneFace => 'One clear face in good lighting';
+  String get selfieChecklistOneFace => 'अच्छी रोशनी में एक साफ़ चेहरा';
 
   @override
-  String get selfieChecklistLocation => 'Location saved with the attempt';
+  String get selfieChecklistLocation => 'प्रयास से स्थान सहेजा गया';
 
   @override
   String get selfieConsentText =>
-      'I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.';
+      'मैं सेल्फी छवि, सेल्फी वीडियो, स्थानीय चेहरा पहचान टेलीमेट्री रिकॉर्ड करने और अपलोड करने और ViHi पहचान सत्यापन के लिए स्थान कैप्चर करने की सहमति देता हूं।';
 
   @override
   String get selfieRecordingAutoStops =>
-      'Keep your face centered until recording stops automatically.';
+      'जब तक रिकॉर्डिंग स्वचालित रूप से बंद न हो जाए तब तक अपना चेहरा बीच में रखें।';
 
   @override
-  String get selfieDuringRecordingTitle => 'During recording';
+  String get selfieDuringRecordingTitle => 'रिकॉर्डिंग के दौरान';
 
   @override
-  String get selfieStartVerification => 'Start verification';
+  String get selfieStartVerification => 'सत्यापन प्रारंभ करें';
 
   @override
-  String get selfiePreparingCamera => 'Preparing camera';
+  String get selfiePreparingCamera => 'कैमरा तैयार किया जा रहा है';
 
   @override
-  String get selfieInstructionPositionFace => 'Position your face';
+  String get selfieInstructionPositionFace => 'अपना चेहरा सही स्थिति में रखें';
 
   @override
-  String get selfieInstructionMoveCloser => 'Move closer';
+  String get selfieInstructionMoveCloser => 'Move करीब';
 
   @override
-  String get selfieInstructionMoveFarther => 'Move farther';
+  String get selfieInstructionMoveFarther => 'Move आगे';
 
   @override
-  String get selfieInstructionCenterFace => 'Center your face';
+  String get selfieInstructionCenterFace => 'अपना चेहरा केन्द्रित करें';
 
   @override
-  String get selfieInstructionLookStraight => 'Look straight';
+  String get selfieInstructionLookStraight => 'देखो straight';
 
   @override
-  String get selfieInstructionHoldStill => 'Hold still';
+  String get selfieInstructionHoldStill => 'स्थिर रहो';
 
   @override
-  String get selfieInstructionBlinkOnce => 'Blink once';
+  String get selfieInstructionBlinkOnce => 'एक बार पलकें झपकाएं';
 
   @override
-  String get selfieInstructionRecording => 'Recording';
+  String get selfieInstructionRecording => 'रिकॉर्डिंग';
 
   @override
   String get selfiePassiveIntroHelper =>
-      'Keep one clear face inside the circle. We will record a short video after your face is steady.';
+      'एक स्पष्ट चेहरा गोले के अंदर रखें। आपका चेहरा स्थिर होने के बाद हम एक छोटा वीडियो रिकॉर्ड करेंगे।';
 
   @override
   String get selfiePassivePositioningHelper =>
-      'Keep one face inside the circle in good light.';
+      'एक चेहरे को गोले के अंदर अच्छी रोशनी में रखें।';
 
   @override
   String get selfiePassiveRecordingHelper =>
-      'Keep looking at the camera while we record a short video.';
+      'जब हम एक छोटा वीडियो रिकॉर्ड करें तो कैमरे की ओर देखते रहें।';
 
   @override
   String get selfieUploadingHelper =>
-      'Uploading your selfie video and photo securely.';
+      'अपना सेल्फी वीडियो और फोटो सुरक्षित रूप से अपलोड करना।';
 
   @override
   String get selfiePositioningTimedOut =>
-      'We could not get a clear face in time. Please try again in good light.';
+      'हमें समय रहते स्पष्ट चेहरा नहीं मिल सका. कृपया again को अच्छी रोशनी में आज़माएँ।';
 
   @override
   String get selfieMultipleFacesRestart =>
-      'Only one face can be in the frame. Starting again.';
+      'फ़्रेम में केवल एक चेहरा हो सकता है. Again प्रारंभ हो रहा है।';
 
   @override
   String get selfieFramingLostRestart =>
-      'Your face moved out of frame. Starting again.';
+      'आपका चेहरा movफ़्रेम से बाहर हो गया। again प्रारंभ हो रहा है।';
 
   @override
   String get selfiePassiveCheckFailed =>
-      'We could not confirm liveness. Please try again.';
+      'हम जीवंतता की पुष्टि नहीं कर सके. कृपया again आज़माएँ।';
 
   @override
-  String get selfieImageNotCaptured => 'Selfie photo could not be captured.';
+  String get selfieImageNotCaptured => 'सेल्फी फोटो नहीं खींची जा सकी.';
 
   @override
   String get selfieImageUploadTargetMissing =>
-      'Selfie photo upload target is missing.';
+      'सेल्फी फोटो अपलोड लक्ष्य गुम है.';
 
   @override
-  String get selfiePreviewTitle => 'Local capture preview';
+  String get selfiePreviewTitle => 'स्थानीय कैप्चर preview';
 
   @override
   String get selfiePreviewHelper =>
-      'Review the recorded clip and telemetry before server upload is enabled.';
+      'सर्वर अपलोड सक्षम होने से पहले रिकॉर्ड की गई क्लिप और टेलीमेट्री Review।';
 
   @override
   String get selfiePreviewLocalOnly =>
-      'Temporary test mode: nothing is uploaded or submitted.';
+      'अस्थायी परीक्षण मोड: कुछ भी अपलोड या सबमिट नहीं किया गया है।';
 
   @override
-  String get selfiePreviewMetadataTitle => 'Capture metadata';
+  String get selfiePreviewMetadataTitle => 'मेटाडेटा कैप्चर करें';
 
   @override
-  String get selfiePreviewLocalPass => 'Local pass';
+  String get selfiePreviewLocalPass => 'स्थानीय पास';
 
   @override
-  String get selfiePreviewVideoFile => 'Video';
+  String get selfiePreviewVideoFile => 'वीडियो';
 
   @override
-  String get selfiePreviewStillFile => 'Photo';
+  String get selfiePreviewStillFile => 'फ़ोटो';
 
   @override
-  String get selfiePreviewRetake => 'Record again';
+  String get selfiePreviewRetake => 'रिकॉर्ड again';
 
   @override
-  String get selfiePreviewYes => 'Yes';
+  String get selfiePreviewYes => 'हाँ';
 
   @override
-  String get selfiePreviewNo => 'No';
+  String get selfiePreviewNo => 'नहीं';
 
   @override
   String get governmentIdHeroSubtitle =>
-      'Government ID verification unlocks continued quoting after completed gigs.';
+      'सरकार ID सत्यापन अनलॉक gigs पूरा होने के बाद quoting जारी रहा।';
 
   @override
-  String get aadhaarStartingTitle => 'Starting verification';
+  String get aadhaarStartingTitle => 'सत्यापन शुरू हो रहा है';
 
   @override
-  String get aadhaarStartingMessage => 'Creating a secure DigiLocker session.';
+  String get aadhaarStartingMessage => 'एक सुरक्षित DigiLocker सत्र बनाना।';
 
   @override
-  String get aadhaarConfirmingTitle => 'Confirming with Digio';
+  String get aadhaarConfirmingTitle => 'डिजीओ से पुष्टि की जा रही है';
 
   @override
-  String get aadhaarWaitingResult =>
-      'Waiting for the final verification result.';
+  String get aadhaarWaitingResult => 'अंतिम सत्यापन परिणाम के लिए Waiting।';
 
   @override
-  String get aadhaarStillCheckingResult => 'Still checking the final result.';
+  String get aadhaarStillCheckingResult =>
+      'अभी भी अंतिम परिणाम की जाँच हो रही है।';
 
   @override
-  String get aadhaarVerifiedTitle => 'Aadhaar verified';
+  String get aadhaarVerifiedTitle => 'Aadhaar सत्यापित';
 
   @override
   String get aadhaarVerifiedMessage =>
-      'Your profile can now show the government ID verified badge.';
+      'आपका profile अब सरकार ID सत्यापित बैज दिखा सकता है।';
 
   @override
   String get aadhaarFailedMessage =>
-      'The verification could not be completed. Please start again with DigiLocker.';
+      'सत्यापन पूरा नहीं हो सका. कृपया again को DigiLocker से प्रारंभ करें।';
 
   @override
-  String get aadhaarDigiLockerOnlyTitle => 'DigiLocker only';
+  String get aadhaarDigiLockerOnlyTitle => 'केवल DigiLocker';
 
   @override
   String get aadhaarDigiLockerOnlySubtitle =>
-      'Aadhaar is fetched through your DigiLocker account.';
+      'Aadhaar आपके DigiLocker खाते के माध्यम से प्राप्त किया जाता है।';
 
   @override
-  String get aadhaarLimitedStorageTitle => 'Limited storage';
+  String get aadhaarLimitedStorageTitle => 'सीमित भंडारण';
 
   @override
   String get aadhaarLimitedStorageSubtitle =>
-      'ViHi stores the result and minimized ID metadata.';
+      'ViHi परिणाम संग्रहीत करता है और ID मेटाडेटा को न्यूनतम करता है।';
 
   @override
-  String get aadhaarLocationCapturedTitle => 'Location captured';
+  String get aadhaarLocationCapturedTitle => 'स्थान कैप्चर किया गया';
 
   @override
   String get aadhaarLocationCapturedSubtitle =>
-      'Location is attached to this verification attempt.';
+      'इस सत्यापन प्रयास के साथ स्थान संलग्न है.';
 
   @override
   String get aadhaarConsentText =>
-      'I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.';
+      'मैं Digio का उपयोग करके अपने Aadhaar को DigiLocker के माध्यम से सत्यापित करने के लिए सहमति देता हूं और ViHi को धोखाधड़ी की रोकथाम के लिए सत्यापन परिणाम और न्यूनतम दस्तावेज़ मेटाडेटा संग्रहीत करने की अनुमति देता हूं।';
 
   @override
-  String get aadhaarLoadingDigiLockerTitle => 'Loading DigiLocker';
+  String get aadhaarLoadingDigiLockerTitle => 'लोड हो रहा है DigiLocker';
 
   @override
   String get aadhaarLoadingDigiLockerMessage =>
-      'Opening the secure verification screen.';
+      'सुरक्षित सत्यापन स्क्रीन खुल रही है.';
 
   @override
-  String get aadhaarCompletedVerification => 'I completed verification';
+  String get aadhaarCompletedVerification => 'मैंने सत्यापन पूरा कर लिया';
 
   @override
-  String get aadhaarCouldNotStart => 'Could not start Aadhaar verification.';
+  String get aadhaarCouldNotStart => 'Aadhaar सत्यापन प्रारंभ नहीं हो सका.';
 
   @override
   String get aadhaarDigiLockerLoadFailed =>
-      'DigiLocker could not be loaded. Please check your connection and try again.';
+      'DigiLocker लोड नहीं किया जा सका. कृपया अपना कनेक्शन जांचें और again आज़माएं।';
 
   @override
   String get aadhaarLocationPermissionRequired =>
-      'Location permission is required for Aadhaar verification.';
+      'Aadhaar सत्यापन के लिए स्थान अनुमति आवश्यक है।';
 
   @override
   String get aadhaarAttemptUnavailable =>
-      'Aadhaar verification attempt is unavailable.';
+      'Aadhaar सत्यापन प्रयास अप्राप्यaiयोग्य है।';
 
   @override
-  String get aadhaarNotApproved => 'Aadhaar verification was not approved.';
+  String get aadhaarNotApproved => 'Aadhaar सत्यापन स्वीकृत नहीं किया गया था.';
 
   @override
   String get aadhaarCouldNotBeStarted =>
-      'Aadhaar verification could not be started.';
+      'Aadhaar सत्यापन प्रारंभ नहीं किया जा सका.';
 
   @override
-  String get profileGovernmentIdVerifiedTitle => 'Government ID verified';
+  String get profileGovernmentIdVerifiedTitle => 'सरकार ID सत्यापित';
 
   @override
   String get profileGovernmentIdVerifiedMessage =>
-      'This person\'s identity is verified by government ID.';
+      'इस व्यक्ति की पहचान सरकार ID द्वारा सत्यापित है।';
 
   @override
   String get quoteAadhaarVerificationRequiredTitle =>
-      'Aadhaar verification required';
+      'Aadhaar सत्यापन आवश्यक है';
 
   @override
-  String get quoteSelfieVerificationRequiredTitle =>
-      'Selfie verification required';
+  String get quoteSelfieVerificationRequiredTitle => 'सेल्फी सत्यापन आवश्यक है';
 
   @override
   String get quoteAadhaarVerificationRequiredMessage =>
-      'Complete Aadhaar verification from DigiLocker before quoting again.';
+      'quoting again से पहले DigiLocker से Aadhaar सत्यापन पूरा करें।';
 
   @override
   String get quoteSelfieVerificationRequiredMessage =>
-      'Complete selfie verification before placing this quote.';
+      'इसे quote रखने से पहले सेल्फी सत्यापन पूरा करें।';
 
   @override
   String get quoteSelfieVerificationPanelMessage =>
-      'Complete selfie verification before placing quotes.';
+      'quotes लगाने से पहले सेल्फी सत्यापन पूरा करें।';
 
   @override
   String get identityCouldNotLoadVerificationStatus =>
-      'Could not load verification status.';
+      'सत्यापन स्थिति लोड नहीं हो सकी.';
 
   @override
   String get verificationStatusUnavailable =>
-      'Verification status is not available yet.';
+      'सत्यापन स्थिति अभी तक available नहीं है।';
 
   @override
-  String get verificationFileUnavailable => 'Verification file is unavailable.';
+  String get verificationFileUnavailable => 'सत्यापन फ़ाइल unavailable है।';
 
   @override
   String get verificationFileTooLarge =>
-      'Verification file is too large. Please try again.';
+      'सत्यापन फ़ाइल बहुत बड़ी है. कृपया again आज़माएँ।';
 
   @override
   String verificationUploadFailed(String statusCode) {
-    return 'Verification upload failed ($statusCode).';
+    return 'सत्यापन अपलोड failed ($statusCode)।';
   }
 
   @override
   String get verificationUploadTimedOut =>
-      'Verification upload timed out. Please try again.';
+      'सत्यापन अपलोड का समय समाप्त हो गया. कृपया again आज़माएँ।';
 
   @override
   String get verificationResultUnavailable =>
-      'Verification result is not available yet.';
+      'सत्यापन परिणाम अभी तक available नहीं है।';
 
   @override
   String get selfieBackendOnlyRecordingHelper =>
-      'Keep looking at the camera while we record. The server will check the full video.';
+      'जब हम रिकॉर्ड करें तो कैमरे की ओर देखते रहें। सर्वर पूरा वीडियो जांचेगा.';
 
   @override
-  String get selfiePreviewCaptureMode => 'Mode';
+  String get selfiePreviewCaptureMode => 'मोड';
 
   @override
-  String get selfiePreviewQuality => 'Quality';
+  String get selfiePreviewQuality => 'गुणवत्ता';
 
   @override
-  String get selfiePreviewLocalCheck => 'Local check';
+  String get selfiePreviewLocalCheck => 'स्थानीय जांच';
 
   @override
-  String get selfieCaptureModeParallel => 'Live check + server review';
+  String get selfieCaptureModeParallel => 'लाइव चेक + सर्वर review';
 
   @override
-  String get selfieCaptureModeBackendOnly => 'Server review';
+  String get selfieCaptureModeBackendOnly => 'सर्वर review';
 
   @override
-  String get selfieCaptureModeUnsupported => 'Unsupported';
+  String get selfieCaptureModeUnsupported => 'असमर्थित';
 
   @override
-  String get selfieLocalCheckPassed => 'Passed';
+  String get selfieLocalCheckPassed => 'उत्तीर्ण';
 
   @override
-  String get selfieLocalCheckNeedsServer => 'Server decides';
-}
-
-/// The translations for Hindi, as used in India (`hi_IN`).
-class AppLocalizationsHiIn extends AppLocalizationsHi {
-  AppLocalizationsHiIn() : super('hi_IN');
+  String get selfieLocalCheckNeedsServer => 'सर्वर निर्णय लेता है';
 
   @override
-  String get appName => 'ViHi';
+  String get deleteAccountMenuTitle => 'खाता हटाएँ';
 
   @override
-  String get continueButton => 'जारी रखें';
+  String get showActivityStatusTitle => 'गतिविधि स्थिति दिखाएँ';
 
   @override
-  String get cancel => 'रद्द करें';
+  String get showActivityStatusSubtitle =>
+      'जब आप ऑनलाइन हों तो केवल पारस्परिक अनुयायी ही देख सकते हैं।';
 
   @override
-  String get skip => 'छोड़ें';
+  String get termsPrivacyMenuTitle => 'शर्तें एवं गोपनीयता नीति';
 
   @override
-  String get save => 'सहेजें';
+  String get noUserFound => 'कोई उपयोगकर्ता नहीं';
 
   @override
-  String get done => 'हो गया';
+  String get userNotFound => 'उपयोगकर्ता नहीं मिला';
 
   @override
-  String get next => 'अगला';
+  String get messageAction => 'Message';
 
   @override
-  String get back => 'वापस';
+  String get followBack => 'फ़ॉलो बैक करें';
 
   @override
-  String get search => 'खोजें';
+  String get requested => 'अनुरोध किया';
 
   @override
-  String get home => 'होम';
+  String get profileReviewsTitle => 'Reviews';
 
   @override
-  String get discover => 'अन्वेषण';
+  String get profileReviewsLoadError => 'अभी reviews लोड करने में असमर्थ.';
 
   @override
-  String get retry => 'पुनः प्रयास करें';
+  String get profileNoReviewsTitle => 'अभी तक कोई reviews नहीं';
 
   @override
-  String get chooseLanguageTitle => 'अपनी भाषा\nचुनें';
+  String get profileNoReviewsSubtitle => 'पूर्ण gig reviews यहां दिखाई देगा।';
 
   @override
-  String get chooseLanguageSubtitle =>
-      'कृपया जारी रखने के लिए अपनी पसंदीदा भाषा चुनें। इससे ऐप की सामग्री अपडेट होगी।';
+  String get reviewFallbackMedia => 'साझा फ़ोटो/वीडियो feedवापस.';
 
   @override
-  String get searchLanguage => 'भाषा खोजें';
+  String get reviewFallbackRatingOnly => 'एक rating छोड़ा।';
 
   @override
-  String get phoneScreenTitle => 'अपना फ़ोन नंबर\nदर्ज करें';
+  String get reviewDeleteTitle => 'review हटाएं?';
 
   @override
-  String get phoneScreenSubtitle => 'हम आपको एक सत्यापन कोड भेजेंगे';
+  String get reviewDeletedMessage => 'Review हटा दिया गया';
 
   @override
-  String get otpTitle => 'OTP दर्ज करें';
+  String get reviewsLoadError => 'reviews लोड करने में असमर्थ.';
 
   @override
-  String get otpSubtitle => 'आपके फ़ोन पर 6 अंकों का कोड आया होगा';
+  String get reviewsSortNewest => 'नवीनतम';
 
   @override
-  String get resendCode => 'कोड पुनः भेजें';
+  String get reviewsSortOldest => 'सबसे पुराना';
 
   @override
-  String resendCodeIn(int seconds) {
-    return '$seconds सेकंड में पुनः भेजें';
+  String get reviewAttachmentLimitReached => 'अनुलग्नक की सीमा पूरी हो गई';
+
+  @override
+  String get reviewUnsupportedAttachmentSingle =>
+      'एक अनुलग्नक का उपयोग नहीं किया जा सका. कृपया JPG, PNG, WEBP, HEIC, MP4, MOV, या WEBM फ़ाइल चुनें।';
+
+  @override
+  String reviewUnsupportedAttachmentMultiple(int count) {
+    return '$count अनुलग्नकों का उपयोग नहीं किया जा सका. कृपया JPG, PNG, WEBP, HEIC, MP4, MOV, या WEBM फ़ाइलें चुनें।';
   }
 
   @override
-  String get didNotReceiveCode => 'कोड नहीं मिला?';
+  String get reviewSubmitFailed => 'Faiने review सबमिट करने का नेतृत्व किया';
 
   @override
-  String get splashTitle => 'ViHi में आपका स्वागत है';
+  String get reviewRateExperienceTitle => 'अपने अनुभव को रेट करें';
 
   @override
-  String get splashSubtitle => 'जुड़ें, साझा करें, प्रेरित करें';
+  String get reviewEditTitle => 'अपना review संपादित करें';
 
   @override
-  String get getStarted => 'शुरू करें';
+  String get reviewProfessionalFallback => 'पेशेवर';
 
   @override
-  String get onboardingNameTitle => 'आपका नाम क्या है?';
+  String get reviewExperiencePrompt => 'HOW WAS THE EXPERIENCE?';
 
   @override
-  String get onboardingNameSubtitle =>
-      'अपना नाम जोड़ें ताकि अन्य लोग आपको ढूंढ सकें';
+  String get reviewSelectRatingSemantic => 'review rating चुनें';
 
   @override
-  String get firstName => 'पहला नाम';
+  String get reviewWriteHint => 'review लिखें (वैकल्पिक)...';
 
   @override
-  String get lastName => 'उपनाम';
+  String get reviewAddPhotosVideos => 'फ़ोटो/वीडियो जोड़ें';
 
   @override
-  String get onboardingDobTitle => 'आपका जन्मदिन कब है?';
+  String get reviewSubmitAction => 'सबमिट करें review';
 
   @override
-  String get onboardingDobSubtitle =>
-      'ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.';
+  String get reviewUpdateAction => 'अपडेट करेंreview';
 
   @override
-  String get minimumAgeRequirement => 'You must be at least 18 to use ViHi.';
+  String get reviewEditAction => 'संपादित करें review';
 
   @override
-  String get selectDate => 'तारीख चुनें';
+  String get reviewDeleteAction => 'review हटाएं';
 
   @override
-  String get onboardingProfileTitle => 'अपनी प्रोफाइल सेट करें';
+  String get reviewReportAction => 'रिपोर्ट review';
 
   @override
-  String get onboardingProfileSubtitle =>
-      'अपनी प्रोफाइल पूरी करने के लिए फोटो और यूज़रनेम जोड़ें';
+  String get reviewEditedLabel => 'संपादित';
 
   @override
-  String get username => 'यूज़रनेम';
+  String get readMore => 'और पढ़ें';
 
   @override
-  String get usernameAvailable => 'यूज़रनेम उपलब्ध है';
+  String get showLess => 'कम दिखाओ';
 
   @override
-  String get usernameTaken => 'यूज़रनेम पहले से लिया गया है';
+  String get helpful => 'मददगार';
 
   @override
-  String get addPhoto => 'फोटो जोड़ें';
+  String get notHelpful => 'मददगार नहीं';
 
   @override
-  String get changePhoto => 'फोटो बदलें';
+  String get searchCountryHint => 'देश खोजें...';
 
   @override
-  String get onboardingPermissionsTitle => 'अनुमतियाँ सक्षम करें';
+  String get searchCurrencyHint => 'मुद्रा खोजें';
 
   @override
-  String get onboardingPermissionsSubtitle =>
-      'ये अनुमतियाँ हमें बेहतर अनुभव प्रदान करने में मदद करती हैं';
+  String get noCurrenciesMatchSearch =>
+      'कोई भी मुद्रा आपकी खोज से मेल नहीं खाती.';
 
   @override
-  String get cameraPermission => 'कैमरा';
+  String get locationAccessTitle => 'स्थान पहुंच चालू करें';
 
   @override
-  String get cameraPermissionDesc => 'फोटो और वीडियो लें';
+  String get locationAccessMessage =>
+      'अपने वर्तमान स्थान पर जाने के लिए, सेटिंग्स खोलें और ViHi के लिए स्थान की अनुमति दें। फिर यहां वापस आएं और वर्तमान-स्थान बटन again पर टैप करें।';
 
   @override
-  String get microphonePermission => 'माइक्रोफ़ोन';
+  String get locationResolveCurrentAreaError =>
+      'हम अभी तक आपके वर्तमान क्षेत्र का समाधान नहीं कर सके। Again आज़माएँ।';
 
   @override
-  String get microphonePermissionDesc => 'वीडियो के लिए ऑडियो रिकॉर्ड करें';
-
-  @override
-  String get notificationPermission => 'सूचनाएं';
-
-  @override
-  String get notificationPermissionDesc => 'नवीनतम गतिविधि से अपडेट रहें';
-
-  @override
-  String get allowAll => 'सभी को अनुमति दें';
-
-  @override
-  String get onboardingFollowTitle => 'जिन्हें आप जानते हों';
-
-  @override
-  String get onboardingFollowSubtitle =>
-      'शुरू करने के लिए कुछ खातों को फॉलो करें';
-
-  @override
-  String get follow => 'फॉलो करें';
-
-  @override
-  String get following => 'फॉलो कर रहे हैं';
-
-  @override
-  String get profileTitle => 'प्रोफाइल';
-
-  @override
-  String get settings => 'सेटिंग्स';
-
-  @override
-  String get gigRadius => 'कार्य क्षेत्र';
-
-  @override
-  String get showOnlyNearbyGigs => 'सिर्फ आसपास की गिग्स दिखाएं';
-
-  @override
-  String get gigRadiusPreferenceSubtitle =>
-      'तेज़ यात्रा के लिए आपकी नौकरी खोज को नजदीकी इलाके तक सीमित करता है।';
-
-  @override
-  String gigRadiusValue(int value) {
-    return '$value किमी';
+  String locationUnavailableWithError(String error) {
+    return 'स्थान अप्राप्यaiयोग्य: $error';
   }
 
   @override
-  String get turnOnCaptions => 'कैप्शन चालू करें';
+  String get locationOpenPlaceError =>
+      'वह स्थान खुल नहीं सका. कोई अन्य परिणाम आज़माएँ.';
 
   @override
-  String get showCaptionsWhileWatchingVideos =>
-      'वीडियो देखते समय कैप्शन दिखाएं';
+  String get searchAddressHint => 'कोई पता खोजें या दर्ज करें';
 
   @override
-  String get captionSize => 'कैप्शन आकार';
+  String get limitedPhotoAccessTitle => 'केवल चयनित मीडिया';
 
   @override
-  String get captionSizeSmall => 'छोटा';
+  String get limitedPhotoAccessBody =>
+      'अपनी चयनित लाइब्रेरी में अधिक फ़ोटो और वीडियो जोड़ें।';
 
   @override
-  String get captionSizeDefault => 'डिफ़ॉल्ट';
+  String get addMore => 'और जोड़ें';
 
   @override
-  String get captionSizeMedium => 'मध्यम';
+  String get locationTitle => 'स्थान';
 
   @override
-  String get captionSizeLarge => 'बड़ा';
+  String get notificationPermissionStillOff =>
+      'अनुमति सक्षम होने तक सूचनाएं बंद रहती हैं।';
 
   @override
-  String get captionSizeExtraLarge => 'बहुत बड़ा';
+  String get currentUsernameLabel => 'वर्तमान उपयोक्तानाम';
 
   @override
-  String get captionPreview => 'कैप्शन पूर्वावलोकन';
+  String get newUsernameLabel => 'नया उपयोक्तानाम';
 
   @override
-  String get captionsPreparingTitle => 'कैप्शन तैयार हो रहे हैं';
+  String get removeAttachmentTooltip => 'Remove अनुलग्नक';
 
   @override
-  String get captionsPreparingMessage =>
-      'कैप्शन तैयार होते ही विकल्प यहां दिखाई देंगे।';
+  String get cancelDeletion => 'विलोपन रद्द करें';
 
   @override
-  String get helpSupport => 'मदद और सहायता';
+  String get cropAvatarTitle => 'फसल अवतार';
 
   @override
-  String get about => 'जानकारी';
+  String get cropAvatarAction => 'फसल';
 
   @override
-  String get welcomeToVihi => 'ViHi में आपका स्वागत है!';
+  String get imageNotFound => 'छवि नहीं मिली';
 
   @override
-  String get logout => 'लॉग आउट';
-
-  @override
-  String get logoutConfirmTitle => 'लॉग आउट';
-
-  @override
-  String get logoutConfirmMessage => 'क्या आप वाकई लॉग आउट करना चाहते हैं?';
-
-  @override
-  String get feedForYou => 'आपके लिए';
-
-  @override
-  String get feedFollowing => 'फॉलोइंग';
-
-  @override
-  String get feedGigs => 'नौकरियां';
-
-  @override
-  String get quote => 'बोली लगाएं';
-
-  @override
-  String get errorGeneric => 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।';
-
-  @override
-  String get errorNetwork => 'कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।';
-
-  @override
-  String get offlineBannerMessage =>
-      'आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।';
-
-  @override
-  String get errorInvalidOtp => 'अमान्य OTP। कृपया पुनः प्रयास करें।';
-
-  @override
-  String get pageNotFound => 'पृष्ठ नहीं मिला';
-
-  @override
-  String get phoneNumber => 'फ़ोन नंबर';
-
-  @override
-  String get or => 'या';
-
-  @override
-  String get signWithGoogle => 'Google से साइन इन करें';
-
-  @override
-  String get wrongCodeTryAgain => 'गलत कोड, कृपया पुनः प्रयास करें';
-
-  @override
-  String get failedToGetIdToken => 'ID टोकन प्राप्त करने में विफल';
-
-  @override
-  String get phoneNumberNotSet => 'फ़ोन नंबर सेट नहीं है';
-
-  @override
-  String get blockedAccounts => 'ब्लॉक किए गए खाते';
-
-  @override
-  String get unblock => 'अनब्लॉक करें';
-
-  @override
-  String get editProfile => 'प्रोफाइल संपादित करें';
-
-  @override
-  String get fullName => 'पूरा नाम';
-
-  @override
-  String get gender => 'लिंग';
-
-  @override
-  String get bioAbout => 'बायो / के बारे में';
-
-  @override
-  String get phoneNo => 'फ़ोन नं.';
-
-  @override
-  String get gigHistory => 'नौकरी का इतिहास';
-
-  @override
-  String get quoteHistory => 'बोली का इतिहास';
-
-  @override
-  String get profilePosts => 'पोस्ट';
-
-  @override
-  String get profileFollowers => 'फॉलोअर';
-
-  @override
-  String get profileRatings => 'रेटिंग';
-
-  @override
-  String get profileGigs => 'नौकरियां';
-
-  @override
-  String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';
-
-  @override
-  String get videoFeedComingSoon => 'वीडियो फ़ीड जल्द आ रहा है';
-
-  @override
-  String get connectBackendToLoadVideos =>
-      'वीडियो लोड करने के लिए बैकएंड से कनेक्ट करें';
-
-  @override
-  String get addAudio => 'ऑडियो जोड़ें';
-
-  @override
-  String get royaltyFreeMusic => 'रॉयल्टी फ्री म्यूज़िक';
-
-  @override
-  String get browseBuiltInLibrary => 'हमारी लाइब्रेरी ब्राउज़ करें';
-
-  @override
-  String get yourMusic => 'आपका संगीत';
-
-  @override
-  String get pickFromDevice => 'डिवाइस से चुनें';
-
-  @override
-  String get recordVoice => 'वॉयस रिकॉर्ड करें';
-
-  @override
-  String get recordYourOwnNarration => 'अपनी कहानी रिकॉर्ड करें';
-
-  @override
-  String get add => 'जोड़ें';
-
-  @override
-  String get segmentRemoved => 'सेगमेंट हटाया गया';
-
-  @override
-  String get segmentAdded => 'सेगमेंट जोड़ा गया!';
-
-  @override
-  String get audioRemoved => 'ऑडियो हटाया गया';
-
-  @override
-  String get exportError => 'एक्सपोर्ट त्रुटि';
-
-  @override
-  String get failedToRenderVideo => 'वीडियो रेंडर करने में विफल';
-
-  @override
-  String get processingVideo => 'वीडियो प्रोसेस हो रहा है...';
-
-  @override
-  String get exporting => 'एक्सपोर्ट हो रहा है...';
-
-  @override
-  String get failedToDownloadMusic =>
-      'संगीत डाउनलोड करने में विफल। पुनः प्रयास करें।';
-
-  @override
-  String get libraryMusicApplied => 'लाइब्रेरी संगीत लागू किया गया';
-
-  @override
-  String get camera => 'कैमरा';
-
-  @override
-  String get gallery => 'गैलरी';
-
-  @override
-  String get cameraAccess => 'कैमरा एक्सेस';
-
-  @override
-  String get photoLibraryAccess => 'फोटो लाइब्रेरी एक्सेस';
-
-  @override
-  String get cameraAccessMessage =>
-      'ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.';
-
-  @override
-  String get photoLibraryAccessMessage =>
-      'ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.';
-
-  @override
-  String get openSettings => 'सेटिंग्स खोलें';
-
-  @override
-  String get cameraDisabled => 'कैमरा अक्षम';
-
-  @override
-  String get photosDisabled => 'फोटो अक्षम';
-
-  @override
-  String get cameraDisabledMessage =>
-      'कैमरा एक्सेस अक्षम है। फोटो लेने के लिए सेटिंग्स में सक्षम करें।';
-
-  @override
-  String get photosDisabledMessage =>
-      'फोटो लाइब्रेरी एक्सेस अक्षम है। फोटो चुनने के लिए सेटिंग्स में सक्षम करें।';
-
-  @override
-  String get deny => 'अस्वीकार करें';
-
-  @override
-  String get ok => 'ठीक है';
-
-  @override
-  String get inbox => 'इनबॉक्स';
-
-  @override
-  String get searchInbox => 'इनबॉक्स खोजें...';
-
-  @override
-  String get inboxFilterAll => 'सभी';
-
-  @override
-  String get inboxFilterUnread => 'अपठित';
-
-  @override
-  String get inboxFilterGigs => 'गिग्स';
-
-  @override
-  String get inboxWorkflowQuoteAccepted => 'कोट स्वीकार किया गया';
-
-  @override
-  String get inboxWorkflowHired => 'हायर किया गया';
-
-  @override
-  String get inboxWorkflowStartRequested => 'शुरू करने का अनुरोध किया गया';
-
-  @override
-  String get inboxWorkflowInProgress => 'प्रगति में';
-
-  @override
-  String get inboxWorkflowCompletionRequested => 'पूरा करने का अनुरोध किया गया';
-
-  @override
-  String get inboxWorkflowReviewPending => 'समीक्षा बाकी है';
-
-  @override
-  String get inboxWorkflowCancellationPending => 'रद्दीकरण बाकी है';
-
-  @override
-  String get inboxWorkflowGigUpdate => 'गिग अपडेट';
-
-  @override
-  String inboxWorkflowActiveGigs(int count) {
-    return '$count सक्रिय गिग्स';
+  String cropFailedWithError(String error) {
+    return 'फसल failed: $error';
   }
 
   @override
-  String get typeAMessage => 'संदेश लिखें...';
+  String get deleteAccountDialogTitle => 'खाता हटाएं?';
 
   @override
-  String get messages => 'संदेश';
+  String get deleteAccountAction => 'खाता हटाएँ';
 
   @override
-  String get noChatsYet => 'अभी तक कोई चैट नहीं';
+  String get postDeletedMessage => 'Post हटा दिया गया';
 
   @override
-  String get noChatsDescription =>
-      'जब आप किसी से जुड़ेंगे, तो बातचीत यहां दिखेगी।';
-
-  @override
-  String get accept => 'स्वीकार करें';
-
-  @override
-  String get reject => 'अस्वीकार करें';
-
-  @override
-  String get decline => 'अस्वीकार करें';
-
-  @override
-  String get connectionRequest => 'कनेक्शन अनुरोध';
-
-  @override
-  String get viewProfile => 'प्रोफाइल देखें';
-
-  @override
-  String get hired => 'नियुक्त';
-
-  @override
-  String get confirmHiring => 'नियुक्ति की पुष्टि करें';
-
-  @override
-  String get confirmHiringTitle => 'आप नियुक्त करने जा रहे हैं';
-
-  @override
-  String get addPost => 'पोस्ट जोड़ें';
-
-  @override
-  String get newPost => 'नई पोस्ट';
-
-  @override
-  String get createGigPost => 'नौकरी पोस्ट बनाएं';
-
-  @override
-  String get selectMedia => 'मीडिया चुनें';
-
-  @override
-  String get nextStep => 'अगला';
-
-  @override
-  String get alerts => 'अलर्ट';
-
-  @override
-  String get noNotifications => 'अभी तक कोई सूचना नहीं';
-
-  @override
-  String get noNotificationsDescription =>
-      'जब आपको सूचनाएं मिलेंगी, वे यहां दिखेंगी।';
-
-  @override
-  String get ratingsAndReviews => 'रेटिंग और समीक्षाएं';
-
-  @override
-  String get notificationSettings => 'सूचना सेटिंग्स';
-
-  @override
-  String get language => 'भाषा';
-
-  @override
-  String get locationSettings => 'लोकेशन सेटिंग्स';
-
-  @override
-  String get clearCache => 'कैश साफ़ करें';
-
-  @override
-  String get cacheCleared => 'कैश साफ़ हो गया';
-
-  @override
-  String get reportProblem => 'समस्या रिपोर्ट करें';
-
-  @override
-  String get account => 'खाता';
-
-  @override
-  String get preferences => 'प्राथमिकताएं';
-
-  @override
-  String get support => 'सहायता';
-
-  @override
-  String get continueToChat => 'चैट पर जारी रखें';
-
-  @override
-  String get youAreHired => 'आप नियुक्त हैं!';
-
-  @override
-  String get hiredExclamation => 'नियुक्त!';
-
-  @override
-  String youHaveBeenHiredBy(String name) {
-    return 'आपको $name ने नियुक्त किया!\nकाम शुरू करने का समय।';
+  String deleteFailedWithError(String error) {
+    return 'failed हटाएं: $error';
   }
 
   @override
-  String hiringOfConfirmed(String name) {
-    return '$name की नियुक्ति की पुष्टि!\nमदद रास्ते में है।';
+  String get couldNotLoadVideoForEditing =>
+      'संपादन के लिए वीडियो लोड नहीं किया जा सका';
+
+  @override
+  String get viewQuotesAction => 'देखेंQuotes';
+
+  @override
+  String get viewQuoteAction => 'देखेंQuote';
+
+  @override
+  String get quoteActionsTooltip => 'Quote क्रियाएं';
+
+  @override
+  String get chooseCoverTitle => 'कवर चुनें';
+
+  @override
+  String get useDetectedArea => 'पता लगाए गए क्षेत्र का उपयोग करें';
+
+  @override
+  String get adjustOnMap => 'मानचित्र पर समायोजित करें';
+
+  @override
+  String get voiceRecordingComingSoon =>
+      'वॉयस रिकॉर्डिंग सुविधा जल्द ही आ रही है!';
+
+  @override
+  String get gigCurrencyUnavailable => 'Gig मुद्रा अभी तक avaiयोग्य नहीं है।';
+
+  @override
+  String get pleaseAddDescription => 'कृपया विवरण जोड़ें';
+
+  @override
+  String updateFailedWithError(String error) {
+    return 'अद्यतन failed: $error';
   }
 
   @override
-  String get yesHire => 'हां, नियुक्त करें';
+  String get postUpdatedMessage => 'Post सफलतापूर्वक अपडेट किया गया';
 
   @override
-  String get confirmHiringQuestion => 'नियुक्ति की पुष्टि करें?';
+  String get exportingVideoPleaseWait =>
+      'वीडियो निर्यात किया जा रहा है... कृपया wait';
 
   @override
-  String areYouSureWantToHire(String name) {
-    return 'क्या आप वाकई नियुक्त करना चाहते हैं\n$name?';
+  String get aiAnalysisRequiredBeforePosting =>
+      'इस वीडियो को post करने से पहले AI विश्लेषण आवश्यक है।';
+
+  @override
+  String get preparingCoverTryAgain =>
+      'कवर तैयार किया जा रहा है... एक पल रुकें और again आज़माएं';
+
+  @override
+  String get selectLocationBeforePosting =>
+      'कृपया posting से पहले एक स्थान चुनें।';
+
+  @override
+  String get preparedVideoNotFound =>
+      'तैयार वीडियो नहीं मिला. कृपया again आज़माएँ।';
+
+  @override
+  String get editVideoLabel => 'वीडियो संपादित करें';
+
+  @override
+  String get exportingYourVideo => 'आपका वीडियो निर्यात किया जा रहा है...';
+
+  @override
+  String get waitingForExport => 'निर्यात की प्रतीक्षा में...';
+
+  @override
+  String get couldNotPrepareVideoRetry =>
+      'यह वीडियो तैयार नहीं किया जा सका. कृपया वापस जाएँ और पुनः प्रयास करें।';
+
+  @override
+  String get locationDetectAreaAdjustOnMap =>
+      'हम आपके क्षेत्र का पता नहीं लगा सके. कृपया इसे मानचित्र पर समायोजित करें.';
+
+  @override
+  String get doNotCloseAppTitle => 'कृपया ऐप बंद न करें';
+
+  @override
+  String get doNotCloseAppSubtitle => 'ऐप बंद करने से यह चरण रुक सकता है.';
+
+  @override
+  String get aiErrorTitle => 'हमने एक टक्कर मारी';
+
+  @override
+  String get aiErrorSubtitle =>
+      'आपका वीडियो सुरक्षित है. जब आप तैयार हों तो पुनः प्रयास करें.';
+
+  @override
+  String get aiErrorOverlayReady => 'तैयार जब आप हैं';
+
+  @override
+  String get aiErrorOverlaySubtitle => 'हम यहां से आगे बढ़ सकते हैं.';
+
+  @override
+  String get aiErrorTipTitle => 'अभी तक कुछ भी पोस्ट नहीं किया गया है.';
+
+  @override
+  String get aiErrorTipBody =>
+      'आप अपने वीडियो को संपादित करने के लिए पुनः प्रयास कर सकते हैं या वापस जा सकते हैं।';
+
+  @override
+  String get aiRetryingTitle => 'एक स्पष्ट क्षण ढूँढना';
+
+  @override
+  String get aiRetryingSubtitle => 'हम स्वचालित रूप से चलते रहेंगे.';
+
+  @override
+  String get aiRetryOverlayFinding => 'एक स्पष्ट क्षण ढूँढना...';
+
+  @override
+  String get aiRetryOverlayKeepingReady => 'अपना वीडियो तैयार रखें...';
+
+  @override
+  String get aiRetryOverlayAlmostBack => 'लगभग पटरी पर वापस...';
+
+  @override
+  String get aiRetryOverlaySubtitle =>
+      'यह आमतौर पर कुछ ही सेकंड में साफ़ हो जाता है।';
+
+  @override
+  String get aiRetryTipTitle => 'पुनः आरंभ करने की कोई आवश्यकता नहीं है.';
+
+  @override
+  String get aiRetryTipBody => 'ऐप खुला रखें और हम आपके लिए जारी रखेंगे।';
+
+  @override
+  String get aiGigTitle => 'अपने कार्य को समझना';
+
+  @override
+  String get aiGigSubtitleExporting =>
+      'हम आपका वीडियो तैयार कर रहे हैं ताकि हम काम को स्पष्ट रूप से समझ सकें।';
+
+  @override
+  String get aiGigSubtitleAnalysing =>
+      'हम विवरण देख रहे हैं ताकि आपके gig का वर्णन करना आसान हो।';
+
+  @override
+  String get aiGigOverlayUnderstanding => 'अपने कार्य को समझना...';
+
+  @override
+  String get aiGigOverlaySpottingDetails => 'स्पॉटिंग सेवा विवरण...';
+
+  @override
+  String get aiGigOverlayPreparingDraft =>
+      'एक स्पष्ट gig ड्राफ्ट तैयार किया जा रहा है...';
+
+  @override
+  String get aiGigOverlayCheckingContext =>
+      'उपयोगी सेवा संदर्भ की जाँच की जा रही है...';
+
+  @override
+  String get aiAnalysisMayTakeMoments => 'इसमें कुछ क्षण लग सकते हैं।';
+
+  @override
+  String get aiGigTipTitle => 'युक्ति: स्पष्ट विवरण मदद करते हैं।';
+
+  @override
+  String get aiGigTipBody =>
+      'हम एक शीर्षक, विवरण और उपयोगी सेवा जानकारी सुझाएंगे।';
+
+  @override
+  String get aiPostTitle => 'आपका post तैयार हो रहा है';
+
+  @override
+  String get aiPostSubtitleExporting =>
+      'हम स्मार्ट सुझावों के लिए आपका वीडियो तैयार कर रहे हैं।';
+
+  @override
+  String get aiPostSubtitleAnalysing =>
+      'हम कैप्शन, विषय और ऑडियो विवरण सुझाने के लिए आपका वीडियो पढ़ रहे हैं।';
+
+  @override
+  String get aiPostOverlayReadingScene => 'दृश्य पढ़ रहा हूँ...';
+
+  @override
+  String get aiPostOverlayCaptionIdeas => 'कैप्शन विचार ढूंढे जा रहे हैं...';
+
+  @override
+  String get aiPostOverlayListeningSpeech => 'भाषण सुन रहा हूँ...';
+
+  @override
+  String get aiPostOverlayPickingTags => 'उपयोगी टैग चुनना...';
+
+  @override
+  String get aiPostTipTitle => 'युक्ति: बेहतर संदर्भ, बेहतर post।';
+
+  @override
+  String get aiPostTipBody =>
+      'हम कैप्शन विचारों, विषयों और भाषा संकेतों में मदद करेंगे।';
+
+  @override
+  String get backToEditorTitle => 'संपादक के पास वापस जाएँ?';
+
+  @override
+  String get backToEditorPreparingMessage =>
+      'आपका वीडियो अभी भी तैयार किया जा रहा है. यदि आप अभी वापस जाते हैं, तो हम इस चरण को रोक देंगे और आपको पोस्ट करने से पहले वीडियो फिर से तैयार करना होगा।';
+
+  @override
+  String get backToEditorExportErrorMessage =>
+      'वीडियो की तैयारी पूरी नहीं हुई. आप यहां रुक सकते हैं और पुनः प्रयास कर सकते हैं, या अपना वीडियो संपादित करने के लिए वापस जा सकते हैं।';
+
+  @override
+  String get backToEditorReadyMessage =>
+      'आपका वीडियो पोस्ट करने के लिए तैयार है. वापस जाने पर यह तैयार संस्करण खारिज हो जाएगा, इसलिए आपको संपादन के बाद इसे फिर से तैयार करना होगा।';
+
+  @override
+  String get backToEditorNotReadyMessage =>
+      'आपका वीडियो अभी तैयार नहीं है. वापस जाने पर आप संपादक के पास वापस आ जायेंगे और पोस्ट करने से पहले आपको इसे दोबारा तैयार करना होगा।';
+
+  @override
+  String get stayHere => 'यहाँ रहें';
+
+  @override
+  String get stopAndGoBack => 'रुको और वापस जाओ';
+
+  @override
+  String get keepEditingPost => 'post का संपादन जारी रखें';
+
+  @override
+  String get couldNotStartKeepAppOpen =>
+      'प्रारंभ नहीं हो सका. कृपया ऐप खुला रखें और पुनः प्रयास करें।';
+
+  @override
+  String get couldNotFinishPreparingVideoTryAgain =>
+      'हम आपका वीडियो तैयार नहीं कर सके. कृपया पुन: प्रयास करें।';
+
+  @override
+  String get aiSuggestionsApplied =>
+      'AI सुझाव लागू किये गये। आप पोस्ट करने से पहले सब कुछ संपादित कर सकते हैं.';
+
+  @override
+  String get aiPreparingGigPostSuggestions =>
+      'AI इस gig post के लिए सुझाव तैयार कर रहा है।';
+
+  @override
+  String get aiPreparingPostSuggestions =>
+      'AI इस post के लिए सुझाव तैयार कर रहा है।';
+
+  @override
+  String get aiAnalysed => 'AI का विश्लेषण किया गया';
+
+  @override
+  String get estimatedAmountLabel => 'अनुमानित राशि';
+
+  @override
+  String aiSuggestsAmount(String amount) {
+    return 'AI $amount का सुझाव देता है';
   }
 
   @override
-  String get notificationsDisabled => 'सूचनाएं अक्षम';
+  String get chooseUrgency => 'तात्कालिकता चुनें';
 
   @override
-  String get notificationsDisabledMessage =>
-      'सूचनाएं अक्षम हैं। अपडेट प्राप्त करने के लिए सेटिंग्स में सक्षम करें।';
+  String get postAction => 'Post';
 
   @override
-  String get locationDisabled => 'लोकेशन अक्षम';
-
-  @override
-  String get locationDisabledMessage =>
-      'लोकेशन एक्सेस अक्षम है। इस सुविधा का उपयोग करने के लिए सेटिंग्स में सक्षम करें।';
-
-  @override
-  String get reportUser => 'उपयोगकर्ता रिपोर्ट करें';
-
-  @override
-  String get reportUserMessage =>
-      'कृपया इस उपयोगकर्ता को रिपोर्ट करने का कारण चुनें।';
-
-  @override
-  String get report => 'रिपोर्ट';
-
-  @override
-  String get reportWhyTitle => 'आप यह खाता क्यों रिपोर्ट कर रहे हैं?';
-
-  @override
-  String get reportWhySubtitle =>
-      'आपकी रिपोर्ट गुमनाम है; खतरे की स्थिति में स्थानीय आपातकालीन सेवाओं से संपर्क करें।';
-
-  @override
-  String get reportWhyPostTitle => 'आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं?';
-
-  @override
-  String get reportWhyPostSubtitle =>
-      'आपकी रिपोर्ट अनाम है और ViHi को सुरक्षित रखने में मदद करती है।';
-
-  @override
-  String get reportReasonFake => 'नकली या किसी की नकल करना';
-
-  @override
-  String get reportReasonScam => 'धोखाधड़ी या फ्रॉड गतिविधि';
-
-  @override
-  String get reportReasonMisleading => 'गुमराह करने वाली सेवा प्रदाता जानकारी';
-
-  @override
-  String get reportReasonHarassment => 'उत्पीड़न या अपमानजनक व्यवहार';
-
-  @override
-  String get reportReasonSpam => 'स्पैम खाता';
-
-  @override
-  String get reportReasonIllegal => 'अवैध या असुरक्षित सेवाएं प्रदान करना';
-
-  @override
-  String get reportReasonSuspicious => 'संदिग्ध गतिविधि';
-
-  @override
-  String get reportReasonOther => 'अन्य';
-
-  @override
-  String get reportOtherPlaceholder => 'अपनी रिपोर्ट का कारण यहाँ लिखें।';
-
-  @override
-  String get reportThanksTitle => 'आपकी प्रतिक्रिया के लिए धन्यवाद';
-
-  @override
-  String get reportThanksMessage =>
-      'ViHi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।';
-
-  @override
-  String get reportThanksButton => 'होम';
-
-  @override
-  String get reportAndBlock => 'रिपोर्ट और ब्लॉक करें';
-
-  @override
-  String blockUsername(String username) {
-    return 'ब्लॉक करें $username';
+  String publicPostsCount(int count) {
+    return '$count सार्वजनिक posts';
   }
 
   @override
-  String get blockUser => 'उपयोगकर्ता ब्लॉक करें';
-
-  @override
-  String get blockUserMessage =>
-      'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।';
-
-  @override
-  String get chatSafetyActionError => 'यह कार्रवाई अभी पूरी नहीं की जा सकती।';
-
-  @override
-  String get chatSafetyStatusError =>
-      'हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।';
-
-  @override
-  String get chatDeleteChat => 'चैट हटाएं';
-
-  @override
-  String get chatDeleteChatTitle => 'यह चैट हटाएं?';
-
-  @override
-  String get chatDeleteChatMessage => 'यह बातचीत आपके इनबॉक्स से हटा दी जाएगी।';
-
-  @override
-  String get chatDeleteChatSuccess => 'चैट हटाई गई';
-
-  @override
-  String chatUnblockTitle(String username) {
-    return '$username को अनब्लॉक करें?';
+  String couldNotResolveMentions(String mentions) {
+    return 'हल नहीं किया जा सका: $mentions';
   }
 
   @override
-  String get chatUnblockMessage => 'वे फिर से आपको संदेश भेज सकेंगे।';
-
-  @override
-  String get chatBlockedByPeerTitle => 'आप इस खाते को संदेश नहीं भेज सकते';
-
-  @override
-  String get chatBlockedByPeerMessage =>
-      'इस खाते ने इस बातचीत को प्रतिबंधित किया है।';
-
-  @override
-  String get chatBlockedByYouMessage =>
-      'आपने इस खाते को ब्लॉक किया है। फिर से संदेश भेजने के लिए इसे अनब्लॉक करें।';
-
-  @override
-  String get chatBlockedSendMessageError =>
-      'आप अब इस बातचीत में संदेश नहीं भेज सकते।';
-
-  @override
-  String chatBlockSuccess(String username) {
-    return '$username ब्लॉक किया गया';
+  String mentionMaxCountError(int count) {
+    return 'आप अधिकतम $count लोगों का उल्लेख कर सकते हैं.';
   }
 
   @override
-  String chatUnblockSuccess(String username) {
-    return '$username अनब्लॉक किया गया';
+  String get couldNotVerifyVideoLength =>
+      'वीडियो की लंबाई सत्यापित नहीं की जा सकी. कृपया संपादक को पुनः खोलें और पुनः प्रयास करें।';
+
+  @override
+  String get changeCover => 'कवर बदलें';
+
+  @override
+  String get gigTitleHint => 'जैसे. रसोई सिंक प्रतिनिधिair';
+
+  @override
+  String get gigDescriptionHint => 'समस्या का संक्षेप में वर्णन करें';
+
+  @override
+  String get gigTimelineHint => 'जैसे. 2 दिन या 4 घंटे';
+
+  @override
+  String get cannotRemoveLastClip => 'अंतिम क्लिप पुनःmove नहीं किया जा सकता।';
+
+  @override
+  String get splitPlayheadInsideSegment =>
+      'विभाजित करने के लिए चयनित खंड के अंदर Move प्लेहेड।';
+
+  @override
+  String get trimWithTimelineHandles =>
+      'ट्रिम करने के लिए टाइमलाइन पर सफेद हैंडल का उपयोग करें।';
+
+  @override
+  String get splitComingSoon => 'विभाजन जल्द ही आ रहा है';
+
+  @override
+  String get reorderSingleClipUnavailable =>
+      'एकल क्लिप के साथ पुनः क्रमित करना available नहीं है।';
+
+  @override
+  String get addVideoFirst => 'पहले एक वीडियो जोड़ें';
+
+  @override
+  String get preparing => 'तैयारी...';
+
+  @override
+  String get exitEditorTitle => 'संपादक से बाहर निकलें?';
+
+  @override
+  String get exit => 'बाहर निकलें';
+
+  @override
+  String get videoTooLongTitle => 'वीडियो बहुत लंबा है';
+
+  @override
+  String get maximumOverlayLimitReached => 'अधिकतम ओवरले सीमा पूरी हो गई';
+
+  @override
+  String get comingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get videoEditorTypeSomethingHint => 'कुछ टाइप करें...';
+
+  @override
+  String get videoEditorTrimTitle => 'ट्रिम';
+
+  @override
+  String get videoEditorYourDeviceTitle => 'आपका उपकरण';
+
+  @override
+  String get apply => 'आवेदन करें';
+
+  @override
+  String get gigOfferReceivedTitle => 'Gig ऑफर प्राप्त हुआ';
+
+  @override
+  String get cancelGigReasonHint => 'कृपया यहां संक्षेप में अपना कारण बताएं...';
+
+  @override
+  String get typeMessageHint => 'message टाइप करें...';
+
+  @override
+  String get addCaptionHint => 'एक कैप्शन जोड़ें...';
+
+  @override
+  String failedToLoadVideoWithError(String error) {
+    return 'Faiने वीडियो लोड करने का नेतृत्व किया: $error';
   }
 
   @override
-  String get block => 'ब्लॉक';
+  String get noMedia => 'कोई मीडिया नहीं';
 
   @override
-  String get shareProfile => 'प्रोफाइल साझा करें';
+  String get discardRecordingTitle => 'रिकॉर्डिंग छोड़ें?';
 
   @override
-  String get profileTabVideos => 'वीडियो';
+  String get discard => 'त्यागें';
 
   @override
-  String get profileTabGigsPosted => 'पोस्ट की गई नौकरियां';
-
-  @override
-  String get profileTabGigsDone => 'पूरी की गई नौकरियां';
-
-  @override
-  String get profileTabSaved => 'सहेजे गए';
-
-  @override
-  String get genderMale => 'पुरुष';
-
-  @override
-  String get genderFemale => 'महिला';
-
-  @override
-  String get genderOther => 'अन्य';
-
-  @override
-  String get genderPreferNotToSay => 'कहना नहीं चाहते';
-
-  @override
-  String get dateOfBirth => 'जन्म तिथि';
-
-  @override
-  String get country => 'देश';
-
-  @override
-  String get change => 'बदलें';
-
-  @override
-  String nextUsernameChange(String date) {
-    return 'अगला परिवर्तन: $date';
+  String failedToOpenFileWithError(String error) {
+    return 'Faiने फ़ाइल खोलने का नेतृत्व किया: $error';
   }
 
   @override
-  String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
+  String get couldNotPrepareMedia =>
+      'मीडिया तैयार नहीं कर सके. कृपया again आज़माएँ।';
 
   @override
-  String get stopExportTitle => 'एक्सपोर्ट रोकें?';
-
-  @override
-  String get backToEditorExportMessage =>
-      'यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?';
-
-  @override
-  String get backExportGoBackMessage =>
-      'यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?';
-
-  @override
-  String get goBack => 'वापस जाएं';
-
-  @override
-  String get stay => 'रुकें';
-
-  @override
-  String get select => 'चुनें';
-
-  @override
-  String get mediaPickerRecents => 'हाल के';
-
-  @override
-  String get mediaPickerPhotos => 'फ़ोटो';
-
-  @override
-  String get mediaPickerVideos => 'वीडियो';
-
-  @override
-  String get mediaPickerAllAlbums => 'सभी एल्बम';
-
-  @override
-  String get mediaPickerSelectAlbum => 'एल्बम चुनें';
-
-  @override
-  String get updateReadyTitle => 'अपडेट तैयार';
-
-  @override
-  String get updateReadyMessage =>
-      'नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।';
-
-  @override
-  String get restartNow => 'अभी पुनः प्रारंभ करें';
-
-  @override
-  String get remindMeIn5Min => '5 मिनट बाद याद दिलाएं';
-
-  @override
-  String get updateAvailableTitle => 'अपडेट उपलब्ध';
-
-  @override
-  String get updateAvailableMessage =>
-      'प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।';
-
-  @override
-  String get update => 'अपडेट करें';
-
-  @override
-  String get appUpdate => 'ऐप अपडेट';
-
-  @override
-  String get appStore => 'ऐप स्टोर';
-
-  @override
-  String get playStore => 'प्ले स्टोर';
-
-  @override
-  String get shorebird => 'शोरबर्ड';
-
-  @override
-  String get appUpdateInstalledVersion => 'वर्तमान संस्करण';
-
-  @override
-  String get appUpdateCheckAgain => 'फिर से जांचें';
-
-  @override
-  String appUpdateCheckAgainCountdown(int seconds) {
-    return '$seconds सेकंड में फिर से जांचें';
+  String failedToOpenGalleryWithError(String error) {
+    return 'Faiने गैलरी खोलने का नेतृत्व किया: $error';
   }
 
   @override
-  String get appUpdateStatusNotChecked => 'अभी तक जांचा नहीं गया';
-
-  @override
-  String get appUpdateStatusUnsupported => 'उपलब्ध नहीं';
-
-  @override
-  String get appUpdateStatusChecking => 'अपडेट की जांच की जा रही है...';
-
-  @override
-  String get appUpdateStatusUpToDate => 'नवीनतम संस्करण';
-
-  @override
-  String get appUpdateStatusAvailable => 'अपडेट उपलब्ध';
-
-  @override
-  String get appUpdateStatusInProgress => 'अपडेट जारी है';
-
-  @override
-  String get appUpdateStatusDownloaded => 'पूरा करने के लिए तैयार';
-
-  @override
-  String get appUpdateStatusOpenStore => 'प्ले स्टोर में खोलें';
-
-  @override
-  String get appUpdateStatusError => 'अभी जांच नहीं हो सकी';
-
-  @override
-  String get appUpdateDownloadUpdate => 'अभी अपडेट करें';
-
-  @override
-  String get appUpdateRestartToInstall => 'पूरा करने के लिए पुनः प्रारंभ करें';
-
-  @override
-  String get appUpdateOpenPlayStore => 'प्ले स्टोर खोलें';
-
-  @override
-  String get appUpdateDownloadPatch => 'अभी अपडेट करें';
-
-  @override
-  String get appUpdateInstallNow => 'अभी इंस्टॉल करें';
-
-  @override
-  String get appUpdateRequiredFromPlayStore => 'Play Store से आवश्यक';
-
-  @override
-  String get appUpdatePatchForCurrentVersion => 'मौजूदा संस्करण के लिए पैच';
-
-  @override
-  String get appUpdateShorebirdOutdated => 'पैच उपलब्ध';
-
-  @override
-  String get appUpdateShorebirdRestartRequired => 'पुनः प्रारंभ आवश्यक';
-
-  @override
-  String get appUpdateShorebirdUnavailable => 'इस बिल्ड में उपलब्ध नहीं';
-
-  @override
-  String get appUpdateShorebirdBlockedByPlayStore =>
-      'प्ले स्टोर अपडेट को प्राथमिकता मिलेगी';
-
-  @override
-  String get appUpdateIosTitle => 'अपडेट ऐप स्टोर के माध्यम से मिलते हैं';
-
-  @override
-  String get appUpdateIosPlaceholder =>
-      'iPhone पर नए संस्करण इंस्टॉल करने के लिए ऐप स्टोर का उपयोग करें। यदि पहले से डाउनलोड किए गए अपडेट को पूरा करने के लिए पुनः प्रारंभ करना हो, तो आप उसे यहां से कर सकते हैं।';
-
-  @override
-  String get appUpdateCheckingMessage =>
-      'हम जांच रहे हैं कि आपके ऐप के लिए नया संस्करण उपलब्ध है या नहीं।';
-
-  @override
-  String get appUpdateUpToDateMessage =>
-      'आपके पास पहले से ही ऐप का नवीनतम उपलब्ध संस्करण है।';
-
-  @override
-  String get appUpdateAvailableMessageSimple =>
-      'ऐप का नया संस्करण तैयार है। सब कुछ नवीनतम रखने के लिए अभी अपडेट करें।';
-
-  @override
-  String get appUpdateStoreRequiredCardMessage =>
-      'Play Store में नया आवश्यक संस्करण उपलब्ध है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।';
-
-  @override
-  String get appUpdateStoreInProgressCardMessage =>
-      'आवश्यक Play Store अपडेट पहले से चल रहा है। पूरा होने तक ऐप खुला रखें।';
-
-  @override
-  String get appUpdateStoreInstallReadyCardMessage =>
-      'आवश्यक Play Store अपडेट इंस्टॉल पूरा करने के लिए तैयार है।';
-
-  @override
-  String get appUpdateInProgressMessage =>
-      'आपका अपडेट तैयार किया जा रहा है। पूरा होने तक ऐप खुला रखें।';
-
-  @override
-  String get appUpdateReadyMessage =>
-      'अपडेट डाउनलोड हो चुका है। इंस्टॉलेशन पूरा करने के लिए ऐप को पुनः प्रारंभ करें।';
-
-  @override
-  String get appUpdatePatchAvailableMessage =>
-      'इस डिवाइस पर पहले से इंस्टॉल संस्करण के लिए एक पैच उपलब्ध है।';
-
-  @override
-  String get appUpdatePatchReadyAutoRestartMessage =>
-      'पैच तैयार है। अभी रीस्टार्ट करें और ऐप अपने आप फिर से खुल जाएगा।';
-
-  @override
-  String get appUpdateCloseAppToApply => 'लागू करने के लिए ऐप बंद करें';
-
-  @override
-  String get appUpdateReopenManuallyMessage =>
-      'अपडेट डाउनलोड हो गया है। इसे लागू करने के लिए ऐप बंद करके फिर से खोलें।';
-
-  @override
-  String get appUpdateOpenStoreMessage =>
-      'प्ले स्टोर से ऐप का नवीनतम संस्करण प्राप्त करें।';
-
-  @override
-  String get appUpdateStoreRequiredTitle => 'Play Store से आवश्यक';
-
-  @override
-  String get appUpdateStoreRequiredMessage =>
-      'इस ऐप को सही अपडेट मिलते रहने से पहले नया स्टोर संस्करण आवश्यक है। जारी रखने के लिए Google Play से अपडेट करें।';
-
-  @override
-  String get appUpdateStoreInstallRequiredTitle =>
-      'आवश्यक Play Store अपडेट पूरा करें';
-
-  @override
-  String get appUpdateStoreInstallRequiredMessage =>
-      'आवश्यक Play Store अपडेट इंस्टॉल करने के लिए तैयार है। इस डिवाइस को नवीनतम समर्थित संस्करण पर रखने के लिए अभी इंस्टॉल पूरा करें।';
-
-  @override
-  String get appUpdateUnsupportedBuildTitle =>
-      'इस बिल्ड में अपडेट उपलब्ध नहीं हैं';
-
-  @override
-  String get appUpdateUnsupportedBuildMessage =>
-      'इस डिवाइस पर ऐप का प्ले स्टोर संस्करण इंस्टॉल करें ताकि यहां अपडेट मिल सकें।';
-
-  @override
-  String get appUpdateErrorMessage =>
-      'अभी अपडेट जांच पूरी नहीं हो सकी। कृपया कुछ देर बाद फिर से प्रयास करें।';
-
-  @override
-  String appUpdateCurrentPatch(int number) {
-    return 'वर्तमान पैच: $number';
+  String uploadFailedWithError(String error) {
+    return 'अपलोड करें failed: $error';
   }
 
   @override
-  String appUpdateNextPatch(int number) {
-    return 'डाउनलोड किया गया पैच: $number';
+  String get unsupportedMediaType => 'असमर्थित मीडिया प्रकार';
+
+  @override
+  String unsupportedFileTypeWithName(String fileName) {
+    return 'असमर्थित फ़ाइल प्रकार: $fileName';
   }
 
   @override
-  String appUpdateAvailableVersionCode(int code) {
-    return 'उपलब्ध संस्करण कोड: $code';
+  String get noGigContextForRating => 'rating के लिए कोई gig संदर्भ नहीं मिला';
+
+  @override
+  String get confirmed => 'पुष्टि!';
+
+  @override
+  String failedToUpdateLikeWithError(String error) {
+    return 'Faiने इस प्रकार अद्यतन किया: $error';
   }
 
   @override
-  String appUpdateStalenessDays(int days) {
-    return '$days दिन से उपलब्ध';
+  String failedToUpdateBookmarkWithError(String error) {
+    return 'Faiने बुकमार्क अपडेट करने का नेतृत्व किया: $error';
   }
 
   @override
-  String get shareWith => 'साझा करें';
-
-  @override
-  String get whatsapp => 'WhatsApp';
-
-  @override
-  String get whatsappStatus => 'WhatsApp स्टेटस';
-
-  @override
-  String get snapchat => 'Snapchat';
-
-  @override
-  String get copyLink => 'लिंक कॉपी करें';
-
-  @override
-  String get share => 'शेयर';
-
-  @override
-  String get send => 'भेजें';
-
-  @override
-  String get linkCopied => 'लिंक क्लिपबोर्ड पर कॉपी हो गया';
-
-  @override
-  String get gigRibbonView => 'देखें';
-
-  @override
-  String get gigDetailsUrgent => 'जरूरी';
-
-  @override
-  String get gigDetailsGigCompleted => 'काम पूरा';
-
-  @override
-  String get gigDetailsGigInProgress => 'काम चल रहा है';
-
-  @override
-  String get gigDetailsEngineerArriving => 'इंजीनियर आ रहा है';
-
-  @override
-  String get gigDetailsGigStartPending => 'काम शुरू होने की प्रतीक्षा';
-
-  @override
-  String get gigDetailsCancelGig => 'काम रद्द करें';
-
-  @override
-  String get gigDetailsReject => 'अस्वीकार';
-
-  @override
-  String get gigDetailsStart => 'शुरू करें';
-
-  @override
-  String get gigDetailsHire => 'काम पर रखें';
-
-  @override
-  String get gigDetailsMarkAsDone => 'पूर्ण के रूप में चिह्नित करें';
-
-  @override
-  String get gigHistoryAll => 'सभी';
-
-  @override
-  String get gigHistoryThisMonth => 'इस महीने';
-
-  @override
-  String get gigHistoryCompleted => 'पूर्ण';
-
-  @override
-  String get gigHistoryEmpty => 'अभी तक कोई नौकरी नहीं।';
-
-  @override
-  String get quoteHistoryAll => 'सभी';
-
-  @override
-  String get quoteHistoryHired => 'नियुक्त';
-
-  @override
-  String get quoteHistoryPending => 'लंबित';
-
-  @override
-  String get quoteHistoryRejected => 'अस्वीकृत';
-
-  @override
-  String get notificationsTitle => 'सूचनाएं';
-
-  @override
-  String get notificationsPauseAllTitle => 'सभी रोकें';
-
-  @override
-  String get notificationsPauseAllSubtitle =>
-      'सभी सूचनाओं को अस्थायी रूप से रोकें';
-
-  @override
-  String get notificationsPushOnlyInfo =>
-      'ये सेटिंग्स सिर्फ़ पुश नोटिफिकेशंस को प्रभावित करती हैं। इन-ऐप अलर्ट और चैट बैनर फिर भी दिखाई देंगे।';
-
-  @override
-  String get notificationsSystemAlerts => 'सिस्टम अलर्ट';
-
-  @override
-  String get notificationsSocialSection => 'सोशल';
-
-  @override
-  String get notificationsNewGigPostings => 'नई नौकरी पोस्टिंग्स';
-
-  @override
-  String get notificationsQuoteStatusUpdates => 'बोली स्थिति अपडेट';
-
-  @override
-  String get notificationsLikes => 'लाइक्स';
-
-  @override
-  String get notificationsFollows => 'फ़ॉलोज़';
-
-  @override
-  String get notificationsMessagesSection => 'संदेश';
-
-  @override
-  String get notificationsDirectMessages => 'प्रत्यक्ष संदेश';
-
-  @override
-  String get notificationsComments => 'टिप्पणियाँ';
-
-  @override
-  String get notificationsMentions => 'मेंशन';
-
-  @override
-  String get notificationsReplies => 'जवाब';
-
-  @override
-  String get notificationsVideoSection => 'वीडियो';
-
-  @override
-  String get notificationsVideoUpdates => 'वीडियो अपडेट्स';
-
-  @override
-  String get notificationsPromotionSection => 'प्रमोशन';
-
-  @override
-  String get notificationsPersonalizedOffers => 'व्यक्तिगत ऑफ़र';
-
-  @override
-  String get notificationsNewsletter => 'न्यूज़लेटर';
-
-  @override
-  String get contactSupportIntro =>
-      'नीचे हमसे संपर्क करें या समस्या की रिपोर्ट करें। हमारी टीम आपसे जल्द से जल्द संपर्क करेगी।';
-
-  @override
-  String get contactSupportSectionCustomerSupport => 'कस्टमर सपोर्ट';
-
-  @override
-  String get contactSupportEmailLabel => 'ईमेल पता';
-
-  @override
-  String get contactSupportEmailValue => 'hello@neosenth.com';
-
-  @override
-  String get contactSupportReportProblemSubtitle =>
-      'यहां कोई समस्या या तकनीकी शिकायत दर्ज करें';
-
-  @override
-  String get helpSupportSectionContactUs => 'संपर्क करें';
-
-  @override
-  String get helpSupportSectionFaq => 'अक्सर पूछे जाने वाले सवाल';
-
-  @override
-  String get helpSupportContactSupportButton => 'सपोर्ट से संपर्क करें';
-
-  @override
-  String get helpSupportFaqQ1 => 'नौकरी कैसे पोस्ट करें?';
-
-  @override
-  String get helpSupportFaqA1 =>
-      'फ़ीड टैब पर जाएं और + बटन टैप करें, या जॉब्स सेक्शन खोलकर \"पोस्ट अ जॉब\" टैप करें। विवरण भरें और प्रकाशित करें।';
-
-  @override
-  String get helpSupportFaqQ2 => 'कौन से भुगतान तरीके समर्थित हैं?';
-
-  @override
-  String get helpSupportFaqA2 =>
-      'हम कार्ड, UPI और वॉलेट के ज़रिए भुगतान स्वीकार करते हैं। सेटिंग्स में जाकर भुगतान के तरीके जोड़े या बदल सकते हैं।';
-
-  @override
-  String get helpSupportFaqQ3 => 'मैं अपना अकाउंट कैसे वेरिफाई करूं?';
-
-  @override
-  String get helpSupportFaqA3 =>
-      'अपनी प्रोफ़ाइल पूरी करें और मोबाइल नंबर जोड़ें। पहचਾਨ सत्यापित करने के लिए हम आपको ओटीपी या लिंक भेज सकते हैं।';
-
-  @override
-  String get helpSupportFaqQ4 =>
-      'क्या मैं नियुक्त की गई सेवा रद्द कर सकता/सकती हूँ?';
-
-  @override
-  String get helpSupportFaqA4 =>
-      'हाँ। काम शुरू होने से पहले संबंधित जॉब या बिड विवरण खोलें और \"कैंसल\" पर टैप करें। रिफंड हमारी रद्दीकरण नीति के अनुसार दिए जाएँगे।';
-
-  @override
-  String get reportProblemIssueTitleLabel => 'इश्यू टाइटल';
-
-  @override
-  String get reportProblemIssueTitleHint =>
-      'उदाहरण: जॉब वीडियो अपलोड नहीं हो रहा है';
-
-  @override
-  String get reportProblemDescriptionLabel => 'विवरण';
-
-  @override
-  String get reportProblemDescriptionHint => 'अपनी समस्या यहाँ लिखें';
-
-  @override
-  String get reportProblemSupportingText => 'सपोर्टिंग टेक्स्ट';
-
-  @override
-  String get reportProblemUploadProofLabel => 'प्रूफ अपलोड करें';
-
-  @override
-  String get reportProblemUploadButtonTitle => 'इमेज या वीडियो जोड़ें';
-
-  @override
-  String get reportProblemUploadButtonSubtitle =>
-      'अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)';
-
-  @override
-  String get reportProblemSubmitButton => 'सबमिट';
-
-  @override
-  String get customerReviews => 'कस्टमर रिव्यू';
-
-  @override
-  String get gigDetailsAccept => 'स्वीकार करें';
-
-  @override
-  String get gigQuoteUnavailable => 'बिड (अनुपलब्ध)';
-
-  @override
-  String get gigViewQuote => 'बिड देखें';
-
-  @override
-  String get gigQuoteAction => 'बिड';
-
-  @override
-  String get selectedDate => 'चुनी गई तारीख';
-
-  @override
-  String get myQuotesTitle => 'मेरी बोलियां';
-
-  @override
-  String get quotesFilterAll => 'सभी';
-
-  @override
-  String get quotesFilterHired => 'नियुक्त';
-
-  @override
-  String get quotesFilterPending => 'लंबित';
-
-  @override
-  String get quotesFilterRejected => 'अस्वीकृत';
-
-  @override
-  String get quotesNoQuotes => 'अभी तक कोई बोली नहीं।';
-
-  @override
-  String get quotesCancelConfirmTitle => 'क्या आप यह बोली रद्द करना चाहते हैं?';
-
-  @override
-  String get quotesCancelConfirmMessage =>
-      'क्या आप वाकई इस बोली को रद्द करना चाहते हैं? इस क्रिया को बदला नहीं जा सकता।';
-
-  @override
-  String get quotesKeepQuote => 'बोली रखें';
-
-  @override
-  String get quotesConfirmCancel => 'निरस्त करने की पुष्टि करें';
-
-  @override
-  String get quotesCancelSuccess => 'बोली सफलतापूर्वक रद्द कर दी गई';
-
-  @override
-  String get quotesCancelError => 'बोली रद्द करने में विफल';
-
-  @override
-  String get quotesViewDetails => 'विवरण देखें';
-
-  @override
-  String get quotesCancelling => 'रद्द किया जा रहा है...';
-
-  @override
-  String get quotesCancelQuote => 'बोली रद्द करें';
-
-  @override
-  String get quotesStatusPending => 'लंबित';
-
-  @override
-  String get quotesStatusAccepted => 'स्वीकृत';
-
-  @override
-  String get quotesStatusRejected => 'अस्वीकृत';
-
-  @override
-  String get quotesStatusWithdrawn => 'वापस ले ली गई';
-
-  @override
-  String get quotesStatusHired => 'नियुक्त';
-
-  @override
-  String get quotesStatusUnknown => 'अज्ञात';
-
-  @override
-  String get quoteDetailsYourAmount => 'आपकी बोली राशि';
-
-  @override
-  String get quoteDetailsGigDescription => 'कार्य का विवरण';
-
-  @override
-  String quoteDetailsSubmittedAt(String time) {
-    return 'जमा किया गया $time';
+  String failedToPostCommentWithError(String error) {
+    return 'Faiके कारण post टिप्पणी आई: $error';
   }
 
   @override
-  String get quoteDetailsEmployer => 'नियोक्ता';
-
-  @override
-  String get quoteDetailsRejectedMessage =>
-      'यह बोली नहीं चुनी गई। अन्य कार्यों का पता लगाएं और आवेदन करना जारी रखें।';
-
-  @override
-  String get quoteDetailsChatWithClient => 'ग्राहक के साथ चैट करें';
-
-  @override
-  String get gigDetailTitle => 'सूचना';
-
-  @override
-  String get quotesSectionTitle => 'बोलियां';
-
-  @override
-  String get couldNotLoadQuotes => 'बोलियां लोड नहीं हो सकीं';
-
-  @override
-  String get quoteAcceptedMessage => 'बोली स्वीकार कर ली गई';
-
-  @override
-  String get quoteRejectedMessage => 'बोली अस्वीकार कर दी गई';
-
-  @override
-  String get failedToAcceptQuote => 'बोली स्वीकार करने में विफल';
-
-  @override
-  String get failedToRejectQuote => 'बोली अस्वीकार करने में विफल';
-
-  @override
-  String get hiredSuccessMessage =>
-      'नियुक्त! अब आप बातचीत में चैट कर सकते हैं।';
-
-  @override
-  String get failedToHire => 'नियुक्त करने में विफल';
-
-  @override
-  String get quoterLabel => 'बोली लगाने वाला';
-
-  @override
-  String get chatAction => 'चैट करें';
-
-  @override
-  String get gigNotFound => 'काम नहीं मिला';
-
-  @override
-  String gigQuoteCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count बिड',
-      one: '1 बिड',
-    );
-    return '$_temp0';
+  String failedToUpdateCommentWithError(String error) {
+    return 'Faiने टिप्पणी अद्यतन करने का नेतृत्व किया: $error';
   }
 
   @override
-  String get gigPostedByYou =>
-      'आपने यह काम पोस्ट किया है। काम के विवरण से बिड देखें।';
-
-  @override
-  String get gigQuotedingClosed => 'इस काम के लिए बोली लगाना बंद है।';
-
-  @override
-  String quotesLeftToday(int count) {
-    return 'आज शेष बिड: $count';
+  String failedToDeleteCommentWithError(String error) {
+    return 'Faiने टिप्पणी हटाने का नेतृत्व किया: $error';
   }
 
   @override
-  String get noQuotesLeftToday =>
-      'आपके पास आज कोई बिड नहीं बची है। कल फिर प्रयास करें।';
+  String get videoReportedThanks => 'वीडियो रिपोर्ट किया गया. धन्यवाद।';
 
   @override
-  String get quoteAmountLabel => 'राशि (INR)';
+  String get commentReportedThanks => 'टिप्पणी रिपोर्ट की गई. धन्यवाद।';
 
   @override
-  String get quotePitchLabel => 'पिच (वैकल्पिक)';
-
-  @override
-  String get submitQuoteAction => 'बिड जमा करें';
-
-  @override
-  String get enterValidAmount => 'एक मान्य राशि दर्ज करें';
-
-  @override
-  String get pitchTooLong => 'पिच बहुत लंबी है';
-
-  @override
-  String get quoteQueuedOffline => 'ऑनलाइन होने पर बिड लगाई जाएगी';
-
-  @override
-  String get quotePlacedSuccess => 'बिड सफलतापूर्वक लगाई गई';
-
-  @override
-  String get quoteSourceUnavailable =>
-      'स्रोत वीडियो अनुपलब्ध है। यह काम अब बिड स्वीकार नहीं कर सकता।';
-
-  @override
-  String get quotePlaceError => 'बिड लगाने में विफल';
-
-  @override
-  String get quotesQuotaUnavailable => 'कोटा उपलब्ध नहीं है';
-
-  @override
-  String get quotesTimeJustNow => 'अभी-अभी';
-
-  @override
-  String quotesTimeMinsAgo(int minutes) {
-    return '$minutes मिनट पहले';
+  String failedToFollowWithError(String error) {
+    return 'Faiने अनुसरण किया: $error';
   }
 
   @override
-  String quotesTimeHrsAgo(int hours) {
-    return '$hours घंटे पहले';
+  String failedToUnfollowWithError(String error) {
+    return 'Faiने अनफ़ॉलो किया: $error';
   }
 
   @override
-  String quotesTimeDaysAgo(int days) {
-    return '$days दिन पहले';
+  String get errorNoImagePath => 'त्रुटि: कोई छवि पथ नहीं';
+
+  @override
+  String get addHashtagsLabel => 'हैशटैग जोड़ें';
+
+  @override
+  String get allReviews => 'सभी reviews';
+
+  @override
+  String get deleteAccountCleanupBody =>
+      'आपकी profile, posts, reviews, messages और सहेजी गई गतिविधि छूट अवधि के बाद हटा दी जाएगी।';
+
+  @override
+  String get deleteAccountCleanupTitle => 'क्या डिलीट हो जाता है';
+
+  @override
+  String get deleteAccountConfirmationMessage =>
+      'यह 30 दिन की छूट अवधि के बाद खाता हटाने का शेड्यूल करता है। आप उससे पहले रद्द कर सकते हैं.';
+
+  @override
+  String get deleteAccountGracePeriodBody =>
+      'यदि आप वापस साइन इन करते हैं और विलोपन रद्द करते हैं तो अगले 30 दिनों के लिए आपका खाता बहाल किया जा सकता है।';
+
+  @override
+  String get deleteAccountGracePeriodTitle => '30 दिन की छूट अवधि';
+
+  @override
+  String get deleteAccountNewAccountBody =>
+      'विलोपन समाप्त होने के बाद, आप उसी फ़ोन नंबर से एक नया ViHi खाता बना सकते हैं।';
+
+  @override
+  String get deleteAccountNewAccountTitle => 'फिर से शुरू';
+
+  @override
+  String get deleteAccountScheduling => 'हटाने का शेड्यूल किया जा रहा है...';
+
+  @override
+  String get deleteAccountSignInAgain =>
+      'कृपया अपना खाता हटाने के लिए पुनः साइन इन करें।';
+
+  @override
+  String get deleteAccountStartError =>
+      'खाता हटाना प्रारंभ करने में असमर्थ. कृपया पुन: प्रयास करें।';
+
+  @override
+  String get deleteAccountWarningBody =>
+      'यह कार्रवाई छूट अवधि के बाद आपके खाते को हटा देगी. आप विलोपन पूरा होने से पहले उसे रद्द कर सकते हैं.';
+
+  @override
+  String get deleteAccountWarningTitle => 'हटाने से पहले';
+
+  @override
+  String get descriptionLabel => 'विवरण';
+
+  @override
+  String descriptionMaxLengthError(int maxLength) {
+    return 'विवरण $maxLength वर्ण या उससे कम होना चाहिए.';
   }
 
   @override
-  String quotesLeft(int left, int total) {
-    return '$left/$total शेष';
+  String get editGigPost => 'gig post संपादित करें';
+
+  @override
+  String get estimatedDurationLabel => 'अनुमानित अवधि';
+
+  @override
+  String get generatedWithAi => 'AI के साथ उत्पन्न हुआ';
+
+  @override
+  String get gigCurrencyCodeInvalid => 'इस gig के लिए एक मुद्रा चुनें।';
+
+  @override
+  String get gigEstimatedAmountInvalid =>
+      'इस gig के लिए एक वैध अनुमानित राशि दर्ज करें।';
+
+  @override
+  String gigEstimatedDurationMaxLengthError(int maxLength) {
+    return 'अनुमानित अवधि $maxLength वर्ण या उससे कम होनी चाहिए.';
   }
 
   @override
-  String get gigLabel => 'नौकरी';
+  String get gigTitleLabel => 'gig शीर्षक';
 
   @override
-  String quoteCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count बोलियां',
-      one: '1 बोली',
-    );
-    return '$_temp0';
+  String gigTitleMaxLengthError(int maxLength) {
+    return 'gig शीर्षक $maxLength वर्ण या उससे कम होना चाहिए।';
   }
 
   @override
-  String get remoteLabel => 'रिमोट';
+  String get gigTypeLabel => 'gig प्रकार';
 
   @override
-  String distanceAwayLabel(int km) {
-    return '$km किमी दूर';
+  String get gigTypeRequired => 'gig प्रकार चुनें.';
+
+  @override
+  String hashtagMaxCountError(int maxCount) {
+    return '$maxCount हैशटैग तक जोड़ें।';
   }
 
   @override
-  String get moreLabel => 'ज़्यादा';
-
-  @override
-  String get lessLabel => 'कम';
-
-  @override
-  String get editPostLabel => 'पोस्ट संपादित करें';
-
-  @override
-  String get deletePostLabel => 'हटाएं';
-
-  @override
-  String get deleteVideoTitle => 'वीडियो हटाएं';
-
-  @override
-  String get deleteVideoConfirmation =>
-      'क्या आप वाकई इस वीडियो को हटाना चाहते हैं? यह क्रिया वापस नहीं ली जा सकती।';
-
-  @override
-  String get notInterestedInPost => 'इस पोस्ट में दिलचस्पी नहीं है';
-
-  @override
-  String get reportLabel => 'रिपोर्ट करें';
-
-  @override
-  String get interestedInPost => 'इस पोस्ट में दिलचस्पी है';
-
-  @override
-  String get notInterestedInVideo => 'मेरी इस वीडियो में दिलचस्पी नहीं है';
-
-  @override
-  String notInterestedInCreator(String username) {
-    return 'मेरी @$username में दिलचस्पी नहीं है';
+  String hashtagMaxLengthError(int maxLength) {
+    return 'प्रत्येक हैशटैग में $maxLength अक्षर या उससे कम होना चाहिए।';
   }
 
   @override
-  String get alreadySeenVideo => 'मैंने यह वीडियो पहले ही देख लिया है';
+  String get highPriority => 'उच्च प्राथमिकता';
 
   @override
-  String get otherLabel => 'अन्य';
+  String get hybrid => 'हाइब्रिड';
 
   @override
-  String get notInterestedTitle => 'रुचि نہیں ہے';
+  String get newGigPost => 'नया gig post';
 
   @override
-  String get reportReasonHateSpeech => 'अभद्र भाषा';
+  String get onsite => 'साइट पर';
 
   @override
-  String get reportReasonViolence => 'हिंसा';
-
-  @override
-  String get reportReasonNudity => 'नग्नता';
-
-  @override
-  String get reportReasonMisinformation => 'गलत सूचना';
-
-  @override
-  String get reportReasonCopyright => 'कॉपीराइट';
-
-  @override
-  String get reportReasonSelfHarm => 'आत्म-क्षति';
-
-  @override
-  String get reportVideoReasonFake => 'फर्जी या भ्रामक';
-
-  @override
-  String get reportVideoReasonScam => 'घोटाला या धोखाधड़ी';
-
-  @override
-  String get reportVideoReasonInappropriate => 'अनुचित या आपत्तिजनक सामग्री';
-
-  @override
-  String get reportVideoReasonDangerous => 'खतरनाक या अवैध गतिविधि';
-
-  @override
-  String get reportVideoReasonHarassment => 'उत्पीड़न या अपमानजनक भाषा';
-
-  @override
-  String get reportVideoReasonNudity => 'नग्नता या यौन गतिविधि';
-
-  @override
-  String get reportVideoReasonPrivacy => 'गोपनीयता का उल्लंघन';
-
-  @override
-  String get originalSoundLabel => 'ओरिजिनल साउंड';
-
-  @override
-  String get creatorLabel => 'निर्माता';
-
-  @override
-  String get userLabel => 'उपयोगकर्ता';
-
-  @override
-  String get searchHint => 'खोजें';
-
-  @override
-  String get copyLinkLabel => 'लिंक कॉपी करें';
-
-  @override
-  String get whatsappLabel => 'WhatsApp';
-
-  @override
-  String get smsLabel => 'SMS';
-
-  @override
-  String get facebookLabel => 'Facebook';
-
-  @override
-  String get threadsLabel => 'Threads';
-
-  @override
-  String get moreShareLabel => 'अधिक';
-
-  @override
-  String get linkCopiedMessage => 'लिंक क्लिपबोर्ड पर कॉपी किया गया';
-
-  @override
-  String get commentsTitle => 'कमेंट';
-
-  @override
-  String get noCommentsMessage => 'अभी तक कोई कमेंट नहीं है।';
-
-  @override
-  String get writeCommentHint => 'आप इसके बारे में क्या सोचते हैं?';
-
-  @override
-  String get replyAction => 'जवाब दें';
-
-  @override
-  String viewReplies(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count जवाब देखें',
-      one: '1 जवाब देखें',
-    );
-    return '$_temp0';
+  String phoneEnterDigitRange(int minLength, int maxLength) {
+    return '$minLength-$maxLength अंक दर्ज करें';
   }
 
   @override
-  String get hideReplies => 'जवाब छुपाएं';
-
-  @override
-  String get editCommentAction => 'कमेंट संपादित करें';
-
-  @override
-  String get deleteCommentAction => 'कमेंट हटाएं';
-
-  @override
-  String get deleteCommentTitle => 'कमेंट हटाएं?';
-
-  @override
-  String get deleteCommentConfirmation => 'यह कमेंट हटा दिया जाएगा।';
-
-  @override
-  String get reportCommentTitle => 'कमेंट रिपोर्ट करें';
-
-  @override
-  String get commentReportedMessage =>
-      'कमेंट रिपोर्ट किया गया। समुदाय को सुरक्षित रखने में मदद के लिए धन्यवाद।';
-
-  @override
-  String get alreadyReportedComment =>
-      'आपने पहले ही इस कमेंट की रिपोर्ट कर दी है।';
-
-  @override
-  String commentTooLongError(int max) {
-    return 'कमेंट $max वर्णों या उससे कम का होना चाहिए';
+  String phoneEnterDigits(int count) {
+    return '$count अंक दर्ज करें';
   }
 
   @override
-  String replyingToLabel(String username) {
-    return '@$username को जवाब दे रहे हैं';
+  String get phoneEnterMobileNumber => 'अपना मोबाइल संख्या दर्ज करे';
+
+  @override
+  String get pleaseAddGigTitle => 'कृपया एक gig शीर्षक जोड़ें।';
+
+  @override
+  String postDurationOverLimit(String duration) {
+    return 'यह post अवधि सीमा से अधिक $duration है।';
   }
 
   @override
-  String get editingCommentLabel => 'कमेंट संपादित कर रहे हैं';
+  String get profileNoGigsDoneSubtitle => 'पूर्ण gig posts यहां दिखाई देगा।';
 
   @override
-  String get alertsFilterAll => 'सभी';
+  String get profileNoGigsDoneTitle => 'अभी तक कोई gigs पूरा नहीं हुआ';
 
   @override
-  String get alertsFilterQuotes => 'कोट';
+  String get profileNoGigsPostedSubtitle =>
+      'प्रकाशित gig posts यहां दिखाई देगा।';
 
   @override
-  String get alertsFilterLikes => 'पसंद';
+  String get profileNoGigsPostedTitle => 'अभी तक कोई gig posts नहीं है';
 
   @override
-  String get alertsFilterComments => 'टिप्पणियाँ';
+  String get profileNoSavedVideosSubtitle =>
+      'आपके द्वारा सहेजे गए वीडियो यहां दिखाई देंगे.';
 
   @override
-  String get alertsFilterFollowers => 'फ़ॉलोअर्स';
+  String get profileNoSavedVideosTitle => 'अभी तक कोई सहेजा गया वीडियो नहीं';
 
   @override
-  String get alertTitleNewLike => 'नई पसंद';
+  String get profileNoVideosSubtitle => 'इस profile के posts यहां दिखाई देंगे।';
 
   @override
-  String get alertTitleNewComment => 'नई टिप्पणी';
+  String get profileNoVideosTitle => 'अभी तक कोई वीडियो नहीं';
 
   @override
-  String get alertTitleMention => 'उल्लेख';
+  String get ratingSummaryLoadError => 'rating सारांश लोड करने में असमर्थ.';
 
   @override
-  String get alertTitleReply => 'जवाब';
+  String get recordOwnNarration => 'अपना स्वयं का कथन रिकॉर्ड करें';
 
   @override
-  String get alertTitleNewFollower => 'नया फ़ॉलोअर';
+  String get regular => 'नियमित';
 
   @override
-  String get alertTitleNewMessage => 'नया मैसेज';
+  String get reviewDeleteFailed =>
+      'review को हटाया नहीं जा सका. कृपया पुन: प्रयास करें।';
 
   @override
-  String get alertTitleVideoReady => 'वीडियो तैयार है';
+  String get reviewDeleteMessage => 'यह review स्थायी रूप से हटा दिया जाएगा.';
 
   @override
-  String get alertTitleMilestone => 'उपलब्धि';
+  String get signOut => 'साइन आउट';
 
   @override
-  String get alertTitleAlert => 'अलर्ट';
+  String get signingOut => 'साइन आउट हो रहा है...';
 
   @override
-  String get alertTitleQuoteAlert => 'कोट अलर्ट';
+  String get thisPost => 'यह post';
 
   @override
-  String get alertSubtitleNewFollowerNoActor => 'आपका एक नया फ़ॉलोअर है।';
+  String get thisPostUpdate => 'यह post अद्यतन';
 
   @override
-  String alertSubtitleNewFollowerActor(String actor) {
-    return '$actor ने आपको फ़ॉलो करना शुरू किया।';
+  String usingLocation(String label) {
+    return '$label का उपयोग करना';
   }
 
   @override
-  String get alertSubtitleDefaultNoActor => 'आपके लिए एक नया अपडेट है।';
-
-  @override
-  String alertSubtitleDefaultActor(String actor) {
-    return '$actor ने एक अपडेट भेजा है।';
+  String locationDetectAreaForContext(String contextLabel) {
+    return 'हमें $contextLabel के लिए एक क्षेत्र का पता लगाने की आवश्यकता है।';
   }
 
   @override
-  String get alertQuoteBestMatch => 'सर्वश्रेष्ठ मिलान';
+  String get locatingYourArea => 'आपके क्षेत्र का पता लगाया जा रहा है...';
 
   @override
-  String get alertQuoteHighlyRated => 'उच्च रेटिंग';
+  String get addLocation => 'स्थान जोड़ना';
 
   @override
-  String alertQuoteSubtitle(String actor) {
-    return '$actor ने एक कोट भेजा।';
+  String get detectedAreaOldHelper =>
+      'पता चला क्षेत्र थोड़ा पुराना है। आप इसे मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं.';
+
+  @override
+  String get locationBroadHelper =>
+      'स्थान व्यापक हो सकता है. आप इस क्षेत्र को मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं।';
+
+  @override
+  String get detectedAreaLabel => 'पता लगाया गया क्षेत्र';
+
+  @override
+  String get detectedAreaOldTitle => 'पता चला क्षेत्र थोड़ा पुराना है';
+
+  @override
+  String get locationMayBeBroadTitle => 'स्थान व्यापक हो सकता है';
+
+  @override
+  String detectedAreaOldMessage(String label) {
+    return 'हमें $label मिला, लेकिन स्थान निर्धारण थोड़ा पुराना है। आप इसे मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं.';
   }
 
   @override
-  String get alertQuoteSubtitleFallback => 'किसी ने एक कोट भेजा।';
-
-  @override
-  String get alertQuoteOutcomeAccepted => 'आपका कोट स्वीकार कर लिया गया।';
-
-  @override
-  String get alertQuoteOutcomeRejected => 'आपका कोट चयनित नहीं हुआ।';
-
-  @override
-  String get alertQuoteQuotaRefunded => 'आपका कोटा वापस कर दिया गया है।';
-
-  @override
-  String get alertSectionToday => 'आज';
-
-  @override
-  String get alertSectionYesterday => 'कल';
-
-  @override
-  String get alertSectionLast7Days => 'पिछले 7 दिन';
-
-  @override
-  String get alertSectionOlder => 'पुराने';
-
-  @override
-  String get alertActorAnd => 'और';
-
-  @override
-  String alertActorOthers(int count) {
-    return '$count अन्य';
+  String approximateRadius(String radius) {
+    return 'लगभग। $radius त्रिज्या';
   }
 
   @override
-  String get alertTailLikedYourVideo => 'ने आपका वीडियो पसंद किया';
-
-  @override
-  String get alertTailStartedFollowingYou => 'ने आपको फ़ॉलो करना शुरू किया';
-
-  @override
-  String get alertTailCommented => 'ने टिप्पणी की:';
-
-  @override
-  String get alertTailCommentedOnYourVideo => 'ने आपके वीडियो पर टिप्पणी की';
-
-  @override
-  String get alertTailMentionedYou => 'ने आपका ज़िक्र किया:';
-
-  @override
-  String get alertTailMentionedYouInComments =>
-      'ने टिप्पणियों में आपका ज़िक्र किया';
-
-  @override
-  String get alertTailRepliedToYourComment => 'ने आपकी टिप्पणी का जवाब दिया।';
-
-  @override
-  String get alertTailRepliedToYourCommentGrouped =>
-      'ने आपकी टिप्पणी का जवाब दिया';
-
-  @override
-  String get alertTailSentAQuote => 'ने एक कोट भेजा।';
-
-  @override
-  String get alertTailSharedYourVideo => 'ने आपका वीडियो शेयर किया';
-
-  @override
-  String get alertQuoteAccepted => 'स्वीकृत';
-
-  @override
-  String get alertQuoteDenied => 'अस्वीकृत';
-
-  @override
-  String get alertQuoteCompleted => 'पूर्ण';
-
-  @override
-  String get alertActionAccept => 'स्वीकार करें';
-
-  @override
-  String get alertActionDeny => 'अस्वीकार करें';
-
-  @override
-  String get alertActionChat => 'चैट';
-
-  @override
-  String get alertActionOpen => 'खोलें';
-
-  @override
-  String get alertActionView => 'देखें';
-
-  @override
-  String get alertActionProfile => 'प्रोफ़ाइल';
-
-  @override
-  String get alertActionDefault => 'कार्रवाई';
-
-  @override
-  String get alertActionMessage => 'संदेश';
-
-  @override
-  String get alertActionFollowBack => 'फ़ॉलो बैक';
-
-  @override
-  String get viewQuoteTitle => 'कोट देखें';
-
-  @override
-  String get viewQuoteQuotedPrice => 'कोट की गई कीमत';
-
-  @override
-  String get viewQuoteWithdrawn => 'वापस लिया गया';
-
-  @override
-  String get chatUnknownUser => 'अज्ञात';
-
-  @override
-  String get chatPeerUnknown => 'चैट';
-
-  @override
-  String get chatPeerLoadFailed => 'प्रोफ़ाइल लोड नहीं हो सकी';
-
-  @override
-  String get chatPeerOnline => 'ऑनलाइन';
-
-  @override
-  String chatPeerLastSeen(String time) {
-    return 'अंतिम बार देखा $time';
+  String locationMayBeBroadMessage(String label) {
+    return 'हमने $label का पता लगाया, लेकिन स्थान अभी भी थोड़ा विस्तृत है। आप इस क्षेत्र को मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं।';
   }
 
   @override
-  String get searchGigsPeopleOrServices => 'नौकरियां, लोग, या सेवाएं खोजें...';
+  String get approximateLocationWarning =>
+      'आपका फ़ोन वर्तमान में अनुमानित स्थान साझा कर रहा है, इसलिए यह क्षेत्र सामान्य से अधिक व्यापक हो सकता है।';
 
   @override
-  String get searchHintShort => 'खोजें';
-
-  @override
-  String get recentSearchesTitle => 'हाल के';
-
-  @override
-  String get suggestionsTitle => 'सुझाव';
-
-  @override
-  String get continueTypingPrompt => 'सुझाव देखने के लिए टाइप करते रहें।';
-
-  @override
-  String get searchOverlayEmptyMessage => 'नौकरियां, लोग या विषय खोजें।';
-
-  @override
-  String get seeAllLabel => 'सभी देखें';
-
-  @override
-  String get searchActionLabel => 'खोजें';
-
-  @override
-  String get retryLabel => 'पुनः प्रयास करें';
-
-  @override
-  String get noResultsFoundLabel => 'कोई परिणाम नहीं मिला';
-
-  @override
-  String get videosTabLabel => 'वीडियो';
-
-  @override
-  String get peopleTabLabel => 'लोग';
-
-  @override
-  String get topicsTabLabel => 'विषय';
-
-  @override
-  String get urgentJobsTitle => 'तत्काल नौकरियां';
-
-  @override
-  String get nearbyJobsTitle => 'आसपास की नौकरियां';
-
-  @override
-  String get remoteHybridJobsTitle => 'रिमोट और हाइब्रिड';
-
-  @override
-  String get discoverEmptyStateMessage =>
-      'यहां दिखाने के लिए अभी कुछ नहीं मिला।';
-
-  @override
-  String get discoverPeopleEmptyMessage =>
-      'अभी लोगों के सुझाव उपलब्ध नहीं हैं।';
-
-  @override
-  String get discoverTopicsEmptyMessage =>
-      'अभी विषयों के सुझाव उपलब्ध नहीं हैं।';
-
-  @override
-  String get locationPermissionNeededTitle =>
-      'आसपास की नौकरियों के लिए लोकेशन चालू करें';
-
-  @override
-  String get locationPermissionNeededMessage =>
-      'आसपास की ऑन-साइट गिग्स और बेहतर स्थानीय सुझावों के लिए लोकेशन एक्सेस चालू करें।';
-
-  @override
-  String get locationServiceOffTitle => 'लोकेशन सेवाएं चालू करें';
-
-  @override
-  String get locationServiceOffMessage =>
-      'लोकेशन सेवाएं अभी बंद हैं, इसलिए आसपास की नौकरी वाली सूचियां सीमित हो सकती हैं।';
-
-  @override
-  String kmAwayLabel(int count) {
-    return '$count किमी दूर';
+  String bestQuoteAmount(String amount) {
+    return 'सर्वश्रेष्ठ quote: $amount';
   }
 
   @override
-  String postsCountLabel(String count) {
-    return '$count पोस्ट';
+  String completedGigsCount(int count) {
+    return '$count gigs पूरा हुआ';
   }
 
   @override
-  String viewsCountLabel(String count) {
-    return '$count व्यू';
+  String get uploadFailed => 'अपलोड विफल रहा';
+
+  @override
+  String get confirmContinueMessage => 'क्या आप जारी रखना चाहते हैं?';
+
+  @override
+  String get notNow => 'अभी नहीं';
+
+  @override
+  String get cancelGigQuestion => 'आप यह gig क्यों रद्द कर रहे हैं?';
+
+  @override
+  String get keepGig => 'gig रखें';
+
+  @override
+  String get cancelGigOtherReason => 'अन्य कारण';
+
+  @override
+  String get cancelGigReasonResolved =>
+      'समस्या हल हो गई / gig की अब आवश्यकता नहीं है';
+
+  @override
+  String get cancelGigReasonProviderElsewhere => 'कहीं और एक सेवा प्रदाता मिला';
+
+  @override
+  String get cancelGigReasonProviderNotResponding =>
+      'प्रदाता जवाब नहीं दे रहा है';
+
+  @override
+  String get cancelGigReasonProviderLate => 'प्रदाता देर से/विलंबित है';
+
+  @override
+  String get cancelGigReasonPlansChanged => 'योजनाओं में बदलाव';
+
+  @override
+  String get cancelGigReasonBudgetIssue => 'कीमत या बजट का मुद्दा';
+
+  @override
+  String get discardRecordingMessage =>
+      'आपकी वर्तमान रिकॉर्डिंग हटा दी जाएगी और भेजी नहीं जाएगी.';
+
+  @override
+  String gigOfferReceivedMessage(String gigTitle, String budget) {
+    return 'आपको \"$gigTitle\" के लिए gig ऑफर प्राप्त हुआ है।\nबजट: $budget\n\nक्या आप यह प्रस्ताव स्वीकार करना चाहते हैं?';
   }
 
   @override
-  String likesCountLabel(String count) {
-    return '$count लाइक';
+  String get exitEditorProcessingMessage =>
+      'प्रसंस्करण प्रगति पर है. यदि आप अभी छोड़ते हैं, तो निर्यात रुक जाएगा और परिवर्तन खारिज कर दिए जाएंगे।';
+
+  @override
+  String get exitEditorDiscardMessage =>
+      'यदि आप अभी छोड़ते हैं, तो आपके संपादक परिवर्तन खारिज कर दिए जाएंगे।';
+
+  @override
+  String videoTooLongMessage(int seconds) {
+    return 'आपका वीडियो $seconds सेकंड से अधिक लंबा है। जारी रखने के लिए कृपया इसे ट्रिम करें।';
   }
 
   @override
-  String get tryAgain => 'फिर से कोशिश करें';
+  String get videoEditorDragHandlesSubtitle => 'टाइमलाइन पर हैंडल खींचें';
 
   @override
-  String get useCamera => 'कैमरा इस्तेमाल करें';
+  String get textStylePresetNone => 'कोई नहीं';
 
   @override
-  String get useGallery => 'गैलरी इस्तेमाल करें';
+  String get textStylePresetHardShadow => 'कठोर छाया';
 
   @override
-  String get photosTab => 'फोटो';
+  String get textStylePresetNeon => 'नियोन';
 
   @override
-  String get albumsTab => 'एल्बम';
+  String get textStylePresetShimmer => 'टिमटिमाना';
 
   @override
-  String get permissionNotificationPrimerMessage =>
-      'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.';
+  String get textStylePresetHalo => 'हेलो';
 
   @override
-  String get permissionNotificationPrimerFooter =>
-      'प्राइवेसी पहले: आप इसे कभी भी सेटिंग्स में बदल सकते हैं।';
+  String get textStylePresetBlockOffset => 'ब्लॉक ऑफसेट';
 
   @override
-  String get permissionMicrophonePrimerMessage =>
-      'ViHi uses your microphone when you record voiceovers or videos with sound.';
+  String get filterPresetNone => 'कोई नहीं';
 
   @override
-  String get permissionMicrophonePrimerFooter =>
-      'प्राइवेसी पहले: ऑडियो केवल तभी रिकॉर्ड होता है जब आप रिकॉर्ड करना चुनते हैं।';
+  String get filterPresetVintage => 'विंटेज';
 
   @override
-  String get permissionPhotosPrimerMessage =>
-      'ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.';
+  String get filterPresetBlackAndWhite => 'B&W';
 
   @override
-  String get permissionCameraPrimerMessage =>
-      'ViHi uses your camera so you can capture photos and videos when you choose to create content.';
+  String get filterPresetVivid => 'चमकदार';
 
   @override
-  String get permissionLocationTitle => 'लोकेशन एक्सेस';
+  String get filterPresetWarm => 'वार्म';
 
   @override
-  String get permissionLocationPrimerMessage =>
-      'ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.';
+  String get filterPresetCool => 'कूल';
 
   @override
-  String get permissionMicrophoneBlockedTitle => 'माइक्रोफोन अक्षम';
+  String get onboardingIntroHireTitle => 'किराये पर भरोसा किया\nपेशेवर';
 
   @override
-  String get permissionMicrophoneBlockedMessage =>
-      'माइक्रोफोन एक्सेस अक्षम है। ऑडियो रिकॉर्ड करने के लिए इसे सेटिंग्स में सक्षम करें।';
+  String get onboardingIntroHireSubtitle =>
+      'किसी सेवा को स्वीकार करने से पहले प्रोफ़ाइल, ratings और reviews की जाँच करें।';
 
   @override
-  String get permissionMicrophoneRequired =>
-      'ऑडियो रिकॉर्ड करने के लिए माइक्रोफोन एक्सेस आवश्यक है।';
+  String get onboardingIntroPayTitle => 'उसके बाद ही भुगतान करें\nसमापन';
 
   @override
-  String get mediaPickerPermissionMessage =>
-      'ViHi uses your photo library so you can browse photos and videos.';
+  String get onboardingIntroPaySubtitle =>
+      'सेवा पूरी होने के बाद ही पैसे ट्रांसफर करें।';
 
   @override
-  String get mediaPickerPermissionBlockedMessage =>
-      'फोटो एक्सेस बंद है। लाइब्रेरी ब्राउज़ करने के लिए सेटिंग्स खोलें।';
+  String get onboardingIntroOtpTitle => 'अपना OTP रखें\nसुरक्षित';
 
   @override
-  String get mediaPickerNoAlbumsFound => 'कोई एल्बम नहीं मिला।';
+  String get onboardingIntroOtpSubtitle =>
+      'सेवा पूरी होने के बाद ही अपने OTP को पेशेवर के साथ साझा करें।';
 
   @override
-  String get cameraScreenPermissionMessage =>
-      'ViHi uses your camera so you can capture photos and videos in ViHi.';
+  String get splashHeroTitle => 'कोई कार्य मिला?\nएक वीडियो शूट करें';
 
   @override
-  String mediaPickerSelectedCount(int count) {
-    return '$count चयनित';
+  String get splashStartupSlowTitle =>
+      'ViHi को प्रारंभ होने में बहुत अधिक समय लग रहा है';
+
+  @override
+  String get splashStartupSlowMessage =>
+      'अपने इंटरनेट कनेक्शन की जाँच करें और पुन: प्रयास करें। यदि यह अभी भी अटका हुआ है, तो ऐप को बंद करें और दोबारा खोलें।';
+
+  @override
+  String get closeApp => 'ऐप बंद करें';
+
+  @override
+  String get loading => 'लोड हो रहा है';
+
+  @override
+  String get chatUploadStartFailed =>
+      'अपलोड प्रारंभ नहीं हो सका. कृपया ऐप खुला रखें और पुनः प्रयास करें।';
+
+  @override
+  String get chooseDocument => 'दस्तावेज़ चुनें';
+
+  @override
+  String get chooseFromFiles => 'फ़ाइलों में से चुनें';
+
+  @override
+  String get choosePhotoOrVideo => 'फ़ोटो या वीडियो चुनें';
+
+  @override
+  String get messageSendFailed => 'Message भेजने में विफल रहा';
+
+  @override
+  String get gigContextUnavailable => 'gig संदर्भ अनुपलब्ध है';
+
+  @override
+  String get startConversation => 'एक बातचीत शुरू';
+
+  @override
+  String get unreadMessages => 'अपठित messages';
+
+  @override
+  String sendingMediaProgress(int current, int total) {
+    return '$total का $current भेजा जा रहा है';
   }
 
   @override
-  String get mediaPickerHdLabel => 'HD';
+  String get quickChatTitle => 'त्वरित chat';
 
   @override
-  String get cameraModeVideo => 'वीडियो';
+  String get quickChatReachedLocation => 'मैं स्थान पर पहुंच गया हूं';
 
   @override
-  String get cameraModePhoto => 'फोटो';
+  String get quickChatWhenShouldArrive => 'मुझे कब पहुंचना चाहिए?';
 
   @override
-  String get createPostLocationPermissionRequiredMessage =>
-      'पोस्ट बनाने और AI विश्लेषण चलाने के लिए लोकेशन एक्सेस आवश्यक है।';
+  String get quickChatShareExactAddress => 'कृपया सटीक पता साझा करें';
 
   @override
-  String get createPostInProgressMessage =>
-      'कृपया वर्तमान पोस्ट के पूरा होने तक प्रतीक्षा करें।';
+  String get quickChatCanYouFixSink => 'क्या आप मेरा सिंक ठीक कर सकते हैं?';
 
   @override
-  String get createPostDialogTitle => 'आप क्या\nपोस्ट करना चाहेंगे?';
+  String get quickChatCanYouComeTomorrow => 'क्या आप कल आ सकते हैं?';
 
   @override
-  String get createPostNormalOptionTitle => 'सामान्य पोस्ट';
+  String get quickChatSimilarWorkBefore =>
+      'क्या आपने पहले भी ऐसा ही काम किया है?';
 
   @override
-  String get createPostNormalOptionSubtitle => 'एक सामान्य वीडियो साझा करें';
+  String get sendCurrentLocation => 'वर्तमान स्थान भेजें';
 
   @override
-  String get createPostGigOptionTitle => 'गिग पोस्ट';
+  String get scheduleTiming => 'समय निर्धारित करें';
 
   @override
-  String get createPostGigOptionSubtitle => 'गिग वीडियो साझा करें';
+  String get gigInProgress => 'gig प्रगति पर है';
 
   @override
-  String get alertGenericLikedYourVideo => 'आपका वीडियो पसंद किया गया';
+  String get gigStartPending => 'gig प्रारंभ लंबित है';
 
   @override
-  String get alertGenericStartedFollowingYou => 'आपका एक नया फ़ॉलोअर है';
+  String get chatBannerDetailsUnavailable => 'विवरण उपलब्ध नहीं है';
 
   @override
-  String get alertGenericCommented => 'नई टिप्पणी:';
+  String get view => 'देखना';
 
   @override
-  String get alertGenericCommentedOnYourVideo =>
-      'आपके वीडियो पर नई टिप्पणी आई है';
+  String get connectionRequestMessage =>
+      'आप और यह उपयोगकर्ता प्लेटफ़ॉर्म पर किसी सक्रिय gig के माध्यम से जुड़े नहीं हैं।';
 
   @override
-  String get alertGenericMentionedYou => 'आपका ज़िक्र किया गया:';
+  String get allow => 'अनुमति दें';
 
   @override
-  String get alertGenericMentionedYouInComments =>
-      'टिप्पणियों में आपका ज़िक्र किया गया';
+  String get scheduledArrival => 'अनुसूचित आगमन';
 
   @override
-  String get alertGenericRepliedToYourComment =>
-      'आपकी टिप्पणी पर नया जवाब आया है।';
+  String get yesConfirm => 'हाँ, पुष्टि करें';
 
   @override
-  String get alertGenericRepliedToYourCommentGrouped =>
-      'आपकी टिप्पणी पर नया जवाब आया है';
+  String get changeTime => 'समय परिवर्तन करें';
 
   @override
-  String get alertGenericSentAQuote => 'किसी ने एक कोट भेजा।';
+  String get selectDateTime => 'दिनांक और समय चुनें';
 
   @override
-  String get alertGenericSharedYourVideo => 'आपका वीडियो शेयर किया गया';
+  String get scheduleDialogSubtitle => 'gig के लिए उपयुक्त समय और तारीख चुनें';
 
   @override
-  String chatBlockTitle(String username) {
-    return '$username को ब्लॉक करें?';
+  String get date => 'तारीख';
+
+  @override
+  String get time => 'समय';
+
+  @override
+  String get setScheduleAction => 'तय करना';
+
+  @override
+  String get openCamera => 'कैमरा खोलें';
+
+  @override
+  String get location => 'जगह';
+
+  @override
+  String get file => 'फ़ाइल';
+
+  @override
+  String get couldNotLoadConversations => 'बातचीत लोड नहीं की जा सकी';
+
+  @override
+  String get gigCreatedSuccessfully => 'Gig सफलतापूर्वक बनाया गया.';
+
+  @override
+  String get gigCreationRetryFailed =>
+      'gig निर्माण का पुनः प्रयास करने में विफल।';
+
+  @override
+  String get unableToLoadSharedVideos =>
+      'अधिक साझा किए गए वीडियो लोड करने में असमर्थ';
+
+  @override
+  String get sharedListSyncFailed => 'साझा सूची समन्वयन विफल';
+
+  @override
+  String get trendingHashtags => 'ट्रेंडिंग हैशटैग';
+
+  @override
+  String get trendingSearches => 'रुझान वाली खोजें';
+
+  @override
+  String get tryDifferentSearchTerm => 'कोई भिन्न खोज शब्द आज़माएँ.';
+
+  @override
+  String get useDeviceLocation => 'अपने डिवाइस स्थान का उपयोग करें';
+
+  @override
+  String get noNearbyPlacesFound => 'आस-पास कोई स्थान नहीं मिला';
+
+  @override
+  String get tryMovingMapOrSearchArea =>
+      'मानचित्र को स्थानांतरित करने या किसी भिन्न क्षेत्र को खोजने का प्रयास करें।';
+
+  @override
+  String get selected => 'चयनित';
+
+  @override
+  String get googleMapsNotConfigured => 'Google Maps कॉन्फ़िगर नहीं है.';
+
+  @override
+  String get googleMapsConfigInstructions =>
+      'Add a Google Maps API key and rebuild the app.\n\nAndroid: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\niOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.';
+
+  @override
+  String get musicLibraryTitle => 'संगीत पुस्तकालय';
+
+  @override
+  String get useAction => 'उपयोग';
+
+  @override
+  String get mediaPickerNoAlbumsMessage =>
+      'आपके डिवाइस के एल्बम यहां दिखाई देंगे.';
+
+  @override
+  String get textTool => 'मूलपाठ';
+
+  @override
+  String get editTool => 'संपादन करना';
+
+  @override
+  String get audioTool => 'ऑडियो';
+
+  @override
+  String get filterTool => 'फ़िल्टर';
+
+  @override
+  String get addClipsTool => 'क्लिप जोड़ें';
+
+  @override
+  String get close => 'बंद करना';
+
+  @override
+  String get quoteSentTitle => 'आपका quote भेज दिया गया है!';
+
+  @override
+  String quoteSentMessage(String amount, String recipientName) {
+    return 'इस gig के लिए आपका $amount का quote $recipientName को भेज दिया गया है।';
   }
 
   @override
-  String get chatBlockDescription =>
-      'वे अब आपको मैसेज, कॉल या चैट में आपकी प्रोफ़ाइल नहीं ढूंढ पाएंगे।';
+  String get seePost => 'post देखें';
 
   @override
-  String get chatAlsoReportLabel => 'साथ में रिपोर्ट करें';
+  String get confirmYourQuote => 'अपने quote की पुष्टि करें';
 
   @override
-  String get chatAlsoReportMessage =>
-      'रिपोर्ट भेजें ताकि हमारी टीम इस अकाउंट की समीक्षा कर सके।';
+  String get quoteConfirmPrefix => 'क्या आप वाकई quote सबमिट करना चाहते हैं?';
 
   @override
-  String chatAlsoBlockLabel(String username) {
-    return '$username को भी ब्लॉक करें';
+  String get quoteConfirmSuffix => 'इस gig के लिए?';
+
+  @override
+  String get whatHappensNext => 'आगे क्या होता है?';
+
+  @override
+  String get reportReviewStep => 'हमारी टीम reviews आपकी रिपोर्ट';
+
+  @override
+  String get reportActionStep => 'जरूरत पड़ने पर कार्रवाई की जाती है';
+
+  @override
+  String get linkNotFound => 'लिंक नहीं मिला';
+
+  @override
+  String get reviewSubmittedTitle => 'review प्रस्तुत किया गया!';
+
+  @override
+  String get reviewSubmittedMessage =>
+      'आपकी प्रतिक्रिया के लिए धन्यवाद. यह दूसरों को बेहतर चुनने में मदद करता है।';
+
+  @override
+  String get submittedStatus => 'प्रस्तुत किया गया';
+
+  @override
+  String get noPeopleFound => 'कोई लोग नहीं मिले';
+
+  @override
+  String get tryDifferentNameOrUsername =>
+      'कोई भिन्न नाम या उपयोक्तानाम आज़माएँ.';
+
+  @override
+  String get accountDeletionPendingTitle => 'खाता हटाना लंबित है';
+
+  @override
+  String accountDeletionPendingMessage(String date) {
+    return 'आपका खाता $date पर स्थायी विलोपन के लिए निर्धारित है। इस छूट अवधि के दौरान सामान्य ऐप एक्सेस रोक दिया जाता है।';
   }
 
   @override
-  String get chatAlsoBlockMessage =>
-      'वे अब ViHi पर आपसे संपर्क नहीं कर पाएंगे।';
+  String get noBlockedAccounts => 'कोई अवरुद्ध खाता नहीं';
 
   @override
-  String get chatReportAndBlock => 'रिपोर्ट करें और ब्लॉक करें';
+  String get noBlockedAccountsMessage =>
+      'आपके द्वारा ब्लॉक किए गए खाते यहां दिखाई देंगे.';
 
   @override
-  String get chatBlockRestrictedByWorkflow =>
-      'जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।';
+  String get viewDetails => 'विवरण देखें';
 
   @override
-  String get seeOriginal => 'See original';
+  String get quotesPlacedEmptyMessage =>
+      'आपने अभी तक कोई quotes नहीं डाला है. gigs का अन्वेषण करें और उद्धरण देना शुरू करें!';
 
   @override
-  String get seeTranslated => 'See translated';
-
-  @override
-  String get identityVerificationTitle => 'Identity verification';
-
-  @override
-  String get verificationStatusVerified => 'Verified';
-
-  @override
-  String get verificationStatusFailed => 'Failed';
-
-  @override
-  String get verificationStatusInProgress => 'In progress';
-
-  @override
-  String get verificationStatusReviewing => 'Reviewing';
-
-  @override
-  String get verificationStatusExpired => 'Expired';
-
-  @override
-  String get verificationStatusRevoked => 'Revoked';
-
-  @override
-  String get verificationStatusNotStarted => 'Not started';
-
-  @override
-  String get verificationStatusPreparing => 'Preparing';
-
-  @override
-  String get verificationStatusReady => 'Ready';
-
-  @override
-  String get verificationStatusCheckingResult => 'Checking result';
-
-  @override
-  String get verificationStatusChecking => 'Checking';
-
-  @override
-  String get verificationStatusDigiLocker => 'DigiLocker';
-
-  @override
-  String get verifyNow => 'Verify now';
-
-  @override
-  String get agreeAndStart => 'Agree and start';
-
-  @override
-  String get verificationCancelled => 'Verification was cancelled.';
-
-  @override
-  String get verificationTimedOut =>
-      'Verification did not finish in time. Please check your connection and try again.';
-
-  @override
-  String get verificationFailedTitle => 'Verification failed';
-
-  @override
-  String get identitySelfieVerificationTitle => 'Selfie verification';
-
-  @override
-  String get identitySelfieVerificationSubtitle =>
-      'A quick video check before you place quotes.';
-
-  @override
-  String get identityRetryAfterCooldown => 'Try again after the cooldown.';
-
-  @override
-  String get identityVerifySelfie => 'Verify selfie';
-
-  @override
-  String get identityAadhaarVerificationTitle => 'Aadhaar verification';
-
-  @override
-  String get identityCompleteSelfieFirst =>
-      'Complete selfie verification first.';
-
-  @override
-  String get identityAadhaarRequiredNowSubtitle =>
-      'Required now to keep quoting safely.';
-
-  @override
-  String get identityAadhaarLaterSubtitle =>
-      'Secure DigiLocker check after your completed-gig milestone.';
-
-  @override
-  String get identityVerifyAadhaar => 'Verify Aadhaar';
-
-  @override
-  String get identityRequiredBadge => 'Required';
-
-  @override
-  String get identityOverviewVerifiedTitle => 'Verified and ready';
-
-  @override
-  String get identityOverviewSelfieTitle => 'Ready to quote';
-
-  @override
-  String get identityOverviewRequiredTitle => 'Verify to start quoting';
-
-  @override
-  String get identityOverviewVerifiedMessage =>
-      'Your identity checks are complete. Your profile can show the verified badge.';
-
-  @override
-  String get identityOverviewSelfieMessage =>
-      'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.';
-
-  @override
-  String get identityOverviewRequiredMessage =>
-      'Complete a quick selfie check before placing your first quote.';
-
-  @override
-  String get identityOverviewAadhaarProcessingTitle =>
-      'Aadhaar verification in progress';
-
-  @override
-  String get identityOverviewAadhaarProcessingMessage =>
-      'We are checking your Aadhaar verification result.';
-
-  @override
-  String get identityOverviewAadhaarFailedTitle =>
-      'Aadhaar verification failed';
-
-  @override
-  String get identityOverviewAadhaarFailedMessage =>
-      'Try Aadhaar verification again to continue quoting.';
-
-  @override
-  String get identityOverviewAadhaarRequiredTitle =>
-      'Aadhaar verification required';
-
-  @override
-  String get identityOverviewAadhaarRequiredMessage =>
-      'Complete Aadhaar verification to keep quoting.';
-
-  @override
-  String get identityOverviewSelfieProcessingTitle =>
-      'Selfie verification in progress';
-
-  @override
-  String get identityOverviewSelfieProcessingMessage =>
-      'We are checking your selfie verification result.';
-
-  @override
-  String get identityOverviewSelfieCooldownTitle => 'Selfie retry cooldown';
-
-  @override
-  String get identityOverviewSelfieCooldownMessage =>
-      'Please wait before trying selfie verification again.';
-
-  @override
-  String get identityOverviewSelfieFailedTitle => 'Selfie verification failed';
-
-  @override
-  String get identityOverviewSelfieFailedMessage =>
-      'Try the selfie check again to continue.';
-
-  @override
-  String get identitySelfieVerifiedSubtitle => 'Selfie verification complete.';
-
-  @override
-  String get identitySelfieCheckingSubtitle =>
-      'Checking your selfie verification.';
-
-  @override
-  String get identitySelfieCooldownSubtitle =>
-      'You can retry selfie verification after the cooldown.';
-
-  @override
-  String get identitySelfieFailedSubtitle =>
-      'Selfie verification needs another attempt.';
-
-  @override
-  String get identityAadhaarVerifiedSubtitle =>
-      'Aadhaar verification complete.';
-
-  @override
-  String get identityAadhaarCheckingSubtitle =>
-      'Checking your Aadhaar verification.';
-
-  @override
-  String get identityAadhaarFailedSubtitle =>
-      'Aadhaar verification needs another attempt.';
-
-  @override
-  String get identityAadhaarLockedSubtitle =>
-      'Complete selfie verification before Aadhaar.';
-
-  @override
-  String get identityAadhaarMilestoneTitle => 'Aadhaar milestone';
-
-  @override
-  String get identityAadhaarMilestoneVerified => 'Aadhaar verified';
-
-  @override
-  String get identityAadhaarMilestoneRequiredNow => 'Aadhaar needed now';
-
-  @override
-  String get identityAadhaarMilestoneNoGigs => 'No gigs completed yet';
-
-  @override
-  String identityAadhaarMilestoneProgress(int completed, int total) {
-    return '$completed of $total gigs completed';
+  String chatWithUser(String userName) {
+    return '$userName के साथ Chat';
   }
 
   @override
-  String get identityAadhaarMilestoneVerifiedDescription =>
-      'Your Aadhaar check is complete.';
-
-  @override
-  String get identityAadhaarMilestoneRequiredDescription =>
-      'Verify Aadhaar to continue quoting.';
-
-  @override
-  String get identityAadhaarMilestoneOneRemaining =>
-      '1 more completed gig before Aadhaar is required.';
-
-  @override
-  String identityAadhaarMilestoneDescription(int count) {
-    return 'After $count completed gigs, Aadhaar verification is required to keep quoting.';
+  String ratingsReviewsSummary(int totalRatings, int totalReviews) {
+    return '$totalRatings ratings और $totalReviews reviews पर आधारित';
   }
 
   @override
-  String get selfieHeroSubtitle =>
-      'A short selfie video confirms the person quoting is real.';
+  String get changeUsername => 'उपयोक्तानाम बदलें';
 
   @override
-  String get selfieStageCheckingVideo => 'Checking video';
+  String get usernameChangeLimitMessage =>
+      'आप अपना उपयोगकर्ता नाम हर 30 दिनों में केवल एक बार बदल सकते हैं।';
 
   @override
-  String get selfieProcessingAsyncMessage =>
-      'You can leave this screen while we process your selfie verification.';
-
-  @override
-  String get selfieStageUploadingSecurely => 'Uploading securely';
-
-  @override
-  String get selfieStageRecordingChallenge => 'Recording selfie';
-
-  @override
-  String get selfieStageCheckingFace => 'Checking face';
-
-  @override
-  String get selfieStageRequiredBeforeQuoting => 'Required before quoting';
-
-  @override
-  String get selfiePreparingTitle => 'Preparing verification';
-
-  @override
-  String get selfiePreparingMessage =>
-      'Checking permissions, location, and secure upload targets.';
-
-  @override
-  String get selfieCheckingFaceMessage =>
-      'Keep your face clearly visible while we prepare recording.';
-
-  @override
-  String selfieUploadingMessage(int percent) {
-    return 'Uploading selfie artifacts. $percent%';
+  String nextUsernameChangeAllowed(String date) {
+    return 'अगले परिवर्तन की अनुमति: $date';
   }
 
   @override
-  String selfieProcessingMessage(int attempt) {
-    return 'AI verification is checking your selfie video. Attempt $attempt.';
+  String get profileNotFound => 'Profile नहीं मिला';
+
+  @override
+  String get quotesReceived => 'Quotes प्राप्त हुआ';
+
+  @override
+  String get quotesPlaced => 'Quotes रखा गया';
+
+  @override
+  String get noReceivedQuotesYet => 'अभी तक कोई quotes प्राप्त नहीं हुआ';
+
+  @override
+  String get quotesFromProfessionalsMessage =>
+      'जब पेशेवर लोग आएंगे तो Quotes उन्हें यहां दिखाई देगा।';
+
+  @override
+  String get unableToLoadGig => 'gig लोड करने में असमर्थ';
+
+  @override
+  String get sortByNewest => 'क्रमबद्ध करें: नवीनतम';
+
+  @override
+  String get noActiveQuotesYet => 'अभी तक कोई सक्रिय quotes नहीं है';
+
+  @override
+  String get couldNotOpenEditor =>
+      'संपादक नहीं खुल सका. कृपया फिर से एक वीडियो चुनें.';
+
+  @override
+  String get couldNotOpenPostDetails =>
+      'post विवरण नहीं खुल सका. कृपया पुन: प्रयास करें।';
+
+  @override
+  String reportReviewSubtitle(String reviewerName) {
+    return 'हमें बताएं कि $reviewerName के review के बारे में क्या गलत लगता है।';
   }
 
   @override
-  String get selfieVerifiedTitle => 'Selfie verified';
+  String get addCommentHint => 'एक टिप्पणी जोड़ने...';
 
   @override
-  String get selfieVerifiedMessage =>
-      'You can now quote on gigs that require selfie verification.';
+  String get startConversationFirstComment =>
+      'पहली टिप्पणी छोड़कर बातचीत शुरू करें।';
 
   @override
-  String get selfieFailedMessage =>
-      'The selfie check did not pass. Please record again in better lighting.';
+  String get videoPlayerNoVideosTitle => 'अभी तक कोई वीडियो नहीं';
 
   @override
-  String get selfieRecordVideo => 'Record selfie video';
+  String get videoPlayerNoVideosMessage =>
+      'बाद में वापस जाँचें या लोगों का posts देखने के लिए उन्हें फ़ॉलो करें।';
 
   @override
-  String get selfieKeepFaceCentered => 'Keep your face centered';
+  String get videoPlayerFeedLoadErrorTitle => 'feed लोड नहीं हो सका';
 
   @override
-  String get selfieCameraPermissionRequired =>
-      'Camera permission is required for selfie verification.';
+  String get findingMoreVideos => 'और अधिक वीडियो ढूंढ रहे हैं...';
 
   @override
-  String get selfieCouldNotStart => 'Could not start selfie verification.';
-
-  @override
-  String get selfieLocationPermissionRequired =>
-      'Location permission is required for selfie verification.';
-
-  @override
-  String get selfieNoCameraAvailable =>
-      'No camera is available on this device.';
-
-  @override
-  String get selfieOneFaceRequired =>
-      'Please keep exactly one face clearly visible, then try again.';
-
-  @override
-  String get selfieVideoTooShort =>
-      'The selfie video was too short. Please try again.';
-
-  @override
-  String get selfieRecordingInterrupted =>
-      'Recording was interrupted. Please try again.';
-
-  @override
-  String get selfieVideoNotRecorded => 'Selfie video could not be recorded.';
-
-  @override
-  String get selfieVideoUploadTargetMissing =>
-      'Selfie video upload target is missing.';
-
-  @override
-  String get selfieImageUploadFailed => 'Image upload failed.';
-
-  @override
-  String get selfieVideoUploadFailed => 'Video upload failed.';
-
-  @override
-  String get selfieCouldNotSubmit =>
-      'Selfie verification could not be submitted.';
-
-  @override
-  String get selfieChecklistFrontCamera => 'Front camera selfie video';
-
-  @override
-  String get selfieChecklistOneFace => 'One clear face in good lighting';
-
-  @override
-  String get selfieChecklistLocation => 'Location saved with the attempt';
-
-  @override
-  String get selfieConsentText =>
-      'I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.';
-
-  @override
-  String get selfieRecordingAutoStops =>
-      'Keep your face centered until recording stops automatically.';
-
-  @override
-  String get selfieDuringRecordingTitle => 'During recording';
-
-  @override
-  String get selfieStartVerification => 'Start verification';
-
-  @override
-  String get selfiePreparingCamera => 'Preparing camera';
-
-  @override
-  String get selfieInstructionPositionFace => 'Position your face';
-
-  @override
-  String get selfieInstructionMoveCloser => 'Move closer';
-
-  @override
-  String get selfieInstructionMoveFarther => 'Move farther';
-
-  @override
-  String get selfieInstructionCenterFace => 'Center your face';
-
-  @override
-  String get selfieInstructionLookStraight => 'Look straight';
-
-  @override
-  String get selfieInstructionHoldStill => 'Hold still';
-
-  @override
-  String get selfieInstructionBlinkOnce => 'Blink once';
-
-  @override
-  String get selfieInstructionRecording => 'Recording';
-
-  @override
-  String get selfiePassiveIntroHelper =>
-      'Keep one clear face inside the circle. We will record a short video after your face is steady.';
-
-  @override
-  String get selfiePassivePositioningHelper =>
-      'Keep one face inside the circle in good light.';
-
-  @override
-  String get selfiePassiveRecordingHelper =>
-      'Keep looking at the camera while we record a short video.';
-
-  @override
-  String get selfieUploadingHelper =>
-      'Uploading your selfie video and photo securely.';
-
-  @override
-  String get selfiePositioningTimedOut =>
-      'We could not get a clear face in time. Please try again in good light.';
-
-  @override
-  String get selfieMultipleFacesRestart =>
-      'Only one face can be in the frame. Starting again.';
-
-  @override
-  String get selfieFramingLostRestart =>
-      'Your face moved out of frame. Starting again.';
-
-  @override
-  String get selfiePassiveCheckFailed =>
-      'We could not confirm liveness. Please try again.';
-
-  @override
-  String get selfieImageNotCaptured => 'Selfie photo could not be captured.';
-
-  @override
-  String get selfieImageUploadTargetMissing =>
-      'Selfie photo upload target is missing.';
-
-  @override
-  String get selfiePreviewTitle => 'Local capture preview';
-
-  @override
-  String get selfiePreviewHelper =>
-      'Review the recorded clip and telemetry before server upload is enabled.';
-
-  @override
-  String get selfiePreviewLocalOnly =>
-      'Temporary test mode: nothing is uploaded or submitted.';
-
-  @override
-  String get selfiePreviewMetadataTitle => 'Capture metadata';
-
-  @override
-  String get selfiePreviewLocalPass => 'Local pass';
-
-  @override
-  String get selfiePreviewVideoFile => 'Video';
-
-  @override
-  String get selfiePreviewStillFile => 'Photo';
-
-  @override
-  String get selfiePreviewRetake => 'Record again';
-
-  @override
-  String get selfiePreviewYes => 'Yes';
-
-  @override
-  String get selfiePreviewNo => 'No';
-
-  @override
-  String get governmentIdHeroSubtitle =>
-      'Government ID verification unlocks continued quoting after completed gigs.';
-
-  @override
-  String get aadhaarStartingTitle => 'Starting verification';
-
-  @override
-  String get aadhaarStartingMessage => 'Creating a secure DigiLocker session.';
-
-  @override
-  String get aadhaarConfirmingTitle => 'Confirming with Digio';
-
-  @override
-  String get aadhaarWaitingResult =>
-      'Waiting for the final verification result.';
-
-  @override
-  String get aadhaarStillCheckingResult => 'Still checking the final result.';
-
-  @override
-  String get aadhaarVerifiedTitle => 'Aadhaar verified';
-
-  @override
-  String get aadhaarVerifiedMessage =>
-      'Your profile can now show the government ID verified badge.';
-
-  @override
-  String get aadhaarFailedMessage =>
-      'The verification could not be completed. Please start again with DigiLocker.';
-
-  @override
-  String get aadhaarDigiLockerOnlyTitle => 'DigiLocker only';
-
-  @override
-  String get aadhaarDigiLockerOnlySubtitle =>
-      'Aadhaar is fetched through your DigiLocker account.';
-
-  @override
-  String get aadhaarLimitedStorageTitle => 'Limited storage';
-
-  @override
-  String get aadhaarLimitedStorageSubtitle =>
-      'ViHi stores the result and minimized ID metadata.';
-
-  @override
-  String get aadhaarLocationCapturedTitle => 'Location captured';
-
-  @override
-  String get aadhaarLocationCapturedSubtitle =>
-      'Location is attached to this verification attempt.';
-
-  @override
-  String get aadhaarConsentText =>
-      'I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.';
-
-  @override
-  String get aadhaarLoadingDigiLockerTitle => 'Loading DigiLocker';
-
-  @override
-  String get aadhaarLoadingDigiLockerMessage =>
-      'Opening the secure verification screen.';
-
-  @override
-  String get aadhaarCompletedVerification => 'I completed verification';
-
-  @override
-  String get aadhaarCouldNotStart => 'Could not start Aadhaar verification.';
-
-  @override
-  String get aadhaarDigiLockerLoadFailed =>
-      'DigiLocker could not be loaded. Please check your connection and try again.';
-
-  @override
-  String get aadhaarLocationPermissionRequired =>
-      'Location permission is required for Aadhaar verification.';
-
-  @override
-  String get aadhaarAttemptUnavailable =>
-      'Aadhaar verification attempt is unavailable.';
-
-  @override
-  String get aadhaarNotApproved => 'Aadhaar verification was not approved.';
-
-  @override
-  String get aadhaarCouldNotBeStarted =>
-      'Aadhaar verification could not be started.';
-
-  @override
-  String get profileGovernmentIdVerifiedTitle => 'Government ID verified';
-
-  @override
-  String get profileGovernmentIdVerifiedMessage =>
-      'This person\'s identity is verified by government ID.';
-
-  @override
-  String get quoteAadhaarVerificationRequiredTitle =>
-      'Aadhaar verification required';
-
-  @override
-  String get quoteSelfieVerificationRequiredTitle =>
-      'Selfie verification required';
-
-  @override
-  String get quoteAadhaarVerificationRequiredMessage =>
-      'Complete Aadhaar verification from DigiLocker before quoting again.';
-
-  @override
-  String get quoteSelfieVerificationRequiredMessage =>
-      'Complete selfie verification before placing this quote.';
-
-  @override
-  String get quoteSelfieVerificationPanelMessage =>
-      'Complete selfie verification before placing quotes.';
-
-  @override
-  String get identityCouldNotLoadVerificationStatus =>
-      'Could not load verification status.';
-
-  @override
-  String get verificationStatusUnavailable =>
-      'Verification status is not available yet.';
-
-  @override
-  String get verificationFileUnavailable => 'Verification file is unavailable.';
-
-  @override
-  String get verificationFileTooLarge =>
-      'Verification file is too large. Please try again.';
-
-  @override
-  String verificationUploadFailed(String statusCode) {
-    return 'Verification upload failed ($statusCode).';
+  String postingToUser(String username) {
+    return '@$username पर पोस्ट किया जा रहा है';
   }
 
   @override
-  String get verificationUploadTimedOut =>
-      'Verification upload timed out. Please try again.';
+  String get replaceVideo => 'video बदलें';
 
   @override
-  String get verificationResultUnavailable =>
-      'Verification result is not available yet.';
+  String get trimBeforeAddingClip =>
+      'दूसरी क्लिप जोड़ने से पहले 60s को ट्रिम करें।';
 
   @override
-  String get selfieBackendOnlyRecordingHelper =>
-      'Keep looking at the camera while we record. The server will check the full video.';
+  String get videoLimitReachedAddClip =>
+      'आप 60s सीमा तक पहुंच गए हैं। अन्य क्लिप जोड़ने के लिए ट्रिम करें या हटाएँ।';
 
   @override
-  String get selfiePreviewCaptureMode => 'Mode';
+  String get editClips => 'क्लिप संपादित करें';
 
   @override
-  String get selfiePreviewQuality => 'Quality';
+  String get exploreAudio => 'ऑडियो का अन्वेषण करें';
 
   @override
-  String get selfiePreviewLocalCheck => 'Local check';
+  String get tapToBrowse => 'ब्राउज़ करने के लिए टैप करें';
 
   @override
-  String get selfieCaptureModeParallel => 'Live check + server review';
+  String get swipeUpToEdit => 'संपादित करने के लिए ऊपर की ओर स्वाइप करें';
 
   @override
-  String get selfieCaptureModeBackendOnly => 'Server review';
+  String get timelineTrimHint =>
+      'ट्रिम करने के लिए ट्रैक पर टैप करें। ज़ूम करने के लिए पिंच करें.';
 
   @override
-  String get selfieCaptureModeUnsupported => 'Unsupported';
+  String get voiceoverTool => 'पार्श्व स्वर';
 
   @override
-  String get selfieLocalCheckPassed => 'Passed';
+  String get dragToReorder => 'पुन: व्यवस्थित करने के लिए खींचें';
 
   @override
-  String get selfieLocalCheckNeedsServer => 'Server decides';
+  String get addVoiceover => 'voiceover जोड़ें';
+
+  @override
+  String get addText => 'लेख जोड़ें';
+
+  @override
+  String get noVideo => 'कोई video नहीं';
+
+  @override
+  String get filtersTool => 'फिल्टर';
+
+  @override
+  String get browseRoyaltyFreeTracks => 'रॉयल्टी-मुक्त ट्रैक ब्राउज़ करें';
+
+  @override
+  String get recordVoiceover => 'रिकॉर्ड voiceover';
+
+  @override
+  String get pickFromDeviceGallery => 'डिवाइस गैलरी से चुनें';
+
+  @override
+  String get redo => 'फिर से करना';
+
+  @override
+  String get useRecording => 'रिकॉर्डिंग का प्रयोग करें';
+
+  @override
+  String get adjust => 'समायोजित करना';
+
+  @override
+  String get brightness => 'चमक';
+
+  @override
+  String get contrast => 'अंतर';
+
+  @override
+  String get addTool => 'जोड़ना';
+
+  @override
+  String get stickersTool => 'स्टिकर';
+
+  @override
+  String get reorderTool => 'पुन: व्यवस्थित करें';
+
+  @override
+  String get captionsTool => 'कैप्शन';
+
+  @override
+  String get drawTool => 'खींचना';
+
+  @override
+  String get adjustTool => 'समायोजित करना';
+
+  @override
+  String get linksTool => 'लिंक';
+
+  @override
+  String get delete => 'मिटाना';
+
+  @override
+  String get cropTool => 'काटना';
+
+  @override
+  String get splitTool => 'विभाजित करना';
+
+  @override
+  String get replaceTool => 'प्रतिस्थापित करें';
+
+  @override
+  String get currentLocationSection => 'वर्तमान स्थान';
+
+  @override
+  String get defaultAddress => 'डिफ़ॉल्ट पता';
+
+  @override
+  String get workRadiusSection => 'कार्य त्रिज्या';
+
+  @override
+  String get savedAddressesSection => 'सहेजे गए पते';
+
+  @override
+  String get addNew => 'नया जोड़ो';
+
+  @override
+  String get work => 'काम';
 }

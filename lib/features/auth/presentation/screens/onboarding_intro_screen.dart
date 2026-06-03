@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
@@ -18,31 +20,34 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
-  final List<OnboardingData> _pages = [
-    OnboardingData(
-      image: 'assets/images/onboarding1.png',
-      title: 'Hire Trusted\nProfessionals',
-      subtitle:
-          'Check profiles, ratings, and reviews before accepting a service.',
-      buttonText: 'Next',
-    ),
-    OnboardingData(
-      image: 'assets/images/onboarding2.png',
-      title: 'Pay Only After\nCompletion',
-      subtitle: 'Only transfer money once the service is completed.',
-      buttonText: 'Next',
-    ),
-    OnboardingData(
-      image: 'assets/images/onboarding3.png',
-      title: 'Keep Your OTP\nSecure',
-      subtitle:
-          'Share your OTP with the professional only after the service is completed.',
-      buttonText: 'Get Started',
-    ),
-  ];
+  static const int _pageCount = 3;
+
+  List<OnboardingData> _pages(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      OnboardingData(
+        image: 'assets/images/onboarding1.png',
+        title: l10n.onboardingIntroHireTitle,
+        subtitle: l10n.onboardingIntroHireSubtitle,
+        buttonText: l10n.next,
+      ),
+      OnboardingData(
+        image: 'assets/images/onboarding2.png',
+        title: l10n.onboardingIntroPayTitle,
+        subtitle: l10n.onboardingIntroPaySubtitle,
+        buttonText: l10n.next,
+      ),
+      OnboardingData(
+        image: 'assets/images/onboarding3.png',
+        title: l10n.onboardingIntroOtpTitle,
+        subtitle: l10n.onboardingIntroOtpSubtitle,
+        buttonText: l10n.getStarted,
+      ),
+    ];
+  }
 
   void _onNext() {
-    if (_currentIndex < _pages.length - 1) {
+    if (_currentIndex < _pageCount - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -58,6 +63,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = _pages(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -74,8 +80,8 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 child: TextButton(
                   onPressed: _finish,
                   child: Text(
-                    'Skip',
-                    style: TextStyle(
+                    context.l10n.skip,
+                    style: const TextStyle(
                       color: Color(0xFF6B7280),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -88,12 +94,12 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _pages.length,
+                itemCount: pages.length,
                 onPageChanged: (index) {
                   setState(() => _currentIndex = index);
                 },
                 itemBuilder: (context, index) {
-                  final page = _pages[index];
+                  final page = pages[index];
                   // Design specs: Top 127px, Left 49px, Width 314px, Height 364px
                   return SingleChildScrollView(
                     child: Column(
@@ -157,7 +163,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
-                _pages.length,
+                pages.length,
                 (index) => AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -184,7 +190,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 AppSpacing.xxl,
               ),
               child: VihiButton(
-                text: _pages[_currentIndex].buttonText,
+                text: pages[_currentIndex].buttonText,
                 onPressed: _onNext,
               ),
             ),

@@ -26,13 +26,16 @@ import 'core/services/background_media_queue.dart';
 import 'core/services/foreground_sync_coordinator.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
+import 'core/services/permission_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import 'features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
+import 'features/notifications/presentation/providers/notification_permission_provider.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
+import 'shared/providers/auth_state_provider.dart';
 import 'shared/providers/session_teardown_provider.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
@@ -46,7 +49,10 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   static bool _notificationHandlerRegistered = false;
 
   late final AppBackButtonDispatcher _backDispatcher;
+  ProviderSubscription<AsyncValue<AuthState>>? _notificationPromptAuthSub;
+  ProviderSubscription<AppLifecycleState>? _notificationPromptLifecycleSub;
   Timer? _updateCheckTimer;
+  Timer? _notificationPromptTimer;
 
   @override
   void initState() {
@@ -106,11 +112,32 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       }
       ref.read(authRepositoryProvider).updateFcmToken(token);
     });
+
+    _notificationPromptAuthSub = ref.listenManual<AsyncValue<AuthState>>(
+      authStateProvider,
+      (_, next) => _handleNotificationPermissionAuthState(next),
+      fireImmediately: true,
+    );
+    _notificationPromptLifecycleSub = ref.listenManual<AppLifecycleState>(
+      appLifecycleStateProvider,
+      (_, next) {
+        if (next == AppLifecycleState.resumed) {
+          if (_isNotificationPermissionPromptEligible()) {
+            _scheduleNotificationPermissionPrompt();
+          }
+        } else {
+          _cancelNotificationPermissionPrompt();
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _updateCheckTimer?.cancel();
+    _cancelNotificationPermissionPrompt();
+    _notificationPromptAuthSub?.close();
+    _notificationPromptLifecycleSub?.close();
     WidgetsBinding.instance.removeObserver(this);
     _backDispatcher.dispose();
     AppShutdownCoordinator.instance.clearExitRequestHandler();
@@ -200,6 +227,101 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
             promptContext: ctx,
           ),
     );
+  }
+
+  void _handleNotificationPermissionAuthState(AsyncValue<AuthState> authState) {
+    if (_isNotificationPermissionPromptEligible(authState)) {
+      _scheduleNotificationPermissionPrompt();
+    } else {
+      _cancelNotificationPermissionPrompt();
+    }
+  }
+
+  bool _isNotificationPermissionPromptEligible([
+    AsyncValue<AuthState>? authState,
+  ]) {
+    final AsyncValue<AuthState> authValue =
+        authState ?? ref.read(authStateProvider);
+    final state = authValue.value;
+    return state?.status == AuthStatus.authenticated &&
+        state?.onboardingCompleted == true;
+  }
+
+  void _scheduleNotificationPermissionPrompt() {
+    if (!mounted ||
+        AppShutdownCoordinator.instance.isShuttingDown ||
+        ref.read(appLifecycleStateProvider) != AppLifecycleState.resumed ||
+        (_notificationPromptTimer?.isActive ?? false)) {
+      return;
+    }
+
+    _notificationPromptTimer = Timer(
+      ref.read(notificationPermissionAutoPromptDelayProvider),
+      () => unawaited(_maybeRequestNotificationPermission()),
+    );
+  }
+
+  void _cancelNotificationPermissionPrompt() {
+    _notificationPromptTimer?.cancel();
+    _notificationPromptTimer = null;
+  }
+
+  Future<void> _maybeRequestNotificationPermission() async {
+    _notificationPromptTimer = null;
+    if (!mounted ||
+        !_isNotificationPermissionPromptEligible() ||
+        AppShutdownCoordinator.instance.isShuttingDown ||
+        ref.read(appLifecycleStateProvider) != AppLifecycleState.resumed ||
+        PermissionService.isRequestInFlight) {
+      return;
+    }
+
+    final router = ref.read(appRouterProvider);
+    if (_notificationPermissionPromptContext(router) == null) {
+      _scheduleNotificationPermissionPrompt();
+      return;
+    }
+
+    final status = await ref.read(notificationPermissionStatusProvider.future);
+    if (!mounted || status.hasAccess || status.isBlocked) {
+      return;
+    }
+
+    final promptContext = _notificationPermissionPromptContext(router);
+    if (promptContext == null || !promptContext.mounted) {
+      _scheduleNotificationPermissionPrompt();
+      return;
+    }
+
+    await ref
+        .read(notificationPermissionRequesterProvider)
+        .call(promptContext, trigger: PermissionRequestTrigger.proactive);
+    ref.invalidate(notificationPermissionStatusProvider);
+  }
+
+  bool _isNotificationPermissionPromptRouteEligible(GoRouter router) {
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    return const {
+      AppRoutes.feed,
+      AppRoutes.discover,
+      AppRoutes.notifications,
+      AppRoutes.profile,
+    }.contains(path);
+  }
+
+  BuildContext? _notificationPermissionPromptContext(GoRouter router) {
+    if (!_isNotificationPermissionPromptRouteEligible(router)) {
+      return null;
+    }
+    final context = router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) {
+      return null;
+    }
+    final navigator = Navigator.maybeOf(context, rootNavigator: true);
+    if (navigator?.canPop() ?? false) {
+      return null;
+    }
+    return context;
   }
 
   void _showExitSnackbar() {

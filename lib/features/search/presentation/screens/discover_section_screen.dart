@@ -131,11 +131,11 @@ class DiscoverSectionScreen extends ConsumerWidget {
                       ),
                     ),
                   if (section.hashtags.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text(
-                        'Trending Hashtags',
-                        style: TextStyle(
+                        context.l10n.trendingHashtags,
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textSecondary,
@@ -157,11 +157,11 @@ class DiscoverSectionScreen extends ConsumerWidget {
                     ),
                   ],
                   if (section.searchQueries.isNotEmpty) ...[
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                       child: Text(
-                        'Trending Searches',
-                        style: TextStyle(
+                        context.l10n.trendingSearches,
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textSecondary,

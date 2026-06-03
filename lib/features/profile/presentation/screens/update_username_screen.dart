@@ -150,7 +150,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         ),
         centerTitle: true,
         title: Text(
-          'Change username',
+          context.l10n.changeUsername,
           style: TextStyle(
             fontFamily: context.appFontScheme.headingFontFamily,
             fontSize: 18,
@@ -190,7 +190,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           initialValue: currentUsername,
           decoration: VihiInputDecorations.standard(
             context,
-            labelText: 'Current username',
+            labelText: context.l10n.currentUsernameLabel,
             prefixIcon: const Icon(Iconsax.sms_copy),
           ),
         ),
@@ -200,7 +200,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           focusNode: _focusNode,
           decoration: VihiInputDecorations.standard(
             context,
-            labelText: 'New username',
+            labelText: context.l10n.newUsernameLabel,
             prefixIcon: const Icon(Iconsax.sms_copy),
             suffixIcon: _checking
                 ? const Padding(
@@ -269,13 +269,15 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'You can only change your username once every 30 days.',
+          context.l10n.usernameChangeLimitMessage,
           style: TextStyle(fontSize: 16, color: Colors.grey[700]),
         ),
         if (nextDate != null) ...[
           const SizedBox(height: 16),
           Text(
-            'Next change allowed: ${DateFormat.yMMMd().format(nextDate)}',
+            context.l10n.nextUsernameChangeAllowed(
+              DateFormat.yMMMd().format(nextDate),
+            ),
             style: TextStyle(fontSize: 14, color: Colors.grey[600]),
           ),
         ],
@@ -285,7 +287,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           initialValue: currentUsername.isEmpty ? '—' : currentUsername,
           decoration: VihiInputDecorations.standard(
             context,
-            labelText: 'Current username',
+            labelText: context.l10n.currentUsernameLabel,
             prefixIcon: const Icon(Iconsax.sms_copy),
           ),
         ),

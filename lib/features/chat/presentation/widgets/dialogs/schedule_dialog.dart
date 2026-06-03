@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
+
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class ScheduleDialog extends StatefulWidget {
@@ -38,19 +40,22 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                 ),
               ],
             ),
-            const Text(
-              'Select Date & Time',
-              style: TextStyle(
+            Text(
+              context.l10n.selectDateTime,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Choose a suitable time and date for the gig',
+            Text(
+              context.l10n.scheduleDialogSubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 24),
             // Date Picker Field
@@ -85,9 +90,9 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Date',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.date,
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -136,9 +141,9 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Time',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.time,
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -173,9 +178,12 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Set',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                child: Text(
+                  context.l10n.setScheduleAction,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

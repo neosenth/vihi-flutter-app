@@ -763,10 +763,8 @@ class _CameraScreenState extends State<CameraScreen>
     return await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Discard recording?'),
-            content: const Text(
-              'Your current recording will be deleted and won\'t be sent.',
-            ),
+            title: Text(context.l10n.discardRecordingTitle),
+            content: Text(context.l10n.discardRecordingMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -775,7 +773,7 @@ class _CameraScreenState extends State<CameraScreen>
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
-                child: const Text('Discard'),
+                child: Text(context.l10n.discard),
               ),
             ],
           ),

@@ -93,9 +93,12 @@ class HireDialog extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
               ),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              child: Text(
+                context.l10n.cancel,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],

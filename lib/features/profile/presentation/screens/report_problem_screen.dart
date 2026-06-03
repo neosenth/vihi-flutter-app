@@ -295,7 +295,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         const SizedBox(height: 12),
                         Text(
                           hasAttachments
-                              ? 'Add more images or videos'
+                              ? context.l10n.reportProblemUploadMoreButtonTitle
                               : context.l10n.reportProblemUploadButtonTitle,
                           style: TextStyle(
                             color: Colors.black,
@@ -317,7 +317,10 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         if (hasAttachments) ...[
                           const SizedBox(height: 8),
                           Text(
-                            '${_attachments.length}/$_maxAttachments selected',
+                            context.l10n.reportProblemAttachmentsSelected(
+                              _attachments.length,
+                              _maxAttachments,
+                            ),
                             style: TextStyle(
                               color: _ReportProblemColors.accent,
                               fontSize: 13,
@@ -607,7 +610,9 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    isVideo ? 'Video attachment' : 'Image attachment',
+                    isVideo
+                        ? context.l10n.reportProblemVideoAttachment
+                        : context.l10n.reportProblemImageAttachment,
                     style: TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
@@ -620,7 +625,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
               onPressed: _submitting ? null : () => _removeAttachment(file),
               icon: const Icon(Iconsax.trash_copy, size: 18),
               color: _ReportProblemColors.sectionLabel,
-              tooltip: 'Remove attachment',
+              tooltip: context.l10n.removeAttachmentTooltip,
             ),
           ],
         ),

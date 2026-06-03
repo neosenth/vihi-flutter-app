@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/services/video_controller.dart';
@@ -357,7 +358,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
             startTime: _currentPosition.value,
             endTime: _currentPosition.value + duration,
             type: AudioTrackType.voiceover,
-            label: 'Voiceover',
+            label: context.l10n.voiceoverTool,
           ));
         }
         setState(() {});
@@ -559,7 +560,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (!mounted) return;
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: const AddPostRouteArgs(isPicker: true, title: 'Replace Video'),
+      extra: AddPostRouteArgs(isPicker: true, title: context.l10n.replaceVideo),
     );
     if (!mounted || asset == null) return;
     final file = await asset.file;
@@ -637,9 +638,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (mapped == null || mapped.segment.id != segmentId) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Move playhead inside selected segment to split.'),
-          ),
+          SnackBar(content: Text(context.l10n.splitPlayheadInsideSegment)),
         );
       }
       return;
@@ -675,9 +674,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       case VideoEditorEditAction.crop:
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Use the white handles on the timeline to trim.'),
-            ),
+            SnackBar(content: Text(context.l10n.trimWithTimelineHandles)),
           );
         }
         break;
@@ -690,7 +687,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         } else if (mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Split coming soon')));
+          ).showSnackBar(SnackBar(content: Text(context.l10n.splitComingSoon)));
         }
         break;
     }
@@ -874,7 +871,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // Open the in-app video gallery picker
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: const AddPostRouteArgs(isPicker: true, title: 'Replace Video'),
+      extra: AddPostRouteArgs(isPicker: true, title: context.l10n.replaceVideo),
     );
     if (!mounted || asset == null) return;
 
@@ -900,8 +897,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         durationLimit.remainingDuration <= Duration.zero) {
       _showDurationLimitSnackBar(
         durationLimit.isOverLimit
-            ? 'Trim to 60s before adding another clip.'
-            : 'You have reached the 60s limit. Trim or delete to add another clip.',
+            ? context.l10n.trimBeforeAddingClip
+            : context.l10n.videoLimitReachedAddClip,
       );
       return;
     }
@@ -916,7 +913,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       AppRoutes.addPost,
       extra: AddPostRouteArgs(
         isPicker: true,
-        title: 'Edit Clips',
+        title: context.l10n.editClips,
         allowMultiSelect: true,
         initialSelectedIds: existingAssetIds,
       ),
@@ -1012,9 +1009,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     final composition = ref.read(videoEditorProvider);
     if (composition.segments.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Reorder is not available with a single clip.'),
-        ),
+        SnackBar(content: Text(context.l10n.reorderSingleClipUnavailable)),
       );
       return;
     }
@@ -1049,7 +1044,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Add a video first')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.addVideoFirst)));
       }
       return;
     }
@@ -1186,17 +1181,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => const AlertDialog(
+      builder: (ctx) => AlertDialog(
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
+            const SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 20),
-            Text('Preparing…'),
+            const SizedBox(width: 20),
+            Text(context.l10n.preparing),
           ],
         ),
       ),
@@ -1217,21 +1212,21 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Exit editor?'),
+        title: Text(context.l10n.exitEditorTitle),
         content: Text(
           _isExportFlowBusy
-              ? 'Processing is in progress. If you leave now, export will stop and changes will be discarded.'
-              : 'If you leave now, your editor changes will be discarded.',
+              ? context.l10n.exitEditorProcessingMessage
+              : context.l10n.exitEditorDiscardMessage,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Stay'),
+            child: Text(context.l10n.stay),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Exit'),
+            child: Text(context.l10n.exit),
           ),
         ],
       ),
@@ -1293,14 +1288,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Video is too long'),
-        content: Text(
-          'Your video is longer than $maxDurationSeconds seconds. Please trim it to continue.',
-        ),
+        title: Text(context.l10n.videoTooLongTitle),
+        content: Text(context.l10n.videoTooLongMessage(maxDurationSeconds)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
+            child: Text(context.l10n.ok),
           ),
         ],
       ),
@@ -1603,22 +1596,22 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                             ),
                                           ),
                                           const SizedBox(width: 12),
-                                          const Column(
+                                          Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
                                               Text(
-                                                'Explore audio',
-                                                style: TextStyle(
+                                                context.l10n.exploreAudio,
+                                                style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
                                               Text(
-                                                'Tap to browse',
-                                                style: TextStyle(
+                                                context.l10n.tapToBrowse,
+                                                style: const TextStyle(
                                                   color: Colors.white54,
                                                   fontSize: 12,
                                                 ),
@@ -1659,9 +1652,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                         size: 36,
                                       ),
                                       const SizedBox(height: 4),
-                                      const Text(
-                                        'Swipe up to edit',
-                                        style: TextStyle(
+                                      Text(
+                                        context.l10n.swipeUpToEdit,
+                                        style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w500,
@@ -1905,11 +1898,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                       : 0.0),
                             child: IgnorePointer(
                               ignoring: _expansion < 0.8 || _isOverlayActive,
-                              child: const Padding(
-                                padding: EdgeInsets.only(bottom: 4),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
                                 child: Text(
-                                  'Tap on a track to trim. Pinch to zoom.',
-                                  style: TextStyle(
+                                  context.l10n.timelineTrimHint,
+                                  style: const TextStyle(
                                     color: Colors.white54,
                                     fontSize: 12,
                                   ),
@@ -1957,13 +1950,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                                     side: BorderSide.none,
                                                   ),
                                                 ),
-                                                child: const Row(
+                                                child: Row(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
                                                   children: [
-                                                    Text('Next'),
-                                                    SizedBox(width: 4),
-                                                    Icon(
+                                                    Text(context.l10n.next),
+                                                    const SizedBox(width: 4),
+                                                    const Icon(
                                                       Icons.arrow_forward,
                                                       size: 18,
                                                     ),
@@ -2052,7 +2045,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
             final added = notifier.addLayer(layer);
             if (!added && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Maximum overlay limit reached')),
+                SnackBar(
+                  content: Text(context.l10n.maximumOverlayLimitReached),
+                ),
               );
             }
           },
@@ -2069,7 +2064,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
             final added = notifier.addLayer(layer);
             if (!added && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Maximum overlay limit reached')),
+                SnackBar(
+                  content: Text(context.l10n.maximumOverlayLimitReached),
+                ),
               );
             }
           },
@@ -2126,7 +2123,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
             final added = notifier.addLayer(layer);
             if (!added && mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Maximum overlay limit reached')),
+                SnackBar(
+                  content: Text(context.l10n.maximumOverlayLimitReached),
+                ),
               );
             }
           },
@@ -2157,7 +2156,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                   startTime: startPos,
                   endTime: startPos + duration,
                   type: AudioTrackType.voiceover,
-                  label: 'Voiceover',
+                  label: context.l10n.voiceoverTool,
                 ),
               );
             }

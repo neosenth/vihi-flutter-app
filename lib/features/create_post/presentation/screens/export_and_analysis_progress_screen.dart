@@ -7,9 +7,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
@@ -139,10 +141,7 @@ class _ExportAndAnalysisProgressScreenState
           'ExportAndAnalysisProgressScreen: failed to acquire hold: $e',
         );
         if (mounted) {
-          setState(
-            () => _acquireError =
-                'Could not start. Please keep the app open and try again.',
-          );
+          setState(() => _acquireError = context.l10n.couldNotStartKeepAppOpen);
         }
         return;
       }
@@ -194,9 +193,7 @@ class _ExportAndAnalysisProgressScreenState
     if (aiPreview == null || !aiPreview.existsSync()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Prepared video not found. Please try again.'),
-        ),
+        SnackBar(content: Text(context.l10n.preparedVideoNotFound)),
       );
       return;
     }
@@ -228,11 +225,7 @@ class _ExportAndAnalysisProgressScreenState
     if (composition == null || !composition.hasSegments) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Could not prepare this video. Please go back and retry.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.couldNotPrepareVideoRetry)),
       );
       return;
     }
@@ -317,11 +310,7 @@ class _ExportAndAnalysisProgressScreenState
     }
     if (location == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'We could not detect your area. Please adjust it on the map.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.locationDetectAreaAdjustOnMap)),
       );
       final picked = await context.push<SharedLocationPickerResult>(
         AppRoutes.postLocationPicker,
@@ -335,20 +324,22 @@ class _ExportAndAnalysisProgressScreenState
       return ref.read(postLocationCaptureProvider).location;
     }
 
+    final l10n = context.l10n;
+    final locationLabel = location.displayLabel.isNotEmpty
+        ? location.displayLabel
+        : l10n.detectedAreaLabel;
     final decision = await PostLocationConfirmationSheet.show(
       context,
       isDismissible: false,
-      locationLabel: location.displayLabel.isNotEmpty
-          ? location.displayLabel
-          : 'Detected area',
+      locationLabel: locationLabel,
       accuracyMeters: location.accuracyMeters,
       isApproximatePermission: _isApproximatePermission(captureState),
       title: location.quality == PostLocationQuality.stale
-          ? 'Detected area is a little old'
-          : 'Location may be broad',
+          ? l10n.detectedAreaOldTitle
+          : l10n.locationMayBeBroadTitle,
       message: location.quality == PostLocationQuality.stale
-          ? 'We found ${location.displayLabel}, but the fix is a little old. You can keep it or refine it on the map before preparing your task.'
-          : 'We detected ${location.displayLabel}, but the location is still a little broad. You can keep this area or refine it on the map before preparing your task.',
+          ? l10n.detectedAreaOldMessage(locationLabel)
+          : l10n.locationMayBeBroadMessage(locationLabel),
     );
     if (!mounted) return null;
     if (decision == PostLocationConfirmationDecision.useDetectedArea) {
@@ -455,12 +446,14 @@ class _ExportAndAnalysisProgressScreenState
         ai.error != null;
     final errorText = _friendlyErrorText(
       _acquireError ?? export.aiPreviewError ?? ai.error ?? '',
+      l10n: context.l10n,
     );
     final copy = aiAnalysisScreenCopyFor(
       widget.flowKind,
       export: export,
       ai: ai,
       hasError: hasError,
+      l10n: context.l10n,
     );
     final overlayMessages = copy.overlayMessages;
     final overlayIndex = _currentMessageIndex % overlayMessages.length;
@@ -562,7 +555,7 @@ class _ExportAndAnalysisProgressScreenState
                               side: const BorderSide(color: AppColors.primary),
                               foregroundColor: Colors.white,
                             ),
-                            child: const Text('Try again'),
+                            child: Text(context.l10n.tryAgain),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -574,7 +567,7 @@ class _ExportAndAnalysisProgressScreenState
                             side: const BorderSide(color: Colors.white38),
                             foregroundColor: Colors.white70,
                           ),
-                          child: const Text('Go back'),
+                          child: Text(context.l10n.goBack),
                         ),
                       ),
                     ],
@@ -638,50 +631,63 @@ AiAnalysisScreenCopy aiAnalysisScreenCopyFor(
   required VideoExportState export,
   required AiPostAnalysisState ai,
   required bool hasError,
+  AppLocalizations? l10n,
 }) {
   if (hasError || ai.phase == AiAnalysisPhase.failed) {
-    return const AiAnalysisScreenCopy(
-      title: 'We hit a bump',
-      subtitle: 'Your video is safe. Try again when you are ready.',
-      overlayMessages: ['Ready when you are'],
-      overlayIcons: [Icons.refresh_rounded],
-      overlaySubtitle: 'We can continue from here.',
-      tipTitle: 'Nothing has been posted yet.',
-      tipBody: 'You can retry or go back to edit your video.',
+    return AiAnalysisScreenCopy(
+      title: l10n?.aiErrorTitle ?? 'We hit a bump',
+      subtitle:
+          l10n?.aiErrorSubtitle ??
+          'Your video is safe. Try again when you are ready.',
+      overlayMessages: [l10n?.aiErrorOverlayReady ?? 'Ready when you are'],
+      overlayIcons: const [Icons.refresh_rounded],
+      overlaySubtitle:
+          l10n?.aiErrorOverlaySubtitle ?? 'We can continue from here.',
+      tipTitle: l10n?.aiErrorTipTitle ?? 'Nothing has been posted yet.',
+      tipBody:
+          l10n?.aiErrorTipBody ??
+          'You can retry or go back to edit your video.',
     );
   }
 
   if (ai.phase == AiAnalysisPhase.retrying) {
-    return const AiAnalysisScreenCopy(
-      title: 'Finding a clear moment',
-      subtitle: "We'll keep going automatically.",
+    return AiAnalysisScreenCopy(
+      title: l10n?.aiRetryingTitle ?? 'Finding a clear moment',
+      subtitle: l10n?.aiRetryingSubtitle ?? "We'll keep going automatically.",
       overlayMessages: [
-        'Finding a clear moment...',
-        'Keeping your video ready...',
-        'Almost back on track...',
+        l10n?.aiRetryOverlayFinding ?? 'Finding a clear moment...',
+        l10n?.aiRetryOverlayKeepingReady ?? 'Keeping your video ready...',
+        l10n?.aiRetryOverlayAlmostBack ?? 'Almost back on track...',
       ],
-      overlayIcons: [
+      overlayIcons: const [
         Icons.wifi_tethering_rounded,
         Icons.hourglass_empty_rounded,
         Icons.restart_alt_rounded,
       ],
-      overlaySubtitle: 'This usually clears in a few seconds.',
-      tipTitle: 'No need to restart.',
-      tipBody: "Keep the app open and we'll continue for you.",
+      overlaySubtitle:
+          l10n?.aiRetryOverlaySubtitle ??
+          'This usually clears in a few seconds.',
+      tipTitle: l10n?.aiRetryTipTitle ?? 'No need to restart.',
+      tipBody:
+          l10n?.aiRetryTipBody ??
+          "Keep the app open and we'll continue for you.",
     );
   }
 
   if (flowKind.isGig) {
     return AiAnalysisScreenCopy(
-      title: 'Understanding your task',
+      title: l10n?.aiGigTitle ?? 'Understanding your task',
       subtitle: export.aiPreviewExporting
-          ? "We're preparing your video so we can understand the job clearly."
-          : "We're looking at the details so your gig is easier to describe.",
-      overlayMessages: const [
-        'Understanding your task...',
-        'Spotting service details...',
-        'Preparing a clear gig draft...',
-        'Checking useful service context...',
+          ? l10n?.aiGigSubtitleExporting ??
+                "We're preparing your video so we can understand the job clearly."
+          : l10n?.aiGigSubtitleAnalysing ??
+                "We're looking at the details so your gig is easier to describe.",
+      overlayMessages: [
+        l10n?.aiGigOverlayUnderstanding ?? 'Understanding your task...',
+        l10n?.aiGigOverlaySpottingDetails ?? 'Spotting service details...',
+        l10n?.aiGigOverlayPreparingDraft ?? 'Preparing a clear gig draft...',
+        l10n?.aiGigOverlayCheckingContext ??
+            'Checking useful service context...',
       ],
       overlayIcons: const [
         Icons.manage_search_rounded,
@@ -689,22 +695,27 @@ AiAnalysisScreenCopy aiAnalysisScreenCopyFor(
         Icons.description_rounded,
         Icons.lightbulb_outline_rounded,
       ],
-      overlaySubtitle: 'This may take a few moments.',
-      tipTitle: 'Tip: Clear details help.',
-      tipBody: "We'll suggest a title, description, and useful service info.",
+      overlaySubtitle:
+          l10n?.aiAnalysisMayTakeMoments ?? 'This may take a few moments.',
+      tipTitle: l10n?.aiGigTipTitle ?? 'Tip: Clear details help.',
+      tipBody:
+          l10n?.aiGigTipBody ??
+          "We'll suggest a title, description, and useful service info.",
     );
   }
 
   return AiAnalysisScreenCopy(
-    title: 'Getting your post ready',
+    title: l10n?.aiPostTitle ?? 'Getting your post ready',
     subtitle: export.aiPreviewExporting
-        ? "We're preparing your video for smart suggestions."
-        : "We're reading your video to suggest a caption, topics, and audio details.",
-    overlayMessages: const [
-      'Reading the scene...',
-      'Finding caption ideas...',
-      'Listening for speech...',
-      'Picking useful tags...',
+        ? l10n?.aiPostSubtitleExporting ??
+              "We're preparing your video for smart suggestions."
+        : l10n?.aiPostSubtitleAnalysing ??
+              "We're reading your video to suggest a caption, topics, and audio details.",
+    overlayMessages: [
+      l10n?.aiPostOverlayReadingScene ?? 'Reading the scene...',
+      l10n?.aiPostOverlayCaptionIdeas ?? 'Finding caption ideas...',
+      l10n?.aiPostOverlayListeningSpeech ?? 'Listening for speech...',
+      l10n?.aiPostOverlayPickingTags ?? 'Picking useful tags...',
     ],
     overlayIcons: const [
       Icons.visibility_rounded,
@@ -712,13 +723,16 @@ AiAnalysisScreenCopy aiAnalysisScreenCopyFor(
       Icons.graphic_eq_rounded,
       Icons.tag_rounded,
     ],
-    overlaySubtitle: 'This may take a few moments.',
-    tipTitle: 'Tip: Better context, better post.',
-    tipBody: "We'll help with caption ideas, topics, and language hints.",
+    overlaySubtitle:
+        l10n?.aiAnalysisMayTakeMoments ?? 'This may take a few moments.',
+    tipTitle: l10n?.aiPostTipTitle ?? 'Tip: Better context, better post.',
+    tipBody:
+        l10n?.aiPostTipBody ??
+        "We'll help with caption ideas, topics, and language hints.",
   );
 }
 
-String _friendlyErrorText(String message) {
+String _friendlyErrorText(String message, {AppLocalizations? l10n}) {
   final lower = message.toLowerCase();
   if (lower.contains('resource_exhausted') ||
       lower.contains('resource exhausted') ||
@@ -728,7 +742,8 @@ String _friendlyErrorText(String message) {
       lower.contains('api') ||
       lower.contains('ai preview') ||
       lower.contains('ai analysis')) {
-    return 'We could not finish preparing your video. Please try again.';
+    return l10n?.couldNotFinishPreparingVideoTryAgain ??
+        'We could not finish preparing your video. Please try again.';
   }
   return message;
 }
@@ -1002,7 +1017,7 @@ class _KeepOpenNotice extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Please don't close the app",
+                  context.l10n.doNotCloseAppTitle,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: metrics.noticeTitleFontSize,
@@ -1012,7 +1027,7 @@ class _KeepOpenNotice extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Closing the app may stop this step.',
+                  context.l10n.doNotCloseAppSubtitle,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.64),
                     fontSize: metrics.noticeBodyFontSize,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 
@@ -34,10 +36,10 @@ class ConnectionRequestBubble extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            'You and this user are not connected through any active gig on the platform.',
+          Text(
+            context.l10n.connectionRequestMessage,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
               height: 1.5,
@@ -49,13 +51,13 @@ class ConnectionRequestBubble extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: onBlock,
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.block, color: AppColors.error, size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.block, color: AppColors.error, size: 20),
+                    const SizedBox(width: 8),
                     Text(
-                      'Block',
-                      style: TextStyle(
+                      context.l10n.blockUser,
+                      style: const TextStyle(
                         color: AppColors.error,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -67,17 +69,17 @@ class ConnectionRequestBubble extends StatelessWidget {
               const SizedBox(width: 48),
               GestureDetector(
                 onTap: onAllow,
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Iconsax.tick_circle_copy,
                       color: AppColors.success,
                       size: 20,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Allow',
-                      style: TextStyle(
+                      context.l10n.allow,
+                      style: const TextStyle(
                         color: AppColors.success,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

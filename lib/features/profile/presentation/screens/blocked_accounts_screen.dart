@@ -150,8 +150,8 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
               Expanded(
                 child: Center(
                   child: VihiEmptyState(
-                    title: 'No blocked accounts',
-                    message: 'Accounts you block will show up here.',
+                    title: context.l10n.noBlockedAccounts,
+                    message: context.l10n.noBlockedAccountsMessage,
                     icon: Iconsax.user_copy,
                   ),
                 ),

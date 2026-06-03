@@ -486,8 +486,7 @@ Widget _buildBody(
   if (quotesState.visibleQuotes.isEmpty) {
     return VihiScrollableEmptyState(
       title: context.l10n.quotesNoQuotes,
-      message:
-          "You haven't placed any quotes yet. Explore gigs and start quoting!",
+      message: context.l10n.quotesPlacedEmptyMessage,
     );
   }
 
@@ -1434,7 +1433,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       ),
                       icon: const Icon(Iconsax.message, size: 22),
                       label: Text(
-                        'Chat with $clientName',
+                        context.l10n.chatWithUser(clientName),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:vihi/core/storage/auth_storage.dart';
 import 'package:vihi/features/reviews/data/repositories/reviews_repository.dart';
 import 'package:vihi/features/reviews/domain/entities/review_models.dart';
 import 'package:vihi/features/reviews/presentation/widgets/review_composer_dialog.dart';
+import 'package:vihi/l10n/app_localizations.dart';
 
 class _FakeTransport implements connect.Transport {
   @override
@@ -104,6 +106,13 @@ void main() {
           reviewsRepositoryProvider.overrideWith((ref) => repository),
         ],
         child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
@@ -174,6 +183,13 @@ void main() {
           reviewsRepositoryProvider.overrideWith((ref) => repository),
         ],
         child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: Scaffold(
             body: ReviewComposerDialog(
               engineerName: 'Alex',

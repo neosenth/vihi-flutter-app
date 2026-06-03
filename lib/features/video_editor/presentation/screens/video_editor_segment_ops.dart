@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../app.dart';
 import '../../../../core/services/video_controller.dart';
 import '../../domain/video_editor_composition.dart';
 import '../../domain/video_segment.dart';
@@ -136,9 +137,7 @@ mixin VideoEditorSegmentOps<T extends StatefulWidget> on State<T> {
     if (mapped == null || mapped.segment.id != segmentId) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Move playhead inside selected segment to split.'),
-          ),
+          SnackBar(content: Text(context.l10n.splitPlayheadInsideSegment)),
         );
       }
       return;

@@ -512,7 +512,7 @@ class _QuoteTile extends StatelessWidget {
                 if (isPending)
                   PopupMenuButton<_QuoteMenuAction>(
                     icon: const Icon(Icons.more_vert, size: 20),
-                    tooltip: 'Quote actions',
+                    tooltip: context.l10n.quoteActionsTooltip,
                     onSelected: (value) {
                       switch (value) {
                         case _QuoteMenuAction.accept:

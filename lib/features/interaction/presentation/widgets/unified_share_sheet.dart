@@ -83,7 +83,9 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
   @override
   void initState() {
     super.initState();
-    _shareLinkResolver = ref.read(shareLinkResolverFactoryProvider(widget.item));
+    _shareLinkResolver = ref.read(
+      shareLinkResolverFactoryProvider(widget.item),
+    );
     _searchController.addListener(_handleQueryChanged);
     unawaited(_loadNativeTargets());
   }
@@ -119,7 +121,9 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
   }
 
   Future<void> _loadNativeTargets() async {
-    final targets = await ref.read(shareTargetsServiceProvider).getShareTargets();
+    final targets = await ref
+        .read(shareTargetsServiceProvider)
+        .getShareTargets();
     if (!mounted) {
       return;
     }
@@ -133,7 +137,8 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     setState(() {
       _isSearching = true;
     });
-    final currentUserId = ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+    final currentUserId =
+        ref.read(authStateProvider).value?.user?.id.trim() ?? '';
     final result = await ref
         .read(searchRepositoryProvider)
         .searchPage(
@@ -254,10 +259,10 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
       for (final recipient in recipients) {
         String conversationId = recipient.conversationId?.trim() ?? '';
         if (conversationId.isEmpty) {
-          final conversationResult = await chatRepository.getOrCreateConversation(
-            recipient.userId,
-          );
-          if (!conversationResult.isSuccess || conversationResult.data == null) {
+          final conversationResult = await chatRepository
+              .getOrCreateConversation(recipient.userId);
+          if (!conversationResult.isSuccess ||
+              conversationResult.data == null) {
             firstError ??= conversationResult.error ?? genericError;
             continue;
           }
@@ -316,7 +321,8 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUserId = ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
+    final currentUserId =
+        ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
     final inboxAsync = ref.watch(inboxMergedProvider);
     final recentRecipients = inboxAsync.when(
       data: (data) => _recentRecipientsFromInbox(data, currentUserId),
@@ -326,17 +332,16 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     final filteredRecent = _filterRecentRecipients(recentRecipients, _query);
     final visibleRecipients = _query.isEmpty
         ? filteredRecent
-        : _mergeSearchRecipients(
-            filteredRecent,
-            _searchResults,
-            currentUserId,
-          );
-    final hasRecipientSection = visibleRecipients.isNotEmpty || _query.isNotEmpty;
+        : _mergeSearchRecipients(filteredRecent, _searchResults, currentUserId);
+    final hasRecipientSection =
+        visibleRecipients.isNotEmpty || _query.isNotEmpty;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
@@ -416,7 +421,9 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                       width: double.infinity,
                       height: 52,
                       child: FilledButton(
-                        onPressed: _selectedRecipientsById.isEmpty || _isSendingRecipients
+                        onPressed:
+                            _selectedRecipientsById.isEmpty ||
+                                _isSendingRecipients
                             ? null
                             : _sendToSelectedRecipients,
                         style: FilledButton.styleFrom(
@@ -520,13 +527,13 @@ List<_ShareRecipient> _recentRecipientsFromInbox(
       continue;
     }
     recipients.add(
-        _ShareRecipient(
-          userId: userId,
-          displayName: chatUserDisplayNameFromParticipant(participant!),
-          username: participant.username.trim(),
-          avatarUrl: participant.avatarUrl.trim(),
-          conversationId: conversation.id.trim(),
-        ),
+      _ShareRecipient(
+        userId: userId,
+        displayName: chatUserDisplayNameFromParticipant(participant!),
+        username: participant.username.trim(),
+        avatarUrl: participant.avatarUrl.trim(),
+        conversationId: conversation.id.trim(),
+      ),
     );
   }
   return _dedupeRecipients(recipients);
@@ -552,13 +559,15 @@ List<_ShareRecipient> _filterRecentRecipients(
   if (trimmed.isEmpty) {
     return recipients.take(12).toList(growable: false);
   }
-  return recipients.where((recipient) {
-    final haystack = [
-      recipient.displayName,
-      recipient.username ?? '',
-    ].join(' ').toLowerCase();
-    return haystack.contains(trimmed);
-  }).toList(growable: false);
+  return recipients
+      .where((recipient) {
+        final haystack = [
+          recipient.displayName,
+          recipient.username ?? '',
+        ].join(' ').toLowerCase();
+        return haystack.contains(trimmed);
+      })
+      .toList(growable: false);
 }
 
 List<_ShareRecipient> _mergeSearchRecipients(
@@ -575,11 +584,7 @@ List<_ShareRecipient> _mergeSearchRecipients(
   }
   for (final user in searchResults) {
     final key = user.id.trim();
-    if (
-      key.isEmpty ||
-      key == currentUserId.trim() ||
-      !seen.add(key)
-    ) {
+    if (key.isEmpty || key == currentUserId.trim() || !seen.add(key)) {
       continue;
     }
     merged.add(
@@ -708,25 +713,28 @@ class _SearchResultsSection extends StatelessWidget {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
         child: Center(
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white54),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: Colors.white54,
+          ),
         ),
       );
     }
     if (recipients.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
         child: VihiEmptyState(
-          title: 'No people found',
-          message: 'Try a different name or username.',
+          title: context.l10n.noPeopleFound,
+          message: context.l10n.tryDifferentNameOrUsername,
           icon: Iconsax.user_search_copy,
-          iconBackgroundColor: Color(0x1AFFFFFF),
-          iconColor: Color(0x66FFFFFF),
-          titleStyle: TextStyle(
+          iconBackgroundColor: const Color(0x1AFFFFFF),
+          iconColor: const Color(0x66FFFFFF),
+          titleStyle: const TextStyle(
             color: Colors.white,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
-          messageStyle: TextStyle(
+          messageStyle: const TextStyle(
             color: Colors.white70,
             fontSize: 14,
             fontWeight: FontWeight.w400,
@@ -738,7 +746,7 @@ class _SearchResultsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'People',
+          context.l10n.peopleTabLabel,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -853,9 +861,9 @@ class _SearchRecipientTile extends StatelessWidget {
                       '@${recipient.username!.trim().replaceFirst(RegExp(r'^@'), '')}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white70,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Colors.white70),
                     ),
                 ],
               ),
@@ -890,7 +898,9 @@ class _RecipientAvatar extends StatelessWidget {
           CircleAvatar(
             radius: radius,
             backgroundColor: const Color(0xFF343A40),
-            backgroundImage: safeUrl != null ? VihiImage.provider(safeUrl) : null,
+            backgroundImage: safeUrl != null
+                ? VihiImage.provider(safeUrl)
+                : null,
             child: safeUrl == null
                 ? Text(
                     recipient.displayName.isNotEmpty
@@ -915,11 +925,7 @@ class _RecipientAvatar extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFF1E1E1E), width: 2),
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 12,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 12),
               ),
             ),
         ],
@@ -1033,7 +1039,11 @@ class _ShareAppButton extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Icon(icon ?? Iconsax.share_copy, color: Colors.white, size: 22),
+                    : Icon(
+                        icon ?? Iconsax.share_copy,
+                        color: Colors.white,
+                        size: 22,
+                      ),
               ),
               const SizedBox(height: 6),
               Text(

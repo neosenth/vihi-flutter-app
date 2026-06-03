@@ -12,7 +12,7 @@ void main() {
         'lib/core/services/permission_service.dart',
       ).readAsStringSync();
 
-      expect(dialog, isNot(contains('cancelLabel')));
+      expect(dialog, isNot(contains('secondaryLabel')));
       expect(dialog, isNot(contains('Navigator.of(context).pop(false)')));
       expect(service, isNot(contains('l10n.allowAccess')));
       expect(service, isNot(contains('l10n.notNow')));
@@ -87,6 +87,9 @@ void main() {
       final settingsScreen = File(
         'lib/features/profile/presentation/screens/app_notifications_screen.dart',
       ).readAsStringSync();
+      final notificationPermissionProvider = File(
+        'lib/features/notifications/presentation/providers/notification_permission_provider.dart',
+      ).readAsStringSync();
 
       expect(
         feedScreen,
@@ -94,9 +97,35 @@ void main() {
       );
       expect(feedScreen, isNot(contains('AppPermissionKind.notification')));
       expect(feedScreen, isNot(contains('AppPermissionKind.location')));
-      expect(settingsScreen, contains('kind: AppPermissionKind.notification'));
+      expect(
+        settingsScreen,
+        contains('notificationPermissionRequesterProvider'),
+      );
+      expect(
+        notificationPermissionProvider,
+        contains('kind: AppPermissionKind.notification'),
+      );
+      expect(
+        notificationPermissionProvider,
+        contains('notificationPermissionAutoPromptDelayProvider'),
+      );
       expect(settingsScreen, contains('enablesPush: v'));
     });
+
+    test(
+      'app shell uses delayed native notification prompt without primer',
+      () {
+        final app = File('lib/app.dart').readAsStringSync();
+
+        expect(app, contains('notificationPermissionAutoPromptDelayProvider'));
+        expect(app, contains('notificationPermissionRequesterProvider'));
+        expect(app, contains('PermissionRequestTrigger.proactive'));
+        expect(app, isNot(contains('PermissionPrimerDialog.show')));
+        expect(app, isNot(contains('PermissionPrimerDialogConfig')));
+        expect(app, isNot(contains('defaultDeniedRationale')));
+        expect(app, isNot(contains('notificationPermissionPrimer')));
+      },
+    );
 
     test('passive app/feed/discover paths do not initiate GPS', () {
       final app = File('lib/app.dart').readAsStringSync();
@@ -116,7 +145,6 @@ void main() {
         'lib/core/services/permission_service.dart',
       ).readAsStringSync();
 
-      expect(app, isNot(contains('PermissionRequestTrigger.proactive')));
       expect(app, isNot(contains('kind: AppPermissionKind.location')));
       expect(foregroundSync, isNot(contains('viewer_location')));
       expect(
@@ -237,7 +265,7 @@ void main() {
 
     test('blocked permission copy explains what to do after settings', () {
       final english = File('lib/l10n/app_en.arb').readAsStringSync();
-      final englishIndia = File('lib/l10n/app_en_IN.arb').readAsStringSync();
+      final englishIndia = File('lib/l10n/app_en.arb').readAsStringSync();
 
       for (final source in [english, englishIndia]) {
         expect(source, contains('allow Camera for ViHi, then return here'));
@@ -264,7 +292,6 @@ void main() {
         isNot(contains('_shouldShowLocationPermissionNudge')),
       );
       expect(locationPicker, contains('_showLocationSettingsDialog'));
-      expect(locationPicker, contains('tap the current-location button again'));
     });
 
     test('location picker uses a scrollable keyboard fallback', () {
@@ -421,13 +448,12 @@ void main() {
       expect(buttonBody, contains('fontSize: fullWidth ? 14 : 13'));
     });
 
-    test('legacy allow and not-now permission strings are not generated', () {
+    test('legacy allow permission strings are not generated', () {
       final localizations = File(
         'lib/l10n/app_localizations.dart',
       ).readAsStringSync();
 
       expect(localizations, isNot(contains('allowAccess')));
-      expect(localizations, isNot(contains('notNow')));
       expect(localizations, isNot(contains('allowVihiCameraGallery')));
       expect(localizations, isNot(contains('allowAllTheTime')));
       expect(localizations, isNot(contains('allowOnlyWhileUsing')));

@@ -10,17 +10,17 @@
   "back": "वापस",
   "search": "खोजें",
   "home": "होम",
-  "discover": "अन्वेषण",
+  "discover": "Discover",
   "retry": "पुनः प्रयास करें",
   "chooseLanguageTitle": "अपनी भाषा\nचुनें",
   "chooseLanguageSubtitle": "कृपया जारी रखने के लिए अपनी पसंदीदा भाषा चुनें। इससे ऐप की सामग्री अपडेट होगी।",
   "searchLanguage": "भाषा खोजें",
   "phoneScreenTitle": "अपना फ़ोन नंबर\nदर्ज करें",
-  "phoneScreenSubtitle": "हम आपको एक सत्यापन कोड भेजेंगे",
+  "phoneScreenSubtitle": "हम आपको एक सत्यापन भेजेंगे code",
   "otpTitle": "OTP दर्ज करें",
-  "otpSubtitle": "आपके फ़ोन पर 6 अंकों का कोड आया होगा",
-  "resendCode": "कोड पुनः भेजें",
-  "resendCodeIn": "{seconds} सेकंड में पुनः भेजें",
+  "otpSubtitle": "आपको अपने फ़ोन पर 6 अंकों का code प्राप्त हुआ होगा",
+  "resendCode": "पुनः भेजें Code",
+  "resendCodeIn": "code को {seconds}s में पुनः भेजें",
   "@resendCodeIn": {
     "placeholders": {
       "seconds": {
@@ -28,7 +28,7 @@
       }
     }
   },
-  "didNotReceiveCode": "कोड नहीं मिला?",
+  "didNotReceiveCode": "code प्राप्त नहीं हुआ?",
   "splashTitle": "ViHi में आपका स्वागत है",
   "splashSubtitle": "जुड़ें, साझा करें, प्रेरित करें",
   "getStarted": "शुरू करें",
@@ -37,13 +37,13 @@
   "firstName": "पहला नाम",
   "lastName": "उपनाम",
   "onboardingDobTitle": "आपका जन्मदिन कब है?",
-  "onboardingDobSubtitle": "ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.",
-  "minimumAgeRequirement": "You must be at least 18 to use ViHi.",
+  "onboardingDobSubtitle": "ViHi आपके birthday का उपयोग यह पुष्टि करने के लिए करता है कि आप 18+ की आवश्यकता को पूरा करते हैं और आपके अनुभव को निजीकृत करते हैं।",
+  "minimumAgeRequirement": "ViHi का उपयोग करने के लिए आपकी आयु कम से कम 18 वर्ष होनी चाहिए।",
   "selectDate": "तारीख चुनें",
-  "onboardingProfileTitle": "अपनी प्रोफाइल सेट करें",
-  "onboardingProfileSubtitle": "अपनी प्रोफाइल पूरी करने के लिए फोटो और यूज़रनेम जोड़ें",
+  "onboardingProfileTitle": "अपना profile सेट करें",
+  "onboardingProfileSubtitle": "अपना profile पूरा करने के लिए एक फ़ोटो और उपयोगकर्ता नाम जोड़ें",
   "username": "यूज़रनेम",
-  "usernameAvailable": "यूज़रनेम उपलब्ध है",
+  "usernameAvailable": "उपयोक्तानाम available है",
   "usernameTaken": "यूज़रनेम पहले से लिया गया है",
   "addPhoto": "फोटो जोड़ें",
   "changePhoto": "फोटो बदलें",
@@ -60,11 +60,11 @@
   "onboardingFollowSubtitle": "शुरू करने के लिए कुछ खातों को फॉलो करें",
   "follow": "फॉलो करें",
   "following": "फॉलो कर रहे हैं",
-  "profileTitle": "प्रोफाइल",
+  "profileTitle": "Profile",
   "settings": "सेटिंग्स",
-  "gigRadius": "कार्य क्षेत्र",
-  "showOnlyNearbyGigs": "सिर्फ आसपास की गिग्स दिखाएं",
-  "gigRadiusPreferenceSubtitle": "तेज़ यात्रा के लिए आपकी नौकरी खोज को नजदीकी इलाके तक सीमित करता है।",
+  "gigRadius": "Gig त्रिज्या",
+  "showOnlyNearbyGigs": "केवल आस-पास दिखाएं gigs",
+  "gigRadiusPreferenceSubtitle": "तेज़ यात्रा के लिए आपकी नौकरी discovery को तत्काल स्थानीय क्षेत्र तक सीमित करता है।",
   "gigRadiusValue": "{value} किमी",
   "@gigRadiusValue": {
     "placeholders": {
@@ -81,7 +81,7 @@
   "captionSizeMedium": "मध्यम",
   "captionSizeLarge": "बड़ा",
   "captionSizeExtraLarge": "बहुत बड़ा",
-  "captionPreview": "कैप्शन पूर्वावलोकन",
+  "captionPreview": "कैप्शन preview",
   "captionsPreparingTitle": "कैप्शन तैयार हो रहे हैं",
   "captionsPreparingMessage": "कैप्शन तैयार होते ही विकल्प यहां दिखाई देंगे।",
   "helpSupport": "मदद और सहायता",
@@ -92,34 +92,34 @@
   "logoutConfirmMessage": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
   "feedForYou": "आपके लिए",
   "feedFollowing": "फॉलोइंग",
-  "feedGigs": "नौकरियां",
-  "quote": "बोली लगाएं",
-  "errorGeneric": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
+  "feedGigs": "Gigs",
+  "quote": "Quote",
+  "errorGeneric": "कुछ ग़लत हो गया. कृपया again आज़माएँ।",
   "errorNetwork": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।",
   "offlineBannerMessage": "आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।",
-  "errorInvalidOtp": "अमान्य OTP। कृपया पुनः प्रयास करें।",
+  "errorInvalidOtp": "अमान्य OTP. कृपया again आज़माएँ।",
   "pageNotFound": "पृष्ठ नहीं मिला",
   "phoneNumber": "फ़ोन नंबर",
   "or": "या",
   "signWithGoogle": "Google से साइन इन करें",
-  "wrongCodeTryAgain": "गलत कोड, कृपया पुनः प्रयास करें",
-  "failedToGetIdToken": "ID टोकन प्राप्त करने में विफल",
+  "wrongCodeTryAgain": "ग़लत Code, कृपया again आज़माएँ",
+  "failedToGetIdToken": "Faiको ID टोकन प्राप्त हुआ",
   "phoneNumberNotSet": "फ़ोन नंबर सेट नहीं है",
   "blockedAccounts": "ब्लॉक किए गए खाते",
   "unblock": "अनब्लॉक करें",
-  "editProfile": "प्रोफाइल संपादित करें",
+  "editProfile": "संपादित करें Profile",
   "fullName": "पूरा नाम",
   "gender": "लिंग",
   "bioAbout": "बायो / के बारे में",
   "phoneNo": "फ़ोन नं.",
-  "gigHistory": "नौकरी का इतिहास",
-  "quoteHistory": "बोली का इतिहास",
-  "profilePosts": "पोस्ट",
+  "gigHistory": "Gig इतिहास",
+  "quoteHistory": "Quote इतिहास",
+  "profilePosts": "Posts",
   "profileFollowers": "फॉलोअर",
-  "profileRatings": "रेटिंग",
-  "profileGigs": "नौकरियां",
-  "postUploadedSuccess": "पोस्ट सफलतापूर्वक अपलोड हो गई!",
-  "videoFeedComingSoon": "वीडियो फ़ीड जल्द आ रहा है",
+  "profileRatings": "Ratings",
+  "profileGigs": "Gigs",
+  "postUploadedSuccess": "Post सफलतापूर्वक अपलोड हो गया!",
+  "videoFeedComingSoon": "वीडियो Feed जल्द ही आ रहा है",
   "connectBackendToLoadVideos": "वीडियो लोड करने के लिए बैकएंड से कनेक्ट करें",
   "addAudio": "ऑडियो जोड़ें",
   "royaltyFreeMusic": "रॉयल्टी फ्री म्यूज़िक",
@@ -133,50 +133,50 @@
   "segmentAdded": "सेगमेंट जोड़ा गया!",
   "audioRemoved": "ऑडियो हटाया गया",
   "exportError": "एक्सपोर्ट त्रुटि",
-  "failedToRenderVideo": "वीडियो रेंडर करने में विफल",
+  "failedToRenderVideo": "Faiने वीडियो प्रस्तुत करने का नेतृत्व किया",
   "processingVideo": "वीडियो प्रोसेस हो रहा है...",
   "exporting": "एक्सपोर्ट हो रहा है...",
-  "failedToDownloadMusic": "संगीत डाउनलोड करने में विफल। पुनः प्रयास करें।",
+  "failedToDownloadMusic": "Faiने संगीत डाउनलोड करने का नेतृत्व किया। Again आज़माएँ।",
   "libraryMusicApplied": "लाइब्रेरी संगीत लागू किया गया",
   "camera": "कैमरा",
   "gallery": "गैलरी",
   "cameraAccess": "कैमरा एक्सेस",
   "photoLibraryAccess": "फोटो लाइब्रेरी एक्सेस",
-  "cameraAccessMessage": "ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.",
-  "photoLibraryAccessMessage": "ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.",
+  "cameraAccessMessage": "ViHi आपके कैमरे का उपयोग करता है ताकि आप जब चाहें तब profile फ़ोटो ले सकें। इससे दूसरों को आपको पहचानने में मदद मिलती है.",
+  "photoLibraryAccessMessage": "ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि आप चुनते समय profile फोटो चुन सकें। इससे दूसरों को आपको पहचानने में मदद मिलती है.",
   "openSettings": "सेटिंग्स खोलें",
   "cameraDisabled": "कैमरा अक्षम",
   "photosDisabled": "फोटो अक्षम",
-  "cameraDisabledMessage": "कैमरा एक्सेस अक्षम है। फोटो लेने के लिए सेटिंग्स में सक्षम करें।",
-  "photosDisabledMessage": "फोटो लाइब्रेरी एक्सेस अक्षम है। फोटो चुनने के लिए सेटिंग्स में सक्षम करें।",
+  "cameraDisabledMessage": "कैमरा पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए कैमरा की अनुमति दें, फिर फ़ोटो लेने के लिए यहां वापस आएं।",
+  "photosDisabledMessage": "फ़ोटो लाइब्रेरी पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए फ़ोटो की अनुमति दें, फिर फ़ोटो चुनने के लिए यहां वापस आएं।",
   "deny": "अस्वीकार करें",
   "ok": "ठीक है",
   "inbox": "इनबॉक्स",
   "searchInbox": "इनबॉक्स खोजें...",
   "inboxFilterAll": "सभी",
   "inboxFilterUnread": "अपठित",
-  "inboxFilterGigs": "गिग्स",
-  "typeAMessage": "संदेश लिखें...",
-  "messages": "संदेश",
-  "noChatsYet": "अभी तक कोई चैट नहीं",
+  "inboxFilterGigs": "Gigs",
+  "typeAMessage": "message टाइप करें...",
+  "messages": "Messages",
+  "noChatsYet": "अभी तक कोई chats नहीं",
   "noChatsDescription": "जब आप किसी से जुड़ेंगे, तो बातचीत यहां दिखेगी।",
-  "accept": "स्वीकार करें",
+  "accept": "स्वीकार करो",
   "reject": "अस्वीकार करें",
   "decline": "अस्वीकार करें",
   "connectionRequest": "कनेक्शन अनुरोध",
-  "viewProfile": "प्रोफाइल देखें",
+  "viewProfile": "देखेंProfile",
   "hired": "नियुक्त",
   "confirmHiring": "नियुक्ति की पुष्टि करें",
   "confirmHiringTitle": "आप नियुक्त करने जा रहे हैं",
-  "addPost": "पोस्ट जोड़ें",
-  "newPost": "नई पोस्ट",
-  "createGigPost": "नौकरी पोस्ट बनाएं",
+  "addPost": "Post जोड़ें",
+  "newPost": "नया Post",
+  "createGigPost": "Gig Post बनाएं",
   "selectMedia": "मीडिया चुनें",
   "nextStep": "अगला",
   "alerts": "अलर्ट",
   "noNotifications": "अभी तक कोई सूचना नहीं",
   "noNotificationsDescription": "जब आपको सूचनाएं मिलेंगी, वे यहां दिखेंगी।",
-  "ratingsAndReviews": "रेटिंग और समीक्षाएं",
+  "ratingsAndReviews": "Ratings और Reviews",
   "notificationSettings": "सूचना सेटिंग्स",
   "language": "भाषा",
   "locationSettings": "लोकेशन सेटिंग्स",
@@ -186,7 +186,7 @@
   "account": "खाता",
   "preferences": "प्राथमिकताएं",
   "support": "सहायता",
-  "continueToChat": "चैट पर जारी रखें",
+  "continueToChat": "chat पर जारी रखें",
   "youAreHired": "आप नियुक्त हैं!",
   "hiredExclamation": "नियुक्त!",
   "youHaveBeenHiredBy": "आपको {name} ने नियुक्त किया!\nकाम शुरू करने का समय।",
@@ -216,14 +216,15 @@
     }
   },
   "notificationsDisabled": "सूचनाएं अक्षम",
-  "notificationsDisabledMessage": "सूचनाएं अक्षम हैं। अपडेट प्राप्त करने के लिए सेटिंग्स में सक्षम करें।",
+  "notificationsDisabledMessage": "सूचनाएं अक्षम हैं. सेटिंग्स खोलें, ViHi के लिए नोटिफिकेशन की अनुमति दें, फिर अपडेट प्राप्त करने के लिए यहां वापस आएं।",
+  "notificationsDisabledInlineMessage": "संदेश, कोट्स और गतिविधि अपडेट के लिए इन्हें चालू करें।",
   "locationDisabled": "लोकेशन अक्षम",
-  "locationDisabledMessage": "लोकेशन एक्सेस अक्षम है। इस सुविधा का उपयोग करने के लिए सेटिंग्स में सक्षम करें।",
+  "locationDisabledMessage": "स्थान पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए स्थान की अनुमति दें, फिर इस सुविधा का उपयोग करने के लिए यहां वापस आएं।",
   "reportUser": "उपयोगकर्ता रिपोर्ट करें",
   "reportUserMessage": "कृपया इस उपयोगकर्ता को रिपोर्ट करने का कारण चुनें।",
   "report": "रिपोर्ट",
   "reportWhyTitle": "आप यह खाता क्यों रिपोर्ट कर रहे हैं?",
-  "reportWhySubtitle": "आपकी रिपोर्ट गुमनाम है; खतरे की स्थिति में स्थानीय आपातकालीन सेवाओं से संपर्क करें।",
+  "reportWhySubtitle": "आपकी रिपोर्ट गुमनाम है और ViHi को सुरक्षित रखने में मदद करती है।",
   "reportReasonFake": "नकली या किसी की नकल करना",
   "reportReasonScam": "धोखाधड़ी या फ्रॉड गतिविधि",
   "reportReasonMisleading": "गुमराह करने वाली सेवा प्रदाता जानकारी",
@@ -234,7 +235,7 @@
   "reportReasonOther": "अन्य",
   "reportOtherPlaceholder": "अपनी रिपोर्ट का कारण यहाँ लिखें।",
   "reportThanksTitle": "आपकी प्रतिक्रिया के लिए धन्यवाद",
-  "reportThanksMessage": "ViHi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।",
+  "reportThanksMessage": "हमें बताने के लिए धन्यवाद. हमारी टीम शीघ्र ही इसे review कर देगी। आपकी रिपोर्ट गोपनीय है.",
   "blockUsername": "ब्लॉक करें {username}",
   "@blockUsername": {
     "placeholders": {
@@ -244,12 +245,12 @@
     }
   },
   "blockUser": "उपयोगकर्ता ब्लॉक करें",
-  "blockUserMessage": "क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।",
+  "blockUserMessage": "क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? अब आपको उनसे messages प्राप्त नहीं होगा।",
   "block": "ब्लॉक",
-  "shareProfile": "प्रोफाइल साझा करें",
+  "shareProfile": "साझा करें profile",
   "profileTabVideos": "वीडियो",
-  "profileTabGigsPosted": "पोस्ट की गई नौकरियां",
-  "profileTabGigsDone": "पूरी की गई नौकरियां",
+  "profileTabGigsPosted": "Gigs Posted",
+  "profileTabGigsDone": "Gigs हो गया",
   "profileTabSaved": "सहेजे गए",
   "genderMale": "पुरुष",
   "genderFemale": "महिला",
@@ -266,12 +267,12 @@
       }
     }
   },
-  "tapAgainToExit": "बाहर निकलने के लिए फिर से टैप करें",
+  "tapAgainToExit": "बाहर निकलने के लिए again टैप करें",
   "stopExportTitle": "एक्सपोर्ट रोकें?",
-  "backToEditorExportMessage": "यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?",
-  "backExportGoBackMessage": "यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?",
-  "goBack": "वापस जाएं",
-  "stay": "रुकें",
+  "backToEditorExportMessage": "यदि आप संपादक के पास वापस जाते हैं, तो वर्तमान निर्यात रोक दिया जाएगा और आपको again निर्यात करने की आवश्यकता होगी। वापस जाओ?",
+  "backExportGoBackMessage": "यदि आप वापस जाते हैं, तो निर्यात रोक दिया जाएगा और आपको again निर्यात करना होगा। जारी रखना?",
+  "goBack": "वापस जाओ",
+  "stay": "रहो",
   "select": "चुनें",
   "mediaPickerRecents": "हाल के",
   "mediaPickerPhotos": "फ़ोटो",
@@ -281,106 +282,106 @@
   "shareWith": "साझा करें",
   "whatsapp": "WhatsApp",
   "whatsappStatus": "WhatsApp स्टेटस",
-  "snapchat": "Snapchat",
+  "snapchat": "स्नैपchat",
   "updateReadyTitle": "अपडेट तैयार",
   "updateReadyMessage": "नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।",
   "restartNow": "अभी पुनः प्रारंभ करें",
   "remindMeIn5Min": "5 मिनट बाद याद दिलाएं",
-  "updateAvailableTitle": "अपडेट उपलब्ध",
-  "updateAvailableMessage": "प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।",
+  "updateAvailableTitle": "avaiलेबल को अपडेट करें",
+  "updateAvailableMessage": "Play Store पर एक नया संस्करण उपलब्ध है। नवीनतम सुविधाएँ प्राप्त करने के लिए अभी अपडेट करें।",
   "update": "अपडेट करें",
   "appUpdate": "ऐप अपडेट",
-  "appStore": "ऐप स्टोर",
-  "playStore": "प्ले स्टोर",
+  "appStore": "App Store",
+  "playStore": "Play Store",
   "shorebird": "शोरबर्ड",
   "appUpdateInstalledVersion": "वर्तमान संस्करण",
-  "appUpdateCheckAgain": "फिर से जांचें",
-  "appUpdateCheckAgainCountdown": "{seconds} सेकंड में फिर से जांचें",
+  "appUpdateCheckAgain": "Again की जाँच करें",
+  "appUpdateCheckAgainCountdown": "{seconds}s में again की जाँच करें",
   "appUpdateStatusNotChecked": "अभी तक जांचा नहीं गया",
-  "appUpdateStatusUnsupported": "उपलब्ध नहीं",
+  "appUpdateStatusUnsupported": "Unavaiयोग्य",
   "appUpdateStatusChecking": "अपडेट की जांच की जा रही है...",
   "appUpdateStatusUpToDate": "नवीनतम संस्करण",
-  "appUpdateStatusAvailable": "अपडेट उपलब्ध",
+  "appUpdateStatusAvailable": "avaiलेबल को अपडेट करें",
   "appUpdateStatusInProgress": "अपडेट जारी है",
   "appUpdateStatusDownloaded": "पूरा करने के लिए तैयार",
-  "appUpdateStatusOpenStore": "प्ले स्टोर में खोलें",
+  "appUpdateStatusOpenStore": "Play Store में खोलें",
   "appUpdateStatusError": "अभी जांच नहीं हो सकी",
   "appUpdateDownloadUpdate": "अभी अपडेट करें",
   "appUpdateRestartToInstall": "पूरा करने के लिए पुनः प्रारंभ करें",
-  "appUpdateOpenPlayStore": "प्ले स्टोर खोलें",
+  "appUpdateOpenPlayStore": "Play Store खोलें",
   "appUpdateDownloadPatch": "अभी अपडेट करें",
-  "appUpdateShorebirdOutdated": "पैच उपलब्ध",
+  "appUpdateShorebirdOutdated": "पैच avaiलेबल",
   "appUpdateShorebirdRestartRequired": "पुनः प्रारंभ आवश्यक",
-  "appUpdateShorebirdUnavailable": "इस बिल्ड में उपलब्ध नहीं",
-  "appUpdateShorebirdBlockedByPlayStore": "प्ले स्टोर अपडेट को प्राथमिकता मिलेगी",
-  "appUpdateIosTitle": "अपडेट ऐप स्टोर के माध्यम से मिलते हैं",
-  "appUpdateIosPlaceholder": "iPhone पर नए संस्करण इंस्टॉल करने के लिए ऐप स्टोर का उपयोग करें। यदि पहले से डाउनलोड किए गए अपडेट को पूरा करने के लिए पुनः प्रारंभ करना हो, तो आप उसे यहां से कर सकते हैं।",
-  "appUpdateCheckingMessage": "हम जांच रहे हैं कि आपके ऐप के लिए नया संस्करण उपलब्ध है या नहीं।",
-  "appUpdateUpToDateMessage": "आपके पास पहले से ही ऐप का नवीनतम उपलब्ध संस्करण है।",
+  "appUpdateShorebirdUnavailable": "इस निर्माण में Unavailable",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store अद्यतन प्राथमिकता लेता है",
+  "appUpdateIosTitle": "अपडेट App Store के माध्यम से आते हैं",
+  "appUpdateIosPlaceholder": "iPhone पर App Store से नए संस्करण स्थापित करें। यदि पहले से डाउनलोड किए गए अपडेट को पुनरारंभ करने की आवश्यकता है, तो आप इसे यहां समाप्त कर सकते हैं।",
+  "appUpdateCheckingMessage": "हम जाँच कर रहे हैं कि नया संस्करण आपके ऐप के लिए available है या नहीं।",
+  "appUpdateUpToDateMessage": "आपके पास पहले से ही ऐप का नवीनतम available संस्करण है।",
   "appUpdateAvailableMessageSimple": "ऐप का नया संस्करण तैयार है। सब कुछ नवीनतम रखने के लिए अभी अपडेट करें।",
   "appUpdateInProgressMessage": "आपका अपडेट तैयार किया जा रहा है। पूरा होने तक ऐप खुला रखें।",
   "appUpdateReadyMessage": "अपडेट डाउनलोड हो चुका है। इंस्टॉलेशन पूरा करने के लिए ऐप को पुनः प्रारंभ करें।",
-  "appUpdateOpenStoreMessage": "प्ले स्टोर से ऐप का नवीनतम संस्करण प्राप्त करें।",
-  "appUpdateUnsupportedBuildTitle": "इस बिल्ड में अपडेट उपलब्ध नहीं हैं",
-  "appUpdateUnsupportedBuildMessage": "इस डिवाइस पर ऐप का प्ले स्टोर संस्करण इंस्टॉल करें ताकि यहां अपडेट मिल सकें।",
-  "appUpdateErrorMessage": "अभी अपडेट जांच पूरी नहीं हो सकी। कृपया कुछ देर बाद फिर से प्रयास करें।",
+  "appUpdateOpenStoreMessage": "Play Store से नवीनतम संस्करण प्राप्त करें।",
+  "appUpdateUnsupportedBuildTitle": "इस बिल्ड में अपडेट available नहीं हैं",
+  "appUpdateUnsupportedBuildMessage": "यहां अपडेट प्राप्त करने के लिए इस डिवाइस पर ऐप का Play Store संस्करण इंस्टॉल करें।",
+  "appUpdateErrorMessage": "हम अभी अद्यतन जांच पूरी नहीं कर सके. कृपया एक क्षण में again आज़माएँ।",
   "appUpdateCurrentPatch": "वर्तमान पैच: {number}",
   "appUpdateNextPatch": "डाउनलोड किया गया पैच: {number}",
-  "appUpdateAvailableVersionCode": "उपलब्ध संस्करण कोड: {code}",
-  "appUpdateStalenessDays": "{days} दिन से उपलब्ध",
+  "appUpdateAvailableVersionCode": "Avaiयोग्य संस्करण code: {code}",
+  "appUpdateStalenessDays": "{days} दिन के लिए Avaiयोग्य",
   "copyLink": "लिंक कॉपी करें",
   "share": "शेयर",
   "send": "भेजें",
   "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
   "gigRibbonView": "देखें",
   "gigDetailsUrgent": "जरूरी",
-  "gigDetailsGigCompleted": "काम पूरा",
-  "gigDetailsGigInProgress": "काम चल रहा है",
+  "gigDetailsGigCompleted": "Gig पूर्ण हुआ",
+  "gigDetailsGigInProgress": "Gig प्रगति पर है",
   "gigDetailsEngineerArriving": "इंजीनियर आ रहा है",
-  "gigDetailsGigStartPending": "काम शुरू होने की प्रतीक्षा",
-  "gigDetailsCancelGig": "काम रद्द करें",
+  "gigDetailsGigStartPending": "Gig प्रारंभ लंबित",
+  "gigDetailsCancelGig": "रद्द करें Gig",
   "gigDetailsReject": "अस्वीकार",
   "gigDetailsStart": "शुरू करें",
   "gigDetailsHire": "काम पर रखें",
   "gigDetailsMarkAsDone": "पूर्ण के रूप में चिह्नित करें",
   "gigDetailsAccept": "स्वीकार करें",
-  "gigQuoteUnavailable": "बिड (अनुपलब्ध)",
-  "gigViewQuote": "बिड देखें",
-  "gigQuoteAction": "बिड",
+  "gigQuoteUnavailable": "QUOTE (Unavaiलेबल)",
+  "gigViewQuote": "VIEW QUOTE",
+  "gigQuoteAction": "QUOTE",
   "selectedDate": "चुनी गई तारीख",
-  "myQuotesTitle": "मेरी बोलियां",
+  "myQuotesTitle": "मेरा Quotes",
   "quotesFilterAll": "सभी",
   "quotesFilterHired": "नियुक्त",
   "quotesFilterPending": "लंबित",
   "quotesFilterRejected": "अस्वीकृत",
-  "quotesNoQuotes": "अभी तक कोई बोली नहीं।",
-  "quotesCancelConfirmTitle": "क्या आप यह बोली रद्द करना चाहते हैं?",
-  "quotesCancelConfirmMessage": "क्या आप वाकई इस बोली को रद्द करना चाहते हैं? इस क्रिया को बदला नहीं जा सकता।",
-  "quotesKeepQuote": "बोली रखें",
+  "quotesNoQuotes": "अभी तक कोई quotes नहीं.",
+  "quotesCancelConfirmTitle": "यह Quote रद्द करें?",
+  "quotesCancelConfirmMessage": "क्या आप वाकई इस quote को रद्द करना चाहते हैं? इस एक्शन को वापस नहीं किया जा सकता।",
+  "quotesKeepQuote": "Quote रखें",
   "quotesConfirmCancel": "निरस्त करने की पुष्टि करें",
-  "quotesCancelSuccess": "बोली सफलतापूर्वक रद्द कर दी गई",
-  "quotesCancelError": "बोली रद्द करने में विफल",
-  "quotesViewDetails": "विवरण देखें",
+  "quotesCancelSuccess": "Quote सफलतापूर्वक रद्द किया गया",
+  "quotesCancelError": "Faiने quote को रद्द कर दिया",
+  "quotesViewDetails": "Details देखें",
   "quotesCancelling": "रद्द किया जा रहा है...",
-  "quotesCancelQuote": "बोली रद्द करें",
+  "quotesCancelQuote": "रद्द करें Quote",
   "quotesStatusPending": "लंबित",
   "quotesStatusAccepted": "स्वीकृत",
   "quotesStatusRejected": "अस्वीकृत",
   "quotesStatusWithdrawn": "वापस ले ली गई",
   "quotesStatusHired": "नियुक्त",
-  "gigDetailTitle": "सूचना",
-  "quotesSectionTitle": "बोलियां",
-  "couldNotLoadQuotes": "बोलियां लोड नहीं हो सकीं",
-  "quoteAcceptedMessage": "बोली स्वीकार कर ली गई",
-  "quoteRejectedMessage": "बोली अस्वीकार कर दी गई",
-  "failedToAcceptQuote": "बोली स्वीकार करने में विफल",
-  "failedToRejectQuote": "बोली अस्वीकार करने में विफल",
-  "hiredSuccessMessage": "नियुक्त! अब आप बातचीत में चैट कर सकते हैं।",
-  "failedToHire": "नियुक्त करने में विफल",
-  "quoterLabel": "बोली लगाने वाला",
-  "chatAction": "चैट करें",
-  "gigNotFound": "काम नहीं मिला",
-  "gigQuoteCount": "{count, plural, =1{1 बिड} other{{count} बिड}}",
+  "gigDetailTitle": "Gig",
+  "quotesSectionTitle": "Quotes",
+  "couldNotLoadQuotes": "quotes लोड नहीं हो सका",
+  "quoteAcceptedMessage": "Quote स्वीकृत",
+  "quoteRejectedMessage": "Quote अस्वीकृत",
+  "failedToAcceptQuote": "Faiने quote को स्वीकार करने का नेतृत्व किया",
+  "failedToRejectQuote": "Faiने quote को अस्वीकार कर दिया",
+  "hiredSuccessMessage": "किराये पर लिया! आप बातचीत में chat कर सकते हैं।",
+  "failedToHire": "Faiने नौकरी पर रखा",
+  "quoterLabel": "Quoter",
+  "chatAction": "Chat",
+  "gigNotFound": "Gig नहीं मिला",
+  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@gigQuoteCount": {
     "placeholders": {
       "count": {
@@ -388,9 +389,9 @@
       }
     }
   },
-  "gigPostedByYou": "आपने यह काम पोस्ट किया है। काम के विवरण से बिड देखें।",
-  "gigQuotedingClosed": "इस काम के लिए बोली लगाना बंद है।",
-  "quotesLeftToday": "आज शेष बिड: {count}",
+  "gigPostedByYou": "आपने इसे post__gig कर दिया है। quotes को gig detail से देखें।",
+  "gigQuotedingClosed": "Quoteding इस gig के लिए बंद है।",
+  "quotesLeftToday": "Quotes आज बचा: {count}",
   "@quotesLeftToday": {
     "placeholders": {
       "count": {
@@ -398,24 +399,24 @@
       }
     }
   },
-  "noQuotesLeftToday": "आपके पास आज कोई बिड नहीं बची है। कल फिर प्रयास करें।",
+  "noQuotesLeftToday": "आज आपके पास कोई quotes नहीं बचा है। कल again आज़माएँ।",
   "quoteAmountLabel": "राशि (INR)",
   "quotePitchLabel": "पिच (वैकल्पिक)",
-  "submitQuoteAction": "बिड जमा करें",
+  "submitQuoteAction": "सबमिट करें quote",
   "enterValidAmount": "एक मान्य राशि दर्ज करें",
   "pitchTooLong": "पिच बहुत लंबी है",
-  "quoteQueuedOffline": "ऑनलाइन होने पर बिड लगाई जाएगी",
-  "quotePlacedSuccess": "बिड सफलतापूर्वक लगाई गई",
-  "quoteSourceUnavailable": "स्रोत वीडियो अनुपलब्ध है। यह काम अब बिड स्वीकार नहीं कर सकता।",
-  "quotePlaceError": "बिड लगाने में विफल",
+  "quoteQueuedOffline": "ऑनलाइन होने पर Quote डाला जाएगा",
+  "quotePlacedSuccess": "Quote सफलतापूर्वक रखा गया",
+  "quoteSourceUnavailable": "स्रोत वीडियो अप्राप्यजीएल_0__योग्य है। यह gig अब quotes को स्वीकार नहीं कर सकता.",
+  "quotePlaceError": "Faiने quote को स्थान दिया",
   "quotesStatusUnknown": "अज्ञात",
-  "quoteDetailsYourAmount": "आपकी बोली राशि",
-  "quoteDetailsGigDescription": "कार्य का विवरण",
+  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
+  "quoteDetailsGigDescription": "GIG DESCRIPTION",
   "quoteDetailsSubmittedAt": "जमा किया गया {time}",
   "quoteDetailsEmployer": "नियोक्ता",
-  "quoteDetailsRejectedMessage": "यह बोली नहीं चुनी गई। अन्य कार्यों का पता लगाएं और आवेदन करना जारी रखें।",
-  "quoteDetailsChatWithClient": "ग्राहक के साथ चैट करें",
-  "quotesQuotaUnavailable": "कोटा उपलब्ध नहीं है",
+  "quoteDetailsRejectedMessage": "यह quote चयनित नहीं था. अन्य gigs का अन्वेषण करें और आवेदन करते रहें।",
+  "quoteDetailsChatWithClient": "क्लाइंट के साथ Chat",
+  "quotesQuotaUnavailable": "कोटा unavaiयोग्य",
   "quotesTimeJustNow": "अभी-अभी",
   "quotesTimeMinsAgo": "{minutes} मिनट पहले",
   "@quotesTimeMinsAgo": {
@@ -452,8 +453,8 @@
       }
     }
   },
-  "gigLabel": "नौकरी",
-  "quoteCountLabel": "{count, plural, =1{1 बोली} other{{count} बोलियां}}",
+  "gigLabel": "Gig",
+  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@quoteCountLabel": {
     "placeholders": {
       "count": {
@@ -463,13 +464,13 @@
   },
   "moreLabel": "ज़्यादा",
   "lessLabel": "कम",
-  "editPostLabel": "पोस्ट संपादित करें",
+  "editPostLabel": "संपादित करें Post",
   "deletePostLabel": "हटाएं",
   "deleteVideoTitle": "वीडियो हटाएं",
   "deleteVideoConfirmation": "क्या आप वाकई इस वीडियो को हटाना चाहते हैं? यह क्रिया वापस नहीं ली जा सकती।",
-  "notInterestedInPost": "इस पोस्ट में दिलचस्पी नहीं है",
+  "notInterestedInPost": "इसमें कोई रुचि नहीं है post",
   "reportLabel": "रिपोर्ट करें",
-  "interestedInPost": "इस पोस्ट में दिलचस्पी है",
+  "interestedInPost": "इसमें रुचि है post",
   "notInterestedInVideo": "मेरी इस वीडियो में दिलचस्पी नहीं है",
   "notInterestedInCreator": "मेरी @{username} में दिलचस्पी नहीं है",
   "@notInterestedInCreator": {
@@ -493,17 +494,17 @@
   "userLabel": "उपयोगकर्ता",
   "searchHint": "खोजें",
   "copyLinkLabel": "लिंक कॉपी करें",
-  "whatsappLabel": "WhatsApp",
+  "whatsappLabel": "व्हाट्सएप",
   "smsLabel": "SMS",
-  "facebookLabel": "Facebook",
-  "threadsLabel": "Threads",
+  "facebookLabel": "फेसबुक",
+  "threadsLabel": "धागे",
   "moreShareLabel": "अधिक",
   "linkCopiedMessage": "लिंक क्लिपबोर्ड पर कॉपी किया गया",
   "commentsTitle": "कमेंट",
   "noCommentsMessage": "अभी तक कोई कमेंट नहीं है।",
   "writeCommentHint": "आप इसके बारे में क्या सोचते हैं?",
   "replyAction": "जवाब दें",
-  "viewReplies": "{count, plural, =1{1 जवाब देखें} other{{count} जवाब देखें}}",
+  "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
   "@viewReplies": {
     "placeholders": {
       "count": {
@@ -537,7 +538,7 @@
   },
   "editingCommentLabel": "कमेंट संपादित कर रहे हैं",
   "alertsFilterAll": "सभी",
-  "alertsFilterQuotes": "कोट",
+  "alertsFilterQuotes": "Quotes",
   "alertsFilterLikes": "पसंद",
   "alertsFilterComments": "टिप्पणियाँ",
   "alertsFilterFollowers": "फ़ॉलोअर्स",
@@ -546,18 +547,18 @@
   "alertTitleMention": "उल्लेख",
   "alertTitleReply": "जवाब",
   "alertTitleNewFollower": "नया फ़ॉलोअर",
-  "alertTitleNewMessage": "नया मैसेज",
+  "alertTitleNewMessage": "नया Message",
   "alertTitleVideoReady": "वीडियो तैयार है",
   "alertTitleMilestone": "उपलब्धि",
   "alertTitleAlert": "अलर्ट",
-  "alertTitleQuoteAlert": "कोट अलर्ट",
+  "alertTitleQuoteAlert": "Quote चेतावनी",
   "alertSubtitleNewFollowerNoActor": "आपका एक नया फ़ॉलोअर है।",
   "alertSubtitleNewFollowerActor": "{actor} ने आपको फ़ॉलो करना शुरू किया।",
   "alertSubtitleDefaultNoActor": "आपके लिए एक नया अपडेट है।",
   "alertSubtitleDefaultActor": "{actor} ने एक अपडेट भेजा है।",
   "alertQuoteBestMatch": "सर्वश्रेष्ठ मिलान",
   "alertQuoteHighlyRated": "उच्च रेटिंग",
-  "alertQuoteSubtitle": "{actor} ने एक कोट भेजा।",
+  "alertQuoteSubtitle": "{actor} ने quote भेजा.",
   "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
@@ -570,20 +571,20 @@
   "alertQuoteCompleted": "पूर्ण",
   "alertActionAccept": "स्वीकार करें",
   "alertActionDeny": "अस्वीकार करें",
-  "alertActionChat": "चैट",
+  "alertActionChat": "Chat",
   "alertActionOpen": "खोलें",
   "alertActionView": "देखें",
-  "alertActionProfile": "प्रोफ़ाइल",
+  "alertActionProfile": "Profile",
   "alertActionDefault": "कार्रवाई",
-  "alertActionMessage": "संदेश",
+  "alertActionMessage": "Message",
   "alertActionFollowBack": "फ़ॉलो बैक",
-  "viewQuoteTitle": "कोट देखें",
-  "viewQuoteQuotedPrice": "कोट की गई कीमत",
+  "viewQuoteTitle": "देखेंQuote",
+  "viewQuoteQuotedPrice": "Quoted कीमत",
   "viewQuoteWithdrawn": "वापस लिया गया",
   "gigHistoryAll": "सभी",
   "gigHistoryThisMonth": "इस महीने",
   "gigHistoryCompleted": "पूर्ण",
-  "gigHistoryEmpty": "अभी तक कोई नौकरी नहीं।",
+  "gigHistoryEmpty": "अभी तक कोई gigs नहीं.",
   "quoteHistoryAll": "सभी",
   "quoteHistoryHired": "नियुक्त",
   "quoteHistoryPending": "लंबित",
@@ -592,10 +593,10 @@
   "notificationsPauseAllTitle": "सभी रोकें",
   "notificationsPauseAllSubtitle": "सभी सूचनाओं को अस्थायी रूप से रोकें",
   "notificationsSystemAlerts": "सिस्टम अलर्ट",
-  "notificationsNewGigPostings": "नई नौकरी पोस्टिंग्स",
-  "notificationsQuoteStatusUpdates": "बोली स्थिति अपडेट",
-  "notificationsMessagesSection": "संदेश",
-  "notificationsDirectMessages": "प्रत्यक्ष संदेश",
+  "notificationsNewGigPostings": "नई Gig Postings",
+  "notificationsQuoteStatusUpdates": "Quote स्थिति अद्यतन",
+  "notificationsMessagesSection": "Messages",
+  "notificationsDirectMessages": "प्रत्यक्ष Messages",
   "notificationsComments": "टिप्पणियाँ",
   "notificationsMentions": "मेंशन",
   "notificationsPromotionSection": "प्रमोशन",
@@ -603,33 +604,49 @@
   "notificationsNewsletter": "न्यूज़लेटर",
   "contactSupportIntro": "नीचे हमसे संपर्क करें या समस्या की रिपोर्ट करें। हमारी टीम आपसे जल्द से जल्द संपर्क करेगी।",
   "contactSupportSectionCustomerSupport": "कस्टमर सपोर्ट",
-  "contactSupportEmailLabel": "ईमेल पता",
+  "contactSupportEmailLabel": "Email पता",
   "contactSupportEmailValue": "hello@neosenth.com",
-  "contactSupportReportProblemSubtitle": "यहां कोई समस्या या तकनीकी शिकायत दर्ज करें",
+  "contactSupportReportProblemSubtitle": "कोई समस्या या तकनीकी शिकायत GL_0__nt यहां सबमिट करें",
   "helpSupportSectionContactUs": "संपर्क करें",
   "helpSupportSectionFaq": "अक्सर पूछे जाने वाले सवाल",
   "helpSupportContactSupportButton": "सपोर्ट से संपर्क करें",
-  "helpSupportFaqQ1": "नौकरी कैसे पोस्ट करें?",
-  "helpSupportFaqA1": "फ़ीड टैब पर जाएं और + बटन टैप करें, या जॉब्स सेक्शन खोलकर \"पोस्ट अ जॉब\" टैप करें। विवरण भरें और प्रकाशित करें।",
+  "helpSupportFaqQ1": "post को gig कैसे करें?",
+  "helpSupportFaqA1": "Feed टैब पर जाएं और + बटन पर टैप करें, या Gigs अनुभाग खोलें और \"Post a gig\" पर टैप करें। Details भरें और प्रकाशित करें।",
   "helpSupportFaqQ2": "कौन से भुगतान तरीके समर्थित हैं?",
   "helpSupportFaqA2": "हम कार्ड, UPI और वॉलेट के ज़रिए भुगतान स्वीकार करते हैं। सेटिंग्स में जाकर भुगतान के तरीके जोड़े या बदल सकते हैं।",
   "helpSupportFaqQ3": "मैं अपना अकाउंट कैसे वेरिफाई करूं?",
-  "helpSupportFaqA3": "अपनी प्रोफ़ाइल पूरी करें और मोबाइल नंबर जोड़ें। पहचਾਨ सत्यापित करने के लिए हम आपको ओटीपी या लिंक भेज सकते हैं।",
+  "helpSupportFaqA3": "अपना profile पूरा करें और एक फ़ोन नंबर जोड़ें। हम आपकी पहचान सत्यापित करने के लिए सत्यापन code या लिंक भेज सकते हैं।",
   "helpSupportFaqQ4": "क्या मैं नियुक्त की गई सेवा रद्द कर सकता/सकती हूँ?",
-  "helpSupportFaqA4": "हाँ। काम शुरू होने से पहले संबंधित जॉब या बिड विवरण खोलें और \"कैंसल\" पर टैप करें। रिफंड हमारी रद्दीकरण नीति के अनुसार दिए जाएँगे।",
+  "helpSupportFaqA4": "हाँ. gig या quote details खोलें और काम शुरू होने से पहले \"रद्द करें\" का उपयोग करें। रिफंड हमारी रद्दीकरण नीति का पालन करते हैं।",
   "reportProblemIssueTitleLabel": "इश्यू टाइटल",
-  "reportProblemIssueTitleHint": "उदाहरण: जॉब वीडियो अपलोड नहीं हो रहा है",
+  "reportProblemIssueTitleHint": "जैसे. gig वीडियो अपलोड करने में असमर्थ",
   "reportProblemDescriptionLabel": "विवरण",
   "reportProblemDescriptionHint": "अपनी समस्या यहाँ लिखें",
   "reportProblemSupportingText": "सपोर्टिंग टेक्स्ट",
   "reportProblemUploadProofLabel": "प्रूफ अपलोड करें",
   "reportProblemUploadButtonTitle": "इमेज या वीडियो जोड़ें",
+  "reportProblemUploadMoreButtonTitle": "और इमेज या वीडियो जोड़ें",
+  "reportProblemAttachmentsSelected": "{current}/{max} चुने गए",
+  "@reportProblemAttachmentsSelected": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reportProblemVideoAttachment": "वीडियो अटैचमेंट",
+  "reportProblemImageAttachment": "इमेज अटैचमेंट",
   "reportProblemUploadButtonSubtitle": "अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)",
   "reportProblemSubmitButton": "सबमिट",
-  "customerReviews": "कस्टमर रिव्यू",
+  "customerReviews": "ग्राहक reviews",
   "chatUnknownUser": "अज्ञात",
-  "chatPeerUnknown": "चैट",
-  "chatPeerLoadFailed": "प्रोफ़ाइल लोड नहीं हो सकी",
+  "chatPeerUnknown": "Chat",
+  "chatPeerLoadFailed": "profile लोड नहीं हो सका",
   "chatPeerOnline": "ऑनलाइन",
   "chatPeerLastSeen": "अंतिम बार देखा {time}",
   "@chatPeerLastSeen": {
@@ -647,29 +664,29 @@
   "reportVideoReasonHarassment": "उत्पीड़न या अपमानजनक भाषा",
   "reportVideoReasonNudity": "नग्नता या यौन गतिविधि",
   "reportVideoReasonPrivacy": "गोपनीयता का उल्लंघन",
-  "reportWhyPostTitle": "आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं?",
-  "reportWhyPostSubtitle": "आपकी रिपोर्ट अनाम है और ViHi को सुरक्षित रखने में मदद करती है।",
-  "searchGigsPeopleOrServices": "नौकरियां, लोग, या सेवाएं खोजें...",
-  "tryAgain": "फिर से कोशिश करें",
+  "reportWhyPostTitle": "आप यह post क्यों रिपोर्ट कर रहे हैं?",
+  "reportWhyPostSubtitle": "आपकी रिपोर्ट गुमनाम है और ViHi को सुरक्षित रखने में मदद करती है।",
+  "searchGigsPeopleOrServices": "gigs, लोग, या सेवाएँ खोजें...",
+  "tryAgain": "Again आज़माएँ",
   "useCamera": "कैमरा इस्तेमाल करें",
   "useGallery": "गैलरी इस्तेमाल करें",
   "photosTab": "फोटो",
   "albumsTab": "एल्बम",
-  "permissionNotificationPrimerMessage": "ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.",
+  "permissionNotificationPrimerMessage": "ViHi आपको messages, quotes और आपके लिए महत्वपूर्ण गतिविधि के बारे में अपडेट रखने के लिए सूचनाओं का उपयोग करता है।",
   "permissionNotificationPrimerFooter": "प्राइवेसी पहले: आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
-  "permissionMicrophonePrimerMessage": "ViHi uses your microphone when you record voiceovers or videos with sound.",
+  "permissionMicrophonePrimerMessage": "जब आप ध्वनि के साथ वॉयसओवर या वीडियो रिकॉर्ड करते हैं तो ViHi आपके माइक्रोफ़ोन का उपयोग करता है।",
   "permissionMicrophonePrimerFooter": "प्राइवेसी पहले: ऑडियो केवल तभी रिकॉर्ड होता है जब आप रिकॉर्ड करना चुनते हैं।",
-  "permissionPhotosPrimerMessage": "ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.",
-  "permissionCameraPrimerMessage": "ViHi uses your camera so you can capture photos and videos when you choose to create content.",
+  "permissionPhotosPrimerMessage": "ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि जब आप सामग्री साझा करना या अपडेट करना चाहें तो आप फ़ोटो और वीडियो ब्राउज़ कर सकें।",
+  "permissionCameraPrimerMessage": "ViHi आपके कैमरे का उपयोग करता है ताकि जब आप सामग्री बनाना चाहें तो आप फ़ोटो और वीडियो कैप्चर कर सकें।",
   "permissionLocationTitle": "लोकेशन एक्सेस",
-  "permissionLocationPrimerMessage": "ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.",
+  "permissionLocationPrimerMessage": "ViHi आपके स्थान का उपयोग posts को टैग करने, आस-पास के मिलानों को बेहतर बनाने और जब आप उनका उपयोग करते हैं तो स्थान-आधारित सुविधाओं का समर्थन करने के लिए करता है।",
   "permissionMicrophoneBlockedTitle": "माइक्रोफोन अक्षम",
-  "permissionMicrophoneBlockedMessage": "माइक्रोफोन एक्सेस अक्षम है। ऑडियो रिकॉर्ड करने के लिए इसे सेटिंग्स में सक्षम करें।",
+  "permissionMicrophoneBlockedMessage": "माइक्रोफ़ोन पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए माइक्रोफ़ोन की अनुमति दें, फिर ऑडियो रिकॉर्ड करने के लिए यहां वापस आएं।",
   "permissionMicrophoneRequired": "ऑडियो रिकॉर्ड करने के लिए माइक्रोफोन एक्सेस आवश्यक है।",
-  "mediaPickerPermissionMessage": "ViHi uses your photo library so you can browse photos and videos.",
-  "mediaPickerPermissionBlockedMessage": "फोटो एक्सेस बंद है। लाइब्रेरी ब्राउज़ करने के लिए सेटिंग्स खोलें।",
+  "mediaPickerPermissionMessage": "ViHi आपकी फोटो लाइब्रेरी का उपयोग करता है ताकि आप फ़ोटो और वीडियो ब्राउज़ कर सकें।",
+  "mediaPickerPermissionBlockedMessage": "फ़ोटो पहुंच बंद है. सेटिंग्स खोलें, ViHi के लिए फ़ोटो की अनुमति दें, फिर अपनी लाइब्रेरी ब्राउज़ करने के लिए यहां वापस आएं।",
   "mediaPickerNoAlbumsFound": "कोई एल्बम नहीं मिला।",
-  "cameraScreenPermissionMessage": "ViHi uses your camera so you can capture photos and videos in ViHi.",
+  "cameraScreenPermissionMessage": "ViHi आपके कैमरे का उपयोग करता है ताकि आप ViHi में फ़ोटो और वीडियो कैप्चर कर सकें।",
   "mediaPickerSelectedCount": "{count} चयनित",
   "@mediaPickerSelectedCount": {
     "placeholders": {
@@ -681,17 +698,17 @@
   "mediaPickerHdLabel": "HD",
   "cameraModeVideo": "वीडियो",
   "cameraModePhoto": "फोटो",
-  "createPostLocationPermissionRequiredMessage": "पोस्ट बनाने और AI विश्लेषण चलाने के लिए लोकेशन एक्सेस आवश्यक है।",
-  "createPostInProgressMessage": "कृपया वर्तमान पोस्ट के पूरा होने तक प्रतीक्षा करें।",
-  "createPostDialogTitle": "आप क्या\nपोस्ट करना चाहेंगे?",
-  "createPostNormalOptionTitle": "सामान्य पोस्ट",
+  "createPostLocationPermissionRequiredMessage": "posts बनाने और AI विश्लेषण चलाने के लिए स्थान पहुंच आवश्यक है।",
+  "createPostInProgressMessage": "कृपया वर्तमान post को समाप्त करने के लिए wait करें।",
+  "createPostDialogTitle": "आप क्या चाहेंगे\npost?",
+  "createPostNormalOptionTitle": "सामान्य Post",
   "createPostNormalOptionSubtitle": "एक सामान्य वीडियो साझा करें",
-  "createPostGigOptionTitle": "गिग पोस्ट",
-  "createPostGigOptionSubtitle": "गिग वीडियो साझा करें",
-  "alertQuoteSubtitleFallback": "किसी ने एक कोट भेजा।",
-  "alertQuoteOutcomeAccepted": "आपका कोट स्वीकार कर लिया गया।",
-  "alertQuoteOutcomeRejected": "आपका कोट चयनित नहीं हुआ।",
-  "alertQuoteQuotaRefunded": "आपका कोटा वापस कर दिया गया है।",
+  "createPostGigOptionTitle": "Gig Post",
+  "createPostGigOptionSubtitle": "gig वीडियो साझा करें",
+  "alertQuoteSubtitleFallback": "किसी ने quote भेजा।",
+  "alertQuoteOutcomeAccepted": "आपका quote स्वीकार कर लिया गया.",
+  "alertQuoteOutcomeRejected": "आपका quote चयनित नहीं किया गया.",
+  "alertQuoteQuotaRefunded": "आपका quote कोटा वापस कर दिया गया है।",
   "alertSectionToday": "आज",
   "alertSectionYesterday": "कल",
   "alertSectionLast7Days": "पिछले 7 दिन",
@@ -713,7 +730,7 @@
   "alertTailMentionedYouInComments": "ने टिप्पणियों में आपका ज़िक्र किया",
   "alertTailRepliedToYourComment": "ने आपकी टिप्पणी का जवाब दिया।",
   "alertTailRepliedToYourCommentGrouped": "ने आपकी टिप्पणी का जवाब दिया",
-  "alertTailSentAQuote": "ने एक कोट भेजा।",
+  "alertTailSentAQuote": "एक quote भेजा।",
   "alertTailSharedYourVideo": "ने आपका वीडियो शेयर किया",
   "alertGenericLikedYourVideo": "आपका वीडियो पसंद किया गया",
   "alertGenericStartedFollowingYou": "आपका एक नया फ़ॉलोअर है",
@@ -723,10 +740,10 @@
   "alertGenericMentionedYouInComments": "टिप्पणियों में आपका ज़िक्र किया गया",
   "alertGenericRepliedToYourComment": "आपकी टिप्पणी पर नया जवाब आया है।",
   "alertGenericRepliedToYourCommentGrouped": "आपकी टिप्पणी पर नया जवाब आया है",
-  "alertGenericSentAQuote": "किसी ने एक कोट भेजा।",
+  "alertGenericSentAQuote": "किसी ने quote भेजा।",
   "alertGenericSharedYourVideo": "आपका वीडियो शेयर किया गया",
   "reportThanksButton": "होम",
-  "notificationsPushOnlyInfo": "ये सेटिंग्स सिर्फ़ पुश नोटिफिकेशंस को प्रभावित करती हैं। इन-ऐप अलर्ट और चैट बैनर फिर भी दिखाई देंगे।",
+  "notificationsPushOnlyInfo": "ये सेटिंग्स केवल पुश सूचनाओं को प्रभावित करती हैं। इन-ऐप अलर्ट और chat बैनर अभी भी दिखाई देंगे।",
   "notificationsSocialSection": "सोशल",
   "notificationsLikes": "लाइक्स",
   "notificationsFollows": "फ़ॉलोज़",
@@ -741,9 +758,9 @@
       }
     }
   },
-  "chatBlockDescription": "वे अब आपको मैसेज, कॉल या चैट में आपकी प्रोफ़ाइल नहीं ढूंढ पाएंगे।",
+  "chatBlockDescription": "वे आपको message नहीं कर पाएंगे, आपको कॉल नहीं कर पाएंगे, या chat में आपका profile नहीं ढूंढ पाएंगे।",
   "chatAlsoReportLabel": "साथ में रिपोर्ट करें",
-  "chatAlsoReportMessage": "रिपोर्ट भेजें ताकि हमारी टीम इस अकाउंट की समीक्षा कर सके।",
+  "chatAlsoReportMessage": "एक रिपोर्ट भेजें ताकि हमारी टीम इस खाते को review कर सके।",
   "chatAlsoBlockLabel": "{username} को भी ब्लॉक करें",
   "@chatAlsoBlockLabel": {
     "placeholders": {
@@ -752,15 +769,15 @@
       }
     }
   },
-  "chatAlsoBlockMessage": "वे अब ViHi पर आपसे संपर्क नहीं कर पाएंगे।",
+  "chatAlsoBlockMessage": "वे आपसे again ViHi पर संपर्क नहीं कर पाएंगे।",
   "chatReportAndBlock": "रिपोर्ट करें और ब्लॉक करें",
-  "chatBlockRestrictedByWorkflow": "जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।",
+  "chatBlockRestrictedByWorkflow": "आप इस उपयोगकर्ता को तब तक ब्लॉक नहीं कर सकते जब तक आपके बीच सक्रिय रूप से नियुक्त gig मौजूद हो।",
   "chatSafetyActionError": "यह कार्रवाई अभी पूरी नहीं की जा सकती।",
   "chatSafetyStatusError": "हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।",
-  "chatDeleteChat": "चैट हटाएं",
-  "chatDeleteChatTitle": "यह चैट हटाएं?",
+  "chatDeleteChat": "chat हटाएं",
+  "chatDeleteChatTitle": "यह chat हटाएं?",
   "chatDeleteChatMessage": "यह बातचीत आपके इनबॉक्स से हटा दी जाएगी।",
-  "chatDeleteChatSuccess": "चैट हटाई गई",
+  "chatDeleteChatSuccess": "Chat हटा दिया गया",
   "chatUnblockTitle": "{username} को अनब्लॉक करें?",
   "@chatUnblockTitle": {
     "placeholders": {
@@ -769,11 +786,11 @@
       }
     }
   },
-  "chatUnblockMessage": "वे फिर से आपको संदेश भेज सकेंगे।",
-  "chatBlockedByPeerTitle": "आप इस खाते को संदेश नहीं भेज सकते",
+  "chatUnblockMessage": "वे आपको message again करने में सक्षम होंगे।",
+  "chatBlockedByPeerTitle": "आप इस खाते को message नहीं कर सकते",
   "chatBlockedByPeerMessage": "इस खाते ने इस बातचीत को प्रतिबंधित किया है।",
-  "chatBlockedByYouMessage": "आपने इस खाते को ब्लॉक किया है। फिर से संदेश भेजने के लिए इसे अनब्लॉक करें।",
-  "chatBlockedSendMessageError": "आप अब इस बातचीत में संदेश नहीं भेज सकते।",
+  "chatBlockedByYouMessage": "आपने यह खाता ब्लॉक कर दिया है. messages again भेजने के लिए उन्हें अनब्लॉक करें।",
+  "chatBlockedSendMessageError": "अब आप इस वार्तालाप में messages नहीं भेज सकते.",
   "chatBlockSuccess": "{username} ब्लॉक किया गया",
   "@chatBlockSuccess": {
     "placeholders": {
@@ -818,7 +835,7 @@
   "discoverPeopleEmptyMessage": "अभी लोगों के सुझाव उपलब्ध नहीं हैं।",
   "discoverTopicsEmptyMessage": "अभी विषयों के सुझाव उपलब्ध नहीं हैं।",
   "locationPermissionNeededTitle": "आसपास की नौकरियों के लिए लोकेशन चालू करें",
-  "locationPermissionNeededMessage": "आसपास की ऑन-साइट गिग्स और बेहतर स्थानीय सुझावों के लिए लोकेशन एक्सेस चालू करें।",
+  "locationPermissionNeededMessage": "आस-पास की ऑन-साइट gigs और बेहतर स्थानीय सुझावों को अनलॉक करने के लिए स्थान पहुंच चालू करें।",
   "locationServiceOffTitle": "लोकेशन सेवाएं चालू करें",
   "locationServiceOffMessage": "लोकेशन सेवाएं अभी बंद हैं, इसलिए आसपास की नौकरी वाली सूचियां सीमित हो सकती हैं।",
   "kmAwayLabel": "{count} किमी दूर",
@@ -829,7 +846,7 @@
       }
     }
   },
-  "postsCountLabel": "{count} पोस्ट",
+  "postsCountLabel": "{count} posts",
   "@postsCountLabel": {
     "placeholders": {
       "count": {
@@ -853,17 +870,17 @@
       }
     }
   },
-  "seeOriginal": "See original",
-  "seeTranslated": "See translated",
-  "inboxWorkflowQuoteAccepted": "कोट स्वीकार किया गया",
+  "seeOriginal": "मूल देखें",
+  "seeTranslated": "अनुवादित देखें",
+  "inboxWorkflowQuoteAccepted": "Quote स्वीकृत",
   "inboxWorkflowHired": "हायर किया गया",
   "inboxWorkflowStartRequested": "शुरू करने का अनुरोध किया गया",
   "inboxWorkflowInProgress": "प्रगति में",
   "inboxWorkflowCompletionRequested": "पूरा करने का अनुरोध किया गया",
-  "inboxWorkflowReviewPending": "समीक्षा बाकी है",
+  "inboxWorkflowReviewPending": "Review लंबित",
   "inboxWorkflowCancellationPending": "रद्दीकरण बाकी है",
-  "inboxWorkflowGigUpdate": "गिग अपडेट",
-  "inboxWorkflowActiveGigs": "{count} सक्रिय गिग्स",
+  "inboxWorkflowGigUpdate": "Gig अद्यतन",
+  "inboxWorkflowActiveGigs": "{count} सक्रिय gigs",
   "@inboxWorkflowActiveGigs": {
     "placeholders": {
       "count": {
@@ -874,76 +891,76 @@
   "appUpdateInstallNow": "अभी इंस्टॉल करें",
   "appUpdateRequiredFromPlayStore": "Play Store से आवश्यक",
   "appUpdatePatchForCurrentVersion": "मौजूदा संस्करण के लिए पैच",
-  "appUpdateStoreRequiredCardMessage": "Play Store में नया आवश्यक संस्करण उपलब्ध है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।",
-  "appUpdateStoreInProgressCardMessage": "आवश्यक Play Store अपडेट पहले से चल रहा है। पूरा होने तक ऐप खुला रखें।",
-  "appUpdateStoreInstallReadyCardMessage": "आवश्यक Play Store अपडेट इंस्टॉल पूरा करने के लिए तैयार है।",
-  "appUpdatePatchAvailableMessage": "इस डिवाइस पर पहले से इंस्टॉल संस्करण के लिए एक पैच उपलब्ध है।",
+  "appUpdateStoreRequiredCardMessage": "Play Store में एक नया आवश्यक संस्करण available है। इसे अभी इंस्टॉल करें ताकि स्टोर रिलीज़ हमेशा पैच से आगे रहें।",
+  "appUpdateStoreInProgressCardMessage": "आवश्यक Play Store अद्यतन पहले से ही प्रगति पर है। ऐप को ख़त्म होने तक खुला रखें।",
+  "appUpdateStoreInstallReadyCardMessage": "आवश्यक Play Store अद्यतन इंस्टालेशन समाप्त करने के लिए तैयार है।",
+  "appUpdatePatchAvailableMessage": "इस डिवाइस पर पहले से इंस्टॉल किए गए संस्करण के लिए एक पैच available है।",
   "appUpdatePatchReadyAutoRestartMessage": "पैच तैयार है। अभी रीस्टार्ट करें और ऐप अपने आप फिर से खुल जाएगा।",
   "appUpdateCloseAppToApply": "लागू करने के लिए ऐप बंद करें",
   "appUpdateReopenManuallyMessage": "अपडेट डाउनलोड हो गया है। इसे लागू करने के लिए ऐप बंद करके फिर से खोलें।",
   "appUpdateStoreRequiredTitle": "Play Store से आवश्यक",
   "appUpdateStoreRequiredMessage": "इस ऐप को सही अपडेट मिलते रहने से पहले नया स्टोर संस्करण आवश्यक है। जारी रखने के लिए Google Play से अपडेट करें।",
-  "appUpdateStoreInstallRequiredTitle": "आवश्यक Play Store अपडेट पूरा करें",
-  "appUpdateStoreInstallRequiredMessage": "आवश्यक Play Store अपडेट इंस्टॉल करने के लिए तैयार है। इस डिवाइस को नवीनतम समर्थित संस्करण पर रखने के लिए अभी इंस्टॉल पूरा करें।",
-  "identityVerificationTitle": "Identity verification",
-  "verificationStatusVerified": "Verified",
+  "appUpdateStoreInstallRequiredTitle": "आवश्यक Play Store अद्यतन समाप्त करें",
+  "appUpdateStoreInstallRequiredMessage": "आवश्यक Play Store अद्यतन इंस्टॉल करने के लिए तैयार है। इसे अभी इंस्टॉल करना समाप्त करें ताकि यह डिवाइस नवीनतम समर्थित संस्करण पर बना रहे।",
+  "identityVerificationTitle": "पहचान सत्यापन",
+  "verificationStatusVerified": "सत्यापित",
   "verificationStatusFailed": "Failed",
-  "verificationStatusInProgress": "In progress",
+  "verificationStatusInProgress": "प्रगति पर है",
   "verificationStatusReviewing": "Reviewing",
-  "verificationStatusExpired": "Expired",
-  "verificationStatusRevoked": "Revoked",
-  "verificationStatusNotStarted": "Not started",
-  "verificationStatusPreparing": "Preparing",
-  "verificationStatusReady": "Ready",
-  "verificationStatusCheckingResult": "Checking result",
-  "verificationStatusChecking": "Checking",
+  "verificationStatusExpired": "समाप्त हो गया",
+  "verificationStatusRevoked": "निरस्त किया गया",
+  "verificationStatusNotStarted": "शुरू नहीं हुआ",
+  "verificationStatusPreparing": "तैयारी",
+  "verificationStatusReady": "तैयार",
+  "verificationStatusCheckingResult": "परिणाम की जाँच हो रही है",
+  "verificationStatusChecking": "जाँच हो रही है",
   "verificationStatusDigiLocker": "DigiLocker",
-  "verifyNow": "Verify now",
-  "agreeAndStart": "Agree and start",
-  "verificationCancelled": "Verification was cancelled.",
-  "verificationTimedOut": "Verification did not finish in time. Please check your connection and try again.",
-  "verificationFailedTitle": "Verification failed",
-  "identitySelfieVerificationTitle": "Selfie verification",
-  "identitySelfieVerificationSubtitle": "A quick video check before you place quotes.",
-  "identityRetryAfterCooldown": "Try again after the cooldown.",
-  "identityVerifySelfie": "Verify selfie",
-  "identityAadhaarVerificationTitle": "Aadhaar verification",
-  "identityCompleteSelfieFirst": "Complete selfie verification first.",
-  "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
-  "identityAadhaarLaterSubtitle": "Secure DigiLocker check after your completed-gig milestone.",
-  "identityVerifyAadhaar": "Verify Aadhaar",
-  "identityRequiredBadge": "Required",
-  "identityOverviewVerifiedTitle": "Verified and ready",
-  "identityOverviewSelfieTitle": "Ready to quote",
-  "identityOverviewRequiredTitle": "Verify to start quoting",
-  "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
-  "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.",
-  "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
-  "identityOverviewAadhaarProcessingTitle": "Aadhaar verification in progress",
-  "identityOverviewAadhaarProcessingMessage": "We are checking your Aadhaar verification result.",
-  "identityOverviewAadhaarFailedTitle": "Aadhaar verification failed",
-  "identityOverviewAadhaarFailedMessage": "Try Aadhaar verification again to continue quoting.",
-  "identityOverviewAadhaarRequiredTitle": "Aadhaar verification required",
-  "identityOverviewAadhaarRequiredMessage": "Complete Aadhaar verification to keep quoting.",
-  "identityOverviewSelfieProcessingTitle": "Selfie verification in progress",
-  "identityOverviewSelfieProcessingMessage": "We are checking your selfie verification result.",
-  "identityOverviewSelfieCooldownTitle": "Selfie retry cooldown",
-  "identityOverviewSelfieCooldownMessage": "Please wait before trying selfie verification again.",
-  "identityOverviewSelfieFailedTitle": "Selfie verification failed",
-  "identityOverviewSelfieFailedMessage": "Try the selfie check again to continue.",
-  "identitySelfieVerifiedSubtitle": "Selfie verification complete.",
-  "identitySelfieCheckingSubtitle": "Checking your selfie verification.",
-  "identitySelfieCooldownSubtitle": "You can retry selfie verification after the cooldown.",
-  "identitySelfieFailedSubtitle": "Selfie verification needs another attempt.",
-  "identityAadhaarVerifiedSubtitle": "Aadhaar verification complete.",
-  "identityAadhaarCheckingSubtitle": "Checking your Aadhaar verification.",
-  "identityAadhaarFailedSubtitle": "Aadhaar verification needs another attempt.",
-  "identityAadhaarLockedSubtitle": "Complete selfie verification before Aadhaar.",
-  "identityAadhaarMilestoneTitle": "Aadhaar milestone",
-  "identityAadhaarMilestoneVerified": "Aadhaar verified",
-  "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
-  "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
-  "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
+  "verifyNow": "अभी सत्यापित करें",
+  "agreeAndStart": "सहमत हों और शुरू करें",
+  "verificationCancelled": "सत्यापन रद्द कर दिया गया.",
+  "verificationTimedOut": "सत्यापन समय पर पूरा नहीं हुआ. कृपया अपना कनेक्शन जांचें और again आज़माएं।",
+  "verificationFailedTitle": "सत्यापन failed",
+  "identitySelfieVerificationTitle": "सेल्फी सत्यापन",
+  "identitySelfieVerificationSubtitle": "quotes लगाने से पहले एक त्वरित वीडियो जांच।",
+  "identityRetryAfterCooldown": "कूलडाउन के बाद again आज़माएँ।",
+  "identityVerifySelfie": "सेल्फी सत्यापित करें",
+  "identityAadhaarVerificationTitle": "Aadhaar सत्यापन",
+  "identityCompleteSelfieFirst": "पहले सेल्फी सत्यापन पूरा करें।",
+  "identityAadhaarRequiredNowSubtitle": "quoting को सुरक्षित रूप से रखने के लिए अब आवश्यक है।",
+  "identityAadhaarLaterSubtitle": "आपके पूरा होने के बाद सुरक्षित DigiLocker जांच-gig मील का पत्थर।",
+  "identityVerifyAadhaar": "सत्यापित करें Aadhaar",
+  "identityRequiredBadge": "आवश्यक",
+  "identityOverviewVerifiedTitle": "सत्यापित और तैयार",
+  "identityOverviewSelfieTitle": "quote के लिए तैयार",
+  "identityOverviewRequiredTitle": "quoting प्रारंभ करने के लिए सत्यापित करें",
+  "identityOverviewVerifiedMessage": "आपकी पहचान की जांच पूरी हो गई है. आपका profile सत्यापित बैज दिखा सकता है।",
+  "identityOverviewSelfieMessage": "अब आप quotes लगा सकते हैं। आपके पूरा होने के बाद Aadhaar सत्यापन की आवश्यकता है-gig मील का पत्थर।",
+  "identityOverviewRequiredMessage": "अपना पहला quote रखने से पहले एक त्वरित सेल्फी जांच पूरी करें।",
+  "identityOverviewAadhaarProcessingTitle": "Aadhaar सत्यापन प्रगति पर है",
+  "identityOverviewAadhaarProcessingMessage": "हम आपके Aadhaar सत्यापन परिणाम की जाँच कर रहे हैं।",
+  "identityOverviewAadhaarFailedTitle": "Aadhaar सत्यापन failed",
+  "identityOverviewAadhaarFailedMessage": "quoting को जारी रखने के लिए Aadhaar सत्यापन again आज़माएं।",
+  "identityOverviewAadhaarRequiredTitle": "Aadhaar सत्यापन आवश्यक है",
+  "identityOverviewAadhaarRequiredMessage": "quoting बनाए रखने के लिए Aadhaar सत्यापन पूरा करें।",
+  "identityOverviewSelfieProcessingTitle": "सेल्फी सत्यापन प्रगति पर है",
+  "identityOverviewSelfieProcessingMessage": "हम आपके सेल्फी सत्यापन परिणाम की जांच कर रहे हैं।",
+  "identityOverviewSelfieCooldownTitle": "सेल्फी पुनः प्रयास ठंडा हो गया",
+  "identityOverviewSelfieCooldownMessage": "कृपया सेल्फी सत्यापन again आज़माने से पहले wait करें।",
+  "identityOverviewSelfieFailedTitle": "सेल्फी सत्यापन failed",
+  "identityOverviewSelfieFailedMessage": "जारी रखने के लिए सेल्फी चेक again आज़माएं।",
+  "identitySelfieVerifiedSubtitle": "सेल्फी सत्यापन पूरा हुआ.",
+  "identitySelfieCheckingSubtitle": "आपकी सेल्फी सत्यापन की जाँच की जा रही है।",
+  "identitySelfieCooldownSubtitle": "आप कूलडाउन के बाद सेल्फी सत्यापन का पुनः प्रयास कर सकते हैं।",
+  "identitySelfieFailedSubtitle": "सेल्फी सत्यापन के लिए एक और प्रयास की आवश्यकता है।",
+  "identityAadhaarVerifiedSubtitle": "Aadhaar सत्यापन पूर्ण.",
+  "identityAadhaarCheckingSubtitle": "आपके Aadhaar सत्यापन की जाँच की जा रही है।",
+  "identityAadhaarFailedSubtitle": "Aadhaar सत्यापन के लिए एक और प्रयास की आवश्यकता है।",
+  "identityAadhaarLockedSubtitle": "Aadhaar से पहले सेल्फी सत्यापन पूरा करें।",
+  "identityAadhaarMilestoneTitle": "Aadhaar मील का पत्थर",
+  "identityAadhaarMilestoneVerified": "Aadhaar सत्यापित",
+  "identityAadhaarMilestoneRequiredNow": "Aadhaar की अब आवश्यकता है",
+  "identityAadhaarMilestoneNoGigs": "अभी तक कोई gigs पूरा नहीं हुआ",
+  "identityAadhaarMilestoneProgress": "{total} gigs में से {completed} पूरा हुआ",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
       "completed": {
@@ -954,10 +971,10 @@
       }
     }
   },
-  "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
-  "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
-  "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
-  "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
+  "identityAadhaarMilestoneVerifiedDescription": "आपका Aadhaar चेक पूरा हो गया है.",
+  "identityAadhaarMilestoneRequiredDescription": "quoting को जारी रखने के लिए Aadhaar को सत्यापित करें।",
+  "identityAadhaarMilestoneOneRemaining": "Aadhaar की आवश्यकता से पहले 1 और पूर्ण gig।",
+  "identityAadhaarMilestoneDescription": "{count} द्वारा gigs पूर्ण करने के बाद, quoting को बनाए रखने के लिए Aadhaar सत्यापन आवश्यक है।",
   "@identityAadhaarMilestoneDescription": {
     "placeholders": {
       "count": {
@@ -965,17 +982,17 @@
       }
     }
   },
-  "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
-  "selfieStageCheckingVideo": "Checking video",
-  "selfieProcessingAsyncMessage": "You can leave this screen while we process your selfie verification.",
-  "selfieStageUploadingSecurely": "Uploading securely",
-  "selfieStageRecordingChallenge": "Recording selfie",
-  "selfieStageCheckingFace": "Checking face",
-  "selfieStageRequiredBeforeQuoting": "Required before quoting",
-  "selfiePreparingTitle": "Preparing verification",
-  "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
-  "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
-  "selfieUploadingMessage": "Uploading selfie artifacts. {percent}%",
+  "selfieHeroSubtitle": "एक छोटा सेल्फी वीडियो पुष्टि करता है कि व्यक्ति quoting असली है।",
+  "selfieStageCheckingVideo": "वीडियो की जांच हो रही है",
+  "selfieProcessingAsyncMessage": "जब तक हम आपकी सेल्फी सत्यापन की प्रक्रिया कर रहे हैं, तब तक आप इस स्क्रीन को छोड़ सकते हैं।",
+  "selfieStageUploadingSecurely": "सुरक्षित रूप से अपलोड हो रहा है",
+  "selfieStageRecordingChallenge": "सेल्फी रिकार्ड कर रहा हूँ",
+  "selfieStageCheckingFace": "चेहरा जांच रहा है",
+  "selfieStageRequiredBeforeQuoting": "quoting से पहले आवश्यक",
+  "selfiePreparingTitle": "सत्यापन की तैयारी है",
+  "selfiePreparingMessage": "अनुमतियाँ, स्थान और सुरक्षित अपलोड लक्ष्य की जाँच करना।",
+  "selfieCheckingFaceMessage": "जब हम रिकॉर्डिंग तैयार करें तो अपना चेहरा स्पष्ट रूप से दृश्यमान रखें।",
+  "selfieUploadingMessage": "सेल्फी कलाकृतियाँ अपलोड हो रही हैं। {percent}%",
   "@selfieUploadingMessage": {
     "placeholders": {
       "percent": {
@@ -983,7 +1000,7 @@
       }
     }
   },
-  "selfieProcessingMessage": "AI verification is checking your selfie video. Attempt {attempt}.",
+  "selfieProcessingMessage": "AI सत्यापन आपके सेल्फी वीडियो की जाँच कर रहा है। प्रयास {attempt}.",
   "@selfieProcessingMessage": {
     "placeholders": {
       "attempt": {
@@ -991,96 +1008,96 @@
       }
     }
   },
-  "selfieVerifiedTitle": "Selfie verified",
-  "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
-  "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
-  "selfieRecordVideo": "Record selfie video",
-  "selfieKeepFaceCentered": "Keep your face centered",
-  "selfieCameraPermissionRequired": "Camera permission is required for selfie verification.",
-  "selfieCouldNotStart": "Could not start selfie verification.",
-  "selfieLocationPermissionRequired": "Location permission is required for selfie verification.",
-  "selfieNoCameraAvailable": "No camera is available on this device.",
-  "selfieOneFaceRequired": "Please keep exactly one face clearly visible, then try again.",
-  "selfieVideoTooShort": "The selfie video was too short. Please try again.",
-  "selfieRecordingInterrupted": "Recording was interrupted. Please try again.",
-  "selfieVideoNotRecorded": "Selfie video could not be recorded.",
-  "selfieVideoUploadTargetMissing": "Selfie video upload target is missing.",
-  "selfieImageUploadFailed": "Image upload failed.",
-  "selfieVideoUploadFailed": "Video upload failed.",
-  "selfieCouldNotSubmit": "Selfie verification could not be submitted.",
-  "selfieChecklistFrontCamera": "Front camera selfie video",
-  "selfieChecklistOneFace": "One clear face in good lighting",
-  "selfieChecklistLocation": "Location saved with the attempt",
-  "selfieConsentText": "I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.",
-  "selfieRecordingAutoStops": "Keep your face centered until recording stops automatically.",
-  "selfieDuringRecordingTitle": "During recording",
-  "selfieStartVerification": "Start verification",
-  "selfiePreparingCamera": "Preparing camera",
-  "selfieInstructionPositionFace": "Position your face",
-  "selfieInstructionMoveCloser": "Move closer",
-  "selfieInstructionMoveFarther": "Move farther",
-  "selfieInstructionCenterFace": "Center your face",
-  "selfieInstructionLookStraight": "Look straight",
-  "selfieInstructionHoldStill": "Hold still",
-  "selfieInstructionBlinkOnce": "Blink once",
-  "selfieInstructionRecording": "Recording",
-  "selfiePassiveIntroHelper": "Keep one clear face inside the circle. We will record a short video after your face is steady.",
-  "selfiePassivePositioningHelper": "Keep one face inside the circle in good light.",
-  "selfiePassiveRecordingHelper": "Keep looking at the camera while we record a short video.",
-  "selfieUploadingHelper": "Uploading your selfie video and photo securely.",
-  "selfiePositioningTimedOut": "We could not get a clear face in time. Please try again in good light.",
-  "selfieMultipleFacesRestart": "Only one face can be in the frame. Starting again.",
-  "selfieFramingLostRestart": "Your face moved out of frame. Starting again.",
-  "selfiePassiveCheckFailed": "We could not confirm liveness. Please try again.",
-  "selfieImageNotCaptured": "Selfie photo could not be captured.",
-  "selfieImageUploadTargetMissing": "Selfie photo upload target is missing.",
-  "selfiePreviewTitle": "Local capture preview",
-  "selfiePreviewHelper": "Review the recorded clip and telemetry before server upload is enabled.",
-  "selfiePreviewLocalOnly": "Temporary test mode: nothing is uploaded or submitted.",
-  "selfiePreviewMetadataTitle": "Capture metadata",
-  "selfiePreviewLocalPass": "Local pass",
-  "selfiePreviewVideoFile": "Video",
-  "selfiePreviewStillFile": "Photo",
-  "selfiePreviewRetake": "Record again",
-  "selfiePreviewYes": "Yes",
-  "selfiePreviewNo": "No",
-  "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
-  "aadhaarStartingTitle": "Starting verification",
-  "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
-  "aadhaarConfirmingTitle": "Confirming with Digio",
-  "aadhaarWaitingResult": "Waiting for the final verification result.",
-  "aadhaarStillCheckingResult": "Still checking the final result.",
-  "aadhaarVerifiedTitle": "Aadhaar verified",
-  "aadhaarVerifiedMessage": "Your profile can now show the government ID verified badge.",
-  "aadhaarFailedMessage": "The verification could not be completed. Please start again with DigiLocker.",
-  "aadhaarDigiLockerOnlyTitle": "DigiLocker only",
-  "aadhaarDigiLockerOnlySubtitle": "Aadhaar is fetched through your DigiLocker account.",
-  "aadhaarLimitedStorageTitle": "Limited storage",
-  "aadhaarLimitedStorageSubtitle": "ViHi stores the result and minimized ID metadata.",
-  "aadhaarLocationCapturedTitle": "Location captured",
-  "aadhaarLocationCapturedSubtitle": "Location is attached to this verification attempt.",
-  "aadhaarConsentText": "I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.",
-  "aadhaarLoadingDigiLockerTitle": "Loading DigiLocker",
-  "aadhaarLoadingDigiLockerMessage": "Opening the secure verification screen.",
-  "aadhaarCompletedVerification": "I completed verification",
-  "aadhaarCouldNotStart": "Could not start Aadhaar verification.",
-  "aadhaarDigiLockerLoadFailed": "DigiLocker could not be loaded. Please check your connection and try again.",
-  "aadhaarLocationPermissionRequired": "Location permission is required for Aadhaar verification.",
-  "aadhaarAttemptUnavailable": "Aadhaar verification attempt is unavailable.",
-  "aadhaarNotApproved": "Aadhaar verification was not approved.",
-  "aadhaarCouldNotBeStarted": "Aadhaar verification could not be started.",
-  "profileGovernmentIdVerifiedTitle": "Government ID verified",
-  "profileGovernmentIdVerifiedMessage": "This person's identity is verified by government ID.",
-  "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
-  "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
-  "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",
-  "quoteSelfieVerificationRequiredMessage": "Complete selfie verification before placing this quote.",
-  "quoteSelfieVerificationPanelMessage": "Complete selfie verification before placing quotes.",
-  "identityCouldNotLoadVerificationStatus": "Could not load verification status.",
-  "verificationStatusUnavailable": "Verification status is not available yet.",
-  "verificationFileUnavailable": "Verification file is unavailable.",
-  "verificationFileTooLarge": "Verification file is too large. Please try again.",
-  "verificationUploadFailed": "Verification upload failed ({statusCode}).",
+  "selfieVerifiedTitle": "सेल्फी सत्यापित",
+  "selfieVerifiedMessage": "अब आप gigs पर quote कर सकते हैं जिसके लिए सेल्फी सत्यापन की आवश्यकता होती है।",
+  "selfieFailedMessage": "सेल्फी जांच पास नहीं हुई. कृपया बेहतर रोशनी में again रिकॉर्ड करें।",
+  "selfieRecordVideo": "सेल्फी वीडियो रिकॉर्ड करें",
+  "selfieKeepFaceCentered": "अपना चेहरा केन्द्र में रखें",
+  "selfieCameraPermissionRequired": "सेल्फी सत्यापन के लिए कैमरे की अनुमति आवश्यक है।",
+  "selfieCouldNotStart": "सेल्फी सत्यापन प्रारंभ नहीं किया जा सका.",
+  "selfieLocationPermissionRequired": "सेल्फी सत्यापन के लिए स्थान की अनुमति आवश्यक है।",
+  "selfieNoCameraAvailable": "इस डिवाइस पर कोई कैमरा उपलब्ध नहीं है।",
+  "selfieOneFaceRequired": "कृपया बिल्कुल एक चेहरा स्पष्ट रूप से दृश्यमान रखें, फिर again आज़माएँ।",
+  "selfieVideoTooShort": "सेल्फी वीडियो बहुत छोटा था. कृपया again आज़माएँ।",
+  "selfieRecordingInterrupted": "रिकॉर्डिंग बाधित हो गई. कृपया again आज़माएँ।",
+  "selfieVideoNotRecorded": "सेल्फी वीडियो रिकॉर्ड नहीं किया जा सका.",
+  "selfieVideoUploadTargetMissing": "सेल्फी वीडियो अपलोड लक्ष्य गुम है.",
+  "selfieImageUploadFailed": "छवि अपलोड failed।",
+  "selfieVideoUploadFailed": "वीडियो अपलोड failed.",
+  "selfieCouldNotSubmit": "सेल्फी सत्यापन प्रस्तुत नहीं किया जा सका.",
+  "selfieChecklistFrontCamera": "फ्रंट कैमरा सेल्फी वीडियो",
+  "selfieChecklistOneFace": "अच्छी रोशनी में एक साफ़ चेहरा",
+  "selfieChecklistLocation": "प्रयास से स्थान सहेजा गया",
+  "selfieConsentText": "मैं सेल्फी छवि, सेल्फी वीडियो, स्थानीय चेहरा पहचान टेलीमेट्री रिकॉर्ड करने और अपलोड करने और ViHi पहचान सत्यापन के लिए स्थान कैप्चर करने की सहमति देता हूं।",
+  "selfieRecordingAutoStops": "जब तक रिकॉर्डिंग स्वचालित रूप से बंद न हो जाए तब तक अपना चेहरा बीच में रखें।",
+  "selfieDuringRecordingTitle": "रिकॉर्डिंग के दौरान",
+  "selfieStartVerification": "सत्यापन प्रारंभ करें",
+  "selfiePreparingCamera": "कैमरा तैयार किया जा रहा है",
+  "selfieInstructionPositionFace": "अपना चेहरा सही स्थिति में रखें",
+  "selfieInstructionMoveCloser": "Move करीब",
+  "selfieInstructionMoveFarther": "Move आगे",
+  "selfieInstructionCenterFace": "अपना चेहरा केन्द्रित करें",
+  "selfieInstructionLookStraight": "देखो straight",
+  "selfieInstructionHoldStill": "स्थिर रहो",
+  "selfieInstructionBlinkOnce": "एक बार पलकें झपकाएं",
+  "selfieInstructionRecording": "रिकॉर्डिंग",
+  "selfiePassiveIntroHelper": "एक स्पष्ट चेहरा गोले के अंदर रखें। आपका चेहरा स्थिर होने के बाद हम एक छोटा वीडियो रिकॉर्ड करेंगे।",
+  "selfiePassivePositioningHelper": "एक चेहरे को गोले के अंदर अच्छी रोशनी में रखें।",
+  "selfiePassiveRecordingHelper": "जब हम एक छोटा वीडियो रिकॉर्ड करें तो कैमरे की ओर देखते रहें।",
+  "selfieUploadingHelper": "अपना सेल्फी वीडियो और फोटो सुरक्षित रूप से अपलोड करना।",
+  "selfiePositioningTimedOut": "हमें समय रहते स्पष्ट चेहरा नहीं मिल सका. कृपया again को अच्छी रोशनी में आज़माएँ।",
+  "selfieMultipleFacesRestart": "फ़्रेम में केवल एक चेहरा हो सकता है. Again प्रारंभ हो रहा है।",
+  "selfieFramingLostRestart": "आपका चेहरा movफ़्रेम से बाहर हो गया। again प्रारंभ हो रहा है।",
+  "selfiePassiveCheckFailed": "हम जीवंतता की पुष्टि नहीं कर सके. कृपया again आज़माएँ।",
+  "selfieImageNotCaptured": "सेल्फी फोटो नहीं खींची जा सकी.",
+  "selfieImageUploadTargetMissing": "सेल्फी फोटो अपलोड लक्ष्य गुम है.",
+  "selfiePreviewTitle": "स्थानीय कैप्चर preview",
+  "selfiePreviewHelper": "सर्वर अपलोड सक्षम होने से पहले रिकॉर्ड की गई क्लिप और टेलीमेट्री Review।",
+  "selfiePreviewLocalOnly": "अस्थायी परीक्षण मोड: कुछ भी अपलोड या सबमिट नहीं किया गया है।",
+  "selfiePreviewMetadataTitle": "मेटाडेटा कैप्चर करें",
+  "selfiePreviewLocalPass": "स्थानीय पास",
+  "selfiePreviewVideoFile": "वीडियो",
+  "selfiePreviewStillFile": "फ़ोटो",
+  "selfiePreviewRetake": "रिकॉर्ड again",
+  "selfiePreviewYes": "हाँ",
+  "selfiePreviewNo": "नहीं",
+  "governmentIdHeroSubtitle": "सरकार ID सत्यापन अनलॉक gigs पूरा होने के बाद quoting जारी रहा।",
+  "aadhaarStartingTitle": "सत्यापन शुरू हो रहा है",
+  "aadhaarStartingMessage": "एक सुरक्षित DigiLocker सत्र बनाना।",
+  "aadhaarConfirmingTitle": "डिजीओ से पुष्टि की जा रही है",
+  "aadhaarWaitingResult": "अंतिम सत्यापन परिणाम के लिए Waiting।",
+  "aadhaarStillCheckingResult": "अभी भी अंतिम परिणाम की जाँच हो रही है।",
+  "aadhaarVerifiedTitle": "Aadhaar सत्यापित",
+  "aadhaarVerifiedMessage": "आपका profile अब सरकार ID सत्यापित बैज दिखा सकता है।",
+  "aadhaarFailedMessage": "सत्यापन पूरा नहीं हो सका. कृपया again को DigiLocker से प्रारंभ करें।",
+  "aadhaarDigiLockerOnlyTitle": "केवल DigiLocker",
+  "aadhaarDigiLockerOnlySubtitle": "Aadhaar आपके DigiLocker खाते के माध्यम से प्राप्त किया जाता है।",
+  "aadhaarLimitedStorageTitle": "सीमित भंडारण",
+  "aadhaarLimitedStorageSubtitle": "ViHi परिणाम संग्रहीत करता है और ID मेटाडेटा को न्यूनतम करता है।",
+  "aadhaarLocationCapturedTitle": "स्थान कैप्चर किया गया",
+  "aadhaarLocationCapturedSubtitle": "इस सत्यापन प्रयास के साथ स्थान संलग्न है.",
+  "aadhaarConsentText": "मैं Digio का उपयोग करके अपने Aadhaar को DigiLocker के माध्यम से सत्यापित करने के लिए सहमति देता हूं और ViHi को धोखाधड़ी की रोकथाम के लिए सत्यापन परिणाम और न्यूनतम दस्तावेज़ मेटाडेटा संग्रहीत करने की अनुमति देता हूं।",
+  "aadhaarLoadingDigiLockerTitle": "लोड हो रहा है DigiLocker",
+  "aadhaarLoadingDigiLockerMessage": "सुरक्षित सत्यापन स्क्रीन खुल रही है.",
+  "aadhaarCompletedVerification": "मैंने सत्यापन पूरा कर लिया",
+  "aadhaarCouldNotStart": "Aadhaar सत्यापन प्रारंभ नहीं हो सका.",
+  "aadhaarDigiLockerLoadFailed": "DigiLocker लोड नहीं किया जा सका. कृपया अपना कनेक्शन जांचें और again आज़माएं।",
+  "aadhaarLocationPermissionRequired": "Aadhaar सत्यापन के लिए स्थान अनुमति आवश्यक है।",
+  "aadhaarAttemptUnavailable": "Aadhaar सत्यापन प्रयास अप्राप्यaiयोग्य है।",
+  "aadhaarNotApproved": "Aadhaar सत्यापन स्वीकृत नहीं किया गया था.",
+  "aadhaarCouldNotBeStarted": "Aadhaar सत्यापन प्रारंभ नहीं किया जा सका.",
+  "profileGovernmentIdVerifiedTitle": "सरकार ID सत्यापित",
+  "profileGovernmentIdVerifiedMessage": "इस व्यक्ति की पहचान सरकार ID द्वारा सत्यापित है।",
+  "quoteAadhaarVerificationRequiredTitle": "Aadhaar सत्यापन आवश्यक है",
+  "quoteSelfieVerificationRequiredTitle": "सेल्फी सत्यापन आवश्यक है",
+  "quoteAadhaarVerificationRequiredMessage": "quoting again से पहले DigiLocker से Aadhaar सत्यापन पूरा करें।",
+  "quoteSelfieVerificationRequiredMessage": "इसे quote रखने से पहले सेल्फी सत्यापन पूरा करें।",
+  "quoteSelfieVerificationPanelMessage": "quotes लगाने से पहले सेल्फी सत्यापन पूरा करें।",
+  "identityCouldNotLoadVerificationStatus": "सत्यापन स्थिति लोड नहीं हो सकी.",
+  "verificationStatusUnavailable": "सत्यापन स्थिति अभी तक available नहीं है।",
+  "verificationFileUnavailable": "सत्यापन फ़ाइल unavailable है।",
+  "verificationFileTooLarge": "सत्यापन फ़ाइल बहुत बड़ी है. कृपया again आज़माएँ।",
+  "verificationUploadFailed": "सत्यापन अपलोड failed ({statusCode})।",
   "@verificationUploadFailed": {
     "placeholders": {
       "statusCode": {
@@ -1088,15 +1105,914 @@
       }
     }
   },
-  "verificationUploadTimedOut": "Verification upload timed out. Please try again.",
-  "verificationResultUnavailable": "Verification result is not available yet.",
-  "selfieBackendOnlyRecordingHelper": "Keep looking at the camera while we record. The server will check the full video.",
-  "selfiePreviewCaptureMode": "Mode",
-  "selfiePreviewQuality": "Quality",
-  "selfiePreviewLocalCheck": "Local check",
-  "selfieCaptureModeParallel": "Live check + server review",
-  "selfieCaptureModeBackendOnly": "Server review",
-  "selfieCaptureModeUnsupported": "Unsupported",
-  "selfieLocalCheckPassed": "Passed",
-  "selfieLocalCheckNeedsServer": "Server decides"
+  "verificationUploadTimedOut": "सत्यापन अपलोड का समय समाप्त हो गया. कृपया again आज़माएँ।",
+  "verificationResultUnavailable": "सत्यापन परिणाम अभी तक available नहीं है।",
+  "selfieBackendOnlyRecordingHelper": "जब हम रिकॉर्ड करें तो कैमरे की ओर देखते रहें। सर्वर पूरा वीडियो जांचेगा.",
+  "selfiePreviewCaptureMode": "मोड",
+  "selfiePreviewQuality": "गुणवत्ता",
+  "selfiePreviewLocalCheck": "स्थानीय जांच",
+  "selfieCaptureModeParallel": "लाइव चेक + सर्वर review",
+  "selfieCaptureModeBackendOnly": "सर्वर review",
+  "selfieCaptureModeUnsupported": "असमर्थित",
+  "selfieLocalCheckPassed": "उत्तीर्ण",
+  "selfieLocalCheckNeedsServer": "सर्वर निर्णय लेता है",
+  "deleteAccountMenuTitle": "खाता हटाएँ",
+  "showActivityStatusTitle": "गतिविधि स्थिति दिखाएँ",
+  "showActivityStatusSubtitle": "जब आप ऑनलाइन हों तो केवल पारस्परिक अनुयायी ही देख सकते हैं।",
+  "termsPrivacyMenuTitle": "शर्तें एवं गोपनीयता नीति",
+  "noUserFound": "कोई उपयोगकर्ता नहीं",
+  "userNotFound": "उपयोगकर्ता नहीं मिला",
+  "messageAction": "Message",
+  "followBack": "फ़ॉलो बैक करें",
+  "requested": "अनुरोध किया",
+  "profileReviewsTitle": "Reviews",
+  "profileReviewsLoadError": "अभी reviews लोड करने में असमर्थ.",
+  "profileNoReviewsTitle": "अभी तक कोई reviews नहीं",
+  "profileNoReviewsSubtitle": "पूर्ण gig reviews यहां दिखाई देगा।",
+  "reviewFallbackMedia": "साझा फ़ोटो/वीडियो feedवापस.",
+  "reviewFallbackRatingOnly": "एक rating छोड़ा।",
+  "reviewDeleteTitle": "review हटाएं?",
+  "reviewDeletedMessage": "Review हटा दिया गया",
+  "reviewsLoadError": "reviews लोड करने में असमर्थ.",
+  "reviewsSortNewest": "नवीनतम",
+  "reviewsSortOldest": "सबसे पुराना",
+  "reviewAttachmentLimitReached": "अनुलग्नक की सीमा पूरी हो गई",
+  "reviewUnsupportedAttachmentSingle": "एक अनुलग्नक का उपयोग नहीं किया जा सका. कृपया JPG, PNG, WEBP, HEIC, MP4, MOV, या WEBM फ़ाइल चुनें।",
+  "reviewUnsupportedAttachmentMultiple": "{count} अनुलग्नकों का उपयोग नहीं किया जा सका. कृपया JPG, PNG, WEBP, HEIC, MP4, MOV, या WEBM फ़ाइलें चुनें।",
+  "@reviewUnsupportedAttachmentMultiple": {
+    "description": "Shown when multiple selected review attachments have unsupported file types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewSubmitFailed": "Faiने review सबमिट करने का नेतृत्व किया",
+  "reviewRateExperienceTitle": "अपने अनुभव को रेट करें",
+  "reviewEditTitle": "अपना review संपादित करें",
+  "reviewProfessionalFallback": "पेशेवर",
+  "reviewExperiencePrompt": "HOW WAS THE EXPERIENCE?",
+  "reviewSelectRatingSemantic": "review rating चुनें",
+  "reviewWriteHint": "review लिखें (वैकल्पिक)...",
+  "reviewAddPhotosVideos": "फ़ोटो/वीडियो जोड़ें",
+  "reviewSubmitAction": "सबमिट करें review",
+  "reviewUpdateAction": "अपडेट करेंreview",
+  "reviewEditAction": "संपादित करें review",
+  "reviewDeleteAction": "review हटाएं",
+  "reviewReportAction": "रिपोर्ट review",
+  "reviewEditedLabel": "संपादित",
+  "readMore": "और पढ़ें",
+  "showLess": "कम दिखाओ",
+  "helpful": "मददगार",
+  "notHelpful": "मददगार नहीं",
+  "searchCountryHint": "देश खोजें...",
+  "searchCurrencyHint": "मुद्रा खोजें",
+  "noCurrenciesMatchSearch": "कोई भी मुद्रा आपकी खोज से मेल नहीं खाती.",
+  "locationAccessTitle": "स्थान पहुंच चालू करें",
+  "locationAccessMessage": "अपने वर्तमान स्थान पर जाने के लिए, सेटिंग्स खोलें और ViHi के लिए स्थान की अनुमति दें। फिर यहां वापस आएं और वर्तमान-स्थान बटन again पर टैप करें।",
+  "locationResolveCurrentAreaError": "हम अभी तक आपके वर्तमान क्षेत्र का समाधान नहीं कर सके। Again आज़माएँ।",
+  "locationUnavailableWithError": "स्थान अप्राप्यaiयोग्य: {error}",
+  "@locationUnavailableWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "locationOpenPlaceError": "वह स्थान खुल नहीं सका. कोई अन्य परिणाम आज़माएँ.",
+  "searchAddressHint": "कोई पता खोजें या दर्ज करें",
+  "limitedPhotoAccessTitle": "केवल चयनित मीडिया",
+  "limitedPhotoAccessBody": "अपनी चयनित लाइब्रेरी में अधिक फ़ोटो और वीडियो जोड़ें।",
+  "addMore": "और जोड़ें",
+  "locationTitle": "स्थान",
+  "notificationPermissionStillOff": "अनुमति सक्षम होने तक सूचनाएं बंद रहती हैं।",
+  "currentUsernameLabel": "वर्तमान उपयोक्तानाम",
+  "newUsernameLabel": "नया उपयोक्तानाम",
+  "removeAttachmentTooltip": "Remove अनुलग्नक",
+  "cancelDeletion": "विलोपन रद्द करें",
+  "cropAvatarTitle": "फसल अवतार",
+  "cropAvatarAction": "फसल",
+  "imageNotFound": "छवि नहीं मिली",
+  "cropFailedWithError": "फसल failed: {error}",
+  "@cropFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file not found"
+      }
+    }
+  },
+  "deleteAccountDialogTitle": "खाता हटाएं?",
+  "deleteAccountAction": "खाता हटाएँ",
+  "postDeletedMessage": "Post हटा दिया गया",
+  "deleteFailedWithError": "failed हटाएं: {error}",
+  "@deleteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "couldNotLoadVideoForEditing": "संपादन के लिए वीडियो लोड नहीं किया जा सका",
+  "viewQuotesAction": "देखेंQuotes",
+  "viewQuoteAction": "देखेंQuote",
+  "quoteActionsTooltip": "Quote क्रियाएं",
+  "chooseCoverTitle": "कवर चुनें",
+  "useDetectedArea": "पता लगाए गए क्षेत्र का उपयोग करें",
+  "adjustOnMap": "मानचित्र पर समायोजित करें",
+  "voiceRecordingComingSoon": "वॉयस रिकॉर्डिंग सुविधा जल्द ही आ रही है!",
+  "gigCurrencyUnavailable": "Gig मुद्रा अभी तक avaiयोग्य नहीं है।",
+  "pleaseAddDescription": "कृपया विवरण जोड़ें",
+  "updateFailedWithError": "अद्यतन failed: {error}",
+  "@updateFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "postUpdatedMessage": "Post सफलतापूर्वक अपडेट किया गया",
+  "exportingVideoPleaseWait": "वीडियो निर्यात किया जा रहा है... कृपया wait",
+  "aiAnalysisRequiredBeforePosting": "इस वीडियो को post करने से पहले AI विश्लेषण आवश्यक है।",
+  "preparingCoverTryAgain": "कवर तैयार किया जा रहा है... एक पल रुकें और again आज़माएं",
+  "selectLocationBeforePosting": "कृपया posting से पहले एक स्थान चुनें।",
+  "preparedVideoNotFound": "तैयार वीडियो नहीं मिला. कृपया again आज़माएँ।",
+  "changeCover": "कवर बदलें",
+  "gigTitleHint": "जैसे. रसोई सिंक प्रतिनिधिair",
+  "gigDescriptionHint": "समस्या का संक्षेप में वर्णन करें",
+  "gigTimelineHint": "जैसे. 2 दिन या 4 घंटे",
+  "cannotRemoveLastClip": "अंतिम क्लिप पुनःmove नहीं किया जा सकता।",
+  "splitPlayheadInsideSegment": "विभाजित करने के लिए चयनित खंड के अंदर Move प्लेहेड।",
+  "trimWithTimelineHandles": "ट्रिम करने के लिए टाइमलाइन पर सफेद हैंडल का उपयोग करें।",
+  "splitComingSoon": "विभाजन जल्द ही आ रहा है",
+  "reorderSingleClipUnavailable": "एकल क्लिप के साथ पुनः क्रमित करना available नहीं है।",
+  "addVideoFirst": "पहले एक वीडियो जोड़ें",
+  "preparing": "तैयारी...",
+  "exitEditorTitle": "संपादक से बाहर निकलें?",
+  "exit": "बाहर निकलें",
+  "videoTooLongTitle": "वीडियो बहुत लंबा है",
+  "maximumOverlayLimitReached": "अधिकतम ओवरले सीमा पूरी हो गई",
+  "comingSoon": "जल्द आ रहा है",
+  "videoEditorTypeSomethingHint": "कुछ टाइप करें...",
+  "videoEditorTrimTitle": "ट्रिम",
+  "videoEditorYourDeviceTitle": "आपका उपकरण",
+  "apply": "आवेदन करें",
+  "gigOfferReceivedTitle": "Gig ऑफर प्राप्त हुआ",
+  "cancelGigReasonHint": "कृपया यहां संक्षेप में अपना कारण बताएं...",
+  "typeMessageHint": "message टाइप करें...",
+  "addCaptionHint": "एक कैप्शन जोड़ें...",
+  "failedToLoadVideoWithError": "Faiने वीडियो लोड करने का नेतृत्व किया: {error}",
+  "@failedToLoadVideoWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "noMedia": "कोई मीडिया नहीं",
+  "discardRecordingTitle": "रिकॉर्डिंग छोड़ें?",
+  "discard": "त्यागें",
+  "failedToOpenFileWithError": "Faiने फ़ाइल खोलने का नेतृत्व किया: {error}",
+  "@failedToOpenFileWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "couldNotPrepareMedia": "मीडिया तैयार नहीं कर सके. कृपया again आज़माएँ।",
+  "failedToOpenGalleryWithError": "Faiने गैलरी खोलने का नेतृत्व किया: {error}",
+  "@failedToOpenGalleryWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "uploadFailedWithError": "अपलोड करें failed: {error}",
+  "@uploadFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file too large"
+      }
+    }
+  },
+  "unsupportedMediaType": "असमर्थित मीडिया प्रकार",
+  "unsupportedFileTypeWithName": "असमर्थित फ़ाइल प्रकार: {fileName}",
+  "@unsupportedFileTypeWithName": {
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "report.pdf"
+      }
+    }
+  },
+  "noGigContextForRating": "rating के लिए कोई gig संदर्भ नहीं मिला",
+  "confirmed": "पुष्टि!",
+  "failedToUpdateLikeWithError": "Faiने इस प्रकार अद्यतन किया: {error}",
+  "@failedToUpdateLikeWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateBookmarkWithError": "Faiने बुकमार्क अपडेट करने का नेतृत्व किया: {error}",
+  "@failedToUpdateBookmarkWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToPostCommentWithError": "Faiके कारण post टिप्पणी आई: {error}",
+  "@failedToPostCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateCommentWithError": "Faiने टिप्पणी अद्यतन करने का नेतृत्व किया: {error}",
+  "@failedToUpdateCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToDeleteCommentWithError": "Faiने टिप्पणी हटाने का नेतृत्व किया: {error}",
+  "@failedToDeleteCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "videoReportedThanks": "वीडियो रिपोर्ट किया गया. धन्यवाद।",
+  "commentReportedThanks": "टिप्पणी रिपोर्ट की गई. धन्यवाद।",
+  "failedToFollowWithError": "Faiने अनुसरण किया: {error}",
+  "@failedToFollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUnfollowWithError": "Faiने अनफ़ॉलो किया: {error}",
+  "@failedToUnfollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "errorNoImagePath": "त्रुटि: कोई छवि पथ नहीं",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "addHashtagsLabel": "हैशटैग जोड़ें",
+  "allReviews": "सभी reviews",
+  "deleteAccountCleanupBody": "आपकी profile, posts, reviews, messages और सहेजी गई गतिविधि छूट अवधि के बाद हटा दी जाएगी।",
+  "deleteAccountCleanupTitle": "क्या डिलीट हो जाता है",
+  "deleteAccountConfirmationMessage": "यह 30 दिन की छूट अवधि के बाद खाता हटाने का शेड्यूल करता है। आप उससे पहले रद्द कर सकते हैं.",
+  "deleteAccountGracePeriodBody": "यदि आप वापस साइन इन करते हैं और विलोपन रद्द करते हैं तो अगले 30 दिनों के लिए आपका खाता बहाल किया जा सकता है।",
+  "deleteAccountGracePeriodTitle": "30 दिन की छूट अवधि",
+  "deleteAccountNewAccountBody": "विलोपन समाप्त होने के बाद, आप उसी फ़ोन नंबर से एक नया ViHi खाता बना सकते हैं।",
+  "deleteAccountNewAccountTitle": "फिर से शुरू",
+  "deleteAccountScheduling": "हटाने का शेड्यूल किया जा रहा है...",
+  "deleteAccountSignInAgain": "कृपया अपना खाता हटाने के लिए पुनः साइन इन करें।",
+  "deleteAccountStartError": "खाता हटाना प्रारंभ करने में असमर्थ. कृपया पुन: प्रयास करें।",
+  "deleteAccountWarningBody": "यह कार्रवाई छूट अवधि के बाद आपके खाते को हटा देगी. आप विलोपन पूरा होने से पहले उसे रद्द कर सकते हैं.",
+  "deleteAccountWarningTitle": "हटाने से पहले",
+  "descriptionLabel": "विवरण",
+  "descriptionMaxLengthError": "विवरण {maxLength} वर्ण या उससे कम होना चाहिए.",
+  "@descriptionMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "2200"
+      }
+    }
+  },
+  "editGigPost": "gig post संपादित करें",
+  "estimatedDurationLabel": "अनुमानित अवधि",
+  "generatedWithAi": "AI के साथ उत्पन्न हुआ",
+  "gigCurrencyCodeInvalid": "इस gig के लिए एक मुद्रा चुनें।",
+  "gigEstimatedAmountInvalid": "इस gig के लिए एक वैध अनुमानित राशि दर्ज करें।",
+  "gigEstimatedDurationMaxLengthError": "अनुमानित अवधि {maxLength} वर्ण या उससे कम होनी चाहिए.",
+  "@gigEstimatedDurationMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "gigTitleLabel": "gig शीर्षक",
+  "gigTitleMaxLengthError": "gig शीर्षक {maxLength} वर्ण या उससे कम होना चाहिए।",
+  "@gigTitleMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "gigTypeLabel": "gig प्रकार",
+  "gigTypeRequired": "gig प्रकार चुनें.",
+  "hashtagMaxCountError": "{maxCount} हैशटैग तक जोड़ें।",
+  "@hashtagMaxCountError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "hashtagMaxLengthError": "प्रत्येक हैशटैग में {maxLength} अक्षर या उससे कम होना चाहिए।",
+  "@hashtagMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "highPriority": "उच्च प्राथमिकता",
+  "hybrid": "हाइब्रिड",
+  "newGigPost": "नया gig post",
+  "onsite": "साइट पर",
+  "phoneEnterDigitRange": "{minLength}-{maxLength} अंक दर्ज करें",
+  "@phoneEnterDigitRange": {
+    "placeholders": {
+      "minLength": {
+        "type": "int",
+        "example": "8"
+      },
+      "maxLength": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterDigits": "{count} अंक दर्ज करें",
+  "@phoneEnterDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterMobileNumber": "अपना मोबाइल संख्या दर्ज करे",
+  "pleaseAddGigTitle": "कृपया एक gig शीर्षक जोड़ें।",
+  "postDurationOverLimit": "यह post अवधि सीमा से अधिक {duration} है।",
+  "@postDurationOverLimit": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "profileNoGigsDoneSubtitle": "पूर्ण gig posts यहां दिखाई देगा।",
+  "profileNoGigsDoneTitle": "अभी तक कोई gigs पूरा नहीं हुआ",
+  "profileNoGigsPostedSubtitle": "प्रकाशित gig posts यहां दिखाई देगा।",
+  "profileNoGigsPostedTitle": "अभी तक कोई gig posts नहीं है",
+  "profileNoSavedVideosSubtitle": "आपके द्वारा सहेजे गए वीडियो यहां दिखाई देंगे.",
+  "profileNoSavedVideosTitle": "अभी तक कोई सहेजा गया वीडियो नहीं",
+  "profileNoVideosSubtitle": "इस profile के posts यहां दिखाई देंगे।",
+  "profileNoVideosTitle": "अभी तक कोई वीडियो नहीं",
+  "ratingSummaryLoadError": "rating सारांश लोड करने में असमर्थ.",
+  "recordOwnNarration": "अपना स्वयं का कथन रिकॉर्ड करें",
+  "regular": "नियमित",
+  "reviewDeleteFailed": "review को हटाया नहीं जा सका. कृपया पुन: प्रयास करें।",
+  "reviewDeleteMessage": "यह review स्थायी रूप से हटा दिया जाएगा.",
+  "signOut": "साइन आउट",
+  "signingOut": "साइन आउट हो रहा है...",
+  "thisPost": "यह post",
+  "thisPostUpdate": "यह post अद्यतन",
+  "usingLocation": "{label} का उपयोग करना",
+  "@usingLocation": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "locationDetectAreaForContext": "हमें {contextLabel} के लिए एक क्षेत्र का पता लगाने की आवश्यकता है।",
+  "@locationDetectAreaForContext": {
+    "placeholders": {
+      "contextLabel": {
+        "type": "String",
+        "example": "this post"
+      }
+    }
+  },
+  "locatingYourArea": "आपके क्षेत्र का पता लगाया जा रहा है...",
+  "addLocation": "स्थान जोड़ना",
+  "detectedAreaOldHelper": "पता चला क्षेत्र थोड़ा पुराना है। आप इसे मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं.",
+  "locationBroadHelper": "स्थान व्यापक हो सकता है. आप इस क्षेत्र को मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं।",
+  "detectedAreaLabel": "पता लगाया गया क्षेत्र",
+  "detectedAreaOldTitle": "पता चला क्षेत्र थोड़ा पुराना है",
+  "locationMayBeBroadTitle": "स्थान व्यापक हो सकता है",
+  "detectedAreaOldMessage": "हमें {label} मिला, लेकिन स्थान निर्धारण थोड़ा पुराना है। आप इसे मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं.",
+  "@detectedAreaOldMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateRadius": "लगभग। {radius} त्रिज्या",
+  "@approximateRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "String",
+        "example": "500 m"
+      }
+    }
+  },
+  "locationMayBeBroadMessage": "हमने {label} का पता लगाया, लेकिन स्थान अभी भी थोड़ा विस्तृत है। आप इस क्षेत्र को मानचित्र पर रख सकते हैं या परिष्कृत कर सकते हैं।",
+  "@locationMayBeBroadMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateLocationWarning": "आपका फ़ोन वर्तमान में अनुमानित स्थान साझा कर रहा है, इसलिए यह क्षेत्र सामान्य से अधिक व्यापक हो सकता है।",
+  "bestQuoteAmount": "सर्वश्रेष्ठ quote: {amount}",
+  "@bestQuoteAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "completedGigsCount": "{count} gigs पूरा हुआ",
+  "@completedGigsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "uploadFailed": "अपलोड विफल रहा",
+  "confirmContinueMessage": "क्या आप जारी रखना चाहते हैं?",
+  "notNow": "अभी नहीं",
+  "cancelGigQuestion": "आप यह gig क्यों रद्द कर रहे हैं?",
+  "keepGig": "gig रखें",
+  "cancelGigOtherReason": "अन्य कारण",
+  "cancelGigReasonResolved": "समस्या हल हो गई / gig की अब आवश्यकता नहीं है",
+  "cancelGigReasonProviderElsewhere": "कहीं और एक सेवा प्रदाता मिला",
+  "cancelGigReasonProviderNotResponding": "प्रदाता जवाब नहीं दे रहा है",
+  "cancelGigReasonProviderLate": "प्रदाता देर से/विलंबित है",
+  "cancelGigReasonPlansChanged": "योजनाओं में बदलाव",
+  "cancelGigReasonBudgetIssue": "कीमत या बजट का मुद्दा",
+  "discardRecordingMessage": "आपकी वर्तमान रिकॉर्डिंग हटा दी जाएगी और भेजी नहीं जाएगी.",
+  "gigOfferReceivedMessage": "आपको \"{gigTitle}\" के लिए gig ऑफर प्राप्त हुआ है।\nबजट: {budget}\n\nक्या आप यह प्रस्ताव स्वीकार करना चाहते हैं?",
+  "@gigOfferReceivedMessage": {
+    "placeholders": {
+      "gigTitle": {
+        "type": "String",
+        "example": "Fix kitchen sink"
+      },
+      "budget": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "exitEditorProcessingMessage": "प्रसंस्करण प्रगति पर है. यदि आप अभी छोड़ते हैं, तो निर्यात रुक जाएगा और परिवर्तन खारिज कर दिए जाएंगे।",
+  "exitEditorDiscardMessage": "यदि आप अभी छोड़ते हैं, तो आपके संपादक परिवर्तन खारिज कर दिए जाएंगे।",
+  "videoTooLongMessage": "आपका वीडियो {seconds} सेकंड से अधिक लंबा है। जारी रखने के लिए कृपया इसे ट्रिम करें।",
+  "@videoTooLongMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "videoEditorDragHandlesSubtitle": "टाइमलाइन पर हैंडल खींचें",
+  "textStylePresetNone": "कोई नहीं",
+  "textStylePresetHardShadow": "कठोर छाया",
+  "textStylePresetNeon": "नियोन",
+  "textStylePresetShimmer": "टिमटिमाना",
+  "textStylePresetHalo": "हेलो",
+  "textStylePresetBlockOffset": "ब्लॉक ऑफसेट",
+  "filterPresetNone": "कोई नहीं",
+  "filterPresetVintage": "विंटेज",
+  "filterPresetBlackAndWhite": "B&W",
+  "filterPresetVivid": "चमकदार",
+  "filterPresetWarm": "वार्म",
+  "filterPresetCool": "कूल",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@quoteDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingIntroHireTitle": "किराये पर भरोसा किया\nपेशेवर",
+  "onboardingIntroHireSubtitle": "किसी सेवा को स्वीकार करने से पहले प्रोफ़ाइल, ratings और reviews की जाँच करें।",
+  "onboardingIntroPayTitle": "उसके बाद ही भुगतान करें\nसमापन",
+  "onboardingIntroPaySubtitle": "सेवा पूरी होने के बाद ही पैसे ट्रांसफर करें।",
+  "onboardingIntroOtpTitle": "अपना OTP रखें\nसुरक्षित",
+  "onboardingIntroOtpSubtitle": "सेवा पूरी होने के बाद ही अपने OTP को पेशेवर के साथ साझा करें।",
+  "splashHeroTitle": "कोई कार्य मिला?\nएक वीडियो शूट करें",
+  "splashStartupSlowTitle": "ViHi को प्रारंभ होने में बहुत अधिक समय लग रहा है",
+  "splashStartupSlowMessage": "अपने इंटरनेट कनेक्शन की जाँच करें और पुन: प्रयास करें। यदि यह अभी भी अटका हुआ है, तो ऐप को बंद करें और दोबारा खोलें।",
+  "closeApp": "ऐप बंद करें",
+  "loading": "लोड हो रहा है",
+  "chatUploadStartFailed": "अपलोड प्रारंभ नहीं हो सका. कृपया ऐप खुला रखें और पुनः प्रयास करें।",
+  "chooseDocument": "दस्तावेज़ चुनें",
+  "chooseFromFiles": "फ़ाइलों में से चुनें",
+  "choosePhotoOrVideo": "फ़ोटो या वीडियो चुनें",
+  "messageSendFailed": "Message भेजने में विफल रहा",
+  "gigContextUnavailable": "gig संदर्भ अनुपलब्ध है",
+  "startConversation": "एक बातचीत शुरू",
+  "unreadMessages": "अपठित messages",
+  "sendingMediaProgress": "{total} का {current} भेजा जा रहा है",
+  "@sendingMediaProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "quickChatTitle": "त्वरित chat",
+  "quickChatReachedLocation": "मैं स्थान पर पहुंच गया हूं",
+  "quickChatWhenShouldArrive": "मुझे कब पहुंचना चाहिए?",
+  "quickChatShareExactAddress": "कृपया सटीक पता साझा करें",
+  "quickChatCanYouFixSink": "क्या आप मेरा सिंक ठीक कर सकते हैं?",
+  "quickChatCanYouComeTomorrow": "क्या आप कल आ सकते हैं?",
+  "quickChatSimilarWorkBefore": "क्या आपने पहले भी ऐसा ही काम किया है?",
+  "sendCurrentLocation": "वर्तमान स्थान भेजें",
+  "scheduleTiming": "समय निर्धारित करें",
+  "gigInProgress": "gig प्रगति पर है",
+  "gigStartPending": "gig प्रारंभ लंबित है",
+  "chatBannerDetailsUnavailable": "विवरण उपलब्ध नहीं है",
+  "view": "देखना",
+  "connectionRequestMessage": "आप और यह उपयोगकर्ता प्लेटफ़ॉर्म पर किसी सक्रिय gig के माध्यम से जुड़े नहीं हैं।",
+  "allow": "अनुमति दें",
+  "scheduledArrival": "अनुसूचित आगमन",
+  "yesConfirm": "हाँ, पुष्टि करें",
+  "changeTime": "समय परिवर्तन करें",
+  "selectDateTime": "दिनांक और समय चुनें",
+  "scheduleDialogSubtitle": "gig के लिए उपयुक्त समय और तारीख चुनें",
+  "date": "तारीख",
+  "time": "समय",
+  "setScheduleAction": "तय करना",
+  "openCamera": "कैमरा खोलें",
+  "location": "जगह",
+  "file": "फ़ाइल",
+  "editVideoLabel": "वीडियो संपादित करें",
+  "exportingYourVideo": "आपका वीडियो निर्यात किया जा रहा है...",
+  "waitingForExport": "निर्यात की प्रतीक्षा में...",
+  "couldNotPrepareVideoRetry": "यह वीडियो तैयार नहीं किया जा सका. कृपया वापस जाएँ और पुनः प्रयास करें।",
+  "locationDetectAreaAdjustOnMap": "हम आपके क्षेत्र का पता नहीं लगा सके. कृपया इसे मानचित्र पर समायोजित करें.",
+  "couldNotStartKeepAppOpen": "प्रारंभ नहीं हो सका. कृपया ऐप खुला रखें और पुनः प्रयास करें।",
+  "couldNotFinishPreparingVideoTryAgain": "हम आपका वीडियो तैयार नहीं कर सके. कृपया पुन: प्रयास करें।",
+  "aiErrorTitle": "हमने एक टक्कर मारी",
+  "aiErrorSubtitle": "आपका वीडियो सुरक्षित है. जब आप तैयार हों तो पुनः प्रयास करें.",
+  "aiErrorOverlayReady": "तैयार जब आप हैं",
+  "aiErrorOverlaySubtitle": "हम यहां से आगे बढ़ सकते हैं.",
+  "aiErrorTipTitle": "अभी तक कुछ भी पोस्ट नहीं किया गया है.",
+  "aiErrorTipBody": "आप अपने वीडियो को संपादित करने के लिए पुनः प्रयास कर सकते हैं या वापस जा सकते हैं।",
+  "aiRetryingTitle": "एक स्पष्ट क्षण ढूँढना",
+  "aiRetryingSubtitle": "हम स्वचालित रूप से चलते रहेंगे.",
+  "aiRetryOverlayFinding": "एक स्पष्ट क्षण ढूँढना...",
+  "aiRetryOverlayKeepingReady": "अपना वीडियो तैयार रखें...",
+  "aiRetryOverlayAlmostBack": "लगभग पटरी पर वापस...",
+  "aiRetryOverlaySubtitle": "यह आमतौर पर कुछ ही सेकंड में साफ़ हो जाता है।",
+  "aiRetryTipTitle": "पुनः आरंभ करने की कोई आवश्यकता नहीं है.",
+  "aiRetryTipBody": "ऐप खुला रखें और हम आपके लिए जारी रखेंगे।",
+  "aiGigTitle": "अपने कार्य को समझना",
+  "aiGigSubtitleExporting": "हम आपका वीडियो तैयार कर रहे हैं ताकि हम काम को स्पष्ट रूप से समझ सकें।",
+  "aiGigSubtitleAnalysing": "हम विवरण देख रहे हैं ताकि आपके gig का वर्णन करना आसान हो।",
+  "aiGigOverlayUnderstanding": "अपने कार्य को समझना...",
+  "aiGigOverlaySpottingDetails": "स्पॉटिंग सेवा विवरण...",
+  "aiGigOverlayPreparingDraft": "एक स्पष्ट gig ड्राफ्ट तैयार किया जा रहा है...",
+  "aiGigOverlayCheckingContext": "उपयोगी सेवा संदर्भ की जाँच की जा रही है...",
+  "aiAnalysisMayTakeMoments": "इसमें कुछ क्षण लग सकते हैं।",
+  "aiGigTipTitle": "युक्ति: स्पष्ट विवरण मदद करते हैं।",
+  "aiGigTipBody": "हम एक शीर्षक, विवरण और उपयोगी सेवा जानकारी सुझाएंगे।",
+  "aiPostTitle": "आपका post तैयार हो रहा है",
+  "aiPostSubtitleExporting": "हम स्मार्ट सुझावों के लिए आपका वीडियो तैयार कर रहे हैं।",
+  "aiPostSubtitleAnalysing": "हम कैप्शन, विषय और ऑडियो विवरण सुझाने के लिए आपका वीडियो पढ़ रहे हैं।",
+  "aiPostOverlayReadingScene": "दृश्य पढ़ रहा हूँ...",
+  "aiPostOverlayCaptionIdeas": "कैप्शन विचार ढूंढे जा रहे हैं...",
+  "aiPostOverlayListeningSpeech": "भाषण सुन रहा हूँ...",
+  "aiPostOverlayPickingTags": "उपयोगी टैग चुनना...",
+  "aiPostTipTitle": "युक्ति: बेहतर संदर्भ, बेहतर post।",
+  "aiPostTipBody": "हम कैप्शन विचारों, विषयों और भाषा संकेतों में मदद करेंगे।",
+  "doNotCloseAppTitle": "कृपया ऐप बंद न करें",
+  "doNotCloseAppSubtitle": "ऐप बंद करने से यह चरण रुक सकता है.",
+  "postAction": "Post",
+  "publicPostsCount": "{count} सार्वजनिक posts",
+  "@publicPostsCount": {
+    "description": "Count label for public posts using a hashtag.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "aiSuggestionsApplied": "AI सुझाव लागू किये गये। आप पोस्ट करने से पहले सब कुछ संपादित कर सकते हैं.",
+  "aiPreparingGigPostSuggestions": "AI इस gig post के लिए सुझाव तैयार कर रहा है।",
+  "aiPreparingPostSuggestions": "AI इस post के लिए सुझाव तैयार कर रहा है।",
+  "aiAnalysed": "AI का विश्लेषण किया गया",
+  "estimatedAmountLabel": "अनुमानित राशि",
+  "aiSuggestsAmount": "AI {amount} का सुझाव देता है",
+  "@aiSuggestsAmount": {
+    "description": "AI suggested amount label. Amount includes currency formatting.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "chooseUrgency": "तात्कालिकता चुनें",
+  "couldNotResolveMentions": "हल नहीं किया जा सका: {mentions}",
+  "@couldNotResolveMentions": {
+    "description": "Validation message for unresolved @mention handles.",
+    "placeholders": {
+      "mentions": {
+        "type": "String",
+        "example": "@alex, @sam"
+      }
+    }
+  },
+  "mentionMaxCountError": "आप अधिकतम {count} लोगों का उल्लेख कर सकते हैं.",
+  "@mentionMaxCountError": {
+    "description": "Validation message for mention count limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "couldNotVerifyVideoLength": "वीडियो की लंबाई सत्यापित नहीं की जा सकी. कृपया संपादक को पुनः खोलें और पुनः प्रयास करें।",
+  "backToEditorTitle": "संपादक के पास वापस जाएँ?",
+  "backToEditorPreparingMessage": "आपका वीडियो अभी भी तैयार किया जा रहा है. यदि आप अभी वापस जाते हैं, तो हम इस चरण को रोक देंगे और आपको पोस्ट करने से पहले वीडियो फिर से तैयार करना होगा।",
+  "backToEditorExportErrorMessage": "वीडियो की तैयारी पूरी नहीं हुई. आप यहां रुक सकते हैं और पुनः प्रयास कर सकते हैं, या अपना वीडियो संपादित करने के लिए वापस जा सकते हैं।",
+  "backToEditorReadyMessage": "आपका वीडियो पोस्ट करने के लिए तैयार है. वापस जाने पर यह तैयार संस्करण खारिज हो जाएगा, इसलिए आपको संपादन के बाद इसे फिर से तैयार करना होगा।",
+  "backToEditorNotReadyMessage": "आपका वीडियो अभी तैयार नहीं है. वापस जाने पर आप संपादक के पास वापस आ जायेंगे और पोस्ट करने से पहले आपको इसे दोबारा तैयार करना होगा।",
+  "stayHere": "यहाँ रहें",
+  "stopAndGoBack": "रुको और वापस जाओ",
+  "keepEditingPost": "post का संपादन जारी रखें",
+  "couldNotLoadConversations": "बातचीत लोड नहीं की जा सकी",
+  "gigCreatedSuccessfully": "Gig सफलतापूर्वक बनाया गया.",
+  "gigCreationRetryFailed": "gig निर्माण का पुनः प्रयास करने में विफल।",
+  "unableToLoadSharedVideos": "अधिक साझा किए गए वीडियो लोड करने में असमर्थ",
+  "sharedListSyncFailed": "साझा सूची समन्वयन विफल",
+  "trendingHashtags": "ट्रेंडिंग हैशटैग",
+  "trendingSearches": "रुझान वाली खोजें",
+  "tryDifferentSearchTerm": "कोई भिन्न खोज शब्द आज़माएँ.",
+  "useDeviceLocation": "अपने डिवाइस स्थान का उपयोग करें",
+  "noNearbyPlacesFound": "आस-पास कोई स्थान नहीं मिला",
+  "tryMovingMapOrSearchArea": "मानचित्र को स्थानांतरित करने या किसी भिन्न क्षेत्र को खोजने का प्रयास करें।",
+  "selected": "चयनित",
+  "googleMapsNotConfigured": "Google Maps कॉन्फ़िगर नहीं है.",
+  "googleMapsConfigInstructions": "Add a Google Maps API key and rebuild the app.\n\nAndroid: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\niOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.",
+  "musicLibraryTitle": "संगीत पुस्तकालय",
+  "useAction": "उपयोग",
+  "mediaPickerNoAlbumsMessage": "आपके डिवाइस के एल्बम यहां दिखाई देंगे.",
+  "textTool": "मूलपाठ",
+  "editTool": "संपादन करना",
+  "audioTool": "ऑडियो",
+  "filterTool": "फ़िल्टर",
+  "addClipsTool": "क्लिप जोड़ें",
+  "close": "बंद करना",
+  "quoteSentTitle": "आपका quote भेज दिया गया है!",
+  "quoteSentMessage": "इस gig के लिए आपका {amount} का quote {recipientName} को भेज दिया गया है।",
+  "@quoteSentMessage": {
+    "description": "Confirmation that a quote was sent.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      },
+      "recipientName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "seePost": "post देखें",
+  "confirmYourQuote": "अपने quote की पुष्टि करें",
+  "quoteConfirmPrefix": "क्या आप वाकई quote सबमिट करना चाहते हैं?",
+  "quoteConfirmSuffix": "इस gig के लिए?",
+  "whatHappensNext": "आगे क्या होता है?",
+  "reportReviewStep": "हमारी टीम reviews आपकी रिपोर्ट",
+  "reportActionStep": "जरूरत पड़ने पर कार्रवाई की जाती है",
+  "linkNotFound": "लिंक नहीं मिला",
+  "reviewSubmittedTitle": "review प्रस्तुत किया गया!",
+  "reviewSubmittedMessage": "आपकी प्रतिक्रिया के लिए धन्यवाद. यह दूसरों को बेहतर चुनने में मदद करता है।",
+  "submittedStatus": "प्रस्तुत किया गया",
+  "noPeopleFound": "कोई लोग नहीं मिले",
+  "tryDifferentNameOrUsername": "कोई भिन्न नाम या उपयोक्तानाम आज़माएँ.",
+  "accountDeletionPendingTitle": "खाता हटाना लंबित है",
+  "accountDeletionPendingMessage": "आपका खाता {date} पर स्थायी विलोपन के लिए निर्धारित है। इस छूट अवधि के दौरान सामान्य ऐप एक्सेस रोक दिया जाता है।",
+  "@accountDeletionPendingMessage": {
+    "description": "Account deletion pending message with scheduled deletion date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "noBlockedAccounts": "कोई अवरुद्ध खाता नहीं",
+  "noBlockedAccountsMessage": "आपके द्वारा ब्लॉक किए गए खाते यहां दिखाई देंगे.",
+  "viewDetails": "विवरण देखें",
+  "quotesPlacedEmptyMessage": "आपने अभी तक कोई quotes नहीं डाला है. gigs का अन्वेषण करें और उद्धरण देना शुरू करें!",
+  "chatWithUser": "{userName} के साथ Chat",
+  "@chatWithUser": {
+    "description": "Button label to chat with a named user.",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "ratingsReviewsSummary": "{totalRatings} ratings और {totalReviews} reviews पर आधारित",
+  "@ratingsReviewsSummary": {
+    "description": "Ratings and reviews count summary.",
+    "placeholders": {
+      "totalRatings": {
+        "type": "int",
+        "example": "12"
+      },
+      "totalReviews": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "changeUsername": "उपयोक्तानाम बदलें",
+  "usernameChangeLimitMessage": "आप अपना उपयोगकर्ता नाम हर 30 दिनों में केवल एक बार बदल सकते हैं।",
+  "nextUsernameChangeAllowed": "अगले परिवर्तन की अनुमति: {date}",
+  "@nextUsernameChangeAllowed": {
+    "description": "Date when username can be changed again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "profileNotFound": "Profile नहीं मिला",
+  "quotesReceived": "Quotes प्राप्त हुआ",
+  "quotesPlaced": "Quotes रखा गया",
+  "noReceivedQuotesYet": "अभी तक कोई quotes प्राप्त नहीं हुआ",
+  "quotesFromProfessionalsMessage": "जब पेशेवर लोग आएंगे तो Quotes उन्हें यहां दिखाई देगा।",
+  "unableToLoadGig": "gig लोड करने में असमर्थ",
+  "sortByNewest": "क्रमबद्ध करें: नवीनतम",
+  "noActiveQuotesYet": "अभी तक कोई सक्रिय quotes नहीं है",
+  "couldNotOpenEditor": "संपादक नहीं खुल सका. कृपया फिर से एक वीडियो चुनें.",
+  "couldNotOpenPostDetails": "post विवरण नहीं खुल सका. कृपया पुन: प्रयास करें।",
+  "reportReviewSubtitle": "हमें बताएं कि {reviewerName} के review के बारे में क्या गलत लगता है।",
+  "@reportReviewSubtitle": {
+    "description": "Subtitle for reporting a review.",
+    "placeholders": {
+      "reviewerName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "addCommentHint": "एक टिप्पणी जोड़ने...",
+  "startConversationFirstComment": "पहली टिप्पणी छोड़कर बातचीत शुरू करें।",
+  "videoPlayerNoVideosTitle": "अभी तक कोई वीडियो नहीं",
+  "videoPlayerNoVideosMessage": "बाद में वापस जाँचें या लोगों का posts देखने के लिए उन्हें फ़ॉलो करें।",
+  "videoPlayerFeedLoadErrorTitle": "feed लोड नहीं हो सका",
+  "findingMoreVideos": "और अधिक वीडियो ढूंढ रहे हैं...",
+  "postingToUser": "@{username} पर पोस्ट किया जा रहा है",
+  "@postingToUser": {
+    "description": "Posting progress text with username.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "aarav"
+      }
+    }
+  },
+  "replaceVideo": "video बदलें",
+  "trimBeforeAddingClip": "दूसरी क्लिप जोड़ने से पहले 60s को ट्रिम करें।",
+  "videoLimitReachedAddClip": "आप 60s सीमा तक पहुंच गए हैं। अन्य क्लिप जोड़ने के लिए ट्रिम करें या हटाएँ।",
+  "editClips": "क्लिप संपादित करें",
+  "exploreAudio": "ऑडियो का अन्वेषण करें",
+  "tapToBrowse": "ब्राउज़ करने के लिए टैप करें",
+  "swipeUpToEdit": "संपादित करने के लिए ऊपर की ओर स्वाइप करें",
+  "timelineTrimHint": "ट्रिम करने के लिए ट्रैक पर टैप करें। ज़ूम करने के लिए पिंच करें.",
+  "voiceoverTool": "पार्श्व स्वर",
+  "dragToReorder": "पुन: व्यवस्थित करने के लिए खींचें",
+  "addVoiceover": "voiceover जोड़ें",
+  "addText": "लेख जोड़ें",
+  "noVideo": "कोई video नहीं",
+  "filtersTool": "फिल्टर",
+  "browseRoyaltyFreeTracks": "रॉयल्टी-मुक्त ट्रैक ब्राउज़ करें",
+  "recordVoiceover": "रिकॉर्ड voiceover",
+  "pickFromDeviceGallery": "डिवाइस गैलरी से चुनें",
+  "redo": "फिर से करना",
+  "useRecording": "रिकॉर्डिंग का प्रयोग करें",
+  "adjust": "समायोजित करना",
+  "brightness": "चमक",
+  "contrast": "अंतर",
+  "addTool": "जोड़ना",
+  "stickersTool": "स्टिकर",
+  "reorderTool": "पुन: व्यवस्थित करें",
+  "captionsTool": "कैप्शन",
+  "drawTool": "खींचना",
+  "adjustTool": "समायोजित करना",
+  "linksTool": "लिंक",
+  "delete": "मिटाना",
+  "cropTool": "काटना",
+  "splitTool": "विभाजित करना",
+  "replaceTool": "प्रतिस्थापित करें",
+  "currentLocationSection": "वर्तमान स्थान",
+  "defaultAddress": "डिफ़ॉल्ट पता",
+  "workRadiusSection": "कार्य त्रिज्या",
+  "savedAddressesSection": "सहेजे गए पते",
+  "addNew": "नया जोड़ो",
+  "work": "काम"
 }

@@ -10,17 +10,17 @@
   "back": "ಹಿಂದಕ್ಕೆ",
   "search": "ಹುಡುಕಿ",
   "home": "ಹೋಮ್",
-  "discover": "ಕಂಡುಹಿಡಿಯಿರಿ",
+  "discover": "Discover",
   "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
   "chooseLanguageTitle": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು\nಆಯ್ಕೆಮಾಡಿ",
   "chooseLanguageSubtitle": "ಮುಂದುವರಿಯಲು ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಇದು ಅಪ್ಲಿಕೇಶನ್ ವಿಷಯವನ್ನು ನವೀಕರಿಸುತ್ತದೆ.",
   "searchLanguage": "ಭಾಷೆಯನ್ನು ಹುಡುಕಿ",
   "phoneScreenTitle": "ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು\nನಮೂದಿಸಿ",
-  "phoneScreenSubtitle": "ನಾವು ನಿಮಗೆ ಪರಿಶೀಲನಾ ಕೋಡ್ ಅನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ",
+  "phoneScreenSubtitle": "ನಾವು ನಿಮಗೆ ಪರಿಶೀಲನೆಯನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ code",
   "otpTitle": "OTP ನಮೂದಿಸಿ",
-  "otpSubtitle": "ನಿಮ್ಮ ಫೋನ್‌ಗೆ 6 ಅಂಕಿಯ ಕೋಡ್ ಬಂದಿದೆ",
-  "resendCode": "ಕೋಡ್ ಅನ್ನು ಮತ್ತೆ ಕಳುಹಿಸಿ",
-  "resendCodeIn": "{seconds} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಕೋಡ್ ಅನ್ನು ಮತ್ತೆ ಕಳುಹಿಸಿ",
+  "otpSubtitle": "ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ನೀವು 6 ಅಂಕಿಯ code ಅನ್ನು ಸ್ವೀಕರಿಸಿದ್ದೀರಿ",
+  "resendCode": "Code ಮರುಕಳುಹಿಸಿ",
+  "resendCodeIn": "{seconds}s ನಲ್ಲಿ code ಅನ್ನು ಮರುಕಳುಹಿಸಿ",
   "@resendCodeIn": {
     "placeholders": {
       "seconds": {
@@ -28,7 +28,7 @@
       }
     }
   },
-  "didNotReceiveCode": "ಕೋಡ್ ಸ್ವೀಕರಿಸಿಲ್ಲವೇ?",
+  "didNotReceiveCode": "code ಸ್ವೀಕರಿಸಲಿಲ್ಲವೇ?",
   "splashTitle": "ViHi ಗೆ ಸುಸ್ವಾಗತ",
   "splashSubtitle": "ಸಂಪರ್ಕಿಸಿ, ಹಂಚಿಕೊಳ್ಳಿ, ಸ್ಫೂರ್ತಿ ಪಡೆಯಿರಿ",
   "getStarted": "ಪ್ರಾರಂಭಿಸಿ",
@@ -37,13 +37,13 @@
   "firstName": "ಮೊದಲ ಹೆಸರು",
   "lastName": "ಕೊನೆಯ ಹೆಸರು",
   "onboardingDobTitle": "ನಿಮ್ಮ ಜನ್ಮದಿನ ಯಾವಾಗ?",
-  "onboardingDobSubtitle": "ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.",
-  "minimumAgeRequirement": "You must be at least 18 to use ViHi.",
+  "onboardingDobSubtitle": "18+ ಅವಶ್ಯಕತೆಗಳನ್ನು ನೀವು ಪೂರೈಸಿರುವಿರಿ ಮತ್ತು ನಿಮ್ಮ ಅನುಭವವನ್ನು ವೈಯಕ್ತೀಕರಿಸಲು ViHi ನಿಮ್ಮ birthday ಅನ್ನು ಬಳಸುತ್ತದೆ.",
+  "minimumAgeRequirement": "ViHi ಬಳಸಲು ನೀವು ಕನಿಷ್ಟ 18 ವರ್ಷ ವಯಸ್ಸಿನವರಾಗಿರಬೇಕು.",
   "selectDate": "ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-  "onboardingProfileTitle": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಹೊಂದಿಸಿ",
-  "onboardingProfileSubtitle": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಫೋಟೋ ಮತ್ತು ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಸೇರಿಸಿ",
+  "onboardingProfileTitle": "ನಿಮ್ಮ profile ಹೊಂದಿಸಿ",
+  "onboardingProfileSubtitle": "ನಿಮ್ಮ profile ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಫೋಟೋ ಮತ್ತು ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಸೇರಿಸಿ",
   "username": "ಬಳಕೆದಾರ ಹೆಸರು",
-  "usernameAvailable": "ಬಳಕೆದಾರ ಹೆಸರು ಲಭ್ಯವಿದೆ",
+  "usernameAvailable": "ಬಳಕೆದಾರಹೆಸರು available ಆಗಿದೆ",
   "usernameTaken": "ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಈಗಾಗಲೇ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ",
   "addPhoto": "ಫೋಟೋ ಸೇರಿಸಿ",
   "changePhoto": "ಫೋಟೋ ಬದಲಾಯಿಸಿ",
@@ -60,11 +60,11 @@
   "onboardingFollowSubtitle": "ಪ್ರಾರಂಭಿಸಲು ಕೆಲವು ಖಾತೆಗಳನ್ನು ಫಾಲೋ ಮಾಡಿ",
   "follow": "ಫಾಲೋ ಮಾಡಿ",
   "following": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
-  "profileTitle": "ಪ್ರೊಫೈಲ್",
+  "profileTitle": "Profile",
   "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-  "gigRadius": "ಗಿಗ್ ವ್ಯಾಪ್ತಿ",
-  "showOnlyNearbyGigs": "ಹತ್ತಿರದ ಗಿಗ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಿ",
-  "gigRadiusPreferenceSubtitle": "ವೇಗವಾದ ಪ್ರಯಾಣಕ್ಕಾಗಿ ನಿಮ್ಮ ಕೆಲಸ ಹುಡುಕಾಟವನ್ನು ಹತ್ತಿರದ ಪ್ರದೇಶಕ್ಕೆ ಮಿತಿ ಮಾಡುತ್ತದೆ.",
+  "gigRadius": "Gig ತ್ರಿಜ್ಯ",
+  "showOnlyNearbyGigs": "ಹತ್ತಿರದ gigs ಮಾತ್ರ ತೋರಿಸಿ",
+  "gigRadiusPreferenceSubtitle": "ವೇಗದ ಪ್ರಯಾಣಕ್ಕಾಗಿ ನಿಮ್ಮ ಕೆಲಸವನ್ನು discovery ಅನ್ನು ತಕ್ಷಣದ ಸ್ಥಳೀಯ ಪ್ರದೇಶಕ್ಕೆ ಮಿತಿಗೊಳಿಸುತ್ತದೆ.",
   "gigRadiusValue": "{value} ಕಿಮೀ",
   "@gigRadiusValue": {
     "placeholders": {
@@ -81,7 +81,7 @@
   "captionSizeMedium": "ಮಧ್ಯಮ",
   "captionSizeLarge": "ದೊಡ್ಡದು",
   "captionSizeExtraLarge": "ತುಂಬಾ ದೊಡ್ಡದು",
-  "captionPreview": "ಕ್ಯಾಪ್ಷನ್ ಪೂರ್ವವೀಕ್ಷಣೆ",
+  "captionPreview": "ಶೀರ್ಷಿಕೆ preview",
   "captionsPreparingTitle": "ಕ್ಯಾಪ್ಷನ್‌ಗಳು ಸಿದ್ಧವಾಗುತ್ತಿವೆ",
   "captionsPreparingMessage": "ಕ್ಯಾಪ್ಷನ್‌ಗಳು ಸಿದ್ಧವಾದ ತಕ್ಷಣ ಆಯ್ಕೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
   "helpSupport": "ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ",
@@ -92,34 +92,34 @@
   "logoutConfirmMessage": "ನೀವು ಖಚಿತವಾಗಿ ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಬಯಸುವಿರಾ?",
   "feedForYou": "ನಿಮಗಾಗಿ",
   "feedFollowing": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
-  "feedGigs": "ಕೆಲಸಗಳು",
-  "quote": "ಬಿಡ್",
-  "errorGeneric": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "feedGigs": "Gigs",
+  "quote": "Quote",
+  "errorGeneric": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
   "errorNetwork": "ಸಂಪರ್ಕ ದೋಷ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
   "offlineBannerMessage": "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ. ಕೆಲವು ವೈಶಿಷ್ಟ್ಯಗಳು ಸೀಮಿತವಾಗಿರಬಹುದು.",
-  "errorInvalidOtp": "ಅಮಾನ್ಯವಾದ OTP. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "errorInvalidOtp": "ಅಮಾನ್ಯ OTP. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
   "pageNotFound": "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
   "phoneNumber": "ಫೋನ್ ಸಂಖ್ಯೆ",
   "or": "ಅಥವಾ",
   "signWithGoogle": "Google ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",
-  "wrongCodeTryAgain": "ತಪ್ಪು ಕೋಡ್, ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
-  "failedToGetIdToken": "ID ಟೋಕನ್ ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ",
+  "wrongCodeTryAgain": "ತಪ್ಪಾಗಿದೆ Code, ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ",
+  "failedToGetIdToken": "ID ಟೋಕನ್ ಪಡೆಯಲು Fai ಮುಂದಾಯಿತು",
   "phoneNumberNotSet": "ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಹೊಂದಿಸಲಾಗಿಲ್ಲ",
   "blockedAccounts": "ಬ್ಲಾಕ್ ಮಾಡಲಾದ ಖಾತೆಗಳು",
   "unblock": "ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಿ",
-  "editProfile": "ಪ್ರೊಫೈಲ್ ಅನ್ನು ಸಂಪಾದಿಸಿ",
+  "editProfile": "Profile ಸಂಪಾದಿಸಿ",
   "fullName": "ಪೂರ್ಣ ಹೆಸರು",
   "gender": "ಲಿಂಗ",
   "bioAbout": "ಬಯೋ / ಬಗ್ಗೆ",
   "phoneNo": "ಫೋನ್ ಸಂಖ್ಯೆ.",
-  "gigHistory": "ಕೆಲಸದ ಇತಿಹಾಸ",
-  "quoteHistory": "ಬಿಡ್ ಇತಿಹಾಸ",
-  "profilePosts": "ಪೋಸ್ಟ್‌ಗಳು",
+  "gigHistory": "Gig ಇತಿಹಾಸ",
+  "quoteHistory": "Quote ಇತಿಹಾಸ",
+  "profilePosts": "Posts",
   "profileFollowers": "ಫಾಲೋವರ್ಸ್",
-  "profileRatings": "ರೇಟಿಂಗ್‌ಗಳು",
-  "profileGigs": "ಕೆಲಸಗಳು",
-  "postUploadedSuccess": "ಪೋಸ್ಟ್ ಅನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ!",
-  "videoFeedComingSoon": "ವೀಡಿಯೊ ಫೀಡ್ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
+  "profileRatings": "Ratings",
+  "profileGigs": "Gigs",
+  "postUploadedSuccess": "Post ಯಶಸ್ವಿಯಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ!",
+  "videoFeedComingSoon": "ವೀಡಿಯೊ Feed ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
   "connectBackendToLoadVideos": "ವೀಡಿಯೊಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಬ್ಯಾಕೆಂಡ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ",
   "addAudio": "ಆಡಿಯೊ ಸೇರಿಸಿ",
   "royaltyFreeMusic": "ರಾಯಧನ ಮುಕ್ತ ಸಂಗೀತ",
@@ -133,50 +133,50 @@
   "segmentAdded": "ಭಾಗವನ್ನು ಸೇರಿಸಲಾಗಿದೆ!",
   "audioRemoved": "ಆಡಿಯೊ ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
   "exportError": "ರಫ್ತು ದೋಷ",
-  "failedToRenderVideo": "ವೀಡಿಯೊ ರೆಂಡರ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ",
+  "failedToRenderVideo": "Faiವೀಡಿಯೊವನ್ನು ನಿರೂಪಿಸಲು ಕಾರಣವಾಯಿತು",
   "processingVideo": "ವೀಡಿಯೊ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
   "exporting": "ರಫ್ತು ಮಾಡಲಾಗುತ್ತಿದೆ...",
-  "failedToDownloadMusic": "ಸಂಗೀತವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "failedToDownloadMusic": "Fai ಸಂಗೀತವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಕಾರಣವಾಯಿತು. again ಪ್ರಯತ್ನಿಸಿ.",
   "libraryMusicApplied": "ಲೈಬ್ರರಿ ಸಂಗೀತವನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ",
   "camera": "ಕ್ಯಾಮೆರಾ",
   "gallery": "ಗ್ಯಾಲರಿ",
   "cameraAccess": "ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶ",
   "photoLibraryAccess": "ಫೋಟೋ ಲೈಬ್ರರಿ ಪ್ರವೇಶ",
-  "cameraAccessMessage": "ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.",
-  "photoLibraryAccessMessage": "ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.",
+  "cameraAccessMessage": "ViHi ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಾಗ profile ಫೋಟೋ ತೆಗೆದುಕೊಳ್ಳಬಹುದು. ಇದು ಇತರರು ನಿಮ್ಮನ್ನು ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "photoLibraryAccessMessage": "ViHi ನಿಮ್ಮ ಫೋಟೋ ಲೈಬ್ರರಿಯನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ನೀವು profile ಫೋಟೋವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು. ಇದು ಇತರರು ನಿಮ್ಮನ್ನು ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
   "openSettings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ",
   "cameraDisabled": "ಕ್ಯಾಮೆರಾ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
   "photosDisabled": "ಫೋಟೋಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
-  "cameraDisabledMessage": "ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಫೋಟೋಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
-  "photosDisabledMessage": "ಫೋಟೋ ಲೈಬ್ರರಿ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "cameraDisabledMessage": "ಕ್ಯಾಮರಾ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಕ್ಯಾಮರಾವನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ಫೋಟೋಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
+  "photosDisabledMessage": "ಫೋಟೋ ಲೈಬ್ರರಿ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಫೋಟೋಗಳನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
   "deny": "ನಿರಾಕರಿಸಿ",
   "ok": "ಸರಿ",
   "inbox": "ಇನ್‌ಬಾಕ್ಸ್",
   "searchInbox": "ಇನ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಹುಡುಕಿ...",
   "inboxFilterAll": "ಎಲ್ಲಾ",
   "inboxFilterUnread": "ಓದದವು",
-  "inboxFilterGigs": "ಗಿಗ್ಸ್",
-  "typeAMessage": "ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...",
-  "messages": "ಸಂದೇಶಗಳು",
-  "noChatsYet": "ಇನ್ನೂ ಯಾವುದೇ ಚಾಟ್‌ಗಳಿಲ್ಲ",
+  "inboxFilterGigs": "Gigs",
+  "typeAMessage": "message ಟೈಪ್ ಮಾಡಿ...",
+  "messages": "Messages",
+  "noChatsYet": "ಇನ್ನೂ chats ಇಲ್ಲ",
   "noChatsDescription": "ನೀವು ಯಾರೊಂದಿಗಾದರೂ ಸಂಪರ್ಕ ಹೊಂದಿದಾಗ, ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
   "accept": "ಸ್ವೀಕರಿಸಿ",
   "reject": "ನಿರಾಕರಿಸಿ",
   "decline": "ನಿರಾಕರಿಸಿ",
   "connectionRequest": "ಸಂಪರ್ಕ ವಿನಂತಿ",
-  "viewProfile": "ಪ್ರೊಫೈಲ್ ವೀಕ್ಷಿಸಿ",
+  "viewProfile": "ವೀಕ್ಷಿಸಿ Profile",
   "hired": "ನೇಮಕಗೊಂಡಿದ್ದಾರೆ",
   "confirmHiring": "ನೇಮಕಾತಿಯನ್ನು ಖಚಿತಪಡಿಸಿ",
   "confirmHiringTitle": "ನೀವು ನೇಮಿಸಿಕೊಳ್ಳಲಿದ್ದೀರಿ",
-  "addPost": "ಪೋಸ್ಟ್ ಸೇರಿಸಿ",
-  "newPost": "ಹೊಸ ಪೋಸ್ಟ್",
-  "createGigPost": "ಕೆಲಸದ ಪೋಸ್ಟ್ ರಚಿಸಿ",
+  "addPost": "Post ಸೇರಿಸಿ",
+  "newPost": "ಹೊಸ Post",
+  "createGigPost": "Gig Post ರಚಿಸಿ",
   "selectMedia": "ಮಾಧ್ಯಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "nextStep": "ಮುಂದೆ",
   "alerts": "ಅಲರ್ಟ್‌ಗಳು",
   "noNotifications": "ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ",
   "noNotificationsDescription": "ನೀವು ಅಧಿಸೂಚನೆಗಳನ್ನು ಸ್ವೀಕರಿಸಿದಾಗ, ಅವು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
-  "ratingsAndReviews": "ರೇಟಿಂಗ್‌ಗಳು ಮತ್ತು ವಿಮರ್ಶೆಗಳು",
+  "ratingsAndReviews": "Ratings & Reviews",
   "notificationSettings": "ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
   "language": "ಭಾಷೆ",
   "locationSettings": "ಸ್ಥಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
@@ -186,7 +186,7 @@
   "account": "ಖಾತೆ",
   "preferences": "ಆದ್ಯತೆಗಳು",
   "support": "ಬೆಂಬಲ",
-  "continueToChat": "ಚಾಟ್ ಮುಂದುವರಿಸಿ",
+  "continueToChat": "chat ಗೆ ಮುಂದುವರಿಯಿರಿ",
   "youAreHired": "ನೀವು ನೇಮಕಗೊಂಡಿದ್ದೀರಿ!",
   "hiredExclamation": "ನೇಮಕಗೊಂಡಿದ್ದಾರೆ!",
   "youHaveBeenHiredBy": "ನಮ್ಮಿಂದ ನೀವು {name} ನೇಮಕಗೊಂಡಿದ್ದೀರಿ!\nಕೆಲಸ ಪ್ರಾರಂಭಿಸುವ ಸಮಯ ಬಂದಿದೆ.",
@@ -216,14 +216,15 @@
     }
   },
   "notificationsDisabled": "ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
-  "notificationsDisabledMessage": "ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ನವೀಕರಣಗಳನ್ನು ಪಡೆಯಲು ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅವುಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "notificationsDisabledMessage": "ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ನವೀಕರಣಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
+  "notificationsDisabledInlineMessage": "ಸಂದೇಶಗಳು, ಉಲ್ಲೇಖಗಳು ಮತ್ತು ಚಟುವಟಿಕೆ ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ ಅವುಗಳನ್ನು ಆನ್ ಮಾಡಿ.",
   "locationDisabled": "ಸ್ಥಳವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
-  "locationDisabledMessage": "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಈ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಬಳಸಲು ದಯವಿಟ್ಟು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "locationDisabledMessage": "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಸ್ಥಳವನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ಈ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಬಳಸಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
   "reportUser": "ಬಳಕೆದಾರರನ್ನು ವರದಿ ಮಾಡಿ",
   "reportUserMessage": "ದಯವಿಟ್ಟು ಈ ಬಳಕೆದಾರರನ್ನು ವರದಿ ಮಾಡಲು ಕಾರಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "report": "ವರದಿ",
   "reportWhyTitle": "ಈ ಖಾತೆಯನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
-  "reportWhySubtitle": "ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ; ಅಪಾಯದ ಸಂದರ್ಭದಲ್ಲಿ ಸ್ಥಳೀಯ ತುರ್ತು ಸೇವೆಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+  "reportWhySubtitle": "ನಿಮ್ಮ ವರದಿಯು ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು ViHi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
   "reportReasonFake": "ನಕಲಿ ಅಥವಾ ಯಾರನ್ನಾದರೂ ಅನುಕರಿಸುವುದು",
   "reportReasonScam": "ಮೋಸ ಅಥವಾ ವಂಚನಾ ಚಟುವಟಿಕೆ",
   "reportReasonMisleading": "ದಾರಿತಪ್ಪಿಸುವ ಸೇವಾ ಒದಗಿಸುವವರ ಮಾಹಿತಿ",
@@ -234,7 +235,7 @@
   "reportReasonOther": "ಇತರೆ",
   "reportOtherPlaceholder": "ನಿಮ್ಮ ವರದಿಯ ಕಾರಣವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ.",
   "reportThanksTitle": "ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಕ್ಕೆ ಧನ್ಯವಾದಗಳು",
-  "reportThanksMessage": "ViHi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಲು ಸಹಾಯ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ತಂಡ ಈ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅಗತ್ಯವಿದ್ದರೆ ಸೂಕ್ತ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ.",
+  "reportThanksMessage": "ನಮಗೆ ತಿಳಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ತಂಡವು ಇದನ್ನು ಶೀಘ್ರದಲ್ಲೇ review ಮಾಡುತ್ತದೆ. ನಿಮ್ಮ ವರದಿ ಗೌಪ್ಯವಾಗಿದೆ.",
   "blockUsername": "ಬ್ಲಾಕ್ ಮಾಡಿ {username}",
   "@blockUsername": {
     "placeholders": {
@@ -244,15 +245,15 @@
     }
   },
   "blockUser": "ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ",
-  "blockUserMessage": "ನೀವು ಖಚಿತವಾಗಿ ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಬಯಸುವಿರಾ? ಇನ್ನು ಮುಂದೆ ನೀವು ಅವರಿಂದ ಸಂದೇಶಗಳನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ.",
+  "blockUserMessage": "ಈ ಬಳಕೆದಾರರನ್ನು ನಿರ್ಬಂಧಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ನೀವು ಅವರಿಂದ messages ಅನ್ನು ಇನ್ನು ಮುಂದೆ ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ.",
   "block": "ಬ್ಲಾಕ್",
-  "shareProfile": "ಪ್ರೊಫೈಲ್ ಹಂಚಿಕೊಳ್ಳಿ",
-  "tapAgainToExit": "ಹೊರಹೋಗಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "shareProfile": "profile ಹಂಚಿಕೊಳ್ಳಿ",
+  "tapAgainToExit": "ನಿರ್ಗಮಿಸಲು again ಟ್ಯಾಪ್ ಮಾಡಿ",
   "stopExportTitle": "ರಫ್ತು ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಬೇಕೆ?",
-  "backToEditorExportMessage": "ನೀವು ಎಡಿಟರ್‌ಗೆ ಹಿಂತಿರುಗಿದರೆ, ಪ್ರಸ್ತುತ ರಫ್ತು ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು ನೀವು ಮತ್ತೆ ರಫ್ತು ಮಾಡಬೇಕಾಗುತ್ತದೆ. ಹಿಂತಿರುಗಬೇಕೆ?",
-  "backExportGoBackMessage": "ನೀವು ಹಿಂತಿರುಗಿದರೆ, ರಫ್ತು ನಿಲ್ಲುತ್ತದೆ ಮತ್ತು ನೀವು ಮತ್ತೆ ರಫ್ತು ಮಾಡಬೇಕಾಗುತ್ತದೆ. ಮುಂದುವರಿಸಬೇಕೆ?",
-  "goBack": "ಹಿಂದಕ್ಕೆ ಹೋಗಿ",
-  "stay": "ಇಲ್ಲೇ ಇರಿ",
+  "backToEditorExportMessage": "ನೀವು ಸಂಪಾದಕಕ್ಕೆ ಹಿಂತಿರುಗಿದರೆ, ಪ್ರಸ್ತುತ ರಫ್ತು ನಿಲ್ಲಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ನೀವು again ರಫ್ತು ಮಾಡಬೇಕಾಗುತ್ತದೆ. ಹಿಂತಿರುಗಿ ಹೋಗುವುದೇ?",
+  "backExportGoBackMessage": "ನೀವು ಹಿಂತಿರುಗಿದರೆ, ರಫ್ತು ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ನೀವು again ರಫ್ತು ಮಾಡಬೇಕಾಗುತ್ತದೆ. ಮುಂದುವರಿಸುವುದೇ?",
+  "goBack": "ಹಿಂತಿರುಗಿ",
+  "stay": "ಉಳಿಯಿರಿ",
   "select": "ಆಯ್ಕೆ ಮಾಡಿ",
   "mediaPickerRecents": "ಇತ್ತೀಚಿನವುಗಳು",
   "mediaPickerPhotos": "ಫೋಟೋಗಳು",
@@ -264,50 +265,50 @@
   "updateReadyMessage": "ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಅನ್ವಯಿಸಲು ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ.",
   "restartNow": "ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ",
   "remindMeIn5Min": "5 ನಿಮಿಷಗಳ ನಂತರ ನೆನಪಿಸಿ",
-  "updateAvailableTitle": "ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ",
-  "updateAvailableMessage": "ಪ್ಲೇ ಸ್ಟೋರ್‌ನಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಇತ್ತೀಚಿನ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಲು ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.",
+  "updateAvailableTitle": "available ಅನ್ನು ನವೀಕರಿಸಿ",
+  "updateAvailableMessage": "ಹೊಸ ಆವೃತ್ತಿಯು Play Store ನಲ್ಲಿ available ಆಗಿದೆ. ಇತ್ತೀಚಿನ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಲು ಈಗಲೇ ನವೀಕರಿಸಿ.",
   "update": "ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
   "appUpdate": "ಆಪ್ ಅಪ್‌ಡೇಟ್",
-  "appStore": "ಆಪ್ ಸ್ಟೋರ್",
-  "playStore": "ಪ್ಲೇ ಸ್ಟೋರ್",
+  "appStore": "App Store",
+  "playStore": "Play Store",
   "shorebird": "ಶೋರ್‌ಬರ್ಡ್",
   "appUpdateInstalledVersion": "ಪ್ರಸ್ತುತ ಆವೃತ್ತಿ",
-  "appUpdateCheckAgain": "ಮತ್ತೊಮ್ಮೆ ಪರಿಶೀಲಿಸಿ",
-  "appUpdateCheckAgainCountdown": "{seconds} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ",
+  "appUpdateCheckAgain": "again ಪರಿಶೀಲಿಸಿ",
+  "appUpdateCheckAgainCountdown": "{seconds}s ನಲ್ಲಿ again ಅನ್ನು ಪರಿಶೀಲಿಸಿ",
   "appUpdateStatusNotChecked": "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ",
-  "appUpdateStatusUnsupported": "ಲಭ್ಯವಿಲ್ಲ",
+  "appUpdateStatusUnsupported": "Unavailable",
   "appUpdateStatusChecking": "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
   "appUpdateStatusUpToDate": "ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯಲ್ಲಿದೆ",
-  "appUpdateStatusAvailable": "ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ",
+  "appUpdateStatusAvailable": "available ಅನ್ನು ನವೀಕರಿಸಿ",
   "appUpdateStatusInProgress": "ಅಪ್‌ಡೇಟ್ ನಡೆಯುತ್ತಿದೆ",
   "appUpdateStatusDownloaded": "ಪೂರ್ಣಗೊಳಿಸಲು ಸಿದ್ಧವಾಗಿದೆ",
-  "appUpdateStatusOpenStore": "ಪ್ಲೇ ಸ್ಟೋರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ",
+  "appUpdateStatusOpenStore": "Play Store ನಲ್ಲಿ ತೆರೆಯಿರಿ",
   "appUpdateStatusError": "ಈಗಲೇ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ",
   "appUpdateDownloadUpdate": "ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
   "appUpdateRestartToInstall": "ಪೂರ್ಣಗೊಳಿಸಲು ಪುನಃ ಪ್ರಾರಂಭಿಸಿ",
-  "appUpdateOpenPlayStore": "ಪ್ಲೇ ಸ್ಟೋರ್ ತೆರೆಯಿರಿ",
+  "appUpdateOpenPlayStore": "Play Store ತೆರೆಯಿರಿ",
   "appUpdateDownloadPatch": "ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
-  "appUpdateShorebirdOutdated": "ಪ್ಯಾಚ್ ಲಭ್ಯವಿದೆ",
+  "appUpdateShorebirdOutdated": "ಪ್ಯಾಚ್ available",
   "appUpdateShorebirdRestartRequired": "ಪುನಃ ಪ್ರಾರಂಭಿಸಬೇಕು",
-  "appUpdateShorebirdUnavailable": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ",
-  "appUpdateShorebirdBlockedByPlayStore": "ಪ್ಲೇ ಸ್ಟೋರ್ ಅಪ್‌ಡೇಟ್‌ಗೆ ಆದ್ಯತೆ ಇದೆ",
-  "appUpdateIosTitle": "ಅಪ್‌ಡೇಟ್‌ಗಳು ಆಪ್ ಸ್ಟೋರ್ ಮೂಲಕ ಬರುತ್ತವೆ",
-  "appUpdateIosPlaceholder": "iPhone‌ನಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಆಪ್ ಸ್ಟೋರ್ ಬಳಸಿ. ಈಗಾಗಲೇ ಡೌನ್‌ಲೋಡ್ ಆಗಿರುವ ಅಪ್‌ಡೇಟ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಪುನಃ ಪ್ರಾರಂಭಿಸಬೇಕಾದರೆ, ಅದನ್ನು ಇಲ್ಲಿ ಮಾಡಬಹುದು.",
-  "appUpdateCheckingMessage": "ನಿಮ್ಮ ಆಪ್‌ಗೆ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆಯೇ ಎಂದು ನಾವು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.",
-  "appUpdateUpToDateMessage": "ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಆಪ್‌ನ ಇತ್ತೀಚಿನ ಲಭ್ಯವಿರುವ ಆವೃತ್ತಿಯಿದೆ.",
+  "appUpdateShorebirdUnavailable": "ಈ ನಿರ್ಮಾಣದಲ್ಲಿ Unavailable",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store ನವೀಕರಣವು ಆದ್ಯತೆಯನ್ನು ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ",
+  "appUpdateIosTitle": "ನವೀಕರಣಗಳು App Store ಮೂಲಕ ಬರುತ್ತವೆ",
+  "appUpdateIosPlaceholder": "iPhone ನಲ್ಲಿ App Store ನಿಂದ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಸ್ಥಾಪಿಸಿ. ಈಗಾಗಲೇ ಡೌನ್‌ಲೋಡ್ ಆಗಿರುವ ಅಪ್‌ಡೇಟ್‌ಗೆ ಮರುಪ್ರಾರಂಭದ ಅಗತ್ಯವಿದ್ದರೆ, ನೀವು ಅದನ್ನು ಇಲ್ಲಿ ಮುಗಿಸಬಹುದು.",
+  "appUpdateCheckingMessage": "ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಹೊಸ ಆವೃತ್ತಿ available ಆಗಿದೆಯೇ ಎಂಬುದನ್ನು ನಾವು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.",
+  "appUpdateUpToDateMessage": "ನೀವು ಈಗಾಗಲೇ ಅಪ್ಲಿಕೇಶನ್‌ನ ಇತ್ತೀಚಿನ available ಆವೃತ್ತಿಯನ್ನು ಹೊಂದಿರುವಿರಿ.",
   "appUpdateAvailableMessageSimple": "ಆಪ್‌ನ ಹೊಸ ಆವೃತ್ತಿ ಸಿದ್ಧವಾಗಿದೆ. ಎಲ್ಲವೂ ಇತ್ತೀಚಿನದಾಗಿರಲು ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.",
   "appUpdateInProgressMessage": "ನಿಮ್ಮ ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧಗೊಳ್ಳುತ್ತಿದೆ. ಅದು ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಆಪ್ ತೆರೆದೆಯೇ ಇಡಿ.",
   "appUpdateReadyMessage": "ಅಪ್‌ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ. ಇನ್‌ಸ್ಟಾಲೇಶನ್ ಪೂರ್ಣಗೊಳಿಸಲು ಆಪ್ ಅನ್ನು ಪುನಃ ಪ್ರಾರಂಭಿಸಿ.",
-  "appUpdateOpenStoreMessage": "ಪ್ಲೇ ಸ್ಟೋರ್‌ನಿಂದ ಆಪ್‌ನ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯನ್ನು ಪಡೆಯಿರಿ.",
-  "appUpdateUnsupportedBuildTitle": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಅಪ್‌ಡೇಟ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ",
-  "appUpdateUnsupportedBuildMessage": "ಇಲ್ಲಿ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪಡೆಯಲು ಈ ಸಾಧನದಲ್ಲಿ ಆಪ್‌ನ ಪ್ಲೇ ಸ್ಟೋರ್ ಆವೃತ್ತಿಯನ್ನು ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ.",
-  "appUpdateErrorMessage": "ಈಗ ಅಪ್‌ಡೇಟ್ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "appUpdateOpenStoreMessage": "Play Store ನಿಂದ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಯನ್ನು ಪಡೆಯಿರಿ.",
+  "appUpdateUnsupportedBuildTitle": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ನವೀಕರಣಗಳು available ಆಗಿಲ್ಲ",
+  "appUpdateUnsupportedBuildMessage": "ಇಲ್ಲಿ ನವೀಕರಣಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಈ ಸಾಧನದಲ್ಲಿ ಅಪ್ಲಿಕೇಶನ್‌ನ Play Store ಆವೃತ್ತಿಯನ್ನು ಸ್ಥಾಪಿಸಿ.",
+  "appUpdateErrorMessage": "ಇದೀಗ ನವೀಕರಣ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ನಮಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣದಲ್ಲಿ again ಪ್ರಯತ್ನಿಸಿ.",
   "appUpdateCurrentPatch": "ಪ್ರಸ್ತುತ ಪ್ಯಾಚ್: {number}",
   "appUpdateNextPatch": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಪ್ಯಾಚ್: {number}",
-  "appUpdateAvailableVersionCode": "ಲಭ್ಯವಿರುವ ಆವೃತ್ತಿ ಕೋಡ್: {code}",
-  "appUpdateStalenessDays": "{days} ದಿನಗಳಿಂದ ಲಭ್ಯ",
-  "profileTabGigsPosted": "ಪ್ರಕಟಿಸಿದ ಕೆಲಸಗಳು",
-  "profileTabGigsDone": "ಮುಗಿಸಿದ ಕೆಲಸಗಳು",
+  "appUpdateAvailableVersionCode": "Available ಆವೃತ್ತಿ code: {code}",
+  "appUpdateStalenessDays": "Available {days} ದಿನ(ಗಳು)",
+  "profileTabGigsPosted": "Gigs Posted",
+  "profileTabGigsDone": "Gigs ಮುಗಿದಿದೆ",
   "profileTabSaved": "ಉಳಿಸಿದವು",
   "genderMale": "ಪುರುಷ",
   "genderFemale": "ಮಹಿಳೆ",
@@ -327,18 +328,18 @@
   "shareWith": "ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಿ",
   "whatsapp": "WhatsApp",
   "whatsappStatus": "WhatsApp ಸ್ಟೇಟಸ್",
-  "snapchat": "Snapchat",
+  "snapchat": "ಸ್ನ್ಯಾಪ್chat",
   "copyLink": "ಲಿಂಕ್ ನಕಲು ಮಾಡಿ",
   "share": "ಹಂಚಿಕೊಳ್ಳಿ",
   "send": "ಕಳುಹಿಸಿ",
   "linkCopied": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ",
   "gigRibbonView": "ನೋಡಿ",
   "gigDetailsUrgent": "ತುರ್ತು",
-  "gigDetailsGigCompleted": "ಕೆಲಸ ಪೂರ್ಣ",
-  "gigDetailsGigInProgress": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ",
+  "gigDetailsGigCompleted": "Gig ಪೂರ್ಣಗೊಂಡಿದೆ",
+  "gigDetailsGigInProgress": "Gig ಪ್ರಗತಿಯಲ್ಲಿದೆ",
   "gigDetailsEngineerArriving": "ಇಂಜಿನಿಯರ್ ಬರಲಿದ್ದಾರೆ",
-  "gigDetailsGigStartPending": "ಕೆಲಸ ಪ್ರಾರಂಭಕ್ಕೆ ನಿರೀಕ್ಷಿಸಲಾಗಿದೆ",
-  "gigDetailsCancelGig": "ಕೆಲಸ ರದ್ದುಮಾಡಿ",
+  "gigDetailsGigStartPending": "Gig ಬಾಕಿ ಉಳಿದಿದೆ",
+  "gigDetailsCancelGig": "ರದ್ದುಮಾಡಿ Gig",
   "gigDetailsReject": "ತಿರಸ್ಕರಿಸಿ",
   "gigDetailsStart": "ಪ್ರಾರಂಭಿಸಿ",
   "gigDetailsHire": "ನೇಮಿಸಿ",
@@ -346,7 +347,7 @@
   "gigHistoryAll": "ಎಲ್ಲಾ",
   "gigHistoryThisMonth": "ಈ ತಿಂಗಳು",
   "gigHistoryCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
-  "gigHistoryEmpty": "ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.",
+  "gigHistoryEmpty": "ಇನ್ನೂ gigs ಇಲ್ಲ.",
   "quoteHistoryAll": "ಎಲ್ಲಾ",
   "quoteHistoryHired": "ನೇಮಿಸಲಾಗಿದೆ",
   "quoteHistoryPending": "ಬಾಕಿ",
@@ -355,10 +356,10 @@
   "notificationsPauseAllTitle": "ಎಲ್ಲವನ್ನೂ ವಿರಾಮಗೊಳಿಸಿ",
   "notificationsPauseAllSubtitle": "ಎಲ್ಲ ಅಧಿಸೂಚನೆಗಳನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ವಿರಾಮಗೊಳಿಸಿ",
   "notificationsSystemAlerts": "ಸಿಸ್ಟಮ್ ಎಚ್ಚರಿಕೆಗಳು",
-  "notificationsNewGigPostings": "ಹೊಸ ಉದ್ಯೋಗ ಪ್ರಕಟಣೆಗಳು",
-  "notificationsQuoteStatusUpdates": "ಬಿಡ್ ಸ್ಥಿತಿ ನವೀಕರಣಗಳು",
-  "notificationsMessagesSection": "ಸಂದೇಶಗಳು",
-  "notificationsDirectMessages": "ನೇರ ಸಂದೇಶಗಳು",
+  "notificationsNewGigPostings": "ಹೊಸ Gig Postings",
+  "notificationsQuoteStatusUpdates": "Quote ಸ್ಥಿತಿ ನವೀಕರಣಗಳು",
+  "notificationsMessagesSection": "Messages",
+  "notificationsDirectMessages": "ನೇರ Messages",
   "notificationsComments": "ಕಾಮೆಂಟ್‌ಗಳು",
   "notificationsMentions": "ಉಲ್ಲೇಖಗಳು",
   "notificationsPromotionSection": "ಪ್ರಮೋಶನ್",
@@ -366,74 +367,90 @@
   "notificationsNewsletter": "ನವೀನ ಪತ್ರಿಕೆ",
   "contactSupportIntro": "ಕೆಳಗೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ ಅಥವಾ ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ. ಸಾಧ್ಯವಾದಷ್ಟು ಬೇಗ ನಮ್ಮ ತಂಡ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.",
   "contactSupportSectionCustomerSupport": "ಕಸ್ಟಮರ್ ಸಪೋರ್ಟ್",
-  "contactSupportEmailLabel": "ಇಮೇಲ್ ವಿಳಾಸ",
+  "contactSupportEmailLabel": "Email ವಿಳಾಸ",
   "contactSupportEmailValue": "hello@neosenth.com",
-  "contactSupportReportProblemSubtitle": "ಇಲ್ಲಿ ಯಾವುದೇ ಸಮಸ್ಯೆ ಅಥವಾ ತಾಂತ್ರಿಕ ದೂರು ಸಲ್ಲಿಸಿ",
+  "contactSupportReportProblemSubtitle": "ಸಮಸ್ಯೆ ಅಥವಾ ತಾಂತ್ರಿಕ complaint ಅನ್ನು ಇಲ್ಲಿ ಸಲ್ಲಿಸಿ",
   "helpSupportSectionContactUs": "ಸಂಪರ್ಕಿಸಿ",
   "helpSupportSectionFaq": "ಅವಕಾಶವಿರುವ ಪ್ರಶ್ನೆಗಳು",
   "helpSupportContactSupportButton": "ಸಪೋರ್ಟ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ",
-  "helpSupportFaqQ1": "ಜಾಬ್ ಅನ್ನು ಹೇಗೆ ಪೋಸ್ಟ್ ಮಾಡುವುದು?",
-  "helpSupportFaqA1": "ಫೀಡ್ ಟ್ಯಾಬ್‌ಗೆ ಹೋಗಿ + ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ಕೆಲಸಗಳ ವಿಭಾಗವನ್ನು ತೆರೆದು \"ಕೆಲಸ ಪೋಸ್ಟ್ ಮಾಡಿ\" ಆಯ್ಕೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ. ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ ಪ್ರಕಟಿಸಿ.",
+  "helpSupportFaqQ1": "gig ಅನ್ನು ಹೇಗೆ post ಮಾಡುವುದು?",
+  "helpSupportFaqA1": "Feed ಟ್ಯಾಬ್‌ಗೆ ಹೋಗಿ + ಬಟನ್ ಟ್ಯಾಪ್ ಮಾಡಿ, ಅಥವಾ Gigs ವಿಭಾಗ ತೆರೆಯಿ \"Post a gig\" ಟ್ಯಾಪ್ ಮಾಡಿ. ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ ಪ್ರಕಟಿಸಿ.",
   "helpSupportFaqQ2": "ಯಾವ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಬೆಂಬಲಿಸಲಾಗುತ್ತದೆ?",
   "helpSupportFaqA2": "ನಾವು ಕಾರ್ಡ್ ಪಾವತಿಗಳು, UPI ಮತ್ತು ವಾಲೆಟ್ ಅನ್ನು ಬೆಂಬಲಿಸುತ್ತೇವೆ. ನೀವು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಸೇರಿಸಬಹುದು ಅಥವಾ ಬದಲಾಯಿಸಬಹುದು.",
   "helpSupportFaqQ3": "ನನ್ನ ಖಾತೆಯನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಿಕೊಳ್ಳಬೇಕು?",
-  "helpSupportFaqA3": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿ ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಸೇರಿಸಿ. ನಿಮ್ಮ ಗುರುತನ್ನು ದೃಢೀಕರಿಸಲು ನಾವು ಪರಿಶೀಲನಾ ಕೋಡ್ ಅಥವಾ ಲಿಂಕ್ ಕಳುಹಿಸಬಹುದು.",
+  "helpSupportFaqA3": "ನಿಮ್ಮ profile ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಸೇರಿಸಿ. ನಿಮ್ಮ ಗುರುತನ್ನು ಪರಿಶೀಲಿಸಲು ನಾವು ಪರಿಶೀಲನೆ code ಅಥವಾ ಲಿಂಕ್ ಅನ್ನು ಕಳುಹಿಸಬಹುದು.",
   "helpSupportFaqQ4": "ನಾನು ನೇಮಿಸಿದ ಸೇವೆಯನ್ನು ರದ್ದುಮಾಡಬಹುದೇ?",
-  "helpSupportFaqA4": "ಹೌದು. ಕೆಲಸ ಅಥವಾ ಬಿಡ್ ವಿವರ ಪುಟವನ್ನು ತೆರೆದು ಕೆಲಸ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು \"Cancel\" ಬಳಸಿ. ಮರುಪಾವತಿಗಳು ನಮ್ಮ ರದ್ದತಿ ನೀತಿಗೆ ಒಳಪಡುತ್ತವೆ.",
+  "helpSupportFaqA4": "ಹೌದು. gig ಅಥವಾ quote details ತೆರೆಯಿರಿ ಮತ್ತು ಕೆಲಸ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು \"ರದ್ದುಮಾಡು\" ಬಳಸಿ. ಮರುಪಾವತಿಗಳು ನಮ್ಮ ರದ್ದತಿ ನೀತಿಯನ್ನು ಅನುಸರಿಸುತ್ತವೆ.",
   "reportProblemIssueTitleLabel": "ಇಶ್ಯೂ ಶೀರ್ಷಿಕೆ",
-  "reportProblemIssueTitleHint": "ಉದಾ: ಜಾಬ್ ವಿಡಿಯೋ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿಲ್ಲ",
+  "reportProblemIssueTitleHint": "ಉದಾ. gig ವೀಡಿಯೊವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ",
   "reportProblemDescriptionLabel": "ವಿವರಣೆ",
   "reportProblemDescriptionHint": "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ",
   "reportProblemSupportingText": "ಸಹಾಯಕ ಪಠ್ಯ",
   "reportProblemUploadProofLabel": "ಪ್ರೂಫ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
   "reportProblemUploadButtonTitle": "ಇಮೇಜ್‌ಗಳು ಅಥವಾ ವಿಡಿಯೋಗಳನ್ನು ಸೇರಿಸಿ",
+  "reportProblemUploadMoreButtonTitle": "ಇನ್ನಷ್ಟು ಚಿತ್ರಗಳು ಅಥವಾ ವೀಡಿಯೊಗಳನ್ನು ಸೇರಿಸಿ",
+  "reportProblemAttachmentsSelected": "{current}/{max} ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+  "@reportProblemAttachmentsSelected": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reportProblemVideoAttachment": "ವೀಡಿಯೊ ಅಟ್ಯಾಚ್‌ಮೆಂಟ್",
+  "reportProblemImageAttachment": "ಚಿತ್ರ ಅಟ್ಯಾಚ್‌ಮೆಂಟ್",
   "reportProblemUploadButtonSubtitle": "ಗರಿಷ್ಠ 3 ಫೈಲುಗಳು (ಪ್ರತಿ 100MB ವರೆಗೆ)",
   "reportProblemSubmitButton": "ಸಬ್ಮಿಟ್",
   "gigDetailsAccept": "ಸ್ವೀಕರಿಸಿ",
-  "gigQuoteUnavailable": "ಬಿಡ್ (ಲಭ್ಯವಿಲ್ಲ)",
-  "gigViewQuote": "ಬಿಡ್ ನೋಡಿ",
-  "gigQuoteAction": "ಬಿಡ್",
+  "gigQuoteUnavailable": "QUOTE (Unavailable)",
+  "gigViewQuote": "VIEW QUOTE",
+  "gigQuoteAction": "QUOTE",
   "selectedDate": "ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ",
-  "myQuotesTitle": "ನನ್ನ ಬಿಡ್‌ಗಳು",
+  "myQuotesTitle": "ನನ್ನ Quotes",
   "quotesFilterAll": "ಎಲ್ಲಾ",
   "quotesFilterHired": "ನೇಮಕಗೊಂಡಿದೆ",
   "quotesFilterPending": "ಬಾಕಿ ಇದೆ",
   "quotesFilterRejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
-  "quotesNoQuotes": "ಇನ್ನೂ ಯಾವುದೇ ಬಿಡ್‌ಗಳಿಲ್ಲ.",
-  "quotesCancelConfirmTitle": "ಈ ಬಿಡ್ ಅನ್ನು ರದ್ದುಗೊಳಿಸುವುದೇ?",
-  "quotesCancelConfirmMessage": "ನೀವು ಖಂಡಿತವಾಗಿಯೂ ಈ ಬಿಡ್ ಅನ್ನು ರದ್ದುಗೊಳಿಸಲು ಬಯಸುವಿರಾ? ಈ ಕ್ರಮವನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
-  "quotesKeepQuote": "ಬಿಡ್ ಇಟ್ಟುಕೊಳ್ಳಿ",
+  "quotesNoQuotes": "ಇನ್ನೂ quotes ಇಲ್ಲ.",
+  "quotesCancelConfirmTitle": "ಇದನ್ನು ರದ್ದುಗೊಳಿಸುವುದೇ Quote?",
+  "quotesCancelConfirmMessage": "ನೀವು ಇದನ್ನು quote ರದ್ದುಗೊಳಿಸಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ಈ ಕ್ರಿಯೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "quotesKeepQuote": "Quote ಇರಿಸಿಕೊಳ್ಳಿ",
   "quotesConfirmCancel": "ರದ್ದತಿಯನ್ನು ಖಚಿತಪಡಿಸಿ",
-  "quotesCancelSuccess": "ಬಿಡ್ ಯಶಸ್ವಿಯಾಗಿ ರದ್ದುಗೊಂಡಿದೆ",
-  "quotesCancelError": "ಬಿಡ್ ರದ್ದುಗೊಳಿಸಲು ವಿಫಲವಾಗಿದೆ",
-  "quotesViewDetails": "ವಿವರಗಳನ್ನು ನೋಡಿ",
+  "quotesCancelSuccess": "Quote ಯಶಸ್ವಿಯಾಗಿ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+  "quotesCancelError": "Fai ರದ್ದತಿಗೆ ಕಾರಣವಾಯಿತು quote",
+  "quotesViewDetails": "Details ವೀಕ್ಷಿಸಿ",
   "quotesCancelling": "ರದ್ದುಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
-  "quotesCancelQuote": "ಬಿಡ್ ರದ್ದುಗೊಳಿಸಿ",
+  "quotesCancelQuote": "ರದ್ದುಮಾಡಿ Quote",
   "quotesStatusPending": "ಬಾಕಿ ಇದೆ",
   "quotesStatusAccepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
   "quotesStatusRejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
   "quotesStatusWithdrawn": "ಹಿಂಪಡೆಯಲಾಗಿದೆ",
   "quotesStatusHired": "ನೇಮಕಗೊಂಡಿದೆ",
   "quotesStatusUnknown": "ಅಜ್ಞಾತ",
-  "quoteDetailsYourAmount": "ನಿಮ್ಮ ಬಿಡ್ ಮೊತ್ತ",
-  "quoteDetailsGigDescription": "ಕೆಲಸದ ವಿವರಣೆ",
+  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
+  "quoteDetailsGigDescription": "GIG DESCRIPTION",
   "quoteDetailsSubmittedAt": "{time} ಹಿಂದೆ ಸಲ್ಲಿಸಲಾಗಿದೆ",
   "quoteDetailsEmployer": "ಉದ್ಯೋಗದಾತ",
-  "quoteDetailsRejectedMessage": "ಈ ಬಿಡ್ ಆಯ್ಕೆಯಾಗಿಲ್ಲ. ಇತರ ಕೆಲಸಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ.",
-  "quoteDetailsChatWithClient": "ಕ್ಲೈಂಟ್‌ನೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ",
-  "gigDetailTitle": "ಕೆಲಸ",
-  "quotesSectionTitle": "ಬಿಡ್‌ಗಳು",
-  "couldNotLoadQuotes": "ಬಿಡ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
-  "quoteAcceptedMessage": "ಬಿಡ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
-  "quoteRejectedMessage": "ಬಿಡ್ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
-  "failedToAcceptQuote": "ಬಿಡ್ ಸ್ವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ",
-  "failedToRejectQuote": "ಬಿಡ್ ತಿರಸ್ಕರಿಸಲು ವಿಫಲವಾಗಿದೆ",
-  "hiredSuccessMessage": "ನೇಮಕಗೊಂಡಿದ್ದಾರೆ! ನೀವು ಸಂಭಾಷಣೆಯಲ್ಲಿ ಚಾಟ್ ಮಾಡಬಹುದು.",
-  "failedToHire": "ನೇಮಿಸಿಕೊಳ್ಳಲು ವಿಫಲವಾಗಿದೆ",
-  "quoterLabel": "ಬಿಡರ್",
-  "chatAction": "ಚಾಟ್",
-  "gigNotFound": "ಕೆಲಸ ಕಂಡುಬಂದಿಲ್ಲ",
-  "gigQuoteCount": "{count, plural, =1{1 ಬಿಡ್} other{{count} ಬಿಡ್‌ಗಳು}}",
+  "quoteDetailsRejectedMessage": "ಈ quote ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ. ಇತರ gigs ಅನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಅನ್ವಯಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ.",
+  "quoteDetailsChatWithClient": "ಕ್ಲೈಂಟ್ ಜೊತೆಗೆ Chat",
+  "gigDetailTitle": "Gig",
+  "quotesSectionTitle": "Quotes",
+  "couldNotLoadQuotes": "quotes ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "quoteAcceptedMessage": "Quote ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+  "quoteRejectedMessage": "Quote ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+  "failedToAcceptQuote": "Fai ಸ್ವೀಕರಿಸಲು ಕಾರಣವಾಯಿತು quote",
+  "failedToRejectQuote": "Fai ತಿರಸ್ಕರಿಸಲು ಕಾರಣವಾಯಿತು quote",
+  "hiredSuccessMessage": "ನೇಮಕ! ಸಂಭಾಷಣೆಯಲ್ಲಿ ನೀವು chat ಮಾಡಬಹುದು.",
+  "failedToHire": "Fai ನೇಮಿಸಿಕೊಳ್ಳಲು ಕಾರಣವಾಯಿತು",
+  "quoterLabel": "Quoter",
+  "chatAction": "Chat",
+  "gigNotFound": "Gig ಕಂಡುಬಂದಿಲ್ಲ",
+  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@gigQuoteCount": {
     "placeholders": {
       "count": {
@@ -441,9 +458,9 @@
       }
     }
   },
-  "gigPostedByYou": "ನೀವು ಈ ಕೆಲಸವನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿದ್ದೀರಿ. ಕೆಲಸದ ವಿವರಗಳಿಂದ ಬಿಡ್‌ಗಳನ್ನು ನೋಡಿ.",
-  "gigQuotedingClosed": "ಈ ಕೆಲಸಕ್ಕೆ ಬಿಡ್ಡಿಂಗ್ ಮುಚ್ಚಲಾಗಿದೆ.",
-  "quotesLeftToday": "ಇಂದು ಬಾಕಿ ಇರುವ ಬಿಡ್‌ಗಳು: {count}",
+  "gigPostedByYou": "ನೀವು post ಇದನ್ನು gig ಮಾಡಿದ್ದೀರಿ. gig detail ನಿಂದ quotes ವೀಕ್ಷಿಸಿ.",
+  "gigQuotedingClosed": "ಇದಕ್ಕಾಗಿ Quoteding ಅನ್ನು ಮುಚ್ಚಲಾಗಿದೆ gig.",
+  "quotesLeftToday": "Quotes ಇಂದು ಉಳಿದಿದೆ: {count}",
   "@quotesLeftToday": {
     "placeholders": {
       "count": {
@@ -451,17 +468,17 @@
       }
     }
   },
-  "noQuotesLeftToday": "ನಿಮಗೆ ಇಂದು ಯಾವುದೇ ಬಿಡ್‌ಗಳು ಬಾಕಿ ಇಲ್ಲ. ನಾಳೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "noQuotesLeftToday": "ನಿಮಗೆ ಇಂದು ಯಾವುದೇ quotes ಉಳಿದಿಲ್ಲ. ನಾಳೆ again ಪ್ರಯತ್ನಿಸಿ.",
   "quoteAmountLabel": "ಮೊತ್ತ (INR)",
   "quotePitchLabel": "ಪಿಚ್ (ಐಚ್ಛಿಕ)",
-  "submitQuoteAction": "ಬಿಡ್ ಸಲ್ಲಿಸಿ",
+  "submitQuoteAction": "quote ಸಲ್ಲಿಸಿ",
   "enterValidAmount": "ಮಾನ್ಯವಾದ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ",
   "pitchTooLong": "ಪಿಚ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ",
-  "quoteQueuedOffline": "ಆನ್‌ಲೈನ್ ಬಂದಾಗ ಬಿಡ್ ಸಲ್ಲಿಸಲಾಗುತ್ತದೆ",
-  "quotePlacedSuccess": "ಬಿಡ್ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ",
-  "quoteSourceUnavailable": "ಮೂಲ ವೀಡಿಯೊ ಲಭ್ಯವಿಲ್ಲ. ಈ ಕೆಲಸ ಇನ್ನು ಮುಂದೆ ಬಿಡ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
-  "quotePlaceError": "ಬಿಡ್ ಸಲ್ಲಿಸಲು ವಿಫಲವಾಗಿದೆ",
-  "quotesQuotaUnavailable": "ಕೋಟಾ ಲಭ್ಯವಿಲ್ಲ",
+  "quoteQueuedOffline": "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ Quote ಅನ್ನು ಇರಿಸಲಾಗುತ್ತದೆ",
+  "quotePlacedSuccess": "Quote ಯಶಸ್ವಿಯಾಗಿ ಇರಿಸಲಾಗಿದೆ",
+  "quoteSourceUnavailable": "ಮೂಲ ವೀಡಿಯೊ unavailable ಆಗಿದೆ. ಈ gig ಇನ್ನು ಮುಂದೆ quotes ಅನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ.",
+  "quotePlaceError": "Faiನೆಡೆಗೆ quote",
+  "quotesQuotaUnavailable": "ಕೋಟಾ unavailable",
   "quotesTimeJustNow": "ಈಗಷ್ಟೇ",
   "quotesTimeMinsAgo": "{minutes} ನಿಮಿಷಗಳ ಹಿಂದೆ",
   "@quotesTimeMinsAgo": {
@@ -498,8 +515,8 @@
       }
     }
   },
-  "gigLabel": "ಕೆಲಸ",
-  "quoteCountLabel": "{count, plural, =1{1 ಬಿಡ್} other{{count} ಬಿಡ್‌ಗಳು}}",
+  "gigLabel": "Gig",
+  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@quoteCountLabel": {
     "placeholders": {
       "count": {
@@ -509,13 +526,13 @@
   },
   "moreLabel": "ಹೆಚ್ಚು",
   "lessLabel": "ಕಡಿಮೆ",
-  "editPostLabel": "ಪೋಸ್ಟ್ ಅನ್ನು ಸಂಪಾದಿಸಿ",
+  "editPostLabel": "Post ಸಂಪಾದಿಸಿ",
   "deletePostLabel": "ಅಳಿಸಿ",
   "deleteVideoTitle": "ವೀಡಿಯೊ ಅಳಿಸಿ",
   "deleteVideoConfirmation": "ನೀವು ಖಚಿತವಾಗಿ ಈ ವೀಡಿಯೊವನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ? ಈ ಕ್ರಮವನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
-  "notInterestedInPost": "ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ",
+  "notInterestedInPost": "ಇದರಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ post",
   "reportLabel": "ವರದಿ",
-  "interestedInPost": "ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಆಸಕ್ತಿ ಇದೆ",
+  "interestedInPost": "ಇದರಲ್ಲಿ ಆಸಕ್ತಿ ಇದೆ post",
   "notInterestedInVideo": "ನನಗೆ ಈ ವೀಡಿಯೊದಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ",
   "notInterestedInCreator": "ನನಗೆ @{username} ಅವರಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ",
   "@notInterestedInCreator": {
@@ -537,19 +554,19 @@
   "originalSoundLabel": "ಮೂಲ ಧ್ವನಿ",
   "creatorLabel": "ಸೃಷ್ಟಿಕರ್ತ",
   "userLabel": "ಬಳಕೆದಾರ",
-  "searchHint": "ಹುಡುಕಿ",
+  "searchHint": "ಹುಡುಕು",
   "copyLinkLabel": "ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ",
   "whatsappLabel": "WhatsApp",
   "smsLabel": "SMS",
-  "facebookLabel": "Facebook",
-  "threadsLabel": "Threads",
+  "facebookLabel": "ಫೇಸ್ಬುಕ್",
+  "threadsLabel": "ಎಳೆಗಳು",
   "moreShareLabel": "ಇನ್ನಷ್ಟು",
   "linkCopiedMessage": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ",
   "commentsTitle": "ಕಾಮೆಂಟ್‌ಗಳು",
   "noCommentsMessage": "ಇನ್ನೂ ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿಲ್ಲ.",
   "writeCommentHint": "ನೀವು ಇದರ ಬಗ್ಗೆ ಏನೆಂದು ಯೋಚಿಸುತ್ತೀರಿ?",
   "replyAction": "ಪ್ರತಿಕ್ರಿಯಿಸಿ",
-  "viewReplies": "{count, plural, =1{1 ಪ್ರತಿಕ್ರಿಯೆ ನೋಡಿ} other{{count} ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ನೋಡಿ}}",
+  "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
   "@viewReplies": {
     "placeholders": {
       "count": {
@@ -583,7 +600,7 @@
   },
   "editingCommentLabel": "ಕಾಮೆಂಟ್ ತಿದ್ದುಪಡಿ ಮಾಡುತ್ತಿದ್ದೀರಿ",
   "alertsFilterAll": "ಎಲ್ಲಾ",
-  "alertsFilterQuotes": "ಕೋಟ್",
+  "alertsFilterQuotes": "Quotes",
   "alertsFilterLikes": "ಇಷ್ಟಗಳು",
   "alertsFilterComments": "ಕಾಮೆಂಟ್‌ಗಳು",
   "alertsFilterFollowers": "ಅನುಯಾಯಿಗಳು",
@@ -592,32 +609,32 @@
   "alertTitleMention": "ಪ್ರಸ್ತಾಪ",
   "alertTitleReply": "ಪ್ರತ್ಯುತ್ತರ",
   "alertTitleNewFollower": "ಹೊಸ ಅನುಯಾಯಿ",
-  "alertTitleNewMessage": "ಹೊಸ ಸಂದೇಶ",
+  "alertTitleNewMessage": "ಹೊಸ Message",
   "alertTitleVideoReady": "ವೀಡಿಯೊ ಸಿದ್ಧವಾಗಿದೆ",
   "alertTitleMilestone": "ಮೈಲಿಗಲ್ಲು",
   "alertTitleAlert": "ಎಚ್ಚರಿಕೆ",
-  "alertTitleQuoteAlert": "ಕೋಟ್ ಎಚ್ಚರಿಕೆ",
+  "alertTitleQuoteAlert": "Quote ಎಚ್ಚರಿಕೆ",
   "alertSubtitleNewFollowerNoActor": "ನೀವು ಹೊಸ ಅನುಯಾಯಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ.",
   "alertSubtitleNewFollowerActor": "{actor} ನಿಮ್ಮನ್ನು ಹಿಂಬಾಲಿಸಲು ಪ್ರಾರಂಭಿಸಿದ್ದಾರೆ.",
   "alertSubtitleDefaultNoActor": "ನೀವು ಹೊಸ ಅಪ್‌ಡೇಟ್ ಹೊಂದಿದ್ದೀರಿ.",
   "alertSubtitleDefaultActor": "{actor} ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteBestMatch": "ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ",
   "alertQuoteHighlyRated": "ಉನ್ನತ ರೇಟಿಂಗ್",
-  "alertQuoteSubtitle": "{actor} ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertQuoteSubtitle": "{actor} ಅವರು quote ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteAccepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
   "alertQuoteDenied": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
   "alertQuoteCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
   "alertActionAccept": "ಅಂಗೀಕರಿಸಿ",
   "alertActionDeny": "ನಿರಾಕರಿಸಿ",
-  "alertActionChat": "ಚಾಟ್",
+  "alertActionChat": "Chat",
   "alertActionOpen": "ತೆರೆಯಿರಿ",
   "alertActionView": "ವೀಕ್ಷಿಸಿ",
-  "alertActionProfile": "ಪ್ರೊಫೈಲ್",
+  "alertActionProfile": "Profile",
   "alertActionDefault": "ಕ್ರಿಯೆ",
-  "alertActionMessage": "ಸಂದೇಶ",
+  "alertActionMessage": "Message",
   "alertActionFollowBack": "ಮರಳಿ ಅನುಸರಿಸಿ",
-  "viewQuoteTitle": "ಕೋಟ್ ನೋಡಿ",
-  "viewQuoteQuotedPrice": "ಉಲ್ಲೇಖಿತ ಬೆಲೆ",
+  "viewQuoteTitle": "ವೀಕ್ಷಿಸಿ Quote",
+  "viewQuoteQuotedPrice": "Quoted ಬೆಲೆ",
   "viewQuoteWithdrawn": "ಹಿಂತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
@@ -641,8 +658,8 @@
     }
   },
   "chatUnknownUser": "ಅಜ್ಞಾತ",
-  "chatPeerUnknown": "ಚಾಟ್",
-  "chatPeerLoadFailed": "ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "chatPeerUnknown": "Chat",
+  "chatPeerLoadFailed": "profile ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
   "chatPeerOnline": "ಆನ್‌ಲೈನ್",
   "chatPeerLastSeen": "ಕೊನೆಯ ಬಾರಿ ಕಂಡಿದ್ದು {time}",
   "@chatPeerLastSeen": {
@@ -652,7 +669,7 @@
       }
     }
   },
-  "customerReviews": "ಗ್ರಾಹಕ ವಿಮರ್ಶೆಗಳು",
+  "customerReviews": "ಗ್ರಾಹಕ reviews",
   "reportAndBlock": "ರಿಪೋರ್ಟ್ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ",
   "reportVideoReasonFake": "ನಕಲಿ ಅಥವಾ ದಾರಿತಪ್ಪಿಸುವ",
   "reportVideoReasonScam": "ವಂಚನೆ ಅಥವಾ ಸ್ಕ್ಯಾಮ್",
@@ -661,29 +678,29 @@
   "reportVideoReasonHarassment": "ಕಿರುಕುಳ ಅಥವಾ ನಿಂದನೀಯ ಭಾಷೆ",
   "reportVideoReasonNudity": "ನಗ್ನತೆ ಅಥವಾ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆ",
   "reportVideoReasonPrivacy": "ಗೌಪ್ಯತೆಯ ಉಲ್ಲಂಘನೆ",
-  "reportWhyPostTitle": "ನೀವು ಈ ಪೋಸ್ಟ್ ಅನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
-  "reportWhyPostSubtitle": "ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು ViHi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
-  "searchGigsPeopleOrServices": "ಉದ್ಯೋಗಗಳು, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...",
-  "tryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "reportWhyPostTitle": "ನೀವು ಇದನ್ನು post ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
+  "reportWhyPostSubtitle": "ನಿಮ್ಮ ವರದಿಯು ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು ViHi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "searchGigsPeopleOrServices": "gigs, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...",
+  "tryAgain": "Again ಪ್ರಯತ್ನಿಸಿ",
   "useCamera": "ಕ್ಯಾಮೆರಾ ಬಳಸಿ",
   "useGallery": "ಗ್ಯಾಲರಿ ಬಳಸಿ",
   "photosTab": "ಫೋಟೋಗಳು",
   "albumsTab": "ಆಲ್ಬಂಗಳು",
-  "permissionNotificationPrimerMessage": "ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.",
+  "permissionNotificationPrimerMessage": "ViHi ನಿಮಗೆ ಮುಖ್ಯವಾದ messages, quotes, ಮತ್ತು ಚಟುವಟಿಕೆಯ ಕುರಿತು ನಿಮ್ಮನ್ನು ನವೀಕರಿಸಲು ಅಧಿಸೂಚನೆಗಳನ್ನು ಬಳಸುತ್ತದೆ.",
   "permissionNotificationPrimerFooter": "ಗೌಪ್ಯತೆ ಮೊದಲು: ಇದನ್ನು ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.",
-  "permissionMicrophonePrimerMessage": "ViHi uses your microphone when you record voiceovers or videos with sound.",
+  "permissionMicrophonePrimerMessage": "ನೀವು ವಾಯ್ಸ್‌ಓವರ್‌ಗಳು ಅಥವಾ ವೀಡಿಯೊಗಳನ್ನು ಧ್ವನಿಯೊಂದಿಗೆ ರೆಕಾರ್ಡ್ ಮಾಡಿದಾಗ ViHi ನಿಮ್ಮ ಮೈಕ್ರೊಫೋನ್ ಅನ್ನು ಬಳಸುತ್ತದೆ.",
   "permissionMicrophonePrimerFooter": "ಗೌಪ್ಯತೆ ಮೊದಲು: ನೀವು ದಾಖಲಿಸಲು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಮಾತ್ರ ಧ್ವನಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ.",
-  "permissionPhotosPrimerMessage": "ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.",
-  "permissionCameraPrimerMessage": "ViHi uses your camera so you can capture photos and videos when you choose to create content.",
+  "permissionPhotosPrimerMessage": "ViHi ನಿಮ್ಮ ಫೋಟೋ ಲೈಬ್ರರಿಯನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ವಿಷಯವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಅಥವಾ ನವೀಕರಿಸಲು ಆಯ್ಕೆಮಾಡಿದಾಗ ನೀವು ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಬಹುದು.",
+  "permissionCameraPrimerMessage": "ViHi ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ವಿಷಯವನ್ನು ರಚಿಸಲು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ನೀವು ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸೆರೆಹಿಡಿಯಬಹುದು.",
   "permissionLocationTitle": "ಸ್ಥಳ ಪ್ರವೇಶ",
-  "permissionLocationPrimerMessage": "ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.",
+  "permissionLocationPrimerMessage": "ViHi ನಿಮ್ಮ ಸ್ಥಳವನ್ನು posts ಅನ್ನು ಟ್ಯಾಗ್ ಮಾಡಲು, ಹತ್ತಿರದ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಸುಧಾರಿಸಲು ಮತ್ತು ನೀವು ಅವುಗಳನ್ನು ಬಳಸುವಾಗ ಸ್ಥಳ-ಆಧಾರಿತ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಬೆಂಬಲಿಸಲು ಬಳಸುತ್ತದೆ.",
   "permissionMicrophoneBlockedTitle": "ಮೈಕ್ರೋಫೋನ್ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ",
-  "permissionMicrophoneBlockedMessage": "ಮೈಕ್ರೋಫೋನ್ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಧ್ವನಿ ದಾಖಲಿಸಲು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "permissionMicrophoneBlockedMessage": "ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಮೈಕ್ರೊಫೋನ್ ಅನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ಆಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
   "permissionMicrophoneRequired": "ಧ್ವನಿ ದಾಖಲಿಸಲು ಮೈಕ್ರೋಫೋನ್ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
-  "mediaPickerPermissionMessage": "ViHi uses your photo library so you can browse photos and videos.",
-  "mediaPickerPermissionBlockedMessage": "ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ವೀಕ್ಷಿಸಲು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ.",
+  "mediaPickerPermissionMessage": "ViHi ನಿಮ್ಮ ಫೋಟೋ ಲೈಬ್ರರಿಯನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಬಹುದು.",
+  "mediaPickerPermissionBlockedMessage": "ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ, ViHi ಗಾಗಿ ಫೋಟೋಗಳನ್ನು ಅನುಮತಿಸಿ, ನಂತರ ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ಬ್ರೌಸ್ ಮಾಡಲು ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ.",
   "mediaPickerNoAlbumsFound": "ಯಾವುದೇ ಆಲ್ಬಂಗಳು ಸಿಕ್ಕಿಲ್ಲ.",
-  "cameraScreenPermissionMessage": "ViHi uses your camera so you can capture photos and videos in ViHi.",
+  "cameraScreenPermissionMessage": "ViHi ನಿಮ್ಮ ಕ್ಯಾಮರಾವನ್ನು ಬಳಸುತ್ತದೆ ಆದ್ದರಿಂದ ನೀವು ViHi ನಲ್ಲಿ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸೆರೆಹಿಡಿಯಬಹುದು.",
   "mediaPickerSelectedCount": "{count} ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
   "@mediaPickerSelectedCount": {
     "placeholders": {
@@ -695,17 +712,17 @@
   "mediaPickerHdLabel": "HD",
   "cameraModeVideo": "ವೀಡಿಯೊ",
   "cameraModePhoto": "ಫೋಟೋ",
-  "createPostLocationPermissionRequiredMessage": "ಪೋಸ್ಟ್‌ಗಳನ್ನು ರಚಿಸಲು ಮತ್ತು AI ವಿಶ್ಲೇಷಣೆ ನಡೆಸಲು ಸ್ಥಳ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
-  "createPostInProgressMessage": "ಪ್ರಸ್ತುತ ಪೋಸ್ಟ್ ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ದಯವಿಟ್ಟು ಕಾಯಿರಿ.",
-  "createPostDialogTitle": "ನೀವು ಏನು\nಪೋಸ್ಟ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?",
-  "createPostNormalOptionTitle": "ಸಾಮಾನ್ಯ ಪೋಸ್ಟ್",
+  "createPostLocationPermissionRequiredMessage": "posts ರಚಿಸಲು ಮತ್ತು AI ವಿಶ್ಲೇಷಣೆಯನ್ನು ಚಲಾಯಿಸಲು ಸ್ಥಳ ಪ್ರವೇಶದ ಅಗತ್ಯವಿದೆ.",
+  "createPostInProgressMessage": "ಪ್ರಸ್ತುತ post ಮುಗಿಸಲು ದಯವಿಟ್ಟು wait.",
+  "createPostDialogTitle": "ನೀವು ಏನು ಬಯಸುತ್ತೀರಿ\npost?",
+  "createPostNormalOptionTitle": "ಸಾಮಾನ್ಯ Post",
   "createPostNormalOptionSubtitle": "ಸಾಮಾನ್ಯ ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
-  "createPostGigOptionTitle": "ಗಿಗ್ ಪೋಸ್ಟ್",
-  "createPostGigOptionSubtitle": "ಗಿಗ್ ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
-  "alertQuoteSubtitleFallback": "ಯಾರೋ ಒಂದು ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
-  "alertQuoteOutcomeAccepted": "ನಿಮ್ಮ ಕೋಟ್ ಅಂಗೀಕರಿಸಲಾಗಿದೆ.",
-  "alertQuoteOutcomeRejected": "ನಿಮ್ಮ ಕೋಟ್ ಆಯ್ಕೆಯಾಗಲಿಲ್ಲ.",
-  "alertQuoteQuotaRefunded": "ನಿಮ್ಮ ಕೋಟಾವನ್ನು ಮರುಪಾವತಿಸಲಾಗಿದೆ.",
+  "createPostGigOptionTitle": "Gig Post",
+  "createPostGigOptionSubtitle": "gig ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+  "alertQuoteSubtitleFallback": "ಯಾರೋ quote ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertQuoteOutcomeAccepted": "ನಿಮ್ಮ quote ಸ್ವೀಕರಿಸಲಾಗಿದೆ.",
+  "alertQuoteOutcomeRejected": "ನಿಮ್ಮ quote ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ.",
+  "alertQuoteQuotaRefunded": "ನಿಮ್ಮ quote ಕೋಟಾವನ್ನು ಮರುಪಾವತಿ ಮಾಡಲಾಗಿದೆ.",
   "alertSectionToday": "ಇಂದು",
   "alertSectionYesterday": "ನಿನ್ನೆ",
   "alertSectionLast7Days": "ಕಳೆದ 7 ದಿನಗಳು",
@@ -727,7 +744,7 @@
   "alertTailMentionedYouInComments": "ಕಾಮೆಂಟ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಿದ್ದಾರೆ",
   "alertTailRepliedToYourComment": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ.",
   "alertTailRepliedToYourCommentGrouped": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ",
-  "alertTailSentAQuote": "ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertTailSentAQuote": "quote ಕಳುಹಿಸಲಾಗಿದೆ.",
   "alertTailSharedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಾರೆ",
   "alertGenericLikedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಇಷ್ಟಪಡಲಾಗಿದೆ",
   "alertGenericStartedFollowingYou": "ನಿಮಗೆ ಹೊಸ ಅನುಯಾಯಿ ಇದ್ದಾರೆ",
@@ -737,10 +754,10 @@
   "alertGenericMentionedYouInComments": "ಕಾಮೆಂಟ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ",
   "alertGenericRepliedToYourComment": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಹೊಸ ಉತ್ತರ ಬಂದಿದೆ.",
   "alertGenericRepliedToYourCommentGrouped": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಹೊಸ ಉತ್ತರ ಬಂದಿದೆ",
-  "alertGenericSentAQuote": "ಯಾರೋ ಒಂದು ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertGenericSentAQuote": "ಯಾರೋ quote ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertGenericSharedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ",
   "reportThanksButton": "ಮುಖಪುಟ",
-  "notificationsPushOnlyInfo": "ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಪುಶ್ ಅಧಿಸೂಚನೆಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತವೆ. ಆಪ್ ಒಳಗಿನ ಅಲರ್ಟ್‌ಗಳು ಮತ್ತು ಚಾಟ್ ಬ್ಯಾನರ್‌ಗಳು ಹಾಗೆಯೇ ಕಾಣಿಸುತ್ತವೆ.",
+  "notificationsPushOnlyInfo": "ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಪುಶ್ ಅಧಿಸೂಚನೆಗಳ ಮೇಲೆ ಮಾತ್ರ ಪರಿಣಾಮ ಬೀರುತ್ತವೆ. ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು chat ಬ್ಯಾನರ್‌ಗಳು ಇನ್ನೂ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತವೆ.",
   "notificationsSocialSection": "ಸಾಮಾಜಿಕ",
   "notificationsLikes": "ಇಷ್ಟಗಳು",
   "notificationsFollows": "ಫಾಲೋಗಳು",
@@ -755,9 +772,9 @@
       }
     }
   },
-  "chatBlockDescription": "ಅವರು ಇನ್ನು ಮುಂದೆ ನಿಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು, ಕರೆ ಮಾಡಲು ಅಥವಾ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
+  "chatBlockDescription": "ಅವರಿಗೆ message ನಿಮಗೆ, ಕರೆ ಮಾಡಲು ಅಥವಾ ನಿಮ್ಮ profile ಅನ್ನು chat ರಲ್ಲಿ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
   "chatAlsoReportLabel": "ಒಟ್ಟಿಗೆ ವರದಿ ಮಾಡಿ",
-  "chatAlsoReportMessage": "ನಮ್ಮ ತಂಡ ಈ ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ವರದಿ ಕಳುಹಿಸಿ.",
+  "chatAlsoReportMessage": "ವರದಿಯನ್ನು ಕಳುಹಿಸಿ ಇದರಿಂದ ನಮ್ಮ ತಂಡವು review ಈ ಖಾತೆಯನ್ನು ಮಾಡಬಹುದು.",
   "chatAlsoBlockLabel": "{username} ಅವರನ್ನು ಕೂಡ ಬ್ಲಾಕ್ ಮಾಡಿ",
   "@chatAlsoBlockLabel": {
     "placeholders": {
@@ -766,15 +783,15 @@
       }
     }
   },
-  "chatAlsoBlockMessage": "ಅವರು ಇನ್ನು ಮುಂದೆ ViHi ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
+  "chatAlsoBlockMessage": "ಅವರು ViHi ನಲ್ಲಿ again ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
   "chatReportAndBlock": "ವರದಿ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ",
-  "chatBlockRestrictedByWorkflow": "ನಿಮ್ಮ ನಡುವೆ ಸಕ್ರಿಯವಾಗಿ ಹೈರ್ ಮಾಡಲಾದ ಗಿಗ್ ಇರುವವರೆಗೆ ನೀವು ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "chatBlockRestrictedByWorkflow": "ನಿಮ್ಮ ನಡುವೆ ಸಕ್ರಿಯವಾಗಿ ನೇಮಕಗೊಂಡಿರುವ gig ಇರುವಾಗ ನೀವು ಈ ಬಳಕೆದಾರರನ್ನು ನಿರ್ಬಂಧಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "chatSafetyActionError": "ಈ ಕ್ರಿಯೆಯನ್ನು ಇದೀಗ ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
   "chatSafetyStatusError": "ಈ ಸಂಭಾಷಣೆಯ ಬ್ಲಾಕ್ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
-  "chatDeleteChat": "ಚಾಟ್ ಅಳಿಸಿ",
-  "chatDeleteChatTitle": "ಈ ಚಾಟ್ ಅಳಿಸಬೇಕೇ?",
+  "chatDeleteChat": "chat ಅಳಿಸಿ",
+  "chatDeleteChatTitle": "ಇದನ್ನು ಅಳಿಸುವುದೇ chat?",
   "chatDeleteChatMessage": "ಈ ಸಂಭಾಷಣೆಯನ್ನು ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.",
-  "chatDeleteChatSuccess": "ಚಾಟ್ ಅಳಿಸಲಾಗಿದೆ",
+  "chatDeleteChatSuccess": "Chat ಅಳಿಸಲಾಗಿದೆ",
   "chatUnblockTitle": "{username} ಅವರನ್ನು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಬೇಕೇ?",
   "@chatUnblockTitle": {
     "placeholders": {
@@ -783,11 +800,11 @@
       }
     }
   },
-  "chatUnblockMessage": "ಅವರು ಮತ್ತೆ ನಿಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತದೆ.",
-  "chatBlockedByPeerTitle": "ಈ ಖಾತೆಗೆ ನೀವು ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+  "chatUnblockMessage": "ಅವರು message ನೀವು again ಗೆ ಸಾಧ್ಯವಾಗುತ್ತದೆ.",
+  "chatBlockedByPeerTitle": "ನೀವು ಈ ಖಾತೆಯನ್ನು message ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ",
   "chatBlockedByPeerMessage": "ಈ ಖಾತೆಯು ಈ ಸಂಭಾಷಣೆಯನ್ನು ನಿರ್ಬಂಧಿಸಿದೆ.",
-  "chatBlockedByYouMessage": "ನೀವು ಈ ಖಾತೆಯನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿದ್ದೀರಿ. ಮತ್ತೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಿ.",
-  "chatBlockedSendMessageError": "ಈ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಇನ್ನು ಮುಂದೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "chatBlockedByYouMessage": "ನೀವು ಈ ಖಾತೆಯನ್ನು ನಿರ್ಬಂಧಿಸಿರುವಿರಿ. messages again ಕಳುಹಿಸಲು ಅವರನ್ನು ಅನಿರ್ಬಂಧಿಸಿ.",
+  "chatBlockedSendMessageError": "ಈ ಸಂವಾದದಲ್ಲಿ ನೀವು ಇನ್ನು ಮುಂದೆ messages ಅನ್ನು ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "chatBlockSuccess": "{username} ಅವರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
   "@chatBlockSuccess": {
     "placeholders": {
@@ -832,7 +849,7 @@
   "discoverPeopleEmptyMessage": "ಇನ್ನೂ ಜನರ ಸಲಹೆಗಳು ಇಲ್ಲ.",
   "discoverTopicsEmptyMessage": "ಇನ್ನೂ ವಿಷಯಗಳ ಸಲಹೆಗಳು ಇಲ್ಲ.",
   "locationPermissionNeededTitle": "ಹತ್ತಿರದ ಕೆಲಸಗಳಿಗಾಗಿ ಸ್ಥಳ ಸೇವೆ ಆನ್ ಮಾಡಿ",
-  "locationPermissionNeededMessage": "ಹತ್ತಿರದ ಆನ್-ಸೈಟ್ ಗಿಗ್‌ಗಳು ಮತ್ತು ಉತ್ತಮ ಸ್ಥಳೀಯ ಸಲಹೆಗಳನ್ನು ಪಡೆಯಲು ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ.",
+  "locationPermissionNeededMessage": "ಹತ್ತಿರದ ಆನ್-ಸೈಟ್ gigs ಮತ್ತು ಉತ್ತಮ ಸ್ಥಳೀಯ ಸಲಹೆಗಳನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ಆನ್ ಮಾಡಿ.",
   "locationServiceOffTitle": "ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ",
   "locationServiceOffMessage": "ಸ್ಥಳ ಸೇವೆಗಳು ಈಗ ಆಫ್ ಆಗಿರುವುದರಿಂದ ಹತ್ತಿರದ ಕೆಲಸ ವಿಭಾಗಗಳು ಮಿತವಾಗಿರಬಹುದು.",
   "kmAwayLabel": "{count} ಕಿಮೀ ದೂರ",
@@ -843,7 +860,7 @@
       }
     }
   },
-  "postsCountLabel": "{count} ಪೋಸ್ಟ್‌ಗಳು",
+  "postsCountLabel": "{count} posts",
   "@postsCountLabel": {
     "placeholders": {
       "count": {
@@ -867,17 +884,17 @@
       }
     }
   },
-  "seeOriginal": "See original",
-  "seeTranslated": "See translated",
-  "inboxWorkflowQuoteAccepted": "ಕೋಟ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+  "seeOriginal": "ಮೂಲವನ್ನು ನೋಡಿ",
+  "seeTranslated": "ಅನುವಾದಿಸಲಾಗಿದೆ ನೋಡಿ",
+  "inboxWorkflowQuoteAccepted": "Quote ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
   "inboxWorkflowHired": "ಹೈರ್ ಮಾಡಲಾಗಿದೆ",
   "inboxWorkflowStartRequested": "ಪ್ರಾರಂಭಿಸಲು ವಿನಂತಿಸಲಾಗಿದೆ",
   "inboxWorkflowInProgress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
   "inboxWorkflowCompletionRequested": "ಪೂರ್ಣಗೊಳಿಸಲು ವಿನಂತಿಸಲಾಗಿದೆ",
-  "inboxWorkflowReviewPending": "ವಿಮರ್ಶೆ ಬಾಕಿಯಿದೆ",
+  "inboxWorkflowReviewPending": "Review ಬಾಕಿಯಿದೆ",
   "inboxWorkflowCancellationPending": "ರದ್ದುಪಡಿಸುವಿಕೆ ಬಾಕಿಯಿದೆ",
-  "inboxWorkflowGigUpdate": "ಗಿಗ್ ಅಪ್ಡೇಟ್",
-  "inboxWorkflowActiveGigs": "{count} ಸಕ್ರಿಯ ಗಿಗ್ಸ್",
+  "inboxWorkflowGigUpdate": "Gig ನವೀಕರಣ",
+  "inboxWorkflowActiveGigs": "{count} ಸಕ್ರಿಯ gigs",
   "@inboxWorkflowActiveGigs": {
     "placeholders": {
       "count": {
@@ -886,78 +903,78 @@
     }
   },
   "appUpdateInstallNow": "ಈಗ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ",
-  "appUpdateRequiredFromPlayStore": "Play Storeನಿಂದ ಅಗತ್ಯ",
+  "appUpdateRequiredFromPlayStore": "Play Store ನಿಂದ ಅಗತ್ಯವಿದೆ",
   "appUpdatePatchForCurrentVersion": "ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಗಾಗಿ ಪ್ಯಾಚ್",
-  "appUpdateStoreRequiredCardMessage": "Play Storeನಲ್ಲಿ ಹೊಸ ಅಗತ್ಯ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಪ್ಯಾಚ್‌ಗಳಿಗಿಂತ ಸ್ಟೋರ್ ಬಿಡುಗಡೆಗಳು ಮುಂದೆ ಇರಲು ಈಗಲೇ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ.",
-  "appUpdateStoreInProgressCardMessage": "ಅಗತ್ಯ Play Store ಅಪ್ಡೇಟ್ ಈಗಾಗಲೇ ನಡೆಯುತ್ತಿದೆ. ಅದು ಮುಗಿಯುವವರೆಗೆ ಆಪ್ ತೆರೆದಿರಲಿ.",
-  "appUpdateStoreInstallReadyCardMessage": "ಅಗತ್ಯ Play Store ಅಪ್ಡೇಟ್ ಇನ್‌ಸ್ಟಾಲ್ ಪೂರ್ಣಗೊಳಿಸಲು ಸಿದ್ಧವಾಗಿದೆ.",
-  "appUpdatePatchAvailableMessage": "ಈ ಸಾಧನದಲ್ಲಿ ಈಗಾಗಲೇ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿರುವ ಆವೃತ್ತಿಗೆ ಪ್ಯಾಚ್ ಲಭ್ಯವಿದೆ.",
+  "appUpdateStoreRequiredCardMessage": "ಅಗತ್ಯವಿರುವ ಹೊಸ ಆವೃತ್ತಿಯು Play Store ನಲ್ಲಿ available ಆಗಿದೆ. ಇದೀಗ ಅದನ್ನು ಸ್ಥಾಪಿಸಿ ಆದ್ದರಿಂದ ಸ್ಟೋರ್ ಬಿಡುಗಡೆಗಳು ಯಾವಾಗಲೂ ಪ್ಯಾಚ್‌ಗಳಿಗಿಂತ ಮುಂದೆ ಇರುತ್ತವೆ.",
+  "appUpdateStoreInProgressCardMessage": "ಅಗತ್ಯವಿರುವ Play Store ನವೀಕರಣವು ಈಗಾಗಲೇ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಮುಗಿಯುವವರೆಗೆ ಅದನ್ನು ತೆರೆದಿಡಿ.",
+  "appUpdateStoreInstallReadyCardMessage": "ಅಗತ್ಯವಿರುವ Play Store ನವೀಕರಣವು ಸ್ಥಾಪನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ಸಿದ್ಧವಾಗಿದೆ.",
+  "appUpdatePatchAvailableMessage": "ಈ ಸಾಧನದಲ್ಲಿ ಈಗಾಗಲೇ ಸ್ಥಾಪಿಸಲಾದ ಆವೃತ್ತಿಗೆ ಪ್ಯಾಚ್ available ಆಗಿದೆ.",
   "appUpdatePatchReadyAutoRestartMessage": "ಪ್ಯಾಚ್ ಸಿದ್ಧವಾಗಿದೆ. ಈಗ ರೀಸ್ಟಾರ್ಟ್ ಮಾಡಿದರೆ ಆಪ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ.",
   "appUpdateCloseAppToApply": "ಅನ್ವಯಿಸಲು ಆಪ್ ಮುಚ್ಚಿ",
   "appUpdateReopenManuallyMessage": "ಅಪ್ಡೇಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ. ಅದನ್ನು ಅನ್ವಯಿಸಲು ಆಪ್ ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ.",
-  "appUpdateStoreRequiredTitle": "Play Storeನಿಂದ ಅಗತ್ಯ",
+  "appUpdateStoreRequiredTitle": "Play Store ನಿಂದ ಅಗತ್ಯವಿದೆ",
   "appUpdateStoreRequiredMessage": "ಈ ಆಪ್ ಸರಿಯಾದ ಅಪ್ಡೇಟ್‌ಗಳನ್ನು ಮುಂದುವರಿಸಿ ಪಡೆಯಲು ಹೊಸ ಸ್ಟೋರ್ ಆವೃತ್ತಿ ಅಗತ್ಯ. ಮುಂದುವರಿಸಲು Google Playನಿಂದ ಅಪ್ಡೇಟ್ ಮಾಡಿ.",
-  "appUpdateStoreInstallRequiredTitle": "ಅಗತ್ಯ Play Store ಅಪ್ಡೇಟ್ ಪೂರ್ಣಗೊಳಿಸಿ",
-  "appUpdateStoreInstallRequiredMessage": "ಅಗತ್ಯ Play Store ಅಪ್ಡೇಟ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಸಿದ್ಧವಾಗಿದೆ. ಈ ಸಾಧನವನ್ನು ಇತ್ತೀಚಿನ ಬೆಂಬಲಿತ ಆವೃತ್ತಿಯಲ್ಲಿ ಇರಿಸಲು ಈಗಲೇ ಇನ್‌ಸ್ಟಾಲ್ ಪೂರ್ಣಗೊಳಿಸಿ.",
-  "identityVerificationTitle": "Identity verification",
-  "verificationStatusVerified": "Verified",
+  "appUpdateStoreInstallRequiredTitle": "ಪೂರ್ಣಗೊಳಿಸಲು ಅಗತ್ಯವಿದೆ Play Store ನವೀಕರಣ",
+  "appUpdateStoreInstallRequiredMessage": "ಅಗತ್ಯವಿರುವ Play Store ನವೀಕರಣವು ಸ್ಥಾಪಿಸಲು ಸಿದ್ಧವಾಗಿದೆ. ಇದೀಗ ಅದನ್ನು ಸ್ಥಾಪಿಸುವುದನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ಇದರಿಂದ ಈ ಸಾಧನವು ಇತ್ತೀಚಿನ ಬೆಂಬಲಿತ ಆವೃತ್ತಿಯಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.",
+  "identityVerificationTitle": "ಗುರುತಿನ ಪರಿಶೀಲನೆ",
+  "verificationStatusVerified": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
   "verificationStatusFailed": "Failed",
-  "verificationStatusInProgress": "In progress",
+  "verificationStatusInProgress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
   "verificationStatusReviewing": "Reviewing",
-  "verificationStatusExpired": "Expired",
-  "verificationStatusRevoked": "Revoked",
-  "verificationStatusNotStarted": "Not started",
-  "verificationStatusPreparing": "Preparing",
-  "verificationStatusReady": "Ready",
-  "verificationStatusCheckingResult": "Checking result",
-  "verificationStatusChecking": "Checking",
+  "verificationStatusExpired": "ಅವಧಿ ಮೀರಿದೆ",
+  "verificationStatusRevoked": "ಹಿಂಪಡೆಯಲಾಗಿದೆ",
+  "verificationStatusNotStarted": "ಆರಂಭಿಸಿಲ್ಲ",
+  "verificationStatusPreparing": "ತಯಾರಾಗುತ್ತಿದೆ",
+  "verificationStatusReady": "ಸಿದ್ಧವಾಗಿದೆ",
+  "verificationStatusCheckingResult": "ಫಲಿತಾಂಶವನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+  "verificationStatusChecking": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
   "verificationStatusDigiLocker": "DigiLocker",
-  "verifyNow": "Verify now",
-  "agreeAndStart": "Agree and start",
-  "verificationCancelled": "Verification was cancelled.",
-  "verificationTimedOut": "Verification did not finish in time. Please check your connection and try again.",
-  "verificationFailedTitle": "Verification failed",
-  "identitySelfieVerificationTitle": "Selfie verification",
-  "identitySelfieVerificationSubtitle": "A quick video check before you place quotes.",
-  "identityRetryAfterCooldown": "Try again after the cooldown.",
-  "identityVerifySelfie": "Verify selfie",
-  "identityAadhaarVerificationTitle": "Aadhaar verification",
-  "identityCompleteSelfieFirst": "Complete selfie verification first.",
-  "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
-  "identityAadhaarLaterSubtitle": "Secure DigiLocker check after your completed-gig milestone.",
-  "identityVerifyAadhaar": "Verify Aadhaar",
-  "identityRequiredBadge": "Required",
-  "identityOverviewVerifiedTitle": "Verified and ready",
-  "identityOverviewSelfieTitle": "Ready to quote",
-  "identityOverviewRequiredTitle": "Verify to start quoting",
-  "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
-  "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.",
-  "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
-  "identityOverviewAadhaarProcessingTitle": "Aadhaar verification in progress",
-  "identityOverviewAadhaarProcessingMessage": "We are checking your Aadhaar verification result.",
-  "identityOverviewAadhaarFailedTitle": "Aadhaar verification failed",
-  "identityOverviewAadhaarFailedMessage": "Try Aadhaar verification again to continue quoting.",
-  "identityOverviewAadhaarRequiredTitle": "Aadhaar verification required",
-  "identityOverviewAadhaarRequiredMessage": "Complete Aadhaar verification to keep quoting.",
-  "identityOverviewSelfieProcessingTitle": "Selfie verification in progress",
-  "identityOverviewSelfieProcessingMessage": "We are checking your selfie verification result.",
-  "identityOverviewSelfieCooldownTitle": "Selfie retry cooldown",
-  "identityOverviewSelfieCooldownMessage": "Please wait before trying selfie verification again.",
-  "identityOverviewSelfieFailedTitle": "Selfie verification failed",
-  "identityOverviewSelfieFailedMessage": "Try the selfie check again to continue.",
-  "identitySelfieVerifiedSubtitle": "Selfie verification complete.",
-  "identitySelfieCheckingSubtitle": "Checking your selfie verification.",
-  "identitySelfieCooldownSubtitle": "You can retry selfie verification after the cooldown.",
-  "identitySelfieFailedSubtitle": "Selfie verification needs another attempt.",
-  "identityAadhaarVerifiedSubtitle": "Aadhaar verification complete.",
-  "identityAadhaarCheckingSubtitle": "Checking your Aadhaar verification.",
-  "identityAadhaarFailedSubtitle": "Aadhaar verification needs another attempt.",
-  "identityAadhaarLockedSubtitle": "Complete selfie verification before Aadhaar.",
-  "identityAadhaarMilestoneTitle": "Aadhaar milestone",
-  "identityAadhaarMilestoneVerified": "Aadhaar verified",
-  "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
-  "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
-  "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
+  "verifyNow": "ಈಗ ಪರಿಶೀಲಿಸಿ",
+  "agreeAndStart": "ಒಪ್ಪಿಕೊಳ್ಳಿ ಮತ್ತು ಪ್ರಾರಂಭಿಸಿ",
+  "verificationCancelled": "ಪರಿಶೀಲನೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.",
+  "verificationTimedOut": "ಪರಿಶೀಲನೆ ಸಮಯಕ್ಕೆ ಮುಗಿದಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು again ಪ್ರಯತ್ನಿಸಿ.",
+  "verificationFailedTitle": "ಪರಿಶೀಲನೆ failed",
+  "identitySelfieVerificationTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ",
+  "identitySelfieVerificationSubtitle": "ನೀವು quotes ಅನ್ನು ಇರಿಸುವ ಮೊದಲು ತ್ವರಿತ ವೀಡಿಯೊ ಪರಿಶೀಲನೆ.",
+  "identityRetryAfterCooldown": "ಕೂಲ್‌ಡೌನ್ ನಂತರ again ಪ್ರಯತ್ನಿಸಿ.",
+  "identityVerifySelfie": "ಸೆಲ್ಫಿ ಪರಿಶೀಲಿಸಿ",
+  "identityAadhaarVerificationTitle": "Aadhaar ಪರಿಶೀಲನೆ",
+  "identityCompleteSelfieFirst": "ಮೊದಲು ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "identityAadhaarRequiredNowSubtitle": "quoting ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಿಕೊಳ್ಳಲು ಈಗ ಅಗತ್ಯವಿದೆ.",
+  "identityAadhaarLaterSubtitle": "ನಿಮ್ಮ ಪೂರ್ಣಗೊಂಡ ನಂತರ ಸುರಕ್ಷಿತ DigiLocker ಪರಿಶೀಲಿಸಿ-gig ಮೈಲಿಗಲ್ಲು.",
+  "identityVerifyAadhaar": "ಪರಿಶೀಲಿಸಿ Aadhaar",
+  "identityRequiredBadge": "ಅಗತ್ಯವಿದೆ",
+  "identityOverviewVerifiedTitle": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಮತ್ತು ಸಿದ್ಧವಾಗಿದೆ",
+  "identityOverviewSelfieTitle": "quote ಗೆ ಸಿದ್ಧವಾಗಿದೆ",
+  "identityOverviewRequiredTitle": "quoting ಪ್ರಾರಂಭಿಸಲು ಪರಿಶೀಲಿಸಿ",
+  "identityOverviewVerifiedMessage": "ನಿಮ್ಮ ಗುರುತಿನ ಪರಿಶೀಲನೆಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ. ನಿಮ್ಮ profile ಪರಿಶೀಲಿಸಿದ ಬ್ಯಾಡ್ಜ್ ಅನ್ನು ತೋರಿಸಬಹುದು.",
+  "identityOverviewSelfieMessage": "ನೀವು ಈಗ quotes ಅನ್ನು ಇರಿಸಬಹುದು. ನಿಮ್ಮ ಪೂರ್ಣಗೊಂಡ ನಂತರ Aadhaar ಪರಿಶೀಲನೆಯ ಅಗತ್ಯವಿದೆ-gig ಮೈಲಿಗಲ್ಲು.",
+  "identityOverviewRequiredMessage": "ನಿಮ್ಮ ಮೊದಲ quote ಅನ್ನು ಇರಿಸುವ ಮೊದಲು ತ್ವರಿತ ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "identityOverviewAadhaarProcessingTitle": "Aadhaar ಪರಿಶೀಲನೆ ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+  "identityOverviewAadhaarProcessingMessage": "ನಿಮ್ಮ Aadhaar ಪರಿಶೀಲನೆ ಫಲಿತಾಂಶವನ್ನು ನಾವು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.",
+  "identityOverviewAadhaarFailedTitle": "Aadhaar ಪರಿಶೀಲನೆ failed",
+  "identityOverviewAadhaarFailedMessage": "quoting ಮುಂದುವರಿಸಲು Aadhaar ಪರಿಶೀಲನೆ again ಪ್ರಯತ್ನಿಸಿ.",
+  "identityOverviewAadhaarRequiredTitle": "Aadhaar ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
+  "identityOverviewAadhaarRequiredMessage": "quoting ಇರಿಸಿಕೊಳ್ಳಲು Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "identityOverviewSelfieProcessingTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+  "identityOverviewSelfieProcessingMessage": "ನಿಮ್ಮ ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ ಫಲಿತಾಂಶವನ್ನು ನಾವು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇವೆ.",
+  "identityOverviewSelfieCooldownTitle": "ಸೆಲ್ಫಿ ಮರುಪ್ರಯತ್ನ ಕೂಲ್‌ಡೌನ್",
+  "identityOverviewSelfieCooldownMessage": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ದಯವಿಟ್ಟು wait again.",
+  "identityOverviewSelfieFailedTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ failed",
+  "identityOverviewSelfieFailedMessage": "ಮುಂದುವರೆಯಲು again ಸೆಲ್ಫಿ ಚೆಕ್ ಅನ್ನು ಪ್ರಯತ್ನಿಸಿ.",
+  "identitySelfieVerifiedSubtitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+  "identitySelfieCheckingSubtitle": "ನಿಮ್ಮ ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.",
+  "identitySelfieCooldownSubtitle": "ಕೂಲ್‌ಡೌನ್ ನಂತರ ನೀವು ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಬಹುದು.",
+  "identitySelfieFailedSubtitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಗೆ ಮತ್ತೊಂದು ಪ್ರಯತ್ನದ ಅಗತ್ಯವಿದೆ.",
+  "identityAadhaarVerifiedSubtitle": "Aadhaar ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+  "identityAadhaarCheckingSubtitle": "ನಿಮ್ಮ Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.",
+  "identityAadhaarFailedSubtitle": "Aadhaar ಪರಿಶೀಲನೆಗೆ ಮತ್ತೊಂದು ಪ್ರಯತ್ನದ ಅಗತ್ಯವಿದೆ.",
+  "identityAadhaarLockedSubtitle": "Aadhaar ಮೊದಲು ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "identityAadhaarMilestoneTitle": "Aadhaar ಮೈಲಿಗಲ್ಲು",
+  "identityAadhaarMilestoneVerified": "Aadhaar ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+  "identityAadhaarMilestoneRequiredNow": "Aadhaar ಈಗ ಅಗತ್ಯವಿದೆ",
+  "identityAadhaarMilestoneNoGigs": "ಯಾವುದೇ gigs ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ",
+  "identityAadhaarMilestoneProgress": "{total} gigs ರಲ್ಲಿ {completed} ಪೂರ್ಣಗೊಂಡಿದೆ",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
       "completed": {
@@ -968,10 +985,10 @@
       }
     }
   },
-  "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
-  "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
-  "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
-  "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
+  "identityAadhaarMilestoneVerifiedDescription": "ನಿಮ್ಮ Aadhaar ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಂಡಿದೆ.",
+  "identityAadhaarMilestoneRequiredDescription": "quoting ಮುಂದುವರಿಸಲು Aadhaar ಪರಿಶೀಲಿಸಿ.",
+  "identityAadhaarMilestoneOneRemaining": "Aadhaar ಮೊದಲು 1 ಹೆಚ್ಚು ಪೂರ್ಣಗೊಂಡಿದೆ gig ಅಗತ್ಯವಿದೆ.",
+  "identityAadhaarMilestoneDescription": "{count} ಮುಗಿದ ನಂತರ gigs, quoting ಇರಿಸಿಕೊಳ್ಳಲು Aadhaar ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ.",
   "@identityAadhaarMilestoneDescription": {
     "placeholders": {
       "count": {
@@ -979,17 +996,17 @@
       }
     }
   },
-  "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
-  "selfieStageCheckingVideo": "Checking video",
-  "selfieProcessingAsyncMessage": "You can leave this screen while we process your selfie verification.",
-  "selfieStageUploadingSecurely": "Uploading securely",
-  "selfieStageRecordingChallenge": "Recording selfie",
-  "selfieStageCheckingFace": "Checking face",
-  "selfieStageRequiredBeforeQuoting": "Required before quoting",
-  "selfiePreparingTitle": "Preparing verification",
-  "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
-  "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
-  "selfieUploadingMessage": "Uploading selfie artifacts. {percent}%",
+  "selfieHeroSubtitle": "ಚಿಕ್ಕ ಸೆಲ್ಫಿ ವೀಡಿಯೊ quoting ವ್ಯಕ್ತಿಯನ್ನು ದೃಢೀಕರಿಸುತ್ತದೆ.",
+  "selfieStageCheckingVideo": "ವೀಡಿಯೊವನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+  "selfieProcessingAsyncMessage": "ನಿಮ್ಮ ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ನಾವು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸುವಾಗ ನೀವು ಈ ಪರದೆಯನ್ನು ತೊರೆಯಬಹುದು.",
+  "selfieStageUploadingSecurely": "ಸುರಕ್ಷಿತವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+  "selfieStageRecordingChallenge": "ಸೆಲ್ಫಿ ರೆಕಾರ್ಡಿಂಗ್",
+  "selfieStageCheckingFace": "ಮುಖ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ",
+  "selfieStageRequiredBeforeQuoting": "quoting ಮೊದಲು ಅಗತ್ಯವಿದೆ",
+  "selfiePreparingTitle": "ಪರಿಶೀಲನೆಯನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ",
+  "selfiePreparingMessage": "ಅನುಮತಿಗಳು, ಸ್ಥಳ ಮತ್ತು ಸುರಕ್ಷಿತ ಅಪ್‌ಲೋಡ್ ಗುರಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.",
+  "selfieCheckingFaceMessage": "ನಾವು ರೆಕಾರ್ಡಿಂಗ್ ಸಿದ್ಧಪಡಿಸುವಾಗ ನಿಮ್ಮ ಮುಖವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ ಇರಿಸಿಕೊಳ್ಳಿ.",
+  "selfieUploadingMessage": "ಸೆಲ್ಫಿ ಕಲಾಕೃತಿಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ. {percent}%",
   "@selfieUploadingMessage": {
     "placeholders": {
       "percent": {
@@ -997,7 +1014,7 @@
       }
     }
   },
-  "selfieProcessingMessage": "AI verification is checking your selfie video. Attempt {attempt}.",
+  "selfieProcessingMessage": "AI ಪರಿಶೀಲನೆಯು ನಿಮ್ಮ ಸೆಲ್ಫಿ ವೀಡಿಯೊವನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದೆ. ಪ್ರಯತ್ನ {attempt}.",
   "@selfieProcessingMessage": {
     "placeholders": {
       "attempt": {
@@ -1005,96 +1022,96 @@
       }
     }
   },
-  "selfieVerifiedTitle": "Selfie verified",
-  "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
-  "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
-  "selfieRecordVideo": "Record selfie video",
-  "selfieKeepFaceCentered": "Keep your face centered",
-  "selfieCameraPermissionRequired": "Camera permission is required for selfie verification.",
-  "selfieCouldNotStart": "Could not start selfie verification.",
-  "selfieLocationPermissionRequired": "Location permission is required for selfie verification.",
-  "selfieNoCameraAvailable": "No camera is available on this device.",
-  "selfieOneFaceRequired": "Please keep exactly one face clearly visible, then try again.",
-  "selfieVideoTooShort": "The selfie video was too short. Please try again.",
-  "selfieRecordingInterrupted": "Recording was interrupted. Please try again.",
-  "selfieVideoNotRecorded": "Selfie video could not be recorded.",
-  "selfieVideoUploadTargetMissing": "Selfie video upload target is missing.",
-  "selfieImageUploadFailed": "Image upload failed.",
-  "selfieVideoUploadFailed": "Video upload failed.",
-  "selfieCouldNotSubmit": "Selfie verification could not be submitted.",
-  "selfieChecklistFrontCamera": "Front camera selfie video",
-  "selfieChecklistOneFace": "One clear face in good lighting",
-  "selfieChecklistLocation": "Location saved with the attempt",
-  "selfieConsentText": "I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.",
-  "selfieRecordingAutoStops": "Keep your face centered until recording stops automatically.",
-  "selfieDuringRecordingTitle": "During recording",
-  "selfieStartVerification": "Start verification",
-  "selfiePreparingCamera": "Preparing camera",
-  "selfieInstructionPositionFace": "Position your face",
-  "selfieInstructionMoveCloser": "Move closer",
-  "selfieInstructionMoveFarther": "Move farther",
-  "selfieInstructionCenterFace": "Center your face",
-  "selfieInstructionLookStraight": "Look straight",
-  "selfieInstructionHoldStill": "Hold still",
-  "selfieInstructionBlinkOnce": "Blink once",
-  "selfieInstructionRecording": "Recording",
-  "selfiePassiveIntroHelper": "Keep one clear face inside the circle. We will record a short video after your face is steady.",
-  "selfiePassivePositioningHelper": "Keep one face inside the circle in good light.",
-  "selfiePassiveRecordingHelper": "Keep looking at the camera while we record a short video.",
-  "selfieUploadingHelper": "Uploading your selfie video and photo securely.",
-  "selfiePositioningTimedOut": "We could not get a clear face in time. Please try again in good light.",
-  "selfieMultipleFacesRestart": "Only one face can be in the frame. Starting again.",
-  "selfieFramingLostRestart": "Your face moved out of frame. Starting again.",
-  "selfiePassiveCheckFailed": "We could not confirm liveness. Please try again.",
-  "selfieImageNotCaptured": "Selfie photo could not be captured.",
-  "selfieImageUploadTargetMissing": "Selfie photo upload target is missing.",
-  "selfiePreviewTitle": "Local capture preview",
-  "selfiePreviewHelper": "Review the recorded clip and telemetry before server upload is enabled.",
-  "selfiePreviewLocalOnly": "Temporary test mode: nothing is uploaded or submitted.",
-  "selfiePreviewMetadataTitle": "Capture metadata",
-  "selfiePreviewLocalPass": "Local pass",
-  "selfiePreviewVideoFile": "Video",
-  "selfiePreviewStillFile": "Photo",
-  "selfiePreviewRetake": "Record again",
-  "selfiePreviewYes": "Yes",
-  "selfiePreviewNo": "No",
-  "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
-  "aadhaarStartingTitle": "Starting verification",
-  "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
-  "aadhaarConfirmingTitle": "Confirming with Digio",
-  "aadhaarWaitingResult": "Waiting for the final verification result.",
-  "aadhaarStillCheckingResult": "Still checking the final result.",
-  "aadhaarVerifiedTitle": "Aadhaar verified",
-  "aadhaarVerifiedMessage": "Your profile can now show the government ID verified badge.",
-  "aadhaarFailedMessage": "The verification could not be completed. Please start again with DigiLocker.",
-  "aadhaarDigiLockerOnlyTitle": "DigiLocker only",
-  "aadhaarDigiLockerOnlySubtitle": "Aadhaar is fetched through your DigiLocker account.",
-  "aadhaarLimitedStorageTitle": "Limited storage",
-  "aadhaarLimitedStorageSubtitle": "ViHi stores the result and minimized ID metadata.",
-  "aadhaarLocationCapturedTitle": "Location captured",
-  "aadhaarLocationCapturedSubtitle": "Location is attached to this verification attempt.",
-  "aadhaarConsentText": "I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.",
-  "aadhaarLoadingDigiLockerTitle": "Loading DigiLocker",
-  "aadhaarLoadingDigiLockerMessage": "Opening the secure verification screen.",
-  "aadhaarCompletedVerification": "I completed verification",
-  "aadhaarCouldNotStart": "Could not start Aadhaar verification.",
-  "aadhaarDigiLockerLoadFailed": "DigiLocker could not be loaded. Please check your connection and try again.",
-  "aadhaarLocationPermissionRequired": "Location permission is required for Aadhaar verification.",
-  "aadhaarAttemptUnavailable": "Aadhaar verification attempt is unavailable.",
-  "aadhaarNotApproved": "Aadhaar verification was not approved.",
-  "aadhaarCouldNotBeStarted": "Aadhaar verification could not be started.",
-  "profileGovernmentIdVerifiedTitle": "Government ID verified",
-  "profileGovernmentIdVerifiedMessage": "This person's identity is verified by government ID.",
-  "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
-  "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
-  "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",
-  "quoteSelfieVerificationRequiredMessage": "Complete selfie verification before placing this quote.",
-  "quoteSelfieVerificationPanelMessage": "Complete selfie verification before placing quotes.",
-  "identityCouldNotLoadVerificationStatus": "Could not load verification status.",
-  "verificationStatusUnavailable": "Verification status is not available yet.",
-  "verificationFileUnavailable": "Verification file is unavailable.",
-  "verificationFileTooLarge": "Verification file is too large. Please try again.",
-  "verificationUploadFailed": "Verification upload failed ({statusCode}).",
+  "selfieVerifiedTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+  "selfieVerifiedMessage": "ನೀವು ಈಗ quote ಅನ್ನು gigs ನಲ್ಲಿ ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯ ಅಗತ್ಯವಿರುತ್ತದೆ.",
+  "selfieFailedMessage": "ಸೆಲ್ಫಿ ಚೆಕ್ ಪಾಸ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ again ಅನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ.",
+  "selfieRecordVideo": "ಸೆಲ್ಫಿ ವಿಡಿಯೋ ರೆಕಾರ್ಡ್ ಮಾಡಿ",
+  "selfieKeepFaceCentered": "ನಿಮ್ಮ ಮುಖವನ್ನು ಮಧ್ಯದಲ್ಲಿ ಇರಿಸಿ",
+  "selfieCameraPermissionRequired": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಗಾಗಿ ಕ್ಯಾಮರಾ ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.",
+  "selfieCouldNotStart": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "selfieLocationPermissionRequired": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಗೆ ಸ್ಥಳದ ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.",
+  "selfieNoCameraAvailable": "ಈ ಸಾಧನದಲ್ಲಿ ಯಾವುದೇ ಕ್ಯಾಮರಾ available ಇಲ್ಲ.",
+  "selfieOneFaceRequired": "ದಯವಿಟ್ಟು ಒಂದು ಮುಖವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಗೋಚರಿಸುವಂತೆ ಇರಿಸಿ, ನಂತರ again ಪ್ರಯತ್ನಿಸಿ.",
+  "selfieVideoTooShort": "ಸೆಲ್ಫಿ ವೀಡಿಯೊ ತುಂಬಾ ಚಿಕ್ಕದಾಗಿದೆ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "selfieRecordingInterrupted": "ರೆಕಾರ್ಡಿಂಗ್ ಅಡಚಣೆಯಾಯಿತು. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "selfieVideoNotRecorded": "ಸೆಲ್ಫಿ ವಿಡಿಯೋ ರೆಕಾರ್ಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+  "selfieVideoUploadTargetMissing": "ಸೆಲ್ಫಿ ವೀಡಿಯೊ ಅಪ್‌ಲೋಡ್ ಗುರಿ ಕಾಣೆಯಾಗಿದೆ.",
+  "selfieImageUploadFailed": "ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ failed.",
+  "selfieVideoUploadFailed": "ವೀಡಿಯೊ ಅಪ್‌ಲೋಡ್ failed.",
+  "selfieCouldNotSubmit": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಸಲ್ಲಿಸಲಾಗಲಿಲ್ಲ.",
+  "selfieChecklistFrontCamera": "ಮುಂಭಾಗದ ಕ್ಯಾಮರಾ ಸೆಲ್ಫಿ ವಿಡಿಯೋ",
+  "selfieChecklistOneFace": "ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಒಂದು ಸ್ಪಷ್ಟವಾದ ಮುಖ",
+  "selfieChecklistLocation": "ಪ್ರಯತ್ನದೊಂದಿಗೆ ಸ್ಥಳವನ್ನು ಉಳಿಸಲಾಗಿದೆ",
+  "selfieConsentText": "ViHi ಗುರುತಿನ ಪರಿಶೀಲನೆಗಾಗಿ ಸೆಲ್ಫಿ ಚಿತ್ರ, ಸೆಲ್ಫಿ ವೀಡಿಯೊ, ಸ್ಥಳೀಯ ಮುಖ ಪತ್ತೆ ಟೆಲಿಮೆಟ್ರಿ ಮತ್ತು ಕ್ಯಾಪ್ಚರ್ ಸ್ಥಳವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಲು ಮತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ನಾನು ಸಮ್ಮತಿಸುತ್ತೇನೆ.",
+  "selfieRecordingAutoStops": "ರೆಕಾರ್ಡಿಂಗ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನಿಲ್ಲುವವರೆಗೆ ನಿಮ್ಮ ಮುಖವನ್ನು ಮಧ್ಯದಲ್ಲಿ ಇರಿಸಿ.",
+  "selfieDuringRecordingTitle": "ರೆಕಾರ್ಡಿಂಗ್ ಸಮಯದಲ್ಲಿ",
+  "selfieStartVerification": "ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ",
+  "selfiePreparingCamera": "ಕ್ಯಾಮೆರಾವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ",
+  "selfieInstructionPositionFace": "ನಿಮ್ಮ ಮುಖವನ್ನು ಇರಿಸಿ",
+  "selfieInstructionMoveCloser": "Move ಹತ್ತಿರದಲ್ಲಿದೆ",
+  "selfieInstructionMoveFarther": "Move ದೂರ",
+  "selfieInstructionCenterFace": "ನಿಮ್ಮ ಮುಖವನ್ನು ಕೇಂದ್ರೀಕರಿಸಿ",
+  "selfieInstructionLookStraight": "straight ನೋಡಿ",
+  "selfieInstructionHoldStill": "ಇನ್ನೂ ಹಿಡಿದುಕೊಳ್ಳಿ",
+  "selfieInstructionBlinkOnce": "ಒಮ್ಮೆ ಕಣ್ಣು ಮಿಟುಕಿಸಿ",
+  "selfieInstructionRecording": "ರೆಕಾರ್ಡಿಂಗ್",
+  "selfiePassiveIntroHelper": "ವೃತ್ತದ ಒಳಗೆ ಒಂದು ಸ್ಪಷ್ಟ ಮುಖವನ್ನು ಇರಿಸಿ. ನಿಮ್ಮ ಮುಖವು ಸ್ಥಿರವಾದ ನಂತರ ನಾವು ಚಿಕ್ಕ ವೀಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡುತ್ತೇವೆ.",
+  "selfiePassivePositioningHelper": "ವೃತ್ತದ ಒಳಗೆ ಒಂದು ಮುಖವನ್ನು ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಇರಿಸಿ.",
+  "selfiePassiveRecordingHelper": "ನಾವು ಚಿಕ್ಕ ವೀಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡುವಾಗ ಕ್ಯಾಮರಾವನ್ನು ನೋಡುತ್ತಿರಿ.",
+  "selfieUploadingHelper": "ನಿಮ್ಮ ಸೆಲ್ಫಿ ವೀಡಿಯೊ ಮತ್ತು ಫೋಟೋವನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ.",
+  "selfiePositioningTimedOut": "ನಾವು ಸಮಯಕ್ಕೆ ಸ್ಪಷ್ಟವಾದ ಮುಖವನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು again ಅನ್ನು ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಪ್ರಯತ್ನಿಸಿ.",
+  "selfieMultipleFacesRestart": "ಚೌಕಟ್ಟಿನಲ್ಲಿ ಒಂದು ಮುಖ ಮಾತ್ರ ಇರಬಹುದು. again ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ.",
+  "selfieFramingLostRestart": "ನಿಮ್ಮ ಮುಖ movಫ್ರೇಮ್‌ನಿಂದ ಹೊರಗಿದೆ. again ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ.",
+  "selfiePassiveCheckFailed": "ನಮಗೆ ಜೀವಂತಿಕೆಯನ್ನು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "selfieImageNotCaptured": "ಸೆಲ್ಫಿ ಫೋಟೋ ಸೆರೆಹಿಡಿಯಲಾಗಲಿಲ್ಲ.",
+  "selfieImageUploadTargetMissing": "ಸೆಲ್ಫಿ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಗುರಿ ಕಾಣೆಯಾಗಿದೆ.",
+  "selfiePreviewTitle": "ಸ್ಥಳೀಯ ಕ್ಯಾಪ್ಚರ್ preview",
+  "selfiePreviewHelper": "Review ಸರ್ವರ್ ಅಪ್‌ಲೋಡ್ ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುವ ಮೊದಲು ರೆಕಾರ್ಡ್ ಮಾಡಿದ ಕ್ಲಿಪ್ ಮತ್ತು ಟೆಲಿಮೆಟ್ರಿ.",
+  "selfiePreviewLocalOnly": "ತಾತ್ಕಾಲಿಕ ಪರೀಕ್ಷಾ ಮೋಡ್: ಯಾವುದನ್ನೂ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿಲ್ಲ ಅಥವಾ ಸಲ್ಲಿಸಲಾಗಿಲ್ಲ.",
+  "selfiePreviewMetadataTitle": "ಮೆಟಾಡೇಟಾವನ್ನು ಸೆರೆಹಿಡಿಯಿರಿ",
+  "selfiePreviewLocalPass": "ಸ್ಥಳೀಯ ಪಾಸ್",
+  "selfiePreviewVideoFile": "ವೀಡಿಯೊ",
+  "selfiePreviewStillFile": "ಫೋಟೋ",
+  "selfiePreviewRetake": "ರೆಕಾರ್ಡ್ again",
+  "selfiePreviewYes": "ಹೌದು",
+  "selfiePreviewNo": "ಸಂ",
+  "governmentIdHeroSubtitle": "ಸರ್ಕಾರದ ID ಪರಿಶೀಲನೆ ಅನ್‌ಲಾಕ್‌ಗಳು gigs ಪೂರ್ಣಗೊಂಡ ನಂತರ quoting ಮುಂದುವರೆಯಿತು.",
+  "aadhaarStartingTitle": "ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ",
+  "aadhaarStartingMessage": "ಸುರಕ್ಷಿತ DigiLocker ಸೆಶನ್ ಅನ್ನು ರಚಿಸಲಾಗುತ್ತಿದೆ.",
+  "aadhaarConfirmingTitle": "ಡಿಜಿಯೊದೊಂದಿಗೆ ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ",
+  "aadhaarWaitingResult": "ಅಂತಿಮ ಪರಿಶೀಲನೆ ಫಲಿತಾಂಶಕ್ಕಾಗಿ Waiting.",
+  "aadhaarStillCheckingResult": "ಅಂತಿಮ ಫಲಿತಾಂಶವನ್ನು ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ.",
+  "aadhaarVerifiedTitle": "Aadhaar ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+  "aadhaarVerifiedMessage": "ನಿಮ್ಮ profile ಈಗ ಸರ್ಕಾರಕ್ಕೆ ID ಪರಿಶೀಲಿಸಿದ ಬ್ಯಾಡ್ಜ್ ಅನ್ನು ತೋರಿಸಬಹುದು.",
+  "aadhaarFailedMessage": "ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ain ಅನ್ನು DigiLocker ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.",
+  "aadhaarDigiLockerOnlyTitle": "DigiLocker ಮಾತ್ರ",
+  "aadhaarDigiLockerOnlySubtitle": "Aadhaar ಅನ್ನು ನಿಮ್ಮ DigiLocker ಖಾತೆಯ ಮೂಲಕ ಪಡೆಯಲಾಗಿದೆ.",
+  "aadhaarLimitedStorageTitle": "ಸೀಮಿತ ಸಂಗ್ರಹಣೆ",
+  "aadhaarLimitedStorageSubtitle": "ViHi ಫಲಿತಾಂಶವನ್ನು ಸಂಗ್ರಹಿಸುತ್ತದೆ ಮತ್ತು ID ಮೆಟಾಡೇಟಾವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.",
+  "aadhaarLocationCapturedTitle": "ಸ್ಥಳವನ್ನು ಸೆರೆಹಿಡಿಯಲಾಗಿದೆ",
+  "aadhaarLocationCapturedSubtitle": "ಈ ಪರಿಶೀಲನೆ ಪ್ರಯತ್ನಕ್ಕೆ ಸ್ಥಳವನ್ನು ಲಗತ್ತಿಸಲಾಗಿದೆ.",
+  "aadhaarConsentText": "Digio ಬಳಸಿಕೊಂಡು DigiLocker ಮೂಲಕ ನನ್ನ Aadhaar ಅನ್ನು ಪರಿಶೀಲಿಸಲು ನಾನು ಸಮ್ಮತಿಸುತ್ತೇನೆ ಮತ್ತು ಪರಿಶೀಲನೆ ಫಲಿತಾಂಶವನ್ನು ಸಂಗ್ರಹಿಸಲು ViHi ಅನ್ನು ಅನುಮತಿಸುತ್ತೇನೆ ಮತ್ತು ವಂಚನೆ ತಡೆಗಟ್ಟುವಿಕೆಗಾಗಿ ಡಾಕ್ಯುಮೆಂಟ್ ಮೆಟಾಡೇಟಾವನ್ನು ಕಡಿಮೆ ಮಾಡಿದ್ದೇನೆ.",
+  "aadhaarLoadingDigiLockerTitle": "ಲೋಡ್ ಆಗುತ್ತಿದೆ DigiLocker",
+  "aadhaarLoadingDigiLockerMessage": "ಸುರಕ್ಷಿತ ಪರಿಶೀಲನೆ ಪರದೆಯನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ.",
+  "aadhaarCompletedVerification": "ನಾನು ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿದೆ",
+  "aadhaarCouldNotStart": "Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ.",
+  "aadhaarDigiLockerLoadFailed": "DigiLocker ಅನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು again ಪ್ರಯತ್ನಿಸಿ.",
+  "aadhaarLocationPermissionRequired": "Aadhaar ಪರಿಶೀಲನೆಗಾಗಿ ಸ್ಥಳ ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.",
+  "aadhaarAttemptUnavailable": "Aadhaar ಪರಿಶೀಲನೆ ಪ್ರಯತ್ನ unavailable ಆಗಿದೆ.",
+  "aadhaarNotApproved": "Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿಲ್ಲ.",
+  "aadhaarCouldNotBeStarted": "Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ.",
+  "profileGovernmentIdVerifiedTitle": "ಸರ್ಕಾರ ID ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+  "profileGovernmentIdVerifiedMessage": "ಈ ವ್ಯಕ್ತಿಯ ಗುರುತನ್ನು ಸರ್ಕಾರ ID ಪರಿಶೀಲಿಸಿದೆ.",
+  "quoteAadhaarVerificationRequiredTitle": "Aadhaar ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
+  "quoteSelfieVerificationRequiredTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
+  "quoteAadhaarVerificationRequiredMessage": "quoting again ಮೊದಲು DigiLocker ನಿಂದ Aadhaar ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "quoteSelfieVerificationRequiredMessage": "ಇದನ್ನು quote ಇರಿಸುವ ಮೊದಲು ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "quoteSelfieVerificationPanelMessage": "quotes ಇರಿಸುವ ಮೊದಲು ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+  "identityCouldNotLoadVerificationStatus": "ಪರಿಶೀಲನೆ ಸ್ಥಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "verificationStatusUnavailable": "ಪರಿಶೀಲನೆ ಸ್ಥಿತಿ ಇನ್ನೂ available ಆಗಿಲ್ಲ.",
+  "verificationFileUnavailable": "ಪರಿಶೀಲನಾ ಫೈಲ್ unavailable ಆಗಿದೆ.",
+  "verificationFileTooLarge": "ಪರಿಶೀಲನೆ ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "verificationUploadFailed": "ಪರಿಶೀಲನೆ ಅಪ್‌ಲೋಡ್ failed ({statusCode}).",
   "@verificationUploadFailed": {
     "placeholders": {
       "statusCode": {
@@ -1102,15 +1119,900 @@
       }
     }
   },
-  "verificationUploadTimedOut": "Verification upload timed out. Please try again.",
-  "verificationResultUnavailable": "Verification result is not available yet.",
-  "selfieBackendOnlyRecordingHelper": "Keep looking at the camera while we record. The server will check the full video.",
-  "selfiePreviewCaptureMode": "Mode",
-  "selfiePreviewQuality": "Quality",
-  "selfiePreviewLocalCheck": "Local check",
-  "selfieCaptureModeParallel": "Live check + server review",
-  "selfieCaptureModeBackendOnly": "Server review",
-  "selfieCaptureModeUnsupported": "Unsupported",
-  "selfieLocalCheckPassed": "Passed",
-  "selfieLocalCheckNeedsServer": "Server decides"
+  "verificationUploadTimedOut": "ಪರಿಶೀಲನೆ ಅಪ್‌ಲೋಡ್ ಸಮಯ ಮೀರಿದೆ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "verificationResultUnavailable": "ಪರಿಶೀಲನೆ ಫಲಿತಾಂಶವು ಇನ್ನೂ available ಆಗಿಲ್ಲ.",
+  "selfieBackendOnlyRecordingHelper": "ನಾವು ರೆಕಾರ್ಡ್ ಮಾಡುವಾಗ ಕ್ಯಾಮರಾವನ್ನು ನೋಡುತ್ತಿರಿ. ಸರ್ವರ್ ಪೂರ್ಣ ವೀಡಿಯೊವನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+  "selfiePreviewCaptureMode": "ಮೋಡ್",
+  "selfiePreviewQuality": "ಗುಣಮಟ್ಟ",
+  "selfiePreviewLocalCheck": "ಸ್ಥಳೀಯ ತಪಾಸಣೆ",
+  "selfieCaptureModeParallel": "ಲೈವ್ ಚೆಕ್ + ಸರ್ವರ್ review",
+  "selfieCaptureModeBackendOnly": "ಸರ್ವರ್ review",
+  "selfieCaptureModeUnsupported": "ಬೆಂಬಲಿತವಾಗಿಲ್ಲ",
+  "selfieLocalCheckPassed": "ಉತ್ತೀರ್ಣರಾದರು",
+  "selfieLocalCheckNeedsServer": "ಸರ್ವರ್ ನಿರ್ಧರಿಸುತ್ತದೆ",
+  "deleteAccountMenuTitle": "ಖಾತೆಯನ್ನು ಅಳಿಸಿ",
+  "showActivityStatusTitle": "ಚಟುವಟಿಕೆಯ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸಿ",
+  "showActivityStatusSubtitle": "ನೀವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ಪರಸ್ಪರ ಅನುಯಾಯಿಗಳು ಮಾತ್ರ ನೋಡಬಹುದು.",
+  "termsPrivacyMenuTitle": "ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ ನೀತಿ",
+  "noUserFound": "ಬಳಕೆದಾರರಿಲ್ಲ",
+  "userNotFound": "ಬಳಕೆದಾರ ಕಂಡುಬಂದಿಲ್ಲ",
+  "messageAction": "Message",
+  "followBack": "ಹಿಂಬಾಲಿಸಿ",
+  "requested": "ಕೋರಲಾಗಿದೆ",
+  "profileReviewsTitle": "Reviews",
+  "profileReviewsLoadError": "ಇದೀಗ reviews ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.",
+  "profileNoReviewsTitle": "ಇನ್ನೂ reviews ಇಲ್ಲ",
+  "profileNoReviewsSubtitle": "ಪೂರ್ಣಗೊಂಡ gig reviews ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  "reviewFallbackMedia": "ಹಂಚಿದ ಫೋಟೋ/ವೀಡಿಯೋ feedback.",
+  "reviewFallbackRatingOnly": "ಒಂದು rating ಬಿಟ್ಟು.",
+  "reviewDeleteTitle": "review ಅಳಿಸುವುದೇ?",
+  "reviewDeletedMessage": "Review ಅಳಿಸಲಾಗಿದೆ",
+  "reviewsLoadError": "reviews ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.",
+  "reviewsSortNewest": "ಹೊಸತು",
+  "reviewsSortOldest": "ಅತ್ಯಂತ ಹಳೆಯದು",
+  "reviewAttachmentLimitReached": "ಲಗತ್ತು ಮಿತಿಯನ್ನು ತಲುಪಿದೆ",
+  "reviewUnsupportedAttachmentSingle": "ಒಂದು ಲಗತ್ತನ್ನು ಬಳಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು JPG, PNG, WEBP, HEIC, MP4, MOV, ಅಥವಾ WEBM ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "reviewUnsupportedAttachmentMultiple": "{count} ಲಗತ್ತುಗಳನ್ನು ಬಳಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು JPG, PNG, WEBP, HEIC, MP4, MOV, ಅಥವಾ WEBM ಫೈಲ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "@reviewUnsupportedAttachmentMultiple": {
+    "description": "Shown when multiple selected review attachments have unsupported file types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewSubmitFailed": "Fai ಸಲ್ಲಿಸಲು ಕಾರಣವಾಯಿತು review",
+  "reviewRateExperienceTitle": "ನಿಮ್ಮ ಅನುಭವವನ್ನು ರೇಟ್ ಮಾಡಿ",
+  "reviewEditTitle": "ನಿಮ್ಮ review ಎಡಿಟ್ ಮಾಡಿ",
+  "reviewProfessionalFallback": "ವೃತ್ತಿಪರ",
+  "reviewExperiencePrompt": "HOW WAS THE EXPERIENCE?",
+  "reviewSelectRatingSemantic": "review rating ಆಯ್ಕೆಮಾಡಿ",
+  "reviewWriteHint": "review (ಐಚ್ಛಿಕ) ಬರೆಯಿರಿ...",
+  "reviewAddPhotosVideos": "ಫೋಟೋಗಳು / ವೀಡಿಯೊಗಳನ್ನು ಸೇರಿಸಿ",
+  "reviewSubmitAction": "review ಸಲ್ಲಿಸಿ",
+  "reviewUpdateAction": "review ನವೀಕರಿಸಿ",
+  "reviewEditAction": "review ಸಂಪಾದಿಸಿ",
+  "reviewDeleteAction": "review ಅಳಿಸಿ",
+  "reviewReportAction": "ವರದಿ review",
+  "reviewEditedLabel": "ಸಂಪಾದಿಸಲಾಗಿದೆ",
+  "readMore": "ಹೆಚ್ಚು ಓದಿ",
+  "showLess": "ಕಡಿಮೆ ತೋರಿಸು",
+  "helpful": "ಸಹಾಯಕವಾಗಿದೆ",
+  "notHelpful": "ಸಹಾಯಕವಾಗಿಲ್ಲ",
+  "searchCountryHint": "ದೇಶವನ್ನು ಹುಡುಕಿ...",
+  "searchCurrencyHint": "ಕರೆನ್ಸಿ ಹುಡುಕಿ",
+  "noCurrenciesMatchSearch": "ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಯಾವುದೇ ಕರೆನ್ಸಿಗಳು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+  "locationAccessTitle": "ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ಆನ್ ಮಾಡಿ",
+  "locationAccessMessage": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳಕ್ಕೆ ಹೋಗಲು, ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ViHi ಗಾಗಿ ಸ್ಥಳವನ್ನು ಅನುಮತಿಸಿ. ನಂತರ ಇಲ್ಲಿಗೆ ಹಿಂತಿರುಗಿ ಮತ್ತು ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಟನ್ again ಅನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.",
+  "locationResolveCurrentAreaError": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಪ್ರದೇಶವನ್ನು ಪರಿಹರಿಸಲು ನಮಗೆ ಇನ್ನೂ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. again ಪ್ರಯತ್ನಿಸಿ.",
+  "locationUnavailableWithError": "ಸ್ಥಳ unavailable: {error}",
+  "@locationUnavailableWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "locationOpenPlaceError": "ಆ ಸ್ಥಳವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಇನ್ನೊಂದು ಫಲಿತಾಂಶವನ್ನು ಪ್ರಯತ್ನಿಸಿ.",
+  "searchAddressHint": "ಹುಡುಕಿ ಅಥವಾ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+  "limitedPhotoAccessTitle": "ಆಯ್ದ ಮಾಧ್ಯಮ ಮಾತ್ರ",
+  "limitedPhotoAccessBody": "ನಿಮ್ಮ ಆಯ್ಕೆಮಾಡಿದ ಲೈಬ್ರರಿಗೆ ಹೆಚ್ಚಿನ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸೇರಿಸಿ.",
+  "addMore": "ಇನ್ನಷ್ಟು ಸೇರಿಸಿ",
+  "locationTitle": "ಸ್ಥಳ",
+  "notificationPermissionStillOff": "ಅನುಮತಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುವವರೆಗೆ ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿರುತ್ತವೆ.",
+  "currentUsernameLabel": "ಪ್ರಸ್ತುತ ಬಳಕೆದಾರ ಹೆಸರು",
+  "newUsernameLabel": "ಹೊಸ ಬಳಕೆದಾರ ಹೆಸರು",
+  "removeAttachmentTooltip": "Remove ಲಗತ್ತು",
+  "cancelDeletion": "ಅಳಿಸುವಿಕೆಯನ್ನು ರದ್ದುಮಾಡಿ",
+  "cropAvatarTitle": "ಕ್ರಾಪ್ ಅವತಾರ",
+  "cropAvatarAction": "ಬೆಳೆ",
+  "imageNotFound": "ಚಿತ್ರ ಕಂಡುಬಂದಿಲ್ಲ",
+  "cropFailedWithError": "ಕ್ರಾಪ್ failed: {error}",
+  "@cropFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file not found"
+      }
+    }
+  },
+  "deleteAccountDialogTitle": "ಖಾತೆಯನ್ನು ಅಳಿಸುವುದೇ?",
+  "deleteAccountAction": "ಖಾತೆಯನ್ನು ಅಳಿಸಿ",
+  "postDeletedMessage": "Post ಅಳಿಸಲಾಗಿದೆ",
+  "deleteFailedWithError": "failed: {error} ಅಳಿಸಿ",
+  "@deleteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "couldNotLoadVideoForEditing": "ಸಂಪಾದನೆಗಾಗಿ ವೀಡಿಯೊವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "viewQuotesAction": "ವೀಕ್ಷಿಸಿ Quotes",
+  "viewQuoteAction": "ವೀಕ್ಷಿಸಿ Quote",
+  "quoteActionsTooltip": "Quote ಕ್ರಿಯೆಗಳು",
+  "chooseCoverTitle": "ಕವರ್ ಆಯ್ಕೆಮಾಡಿ",
+  "useDetectedArea": "ಪತ್ತೆಯಾದ ಪ್ರದೇಶವನ್ನು ಬಳಸಿ",
+  "adjustOnMap": "ನಕ್ಷೆಯಲ್ಲಿ ಹೊಂದಿಸಿ",
+  "voiceRecordingComingSoon": "ಧ್ವನಿ ರೆಕಾರ್ಡಿಂಗ್ ವೈಶಿಷ್ಟ್ಯ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ!",
+  "gigCurrencyUnavailable": "Gig ಕರೆನ್ಸಿ ಇನ್ನೂ available ಆಗಿಲ್ಲ.",
+  "pleaseAddDescription": "ದಯವಿಟ್ಟು ವಿವರಣೆಯನ್ನು ಸೇರಿಸಿ",
+  "updateFailedWithError": "ನವೀಕರಿಸಿ failed: {error}",
+  "@updateFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "postUpdatedMessage": "Post ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ",
+  "exportingVideoPleaseWait": "ವೀಡಿಯೊವನ್ನು ರಫ್ತು ಮಾಡಲಾಗುತ್ತಿದೆ... ದಯವಿಟ್ಟು wait",
+  "aiAnalysisRequiredBeforePosting": "ಈ ವೀಡಿಯೊವನ್ನು post ಮಾಡುವ ಮೊದಲು AI ವಿಶ್ಲೇಷಣೆ ಅಗತ್ಯವಿದೆ.",
+  "preparingCoverTryAgain": "ಕವರ್ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ... waiಒಂದು ಕ್ಷಣ ಮತ್ತು again ಪ್ರಯತ್ನಿಸಿ",
+  "selectLocationBeforePosting": "ದಯವಿಟ್ಟು posting ಮೊದಲು ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "preparedVideoNotFound": "ಸಿದ್ಧಪಡಿಸಿದ ವೀಡಿಯೊ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "changeCover": "ಕವರ್ ಬದಲಾಯಿಸಿ",
+  "gigTitleHint": "ಉದಾ. ಕಿಚನ್ ಸಿಂಕ್ ಪ್ರತಿನಿಧಿair",
+  "gigDescriptionHint": "ಸಮಸ್ಯೆಯನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ",
+  "gigTimelineHint": "ಉದಾ. 2 ದಿನಗಳು ಅಥವಾ 4 ಗಂಟೆಗಳು",
+  "cannotRemoveLastClip": "ಕೊನೆಯ ಕ್ಲಿಪ್ ಅನ್ನು ಮರುmove ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "splitPlayheadInsideSegment": "ವಿಭಜಿಸಲು ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗದಲ್ಲಿ Move ಪ್ಲೇಹೆಡ್.",
+  "trimWithTimelineHandles": "ಟ್ರಿಮ್ ಮಾಡಲು ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ಬಿಳಿ ಹ್ಯಾಂಡಲ್‌ಗಳನ್ನು ಬಳಸಿ.",
+  "splitComingSoon": "ವಿಭಜನೆ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
+  "reorderSingleClipUnavailable": "ಒಂದೇ ಕ್ಲಿಪ್‌ನೊಂದಿಗೆ ಮರುಕ್ರಮಗೊಳಿಸುವುದು available ಅಲ್ಲ.",
+  "addVideoFirst": "ಮೊದಲು ವೀಡಿಯೊ ಸೇರಿಸಿ",
+  "preparing": "ತಯಾರಾಗುತ್ತಿದೆ...",
+  "exitEditorTitle": "ಸಂಪಾದಕದಿಂದ ನಿರ್ಗಮಿಸುವುದೇ?",
+  "exit": "ನಿರ್ಗಮಿಸಿ",
+  "videoTooLongTitle": "ವೀಡಿಯೊ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ",
+  "maximumOverlayLimitReached": "ಗರಿಷ್ಠ ಓವರ್‌ಲೇ ಮಿತಿಯನ್ನು ತಲುಪಿದೆ",
+  "comingSoon": "ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
+  "videoEditorTypeSomethingHint": "ಏನಾದರೂ ಟೈಪ್ ಮಾಡಿ...",
+  "videoEditorTrimTitle": "ಟ್ರಿಮ್ ಮಾಡಿ",
+  "videoEditorYourDeviceTitle": "ನಿಮ್ಮ ಸಾಧನ",
+  "apply": "ಅನ್ವಯಿಸು",
+  "gigOfferReceivedTitle": "Gig ಆಫರ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+  "cancelGigReasonHint": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಕಾರಣವನ್ನು ಇಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ...",
+  "typeMessageHint": "message ಟೈಪ್ ಮಾಡಿ...",
+  "addCaptionHint": "ಶೀರ್ಷಿಕೆಯನ್ನು ಸೇರಿಸಿ...",
+  "failedToLoadVideoWithError": "Faiವೀಡಿಯೊವನ್ನು ಲೋಡ್ ಮಾಡಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToLoadVideoWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "noMedia": "ಮಾಧ್ಯಮವಿಲ್ಲ",
+  "discardRecordingTitle": "ರೆಕಾರ್ಡಿಂಗ್ ತ್ಯಜಿಸುವುದೇ?",
+  "discard": "ತಿರಸ್ಕರಿಸು",
+  "failedToOpenFileWithError": "Faiಈ ಫೈಲ್ ತೆರೆಯಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToOpenFileWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "couldNotPrepareMedia": "ಮಾಧ್ಯಮವನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
+  "failedToOpenGalleryWithError": "Fai ತೆರೆದ ಗ್ಯಾಲರಿಗೆ ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToOpenGalleryWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "uploadFailedWithError": "ಅಪ್‌ಲೋಡ್ failed: {error}",
+  "@uploadFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file too large"
+      }
+    }
+  },
+  "unsupportedMediaType": "ಬೆಂಬಲವಿಲ್ಲದ ಮಾಧ್ಯಮ ಪ್ರಕಾರ",
+  "unsupportedFileTypeWithName": "ಬೆಂಬಲಿಸದ ಫೈಲ್ ಪ್ರಕಾರ: {fileName}",
+  "@unsupportedFileTypeWithName": {
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "report.pdf"
+      }
+    }
+  },
+  "noGigContextForRating": "rating ಗಾಗಿ ಯಾವುದೇ gig ಸಂದರ್ಭ ಕಂಡುಬಂದಿಲ್ಲ",
+  "confirmed": "ದೃಢೀಕರಿಸಲಾಗಿದೆ!",
+  "failedToUpdateLikeWithError": "Faiಈ ರೀತಿ ನವೀಕರಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToUpdateLikeWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateBookmarkWithError": "Fai ಬುಕ್‌ಮಾರ್ಕ್ ಅನ್ನು ನವೀಕರಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToUpdateBookmarkWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToPostCommentWithError": "Fai post ಕಾಮೆಂಟ್‌ಗೆ ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToPostCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateCommentWithError": "Fai ಕಾಮೆಂಟ್ ಅನ್ನು ನವೀಕರಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToUpdateCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToDeleteCommentWithError": "Faiಕಾಮೆಂಟ್ ಅಳಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToDeleteCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "videoReportedThanks": "ವೀಡಿಯೊ ವರದಿಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು.",
+  "commentReportedThanks": "ಕಾಮೆಂಟ್ ವರದಿಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು.",
+  "failedToFollowWithError": "Fai ಅನುಸರಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToFollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUnfollowWithError": "Fai ಅನುಸರಿಸದಿರಲು ಕಾರಣವಾಯಿತು: {error}",
+  "@failedToUnfollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "errorNoImagePath": "ದೋಷ: ಯಾವುದೇ ಚಿತ್ರ ಮಾರ್ಗವಿಲ್ಲ",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "addHashtagsLabel": "ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್‌ಗಳನ್ನು ಸೇರಿಸಿ",
+  "allReviews": "ಎಲ್ಲಾ reviews",
+  "deleteAccountCleanupBody": "ನಿಮ್ಮ profile, posts, reviews, messages, ಮತ್ತು ಉಳಿಸಿದ ಚಟುವಟಿಕೆಯನ್ನು ಗ್ರೇಸ್ ಅವಧಿಯ ನಂತರ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.",
+  "deleteAccountCleanupTitle": "ಏನು ಅಳಿಸಲಾಗುತ್ತದೆ",
+  "deleteAccountConfirmationMessage": "ಇದು 30 ದಿನಗಳ ಗ್ರೇಸ್ ಅವಧಿಯ ನಂತರ ಖಾತೆ ಅಳಿಸುವಿಕೆಯನ್ನು ನಿಗದಿಪಡಿಸುತ್ತದೆ. ಅದಕ್ಕೂ ಮೊದಲು ನೀವು ರದ್ದುಗೊಳಿಸಬಹುದು.",
+  "deleteAccountGracePeriodBody": "ಮುಂದಿನ 30 ದಿನಗಳವರೆಗೆ, ನೀವು ಮರಳಿ ಸೈನ್ ಇನ್ ಮಾಡಿದರೆ ಮತ್ತು ಅಳಿಸುವಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿದರೆ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಮರುಸ್ಥಾಪಿಸಬಹುದು.",
+  "deleteAccountGracePeriodTitle": "30-ದಿನಗಳ ಗ್ರೇಸ್ ಅವಧಿ",
+  "deleteAccountNewAccountBody": "ಅಳಿಸುವಿಕೆ ಮುಗಿದ ನಂತರ, ನೀವು ಅದೇ ಫೋನ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಹೊಸ ViHi ಖಾತೆಯನ್ನು ರಚಿಸಬಹುದು.",
+  "deleteAccountNewAccountTitle": "ಮತ್ತೆ ಶುರುವಾಗುತ್ತಿದೆ",
+  "deleteAccountScheduling": "ಅಳಿಸುವಿಕೆಯನ್ನು ನಿಗದಿಪಡಿಸಲಾಗುತ್ತಿದೆ...",
+  "deleteAccountSignInAgain": "ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಲು ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+  "deleteAccountStartError": "ಖಾತೆ ಅಳಿಸುವಿಕೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "deleteAccountWarningBody": "ಈ ಕ್ರಿಯೆಯು ಗ್ರೇಸ್ ಅವಧಿಯ ನಂತರ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಇದು ಪೂರ್ಣಗೊಳ್ಳುವ ಮೊದಲು ನೀವು ಅಳಿಸುವಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಬಹುದು.",
+  "deleteAccountWarningTitle": "ನೀವು ಅಳಿಸುವ ಮೊದಲು",
+  "descriptionLabel": "ವಿವರಣೆ",
+  "descriptionMaxLengthError": "ವಿವರಣೆಯು {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
+  "@descriptionMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "2200"
+      }
+    }
+  },
+  "editGigPost": "gig post ಸಂಪಾದಿಸಿ",
+  "estimatedDurationLabel": "ಅಂದಾಜು ಅವಧಿ",
+  "generatedWithAi": "AI ನೊಂದಿಗೆ ರಚಿಸಲಾಗಿದೆ",
+  "gigCurrencyCodeInvalid": "ಈ gig ಗಾಗಿ ಕರೆನ್ಸಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "gigEstimatedAmountInvalid": "ಈ gig ಗಾಗಿ ಮಾನ್ಯವಾದ ಅಂದಾಜು ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ.",
+  "gigEstimatedDurationMaxLengthError": "ಅಂದಾಜು ಅವಧಿಯು {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
+  "@gigEstimatedDurationMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "gigTitleLabel": "GIG ಶೀರ್ಷಿಕೆ",
+  "gigTitleMaxLengthError": "gig ಶೀರ್ಷಿಕೆಯು {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
+  "@gigTitleMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "gigTypeLabel": "gig ಪ್ರಕಾರ",
+  "gigTypeRequired": "gig ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "hashtagMaxCountError": "{maxCount} ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್‌ಗಳನ್ನು ಸೇರಿಸಿ.",
+  "@hashtagMaxCountError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "hashtagMaxLengthError": "ಪ್ರತಿಯೊಂದು ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್ {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
+  "@hashtagMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "highPriority": "ಹೆಚ್ಚಿನ ಆದ್ಯತೆ",
+  "hybrid": "ಹೈಬ್ರಿಡ್",
+  "newGigPost": "ಹೊಸ gig post",
+  "onsite": "ಆನ್-ಸೈಟ್",
+  "phoneEnterDigitRange": "{minLength}-{maxLength} ಅಂಕೆಗಳನ್ನು ನಮೂದಿಸಿ",
+  "@phoneEnterDigitRange": {
+    "placeholders": {
+      "minLength": {
+        "type": "int",
+        "example": "8"
+      },
+      "maxLength": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterDigits": "{count} ಅಂಕೆಗಳನ್ನು ನಮೂದಿಸಿ",
+  "@phoneEnterDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterMobileNumber": "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ",
+  "pleaseAddGigTitle": "ದಯವಿಟ್ಟು gig ಶೀರ್ಷಿಕೆಯನ್ನು ಸೇರಿಸಿ.",
+  "postDurationOverLimit": "ಈ post ಅವಧಿಯ ಮಿತಿಗಿಂತ {duration} ಆಗಿದೆ.",
+  "@postDurationOverLimit": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "profileNoGigsDoneSubtitle": "ಪೂರ್ಣಗೊಂಡ gig posts ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  "profileNoGigsDoneTitle": "ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ gigs",
+  "profileNoGigsPostedSubtitle": "ಪ್ರಕಟಿಸಿದ gig posts ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+  "profileNoGigsPostedTitle": "ಇನ್ನೂ gig posts ಇಲ್ಲ",
+  "profileNoSavedVideosSubtitle": "ನೀವು ಉಳಿಸುವ ವೀಡಿಯೊಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
+  "profileNoSavedVideosTitle": "ಇನ್ನೂ ಯಾವುದೇ ಉಳಿಸಿದ ವೀಡಿಯೊಗಳಿಲ್ಲ",
+  "profileNoVideosSubtitle": "ಈ profile ನಿಂದ posts ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
+  "profileNoVideosTitle": "ಇನ್ನೂ ಯಾವುದೇ ವೀಡಿಯೊಗಳಿಲ್ಲ",
+  "ratingSummaryLoadError": "rating ಸಾರಾಂಶವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.",
+  "recordOwnNarration": "ನಿಮ್ಮ ಸ್ವಂತ ನಿರೂಪಣೆಯನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ",
+  "regular": "ನಿಯಮಿತ",
+  "reviewDeleteFailed": "review ಅನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "reviewDeleteMessage": "ಈ review ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ.",
+  "signOut": "ಸೈನ್ ಔಟ್ ಮಾಡಿ",
+  "signingOut": "ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+  "thisPost": "ಇದು post",
+  "thisPostUpdate": "ಈ post ನವೀಕರಣ",
+  "usingLocation": "{label} ಅನ್ನು ಬಳಸುವುದು",
+  "@usingLocation": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "locationDetectAreaForContext": "ನಾವು {contextLabel} ಗಾಗಿ ಪ್ರದೇಶವನ್ನು ಪತ್ತೆ ಮಾಡಬೇಕಾಗಿದೆ.",
+  "@locationDetectAreaForContext": {
+    "placeholders": {
+      "contextLabel": {
+        "type": "String",
+        "example": "this post"
+      }
+    }
+  },
+  "locatingYourArea": "ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+  "addLocation": "ಸ್ಥಳವನ್ನು ಸೇರಿಸಿ",
+  "detectedAreaOldHelper": "ಪತ್ತೆಯಾದ ಪ್ರದೇಶವು ಸ್ವಲ್ಪ ಹಳೆಯದು. ನೀವು ಅದನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಇರಿಸಬಹುದು ಅಥವಾ ಸಂಸ್ಕರಿಸಬಹುದು.",
+  "locationBroadHelper": "ಸ್ಥಳವು ವಿಶಾಲವಾಗಿರಬಹುದು. ನೀವು ಈ ಪ್ರದೇಶವನ್ನು ಇರಿಸಬಹುದು ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪರಿಷ್ಕರಿಸಬಹುದು.",
+  "detectedAreaLabel": "ಪತ್ತೆಯಾದ ಪ್ರದೇಶ",
+  "detectedAreaOldTitle": "ಪತ್ತೆಯಾದ ಪ್ರದೇಶವು ಸ್ವಲ್ಪ ಹಳೆಯದು",
+  "locationMayBeBroadTitle": "ಸ್ಥಳವು ವಿಶಾಲವಾಗಿರಬಹುದು",
+  "detectedAreaOldMessage": "ನಾವು {label} ಅನ್ನು ಕಂಡುಕೊಂಡಿದ್ದೇವೆ, ಆದರೆ ಸ್ಥಳ ಫಿಕ್ಸ್ ಸ್ವಲ್ಪ ಹಳೆಯದಾಗಿದೆ. ನೀವು ಅದನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಇರಿಸಬಹುದು ಅಥವಾ ಸಂಸ್ಕರಿಸಬಹುದು.",
+  "@detectedAreaOldMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateRadius": "ಅಂದಾಜು {radius} ತ್ರಿಜ್ಯ",
+  "@approximateRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "String",
+        "example": "500 m"
+      }
+    }
+  },
+  "locationMayBeBroadMessage": "ನಾವು {label} ಅನ್ನು ಪತ್ತೆಹಚ್ಚಿದ್ದೇವೆ, ಆದರೆ ಸ್ಥಳವು ಇನ್ನೂ ಸ್ವಲ್ಪ ವಿಸ್ತಾರವಾಗಿದೆ. ನೀವು ಈ ಪ್ರದೇಶವನ್ನು ಇರಿಸಬಹುದು ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪರಿಷ್ಕರಿಸಬಹುದು.",
+  "@locationMayBeBroadMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateLocationWarning": "ನಿಮ್ಮ ಫೋನ್ ಪ್ರಸ್ತುತ ಅಂದಾಜು ಸ್ಥಳವನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತಿದೆ, ಆದ್ದರಿಂದ ಈ ಪ್ರದೇಶವು ಸಾಮಾನ್ಯಕ್ಕಿಂತ ವಿಶಾಲವಾಗಿರಬಹುದು.",
+  "bestQuoteAmount": "ಅತ್ಯುತ್ತಮ quote: {amount}",
+  "@bestQuoteAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "completedGigsCount": "{count} gigs ಪೂರ್ಣಗೊಂಡಿದೆ",
+  "@completedGigsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "uploadFailed": "ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ",
+  "confirmContinueMessage": "ನೀವು ಮುಂದುವರಿಸಲು ಬಯಸುವಿರಾ?",
+  "notNow": "ಈಗಲ್ಲ",
+  "cancelGigQuestion": "ನೀವು ಈ gig ಅನ್ನು ಏಕೆ ರದ್ದುಗೊಳಿಸುತ್ತಿರುವಿರಿ?",
+  "keepGig": "gig ಇರಿಸಿಕೊಳ್ಳಿ",
+  "cancelGigOtherReason": "ಇತರ ಕಾರಣ",
+  "cancelGigReasonResolved": "ಸಮಸ್ಯೆಯನ್ನು ಪರಿಹರಿಸಲಾಗಿದೆ / gig ಇನ್ನು ಮುಂದೆ ಅಗತ್ಯವಿಲ್ಲ",
+  "cancelGigReasonProviderElsewhere": "ಬೇರೆಡೆ ಸೇವೆ ಒದಗಿಸುವವರು ಕಂಡುಬಂದಿದ್ದಾರೆ",
+  "cancelGigReasonProviderNotResponding": "ಪೂರೈಕೆದಾರರು ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ",
+  "cancelGigReasonProviderLate": "ಪೂರೈಕೆದಾರರು ತಡ / ವಿಳಂಬವಾಗಿದ್ದಾರೆ",
+  "cancelGigReasonPlansChanged": "ಯೋಜನೆಗಳಲ್ಲಿ ಬದಲಾವಣೆ",
+  "cancelGigReasonBudgetIssue": "ಬೆಲೆ ಅಥವಾ ಬಜೆಟ್ ಸಮಸ್ಯೆ",
+  "discardRecordingMessage": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ರೆಕಾರ್ಡಿಂಗ್ ಅನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "gigOfferReceivedMessage": "ನೀವು \"{gigTitle}\" ಗಾಗಿ gig ಕೊಡುಗೆಯನ್ನು ಸ್ವೀಕರಿಸಿರುವಿರಿ.\nಬಜೆಟ್: {budget}\n\nನೀವು ಈ ಕೊಡುಗೆಯನ್ನು ಸ್ವೀಕರಿಸಲು ಬಯಸುವಿರಾ?",
+  "@gigOfferReceivedMessage": {
+    "placeholders": {
+      "gigTitle": {
+        "type": "String",
+        "example": "Fix kitchen sink"
+      },
+      "budget": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "exitEditorProcessingMessage": "ಸಂಸ್ಕರಣೆ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ನೀವು ಈಗ ತೊರೆದರೆ, ರಫ್ತು ಸ್ಥಗಿತಗೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಬದಲಾವಣೆಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.",
+  "exitEditorDiscardMessage": "ನೀವು ಈಗ ತೊರೆದರೆ, ನಿಮ್ಮ ಎಡಿಟರ್ ಬದಲಾವಣೆಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.",
+  "videoTooLongMessage": "ನಿಮ್ಮ ವೀಡಿಯೊ {seconds} ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಉದ್ದವಾಗಿದೆ. ಮುಂದುವರಿಸಲು ದಯವಿಟ್ಟು ಅದನ್ನು ಟ್ರಿಮ್ ಮಾಡಿ.",
+  "@videoTooLongMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "videoEditorDragHandlesSubtitle": "ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ಹ್ಯಾಂಡಲ್‌ಗಳನ್ನು ಎಳೆಯಿರಿ",
+  "textStylePresetNone": "ಯಾವುದೂ ಇಲ್ಲ",
+  "textStylePresetHardShadow": "ಗಟ್ಟಿಯಾದ ನೆರಳು",
+  "textStylePresetNeon": "ನಿಯಾನ್",
+  "textStylePresetShimmer": "ಮಿನುಗುವ",
+  "textStylePresetHalo": "ಹಾಲೋ",
+  "textStylePresetBlockOffset": "ಬ್ಲಾಕ್ ಆಫ್‌ಸೆಟ್",
+  "filterPresetNone": "ಯಾವುದೂ ಇಲ್ಲ",
+  "filterPresetVintage": "ವಿಂಟೇಜ್",
+  "filterPresetBlackAndWhite": "B&W",
+  "filterPresetVivid": "ವಿವಿಡ್",
+  "filterPresetWarm": "ವಾರ್ಮ್",
+  "filterPresetCool": "ಕೂಲ್",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@quoteDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingIntroHireTitle": "ನಂಬಿಕಸ್ಥರನ್ನು ನೇಮಿಸಿ\nವೃತ್ತಿಪರರು",
+  "onboardingIntroHireSubtitle": "ಸೇವೆಯನ್ನು ಸ್ವೀಕರಿಸುವ ಮೊದಲು ಪ್ರೊಫೈಲ್‌ಗಳು, ratings ಮತ್ತು reviews ಅನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "onboardingIntroPayTitle": "ನಂತರ ಮಾತ್ರ ಪಾವತಿಸಿ\nಪೂರ್ಣಗೊಳಿಸುವಿಕೆ",
+  "onboardingIntroPaySubtitle": "ಸೇವೆ ಪೂರ್ಣಗೊಂಡ ನಂತರ ಮಾತ್ರ ಹಣವನ್ನು ವರ್ಗಾಯಿಸಿ.",
+  "onboardingIntroOtpTitle": "ನಿಮ್ಮ OTP ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳಿ\nಸುರಕ್ಷಿತ",
+  "onboardingIntroOtpSubtitle": "ಸೇವೆಯು ಪೂರ್ಣಗೊಂಡ ನಂತರವೇ ನಿಮ್ಮ OTP ಅನ್ನು ವೃತ್ತಿಪರರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ.",
+  "splashHeroTitle": "ಕಾರ್ಯವಿದೆಯೇ?\nವೀಡಿಯೊ ಶೂಟ್ ಮಾಡಿ",
+  "splashStartupSlowTitle": "ViHi ಪ್ರಾರಂಭಿಸಲು ತುಂಬಾ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ",
+  "splashStartupSlowMessage": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಹಾಗೂ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಅದು ಇನ್ನೂ ಸಿಲುಕಿಕೊಂಡರೆ, ಆ್ಯಪ್ ಅನ್ನು ಮುಚ್ಚಿ ಮತ್ತು ಪುನಃ ತೆರೆಯಿರಿ.",
+  "closeApp": "ಅಪ್ಲಿಕೇಶನ್ ಮುಚ್ಚಿ",
+  "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ",
+  "chatUploadStartFailed": "ಅಪ್‌ಲೋಡ್ ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ಮರುಪ್ರಯತ್ನಿಸಿ.",
+  "chooseDocument": "ಡಾಕ್ಯುಮೆಂಟ್ ಆಯ್ಕೆಮಾಡಿ",
+  "chooseFromFiles": "ಫೈಲ್‌ಗಳಿಂದ ಆರಿಸಿ",
+  "choosePhotoOrVideo": "ಫೋಟೋ ಅಥವಾ ವೀಡಿಯೊ ಆಯ್ಕೆಮಾಡಿ",
+  "messageSendFailed": "Message ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ",
+  "gigContextUnavailable": "gig ಸಂದರ್ಭವು ಲಭ್ಯವಿಲ್ಲ",
+  "startConversation": "ಸಂವಾದವನ್ನು ಪ್ರಾರಂಭಿಸಿ",
+  "unreadMessages": "ಓದದಿರುವ messages",
+  "sendingMediaProgress": "{total} ನ {current} ಅನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ",
+  "@sendingMediaProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "quickChatTitle": "ತ್ವರಿತ chat",
+  "quickChatReachedLocation": "ನಾನು ಸ್ಥಳವನ್ನು ತಲುಪಿದ್ದೇನೆ",
+  "quickChatWhenShouldArrive": "ನಾನು ಯಾವಾಗ ಬರಬೇಕು?",
+  "quickChatShareExactAddress": "ದಯವಿಟ್ಟು ನಿಖರವಾದ ವಿಳಾಸವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+  "quickChatCanYouFixSink": "ನೀವು ನನ್ನ ಸಿಂಕ್ ಅನ್ನು ಸರಿಪಡಿಸಬಹುದೇ?",
+  "quickChatCanYouComeTomorrow": "ನೀವು ನಾಳೆ ಬರಬಹುದೇ?",
+  "quickChatSimilarWorkBefore": "ನೀವು ಮೊದಲು ಇದೇ ರೀತಿಯ ಕೆಲಸವನ್ನು ಮಾಡಿದ್ದೀರಾ?",
+  "sendCurrentLocation": "ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಕಳುಹಿಸಿ",
+  "scheduleTiming": "ವೇಳಾಪಟ್ಟಿ ಸಮಯ",
+  "gigInProgress": "gig ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+  "gigStartPending": "gig ಪ್ರಾರಂಭ ಬಾಕಿಯಿದೆ",
+  "chatBannerDetailsUnavailable": "ವಿವರಗಳು ಲಭ್ಯವಿಲ್ಲ",
+  "view": "ವೀಕ್ಷಿಸಿ",
+  "connectionRequestMessage": "ನೀವು ಮತ್ತು ಈ ಬಳಕೆದಾರರು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸಕ್ರಿಯ gig ಮೂಲಕ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
+  "allow": "ಅನುಮತಿಸಿ",
+  "scheduledArrival": "ನಿಗದಿತ ಆಗಮನ",
+  "yesConfirm": "ಹೌದು, ಖಚಿತಪಡಿಸಿ",
+  "changeTime": "ಸಮಯವನ್ನು ಬದಲಾಯಿಸಿ",
+  "selectDateTime": "ದಿನಾಂಕ ಮತ್ತು ಸಮಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "scheduleDialogSubtitle": "gig ಗಾಗಿ ಸೂಕ್ತ ಸಮಯ ಮತ್ತು ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "date": "ದಿನಾಂಕ",
+  "time": "ಸಮಯ",
+  "setScheduleAction": "ಹೊಂದಿಸಿ",
+  "openCamera": "ಕ್ಯಾಮರಾ ತೆರೆಯಿರಿ",
+  "location": "ಸ್ಥಳ",
+  "file": "ಫೈಲ್",
+  "editVideoLabel": "ವೀಡಿಯೊ ಸಂಪಾದಿಸಿ",
+  "exportingYourVideo": "ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ರಫ್ತು ಮಾಡಲಾಗುತ್ತಿದೆ...",
+  "waitingForExport": "ರಫ್ತಿಗಾಗಿ ನಿರೀಕ್ಷಿಸಲಾಗುತ್ತಿದೆ...",
+  "couldNotPrepareVideoRetry": "ಈ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಹಿಂತಿರುಗಿ ಮತ್ತು ಮರುಪ್ರಯತ್ನಿಸಿ.",
+  "locationDetectAreaAdjustOnMap": "ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಪತ್ತೆಹಚ್ಚಲು ನಮಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅದನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಹೊಂದಿಸಿ.",
+  "couldNotStartKeepAppOpen": "ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ತೆರೆದಿಡಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "couldNotFinishPreparingVideoTryAgain": "ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸುವುದನ್ನು ಪೂರ್ಣಗೊಳಿಸಲು ನಮಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "aiErrorTitle": "ನಾವು ಒಂದು ಬಂಪ್ ಅನ್ನು ಹೊಡೆದಿದ್ದೇವೆ",
+  "aiErrorSubtitle": "ನಿಮ್ಮ ವೀಡಿಯೊ ಸುರಕ್ಷಿತವಾಗಿದೆ. ನೀವು ಸಿದ್ಧರಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "aiErrorOverlayReady": "ನೀವು ಇದ್ದಾಗ ಸಿದ್ಧ",
+  "aiErrorOverlaySubtitle": "ನಾವು ಇಲ್ಲಿಂದ ಮುಂದುವರಿಯಬಹುದು.",
+  "aiErrorTipTitle": "ಇನ್ನೂ ಏನನ್ನೂ ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿಲ್ಲ.",
+  "aiErrorTipBody": "ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಎಡಿಟ್ ಮಾಡಲು ನೀವು ಮರುಪ್ರಯತ್ನಿಸಬಹುದು ಅಥವಾ ಹಿಂತಿರುಗಬಹುದು.",
+  "aiRetryingTitle": "ಸ್ಪಷ್ಟ ಕ್ಷಣವನ್ನು ಕಂಡುಹಿಡಿಯುವುದು",
+  "aiRetryingSubtitle": "ನಾವು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದುವರಿಯುತ್ತೇವೆ.",
+  "aiRetryOverlayFinding": "ಸ್ಪಷ್ಟ ಕ್ಷಣವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
+  "aiRetryOverlayKeepingReady": "ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧವಾಗಿರಿಸಲಾಗುತ್ತಿದೆ...",
+  "aiRetryOverlayAlmostBack": "ಬಹುತೇಕ ಹಿಂತಿರುಗಿದೆ...",
+  "aiRetryOverlaySubtitle": "ಇದು ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲವು ಸೆಕೆಂಡುಗಳಲ್ಲಿ ತೆರವುಗೊಳಿಸುತ್ತದೆ.",
+  "aiRetryTipTitle": "ಮರುಪ್ರಾರಂಭಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.",
+  "aiRetryTipBody": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ನಾವು ನಿಮಗಾಗಿ ಮುಂದುವರಿಯುತ್ತೇವೆ.",
+  "aiGigTitle": "ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದು",
+  "aiGigSubtitleExporting": "ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ ಆದ್ದರಿಂದ ನಾವು ಕೆಲಸವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು.",
+  "aiGigSubtitleAnalysing": "ನಾವು ವಿವರಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ ಆದ್ದರಿಂದ ನಿಮ್ಮ gig ಅನ್ನು ವಿವರಿಸಲು ಸುಲಭವಾಗಿದೆ.",
+  "aiGigOverlayUnderstanding": "ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದು...",
+  "aiGigOverlaySpottingDetails": "ಸೇವೆಯ ವಿವರಗಳನ್ನು ಗುರುತಿಸುವುದು...",
+  "aiGigOverlayPreparingDraft": "ಸ್ಪಷ್ಟ gig ಡ್ರಾಫ್ಟ್ ಅನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...",
+  "aiGigOverlayCheckingContext": "ಉಪಯುಕ್ತ ಸೇವಾ ಸಂದರ್ಭವನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+  "aiAnalysisMayTakeMoments": "ಇದು ಕೆಲವು ಕ್ಷಣಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಬಹುದು.",
+  "aiGigTipTitle": "ಸಲಹೆ: ವಿವರಗಳನ್ನು ತೆರವುಗೊಳಿಸಲು ಸಹಾಯ.",
+  "aiGigTipBody": "ನಾವು ಶೀರ್ಷಿಕೆ, ವಿವರಣೆ ಮತ್ತು ಉಪಯುಕ್ತ ಸೇವಾ ಮಾಹಿತಿಯನ್ನು ಸೂಚಿಸುತ್ತೇವೆ.",
+  "aiPostTitle": "ನಿಮ್ಮ post ಅನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ",
+  "aiPostSubtitleExporting": "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಳಿಗಾಗಿ ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ.",
+  "aiPostSubtitleAnalysing": "ಶೀರ್ಷಿಕೆ, ವಿಷಯಗಳು ಮತ್ತು ಆಡಿಯೊ ವಿವರಗಳನ್ನು ಸೂಚಿಸಲು ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಓದುತ್ತಿದ್ದೇವೆ.",
+  "aiPostOverlayReadingScene": "ದೃಶ್ಯವನ್ನು ಓದುವುದು...",
+  "aiPostOverlayCaptionIdeas": "ಶೀರ್ಷಿಕೆ ಕಲ್ಪನೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
+  "aiPostOverlayListeningSpeech": "ಭಾಷಣ ಕೇಳುತ್ತಿದೆ...",
+  "aiPostOverlayPickingTags": "ಉಪಯುಕ್ತ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಆರಿಸಲಾಗುತ್ತಿದೆ...",
+  "aiPostTipTitle": "ಸಲಹೆ: ಉತ್ತಮ ಸಂದರ್ಭ, ಉತ್ತಮ post.",
+  "aiPostTipBody": "ಶೀರ್ಷಿಕೆ ಕಲ್ಪನೆಗಳು, ವಿಷಯಗಳು ಮತ್ತು ಭಾಷೆಯ ಸುಳಿವುಗಳೊಂದಿಗೆ ನಾವು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ.",
+  "doNotCloseAppTitle": "ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಮುಚ್ಚಬೇಡಿ",
+  "doNotCloseAppSubtitle": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಮುಚ್ಚುವುದರಿಂದ ಈ ಹಂತವನ್ನು ನಿಲ್ಲಿಸಬಹುದು.",
+  "postAction": "Post",
+  "publicPostsCount": "{count} ಸಾರ್ವಜನಿಕ posts",
+  "@publicPostsCount": {
+    "description": "Count label for public posts using a hashtag.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "aiSuggestionsApplied": "AI ಸಲಹೆಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ. ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ನೀವು ಎಲ್ಲವನ್ನೂ ಸಂಪಾದಿಸಬಹುದು.",
+  "aiPreparingGigPostSuggestions": "AI ಈ gig post ಗಾಗಿ ಸಲಹೆಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ.",
+  "aiPreparingPostSuggestions": "AI ಈ post ಗಾಗಿ ಸಲಹೆಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ.",
+  "aiAnalysed": "AI ವಿಶ್ಲೇಷಿಸಲಾಗಿದೆ",
+  "estimatedAmountLabel": "ಅಂದಾಜು ಮೊತ್ತ",
+  "aiSuggestsAmount": "AI {amount} ಅನ್ನು ಸೂಚಿಸುತ್ತದೆ",
+  "@aiSuggestsAmount": {
+    "description": "AI suggested amount label. Amount includes currency formatting.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "chooseUrgency": "ತುರ್ತು ಆಯ್ಕೆಮಾಡಿ",
+  "couldNotResolveMentions": "ಪರಿಹರಿಸಲಾಗಲಿಲ್ಲ: {mentions}",
+  "@couldNotResolveMentions": {
+    "description": "Validation message for unresolved @mention handles.",
+    "placeholders": {
+      "mentions": {
+        "type": "String",
+        "example": "@alex, @sam"
+      }
+    }
+  },
+  "mentionMaxCountError": "ನೀವು {count} ಜನರನ್ನು ಉಲ್ಲೇಖಿಸಬಹುದು.",
+  "@mentionMaxCountError": {
+    "description": "Validation message for mention count limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "couldNotVerifyVideoLength": "ವೀಡಿಯೊ ಉದ್ದವನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸಂಪಾದಕವನ್ನು ಪುನಃ ತೆರೆಯಿರಿ ಹಾಗೂ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "backToEditorTitle": "ಸಂಪಾದಕಕ್ಕೆ ಹಿಂತಿರುಗುವುದೇ?",
+  "backToEditorPreparingMessage": "ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಇನ್ನೂ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ. ನೀವು ಈಗ ಹಿಂತಿರುಗಿದರೆ, ನಾವು ಈ ಹಂತವನ್ನು ನಿಲ್ಲಿಸುತ್ತೇವೆ ಮತ್ತು ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ನೀವು ಮತ್ತೆ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸಬೇಕಾಗುತ್ತದೆ.",
+  "backToEditorExportErrorMessage": "ವೀಡಿಯೊ ತಯಾರಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಿಲ್ಲ. ನೀವು ಇಲ್ಲಿಯೇ ಉಳಿಯಬಹುದು ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು ಅಥವಾ ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಎಡಿಟ್ ಮಾಡಲು ಹಿಂತಿರುಗಿ.",
+  "backToEditorReadyMessage": "ನಿಮ್ಮ ವೀಡಿಯೊ ಪೋಸ್ಟ್ ಮಾಡಲು ಸಿದ್ಧವಾಗಿದೆ. ಹಿಂತಿರುಗುವುದು ಈ ಸಿದ್ಧಪಡಿಸಿದ ಆವೃತ್ತಿಯನ್ನು ತ್ಯಜಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಸಂಪಾದಿಸಿದ ನಂತರ ಅದನ್ನು ಮತ್ತೆ ಸಿದ್ಧಪಡಿಸಬೇಕಾಗುತ್ತದೆ.",
+  "backToEditorNotReadyMessage": "ನಿಮ್ಮ ವೀಡಿಯೊ ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ. ಹಿಂತಿರುಗುವುದು ನಿಮ್ಮನ್ನು ಸಂಪಾದಕರಿಗೆ ಹಿಂತಿರುಗಿಸುತ್ತದೆ ಮತ್ತು ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ನೀವು ಅದನ್ನು ಮತ್ತೆ ಸಿದ್ಧಪಡಿಸಬೇಕಾಗುತ್ತದೆ.",
+  "stayHere": "ಇಲ್ಲೇ ಇರು",
+  "stopAndGoBack": "ನಿಲ್ಲಿಸಿ ಹಿಂತಿರುಗಿ",
+  "keepEditingPost": "post ಸಂಪಾದಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ",
+  "couldNotLoadConversations": "ಸಂಭಾಷಣೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "gigCreatedSuccessfully": "Gig ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ.",
+  "gigCreationRetryFailed": "gig ರಚನೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+  "unableToLoadSharedVideos": "ಹೆಚ್ಚು ಹಂಚಿಕೊಂಡ ವೀಡಿಯೊಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ",
+  "sharedListSyncFailed": "ಹಂಚಿದ ಪಟ್ಟಿ ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ",
+  "trendingHashtags": "ಟ್ರೆಂಡಿಂಗ್ ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್‌ಗಳು",
+  "trendingSearches": "ಟ್ರೆಂಡಿಂಗ್ ಹುಡುಕಾಟಗಳು",
+  "tryDifferentSearchTerm": "ಬೇರೆ ಹುಡುಕಾಟ ಪದವನ್ನು ಪ್ರಯತ್ನಿಸಿ.",
+  "useDeviceLocation": "ನಿಮ್ಮ ಸಾಧನದ ಸ್ಥಳವನ್ನು ಬಳಸಿ",
+  "noNearbyPlacesFound": "ಯಾವುದೇ ಹತ್ತಿರದ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+  "tryMovingMapOrSearchArea": "ನಕ್ಷೆಯನ್ನು ಸರಿಸಲು ಅಥವಾ ಬೇರೆ ಪ್ರದೇಶವನ್ನು ಹುಡುಕಲು ಪ್ರಯತ್ನಿಸಿ.",
+  "selected": "ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
+  "googleMapsNotConfigured": "Google Maps ಅನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ.",
+  "googleMapsConfigInstructions": "Add a Google Maps API key and rebuild the app.\n\nAndroid: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\niOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.",
+  "musicLibraryTitle": "ಸಂಗೀತ ಗ್ರಂಥಾಲಯ",
+  "useAction": "ಬಳಸಿ",
+  "mediaPickerNoAlbumsMessage": "ನಿಮ್ಮ ಸಾಧನದಿಂದ ಆಲ್ಬಮ್‌ಗಳು ಇಲ್ಲಿ ತೋರಿಸುತ್ತವೆ.",
+  "textTool": "ಪಠ್ಯ",
+  "editTool": "ಸಂಪಾದಿಸು",
+  "audioTool": "ಆಡಿಯೋ",
+  "filterTool": "ಫಿಲ್ಟರ್",
+  "addClipsTool": "ಕ್ಲಿಪ್‌ಗಳನ್ನು ಸೇರಿಸಿ",
+  "close": "ಮುಚ್ಚಿ",
+  "quoteSentTitle": "ನಿಮ್ಮ quote ಕಳುಹಿಸಲಾಗಿದೆ!",
+  "quoteSentMessage": "ಈ gig ಗಾಗಿ {amount} ನ ನಿಮ್ಮ quote ಅನ್ನು {recipientName} ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+  "@quoteSentMessage": {
+    "description": "Confirmation that a quote was sent.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      },
+      "recipientName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "seePost": "post ನೋಡಿ",
+  "confirmYourQuote": "ನಿಮ್ಮ quote ಅನ್ನು ದೃಢೀಕರಿಸಿ",
+  "quoteConfirmPrefix": "ನೀವು quote ಅನ್ನು ಸಲ್ಲಿಸಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ",
+  "quoteConfirmSuffix": "ಇದಕ್ಕಾಗಿ gig?",
+  "whatHappensNext": "ಮುಂದೆ ಏನಾಗುತ್ತದೆ?",
+  "reportReviewStep": "ನಮ್ಮ ತಂಡ reviews ನಿಮ್ಮ ವರದಿ",
+  "reportActionStep": "ಅಗತ್ಯವಿದ್ದರೆ ಕ್ರಮ ಕೈಗೊಳ್ಳಲಾಗುತ್ತದೆ",
+  "linkNotFound": "ಲಿಂಕ್ ಕಂಡುಬಂದಿಲ್ಲ",
+  "reviewSubmittedTitle": "review ಸಲ್ಲಿಸಲಾಗಿದೆ!",
+  "reviewSubmittedMessage": "ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಧನ್ಯವಾದಗಳು. ಇದು ಇತರರಿಗೆ ಉತ್ತಮವಾಗಿ ಆಯ್ಕೆ ಮಾಡಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "submittedStatus": "ಸಲ್ಲಿಸಲಾಗಿದೆ",
+  "noPeopleFound": "ಯಾವುದೇ ಜನರು ಕಂಡುಬಂದಿಲ್ಲ",
+  "tryDifferentNameOrUsername": "ಬೇರೆ ಹೆಸರು ಅಥವಾ ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಪ್ರಯತ್ನಿಸಿ.",
+  "accountDeletionPendingTitle": "ಖಾತೆ ಅಳಿಸುವಿಕೆ ಬಾಕಿಯಿದೆ",
+  "accountDeletionPendingMessage": "ನಿಮ್ಮ ಖಾತೆಯನ್ನು {date} ನಲ್ಲಿ ಶಾಶ್ವತ ಅಳಿಸುವಿಕೆಗೆ ನಿಗದಿಪಡಿಸಲಾಗಿದೆ. ಈ ಗ್ರೇಸ್ ಅವಧಿಯಲ್ಲಿ ಸಾಮಾನ್ಯ ಅಪ್ಲಿಕೇಶನ್ ಪ್ರವೇಶವನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.",
+  "@accountDeletionPendingMessage": {
+    "description": "Account deletion pending message with scheduled deletion date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "noBlockedAccounts": "ನಿರ್ಬಂಧಿಸಿದ ಖಾತೆಗಳಿಲ್ಲ",
+  "noBlockedAccountsMessage": "ನೀವು ನಿರ್ಬಂಧಿಸಿದ ಖಾತೆಗಳನ್ನು ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.",
+  "viewDetails": "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+  "quotesPlacedEmptyMessage": "ನೀವು ಇನ್ನೂ ಯಾವುದೇ quotes ಅನ್ನು ಇರಿಸಿಲ್ಲ. gigs ಅನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಉಲ್ಲೇಖಿಸಲು ಪ್ರಾರಂಭಿಸಿ!",
+  "chatWithUser": "{userName} ಜೊತೆಗೆ Chat",
+  "@chatWithUser": {
+    "description": "Button label to chat with a named user.",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "ratingsReviewsSummary": "{totalRatings} ratings ಮತ್ತು {totalReviews} reviews ಆಧರಿಸಿ",
+  "@ratingsReviewsSummary": {
+    "description": "Ratings and reviews count summary.",
+    "placeholders": {
+      "totalRatings": {
+        "type": "int",
+        "example": "12"
+      },
+      "totalReviews": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "changeUsername": "ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಿ",
+  "usernameChangeLimitMessage": "ನೀವು ಪ್ರತಿ 30 ದಿನಗಳಿಗೊಮ್ಮೆ ಮಾತ್ರ ನಿಮ್ಮ ಬಳಕೆದಾರ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಬಹುದು.",
+  "nextUsernameChangeAllowed": "ಮುಂದಿನ ಬದಲಾವಣೆಯನ್ನು ಅನುಮತಿಸಲಾಗಿದೆ: {date}",
+  "@nextUsernameChangeAllowed": {
+    "description": "Date when username can be changed again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "profileNotFound": "Profile ಕಂಡುಬಂದಿಲ್ಲ",
+  "quotesReceived": "Quotes ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+  "quotesPlaced": "Quotes ಇರಿಸಲಾಗಿದೆ",
+  "noReceivedQuotesYet": "ಇನ್ನೂ quotes ಅನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ",
+  "quotesFromProfessionalsMessage": "ವೃತ್ತಿಪರರು ಬಂದಾಗ Quotes ಇಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
+  "unableToLoadGig": "gig ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ",
+  "sortByNewest": "ವಿಂಗಡಿಸಿ: ಹೊಸದು",
+  "noActiveQuotesYet": "ಇನ್ನೂ ಯಾವುದೇ ಸಕ್ರಿಯ quotes ಇಲ್ಲ",
+  "couldNotOpenEditor": "ಸಂಪಾದಕವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ವೀಡಿಯೊ ಆಯ್ಕೆಮಾಡಿ.",
+  "couldNotOpenPostDetails": "post ವಿವರಗಳನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "reportReviewSubtitle": "{reviewerName} ನ review ನಲ್ಲಿ ಏನು ತಪ್ಪಾಗಿದೆ ಎಂದು ನಮಗೆ ತಿಳಿಸಿ.",
+  "@reportReviewSubtitle": {
+    "description": "Subtitle for reporting a review.",
+    "placeholders": {
+      "reviewerName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "addCommentHint": "ಕಾಮೆಂಟ್ ಸೇರಿಸಿ...",
+  "startConversationFirstComment": "ಮೊದಲ ಕಾಮೆಂಟ್ ಅನ್ನು ಬಿಡುವ ಮೂಲಕ ಸಂಭಾಷಣೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ.",
+  "videoPlayerNoVideosTitle": "ಇನ್ನೂ ಯಾವುದೇ ವೀಡಿಯೊಗಳಿಲ್ಲ",
+  "videoPlayerNoVideosMessage": "ನಂತರ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಅವರ posts ಅನ್ನು ನೋಡಲು ಜನರನ್ನು ಅನುಸರಿಸಿ.",
+  "videoPlayerFeedLoadErrorTitle": "feed ಲೋಡ್ ಆಗಲಿಲ್ಲ",
+  "findingMoreVideos": "ಹೆಚ್ಚಿನ ವೀಡಿಯೊಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...",
+  "postingToUser": "@{username} ಗೆ ಪೋಸ್ಟ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+  "@postingToUser": {
+    "description": "Posting progress text with username.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "aarav"
+      }
+    }
+  },
+  "replaceVideo": "video ಅನ್ನು ಬದಲಾಯಿಸಿ",
+  "trimBeforeAddingClip": "ಮತ್ತೊಂದು ಕ್ಲಿಪ್ ಸೇರಿಸುವ ಮೊದಲು 60s ಗೆ ಟ್ರಿಮ್ ಮಾಡಿ.",
+  "videoLimitReachedAddClip": "ನೀವು 60s ಮಿತಿಯನ್ನು ತಲುಪಿರುವಿರಿ. ಮತ್ತೊಂದು ಕ್ಲಿಪ್ ಸೇರಿಸಲು ಟ್ರಿಮ್ ಮಾಡಿ ಅಥವಾ ಅಳಿಸಿ.",
+  "editClips": "ಕ್ಲಿಪ್‌ಗಳನ್ನು ಸಂಪಾದಿಸಿ",
+  "exploreAudio": "ಆಡಿಯೋ ಎಕ್ಸ್‌ಪ್ಲೋರ್ ಮಾಡಿ",
+  "tapToBrowse": "ಬ್ರೌಸ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "swipeUpToEdit": "ಸಂಪಾದಿಸಲು ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ",
+  "timelineTrimHint": "ಟ್ರಿಮ್ ಮಾಡಲು ಟ್ರ್ಯಾಕ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ. ಜೂಮ್ ಮಾಡಲು ಪಿಂಚ್ ಮಾಡಿ.",
+  "voiceoverTool": "ಧ್ವನಿಮುದ್ರಿಕೆ",
+  "dragToReorder": "ಮರುಕ್ರಮಗೊಳಿಸಲು ಎಳೆಯಿರಿ",
+  "addVoiceover": "voiceover ಸೇರಿಸಿ",
+  "addText": "ಪಠ್ಯವನ್ನು ಸೇರಿಸಿ",
+  "noVideo": "video ಇಲ್ಲ",
+  "filtersTool": "ಶೋಧಕಗಳು",
+  "browseRoyaltyFreeTracks": "ರಾಯಲ್ಟಿ-ಮುಕ್ತ ಟ್ರ್ಯಾಕ್‌ಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ",
+  "recordVoiceover": "ರೆಕಾರ್ಡ್ voiceover",
+  "pickFromDeviceGallery": "ಸಾಧನ ಗ್ಯಾಲರಿಯಿಂದ ಆರಿಸಿ",
+  "redo": "ಮತ್ತೆಮಾಡು",
+  "useRecording": "ರೆಕಾರ್ಡಿಂಗ್ ಬಳಸಿ",
+  "adjust": "ಹೊಂದಿಸಿ",
+  "brightness": "ಹೊಳಪು",
+  "contrast": "ಕಾಂಟ್ರಾಸ್ಟ್",
+  "addTool": "ಸೇರಿಸಿ",
+  "stickersTool": "ಸ್ಟಿಕ್ಕರ್‌ಗಳು",
+  "reorderTool": "ಮರುಕ್ರಮಗೊಳಿಸಿ",
+  "captionsTool": "ಶೀರ್ಷಿಕೆಗಳು",
+  "drawTool": "ಎಳೆಯಿರಿ",
+  "adjustTool": "ಹೊಂದಿಸಿ",
+  "linksTool": "ಲಿಂಕ್‌ಗಳು",
+  "delete": "ಅಳಿಸಿ",
+  "cropTool": "ಬೆಳೆ",
+  "splitTool": "ವಿಭಜನೆ",
+  "replaceTool": "ಬದಲಾಯಿಸಿ",
+  "currentLocationSection": "ಪ್ರಸ್ತುತ ಸ್ಥಳ",
+  "defaultAddress": "ಡೀಫಾಲ್ಟ್ ವಿಳಾಸ",
+  "workRadiusSection": "ಕೆಲಸದ ತ್ರಿಜ್ಯ",
+  "savedAddressesSection": "ಉಳಿಸಿದ ವಿಳಾಸಗಳು",
+  "addNew": "ಹೊಸದನ್ನು ಸೇರಿಸಿ",
+  "work": "ಕೆಲಸ"
 }

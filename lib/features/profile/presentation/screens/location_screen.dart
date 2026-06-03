@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -80,7 +81,7 @@ class _LocationScreenState extends State<LocationScreen> {
             },
           ),
           centerTitle: true,
-          title: const Text('Location'),
+          title: Text(context.l10n.locationTitle),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
@@ -93,9 +94,9 @@ class _LocationScreenState extends State<LocationScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // CURRENT LOCATION
-                const Text(
-                  'CURRENT LOCATION',
-                  style: TextStyle(
+                Text(
+                  context.l10n.currentLocationSection,
+                  style: const TextStyle(
                     color: _LocationDesign.sectionTitle,
                     fontSize: 12,
                     fontWeight: FontWeight.normal,
@@ -106,7 +107,7 @@ class _LocationScreenState extends State<LocationScreen> {
                 _LocationCard(
                   icon: Iconsax.location_copy,
                   title: 'Dwarka East, New Delhi',
-                  subtitle: 'Default address',
+                  subtitle: context.l10n.defaultAddress,
                   trailing: OutlinedButton(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
@@ -122,9 +123,9 @@ class _LocationScreenState extends State<LocationScreen> {
                         ),
                       ),
                     ),
-                    child: const Text(
-                      'Update',
-                      style: TextStyle(fontSize: 16, height: 1.5),
+                    child: Text(
+                      context.l10n.update,
+                      style: const TextStyle(fontSize: 16, height: 1.5),
                     ),
                   ),
                 ),
@@ -135,9 +136,9 @@ class _LocationScreenState extends State<LocationScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'WORK RADIUS',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.workRadiusSection,
+                      style: const TextStyle(
                         color: _LocationDesign.sectionTitle,
                         fontSize: 12,
                         fontWeight: FontWeight.normal,
@@ -198,9 +199,9 @@ class _LocationScreenState extends State<LocationScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'SAVED ADDRESSES',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.savedAddressesSection,
+                      style: const TextStyle(
                         color: _LocationDesign.sectionTitle,
                         fontSize: 12,
                         fontWeight: FontWeight.normal,
@@ -209,9 +210,9 @@ class _LocationScreenState extends State<LocationScreen> {
                     ),
                     GestureDetector(
                       onTap: () {},
-                      child: const Text(
-                        'Add new',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.addNew,
+                        style: const TextStyle(
                           color: _LocationDesign.accent,
                           fontSize: 16,
                           fontWeight: FontWeight.normal,
@@ -224,14 +225,14 @@ class _LocationScreenState extends State<LocationScreen> {
                 const SizedBox(height: _LocationDesign.sectionToContent),
                 _AddressCard(
                   icon: Iconsax.home_2_copy,
-                  title: 'Home',
+                  title: context.l10n.home,
                   subtitle: '#12, Greater Kailash, New Delhi',
                   onTap: () {},
                 ),
                 const SizedBox(height: _LocationDesign.sectionToContent),
                 _AddressCard(
                   icon: Iconsax.briefcase_copy,
-                  title: 'Work',
+                  title: context.l10n.work,
                   subtitle: 'Karol Bagh, New Delhi',
                   onTap: () {},
                 ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 
@@ -62,21 +64,21 @@ class ChatBanner extends StatelessWidget {
               children: [
                 Text(
                   isGigCompleted
-                      ? 'Gig Completed'
+                      ? context.l10n.gigDetailsGigCompleted
                       : gigInProgress
-                      ? 'Gig in progress'
+                      ? context.l10n.gigInProgress
                       : isHired
-                      ? 'Gig start pending'
-                      : 'Sink Repair Gig',
+                      ? context.l10n.gigStartPending
+                      : context.l10n.gigContextUnavailable,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Text(
-                  'Fix the leak under the kitchen sink and repla...',
-                  style: TextStyle(color: Colors.white, fontSize: 12),
+                Text(
+                  context.l10n.chatBannerDetailsUnavailable,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -93,7 +95,7 @@ class ChatBanner extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                'View',
+                context.l10n.view,
                 style: TextStyle(
                   color: gigInProgress
                       ? const Color(0xFF00C853)

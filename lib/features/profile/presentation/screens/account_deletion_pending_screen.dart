@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -118,10 +119,10 @@ class _AccountDeletionPendingScreenState
                       ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    const Text(
-                      'Account deletion pending',
+                    Text(
+                      context.l10n.accountDeletionPendingTitle,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -129,7 +130,7 @@ class _AccountDeletionPendingScreenState
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Your account is scheduled for permanent deletion on $scheduledText. Normal app access is paused during this grace period.',
+                      context.l10n.accountDeletionPendingMessage(scheduledText),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 14,
@@ -159,12 +160,16 @@ class _AccountDeletionPendingScreenState
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Cancel deletion'),
+                    : Text(context.l10n.cancelDeletion),
               ),
               const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: _isCancelling || _isSigningOut ? null : _signOut,
-                child: Text(_isSigningOut ? 'Signing out...' : 'Sign out'),
+                child: Text(
+                  _isSigningOut
+                      ? context.l10n.signingOut
+                      : context.l10n.signOut,
+                ),
               ),
               const Spacer(),
             ],

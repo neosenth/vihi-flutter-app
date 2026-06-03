@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -16,16 +18,17 @@ class QuickChatSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final questions = isGigSeeker
         ? [
-            'I have reached the location',
-            'When should I arrive?',
-            'Please share the exact address',
+            l10n.quickChatReachedLocation,
+            l10n.quickChatWhenShouldArrive,
+            l10n.quickChatShareExactAddress,
           ]
         : [
-            'Can you fix my sink?',
-            'Can you come tomorrow?',
-            'Have you done similar work before?',
+            l10n.quickChatCanYouFixSink,
+            l10n.quickChatCanYouComeTomorrow,
+            l10n.quickChatSimilarWorkBefore,
           ];
 
     return Padding(
@@ -54,9 +57,12 @@ class QuickChatSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Text(
-                  'Quick Chat',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.quickChatTitle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -127,6 +133,7 @@ class ActionChipsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -134,22 +141,22 @@ class ActionChipsSection extends StatelessWidget {
         children: isGigSeeker
             ? [
                 _buildActionChip(
-                  'When should I arrive?',
-                  onTap: () => onSendMessage('When should I arrive?'),
+                  l10n.quickChatWhenShouldArrive,
+                  onTap: () => onSendMessage(l10n.quickChatWhenShouldArrive),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _buildActionChip(
-                  'Please share the exact address',
-                  onTap: () => onSendMessage('Please share the exact address'),
+                  l10n.quickChatShareExactAddress,
+                  onTap: () => onSendMessage(l10n.quickChatShareExactAddress),
                 ),
               ]
             : [
                 _buildActionChip(
-                  'Send Current Location',
+                  l10n.sendCurrentLocation,
                   onTap: onSendLocation,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                _buildActionChip('Schedule timing', onTap: onScheduleTiming),
+                _buildActionChip(l10n.scheduleTiming, onTap: onScheduleTiming),
               ],
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class VerificationDialog extends StatefulWidget {
@@ -226,14 +228,14 @@ class _VerificationDialogState extends State<VerificationDialog>
                     ),
                     elevation: 0,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Iconsax.camera_copy, size: 20),
-                      SizedBox(width: 10),
+                      const Icon(Iconsax.camera_copy, size: 20),
+                      const SizedBox(width: 10),
                       Text(
-                        'Open camera',
-                        style: TextStyle(
+                        context.l10n.openCamera,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),

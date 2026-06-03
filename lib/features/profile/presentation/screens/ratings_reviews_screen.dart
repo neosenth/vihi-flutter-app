@@ -114,20 +114,18 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete review?'),
-        content: const Text(
-          'This removes your review and rating from the profile.',
-        ),
+        title: Text(context.l10n.reviewDeleteTitle),
+        content: Text(context.l10n.reviewDeleteMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.redAccent),
+            child: Text(
+              context.l10n.deletePostLabel,
+              style: const TextStyle(color: Colors.redAccent),
             ),
           ),
         ],
@@ -145,7 +143,9 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     }
     if (!result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Failed to delete review')),
+        SnackBar(
+          content: Text(result.error ?? context.l10n.reviewDeleteFailed),
+        ),
       );
       return;
     }
@@ -164,7 +164,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Review deleted')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.reviewDeletedMessage)));
   }
 
   Future<void> _reportReview(Review review) async {
@@ -264,7 +264,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
             onPressed: _handleBack,
           ),
         ),
-        body: const Center(child: Text('Unable to load reviews.')),
+        body: Center(child: Text(context.l10n.reviewsLoadError)),
       );
     }
 
@@ -311,7 +311,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
               Row(
                 children: [
                   Text(
-                    'All reviews',
+                    context.l10n.allReviews,
                     style: TextStyle(
                       fontSize: 20,
                       fontFamily: Theme.of(
@@ -333,14 +333,14 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                           )
                           .setSortOrder(value);
                     },
-                    itemBuilder: (context) => const [
+                    itemBuilder: (context) => [
                       PopupMenuItem(
                         value: ReviewSortOrder.newest,
-                        child: Text('Newest'),
+                        child: Text(context.l10n.reviewsSortNewest),
                       ),
                       PopupMenuItem(
                         value: ReviewSortOrder.oldest,
-                        child: Text('Oldest'),
+                        child: Text(context.l10n.reviewsSortOldest),
                       ),
                     ],
                     offset: const Offset(0, 8),
@@ -351,8 +351,8 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                       children: [
                         Text(
                           listState.sortOrder == ReviewSortOrder.newest
-                              ? 'Newest'
-                              : 'Oldest',
+                              ? context.l10n.reviewsSortNewest
+                              : context.l10n.reviewsSortOldest,
                           style: TextStyle(
                             fontSize: 14,
                             fontFamily: Theme.of(
@@ -483,7 +483,10 @@ class _ReviewSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Based on ${summary.totalRatings} ratings and ${summary.totalReviews} reviews',
+                  context.l10n.ratingsReviewsSummary(
+                    summary.totalRatings,
+                    summary.totalReviews,
+                  ),
                   style: TextStyle(
                     color: const Color(0xFF6C757D),
                     fontSize: 13,
@@ -557,7 +560,7 @@ class _SummaryCardError extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Unable to load rating summary right now.',
+              context.l10n.ratingSummaryLoadError,
               style: TextStyle(
                 color: AppColors.textPrimary,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
@@ -565,7 +568,10 @@ class _SummaryCardError extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(onPressed: () => onRetry(), child: const Text('Retry')),
+          TextButton(
+            onPressed: () => onRetry(),
+            child: Text(context.l10n.retry),
+          ),
         ],
       ),
     );
@@ -619,18 +625,18 @@ class _EmptyReviewsState extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const VihiEmptyState(
-        title: 'No reviews yet',
-        message: 'Completed gig reviews will appear here.',
+      child: VihiEmptyState(
+        title: context.l10n.profileNoReviewsTitle,
+        message: context.l10n.profileNoReviewsSubtitle,
         icon: Iconsax.star_copy,
-        iconColor: Color(0xFFF16D34),
-        iconBackgroundColor: Color(0xFFFFF3ED),
+        iconColor: const Color(0xFFF16D34),
+        iconBackgroundColor: const Color(0xFFFFF3ED),
         contentPadding: EdgeInsets.zero,
         iconSize: 20,
-        iconPadding: EdgeInsets.all(10),
+        iconPadding: const EdgeInsets.all(10),
         spacingAfterIcon: 10,
         spacingAfterTitle: 6,
-        titleStyle: TextStyle(
+        titleStyle: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w600,

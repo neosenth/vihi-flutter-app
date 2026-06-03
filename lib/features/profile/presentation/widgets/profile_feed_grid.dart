@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -46,7 +47,7 @@ class ProfileFeedGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.isEmpty) {
-      return const Center(child: Text('No user'));
+      return Center(child: Text(context.l10n.noUserFound));
     }
     Future<void> refresh() async {
       switch (feedType) {
@@ -70,16 +71,16 @@ class ProfileFeedGrid extends ConsumerWidget {
 
     final (emptyTitle, emptyMessage) = switch (feedType) {
       ProfileFeedGridType.gigPosted => (
-        'No gigs posted yet',
-        'Posted gigs will show up here.',
+        context.l10n.profileNoGigsPostedTitle,
+        context.l10n.profileNoGigsPostedSubtitle,
       ),
       ProfileFeedGridType.gigDone => (
-        'No gigs done yet',
-        'Completed gigs will show up here.',
+        context.l10n.profileNoGigsDoneTitle,
+        context.l10n.profileNoGigsDoneSubtitle,
       ),
       ProfileFeedGridType.bookmark => (
-        'No saved videos yet',
-        'Videos you save will show up here.',
+        context.l10n.profileNoSavedVideosTitle,
+        context.l10n.profileNoSavedVideosSubtitle,
       ),
     };
 
@@ -133,7 +134,7 @@ class ProfileFeedGrid extends ConsumerWidget {
                     break;
                 }
               },
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),

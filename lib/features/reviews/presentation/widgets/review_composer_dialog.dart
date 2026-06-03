@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
@@ -61,9 +62,9 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
 
   Future<void> _pickAttachments() async {
     if (_attachments.length >= _maxAttachments) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Attachment limit reached')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.reviewAttachmentLimitReached)),
+      );
       return;
     }
     final result = await MediaPickerBottomSheet.show(
@@ -90,8 +91,10 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
         SnackBar(
           content: Text(
             skippedCount == 1
-                ? 'One attachment could not be used. Please choose a JPG, PNG, WEBP, HEIC, MP4, MOV, or WEBM file.'
-                : '$skippedCount attachments could not be used. Please choose JPG, PNG, WEBP, HEIC, MP4, MOV, or WEBM files.',
+                ? context.l10n.reviewUnsupportedAttachmentSingle
+                : context.l10n.reviewUnsupportedAttachmentMultiple(
+                    skippedCount,
+                  ),
           ),
         ),
       );
@@ -132,7 +135,9 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
       }
       if (!result.isSuccess || result.data == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result.error ?? 'Failed to submit review')),
+          SnackBar(
+            content: Text(result.error ?? context.l10n.reviewSubmitFailed),
+          ),
         );
         return;
       }
@@ -193,8 +198,8 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
             children: [
               Text(
                 widget.existingReview == null
-                    ? 'Rate your experience'
-                    : 'Edit your review',
+                    ? context.l10n.reviewRateExperienceTitle
+                    : context.l10n.reviewEditTitle,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -224,7 +229,7 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                     child: Text(
                       widget.engineerName.isNotEmpty
                           ? widget.engineerName
-                          : 'Professional',
+                          : context.l10n.reviewProfessionalFallback,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -237,9 +242,10 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
-                'HOW WAS THE EXPERIENCE?',
-                style: TextStyle(
+              Text(
+                context.l10n.reviewExperiencePrompt,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -255,7 +261,7 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                   inactiveColor: const Color(0xFFE0E0E0),
                   tapPadding: const EdgeInsets.symmetric(horizontal: 4),
                   onChanged: (rating) => setState(() => _rating = rating),
-                  semanticLabel: 'Select review rating',
+                  semanticLabel: context.l10n.reviewSelectRatingSemantic,
                 ),
               ),
               const SizedBox(height: 24),
@@ -263,7 +269,7 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 controller: _reviewController,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  hintText: 'Write a review (optional)...',
+                  hintText: context.l10n.reviewWriteHint,
                   hintStyle: const TextStyle(
                     color: Color(0xFFBDBDBD),
                     fontSize: 14,
@@ -329,9 +335,9 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                     size: 20,
                     color: AppColors.primary,
                   ),
-                  label: const Text(
-                    'Add photos / videos',
-                    style: TextStyle(
+                  label: Text(
+                    context.l10n.reviewAddPhotosVideos,
+                    style: const TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
@@ -369,8 +375,8 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                         )
                       : Text(
                           widget.existingReview == null
-                              ? 'Submit review'
-                              : 'Update review',
+                              ? context.l10n.reviewSubmitAction
+                              : context.l10n.reviewUpdateAction,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

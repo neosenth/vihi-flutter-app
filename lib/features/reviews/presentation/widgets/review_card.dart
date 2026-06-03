@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -214,9 +215,9 @@ class _ReviewCardState extends State<ReviewCard> {
                               color: const Color(0xFFFFF2EA),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'Edited',
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.reviewEditedLabel,
+                              style: const TextStyle(
                                 color: Color(0xFFF16D34),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -275,25 +276,25 @@ class _ReviewCardState extends State<ReviewCard> {
                         final items = <PopupMenuEntry<String>>[];
                         if (review.permissions.canEdit) {
                           items.add(
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'edit',
-                              child: Text('Edit review'),
+                              child: Text(context.l10n.reviewEditAction),
                             ),
                           );
                         }
                         if (review.permissions.canDelete) {
                           items.add(
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'delete',
-                              child: Text('Delete review'),
+                              child: Text(context.l10n.reviewDeleteAction),
                             ),
                           );
                         }
                         if (review.permissions.canReport) {
                           items.add(
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'report',
-                              child: Text('Report review'),
+                              child: Text(context.l10n.reviewReportAction),
                             ),
                           );
                         }
@@ -323,7 +324,9 @@ class _ReviewCardState extends State<ReviewCard> {
                   minimumSize: const Size(0, 0),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: Text(_expanded ? 'Show less' : 'Read more'),
+                child: Text(
+                  _expanded ? context.l10n.showLess : context.l10n.readMore,
+                ),
               ),
           ],
           if (review.media.isNotEmpty) ...[
@@ -342,7 +345,7 @@ class _ReviewCardState extends State<ReviewCard> {
             Row(
               children: [
                 _FeedbackActionChip(
-                  label: 'Helpful',
+                  label: context.l10n.helpful,
                   count: _feedback.helpfulCount,
                   isSelected:
                       _feedback.viewerVote == ReviewFeedbackVote.helpful,
@@ -352,7 +355,7 @@ class _ReviewCardState extends State<ReviewCard> {
                 ),
                 const SizedBox(width: 10),
                 _FeedbackActionChip(
-                  label: 'Not helpful',
+                  label: context.l10n.notHelpful,
                   count: _feedback.notHelpfulCount,
                   isSelected:
                       _feedback.viewerVote == ReviewFeedbackVote.notHelpful,

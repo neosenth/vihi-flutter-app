@@ -144,9 +144,9 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       ),
                       elevation: 0,
                     ),
-                    child: const Text(
-                      'Chat',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.chatAction,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,

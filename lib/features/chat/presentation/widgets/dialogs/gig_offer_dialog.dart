@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class GigOfferDialog extends StatelessWidget {
@@ -19,17 +21,17 @@ class GigOfferDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text('Gig Offer Received'),
+      title: Text(context.l10n.gigOfferReceivedTitle),
       content: Text(
-        'You have received a gig offer for "$gigTitle".\nBudget: $budget\n\nDo you want to accept this offer?',
+        context.l10n.gigOfferReceivedMessage(gigTitle, budget),
         style: const TextStyle(fontSize: 16),
       ),
       actions: [
         TextButton(
           onPressed: onDecline,
-          child: const Text(
-            'Decline',
-            style: TextStyle(color: AppColors.error),
+          child: Text(
+            context.l10n.decline,
+            style: const TextStyle(color: AppColors.error),
           ),
         ),
         ElevatedButton(
@@ -41,7 +43,7 @@ class GigOfferDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
           ),
-          child: const Text('Accept'),
+          child: Text(context.l10n.accept),
         ),
       ],
     );

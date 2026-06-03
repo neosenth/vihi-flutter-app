@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/router/shell_branch_index_scope.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
@@ -21,6 +24,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../providers/notification_permission_provider.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
@@ -35,7 +39,8 @@ class NotificationsScreen extends ConsumerStatefulWidget {
       _NotificationsScreenState();
 }
 
-class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
+    with WidgetsBindingObserver {
   static const int _notificationsShellBranchIndex = 2;
   late final ScrollController _scrollController;
   final Set<String> _followActionInFlight = <String>{};
@@ -44,13 +49,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController()..addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(notificationPermissionStatusProvider);
+    }
   }
 
   void _onScroll() {
@@ -65,6 +79,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(notificationsNotifierProvider);
     final notifier = ref.read(notificationsNotifierProvider.notifier);
+    final notificationStatus = ref.watch(notificationPermissionStatusProvider);
     final shouldMarkSeen = _isNotificationsSurfaceVisible(context);
 
     if (shouldMarkSeen &&
@@ -130,6 +145,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
           ),
+          if (notificationStatus.value case final status?
+              when !status.hasAccess)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: _NotificationPermissionBanner(
+                status: status,
+                onTap: () => unawaited(_handleNotificationPermissionTap()),
+              ),
+            ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: notifier.refresh,
@@ -139,6 +163,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _handleNotificationPermissionTap() async {
+    final status = await ref.read(notificationPermissionStatusProvider.future);
+    if (!mounted || status.hasAccess) return;
+
+    await ref
+        .read(notificationPermissionRequesterProvider)
+        .call(
+          context,
+          deniedRationale: PermissionService.defaultDeniedRationale(
+            context,
+            AppPermissionKind.notification,
+          ),
+        );
+    ref.invalidate(notificationPermissionStatusProvider);
   }
 
   Widget _buildBody(BuildContext context, NotificationsState state) {
@@ -1725,6 +1765,99 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return _isQuoteThread(item) &&
         _quoteId(item).isNotEmpty &&
         quoteView == null;
+  }
+}
+
+class _NotificationPermissionBanner extends StatelessWidget {
+  const _NotificationPermissionBanner({
+    required this.status,
+    required this.onTap,
+  });
+
+  final PermissionAccessStatus status;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label:
+          '${context.l10n.notificationsDisabled}. ${context.l10n.notificationsDisabledInlineMessage}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('notifications-permission-banner'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.border.withValues(alpha: 0.72),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Iconsax.notification_bing_copy,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        context.l10n.notificationsDisabled,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTypography.labelMedium.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        context.l10n.notificationsDisabledInlineMessage,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTypography.labelSmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  status.isBlocked
+                      ? Iconsax.setting_2_copy
+                      : Iconsax.notification_copy,
+                  size: 17,
+                  color: AppColors.textSecondary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

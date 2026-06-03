@@ -8,7 +8,9 @@ import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/core/router/chat_route_args.dart';
 import 'package:vihi/core/router/shell_branch_index_scope.dart';
+import 'package:vihi/core/services/permission_service.dart';
 import 'package:vihi/core/theme/app_theme.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_permission_provider.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
@@ -260,6 +262,9 @@ Widget _notificationsHarness(
   NotificationsNotifier? notifier,
   int shellBranchIndex = 2,
   TextScaler? textScaler,
+  PermissionAccessStatus notificationPermissionStatus =
+      PermissionAccessStatus.granted,
+  NotificationPermissionRequester? notificationPermissionRequester,
 }) {
   final authState = AuthState(
     status: AuthStatus.authenticated,
@@ -311,6 +316,17 @@ Widget _notificationsHarness(
         () => _StaticMediaTokenNotifier(mediaToken),
       ),
       authStateProvider.overrideWith(() => _StaticAuthNotifier(authState)),
+      notificationPermissionStatusProvider.overrideWith(
+        (ref) async => notificationPermissionStatus,
+      ),
+      notificationPermissionRequesterProvider.overrideWith((ref) {
+        return notificationPermissionRequester ??
+            (
+              context, {
+              deniedRationale,
+              trigger = PermissionRequestTrigger.userInitiated,
+            }) async => PermissionRequestOutcome.granted;
+      }),
     ],
     child: ShellBranchIndexScope(currentIndex: shellBranchIndex, child: child),
   );
@@ -389,6 +405,91 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('You have a new update.'), findsNothing);
+  });
+
+  testWidgets('disabled notification banner requests permission when tapped', (
+    tester,
+  ) async {
+    const state = NotificationsState(
+      alerts: [],
+      isLoading: false,
+      hasMore: false,
+    );
+    var requestCalls = 0;
+
+    await tester.pumpWidget(
+      _notificationsHarness(
+        state,
+        notificationPermissionStatus: PermissionAccessStatus.denied,
+        notificationPermissionRequester:
+            (
+              context, {
+              deniedRationale,
+              trigger = PermissionRequestTrigger.userInitiated,
+            }) async {
+              requestCalls++;
+              expect(trigger, PermissionRequestTrigger.userInitiated);
+              expect(deniedRationale, isNotNull);
+              return PermissionRequestOutcome.granted;
+            },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications Disabled'), findsOneWidget);
+    expect(
+      find.text('Turn them on for messages, quotes, and activity updates.'),
+      findsOneWidget,
+    );
+    expect(find.text('Enable'), findsNothing);
+    expect(find.text('Open Settings'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('notifications-permission-banner')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(requestCalls, 1);
+  });
+
+  testWidgets('blocked notification banner passes settings rationale on tap', (
+    tester,
+  ) async {
+    const state = NotificationsState(
+      alerts: [],
+      isLoading: false,
+      hasMore: false,
+    );
+    PermissionDeniedRationale? rationale;
+
+    await tester.pumpWidget(
+      _notificationsHarness(
+        state,
+        notificationPermissionStatus: PermissionAccessStatus.blocked,
+        notificationPermissionRequester:
+            (
+              context, {
+              deniedRationale,
+              trigger = PermissionRequestTrigger.userInitiated,
+            }) async {
+              rationale = deniedRationale;
+              expect(trigger, PermissionRequestTrigger.userInitiated);
+              return PermissionRequestOutcome.openedSettings;
+            },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications Disabled'), findsOneWidget);
+    expect(find.text('Open Settings'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('notifications-permission-banner')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(rationale, isNotNull);
+    expect(rationale!.allowOpenSettings, isTrue);
   });
 
   testWidgets('renders Notifications filters without followers chip', (

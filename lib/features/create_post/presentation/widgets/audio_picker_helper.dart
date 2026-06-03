@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -34,16 +35,19 @@ void showAudioPickerMenu(
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  "Add Audio",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  context.l10n.addAudio,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
                 // Option 1: Royalty Free Music
                 _buildAudioOptionItem(
-                  title: "Royalty Free Music",
-                  subtitle: "Browse our built-in library",
+                  title: context.l10n.royaltyFreeMusic,
+                  subtitle: context.l10n.browseBuiltInLibrary,
                   icon: Iconsax.music_square_copy,
                   color: AppColors.primary,
                   onTap: () {
@@ -56,8 +60,8 @@ void showAudioPickerMenu(
 
                 // Option 2: Your Music
                 _buildAudioOptionItem(
-                  title: "Your Music",
-                  subtitle: "Pick from your device",
+                  title: context.l10n.yourMusic,
+                  subtitle: context.l10n.pickFromDevice,
                   icon: Iconsax.document_upload_copy,
                   color: Colors.blue,
                   onTap: () async {
@@ -74,15 +78,15 @@ void showAudioPickerMenu(
 
                 // Option 3: Record Voice
                 _buildAudioOptionItem(
-                  title: "Record Voice",
-                  subtitle: "Record your own narration",
+                  title: context.l10n.recordVoice,
+                  subtitle: context.l10n.recordOwnNarration,
                   icon: Iconsax.microphone_copy,
                   color: Colors.red,
                   onTap: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Voice recording feature coming soon!'),
+                      SnackBar(
+                        content: Text(context.l10n.voiceRecordingComingSoon),
                       ),
                     );
                   },

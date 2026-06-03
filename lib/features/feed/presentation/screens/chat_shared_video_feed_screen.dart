@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -176,16 +177,16 @@ class _ChatSharedTopBar extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     (errorText == null || errorText!.isEmpty)
-                        ? 'Unable to load more shared videos'
-                        : 'Shared list sync failed',
+                        ? context.l10n.unableToLoadSharedVideos
+                        : context.l10n.sharedListSyncFailed,
                     style: const TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: onRetry,
-                    child: const Text(
-                      'Retry',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.retry,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/legal_strings.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -137,7 +136,7 @@ class SettingsScreen extends ConsumerWidget {
                   const _RowDivider(),
                   _SettingsRow(
                     icon: Icons.verified_user_outlined,
-                    label: 'Identity verification',
+                    label: l10n.identityVerificationTitle,
                     onTap: () => context.push(AppRoutes.identityVerification),
                   ),
                   const _RowDivider(),
@@ -149,7 +148,7 @@ class SettingsScreen extends ConsumerWidget {
                   const _RowDivider(),
                   _SettingsRow(
                     icon: Iconsax.trash_copy,
-                    label: 'Delete Account',
+                    label: l10n.deleteAccountMenuTitle,
                     onTap: () => context.push(AppRoutes.deleteAccount),
                   ),
                 ],
@@ -167,9 +166,8 @@ class SettingsScreen extends ConsumerWidget {
                   const _RowDivider(),
                   _SettingsSwitchRow(
                     icon: Icons.visibility_outlined,
-                    label: 'Show Activity Status',
-                    subtitle:
-                        'Only mutual followers can see when you are online.',
+                    label: l10n.showActivityStatusTitle,
+                    subtitle: l10n.showActivityStatusSubtitle,
                     value: activityStatusState.showActivityStatus,
                     isLoading:
                         activityStatusState.isLoading ||
@@ -216,7 +214,7 @@ class SettingsScreen extends ConsumerWidget {
                   // Report Problem intentionally omitted.
                   _SettingsRow(
                     icon: Iconsax.document_text_copy,
-                    label: LegalStrings.termsAndPrivacyTitle,
+                    label: l10n.termsPrivacyMenuTitle,
                     onTap: () => context.push(AppRoutes.termsAndPrivacy),
                   ),
                 ],
@@ -565,6 +563,8 @@ class _SettingsRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 16,
@@ -574,13 +574,20 @@ class _SettingsRow extends StatelessWidget {
             ),
           ),
           if (trailingText != null) ...[
-            Text(
-              trailingText!,
-              style: TextStyle(
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textSecondary,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 96),
+              child: Text(
+                trailingText!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             SizedBox(width: AppSpacing.xs),
@@ -639,6 +646,8 @@ class _SettingsSwitchRow extends StatelessWidget {
               children: [
                 Text(
                   label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: Theme.of(
                       context,
@@ -651,6 +660,8 @@ class _SettingsSwitchRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: Theme.of(
                       context,
@@ -819,8 +830,11 @@ class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                runAlignment: WrapAlignment.center,
+                spacing: 13,
+                runSpacing: 10,
                 children: [
                   _DialogPillButton(
                     label: l10n.cancel,
@@ -829,7 +843,6 @@ class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
                     icon: Iconsax.close_circle_copy,
                     onTap: _loading ? null : () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(width: 13),
                   _DialogPillButton(
                     label: l10n.logout,
                     textColor: const Color(0xFFDC3545),
@@ -874,14 +887,19 @@ class _DialogPillButton extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: textColor),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: textColor,
-              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              height: 1.5,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: textColor,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                height: 1.5,
+              ),
             ),
           ),
         ],

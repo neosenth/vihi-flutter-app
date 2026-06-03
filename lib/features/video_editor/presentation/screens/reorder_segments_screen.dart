@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+
+import '../../../../app.dart';
 import '../../data/video_thumbnail_service.dart';
 import '../../domain/video_segment.dart';
 
@@ -37,7 +39,7 @@ class _ReorderSegmentsScreenState extends State<ReorderSegmentsScreen> {
   void _removeSegment(String id) {
     if (_currentSegments.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cannot remove the last clip.')),
+        SnackBar(content: Text(context.l10n.cannotRemoveLastClip)),
       );
       return;
     }
@@ -226,9 +228,9 @@ class _ReorderSegmentsScreenState extends State<ReorderSegmentsScreen> {
                     ),
                   ),
                   const SizedBox(height: 48),
-                  const Text(
-                    "Drag to reorder",
-                    style: TextStyle(
+                  Text(
+                    context.l10n.dragToReorder,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -254,9 +256,12 @@ class _ReorderSegmentsScreenState extends State<ReorderSegmentsScreen> {
                     borderRadius: BorderRadius.circular(25),
                   ),
                 ),
-                child: const Text(
-                  'Done',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                child: Text(
+                  context.l10n.done,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

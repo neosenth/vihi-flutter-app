@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
@@ -117,15 +118,17 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
               if (result.isSuccess) {
                 refreshList();
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Post deleted')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.l10n.postDeletedMessage)),
+                  );
                 }
               } else {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Delete failed: ${result.error}'),
+                      content: Text(
+                        context.l10n.deleteFailedWithError(result.error ?? ''),
+                      ),
                       backgroundColor: Colors.red,
                     ),
                   );
@@ -149,7 +152,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
               } else if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Could not load video for editing'),
+                    content: Text(context.l10n.couldNotLoadVideoForEditing),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -194,17 +197,17 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
     return videosAsync.when(
       data: (videos) => Center(
         child: videos.isEmpty
-            ? const VihiEmptyState(
-                title: 'No videos yet',
-                message: 'Videos will show up here once they are posted.',
-                iconBackgroundColor: Color(0x1AFFFFFF),
-                iconColor: Color(0x66FFFFFF),
-                titleStyle: TextStyle(
+            ? VihiEmptyState(
+                title: context.l10n.profileNoVideosTitle,
+                message: context.l10n.profileNoVideosSubtitle,
+                iconBackgroundColor: const Color(0x1AFFFFFF),
+                iconColor: const Color(0x66FFFFFF),
+                titleStyle: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
-                messageStyle: TextStyle(
+                messageStyle: const TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,

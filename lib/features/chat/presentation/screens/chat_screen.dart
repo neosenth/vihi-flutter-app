@@ -1192,9 +1192,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       await OpenFilex.open(file.path);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to open file: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.failedToOpenFileWithError('$e'))),
+      );
     }
   }
 
@@ -1409,11 +1409,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _showMediaPrepareFailedSnack() {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Could not prepare media. Please try again.'),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotPrepareMedia)));
   }
 
   Future<String?> _generateImageThumbnailJpeg(String imagePath) async {
@@ -1564,9 +1562,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } catch (e, stack) {
       debugPrint('[ChatScreen] Error showing gallery picker: $e\n$stack');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to open gallery: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.failedToOpenGalleryWithError('$e')),
+          ),
+        );
       }
       return;
     }
@@ -1705,8 +1705,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               'thumbnail': null,
               'uploadKey': uploadKey,
               'uploadFailed': true,
-              'uploadError':
-                  'Could not start upload. Please keep the app open and retry.',
+              'uploadError': context.l10n.chatUploadStartFailed,
               'uploadFilename': uploadFilename,
               'uploadContentType': effectiveContentType,
             },
@@ -1714,11 +1713,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Could not start upload. Please keep the app open and retry.',
-            ),
+            content: Text(context.l10n.chatUploadStartFailed),
             action: SnackBarAction(
-              label: 'Retry',
+              label: context.l10n.retry,
               onPressed: () => _retryUploadMediaMessage(uploadKey),
             ),
           ),
@@ -1926,7 +1923,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        sendResult.error ?? 'Message failed to send',
+                        sendResult.error ?? context.l10n.messageSendFailed,
                       ),
                     ),
                   );
@@ -1950,13 +1947,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           },
         );
         _chatSn.updateMessageAt(idx, updated);
-        final errorReason = result.error ?? 'Upload failed';
+        final errorReason = result.error ?? context.l10n.uploadFailed;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Upload failed: $errorReason'),
+              content: Text(context.l10n.uploadFailedWithError(errorReason)),
               action: SnackBarAction(
-                label: 'Retry',
+                label: context.l10n.retry,
                 onPressed: () => _retryUploadMediaMessage(uploadKey),
               ),
             ),
@@ -2012,7 +2009,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           sniffed.kind != SniffedFileKind.video) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Unsupported media type')),
+            SnackBar(content: Text(context.l10n.unsupportedMediaType)),
           );
         }
         continue;
@@ -2138,8 +2135,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Choose document',
-                style: TextStyle(
+                context.l10n.chooseDocument,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF1A1A1A),
@@ -2154,7 +2151,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 child: Column(
                   children: [
                     _buildDocumentOption(
-                      title: 'Choose from files',
+                      title: context.l10n.chooseFromFiles,
                       icon: Iconsax.document_copy,
                       onTap: () {
                         Navigator.pop(context);
@@ -2168,7 +2165,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       color: Colors.grey.withValues(alpha: 0.1),
                     ),
                     _buildDocumentOption(
-                      title: 'Choose photo or video',
+                      title: context.l10n.choosePhotoOrVideo,
                       icon: Iconsax.gallery_copy,
                       onTap: () {
                         Navigator.pop(context);
@@ -2346,7 +2343,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (!ChatFileSniffer.allowedContentTypes.contains(contentType)) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Unsupported file type: ${file.name}')),
+              SnackBar(
+                content: Text(
+                  context.l10n.unsupportedFileTypeWithName(file.name),
+                ),
+              ),
             );
           }
           continue;
@@ -2522,7 +2523,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }) async {
     if (workflowInstanceId.trim().isEmpty || gigId.trim().isEmpty) {
       if (mounted) {
-        AppSnackbar.show(context, message: 'Gig context is unavailable');
+        AppSnackbar.show(context, message: context.l10n.gigContextUnavailable);
       }
       return;
     }
@@ -2586,17 +2587,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         content: Text(
           action.confirmationBody.trim().isEmpty
-              ? 'Do you want to continue?'
+              ? context.l10n.confirmContinueMessage
               : action.confirmationBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Not now'),
+            child: Text(context.l10n.notNow),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text('Continue'),
+            child: Text(context.l10n.continueButton),
           ),
         ],
       ),
@@ -2833,7 +2834,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (jid == null || jid.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No gig context found for rating')),
+            SnackBar(content: Text(context.l10n.noGigContextForRating)),
           );
         }
         return;
@@ -3491,7 +3492,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 )
                                 .resolveConversationAndLoadMessages();
                           },
-                          child: Text('Retry'),
+                          child: Text(context.l10n.retry),
                         ),
                       ],
                     ),
@@ -3532,10 +3533,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         child: !hasMessages
                             ? isInitialMessageLoadPending
                                   ? const _ChatMessagesSkeleton()
-                                  : const Center(
+                                  : Center(
                                       child: Text(
-                                        'Start a conversation',
-                                        style: TextStyle(
+                                        context.l10n.startConversation,
+                                        style: const TextStyle(
                                           color: AppColors.textTertiary,
                                         ),
                                       ),
@@ -3628,17 +3629,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                               bottom: 16,
                                             ),
                                             child: Row(
-                                              children: const [
-                                                Expanded(
+                                              children: [
+                                                const Expanded(
                                                   child: Divider(thickness: 1),
                                                 ),
                                                 Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                  ),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                      ),
                                                   child: Text(
-                                                    'Unread messages',
-                                                    style: TextStyle(
+                                                    context.l10n.unreadMessages,
+                                                    style: const TextStyle(
                                                       color: AppColors
                                                           .textTertiary,
                                                       fontSize: 12,
@@ -3647,7 +3649,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                     ),
                                                   ),
                                                 ),
-                                                Expanded(
+                                                const Expanded(
                                                   child: Divider(thickness: 1),
                                                 ),
                                               ],
@@ -4044,8 +4046,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Center(
                       child: Text(
-                        'Sending $_sendingMediaCurrent of $_sendingMediaTotal',
-                        style: TextStyle(color: Colors.white),
+                        context.l10n.sendingMediaProgress(
+                          _sendingMediaCurrent,
+                          _sendingMediaTotal,
+                        ),
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ),
                   ),
@@ -4211,7 +4216,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           message: msg,
           onConfirm: () => ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Confirmed!'))),
+          ).showSnackBar(SnackBar(content: Text(context.l10n.confirmed))),
           onChangeTime: _showScheduleDialog,
         );
       case MessageType.workflowEvent:

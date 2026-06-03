@@ -233,6 +233,7 @@
   },
   "notificationsDisabled": "Notifications Disabled",
   "notificationsDisabledMessage": "Notifications are disabled. Open Settings, allow Notifications for ViHi, then return here to receive updates.",
+  "notificationsDisabledInlineMessage": "Turn them on for messages, quotes, and activity updates.",
   "locationDisabled": "Location Disabled",
   "locationDisabledMessage": "Location access is disabled. Open Settings, allow Location for ViHi, then return here to use this feature.",
   "reportUser": "Report User",
@@ -498,6 +499,22 @@
   "reportProblemSupportingText": "Supporting text",
   "reportProblemUploadProofLabel": "Upload Proof",
   "reportProblemUploadButtonTitle": "Add Images or Videos",
+  "reportProblemUploadMoreButtonTitle": "Add more images or videos",
+  "reportProblemAttachmentsSelected": "{current}/{max} selected",
+  "@reportProblemAttachmentsSelected": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reportProblemVideoAttachment": "Video attachment",
+  "reportProblemImageAttachment": "Image attachment",
   "reportProblemUploadButtonSubtitle": "Upto 3 files (Max 100MB each)",
   "reportProblemSubmitButton": "Submit",
   "customerReviews": "Customer reviews",
@@ -1154,5 +1171,845 @@
   "selfieCaptureModeBackendOnly": "Server review",
   "selfieCaptureModeUnsupported": "Unsupported",
   "selfieLocalCheckPassed": "Passed",
-  "selfieLocalCheckNeedsServer": "Server decides"
+  "selfieLocalCheckNeedsServer": "Server decides",
+  "deleteAccountMenuTitle": "Delete Account",
+  "showActivityStatusTitle": "Show Activity Status",
+  "showActivityStatusSubtitle": "Only mutual followers can see when you are online.",
+  "termsPrivacyMenuTitle": "Terms & Privacy Policy",
+  "noUserFound": "No user",
+  "userNotFound": "User not found",
+  "messageAction": "Message",
+  "followBack": "Follow back",
+  "requested": "Requested",
+  "profileReviewsTitle": "Reviews",
+  "profileReviewsLoadError": "Unable to load reviews right now.",
+  "profileNoReviewsTitle": "No reviews yet",
+  "profileNoReviewsSubtitle": "Completed gig reviews will appear here.",
+  "reviewFallbackMedia": "Shared photo/video feedback.",
+  "reviewFallbackRatingOnly": "Left a rating.",
+  "reviewDeleteTitle": "Delete review?",
+  "reviewDeletedMessage": "Review deleted",
+  "reviewsLoadError": "Unable to load reviews.",
+  "reviewsSortNewest": "Newest",
+  "reviewsSortOldest": "Oldest",
+  "reviewAttachmentLimitReached": "Attachment limit reached",
+  "reviewUnsupportedAttachmentSingle": "One attachment could not be used. Please choose a JPG, PNG, WEBP, HEIC, MP4, MOV, or WEBM file.",
+  "reviewUnsupportedAttachmentMultiple": "{count} attachments could not be used. Please choose JPG, PNG, WEBP, HEIC, MP4, MOV, or WEBM files.",
+  "@reviewUnsupportedAttachmentMultiple": {
+    "description": "Shown when multiple selected review attachments have unsupported file types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewSubmitFailed": "Failed to submit review",
+  "reviewRateExperienceTitle": "Rate your experience",
+  "reviewEditTitle": "Edit your review",
+  "reviewProfessionalFallback": "Professional",
+  "reviewExperiencePrompt": "HOW WAS THE EXPERIENCE?",
+  "reviewSelectRatingSemantic": "Select review rating",
+  "reviewWriteHint": "Write a review (optional)...",
+  "reviewAddPhotosVideos": "Add photos / videos",
+  "reviewSubmitAction": "Submit review",
+  "reviewUpdateAction": "Update review",
+  "reviewEditAction": "Edit review",
+  "reviewDeleteAction": "Delete review",
+  "reviewReportAction": "Report review",
+  "reviewEditedLabel": "Edited",
+  "readMore": "Read more",
+  "showLess": "Show less",
+  "helpful": "Helpful",
+  "notHelpful": "Not helpful",
+  "searchCountryHint": "Search country...",
+  "searchCurrencyHint": "Search Currency",
+  "noCurrenciesMatchSearch": "No currencies match your search.",
+  "locationAccessTitle": "Turn on location access",
+  "locationAccessMessage": "To jump to your current location, open Settings and allow Location for ViHi. Then return here and tap the current-location button again.",
+  "locationResolveCurrentAreaError": "We could not resolve your current area yet. Try again.",
+  "locationUnavailableWithError": "Location unavailable: {error}",
+  "@locationUnavailableWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "locationOpenPlaceError": "Could not open that place. Try another result.",
+  "searchAddressHint": "Search or enter an address",
+  "limitedPhotoAccessTitle": "Selected media only",
+  "limitedPhotoAccessBody": "Add more photos and videos to your selected library.",
+  "addMore": "Add more",
+  "locationTitle": "Location",
+  "notificationPermissionStillOff": "Notifications stay off until permission is enabled.",
+  "currentUsernameLabel": "Current username",
+  "newUsernameLabel": "New username",
+  "removeAttachmentTooltip": "Remove attachment",
+  "cancelDeletion": "Cancel deletion",
+  "cropAvatarTitle": "Crop avatar",
+  "cropAvatarAction": "Crop",
+  "imageNotFound": "Image not found",
+  "cropFailedWithError": "Crop failed: {error}",
+  "@cropFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file not found"
+      }
+    }
+  },
+  "deleteAccountDialogTitle": "Delete account?",
+  "deleteAccountAction": "Delete account",
+  "postDeletedMessage": "Post deleted",
+  "deleteFailedWithError": "Delete failed: {error}",
+  "@deleteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "couldNotLoadVideoForEditing": "Could not load video for editing",
+  "viewQuotesAction": "View Quotes",
+  "viewQuoteAction": "View Quote",
+  "quoteActionsTooltip": "Quote actions",
+  "chooseCoverTitle": "Choose cover",
+  "useDetectedArea": "Use detected area",
+  "adjustOnMap": "Adjust on map",
+  "voiceRecordingComingSoon": "Voice recording feature coming soon!",
+  "gigCurrencyUnavailable": "Gig currency is not available yet.",
+  "pleaseAddDescription": "Please add a description",
+  "updateFailedWithError": "Update failed: {error}",
+  "@updateFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "postUpdatedMessage": "Post updated successfully",
+  "exportingVideoPleaseWait": "Exporting video... please wait",
+  "aiAnalysisRequiredBeforePosting": "AI analysis is required before posting this video.",
+  "preparingCoverTryAgain": "Preparing cover... wait a moment and try again",
+  "selectLocationBeforePosting": "Please select a location before posting.",
+  "preparedVideoNotFound": "Prepared video not found. Please try again.",
+  "editVideoLabel": "Edit video",
+  "exportingYourVideo": "Exporting your video…",
+  "waitingForExport": "Waiting for export…",
+  "couldNotPrepareVideoRetry": "Could not prepare this video. Please go back and retry.",
+  "locationDetectAreaAdjustOnMap": "We could not detect your area. Please adjust it on the map.",
+  "doNotCloseAppTitle": "Please don't close the app",
+  "doNotCloseAppSubtitle": "Closing the app may stop this step.",
+  "aiErrorTitle": "We hit a bump",
+  "aiErrorSubtitle": "Your video is safe. Try again when you are ready.",
+  "aiErrorOverlayReady": "Ready when you are",
+  "aiErrorOverlaySubtitle": "We can continue from here.",
+  "aiErrorTipTitle": "Nothing has been posted yet.",
+  "aiErrorTipBody": "You can retry or go back to edit your video.",
+  "aiRetryingTitle": "Finding a clear moment",
+  "aiRetryingSubtitle": "We'll keep going automatically.",
+  "aiRetryOverlayFinding": "Finding a clear moment...",
+  "aiRetryOverlayKeepingReady": "Keeping your video ready...",
+  "aiRetryOverlayAlmostBack": "Almost back on track...",
+  "aiRetryOverlaySubtitle": "This usually clears in a few seconds.",
+  "aiRetryTipTitle": "No need to restart.",
+  "aiRetryTipBody": "Keep the app open and we'll continue for you.",
+  "aiGigTitle": "Understanding your task",
+  "aiGigSubtitleExporting": "We're preparing your video so we can understand the job clearly.",
+  "aiGigSubtitleAnalysing": "We're looking at the details so your gig is easier to describe.",
+  "aiGigOverlayUnderstanding": "Understanding your task...",
+  "aiGigOverlaySpottingDetails": "Spotting service details...",
+  "aiGigOverlayPreparingDraft": "Preparing a clear gig draft...",
+  "aiGigOverlayCheckingContext": "Checking useful service context...",
+  "aiAnalysisMayTakeMoments": "This may take a few moments.",
+  "aiGigTipTitle": "Tip: Clear details help.",
+  "aiGigTipBody": "We'll suggest a title, description, and useful service info.",
+  "aiPostTitle": "Getting your post ready",
+  "aiPostSubtitleExporting": "We're preparing your video for smart suggestions.",
+  "aiPostSubtitleAnalysing": "We're reading your video to suggest a caption, topics, and audio details.",
+  "aiPostOverlayReadingScene": "Reading the scene...",
+  "aiPostOverlayCaptionIdeas": "Finding caption ideas...",
+  "aiPostOverlayListeningSpeech": "Listening for speech...",
+  "aiPostOverlayPickingTags": "Picking useful tags...",
+  "aiPostTipTitle": "Tip: Better context, better post.",
+  "aiPostTipBody": "We'll help with caption ideas, topics, and language hints.",
+  "backToEditorTitle": "Go back to editor?",
+  "backToEditorPreparingMessage": "Your video is still being prepared. If you go back now, we will stop this step and you will need to prepare the video again before posting.",
+  "backToEditorExportErrorMessage": "The video did not finish preparing. You can stay here and try again, or go back to edit your video.",
+  "backToEditorReadyMessage": "Your video is ready for posting. Going back will discard this prepared version, so you will need to prepare it again after editing.",
+  "backToEditorNotReadyMessage": "Your video is not ready yet. Going back will return you to the editor, and you will need to prepare it again before posting.",
+  "stayHere": "Stay here",
+  "stopAndGoBack": "Stop and go back",
+  "keepEditingPost": "Keep editing post",
+  "couldNotStartKeepAppOpen": "Could not start. Please keep the app open and try again.",
+  "couldNotFinishPreparingVideoTryAgain": "We could not finish preparing your video. Please try again.",
+  "aiSuggestionsApplied": "AI suggestions applied. You can edit everything before posting.",
+  "aiPreparingGigPostSuggestions": "AI is preparing suggestions for this gig post.",
+  "aiPreparingPostSuggestions": "AI is preparing suggestions for this post.",
+  "aiAnalysed": "AI analysed",
+  "estimatedAmountLabel": "Estimated amount",
+  "aiSuggestsAmount": "AI suggests {amount}",
+  "@aiSuggestsAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "chooseUrgency": "Choose Urgency",
+  "postAction": "Post",
+  "publicPostsCount": "{count} public posts",
+  "@publicPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "couldNotResolveMentions": "Could not resolve: {mentions}",
+  "@couldNotResolveMentions": {
+    "placeholders": {
+      "mentions": {
+        "type": "String",
+        "example": "@user"
+      }
+    }
+  },
+  "mentionMaxCountError": "You can mention up to {count} people.",
+  "@mentionMaxCountError": {
+    "description": "Validation message for mention count limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "couldNotVerifyVideoLength": "Could not verify video length. Please reopen the editor and try again.",
+  "changeCover": "Change cover",
+  "gigTitleHint": "eg. Kitchen sink repair",
+  "gigDescriptionHint": "Describe the problem briefly",
+  "gigTimelineHint": "eg. 2 days or 4 hours",
+  "cannotRemoveLastClip": "Cannot remove the last clip.",
+  "splitPlayheadInsideSegment": "Move playhead inside selected segment to split.",
+  "trimWithTimelineHandles": "Use the white handles on the timeline to trim.",
+  "splitComingSoon": "Split coming soon",
+  "reorderSingleClipUnavailable": "Reorder is not available with a single clip.",
+  "addVideoFirst": "Add a video first",
+  "preparing": "Preparing...",
+  "exitEditorTitle": "Exit editor?",
+  "exit": "Exit",
+  "videoTooLongTitle": "Video is too long",
+  "maximumOverlayLimitReached": "Maximum overlay limit reached",
+  "comingSoon": "Coming soon",
+  "videoEditorTypeSomethingHint": "Type something...",
+  "videoEditorTrimTitle": "Trim",
+  "videoEditorYourDeviceTitle": "Your device",
+  "apply": "Apply",
+  "gigOfferReceivedTitle": "Gig Offer Received",
+  "cancelGigReasonHint": "Please briefly describe your reason here...",
+  "typeMessageHint": "Type a message...",
+  "addCaptionHint": "Add a caption...",
+  "failedToLoadVideoWithError": "Failed to load video: {error}",
+  "@failedToLoadVideoWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "noMedia": "No media",
+  "discardRecordingTitle": "Discard recording?",
+  "discard": "Discard",
+  "failedToOpenFileWithError": "Failed to open file: {error}",
+  "@failedToOpenFileWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "couldNotPrepareMedia": "Could not prepare media. Please try again.",
+  "failedToOpenGalleryWithError": "Failed to open gallery: {error}",
+  "@failedToOpenGalleryWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "uploadFailedWithError": "Upload failed: {error}",
+  "@uploadFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file too large"
+      }
+    }
+  },
+  "unsupportedMediaType": "Unsupported media type",
+  "unsupportedFileTypeWithName": "Unsupported file type: {fileName}",
+  "@unsupportedFileTypeWithName": {
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "report.pdf"
+      }
+    }
+  },
+  "noGigContextForRating": "No gig context found for rating",
+  "confirmed": "Confirmed!",
+  "failedToUpdateLikeWithError": "Failed to update like: {error}",
+  "@failedToUpdateLikeWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateBookmarkWithError": "Failed to update bookmark: {error}",
+  "@failedToUpdateBookmarkWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToPostCommentWithError": "Failed to post comment: {error}",
+  "@failedToPostCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateCommentWithError": "Failed to update comment: {error}",
+  "@failedToUpdateCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToDeleteCommentWithError": "Failed to delete comment: {error}",
+  "@failedToDeleteCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "videoReportedThanks": "Video reported. Thank you.",
+  "commentReportedThanks": "Comment reported. Thank you.",
+  "failedToFollowWithError": "Failed to follow: {error}",
+  "@failedToFollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUnfollowWithError": "Failed to unfollow: {error}",
+  "@failedToUnfollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "errorNoImagePath": "Error: No image path",
+  "addHashtagsLabel": "Add hashtags",
+  "allReviews": "All reviews",
+  "deleteAccountCleanupBody": "Your profile, posts, reviews, messages, and saved activity will be removed after the grace period.",
+  "deleteAccountCleanupTitle": "What gets deleted",
+  "deleteAccountConfirmationMessage": "This schedules account deletion after a 30-day grace period. You can cancel before then.",
+  "deleteAccountGracePeriodBody": "For the next 30 days, your account can be restored if you sign back in and cancel deletion.",
+  "deleteAccountGracePeriodTitle": "30-day grace period",
+  "deleteAccountNewAccountBody": "After deletion finishes, you can create a new ViHi account with the same phone number.",
+  "deleteAccountNewAccountTitle": "Starting again",
+  "deleteAccountScheduling": "Scheduling deletion...",
+  "deleteAccountSignInAgain": "Please sign in again to delete your account.",
+  "deleteAccountStartError": "Unable to start account deletion. Please try again.",
+  "deleteAccountWarningBody": "This action will remove your account after the grace period. You can cancel deletion before it completes.",
+  "deleteAccountWarningTitle": "Before you delete",
+  "descriptionLabel": "Description",
+  "descriptionMaxLengthError": "Description must be {maxLength} characters or less.",
+  "@descriptionMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "2200"
+      }
+    }
+  },
+  "editGigPost": "Edit gig post",
+  "estimatedDurationLabel": "Estimated duration",
+  "generatedWithAi": "Generated with AI",
+  "gigCurrencyCodeInvalid": "Choose a currency for this gig.",
+  "gigEstimatedAmountInvalid": "Enter a valid estimated amount for this gig.",
+  "gigEstimatedDurationMaxLengthError": "Estimated duration must be {maxLength} characters or less.",
+  "@gigEstimatedDurationMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "gigTitleLabel": "GIG TITLE",
+  "gigTitleMaxLengthError": "gig title must be {maxLength} characters or less.",
+  "@gigTitleMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "gigTypeLabel": "gig type",
+  "gigTypeRequired": "Choose a gig type.",
+  "hashtagMaxCountError": "Add up to {maxCount} hashtags.",
+  "@hashtagMaxCountError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "hashtagMaxLengthError": "Each hashtag must be {maxLength} characters or less.",
+  "@hashtagMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "highPriority": "High priority",
+  "hybrid": "Hybrid",
+  "newGigPost": "New gig post",
+  "onsite": "On-site",
+  "phoneEnterDigitRange": "Enter {minLength}-{maxLength} digits",
+  "@phoneEnterDigitRange": {
+    "placeholders": {
+      "minLength": {
+        "type": "int",
+        "example": "8"
+      },
+      "maxLength": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterDigits": "Enter {count} digits",
+  "@phoneEnterDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterMobileNumber": "Enter your mobile number",
+  "pleaseAddGigTitle": "Please add a gig title.",
+  "postDurationOverLimit": "This post is {duration} over the duration limit.",
+  "@postDurationOverLimit": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "profileNoGigsDoneSubtitle": "Completed gig posts will appear here.",
+  "profileNoGigsDoneTitle": "No completed gigs yet",
+  "profileNoGigsPostedSubtitle": "Published gig posts will appear here.",
+  "profileNoGigsPostedTitle": "No gig posts yet",
+  "profileNoSavedVideosSubtitle": "Videos you save will appear here.",
+  "profileNoSavedVideosTitle": "No saved videos yet",
+  "profileNoVideosSubtitle": "Posts from this profile will appear here.",
+  "profileNoVideosTitle": "No videos yet",
+  "ratingSummaryLoadError": "Unable to load rating summary.",
+  "recordOwnNarration": "Record your own narration",
+  "regular": "Regular",
+  "reviewDeleteFailed": "Could not delete review. Please try again.",
+  "reviewDeleteMessage": "This review will be permanently deleted.",
+  "signOut": "Sign out",
+  "signingOut": "Signing out...",
+  "thisPost": "this post",
+  "thisPostUpdate": "this post update",
+  "usingLocation": "Using {label}",
+  "@usingLocation": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "locationDetectAreaForContext": "We need to detect an area for {contextLabel}.",
+  "@locationDetectAreaForContext": {
+    "placeholders": {
+      "contextLabel": {
+        "type": "String",
+        "example": "this post"
+      }
+    }
+  },
+  "locatingYourArea": "Locating your area...",
+  "addLocation": "Add location",
+  "detectedAreaOldHelper": "Detected area is a little old. You can keep it or refine it on the map.",
+  "locationBroadHelper": "Location may be broad. You can keep this area or refine it on the map.",
+  "detectedAreaLabel": "Detected area",
+  "detectedAreaOldTitle": "Detected area is a little old",
+  "locationMayBeBroadTitle": "Location may be broad",
+  "detectedAreaOldMessage": "We found {label}, but the location fix is a little old. You can keep it or refine it on the map.",
+  "@detectedAreaOldMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateRadius": "Approx. {radius} radius",
+  "@approximateRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "String",
+        "example": "500 m"
+      }
+    }
+  },
+  "locationMayBeBroadMessage": "We detected {label}, but the location is still a little broad. You can keep this area or refine it on the map.",
+  "@locationMayBeBroadMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateLocationWarning": "Your phone is currently sharing approximate location, so this area can be wider than usual.",
+  "bestQuoteAmount": "Best quote: {amount}",
+  "@bestQuoteAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "completedGigsCount": "{count} gigs completed",
+  "@completedGigsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "uploadFailed": "Upload failed",
+  "confirmContinueMessage": "Do you want to continue?",
+  "notNow": "Not now",
+  "cancelGigQuestion": "Why are you cancelling this gig?",
+  "keepGig": "Keep gig",
+  "cancelGigOtherReason": "Other reason",
+  "cancelGigReasonResolved": "Issue resolved / gig no longer needed",
+  "cancelGigReasonProviderElsewhere": "Found a service provider elsewhere",
+  "cancelGigReasonProviderNotResponding": "Provider is not responding",
+  "cancelGigReasonProviderLate": "Provider is late / delayed",
+  "cancelGigReasonPlansChanged": "Change in plans",
+  "cancelGigReasonBudgetIssue": "Price or budget issue",
+  "discardRecordingMessage": "Your current recording will be deleted and won't be sent.",
+  "gigOfferReceivedMessage": "You have received a gig offer for \"{gigTitle}\".\nBudget: {budget}\n\nDo you want to accept this offer?",
+  "@gigOfferReceivedMessage": {
+    "placeholders": {
+      "gigTitle": {
+        "type": "String",
+        "example": "Fix kitchen sink"
+      },
+      "budget": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "exitEditorProcessingMessage": "Processing is in progress. If you leave now, export will stop and changes will be discarded.",
+  "exitEditorDiscardMessage": "If you leave now, your editor changes will be discarded.",
+  "videoTooLongMessage": "Your video is longer than {seconds} seconds. Please trim it to continue.",
+  "@videoTooLongMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "videoEditorDragHandlesSubtitle": "Drag the handles on the timeline",
+  "textStylePresetNone": "None",
+  "textStylePresetHardShadow": "Hard Shadow",
+  "textStylePresetNeon": "Neon",
+  "textStylePresetShimmer": "Shimmer",
+  "textStylePresetHalo": "Halo",
+  "textStylePresetBlockOffset": "Block Offset",
+  "filterPresetNone": "None",
+  "filterPresetVintage": "Vintage",
+  "filterPresetBlackAndWhite": "B&W",
+  "filterPresetVivid": "Vivid",
+  "filterPresetWarm": "Warm",
+  "filterPresetCool": "Cool",
+  "onboardingIntroHireTitle": "Hire trusted\nprofessionals",
+  "onboardingIntroHireSubtitle": "Check profiles, ratings, and reviews before accepting a service.",
+  "onboardingIntroPayTitle": "Pay only after\ncompletion",
+  "onboardingIntroPaySubtitle": "Only transfer money once the service is completed.",
+  "onboardingIntroOtpTitle": "Keep your OTP\nsecure",
+  "onboardingIntroOtpSubtitle": "Share your OTP with the professional only after the service is completed.",
+  "splashHeroTitle": "Got a task?\nShoot a video",
+  "splashStartupSlowTitle": "ViHi is taking too long to start",
+  "splashStartupSlowMessage": "Please check your internet connection and try again. If it still gets stuck, close and reopen the app.",
+  "closeApp": "Close app",
+  "loading": "Loading",
+  "chatUploadStartFailed": "Could not start upload. Please keep the app open and retry.",
+  "chooseDocument": "Choose document",
+  "chooseFromFiles": "Choose from files",
+  "choosePhotoOrVideo": "Choose photo or video",
+  "messageSendFailed": "Message failed to send",
+  "gigContextUnavailable": "gig context is unavailable",
+  "startConversation": "Start a conversation",
+  "unreadMessages": "Unread messages",
+  "sendingMediaProgress": "Sending {current} of {total}",
+  "@sendingMediaProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "quickChatTitle": "Quick chat",
+  "quickChatReachedLocation": "I have reached the location",
+  "quickChatWhenShouldArrive": "When should I arrive?",
+  "quickChatShareExactAddress": "Please share the exact address",
+  "quickChatCanYouFixSink": "Can you fix my sink?",
+  "quickChatCanYouComeTomorrow": "Can you come tomorrow?",
+  "quickChatSimilarWorkBefore": "Have you done similar work before?",
+  "sendCurrentLocation": "Send current location",
+  "scheduleTiming": "Schedule timing",
+  "gigInProgress": "gig in progress",
+  "gigStartPending": "gig start pending",
+  "chatBannerDetailsUnavailable": "Details unavailable",
+  "view": "View",
+  "connectionRequestMessage": "You and this user are not connected through any active gig on the platform.",
+  "allow": "Allow",
+  "scheduledArrival": "Scheduled arrival",
+  "yesConfirm": "Yes, confirm",
+  "changeTime": "Change time",
+  "selectDateTime": "Select date and time",
+  "scheduleDialogSubtitle": "Choose a suitable time and date for the gig",
+  "date": "Date",
+  "time": "Time",
+  "setScheduleAction": "Set",
+  "openCamera": "Open camera",
+  "location": "Location",
+  "file": "File",
+  "couldNotLoadConversations": "Could not load conversations",
+  "gigCreatedSuccessfully": "Gig created successfully.",
+  "gigCreationRetryFailed": "Failed to retry gig creation.",
+  "unableToLoadSharedVideos": "Unable to load more shared videos",
+  "sharedListSyncFailed": "Shared list sync failed",
+  "trendingHashtags": "Trending hashtags",
+  "trendingSearches": "Trending searches",
+  "tryDifferentSearchTerm": "Try a different search term.",
+  "useDeviceLocation": "Use your device location",
+  "noNearbyPlacesFound": "No nearby places found",
+  "tryMovingMapOrSearchArea": "Try moving the map or searching for a different area.",
+  "selected": "Selected",
+  "googleMapsNotConfigured": "Google Maps is not configured.",
+  "googleMapsConfigInstructions": "Add a Google Maps API key and rebuild the app.\n\nAndroid: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\niOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.",
+  "musicLibraryTitle": "Music library",
+  "useAction": "Use",
+  "mediaPickerNoAlbumsMessage": "Albums from your device will show up here.",
+  "textTool": "Text",
+  "editTool": "Edit",
+  "audioTool": "Audio",
+  "filterTool": "Filter",
+  "addClipsTool": "Add clips",
+  "close": "Close",
+  "quoteSentTitle": "Your quote is sent!",
+  "quoteSentMessage": "Your quote of {amount} has been sent to {recipientName} for this gig.",
+  "@quoteSentMessage": {
+    "description": "Confirmation that a quote was sent.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      },
+      "recipientName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "seePost": "See post",
+  "confirmYourQuote": "Confirm your quote",
+  "quoteConfirmPrefix": "Are you sure you want to submit a quote of",
+  "quoteConfirmSuffix": "for this gig?",
+  "whatHappensNext": "What happens next?",
+  "reportReviewStep": "Our team reviews your report",
+  "reportActionStep": "Action is taken if needed",
+  "linkNotFound": "Link not found",
+  "reviewSubmittedTitle": "Review submitted!",
+  "reviewSubmittedMessage": "Thanks for your feedback. It helps others choose better.",
+  "submittedStatus": "Submitted",
+  "noPeopleFound": "No people found",
+  "tryDifferentNameOrUsername": "Try a different name or username.",
+  "accountDeletionPendingTitle": "Account deletion pending",
+  "accountDeletionPendingMessage": "Your account is scheduled for permanent deletion on {date}. Normal app access is paused during this grace period.",
+  "@accountDeletionPendingMessage": {
+    "description": "Account deletion pending message with scheduled deletion date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "noBlockedAccounts": "No blocked accounts",
+  "noBlockedAccountsMessage": "Accounts you block will show up here.",
+  "viewDetails": "View details",
+  "quotesPlacedEmptyMessage": "You haven't placed any quotes yet. Explore gigs and start quoting!",
+  "chatWithUser": "Chat with {userName}",
+  "@chatWithUser": {
+    "description": "Button label to chat with a named user.",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "ratingsReviewsSummary": "Based on {totalRatings} ratings and {totalReviews} reviews",
+  "@ratingsReviewsSummary": {
+    "description": "Ratings and reviews count summary.",
+    "placeholders": {
+      "totalRatings": {
+        "type": "int",
+        "example": "12"
+      },
+      "totalReviews": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "changeUsername": "Change username",
+  "usernameChangeLimitMessage": "You can only change your username once every 30 days.",
+  "nextUsernameChangeAllowed": "Next change allowed: {date}",
+  "@nextUsernameChangeAllowed": {
+    "description": "Date when username can be changed again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "profileNotFound": "Profile not found",
+  "quotesReceived": "Quotes received",
+  "quotesPlaced": "Quotes placed",
+  "noReceivedQuotesYet": "No received quotes yet",
+  "quotesFromProfessionalsMessage": "Quotes from professionals will show up here when they come in.",
+  "unableToLoadGig": "Unable to load gig",
+  "sortByNewest": "Sort by: Newest",
+  "noActiveQuotesYet": "No active quotes yet",
+  "couldNotOpenEditor": "Could not open editor. Please choose a video again.",
+  "couldNotOpenPostDetails": "Could not open post details. Please try again.",
+  "reportReviewSubtitle": "Tell us what feels wrong about {reviewerName}'s review.",
+  "@reportReviewSubtitle": {
+    "description": "Subtitle for reporting a review.",
+    "placeholders": {
+      "reviewerName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "addCommentHint": "Add a comment...",
+  "startConversationFirstComment": "Start the conversation by leaving the first comment.",
+  "videoPlayerNoVideosTitle": "No videos yet",
+  "videoPlayerNoVideosMessage": "Check back later or follow people to see their posts.",
+  "videoPlayerFeedLoadErrorTitle": "Couldn't load feed",
+  "findingMoreVideos": "Finding more videos...",
+  "postingToUser": "Posting to @{username}",
+  "@postingToUser": {
+    "description": "Posting progress text with username.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "aarav"
+      }
+    }
+  },
+  "replaceVideo": "Replace video",
+  "trimBeforeAddingClip": "Trim to 60s before adding another clip.",
+  "videoLimitReachedAddClip": "You have reached the 60s limit. Trim or delete to add another clip.",
+  "editClips": "Edit clips",
+  "exploreAudio": "Explore audio",
+  "tapToBrowse": "Tap to browse",
+  "swipeUpToEdit": "Swipe up to edit",
+  "timelineTrimHint": "Tap on a track to trim. Pinch to zoom.",
+  "voiceoverTool": "Voiceover",
+  "dragToReorder": "Drag to reorder",
+  "addVoiceover": "Add voiceover",
+  "addText": "Add text",
+  "noVideo": "No video",
+  "filtersTool": "Filters",
+  "browseRoyaltyFreeTracks": "Browse royalty-free tracks",
+  "recordVoiceover": "Record voiceover",
+  "pickFromDeviceGallery": "Pick from device gallery",
+  "redo": "Redo",
+  "useRecording": "Use recording",
+  "adjust": "Adjust",
+  "brightness": "Brightness",
+  "contrast": "Contrast",
+  "addTool": "Add",
+  "stickersTool": "Stickers",
+  "reorderTool": "Reorder",
+  "captionsTool": "Captions",
+  "drawTool": "Draw",
+  "adjustTool": "Adjust",
+  "linksTool": "Links",
+  "delete": "Delete",
+  "cropTool": "Crop",
+  "splitTool": "Split",
+  "replaceTool": "Replace",
+  "currentLocationSection": "Current location",
+  "defaultAddress": "Default address",
+  "workRadiusSection": "Work radius",
+  "savedAddressesSection": "Saved addresses",
+  "addNew": "Add new",
+  "work": "Work"
 }

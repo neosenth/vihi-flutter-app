@@ -12,6 +12,8 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
+
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
@@ -1113,9 +1115,10 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                                                 color: Colors.white,
                                                 fontSize: 16,
                                               ),
-                                              decoration: const InputDecoration(
-                                                hintText: 'Add a caption...',
-                                                hintStyle: TextStyle(
+                                              decoration: InputDecoration(
+                                                hintText:
+                                                    context.l10n.addCaptionHint,
+                                                hintStyle: const TextStyle(
                                                   color: Colors.white54,
                                                   fontSize: 15,
                                                 ),

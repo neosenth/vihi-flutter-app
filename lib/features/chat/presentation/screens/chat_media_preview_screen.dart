@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
@@ -123,9 +124,11 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
       } catch (e) {
         if (!mounted) return;
         setState(() => _loadingVideoPageIndex = null);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to load video: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.failedToLoadVideoWithError('$e')),
+          ),
+        );
       }
     } else {
       await _playbackController.openLocalVideo(File(path), pageIndex);
@@ -151,8 +154,11 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
             onPressed: () => context.pop(),
           ),
         ),
-        body: const Center(
-          child: Text('No media', style: TextStyle(color: Colors.white)),
+        body: Center(
+          child: Text(
+            context.l10n.noMedia,
+            style: const TextStyle(color: Colors.white),
+          ),
         ),
       );
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -71,7 +72,7 @@ class ChatInputField extends StatelessWidget {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: 'Type a message...',
+                  hintText: context.l10n.typeMessageHint,
                   hintStyle: const TextStyle(
                     color: AppColors.textTertiary,
                     fontSize: 14,
@@ -193,7 +194,7 @@ class AttachmentMenu extends StatelessWidget {
             child: _AttachmentOptionButton(
               icon: Iconsax.gallery,
               color: AppColors.success,
-              label: 'Gallery',
+              label: context.l10n.gallery,
               onTap: onGalleryTap,
             ),
           ),
@@ -201,7 +202,7 @@ class AttachmentMenu extends StatelessWidget {
             child: _AttachmentOptionButton(
               icon: Iconsax.camera,
               color: AppColors.iconSecondary,
-              label: 'Camera',
+              label: context.l10n.camera,
               onTap: onCameraTap,
             ),
           ),
@@ -209,7 +210,7 @@ class AttachmentMenu extends StatelessWidget {
             child: _AttachmentOptionButton(
               icon: Iconsax.location,
               color: const Color(0xFF09CE9C),
-              label: 'Location',
+              label: context.l10n.location,
               onTap: onLocationTap,
             ),
           ),
@@ -217,7 +218,7 @@ class AttachmentMenu extends StatelessWidget {
             child: _AttachmentOptionButton(
               icon: Iconsax.document,
               color: AppColors.info,
-              label: 'File',
+              label: context.l10n.file,
               onTap: onFileTap,
             ),
           ),

@@ -582,9 +582,8 @@ class _SharedLocationPickerScreenState
     if (!mounted) return;
     final openSettings = await AppAlertDialog.show(
       context,
-      title: 'Turn on location access',
-      message:
-          'To jump to your current location, open Settings and allow Location for ViHi. Then return here and tap the current-location button again.',
+      title: context.l10n.locationAccessTitle,
+      message: context.l10n.locationAccessMessage,
       confirmLabel: context.l10n.openSettings,
       cancelLabel: context.l10n.cancel,
       barrierDismissible: true,
@@ -617,18 +616,18 @@ class _SharedLocationPickerScreenState
         await _completeSelection(result);
       } else if (completeSelection && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'We could not resolve your current area yet. Try again.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.locationResolveCurrentAreaError)),
         );
       }
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Location unavailable: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.locationUnavailableWithError(error.toString()),
+          ),
+        ),
+      );
     }
   }
 
@@ -675,9 +674,7 @@ class _SharedLocationPickerScreenState
     if (result == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open that place. Try another result.'),
-        ),
+        SnackBar(content: Text(context.l10n.locationOpenPlaceError)),
       );
       return;
     }
@@ -908,17 +905,17 @@ class _SharedLocationPickerScreenState
         ];
       }
       if (_searchSuggestions.isEmpty) {
-        return const [
-          SizedBox(height: 24),
+        return [
+          const SizedBox(height: 24),
           Center(
             child: VihiEmptyState(
-              title: 'No results found',
-              message: 'Try a different search term.',
+              title: context.l10n.noResultsFoundLabel,
+              message: context.l10n.tryDifferentSearchTerm,
               icon: Iconsax.search_normal_1,
-              contentPadding: EdgeInsets.symmetric(horizontal: 24),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
         ];
       }
       return [
@@ -939,7 +936,7 @@ class _SharedLocationPickerScreenState
         title: widget.args.currentLocationActionLabel,
         subtitle: (_currentLocationAddress?.trim().isNotEmpty ?? false)
             ? _currentLocationAddress!.trim()
-            : 'Use your device location',
+            : context.l10n.useDeviceLocation,
         icon: Iconsax.record,
         iconColor: AppColors.primary,
         onTap: _handleCurrentLocationAction,
@@ -953,14 +950,14 @@ class _SharedLocationPickerScreenState
           ),
         )
       else if (_nearbyPlaces.isEmpty)
-        const Padding(
-          padding: EdgeInsets.fromLTRB(0, 24, 0, 16),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 24, 0, 16),
           child: Center(
             child: VihiEmptyState(
-              title: 'No nearby places found',
-              message: 'Try moving the map or searching for a different area.',
+              title: context.l10n.noNearbyPlacesFound,
+              message: context.l10n.tryMovingMapOrSearchArea,
               icon: Iconsax.location,
-              contentPadding: EdgeInsets.symmetric(horizontal: 24),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
             ),
           ),
         )
@@ -1208,9 +1205,9 @@ class _SharedLocationPickerScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Selected',
-                            style: TextStyle(
+                          Text(
+                            context.l10n.selected,
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -1272,16 +1269,14 @@ class _SharedLocationPickerScreenState
         children: [
           const Icon(Iconsax.map, size: 44),
           const SizedBox(height: 12),
-          const Text(
-            'Google Maps is not configured.',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          Text(
+            context.l10n.googleMapsNotConfigured,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Add a Google Maps API key and rebuild the app.\n\n'
-            'Android: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\n'
-            'iOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.',
+          Text(
+            context.l10n.googleMapsConfigInstructions,
             textAlign: TextAlign.center,
           ),
         ],
@@ -1384,7 +1379,7 @@ class _SharedLocationPickerScreenState
                       onTap: _expandSheetForSearch,
                       onChanged: _onSearchChanged,
                       decoration: InputDecoration(
-                        hintText: 'Search or enter an address',
+                        hintText: context.l10n.searchAddressHint,
                         hintStyle: const TextStyle(
                           color: Colors.black38,
                           fontSize: 14,

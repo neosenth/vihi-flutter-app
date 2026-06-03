@@ -53,14 +53,14 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
         data: (result) {
           if (result == null) {
             return _ReceivedQuoteGigError(
-              message: 'Unable to load gig',
+              message: context.l10n.unableToLoadGig,
               onRetry: () =>
                   ref.invalidate(receivedQuoteGigViewProvider(gigId)),
             );
           }
           if (!result.isSuccess || result.data == null) {
             return _ReceivedQuoteGigError(
-              message: result.error ?? 'Unable to load gig',
+              message: result.error ?? context.l10n.unableToLoadGig,
               onRetry: () =>
                   ref.invalidate(receivedQuoteGigViewProvider(gigId)),
             );
@@ -199,7 +199,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                     Row(
                       children: [
                         Text(
-                          'Quotes Received',
+                          context.l10n.quotesReceived,
                           style: context.appTypography.h5.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -207,7 +207,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                         ),
                         const Spacer(),
                         Text(
-                          'Sort by: Newest',
+                          context.l10n.sortByNewest,
                           style: context.appTypography.bodyLarge.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w500,
@@ -226,10 +226,9 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: _cardDecoration(),
-                        child: const VihiEmptyState(
-                          title: 'No active quotes yet',
-                          message:
-                              'Quotes from professionals will show up here when they come in.',
+                        child: VihiEmptyState(
+                          title: context.l10n.noActiveQuotesYet,
+                          message: context.l10n.quotesFromProfessionalsMessage,
                           contentPadding: EdgeInsets.zero,
                         ),
                       )
@@ -358,7 +357,7 @@ class _ReceivedQuoteRow extends StatelessWidget {
                     ],
                     if (quoter.hasCompletedGigs() && quoter.completedGigs > 0)
                       Text(
-                        '• ${quoter.completedGigs} jobs completed',
+                        context.l10n.completedGigsCount(quoter.completedGigs),
                         style: context.appTypography.bodyMedium.copyWith(
                           color: const Color(0xFF5F6368),
                           fontWeight: FontWeight.w500,
@@ -380,7 +379,7 @@ class _ReceivedQuoteRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            child: const Text('View Quote'),
+            child: Text(context.l10n.viewQuoteAction),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
@@ -105,17 +106,17 @@ class ProfileGigsDoneVideoPlayerScreen extends ConsumerWidget {
     return videosAsync.when(
       data: (videos) => Center(
         child: videos.isEmpty
-            ? const VihiEmptyState(
-                title: 'No gigs done yet',
-                message: 'Completed gigs will show up here.',
-                iconBackgroundColor: Color(0x1AFFFFFF),
-                iconColor: Color(0x66FFFFFF),
-                titleStyle: TextStyle(
+            ? VihiEmptyState(
+                title: context.l10n.profileNoGigsDoneTitle,
+                message: context.l10n.profileNoGigsDoneSubtitle,
+                iconBackgroundColor: const Color(0x1AFFFFFF),
+                iconColor: const Color(0x66FFFFFF),
+                titleStyle: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
-                messageStyle: TextStyle(
+                messageStyle: const TextStyle(
                   color: Colors.white70,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,

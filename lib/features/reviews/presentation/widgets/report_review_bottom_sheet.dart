@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as interactionv1;
 
+import '../../../../app.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 
 class ReportReviewBottomSheet {
@@ -13,53 +14,54 @@ class ReportReviewBottomSheet {
     )
     onReport,
   }) {
-    const options = [
+    final l10n = context.l10n;
+    final options = [
       ReportOption(
-        label: 'Fake or misleading',
+        label: l10n.reportVideoReasonFake,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_FAKE_OR_MISLEADING,
       ),
       ReportOption(
-        label: 'Scam or fraud attempt',
+        label: l10n.reportVideoReasonScam,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_SCAM_OR_FRAUD_ATTEMPT,
       ),
       ReportOption(
-        label: 'Inappropriate or offensive',
+        label: l10n.reportVideoReasonInappropriate,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_INAPPROPRIATE_OR_OFFENSIVE_CONTENT,
       ),
       ReportOption(
-        label: 'Harassment or abusive language',
+        label: l10n.reportVideoReasonHarassment,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_HARASSMENT_OR_ABUSIVE_LANGUAGE,
       ),
       ReportOption(
-        label: 'Dangerous or illegal activity',
+        label: l10n.reportVideoReasonDangerous,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_DANGEROUS_OR_ILLEGAL_ACTIVITY,
       ),
       ReportOption(
-        label: 'Privacy violation',
+        label: l10n.reportVideoReasonPrivacy,
         value: interactionv1
             .ContentReportReason
             .CONTENT_REPORT_REASON_PRIVACY_VIOLATION,
       ),
       ReportOption(
-        label: 'Other',
+        label: l10n.reportReasonOther,
         value: interactionv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
       ),
     ];
 
     return VihiReportBottomSheet.show<interactionv1.ContentReportReason>(
       context,
-      title: 'Report review',
-      subtitle: 'Tell us what feels wrong about $reviewerName’s review.',
+      title: l10n.reviewReportAction,
+      subtitle: l10n.reportReviewSubtitle(reviewerName),
       options: options,
       otherValue: interactionv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
       isLightMode: true,

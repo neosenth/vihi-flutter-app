@@ -112,9 +112,9 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                           size: 20,
                         ),
                         const SizedBox(width: 12),
-                        const Text(
-                          'What happens next?',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.whatHappensNext,
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF111827),
@@ -123,9 +123,9 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    _buildStepRow('Our team reviews your report'),
+                    _buildStepRow(context.l10n.reportReviewStep),
                     const SizedBox(height: 12),
-                    _buildStepRow('Action is taken if needed'),
+                    _buildStepRow(context.l10n.reportActionStep),
                   ],
                 ),
               ),

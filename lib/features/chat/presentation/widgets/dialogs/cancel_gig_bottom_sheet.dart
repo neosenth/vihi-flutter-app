@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../../app.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 
 class CancelGigBottomSheet extends StatefulWidget {
@@ -11,17 +13,8 @@ class CancelGigBottomSheet extends StatefulWidget {
 }
 
 class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
-  String? selectedReason = 'Issue resolved / gig no longer needed';
+  int selectedReasonIndex = 0;
   final TextEditingController otherReasonController = TextEditingController();
-
-  final List<String> reasons = [
-    'Issue resolved / gig no longer needed',
-    'Found a service provider elsewhere',
-    'Provider is not responding',
-    'Provider is late / delayed',
-    'Change in plans',
-    'Price or budget issue',
-  ];
 
   @override
   void dispose() {
@@ -31,6 +24,30 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reasons = [
+      _CancelGigReason(
+        l10n.cancelGigReasonResolved,
+        'Issue resolved / gig no longer needed',
+      ),
+      _CancelGigReason(
+        l10n.cancelGigReasonProviderElsewhere,
+        'Found a service provider elsewhere',
+      ),
+      _CancelGigReason(
+        l10n.cancelGigReasonProviderNotResponding,
+        'Provider is not responding',
+      ),
+      _CancelGigReason(
+        l10n.cancelGigReasonProviderLate,
+        'Provider is late / delayed',
+      ),
+      _CancelGigReason(l10n.cancelGigReasonPlansChanged, 'Change in plans'),
+      _CancelGigReason(
+        l10n.cancelGigReasonBudgetIssue,
+        'Price or budget issue',
+      ),
+    ];
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -59,10 +76,10 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            const Center(
+            Center(
               child: Text(
-                'Cancel Gig',
-                style: TextStyle(
+                l10n.gigDetailsCancelGig,
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
@@ -70,22 +87,22 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            const Center(
+            Center(
               child: Text(
-                'Why are you cancelling this gig?',
-                style: TextStyle(fontSize: 16, color: Colors.black87),
+                l10n.cancelGigQuestion,
+                style: const TextStyle(fontSize: 16, color: Colors.black87),
               ),
             ),
             const SizedBox(height: 24),
-            ...reasons.map(
-              (reason) => VihiPressable(
-                onTap: () => setState(() => selectedReason = reason),
+            ...reasons.asMap().entries.map(
+              (entry) => VihiPressable(
+                onTap: () => setState(() => selectedReasonIndex = entry.key),
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
-                        reason,
+                        entry.value.label,
                         style: const TextStyle(
                           fontSize: 16,
                           color: Colors.black87,
@@ -98,13 +115,13 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: selectedReason == reason
+                          color: selectedReasonIndex == entry.key
                               ? const Color(0xFFFF5722)
                               : Colors.grey[400]!,
                           width: 2,
                         ),
                       ),
-                      child: selectedReason == reason
+                      child: selectedReasonIndex == entry.key
                           ? Center(
                               child: Container(
                                 width: 10,
@@ -122,9 +139,9 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Other reason',
-              style: TextStyle(
+            Text(
+              l10n.cancelGigOtherReason,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Colors.black,
@@ -135,7 +152,7 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
               controller: otherReasonController,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: 'Please briefly describe your reason here...',
+                hintText: l10n.cancelGigReasonHint,
                 hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
                 filled: true,
                 fillColor: Colors.grey[50],
@@ -164,9 +181,9 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: const Text(
-                      'Keep Gig',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.keepGig,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -179,7 +196,7 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
                     onPressed: () {
                       final reason = otherReasonController.text.isNotEmpty
                           ? otherReasonController.text
-                          : selectedReason ?? 'Unknown';
+                          : reasons[selectedReasonIndex].value;
                       widget.onCancelGig(reason);
                       Navigator.pop(context);
                     },
@@ -192,9 +209,9 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: const Text(
-                      'Cancel Gig',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.gigDetailsCancelGig,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -208,4 +225,11 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
       ),
     );
   }
+}
+
+class _CancelGigReason {
+  const _CancelGigReason(this.label, this.value);
+
+  final String label;
+  final String value;
 }

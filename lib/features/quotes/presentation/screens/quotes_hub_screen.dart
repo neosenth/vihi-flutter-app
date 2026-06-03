@@ -127,7 +127,7 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
                 children: [
                   Expanded(
                     child: _HubTopTab(
-                      label: 'Quotes Received',
+                      label: context.l10n.quotesReceived,
                       isSelected: _selectedTab == _QuotesHubTab.received,
                       badgeCount: receivedState.totalGigCount,
                       onTap: () {
@@ -138,7 +138,7 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
                   ),
                   Expanded(
                     child: _HubTopTab(
-                      label: 'Quotes Placed',
+                      label: context.l10n.quotesPlaced,
                       isSelected: _selectedTab == _QuotesHubTab.placed,
                       badgeCount: placedBadgeCount,
                       onTap: () {
@@ -325,10 +325,9 @@ class _ReceivedQuotesBody extends StatelessWidget {
     }
 
     if (state.gigs.isEmpty) {
-      return const VihiScrollableEmptyState(
-        title: 'No received quotes yet',
-        message:
-            'Quotes from professionals will show up here when they come in.',
+      return VihiScrollableEmptyState(
+        title: context.l10n.noReceivedQuotesYet,
+        message: context.l10n.quotesFromProfessionalsMessage,
       );
     }
 
@@ -480,7 +479,7 @@ class _ReceivedGigCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Best Quote: $amountLabel',
+                  context.l10n.bestQuoteAmount(amountLabel),
                   style: context.appTypography.bodyLarge.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
@@ -508,7 +507,7 @@ class _ReceivedGigCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
-                    child: const Text('View Quotes'),
+                    child: Text(context.l10n.viewQuotesAction),
                   ),
                 ),
               ],

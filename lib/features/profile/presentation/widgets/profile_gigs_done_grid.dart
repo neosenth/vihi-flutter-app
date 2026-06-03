@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -28,7 +29,7 @@ class ProfileGigsDoneGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.isEmpty) {
-      return const Center(child: Text('No user'));
+      return Center(child: Text(context.l10n.noUserFound));
     }
     ref.watch(profileVideoPlayerPoolProvider);
     final listState = ref.watch(userGigDoneVideosListProvider(userId));
@@ -56,17 +57,19 @@ class ProfileGigsDoneGrid extends ConsumerWidget {
                     .read(userGigDoneVideosListProvider(userId).notifier)
                     .loadInitial();
               },
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
       );
     }
     if (listState.videos.isEmpty) {
-      return const VihiScrollableEmptyState(
-        title: 'No gigs done yet',
-        message: 'Completed gigs will show up here.',
-        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      return VihiScrollableEmptyState(
+        title: context.l10n.profileNoGigsDoneTitle,
+        message: context.l10n.profileNoGigsDoneSubtitle,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
       );
     }
 

@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const locales = <String>[
-    'en_IN',
-    'bn_IN',
-    'gu_IN',
-    'hi_IN',
-    'kn_IN',
-    'ml_IN',
-    'mr_IN',
-    'or_IN',
-    'ta_IN',
-    'te_IN',
+    'en',
+    'bn',
+    'gu',
+    'hi',
+    'kn',
+    'ml',
+    'mr',
+    'or',
+    'ta',
+    'te',
   ];
   const requiredStringKeys = <String>[
     'alertsFilterQuotes',

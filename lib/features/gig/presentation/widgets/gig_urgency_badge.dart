@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
-import '../../domain/gig_urgency.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'gig_urgency_visuals.dart';
 
 class GigUrgencyBadge extends StatelessWidget {
@@ -28,7 +28,12 @@ class GigUrgencyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _styleForUrgency(urgency, showRegular: showRegular);
+    final l10n = AppLocalizations.of(context)!;
+    final style = _styleForUrgency(
+      urgency,
+      l10n: l10n,
+      showRegular: showRegular,
+    );
     if (style == null) return const SizedBox.shrink();
 
     return Container(
@@ -84,19 +89,20 @@ class _GigUrgencyBadgeStyle {
 
 _GigUrgencyBadgeStyle? _styleForUrgency(
   gigv1.GigUrgency urgency, {
+  required AppLocalizations l10n,
   required bool showRegular,
 }) {
   switch (urgency) {
     case gigv1.GigUrgency.GIG_URGENCY_URGENT:
       return _GigUrgencyBadgeStyle(
-        label: 'Urgent',
+        label: l10n.gigDetailsUrgent,
         backgroundColor: Color(0xFFEF3C3C),
         foregroundColor: Colors.white,
         icon: gigUrgencyIcon(gigv1.GigUrgency.GIG_URGENCY_URGENT),
       );
     case gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY:
       return _GigUrgencyBadgeStyle(
-        label: 'High Priority',
+        label: l10n.highPriority,
         backgroundColor: Color(0xFFF16D34),
         foregroundColor: Colors.white,
         icon: gigUrgencyIcon(gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY),
@@ -104,7 +110,7 @@ _GigUrgencyBadgeStyle? _styleForUrgency(
     case gigv1.GigUrgency.GIG_URGENCY_REGULAR:
       if (!showRegular) return null;
       return _GigUrgencyBadgeStyle(
-        label: 'Regular',
+        label: l10n.regular,
         backgroundColor: Color(0xFFF3F4F6),
         foregroundColor: Color(0xFF4B5563),
         icon: gigUrgencyIcon(
@@ -115,9 +121,7 @@ _GigUrgencyBadgeStyle? _styleForUrgency(
     default:
       if (!showRegular) return null;
       return _GigUrgencyBadgeStyle(
-        label: gigUrgencyLabel(urgency).isEmpty
-            ? 'Regular'
-            : gigUrgencyLabel(urgency),
+        label: l10n.regular,
         backgroundColor: const Color(0xFFF3F4F6),
         foregroundColor: const Color(0xFF4B5563),
         icon: gigUrgencyIcon(urgency, showRegular: true),

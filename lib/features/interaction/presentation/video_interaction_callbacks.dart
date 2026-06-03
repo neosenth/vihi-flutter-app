@@ -15,6 +15,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import '../../feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
+import '../../../app.dart';
 import '../../profile/data/repositories/profile_repository.dart';
 import '../../profile/presentation/providers/user_bookmark_videos_list_provider.dart';
 import '../../interaction/presentation/screens/report_submitted_screen.dart';
@@ -88,7 +89,11 @@ class VideoInteractionCallbacks {
         );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to update like: ${result.error}')),
+            SnackBar(
+              content: Text(
+                context.l10n.failedToUpdateLikeWithError(result.error ?? ''),
+              ),
+            ),
           );
         }
       }
@@ -142,7 +147,11 @@ class VideoInteractionCallbacks {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to update bookmark: ${result.error}'),
+              content: Text(
+                context.l10n.failedToUpdateBookmarkWithError(
+                  result.error ?? '',
+                ),
+              ),
             ),
           );
         }
@@ -266,7 +275,11 @@ class VideoInteractionCallbacks {
         _overrides.setCommented(videoId, isCommented: false);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to post comment: ${result.error}')),
+            SnackBar(
+              content: Text(
+                context.l10n.failedToPostCommentWithError(result.error ?? ''),
+              ),
+            ),
           );
         }
         throw Exception(result.error ?? 'Failed to post comment');
@@ -308,7 +321,9 @@ class VideoInteractionCallbacks {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to update comment: ${result.error}'),
+              content: Text(
+                context.l10n.failedToUpdateCommentWithError(result.error ?? ''),
+              ),
             ),
           );
         }
@@ -366,7 +381,9 @@ class VideoInteractionCallbacks {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to delete comment: ${result.error}'),
+              content: Text(
+                context.l10n.failedToDeleteCommentWithError(result.error ?? ''),
+              ),
             ),
           );
         }
@@ -395,9 +412,9 @@ class VideoInteractionCallbacks {
     // 1. Show immediate feedback
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Video reported. Thank you.'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(context.l10n.videoReportedThanks),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -447,9 +464,9 @@ class VideoInteractionCallbacks {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Comment reported. Thank you.'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(context.l10n.commentReportedThanks),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -554,7 +571,11 @@ class VideoInteractionCallbacks {
         _overrides.setIsFollowing(creatorId, isFollowing: false);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to follow: ${result.error}')),
+            SnackBar(
+              content: Text(
+                context.l10n.failedToFollowWithError(result.error ?? ''),
+              ),
+            ),
           );
         }
       }
@@ -583,7 +604,11 @@ class VideoInteractionCallbacks {
         _overrides.setIsFollowing(creatorId, isFollowing: true);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to unfollow: ${result.error}')),
+            SnackBar(
+              content: Text(
+                context.l10n.failedToUnfollowWithError(result.error ?? ''),
+              ),
+            ),
           );
         }
       }

@@ -2459,7 +2459,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               const SizedBox(height: 16),
             ],
             Text(
-              'Loading...',
+              context.l10n.loading,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,
@@ -2476,18 +2476,18 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     return Container(
       color: Colors.black,
       child: Center(
-        child: const VihiEmptyState(
-          title: 'No videos yet',
-          message: 'Check back later or follow people to see their posts.',
+        child: VihiEmptyState(
+          title: context.l10n.videoPlayerNoVideosTitle,
+          message: context.l10n.videoPlayerNoVideosMessage,
           icon: Iconsax.video_play,
-          iconBackgroundColor: Color(0x1AFFFFFF),
-          iconColor: Color(0x66FFFFFF),
-          titleStyle: TextStyle(
+          iconBackgroundColor: const Color(0x1AFFFFFF),
+          iconColor: const Color(0x66FFFFFF),
+          titleStyle: const TextStyle(
             color: Colors.white,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
-          messageStyle: TextStyle(
+          messageStyle: const TextStyle(
             color: Colors.white70,
             fontSize: 14,
             fontWeight: FontWeight.w400,
@@ -2514,7 +2514,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               const Icon(Iconsax.warning_2, size: 64, color: Colors.white70),
               const SizedBox(height: 16),
               Text(
-                'Couldn\'t load feed',
+                context.l10n.videoPlayerFeedLoadErrorTitle,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -2537,7 +2537,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Iconsax.refresh, size: 20),
-                  label: Text('Try again'),
+                  label: Text(context.l10n.tryAgain),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.brown.shade700,
@@ -2673,12 +2673,12 @@ class _FeedLoadMoreOverlay extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
             ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     width: 15,
                     height: 15,
                     child: CircularProgressIndicator(
@@ -2686,10 +2686,10 @@ class _FeedLoadMoreOverlay extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    'Finding more videos...',
-                    style: TextStyle(
+                    context.l10n.findingMoreVideos,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl_phone_field/countries.dart';
 
+import '../../app.dart';
 import '../../core/constants/app_spacing.dart';
 import 'vihi_search_field.dart';
 import 'vihi_pressable.dart';
@@ -25,11 +26,11 @@ class VihiPhoneFieldValue {
     required this.maxLength,
   });
 
-  String get lengthHint {
+  String lengthHint(BuildContext context) {
     if (minLength == maxLength) {
-      return 'Enter $maxLength digits';
+      return context.l10n.phoneEnterDigits(maxLength);
     }
-    return 'Enter $minLength-$maxLength digits';
+    return context.l10n.phoneEnterDigitRange(minLength, maxLength);
   }
 }
 
@@ -333,7 +334,8 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
                 decoration: VihiInputDecorations.standard(
                   context,
                   labelText: widget.labelText,
-                  hintText: widget.hintText ?? 'Enter your mobile number',
+                  hintText:
+                      widget.hintText ?? context.l10n.phoneEnterMobileNumber,
                   counterText: '',
                   enabledBorderColor: showError ? colorScheme.error : null,
                   focusedBorderColor: showError ? colorScheme.error : null,
@@ -348,7 +350,7 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Text(
-              currentValue.lengthHint,
+              currentValue.lengthHint(context),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: helperColor,
                 fontWeight: showError ? FontWeight.w600 : FontWeight.w400,
@@ -426,7 +428,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: VihiSearchBar(
                   controller: _searchController,
-                  hintText: 'Search country...',
+                  hintText: context.l10n.searchCountryHint,
                 ),
               ),
               Expanded(

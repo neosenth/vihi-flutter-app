@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'profile_screen.dart';
 
@@ -49,12 +50,15 @@ class _SharedProfileRouteScreenState
         }
         final userId = snapshot.data?.trim() ?? '';
         if (userId.isEmpty) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: Colors.white,
             body: Center(
               child: Text(
-                'Profile not found',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                context.l10n.profileNotFound,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           );

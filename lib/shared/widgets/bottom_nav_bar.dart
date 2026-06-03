@@ -109,10 +109,8 @@ class BottomNavBar extends ConsumerWidget {
                   onTap: () {
                     if (isPostInProgress) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Please wait for current post to finish.',
-                          ),
+                        SnackBar(
+                          content: Text(l10n.createPostInProgressMessage),
                         ),
                       );
                       return;

@@ -13,6 +13,7 @@ import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
 import '../../shared/widgets/offline_banner.dart';
+import '../../l10n/app_localizations.dart';
 import '../network/network_recovery_notifier.dart';
 import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -89,8 +90,6 @@ import '../../features/create_post/domain/entities/create_post_flow.dart';
 import '../../features/create_post/domain/entities/post_metadata.dart';
 import '../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../shared/widgets/media_picker/media_picker_config.dart';
-
-import '../../l10n/app_localizations.dart';
 
 export 'app_routes.dart';
 
@@ -1318,8 +1317,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             return buildSlideTransition(
               context: context,
               state: state,
-              child: const _InvalidRouteScreen(
-                message: 'Could not open editor. Please choose a video again.',
+              child: _InvalidRouteScreen(
+                message: AppLocalizations.of(context)!.couldNotOpenEditor,
               ),
             );
           }
@@ -1456,8 +1455,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             return buildSlideTransition(
               context: context,
               state: state,
-              child: const _InvalidRouteScreen(
-                message: 'Could not open post details. Please try again.',
+              child: _InvalidRouteScreen(
+                message: AppLocalizations.of(context)!.couldNotOpenPostDetails,
               ),
             );
           }

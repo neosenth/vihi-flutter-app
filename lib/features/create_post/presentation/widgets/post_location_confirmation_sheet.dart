@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 
@@ -11,14 +12,14 @@ class PostLocationConfirmationSheet extends StatelessWidget {
     required this.locationLabel,
     this.accuracyMeters,
     this.isApproximatePermission = false,
-    this.title = 'Location may be broad',
+    this.title,
     this.message,
   });
 
   final String locationLabel;
   final double? accuracyMeters;
   final bool isApproximatePermission;
-  final String title;
+  final String? title;
   final String? message;
 
   static Future<PostLocationConfirmationDecision?> show(
@@ -27,7 +28,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
     double? accuracyMeters,
     bool isApproximatePermission = false,
     bool isDismissible = true,
-    String title = 'Location may be broad',
+    String? title,
     String? message,
   }) {
     return AppModalBottomSheet.show<PostLocationConfirmationDecision>(
@@ -47,7 +48,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accuracyText = accuracyMeters != null && accuracyMeters!.isFinite
-        ? 'Approx. ${_formatAccuracy(accuracyMeters!)} radius'
+        ? context.l10n.approximateRadius(_formatAccuracy(accuracyMeters!))
         : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -56,7 +57,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            title ?? context.l10n.locationMayBeBroadTitle,
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -65,8 +66,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            message ??
-                'We detected $locationLabel, but the location is still a little broad. You can keep this area or refine it on the map.',
+            message ?? context.l10n.locationMayBeBroadMessage(locationLabel),
             style: const TextStyle(
               fontSize: 14,
               height: 1.45,
@@ -105,9 +105,9 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                 ],
                 if (isApproximatePermission) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'Your phone is currently sharing approximate location, so this area can be wider than usual.',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.approximateLocationWarning,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -133,7 +133,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: const Text('Use detected area'),
+              child: Text(context.l10n.useDetectedArea),
             ),
           ),
           const SizedBox(height: 10),
@@ -153,7 +153,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: const Text('Adjust on map'),
+              child: Text(context.l10n.adjustOnMap),
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -42,7 +43,7 @@ class ContentCommentBar extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Add a comment...',
+                  context.l10n.addCommentHint,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 14,

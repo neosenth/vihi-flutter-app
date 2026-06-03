@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_animations.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -328,7 +329,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   left: AppSpacing.pagePaddingHorizontal,
                   right: AppSpacing.pagePaddingHorizontal,
                   child: Text(
-                    'Got a Task?\nShoot a Video',
+                    context.l10n.splashHeroTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.primary,
@@ -368,7 +369,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           Image.asset(_logoAsset, width: 132, height: 132, fit: BoxFit.contain),
           const SizedBox(height: AppSpacing.xl),
           Text(
-            'ViHi is taking too long to start',
+            context.l10n.splashStartupSlowTitle,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: AppColors.textPrimary,
@@ -377,7 +378,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Please check your internet connection and try again. If it still gets stuck, close and reopen the app.',
+            context.l10n.splashStartupSlowMessage,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: AppColors.textSecondary,
@@ -385,10 +386,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          VihiButton(text: 'Try again', onPressed: _retryStartup),
+          VihiButton(text: context.l10n.tryAgain, onPressed: _retryStartup),
           const SizedBox(height: AppSpacing.sm),
           VihiButton(
-            text: 'Close app',
+            text: context.l10n.closeApp,
             onPressed: _closeApp,
             variant: VihiButtonVariant.outlined,
           ),
@@ -489,7 +490,7 @@ class _SplashProgressAnimation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Loading',
+      label: context.l10n.loading,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: animation,

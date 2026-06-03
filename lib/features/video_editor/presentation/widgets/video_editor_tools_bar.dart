@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app.dart';
 import '../../domain/video_editor_config.dart';
 
 /// Edit bar actions shown when Edit is expanded in the tools bar.
@@ -25,19 +26,14 @@ class VideoEditorToolsBar extends StatelessWidget {
     this.onEditAction,
   });
 
-  static const List<({VideoEditorTool tool, IconData icon, String label})>
-  _tools = [
-    (tool: VideoEditorTool.edit, icon: Icons.content_cut, label: 'Edit'),
-    (tool: VideoEditorTool.addClip, icon: Icons.add_box_outlined, label: 'Add'),
-    (tool: VideoEditorTool.text, icon: Icons.text_fields, label: 'Text'),
-    (
-      tool: VideoEditorTool.sticker,
-      icon: Icons.emoji_emotions_outlined,
-      label: 'Stickers',
-    ),
-    (tool: VideoEditorTool.voice, icon: Icons.mic, label: 'Voiceover'),
-    (tool: VideoEditorTool.reorder, icon: Icons.swap_vert, label: 'Reorder'),
-    (tool: VideoEditorTool.filters, icon: Icons.filter, label: 'Filters'),
+  static const List<({VideoEditorTool tool, IconData icon})> _tools = [
+    (tool: VideoEditorTool.edit, icon: Icons.content_cut),
+    (tool: VideoEditorTool.addClip, icon: Icons.add_box_outlined),
+    (tool: VideoEditorTool.text, icon: Icons.text_fields),
+    (tool: VideoEditorTool.sticker, icon: Icons.emoji_emotions_outlined),
+    (tool: VideoEditorTool.voice, icon: Icons.mic),
+    (tool: VideoEditorTool.reorder, icon: Icons.swap_vert),
+    (tool: VideoEditorTool.filters, icon: Icons.filter),
     // (tool: VideoEditorTool.audio, icon: Icons.music_note, label: 'Audio'),
     /*
     (
@@ -46,36 +42,18 @@ class VideoEditorToolsBar extends StatelessWidget {
       label: 'Captions',
     ),
     */
-    (tool: VideoEditorTool.drawing, icon: Icons.brush, label: 'Draw'),
-    (tool: VideoEditorTool.adj, icon: Icons.tune, label: 'Adj'),
+    (tool: VideoEditorTool.drawing, icon: Icons.brush),
+    (tool: VideoEditorTool.adj, icon: Icons.tune),
     // (tool: VideoEditorTool.links, icon: Icons.link, label: 'Links'),
   ];
 
-  static const List<
-    ({VideoEditorEditAction action, IconData icon, String label})
-  >
+  static const List<({VideoEditorEditAction action, IconData icon})>
   _editTools = [
-    (
-      action: VideoEditorEditAction.delete,
-      icon: Icons.delete_outline,
-      label: 'Delete',
-    ),
-    (
-      action: VideoEditorEditAction.reorder,
-      icon: Icons.swap_vert,
-      label: 'Reorder',
-    ),
-    (action: VideoEditorEditAction.crop, icon: Icons.crop, label: 'Crop'),
-    (
-      action: VideoEditorEditAction.split,
-      icon: Icons.call_split,
-      label: 'Split',
-    ),
-    (
-      action: VideoEditorEditAction.replace,
-      icon: Icons.video_file_outlined,
-      label: 'Replace',
-    ),
+    (action: VideoEditorEditAction.delete, icon: Icons.delete_outline),
+    (action: VideoEditorEditAction.reorder, icon: Icons.swap_vert),
+    (action: VideoEditorEditAction.crop, icon: Icons.crop),
+    (action: VideoEditorEditAction.split, icon: Icons.call_split),
+    (action: VideoEditorEditAction.replace, icon: Icons.video_file_outlined),
   ];
 
   @override
@@ -93,7 +71,7 @@ class VideoEditorToolsBar extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: _ToolPill(
                   icon: Icons.chevron_left,
-                  label: 'Back',
+                  label: context.l10n.back,
                   onTap: onBack,
                 ),
               ),
@@ -102,7 +80,7 @@ class VideoEditorToolsBar extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 8),
                   child: _ToolPill(
                     icon: e.icon,
-                    label: e.label,
+                    label: _editActionLabel(context, e.action),
                     onTap: onEditAction != null
                         ? () => onEditAction!(e.action)
                         : null,
@@ -127,7 +105,7 @@ class VideoEditorToolsBar extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: _ToolPill(
                 icon: e.icon,
-                label: e.label,
+                label: _toolLabel(context, e.tool),
                 onTap: allowed ? () => onToolTap(e.tool) : null,
               ),
             );
@@ -135,6 +113,35 @@ class VideoEditorToolsBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _toolLabel(BuildContext context, VideoEditorTool tool) {
+    final l10n = context.l10n;
+    return switch (tool) {
+      VideoEditorTool.edit => l10n.editTool,
+      VideoEditorTool.addClip => l10n.addTool,
+      VideoEditorTool.text => l10n.textTool,
+      VideoEditorTool.sticker => l10n.stickersTool,
+      VideoEditorTool.voice => l10n.voiceoverTool,
+      VideoEditorTool.reorder => l10n.reorderTool,
+      VideoEditorTool.filters => l10n.filtersTool,
+      VideoEditorTool.audio => l10n.audioTool,
+      VideoEditorTool.captions => l10n.captionsTool,
+      VideoEditorTool.drawing => l10n.drawTool,
+      VideoEditorTool.adj => l10n.adjustTool,
+      VideoEditorTool.links => l10n.linksTool,
+    };
+  }
+
+  String _editActionLabel(BuildContext context, VideoEditorEditAction action) {
+    final l10n = context.l10n;
+    return switch (action) {
+      VideoEditorEditAction.delete => l10n.delete,
+      VideoEditorEditAction.reorder => l10n.reorderTool,
+      VideoEditorEditAction.crop => l10n.cropTool,
+      VideoEditorEditAction.split => l10n.splitTool,
+      VideoEditorEditAction.replace => l10n.replaceTool,
+    };
   }
 }
 

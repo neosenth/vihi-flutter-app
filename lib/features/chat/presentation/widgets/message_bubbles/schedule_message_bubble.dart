@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -62,9 +64,9 @@ class ScheduleMessageBubble extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Scheduled arrival',
-            style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
+          Text(
+            context.l10n.scheduledArrival,
+            style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 4),
           Text(
@@ -87,18 +89,18 @@ class ScheduleMessageBubble extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              child: const Text(
-                'Yes, confirm',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              child: Text(
+                context.l10n.yesConfirm,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ),
           const SizedBox(height: 12),
           VihiPressable(
             onTap: onChangeTime,
-            child: const Text(
-              'Change time',
-              style: TextStyle(
+            child: Text(
+              context.l10n.changeTime,
+              style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
               ),

@@ -28,13 +28,13 @@ import 'overlay_rasterizer.dart';
 const int maxOverlayTextLength = 1000;
 
 /// Text style presets for the text tool sheet.
-const List<({String id, String label})> kTextStylePresets = [
-  (id: 'none', label: 'None'),
-  (id: 'hardShadow', label: 'Hard Shadow'),
-  (id: 'neon', label: 'Neon'),
-  (id: 'shimmer', label: 'Shimmer'),
-  (id: 'halo', label: 'Halo'),
-  (id: 'blockOffset', label: 'Block Offset'),
+const List<String> kTextStylePresetIds = [
+  'none',
+  'hardShadow',
+  'neon',
+  'shimmer',
+  'halo',
+  'blockOffset',
 ];
 
 enum TextToolTab {
@@ -112,7 +112,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
     _fontSize = l?.fontSize ?? 32;
     _textColor = l?.color ?? 0xFFFFFFFF;
     _fontFamily = l?.fontFamily ?? kTextOverlayFonts.first.fontFamily;
-    _stylePresetId = l?.stylePresetId ?? kTextStylePresets.first.id;
+    _stylePresetId = l?.stylePresetId ?? kTextStylePresetIds.first;
     _textAlign = 1; // Default to center
     _backgroundColor = 0; // Default to transparent
     _isBold = (l?.fontWeight ?? 400) >= 700;
@@ -149,7 +149,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                       TextButton(
                         onPressed: _onDone,
                         child: Text(
-                          'Done',
+                          context.l10n.done,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -239,8 +239,11 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                                     : FontStyle.normal,
                               ).copyWith(backgroundColor: Colors.transparent),
                               decoration: InputDecoration(
-                                hintText: 'Type something...',
-                                hintStyle: TextStyle(color: Colors.white54),
+                                hintText:
+                                    context.l10n.videoEditorTypeSomethingHint,
+                                hintStyle: const TextStyle(
+                                  color: Colors.white54,
+                                ),
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
@@ -449,13 +452,13 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: kTextStylePresets.length,
+        itemCount: kTextStylePresetIds.length,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          final preset = kTextStylePresets[index];
-          final isSelected = _stylePresetId == preset.id;
+          final presetId = kTextStylePresetIds[index];
+          final isSelected = _stylePresetId == presetId;
           return GestureDetector(
-            onTap: () => setState(() => _stylePresetId = preset.id),
+            onTap: () => setState(() => _stylePresetId = presetId),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
@@ -464,7 +467,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Text(
-                preset.label,
+                _textStylePresetLabel(context, presetId),
                 style: TextStyle(
                   color: isSelected ? Colors.black : Colors.white,
                   fontSize: 14,
@@ -522,6 +525,25 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
 
     Navigator.pop(context);
     widget.onConfirm(layer);
+  }
+}
+
+String _textStylePresetLabel(BuildContext context, String presetId) {
+  switch (presetId) {
+    case 'none':
+      return context.l10n.textStylePresetNone;
+    case 'hardShadow':
+      return context.l10n.textStylePresetHardShadow;
+    case 'neon':
+      return context.l10n.textStylePresetNeon;
+    case 'shimmer':
+      return context.l10n.textStylePresetShimmer;
+    case 'halo':
+      return context.l10n.textStylePresetHalo;
+    case 'blockOffset':
+      return context.l10n.textStylePresetBlockOffset;
+    default:
+      return presetId;
   }
 }
 
@@ -772,8 +794,8 @@ Future<void> showEditToolSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Edit',
-              style: TextStyle(
+              context.l10n.editTool,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -782,18 +804,21 @@ Future<void> showEditToolSheet(
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.content_cut, color: Colors.white70),
-              title: Text('Trim', style: TextStyle(color: Colors.white)),
+              title: Text(
+                context.l10n.videoEditorTrimTitle,
+                style: const TextStyle(color: Colors.white),
+              ),
               subtitle: Text(
-                'Drag the handles on the timeline',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                context.l10n.videoEditorDragHandlesSubtitle,
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
               onTap: () => Navigator.pop(ctx),
             ),
             ListTile(
               leading: const Icon(Icons.video_file, color: Colors.white70),
               title: Text(
-                'Replace video',
-                style: TextStyle(color: Colors.white),
+                context.l10n.replaceVideo,
+                style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -809,20 +834,38 @@ Future<void> showEditToolSheet(
 
 /// Filter preset: id and display name.
 class FilterPreset {
-  const FilterPreset({required this.id, required this.label});
+  const FilterPreset({required this.id});
   final String id;
-  final String label;
 }
 
 /// Built-in filter presets (identity, vintage, B&W, etc.).
 const List<FilterPreset> kFilterPresets = [
-  FilterPreset(id: 'none', label: 'None'),
-  FilterPreset(id: 'vintage', label: 'Vintage'),
-  FilterPreset(id: 'bw', label: 'B&W'),
-  FilterPreset(id: 'vivid', label: 'Vivid'),
-  FilterPreset(id: 'warm', label: 'Warm'),
-  FilterPreset(id: 'cool', label: 'Cool'),
+  FilterPreset(id: 'none'),
+  FilterPreset(id: 'vintage'),
+  FilterPreset(id: 'bw'),
+  FilterPreset(id: 'vivid'),
+  FilterPreset(id: 'warm'),
+  FilterPreset(id: 'cool'),
 ];
+
+String _filterPresetLabel(BuildContext context, String presetId) {
+  switch (presetId) {
+    case 'none':
+      return context.l10n.filterPresetNone;
+    case 'vintage':
+      return context.l10n.filterPresetVintage;
+    case 'bw':
+      return context.l10n.filterPresetBlackAndWhite;
+    case 'vivid':
+      return context.l10n.filterPresetVivid;
+    case 'warm':
+      return context.l10n.filterPresetWarm;
+    case 'cool':
+      return context.l10n.filterPresetCool;
+    default:
+      return presetId;
+  }
+}
 
 /// Filters tool: bottom sheet with filter grid. Calls [onFilterSelected] with filter id or null for none.
 Future<void> showFiltersSheet(
@@ -857,11 +900,11 @@ Future<void> showFiltersSheet(
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.all(16),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Text(
-                'Filters',
-                style: TextStyle(
+                context.l10n.filtersTool,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -917,7 +960,7 @@ Future<void> showFiltersSheet(
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              preset.label,
+                              _filterPresetLabel(context, preset.id),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
@@ -962,8 +1005,8 @@ Future<void> showExploreAudioSheet(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Explore audio',
-              style: TextStyle(
+              context.l10n.exploreAudio,
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -974,12 +1017,12 @@ Future<void> showExploreAudioSheet(
               ListTile(
                 leading: const Icon(Icons.library_music, color: Colors.white70),
                 title: Text(
-                  'Music library',
-                  style: TextStyle(color: Colors.white),
+                  context.l10n.musicLibraryTitle,
+                  style: const TextStyle(color: Colors.white),
                 ),
                 subtitle: Text(
-                  'Browse royalty-free tracks',
-                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                  context.l10n.browseRoyaltyFreeTracks,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -995,10 +1038,13 @@ Future<void> showExploreAudioSheet(
               ),
             ListTile(
               leading: const Icon(Icons.phone_android, color: Colors.white70),
-              title: Text('Your device', style: TextStyle(color: Colors.white)),
+              title: Text(
+                context.l10n.videoEditorYourDeviceTitle,
+                style: const TextStyle(color: Colors.white),
+              ),
               subtitle: Text(
-                'Pick from your device',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                context.l10n.pickFromDevice,
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
               onTap: () async {
                 Navigator.pop(ctx);
@@ -1008,12 +1054,12 @@ Future<void> showExploreAudioSheet(
             ListTile(
               leading: const Icon(Icons.mic, color: Colors.white70),
               title: Text(
-                'Record voiceover',
-                style: TextStyle(color: Colors.white),
+                context.l10n.recordVoiceover,
+                style: const TextStyle(color: Colors.white),
               ),
               subtitle: Text(
-                'Record your own narration',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+                context.l10n.recordOwnNarration,
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
               onTap: () async {
                 Navigator.pop(ctx);
@@ -1053,11 +1099,11 @@ Future<void> _showMusicLibraryList(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Text(
-                'Music library',
-                style: TextStyle(
+                context.l10n.musicLibraryTitle,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -1183,7 +1229,7 @@ Future<void> showStickerPickerSheet(
                       decoration:
                           VihiInputDecorations.search(
                             context,
-                            hintText: 'Search',
+                            hintText: context.l10n.search,
                             prefixIcon: Icon(
                               Icons.search,
                               color: Colors.white.withValues(alpha: 0.7),
@@ -1272,8 +1318,8 @@ Future<void> showStickerPickerSheet(
                               ),
                               const SizedBox(width: 16),
                               Text(
-                                'Pick from device gallery',
-                                style: TextStyle(
+                                context.l10n.pickFromDeviceGallery,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -1585,8 +1631,8 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                       ),
                     ),
                     child: Text(
-                      'Done',
-                      style: TextStyle(
+                      context.l10n.done,
+                      style: const TextStyle(
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -2057,8 +2103,8 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                           ),
                         ),
                         child: Text(
-                          'Redo',
-                          style: TextStyle(
+                          context.l10n.redo,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -2089,7 +2135,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                           ),
                         ),
                         child: Text(
-                          'Use recording',
+                          context.l10n.useRecording,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -2141,13 +2187,13 @@ Future<void> showAdjSheet(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Adjust',
-                    style: TextStyle(color: Colors.white, fontSize: 18),
+                    context.l10n.adjust,
+                    style: const TextStyle(color: Colors.white, fontSize: 18),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Brightness',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                    context.l10n.brightness,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                   Slider(
                     value: brightness,
@@ -2160,8 +2206,8 @@ Future<void> showAdjSheet(
                     activeColor: Colors.white70,
                   ),
                   Text(
-                    'Contrast',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                    context.l10n.contrast,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                   Slider(
                     value: contrast,
@@ -2180,7 +2226,7 @@ Future<void> showAdjSheet(
                       onAdjCommitted(brightness, contrast);
                       Navigator.pop(ctx);
                     },
-                    child: Text('Apply'),
+                    child: Text(context.l10n.apply),
                   ),
                 ],
               ),

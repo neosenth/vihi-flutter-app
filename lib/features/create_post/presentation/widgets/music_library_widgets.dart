@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/post_metadata.dart';
@@ -38,9 +39,12 @@ class MusicLibraryBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  "Music Library",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                Text(
+                  context.l10n.musicLibraryTitle,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
@@ -109,9 +113,9 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                               color: AppColors.primary,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Text(
-                              "Use",
-                              style: TextStyle(
+                            child: Text(
+                              context.l10n.useAction,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,

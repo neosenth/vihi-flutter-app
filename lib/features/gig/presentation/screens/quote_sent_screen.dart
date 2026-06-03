@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 
 class QuoteSentArguments {
@@ -46,7 +47,7 @@ class QuoteSentBottomSheet extends StatelessWidget {
       child: SafeArea(
         child: QuoteSentSheetBody(
           arguments: arguments,
-          primaryButtonLabel: 'Close',
+          primaryButtonLabel: context.l10n.close,
           onPrimaryPressed: () =>
               Navigator.of(context, rootNavigator: true).pop(),
           onSeePost: arguments.contentId == null
@@ -66,7 +67,7 @@ class QuoteSentSheetBody extends StatelessWidget {
     super.key,
     required this.arguments,
     required this.onPrimaryPressed,
-    this.primaryButtonLabel = 'Close',
+    this.primaryButtonLabel = '',
     this.onSeePost,
     this.primaryColor,
     this.showHandle = true,
@@ -96,6 +97,9 @@ class QuoteSentSheetBody extends StatelessWidget {
     final handleColor = isDark
         ? Colors.white.withValues(alpha: 0.18)
         : const Color(0xFFE5E7EB);
+    final effectivePrimaryButtonLabel = primaryButtonLabel.isEmpty
+        ? context.l10n.close
+        : primaryButtonLabel;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -143,7 +147,7 @@ class QuoteSentSheetBody extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            'Your Quote is Sent!',
+            context.l10n.quoteSentTitle,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
@@ -156,7 +160,10 @@ class QuoteSentSheetBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Your quote of ${arguments.formattedAmount} has been sent to ${arguments.recipientName} for this gig.',
+              context.l10n.quoteSentMessage(
+                arguments.formattedAmount,
+                arguments.recipientName,
+              ),
               style: TextStyle(fontSize: 15, color: bodyColor, height: 1.5),
               textAlign: TextAlign.center,
             ),
@@ -173,9 +180,9 @@ class QuoteSentSheetBody extends StatelessWidget {
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: onSeePost,
-                  child: const Text(
-                    'See Post',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.seePost,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: Color(0xFFF16D34),
                       fontWeight: FontWeight.bold,
@@ -200,7 +207,7 @@ class QuoteSentSheetBody extends StatelessWidget {
                 elevation: 0,
               ),
               child: Text(
-                primaryButtonLabel,
+                effectivePrimaryButtonLabel,
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,

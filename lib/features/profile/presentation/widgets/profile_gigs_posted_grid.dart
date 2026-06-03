@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -28,7 +29,7 @@ class ProfileGigsPostedGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (creatorId.isEmpty) {
-      return const Center(child: Text('No user'));
+      return Center(child: Text(context.l10n.noUserFound));
     }
     ref.watch(profileVideoPlayerPoolProvider);
     final listState = ref.watch(userGigPostedVideosListProvider(creatorId));
@@ -56,17 +57,19 @@ class ProfileGigsPostedGrid extends ConsumerWidget {
                     .read(userGigPostedVideosListProvider(creatorId).notifier)
                     .loadInitial();
               },
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
       );
     }
     if (listState.videos.isEmpty) {
-      return const VihiScrollableEmptyState(
-        title: 'No gigs posted yet',
-        message: 'Posted gigs will show up here.',
-        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      return VihiScrollableEmptyState(
+        title: context.l10n.profileNoGigsPostedTitle,
+        message: context.l10n.profileNoGigsPostedSubtitle,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
       );
     }
 

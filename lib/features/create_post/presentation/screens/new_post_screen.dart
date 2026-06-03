@@ -105,15 +105,17 @@ class BackToEditorConfirmationCopy {
 
 @visibleForTesting
 BackToEditorConfirmationCopy backToEditorConfirmationCopyFor(
-  VideoExportState export,
-) {
+  VideoExportState export, {
+  AppLocalizations? l10n,
+}) {
   if (export.isExporting || export.aiPreviewExporting) {
-    return const BackToEditorConfirmationCopy(
-      title: 'Go back to editor?',
+    return BackToEditorConfirmationCopy(
+      title: l10n?.backToEditorTitle ?? 'Go back to editor?',
       message:
+          l10n?.backToEditorPreparingMessage ??
           'Your video is still being prepared. If you go back now, we will stop this step and you will need to prepare the video again before posting.',
-      cancelLabel: 'Stay here',
-      confirmLabel: 'Stop and go back',
+      cancelLabel: l10n?.stayHere ?? 'Stay here',
+      confirmLabel: l10n?.stopAndGoBack ?? 'Stop and go back',
     );
   }
 
@@ -121,31 +123,34 @@ BackToEditorConfirmationCopy backToEditorConfirmationCopyFor(
       export.error?.trim().isNotEmpty == true ||
       export.aiPreviewError?.trim().isNotEmpty == true;
   if (hasExportError) {
-    return const BackToEditorConfirmationCopy(
-      title: 'Go back to editor?',
+    return BackToEditorConfirmationCopy(
+      title: l10n?.backToEditorTitle ?? 'Go back to editor?',
       message:
+          l10n?.backToEditorExportErrorMessage ??
           'The video did not finish preparing. You can stay here and try again, or go back to edit your video.',
-      cancelLabel: 'Stay here',
-      confirmLabel: 'Go back',
+      cancelLabel: l10n?.stayHere ?? 'Stay here',
+      confirmLabel: l10n?.goBack ?? 'Go back',
     );
   }
 
   if (export.processedFile != null) {
-    return const BackToEditorConfirmationCopy(
-      title: 'Go back to editor?',
+    return BackToEditorConfirmationCopy(
+      title: l10n?.backToEditorTitle ?? 'Go back to editor?',
       message:
+          l10n?.backToEditorReadyMessage ??
           'Your video is ready for posting. Going back will discard this prepared version, so you will need to prepare it again after editing.',
-      cancelLabel: 'Keep editing post',
-      confirmLabel: 'Go back',
+      cancelLabel: l10n?.keepEditingPost ?? 'Keep editing post',
+      confirmLabel: l10n?.goBack ?? 'Go back',
     );
   }
 
-  return const BackToEditorConfirmationCopy(
-    title: 'Go back to editor?',
+  return BackToEditorConfirmationCopy(
+    title: l10n?.backToEditorTitle ?? 'Go back to editor?',
     message:
+        l10n?.backToEditorNotReadyMessage ??
         'Your video is not ready yet. Going back will return you to the editor, and you will need to prepare it again before posting.',
-    cancelLabel: 'Stay here',
-    confirmLabel: 'Go back',
+    cancelLabel: l10n?.stayHere ?? 'Stay here',
+    confirmLabel: l10n?.goBack ?? 'Go back',
   );
 }
 
@@ -334,13 +339,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   bool get _isEditingExistingPost => widget.content != null;
 
-  String _screenTitle(AppLocalizations? l10n) {
+  String _screenTitle(AppLocalizations l10n) {
     if (_isEditingExistingPost) {
-      return widget.isTask
-          ? 'Edit Gig Post'
-          : (l10n?.editPostLabel ?? 'Edit Post');
+      return widget.isTask ? l10n.editGigPost : l10n.editPostLabel;
     }
-    return widget.isTask ? 'New Gig Post' : (l10n?.newPost ?? 'New Post');
+    return widget.isTask ? l10n.newGigPost : l10n.newPost;
   }
 
   Future<void> _backCleanupIfExporting() async {
@@ -390,7 +393,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<bool> _showBackToEditorConfirmation() async {
     final export = ref.read(videoExportProvider);
-    final copy = backToEditorConfirmationCopyFor(export);
+    final copy = backToEditorConfirmationCopyFor(
+      export,
+      l10n: AppLocalizations.of(context)!,
+    );
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -905,7 +911,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 ),
                               ),
                               trailing: Text(
-                                '${tag.useCount} public posts',
+                                AppLocalizations.of(
+                                  context,
+                                )!.publicPostsCount(tag.useCount),
                                 style: const TextStyle(
                                   color: Color(0xFF666666),
                                   fontSize: 13,
@@ -1066,16 +1074,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     required String description,
     required List<String> hashtags,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     if (description.length > CreatePostConstraints.maxDescriptionLength) {
-      return 'Description must be ${CreatePostConstraints.maxDescriptionLength} characters or fewer.';
+      return l10n.descriptionMaxLengthError(
+        CreatePostConstraints.maxDescriptionLength,
+      );
     }
     if (hashtags.length > CreatePostConstraints.maxHashtagCount) {
-      return 'You can add up to ${CreatePostConstraints.maxHashtagCount} hashtags.';
+      return l10n.hashtagMaxCountError(CreatePostConstraints.maxHashtagCount);
     }
     if (hashtags.any(
       (tag) => tag.trim().length > CreatePostConstraints.maxHashtagLength,
     )) {
-      return 'Each hashtag must be ${CreatePostConstraints.maxHashtagLength} characters or fewer.';
+      return l10n.hashtagMaxLengthError(CreatePostConstraints.maxHashtagLength);
     }
     if (!widget.isTask) {
       return null;
@@ -1083,33 +1094,37 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      return 'Please add a gig title.';
+      return l10n.pleaseAddGigTitle;
     }
     if (title.length > CreatePostConstraints.maxGigTitleLength) {
-      return 'Gig title must be ${CreatePostConstraints.maxGigTitleLength} characters or fewer.';
+      return l10n.gigTitleMaxLengthError(
+        CreatePostConstraints.maxGigTitleLength,
+      );
     }
 
     final estimatedAmount = _parseEstimatedPriceWholeUnits(
       _estimatedAmountController.text.trim(),
     );
     if (estimatedAmount <= 0) {
-      return 'Please enter a valid estimated amount for the gig.';
+      return l10n.gigEstimatedAmountInvalid;
     }
 
     final currencyCode = canonicalCurrencyCode(_currencyController.text.trim());
     if (currencyCode.isEmpty) {
-      return 'Please choose a valid ISO currency code.';
+      return l10n.gigCurrencyCodeInvalid;
     }
 
     if (_mapGigTypeForGig(_selectedGigType) == null) {
-      return 'Please choose a gig type.';
+      return l10n.gigTypeRequired;
     }
 
     final estimatedDuration = _estimatedDurationController.text.trim();
     if (estimatedDuration.isNotEmpty &&
         estimatedDuration.length >
             CreatePostConstraints.maxEstimatedDurationLength) {
-      return 'Estimated duration must be ${CreatePostConstraints.maxEstimatedDurationLength} characters or fewer.';
+      return l10n.gigEstimatedDurationMaxLengthError(
+        CreatePostConstraints.maxEstimatedDurationLength,
+      );
     }
 
     return null;
@@ -1186,8 +1201,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       unresolved.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       if (mounted) {
         setState(() {
-          _mentionValidationMessage =
-              'Could not resolve: ${unresolved.join(', ')}';
+          _mentionValidationMessage = AppLocalizations.of(
+            context,
+          )!.couldNotResolveMentions(unresolved.join(', '));
         });
       }
       return null;
@@ -1199,8 +1215,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (mentionIds.length > CreatePostConstraints.maxMentionCount) {
       if (mounted) {
         setState(() {
-          _mentionValidationMessage =
-              'You can mention up to ${CreatePostConstraints.maxMentionCount} people.';
+          _mentionValidationMessage = AppLocalizations.of(
+            context,
+          )!.mentionMaxCountError(CreatePostConstraints.maxMentionCount);
         });
       }
       return null;
@@ -1237,6 +1254,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   String _displayLocationText(PostLocationCaptureState captureState) {
+    final l10n = AppLocalizations.of(context)!;
     if (widget.content != null && _selectedLocation != null) {
       return _selectedLocation!.displayLabel;
     }
@@ -1248,9 +1266,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return autoLabel;
     }
     if (captureState.started || captureState.isCapturing) {
-      return 'Locating your area…';
+      return l10n.locatingYourArea;
     }
-    return 'Add Location';
+    return l10n.addLocation;
   }
 
   String? _locationHelperText(PostLocationCaptureState captureState) {
@@ -1259,16 +1277,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return captureState.error;
     }
     if (captureState.isCapturing && !captureState.hasLocation) {
-      return 'Locating your area…';
+      return AppLocalizations.of(context)!.locatingYourArea;
     }
     if (captureState.location != null && captureState.needsConfirmation) {
+      final l10n = AppLocalizations.of(context)!;
       if (captureState.location!.quality == PostLocationQuality.stale) {
-        return 'Detected area is a little old. You can keep it or refine it on the map.';
+        return l10n.detectedAreaOldHelper;
       }
-      return 'Location may be broad. You can keep this area or refine it on the map.';
+      return l10n.locationBroadHelper;
     }
     if (captureState.location != null && captureState.isReadyForAutomaticUse) {
-      return 'Using ${captureState.location!.displayLabel}';
+      return AppLocalizations.of(
+        context,
+      )!.usingLocation(captureState.location!.displayLabel);
     }
     return null;
   }
@@ -1300,7 +1321,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'We could not detect your area for $contextLabel. Please adjust it on the map.',
+            AppLocalizations.of(
+              context,
+            )!.locationDetectAreaForContext(contextLabel),
           ),
         ),
       );
@@ -1313,14 +1336,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       context,
       locationLabel: location.displayLabel.isNotEmpty
           ? location.displayLabel
-          : 'Detected area',
+          : AppLocalizations.of(context)!.detectedAreaLabel,
       accuracyMeters: location.accuracyMeters,
       isApproximatePermission: _isApproximatePermission(captureState),
       title: location.quality == PostLocationQuality.stale
-          ? 'Detected area is a little old'
-          : 'Location may be broad',
+          ? AppLocalizations.of(context)!.detectedAreaOldTitle
+          : AppLocalizations.of(context)!.locationMayBeBroadTitle,
       message: location.quality == PostLocationQuality.stale
-          ? 'We found ${location.displayLabel}, but the location fix is a little old. You can keep it or refine it on the map.'
+          ? AppLocalizations.of(context)!.detectedAreaOldMessage(
+              location.displayLabel.isNotEmpty
+                  ? location.displayLabel
+                  : AppLocalizations.of(context)!.detectedAreaLabel,
+            )
           : null,
     );
     if (!mounted) return false;
@@ -1387,7 +1414,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final postState = ref.watch(videoPostProvider);
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
@@ -1506,9 +1533,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                           child: Text(
                             aiState.phase == AiAnalysisPhase.succeeded
-                                ? 'AI suggestions applied. You can edit everything before posting.'
+                                ? l10n.aiSuggestionsApplied
                                 : (aiState.warning ??
-                                      'AI is preparing suggestions for this ${widget.isTask ? 'gig post' : 'post'}.'),
+                                      (widget.isTask
+                                          ? l10n.aiPreparingGigPostSuggestions
+                                          : l10n.aiPreparingPostSuggestions)),
                             style: TextStyle(
                               fontSize: 12,
                               color: aiState.phase == AiAnalysisPhase.succeeded
@@ -1662,18 +1691,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                               borderRadius:
                                                   BorderRadius.circular(16),
                                             ),
-                                            child: const Row(
+                                            child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(
+                                                const Icon(
                                                   Icons.auto_awesome,
                                                   size: 14,
                                                   color: Color(0xFFF16D34),
                                                 ),
-                                                SizedBox(width: 4),
+                                                const SizedBox(width: 4),
                                                 Text(
-                                                  'AI analysed',
-                                                  style: TextStyle(
+                                                  l10n.aiAnalysed,
+                                                  style: const TextStyle(
                                                     color: Colors.black,
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w700,
@@ -1714,7 +1743,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   ? _goToChangeCover
                                   : null,
                               icon: const Icon(Iconsax.gallery_edit, size: 20),
-                              label: const Text('Change cover'),
+                              label: Text(l10n.changeCover),
                               style: TextButton.styleFrom(
                                 foregroundColor: AppColors.primary,
                               ),
@@ -1738,18 +1767,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               color: const Color(0xFFFF763B),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.auto_awesome,
                                   size: 14,
                                   color: Colors.white,
                                 ),
-                                SizedBox(width: 6),
+                                const SizedBox(width: 6),
                                 Text(
-                                  'Generated with Ai',
-                                  style: TextStyle(
+                                  l10n.generatedWithAi,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -1762,7 +1791,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         const SizedBox(height: 12),
                       ],
                       VihiLabeledField(
-                        label: 'GIG TITLE',
+                        label: l10n.gigTitleLabel,
                         leftInset: 0,
                         labelStyle: const TextStyle(
                           fontSize: 12,
@@ -1773,16 +1802,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         field: VihiTextField(
                           controller: _titleController,
                           enabled: !isUploading,
-                          decoration: const InputDecoration(
-                            hintText: 'eg. Kitchen sink repair',
-                            enabledBorder: UnderlineInputBorder(
+                          decoration: InputDecoration(
+                            hintText: l10n.gigTitleHint,
+                            enabledBorder: const UnderlineInputBorder(
                               borderSide: BorderSide(color: Color(0xFFEEEEEE)),
                             ),
-                            focusedBorder: UnderlineInputBorder(
+                            focusedBorder: const UnderlineInputBorder(
                               borderSide: BorderSide(color: Color(0xFFF16D34)),
                             ),
                             filled: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
                           ),
                         ),
                       ),
@@ -1793,7 +1824,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                     CompositedTransformTarget(
                       link: _layerLink,
                       child: VihiLabeledField(
-                        label: 'DESCRIPTION',
+                        label: l10n.descriptionLabel,
                         leftInset: 0,
                         labelStyle: const TextStyle(
                           fontSize: 12,
@@ -1817,13 +1848,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               scrollController: _descriptionScrollController,
                               maxLines: null, // Allow it to expand vertically
                               enabled: !isUploading,
-                              decoration: const InputDecoration(
-                                hintText: 'Describe the problem briefly',
+                              decoration: InputDecoration(
+                                hintText: l10n.gigDescriptionHint,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 filled: false,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   vertical: 8,
                                 ),
                                 alignLabelWithHint: true,
@@ -1883,7 +1914,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                     Row(
                       children: [
                         _buildAiActionBadge(
-                          label: 'Add Hashtags',
+                          label: l10n.addHashtagsLabel,
                           icon: Icons.tag,
                           onTap: () {
                             if (isUploading) return;
@@ -1920,10 +1951,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             color: Colors.black87,
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'Estimated amount',
-                              style: TextStyle(
+                              l10n.estimatedAmountLabel,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.black87,
                               ),
@@ -2034,7 +2065,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Ai Suggests ${formatAiSuggestedAmount(currency: aiState.data!.currency, amount: aiState.data!.estimatedAmount)}',
+                                  l10n.aiSuggestsAmount(
+                                    formatAiSuggestedAmount(
+                                      currency: aiState.data!.currency,
+                                      amount: aiState.data!.estimatedAmount,
+                                    ),
+                                  ),
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
@@ -2062,16 +2098,26 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
-                                _displayLocationText(captureState),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color:
-                                      _displayLocationText(captureState) ==
-                                          'Add Location'
-                                      ? Colors.black54
-                                      : Colors.black87,
-                                ),
+                              child: Builder(
+                                builder: (context) {
+                                  final locationText = _displayLocationText(
+                                    captureState,
+                                  );
+                                  final isPlaceholder =
+                                      locationText ==
+                                      AppLocalizations.of(context)!.addLocation;
+                                  return Text(
+                                    locationText,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: isPlaceholder
+                                          ? Colors.black54
+                                          : Colors.black87,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             if (captureState.isCapturing &&
@@ -2118,7 +2164,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       const SizedBox(height: 24),
 
                       VihiLabeledField(
-                        label: 'ESTIMATED DURATION',
+                        label: l10n.estimatedDurationLabel,
                         leftInset: 0,
                         labelStyle: const TextStyle(
                           fontSize: 12,
@@ -2129,24 +2175,26 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         field: VihiTextField(
                           controller: _estimatedDurationController,
                           enabled: !isUploading,
-                          decoration: const InputDecoration(
-                            hintText: 'eg. 2 days or 4 hours',
+                          decoration: InputDecoration(
+                            hintText: l10n.gigTimelineHint,
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
                             filled: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 24),
 
                       // Choose Urgency
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Choose Urgency',
-                          style: TextStyle(
+                          l10n.chooseUrgency,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
@@ -2160,7 +2208,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       Row(
                         children: [
                           UrgencyButton(
-                            label: 'Urgent',
+                            label: l10n.gigDetailsUrgent,
                             icon: gigUrgencySelectionIcon(gigUrgencyUrgentKey),
                             value: gigUrgencyUrgentKey,
                             baseColor: const Color(0xFFFF4444),
@@ -2174,7 +2222,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
-                            label: 'High Priority',
+                            label: l10n.highPriority,
                             icon: gigUrgencySelectionIcon(
                               gigUrgencyHighPriorityKey,
                             ),
@@ -2192,7 +2240,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
-                            label: 'Regular',
+                            label: l10n.regular,
                             icon: gigUrgencySelectionIcon(
                               gigUrgencyRegularKey,
                               showRegular: true,
@@ -2211,11 +2259,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Gig Type',
-                          style: TextStyle(
+                          l10n.gigTypeLabel,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
@@ -2226,7 +2274,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       Row(
                         children: [
                           UrgencyButton(
-                            label: 'Onsite',
+                            label: l10n.onsite,
                             icon: gigTypeSelectionStyle(
                               gigTypeOnsiteKey,
                               showFallback: true,
@@ -2243,7 +2291,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
-                            label: 'Remote',
+                            label: l10n.remoteLabel,
                             icon: gigTypeSelectionStyle(
                               gigTypeRemoteKey,
                               showFallback: true,
@@ -2260,7 +2308,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
-                            label: 'Hybrid',
+                            label: l10n.hybrid,
                             icon: gigTypeSelectionStyle(
                               gigTypeHybridKey,
                               showFallback: true,
@@ -2320,9 +2368,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               borderRadius: BorderRadius.circular(28),
                             ),
                           ),
-                          child: const Text(
-                            'Cancel',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.cancel,
+                            style: const TextStyle(
                               color: Colors.black54,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -2353,10 +2401,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   color: Colors.white,
                                 )
                               : isExporting
-                              ? const Row(
+                              ? Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
@@ -2364,10 +2412,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                         strokeWidth: 2,
                                       ),
                                     ),
-                                    SizedBox(width: 8),
+                                    const SizedBox(width: 8),
                                     Text(
-                                      'Exporting…',
-                                      style: TextStyle(
+                                      l10n.exporting,
+                                      style: const TextStyle(
                                         color: Colors.white70,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
@@ -2376,7 +2424,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   ],
                                 )
                               : Text(
-                                  widget.content != null ? 'Update' : 'Post',
+                                  widget.content != null
+                                      ? l10n.update
+                                      : l10n.postAction,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -2413,9 +2463,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
     if (description.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please add a description')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.pleaseAddDescription),
+        ),
+      );
       return;
     }
 
@@ -2454,7 +2506,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     // IF EDITING EXISTING CONTENT: skip media upload and update canonical content metadata.
     if (widget.content != null) {
       final ready = await _ensureLocationReadyForSubmission(
-        contextLabel: 'this post update',
+        contextLabel: AppLocalizations.of(context)!.thisPostUpdate,
       );
       if (!ready || !mounted) return;
       final contentRepository = ref.read(contentRepositoryProvider);
@@ -2473,7 +2525,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Update failed: ${contentResult.error}'),
+              content: Text(
+                AppLocalizations.of(
+                  context,
+                )!.updateFailedWithError(contentResult.error ?? ''),
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -2500,7 +2556,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Update failed: ${gigResult.error}'),
+                content: Text(
+                  AppLocalizations.of(
+                    context,
+                  )!.updateFailedWithError(gigResult.error ?? ''),
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -2532,7 +2592,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ),
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Post updated successfully')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.postUpdatedMessage),
+          ),
         );
         _scheduleRouteExit((router) {
           if (router.canPop()) {
@@ -2547,7 +2609,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     if (fileToUpload == null || export.isExporting) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Exporting video… please wait')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.exportingVideoPleaseWait),
+        ),
       );
       return;
     }
@@ -2556,8 +2620,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final draft = ref.read(createPostDraftProvider);
     if (draft.analysisJobId.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('AI analysis is required before posting this video.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.aiAnalysisRequiredBeforePosting,
+          ),
         ),
       );
       return;
@@ -2571,7 +2637,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Posts must be 60s or shorter. Trim ${_formatVideoDuration(durationLimit.overflowDuration)} to continue.',
+            AppLocalizations.of(context)!.postDurationOverLimit(
+              _formatVideoDuration(durationLimit.overflowDuration),
+            ),
           ),
         ),
       );
@@ -2584,15 +2652,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     if (thumbToUpload == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preparing cover… wait a moment and try again'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.preparingCoverTryAgain),
         ),
       );
       return;
     }
 
     final ready = await _ensureLocationReadyForSubmission(
-      contextLabel: 'this post',
+      contextLabel: AppLocalizations.of(context)!.thisPost,
     );
     if (!ready || !mounted) return;
 
@@ -2602,8 +2670,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final placeId = _selectedLocation?.placeId;
     if (latitude == null || longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a location before posting.'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.selectLocationBeforePosting,
+          ),
         ),
       );
       return;
@@ -2661,9 +2731,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (!mounted) return null;
     if (duration == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Could not verify video length. Please reopen the editor and try again.',
+            AppLocalizations.of(context)!.couldNotVerifyVideoLength,
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app.dart';
 import '../../core/constants/app_typography.dart';
 
 class PostingDialog extends StatelessWidget {
@@ -27,7 +28,7 @@ class PostingDialog extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Posting to @$username',
+              context.l10n.postingToUser(username),
               style: TextStyle(
                 fontFamily: context.appFontScheme.bodyFontFamily,
                 fontSize: 16,

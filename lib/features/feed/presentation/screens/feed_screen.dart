@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
@@ -54,17 +55,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final latest = ref.read(videoPostProvider);
     final messenger = ScaffoldMessenger.of(context);
     final message = ok
-        ? 'Gig created successfully.'
+        ? context.l10n.gigCreatedSuccessfully
         : (latest.gigFailureMessage ??
               latest.error ??
-              'Failed to retry gig creation.');
+              context.l10n.gigCreationRetryFailed);
     messenger.showSnackBar(
       SnackBar(
         content: Text(message),
         backgroundColor: ok ? Colors.green : Colors.orange,
         action: !ok && latest.pendingGigRetry != null
             ? SnackBarAction(
-                label: 'Retry',
+                label: context.l10n.retry,
                 onPressed: () {
                   unawaited(_retryPendingGigCreation(mode: mode));
                 },
@@ -270,7 +271,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 backgroundColor: Colors.orange,
                 action: next.pendingGigRetry != null
                     ? SnackBarAction(
-                        label: 'Retry',
+                        label: context.l10n.retry,
                         onPressed: () {
                           unawaited(_retryPendingGigCreation(mode: mode));
                         },
@@ -346,14 +347,18 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   feedNotifier.refresh();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Post deleted')),
+                      SnackBar(content: Text(context.l10n.postDeletedMessage)),
                     );
                   }
                 } else {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Delete failed: ${result.error}'),
+                        content: Text(
+                          context.l10n.deleteFailedWithError(
+                            result.error ?? '',
+                          ),
+                        ),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -380,7 +385,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 } else if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Could not load video for editing'),
+                      content: Text(context.l10n.couldNotLoadVideoForEditing),
                       backgroundColor: Colors.red,
                     ),
                   );

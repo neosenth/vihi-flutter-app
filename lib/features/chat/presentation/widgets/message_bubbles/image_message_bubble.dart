@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
@@ -27,7 +28,7 @@ class ImageMessageBubble extends StatelessWidget {
     final caption = message.text?.trim() ?? '';
 
     if (path == null || path.isEmpty) {
-      return const Text('Error: No image path');
+      return Text(context.l10n.errorNoImagePath);
     }
 
     // In chat list we prefer thumbnail (faster scrolling + smaller downloads).

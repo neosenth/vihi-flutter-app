@@ -242,7 +242,7 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: _loadGigs,
-                              child: Text('Retry'),
+                              child: Text(context.l10n.retry),
                             ),
                           ],
                         ),
@@ -252,7 +252,7 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
                   ? Center(
                       child: VihiEmptyState(
                         title: context.l10n.gigHistoryEmpty,
-                        message: 'Completed gigs will show up here.',
+                        message: context.l10n.profileNoGigsDoneSubtitle,
                       ),
                     )
                   : ListView.builder(
@@ -461,7 +461,7 @@ class _GigHistoryCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'View Details',
+                      context.l10n.viewDetails,
                       style: TextStyle(
                         fontFamily: context.appFontScheme.bodyFontFamily,
                         fontSize: 16,

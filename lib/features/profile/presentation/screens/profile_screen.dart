@@ -326,7 +326,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ],
           ),
         ),
-        const Expanded(child: Center(child: Text('User not found'))),
+        Expanded(child: Center(child: Text(context.l10n.userNotFound))),
       ],
     );
   }
@@ -398,49 +398,54 @@ class _OwnProfileContent extends ConsumerWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  _ProfileStat(
-                                    value: _formatCount(postsCount),
-                                    label: context.l10n.profilePosts,
-                                    showStar: false,
-                                  ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context.push(
-                                      AppRoutes.followersFollowing,
-                                      extra: {
-                                        'username': user.username,
-                                        'initialTab': 'followers',
-                                      },
-                                    ),
+                                  Expanded(
                                     child: _ProfileStat(
-                                      value: _formatCount(followers.toInt()),
-                                      label: context.l10n.profileFollowers,
+                                      value: _formatCount(postsCount),
+                                      label: context.l10n.profilePosts,
                                       showStar: false,
                                     ),
                                   ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context.push(
-                                      AppRoutes.ratingsReviews,
-                                      extra: RatingsReviewsRouteArgs(
-                                        userId: user.id,
-                                        returnTo:
-                                            RatingsReviewsReturnTo.profile,
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context.push(
+                                        AppRoutes.followersFollowing,
+                                        extra: {
+                                          'username': user.username,
+                                          'initialTab': 'followers',
+                                        },
+                                      ),
+                                      child: _ProfileStat(
+                                        value: _formatCount(followers.toInt()),
+                                        label: context.l10n.profileFollowers,
+                                        showStar: false,
                                       ),
                                     ),
-                                    child: _ProfileStat(
-                                      value: ratingValue,
-                                      label: context.l10n.profileRatings,
-                                      showStar: true,
+                                  ),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context.push(
+                                        AppRoutes.ratingsReviews,
+                                        extra: RatingsReviewsRouteArgs(
+                                          userId: user.id,
+                                          returnTo:
+                                              RatingsReviewsReturnTo.profile,
+                                        ),
+                                      ),
+                                      child: _ProfileStat(
+                                        value: ratingValue,
+                                        label: context.l10n.profileRatings,
+                                        showStar: true,
+                                      ),
                                     ),
                                   ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  _ProfileStat(
-                                    value: gigsCountValue,
-                                    label: context.l10n.profileGigs,
-                                    showStar: false,
+                                  Expanded(
+                                    child: _ProfileStat(
+                                      value: gigsCountValue,
+                                      label: context.l10n.profileGigs,
+                                      showStar: false,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -488,13 +493,15 @@ class _OwnProfileContent extends ConsumerWidget {
                                               color: Colors.black,
                                             ),
                                             const SizedBox(width: 6),
-                                            Text(
-                                              context.l10n.editProfile,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 14,
+                                            Flexible(
+                                              child: Text(
+                                                context.l10n.editProfile,
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 14,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
                                               ),
-                                              overflow: TextOverflow.ellipsis,
                                             ),
                                           ],
                                         ),
@@ -672,54 +679,60 @@ class _ViewerProfileContent extends ConsumerWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  _ProfileStat(
-                                    value: _formatCount(postsCount),
-                                    label: context.l10n.profilePosts,
-                                    showStar: false,
-                                  ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context.push(
-                                      AppRoutes.followersFollowing,
-                                      extra: {
-                                        'username': profile.username.isNotEmpty
-                                            ? profile.username
-                                            : profile.displayName,
-                                        'userId': profile.userId,
-                                        'initialTab': 'followers',
-                                      },
-                                    ),
+                                  Expanded(
                                     child: _ProfileStat(
-                                      value: _formatCount(
-                                        followersCount.clamp(0, 1 << 30),
-                                      ),
-                                      label: context.l10n.profileFollowers,
+                                      value: _formatCount(postsCount),
+                                      label: context.l10n.profilePosts,
                                       showStar: false,
                                     ),
                                   ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context.push(
-                                      AppRoutes.ratingsReviews,
-                                      extra: RatingsReviewsRouteArgs(
-                                        userId: profile.userId,
-                                        returnTo:
-                                            RatingsReviewsReturnTo.viewProfile,
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context.push(
+                                        AppRoutes.followersFollowing,
+                                        extra: {
+                                          'username':
+                                              profile.username.isNotEmpty
+                                              ? profile.username
+                                              : profile.displayName,
+                                          'userId': profile.userId,
+                                          'initialTab': 'followers',
+                                        },
+                                      ),
+                                      child: _ProfileStat(
+                                        value: _formatCount(
+                                          followersCount.clamp(0, 1 << 30),
+                                        ),
+                                        label: context.l10n.profileFollowers,
+                                        showStar: false,
                                       ),
                                     ),
-                                    child: _ProfileStat(
-                                      value: profile.rating,
-                                      label: context.l10n.profileRatings,
-                                      showStar: true,
+                                  ),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context.push(
+                                        AppRoutes.ratingsReviews,
+                                        extra: RatingsReviewsRouteArgs(
+                                          userId: profile.userId,
+                                          returnTo: RatingsReviewsReturnTo
+                                              .viewProfile,
+                                        ),
+                                      ),
+                                      child: _ProfileStat(
+                                        value: profile.rating,
+                                        label: context.l10n.profileRatings,
+                                        showStar: true,
+                                      ),
                                     ),
                                   ),
-                                  SizedBox(width: AppSpacing.xxl),
-                                  _ProfileStat(
-                                    value: profile.gigsCount,
-                                    label: context.l10n.profileGigs,
-                                    showStar: false,
+                                  Expanded(
+                                    child: _ProfileStat(
+                                      value: profile.gigsCount,
+                                      label: context.l10n.profileGigs,
+                                      showStar: false,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -867,7 +880,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                                             const SizedBox(width: 6),
                                             Flexible(
                                               child: Text(
-                                                'Message',
+                                                context.l10n.messageAction,
                                                 style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 14,
@@ -1389,7 +1402,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
           child: Row(
             children: [
               Text(
-                'Reviews',
+                context.l10n.profileReviewsTitle,
                 style: TextStyle(
                   fontSize: 18,
                   fontFamily: Theme.of(
@@ -1409,7 +1422,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    'See all',
+                    context.l10n.seeAllLabel,
                     style: TextStyle(
                       color: const Color(0xFFF16D34),
                       fontFamily: Theme.of(
@@ -1539,7 +1552,7 @@ class _ReviewStripError extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Unable to load reviews right now.',
+                context.l10n.profileReviewsLoadError,
                 style: TextStyle(
                   fontSize: 13,
                   fontFamily: Theme.of(
@@ -1549,7 +1562,7 @@ class _ReviewStripError extends StatelessWidget {
                 ),
               ),
             ),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ),
       ),
@@ -1597,7 +1610,7 @@ class _EmptyReviewStrip extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'No reviews yet',
+                      context.l10n.profileNoReviewsTitle,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: AppColors.textPrimary,
                         fontSize: 15,
@@ -1606,8 +1619,8 @@ class _EmptyReviewStrip extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Completed gig reviews will appear here.',
-                      maxLines: 1,
+                      context.l10n.profileNoReviewsSubtitle,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.textSecondary,
@@ -1635,7 +1648,9 @@ class _StripReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final reviewBody = review.reviewText.trim().isNotEmpty
         ? review.reviewText.trim()
-        : (review.hasMedia ? 'Shared photo/video feedback.' : 'Left a rating.');
+        : (review.hasMedia
+              ? context.l10n.reviewFallbackMedia
+              : context.l10n.reviewFallbackRatingOnly);
     final media = review.primaryMedia;
     final theme = Theme.of(context);
     return Container(
@@ -1895,6 +1910,8 @@ class _ProfileStat extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(
             color: Colors.grey[600],
             fontSize: 12,

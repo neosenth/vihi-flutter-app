@@ -1050,8 +1050,7 @@ class _ContentCommentsBottomSheetState
                     ? Center(
                         child: VihiEmptyState(
                           title: context.l10n.noCommentsMessage,
-                          message:
-                              'Start the conversation by leaving the first comment.',
+                          message: context.l10n.startConversationFirstComment,
                           iconBackgroundColor: const Color(0x1AFFFFFF),
                           iconColor: const Color(0x66FFFFFF),
                           titleStyle: const TextStyle(

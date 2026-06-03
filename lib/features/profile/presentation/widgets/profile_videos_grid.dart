@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -55,7 +56,7 @@ class ProfileVideosGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.isEmpty) {
-      return const Center(child: Text('No user'));
+      return Center(child: Text(context.l10n.noUserFound));
     }
     ref.watch(profileVideoPlayerPoolProvider);
     final listState = ref.watch(userVideosListProvider(userId));
@@ -80,17 +81,19 @@ class ProfileVideosGrid extends ConsumerWidget {
               onPressed: () {
                 ref.read(userVideosListProvider(userId).notifier).loadInitial();
               },
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
       );
     }
     if (listState.videos.isEmpty) {
-      return const VihiScrollableEmptyState(
-        title: 'No videos yet',
-        message: 'Videos will show up here once they are posted.',
-        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      return VihiScrollableEmptyState(
+        title: context.l10n.profileNoVideosTitle,
+        message: context.l10n.profileNoVideosSubtitle,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
       );
     }
 

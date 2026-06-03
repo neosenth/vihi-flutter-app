@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 
 class ReviewSubmittedDialog extends StatelessWidget {
@@ -92,10 +93,10 @@ class ReviewSubmittedDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             // Main Text
-            const Text(
-              'Review Submitted!',
+            Text(
+              context.l10n.reviewSubmittedTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF111827),
@@ -104,10 +105,10 @@ class ReviewSubmittedDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Thanks for your feedback. It helps others choose better.',
+            Text(
+              context.l10n.reviewSubmittedMessage,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: Color(0xFF6B7280),
@@ -180,9 +181,9 @@ class ReviewSubmittedDialog extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: Colors.grey.shade200),
                     ),
-                    child: const Text(
-                      'SUBMITTED',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.submittedStatus,
+                      style: const TextStyle(
                         fontSize: 8,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFFADB5BD),
@@ -212,9 +213,12 @@ class ReviewSubmittedDialog extends StatelessWidget {
                   elevation: 0,
                   padding: EdgeInsets.zero, // Use fixed size
                 ),
-                child: const Text(
-                  'Home',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                child: Text(
+                  context.l10n.home,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

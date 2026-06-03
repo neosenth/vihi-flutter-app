@@ -314,7 +314,7 @@ class _PlaceQuoteSheetContentState
                   _Chip(label: context.l10n.gigQuoteCount(gig.totalQuoteCount)),
                   if (gigTypeStyle != null)
                     _Chip(
-                      label: gigTypeStyle.label,
+                      label: gigTypeStyle.label(context.l10n),
                       icon: gigTypeStyle.icon,
                       backgroundColor: gigTypeStyle.color.withValues(
                         alpha: 0.08,
@@ -441,7 +441,7 @@ class _PlaceQuoteSheetContentState
     final currencyCode = canonicalCurrencyCode(gigResponse?.gig.currency);
     if (currencyCode.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gig currency is not available yet.')),
+        SnackBar(content: Text(context.l10n.gigCurrencyUnavailable)),
       );
       return;
     }
@@ -837,7 +837,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    'Confirm Your Quote',
+                    context.l10n.confirmYourQuote,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
@@ -865,9 +865,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         ).textTheme.titleLarge?.fontFamily,
                       ),
                       children: [
-                        const TextSpan(
-                          text: 'Are you sure you want to submit a quote of',
-                        ),
+                        TextSpan(text: context.l10n.quoteConfirmPrefix),
                         TextSpan(
                           text: ' $formattedAmount ',
                           style: const TextStyle(
@@ -875,7 +873,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                             color: Color(0xFF212529),
                           ),
                         ),
-                        const TextSpan(text: 'for this gig?'),
+                        TextSpan(text: context.l10n.quoteConfirmSuffix),
                       ],
                     ),
                     textAlign: TextAlign.center,
@@ -893,9 +891,9 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                       ),
                     ),
-                    child: const Text(
-                      'Submit Quote',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.submitQuoteAction,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -907,7 +905,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
                   child: Text(
-                    'Cancel',
+                    context.l10n.cancel,
                     style: TextStyle(
                       color: const Color(0xFFF16D34),
                       fontSize: 16,

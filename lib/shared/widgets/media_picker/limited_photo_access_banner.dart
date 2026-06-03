@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 
@@ -57,7 +58,7 @@ class LimitedPhotoAccessBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Selected media only',
+                  context.l10n.limitedPhotoAccessTitle,
                   style: TextStyle(
                     color: titleColor,
                     fontSize: 14,
@@ -67,7 +68,7 @@ class LimitedPhotoAccessBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Add more photos and videos to your selected library.',
+                  context.l10n.limitedPhotoAccessBody,
                   style: TextStyle(
                     color: bodyColor,
                     fontSize: 12.5,
@@ -89,7 +90,7 @@ class LimitedPhotoAccessBanner extends StatelessWidget {
                       ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text('Add more'),
+                    child: Text(context.l10n.addMore),
                   ),
                 ),
               ],

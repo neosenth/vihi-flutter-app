@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -43,17 +44,19 @@ class ProfileSavedGrid extends ConsumerWidget {
               onPressed: () {
                 ref.read(userBookmarkVideosListProvider.notifier).loadInitial();
               },
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
       );
     }
     if (listState.videos.isEmpty) {
-      return const VihiScrollableEmptyState(
-        title: 'No saved videos yet',
-        message: 'Videos you save will show up here.',
-        physics: ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      return VihiScrollableEmptyState(
+        title: context.l10n.profileNoSavedVideosTitle,
+        message: context.l10n.profileNoSavedVideosSubtitle,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
       );
     }
 

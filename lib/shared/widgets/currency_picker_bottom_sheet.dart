@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:world_countries/world_countries.dart';
 
+import '../../app.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/util/currency_catalog.dart';
 import '../../core/util/currency_format.dart';
 import 'vihi_text_field.dart';
 
-List<CurrencyCatalogEntry> get _currencyPickerEntries => currencyCatalogEntries();
+List<CurrencyCatalogEntry> get _currencyPickerEntries =>
+    currencyCatalogEntries();
 
 Future<String?> showCurrencyPickerBottomSheet(
   BuildContext context, {
@@ -16,9 +18,8 @@ Future<String?> showCurrencyPickerBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => _CurrencyPickerSheet(
-      selectedCode: canonicalCurrencyCode(selectedCode),
-    ),
+    builder: (context) =>
+        _CurrencyPickerSheet(selectedCode: canonicalCurrencyCode(selectedCode)),
   );
 }
 
@@ -75,7 +76,8 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
     final media = MediaQuery.of(context);
     final keyboardInset = media.viewInsets.bottom;
     final safeBottom = media.padding.bottom;
-    final availableHeight = media.size.height - media.padding.top - keyboardInset;
+    final availableHeight =
+        media.size.height - media.padding.top - keyboardInset;
     final preferredHeight = media.size.height * 0.52;
     final sheetHeight = preferredHeight < availableHeight
         ? preferredHeight
@@ -122,7 +124,7 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                     textInputAction: TextInputAction.search,
                     decoration: VihiInputDecorations.standard(
                       context,
-                      hintText: 'Search Currency',
+                      hintText: context.l10n.searchCurrencyHint,
                       prefixIcon: const Icon(
                         Icons.search_rounded,
                         color: AppColors.textSecondary,
@@ -143,13 +145,13 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                 const SizedBox(height: 14),
                 Expanded(
                   child: _filteredEntries.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 24),
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Text(
-                              'No currencies match your search.',
+                              context.l10n.noCurrenciesMatchSearch,
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
@@ -174,7 +176,8 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                             return _CurrencyPickerRow(
                               entry: entry,
                               isSelected: entry.code == widget.selectedCode,
-                              onTap: () => Navigator.of(context).pop(entry.code),
+                              onTap: () =>
+                                  Navigator.of(context).pop(entry.code),
                             );
                           },
                         ),

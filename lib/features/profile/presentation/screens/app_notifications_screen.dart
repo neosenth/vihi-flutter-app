@@ -8,6 +8,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/vihi_button.dart';
+import '../../../notifications/presentation/providers/notification_permission_provider.dart';
 import '../../data/repositories/profile_repository.dart';
 
 extension _L10nX on BuildContext {
@@ -22,8 +24,8 @@ class AppNotificationsScreen extends ConsumerStatefulWidget {
       _AppNotificationsScreenState();
 }
 
-class _AppNotificationsScreenState
-    extends ConsumerState<AppNotificationsScreen> {
+class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
+    with WidgetsBindingObserver {
   bool _pauseAll = false;
 
   bool? _newGigPostings;
@@ -46,7 +48,21 @@ class _AppNotificationsScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadNotificationPreferences();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(notificationPermissionStatusProvider);
+    }
   }
 
   Future<void> _loadNotificationPreferences() async {
@@ -123,32 +139,123 @@ class _AppNotificationsScreenState
   }
 
   Future<bool> _ensureSystemNotificationPermission() async {
-    final status = await PermissionService.getStatus(
-      AppPermissionKind.notification,
-    );
+    final status = await ref.read(notificationPermissionStatusProvider.future);
     if (status.hasAccess) return true;
     if (!mounted) return false;
 
-    final outcome = await PermissionService.requestPermission(
-      context,
-      kind: AppPermissionKind.notification,
-    );
+    final outcome = await ref
+        .read(notificationPermissionRequesterProvider)
+        .call(
+          context,
+          deniedRationale: PermissionService.defaultDeniedRationale(
+            context,
+            AppPermissionKind.notification,
+          ),
+        );
+    ref.invalidate(notificationPermissionStatusProvider);
     if (!mounted) return false;
+
     final granted = outcome == PermissionRequestOutcome.granted;
-    if (!granted) {
+    if (!granted && outcome != PermissionRequestOutcome.openedSettings) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Notifications stay off until permission is enabled.'),
-        ),
+        SnackBar(content: Text(context.l10n.notificationPermissionStillOff)),
       );
     }
     return granted;
+  }
+
+  Future<void> _enableSystemNotifications() async {
+    await _ensureSystemNotificationPermission();
+    if (mounted) {
+      ref.invalidate(notificationPermissionStatusProvider);
+    }
+  }
+
+  Widget _buildSystemNotificationBanner(
+    AppLocalizations l10n,
+    PermissionAccessStatus status,
+  ) {
+    final blocked = status.isBlocked;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3ED),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(7),
+                child: const Icon(
+                  Iconsax.notification_copy,
+                  color: AppColors.primary,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.notificationsDisabled,
+                      style: TextStyle(
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      blocked
+                          ? l10n.notificationsDisabledMessage
+                          : l10n.permissionNotificationPrimerMessage,
+                      style: TextStyle(
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        height: 1.35,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          VihiButton(
+            text: blocked
+                ? l10n.openSettings
+                : '${l10n.allow} ${l10n.notificationPermission}',
+            icon: Iconsax.notification_copy,
+            onPressed: () => unawaited(_enableSystemNotifications()),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final notificationStatus = ref.watch(notificationPermissionStatusProvider);
 
     if (_loadingPrefs) {
       return const Scaffold(
@@ -206,6 +313,11 @@ class _AppNotificationsScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (notificationStatus.value case final status?
+                  when !status.hasAccess) ...[
+                _buildSystemNotificationBanner(l10n, status),
+                SizedBox(height: AppSpacing.md),
+              ],
               _buildPauseAllCard(theme, l10n),
               SizedBox(height: AppSpacing.md),
               Padding(

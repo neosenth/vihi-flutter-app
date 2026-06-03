@@ -238,9 +238,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
     final children = <Widget>[
       if (hashtags.isNotEmpty) ...[
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
-          child: _InlineSectionLabel(label: 'Trending Hashtags'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: _InlineSectionLabel(label: context.l10n.trendingHashtags),
         ),
         ...hashtags.map(
           (topic) => DiscoverHashtagTile(
@@ -250,9 +250,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         ),
       ],
       if (searches.isNotEmpty) ...[
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 6),
-          child: _InlineSectionLabel(label: 'Trending Searches'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+          child: _InlineSectionLabel(label: context.l10n.trendingSearches),
         ),
         ...searches.map(
           (query) => DiscoverTrendingSearchTile(

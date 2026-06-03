@@ -428,31 +428,29 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   }
 
   Future<bool> _showBackConfirmation() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.grey[900],
         title: Text(
-          l10n?.stopExportTitle ?? 'Stop export?',
+          l10n.stopExportTitle,
           style: const TextStyle(color: Colors.white),
         ),
         content: Text(
-          l10n?.backExportGoBackMessage ??
-              'If you go back, export will be stopped and you\'ll need to export '
-                  'again. Continue?',
+          l10n.backExportGoBackMessage,
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n?.stay ?? 'Stay'),
+            child: Text(l10n.stay),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
-            child: Text(l10n?.goBack ?? 'Go back'),
+            child: Text(l10n.goBack),
           ),
         ],
       ),
@@ -524,6 +522,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
     final canContinue = exportReady && _selectedThumbFile != null;
     final canDoneFromDescription = widget.fromDescription && exportReady;
+    final l10n = AppLocalizations.of(context)!;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: VihiSystemUiStyles.darkFullscreen,
@@ -539,7 +538,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
             backgroundColor: Colors.black,
             foregroundColor: Colors.white,
             iconTheme: const IconThemeData(color: Colors.white),
-            title: const Text('Choose cover'),
+            title: Text(l10n.chooseCoverTitle),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back, color: Colors.white),
               onPressed: _handleBack,
@@ -547,9 +546,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
             actions: [
               TextButton(
                 onPressed: _editVideoWithConfirmation,
-                child: const Text(
-                  'Edit video',
-                  style: TextStyle(color: Colors.white),
+                child: Text(
+                  l10n.editVideoLabel,
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],
@@ -563,9 +562,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Exporting your video…',
-                          style: TextStyle(
+                        Text(
+                          l10n.exportingYourVideo,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                           ),
@@ -604,14 +603,16 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                             color: AppColors.primary,
                           )
                         : (!exportReady
-                              ? const Text(
-                                  'Waiting for export…',
-                                  style: TextStyle(color: Colors.white70),
+                              ? Text(
+                                  l10n.waitingForExport,
+                                  style: const TextStyle(color: Colors.white70),
                                 )
                               : (_thumbs.isEmpty
-                                    ? const Text(
-                                        'Waiting for export…',
-                                        style: TextStyle(color: Colors.white70),
+                                    ? Text(
+                                        l10n.waitingForExport,
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                        ),
                                       )
                                     : Column(
                                         mainAxisAlignment:
@@ -739,7 +740,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: Text(widget.fromDescription ? 'Done' : 'Next'),
+                      child: Text(
+                        widget.fromDescription ? l10n.done : l10n.next,
+                      ),
                     ),
                   ),
                 ),

@@ -193,7 +193,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Could not load conversations',
+                context.l10n.couldNotLoadConversations,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 18,
@@ -203,9 +203,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                kDebugMode
-                    ? error.toString()
-                    : 'Something went wrong. Please try again.',
+                kDebugMode ? error.toString() : context.l10n.errorGeneric,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 textAlign: TextAlign.center,
                 maxLines: 3,
@@ -216,7 +214,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 onPressed: () {
                   ref.read(inboxStateNotifierProvider.notifier).refresh();
                 },
-                child: const Text('Retry'),
+                child: Text(context.l10n.retry),
               ),
             ],
           ),

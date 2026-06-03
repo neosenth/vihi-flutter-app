@@ -10,17 +10,17 @@
   "back": "వెనుకకు",
   "search": "వెతుకు",
   "home": "హోమ్",
-  "discover": "కనుగొనండి",
+  "discover": "Discover",
   "retry": "మళ్ళీ ప్రయత్నించండి",
   "chooseLanguageTitle": "మీ భాషను\nఎంచుకోండి",
   "chooseLanguageSubtitle": "కొనసాగడానికి మీకు ఇష్టమైన భాషను ఎంచుకోండి. ఇది యాప్ కంటెంట్‌ను అప్‌డేట్ చేస్తుంది.",
   "searchLanguage": "భాషను వెతకండి",
   "phoneScreenTitle": "మీ ఫోన్ నంబర్‌ను\nనమోదు చేయండి",
-  "phoneScreenSubtitle": "మేము మీకు ధృవీకరణ కోడ్‌ను పంపుతాము",
+  "phoneScreenSubtitle": "మేము మీకు ధృవీకరణను పంపుతాము code",
   "otpTitle": "OTP నమోదు చేయండి",
-  "otpSubtitle": "మీ ఫోన్‌కు 6 అంకెల కోడ్ వచ్చింది",
-  "resendCode": "కోడ్‌ను మళ్ళీ పంపండి",
-  "resendCodeIn": "{seconds} సెకన్లలో కోడ్‌ను మళ్ళీ పంపండి",
+  "otpSubtitle": "మీరు మీ ఫోన్‌లో 6 అంకెల codeని అందుకుంటారు",
+  "resendCode": "Codeని మళ్లీ పంపు",
+  "resendCodeIn": "{seconds}sలో codeని మళ్లీ పంపండి",
   "@resendCodeIn": {
     "placeholders": {
       "seconds": {
@@ -28,8 +28,8 @@
       }
     }
   },
-  "didNotReceiveCode": "కోడ్ రాలేదా?",
-  "splashTitle": "ViHi కి స్వాగతం",
+  "didNotReceiveCode": "codeని అందుకోలేదా?",
+  "splashTitle": "ViHiకి స్వాగతం",
   "splashSubtitle": "కనెక్ట్ అవ్వండి, షేర్ చేయండి, స్ఫూర్తి పొందండి",
   "getStarted": "మొదలుపెట్టండి",
   "onboardingNameTitle": "మీ పేరు ఏమిటి?",
@@ -37,13 +37,13 @@
   "firstName": "మొదటి పేరు",
   "lastName": "చివరి పేరు",
   "onboardingDobTitle": "మీ పుట్టినరోజు ఎప్పుడు?",
-  "onboardingDobSubtitle": "ViHi uses your birthday to confirm you meet the 18+ requirement and personalize your experience.",
-  "minimumAgeRequirement": "You must be at least 18 to use ViHi.",
+  "onboardingDobSubtitle": "ViHi మీ birthdayని ఉపయోగిస్తుంది, మీరు 18+ అవసరాలకు అనుగుణంగా ఉన్నారని నిర్ధారించడానికి మరియు మీ అనుభవాన్ని వ్యక్తిగతీకరించడానికి.",
+  "minimumAgeRequirement": "ViHiని ఉపయోగించడానికి మీకు కనీసం 18 ఏళ్లు ఉండాలి.",
   "selectDate": "తేదీని ఎంచుకోండి",
-  "onboardingProfileTitle": "మీ ప్రొఫైల్‌ను సెటప్ చేయండి",
-  "onboardingProfileSubtitle": "మీ ప్రొఫైల్‌ను పూర్తి చేయడానికి ఫోటో మరియు యూజర్ నేమ్‌ను జోడించండి",
+  "onboardingProfileTitle": "మీ profileని సెటప్ చేయండి",
+  "onboardingProfileSubtitle": "మీ profileని పూర్తి చేయడానికి ఫోటో మరియు వినియోగదారు పేరును జోడించండి",
   "username": "యూజర్ నేమ్",
-  "usernameAvailable": "యూజర్ నేమ్ అందుబాటులో ఉంది",
+  "usernameAvailable": "వినియోగదారు పేరు available",
   "usernameTaken": "యూజర్ నేమ్ ఇప్పటికే తీసుకోబడింది",
   "addPhoto": "ఫోటోను జోడించండి",
   "changePhoto": "ఫోటోను మార్చండి",
@@ -60,11 +60,11 @@
   "onboardingFollowSubtitle": "ప్రారంభించడానికి కొన్ని ఖాతాలను ఫాలో అవ్వండి",
   "follow": "ఫాలో అవ్వండి",
   "following": "ఫాలో అవుతున్నారు",
-  "profileTitle": "ప్రొఫైల్",
+  "profileTitle": "Profile",
   "settings": "సెట్టింగ్‌లు",
-  "gigRadius": "గిగ్ పరిధి",
-  "showOnlyNearbyGigs": "సమీప గిగ్స్ మాత్రమే చూపించు",
-  "gigRadiusPreferenceSubtitle": "త్వరగా ప్రయాణించేందుకు మీ ఉద్యోగ అన్వేషణను సమీప ప్రాంతానికి మాత్రమే పరిమితం చేస్తుంది.",
+  "gigRadius": "Gig వ్యాసార్థం",
+  "showOnlyNearbyGigs": "సమీపంలోని gigs మాత్రమే చూపు",
+  "gigRadiusPreferenceSubtitle": "వేగవంతమైన ప్రయాణం కోసం మీ ఉద్యోగాన్ని discovery తక్షణ స్థానిక ప్రాంతానికి పరిమితం చేస్తుంది.",
   "gigRadiusValue": "{value} కి.మీ",
   "@gigRadiusValue": {
     "placeholders": {
@@ -81,45 +81,45 @@
   "captionSizeMedium": "మధ్యస్థం",
   "captionSizeLarge": "పెద్దది",
   "captionSizeExtraLarge": "చాలా పెద్దది",
-  "captionPreview": "క్యాప్షన్ ప్రివ్యూ",
+  "captionPreview": "శీర్షిక preview",
   "captionsPreparingTitle": "క్యాప్షన్‌లు సిద్ధమవుతున్నాయి",
   "captionsPreparingMessage": "క్యాప్షన్‌లు సిద్ధమైన వెంటనే ఎంపికలు ఇక్కడ కనిపిస్తాయి.",
   "helpSupport": "సహాయం & మద్దతు",
   "about": "గురించి",
-  "welcomeToVihi": "ViHi కి స్వాగతం!",
+  "welcomeToVihi": "ViHiకి స్వాగతం!",
   "logout": "లాగ్ అవుట్",
   "logoutConfirmTitle": "లాగ్ అవుట్",
   "logoutConfirmMessage": "మీరు ఖచ్చితంగా లాగ్ అవుట్ చేయాలనుకుంటున్నారా?",
   "feedForYou": "మీ కోసం",
   "feedFollowing": "ఫాలో అవుతున్నారు",
-  "feedGigs": "ఉద్యోగాలు",
-  "quote": "బిడ్",
-  "errorGeneric": "ఏదో తప్పు జరిగింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "feedGigs": "Gigs",
+  "quote": "Quote",
+  "errorGeneric": "ఏదో తప్పు జరిగింది. దయచేసి again ప్రయత్నించండి.",
   "errorNetwork": "కనెక్షన్ లోపం. దయచేసి మీ ఇంటర్నెట్‌ని తనిఖీ చేయండి.",
   "offlineBannerMessage": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. కొన్ని ఫీర్లు పరిమితంగా ఉండవచ్చు.",
-  "errorInvalidOtp": "చెల్లని OTP. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "errorInvalidOtp": "చెల్లని OTP. దయచేసి again ప్రయత్నించండి.",
   "pageNotFound": "పేజీ కనుగొనబడలేదు",
   "phoneNumber": "ఫోన్ నంబర్",
   "or": "లేదా",
   "signWithGoogle": "Google తో సైన్ ఇన్ చేయండి",
-  "wrongCodeTryAgain": "తప్పుడు కోడ్, దయచేసి మళ్ళీ ప్రయత్నించండి",
+  "wrongCodeTryAgain": "తప్పు Code, దయచేసి again ప్రయత్నించండి",
   "failedToGetIdToken": "ID టోకెన్ పొందడంలో విఫలమైంది",
   "phoneNumberNotSet": "ఫోన్ నంబర్ సెట్ చేయబడలేదు",
   "blockedAccounts": "బ్లాక్ చేయబడిన ఖాతాలు",
   "unblock": "అన్‌బ్లాక్ చేయి",
-  "editProfile": "ప్రొఫైల్‌ను సవరించండి",
+  "editProfile": "సవరించు Profile",
   "fullName": "పూర్తి పేరు",
   "gender": "లింగం",
   "bioAbout": "బయో / గురించి",
   "phoneNo": "ఫోన్ నం.",
-  "gigHistory": "ఉద్యోగ చరిత్ర",
-  "quoteHistory": "బిడ్ చరిత్ర",
-  "profilePosts": "పోస్ట్‌లు",
+  "gigHistory": "Gig చరిత్ర",
+  "quoteHistory": "Quote చరిత్ర",
+  "profilePosts": "Posts",
   "profileFollowers": "ఫాలోవర్లు",
-  "profileRatings": "రేటింగ్‌లు",
-  "profileGigs": "ఉద్యోగాలు",
-  "postUploadedSuccess": "పోస్ట్ విజయవంతంగా అప్‌లోడ్ చేయబడింది!",
-  "videoFeedComingSoon": "వీడియో ఫీడ్ త్వరలో వస్తుంది",
+  "profileRatings": "Ratings",
+  "profileGigs": "Gigs",
+  "postUploadedSuccess": "Post విజయవంతంగా అప్‌లోడ్ చేయబడింది!",
+  "videoFeedComingSoon": "వీడియో Feed త్వరలో",
   "connectBackendToLoadVideos": "వీడియోలను లోడ్ చేయడానికి బ్యాకెండ్‌కు కనెక్ట్ అవ్వండి",
   "addAudio": "ఆడియోను జోడించండి",
   "royaltyFreeMusic": "రాయల్టీ లేని సంగీతం",
@@ -133,50 +133,50 @@
   "segmentAdded": "విభాగం జోడించబడింది!",
   "audioRemoved": "ఆడియో తీసివేయబడింది",
   "exportError": "ఎగుమతి లోపం",
-  "failedToRenderVideo": "వీడియోను రెండర్ చేయడంలో విఫలమైంది",
+  "failedToRenderVideo": "Faiవీడియోను రెండర్ చేయడానికి దారితీసింది",
   "processingVideo": "వీడియో ప్రాసెస్ చేయబడుతోంది...",
   "exporting": "ఎగుమతి అవుతోంది...",
-  "failedToDownloadMusic": "సంగీతాన్ని డౌన్‌లోడ్ చేయడంలో విఫలమైంది. మళ్ళీ ప్రయత్నించండి.",
+  "failedToDownloadMusic": "Fai సంగీతాన్ని డౌన్‌లోడ్ చేయడానికి దారితీసింది. again ప్రయత్నించండి.",
   "libraryMusicApplied": "లైబ్రరీ సంగీతం వర్తింపజేయబడింది",
   "camera": "కెమెరా",
   "gallery": "గ్యాలరీ",
   "cameraAccess": "కెమెరా యాక్సెస్",
   "photoLibraryAccess": "ఫోటో లైబ్రరీ యాక్సెస్",
-  "cameraAccessMessage": "ViHi uses your camera so you can take a profile photo when you choose. This helps others recognize you.",
-  "photoLibraryAccessMessage": "ViHi uses your photo library so you can choose a profile photo when you choose. This helps others recognize you.",
+  "cameraAccessMessage": "ViHi మీ కెమెరాను ఉపయోగిస్తుంది కాబట్టి మీరు ఎంచుకున్నప్పుడు profile ఫోటో తీయవచ్చు. ఇది ఇతరులు మిమ్మల్ని గుర్తించడంలో సహాయపడుతుంది.",
+  "photoLibraryAccessMessage": "ViHi మీ ఫోటో లైబ్రరీని ఉపయోగిస్తుంది కాబట్టి మీరు ఎంచుకున్నప్పుడు profile ఫోటోను ఎంచుకోవచ్చు. ఇది ఇతరులు మిమ్మల్ని గుర్తించడంలో సహాయపడుతుంది.",
   "openSettings": "సెట్టింగ్‌లను తెరవండి",
   "cameraDisabled": "కెమెరా నిలిపివేయబడింది",
   "photosDisabled": "ఫోటోలు నిలిపివేయబడ్డాయి",
-  "cameraDisabledMessage": "కెమెరా యాక్సెస్ నిలిపివేయబడింది. ఫోటోలు తీయడానికి దయచేసి సెట్టింగ్‌లలో దాన్ని ప్రారంభించండి.",
-  "photosDisabledMessage": "ఫోటో లైబ్రరీ యాక్సెస్ నిలిపివేయబడింది. ఫోటోలను ఎంచుకోవడానికి దయచేసి సెట్టింగ్‌లలో దాన్ని ప్రారంభించండి.",
+  "cameraDisabledMessage": "కెమెరా యాక్సెస్ నిలిపివేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం కెమెరాను అనుమతించండి, ఆపై ఫోటోలు తీయడానికి ఇక్కడికి తిరిగి వెళ్లండి.",
+  "photosDisabledMessage": "ఫోటో లైబ్రరీ యాక్సెస్ నిలిపివేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం ఫోటోలను అనుమతించండి, ఆపై ఫోటోలను ఎంచుకోవడానికి ఇక్కడకు తిరిగి రండి.",
   "deny": "తిరస్కరించు",
   "ok": "సరే",
   "inbox": "ఇన్‌బాక్స్",
   "searchInbox": "ఇన్‌బాక్స్‌లో వెతకండి...",
   "inboxFilterAll": "అన్నీ",
   "inboxFilterUnread": "చదవనివి",
-  "inboxFilterGigs": "గిగ్స్",
-  "typeAMessage": "సందేశాన్ని టైప్ చేయండి...",
-  "messages": "సందేశాలు",
-  "noChatsYet": "ఇంకా చాట్‌లు లేవు",
+  "inboxFilterGigs": "Gigs",
+  "typeAMessage": "message టైప్ చేయండి...",
+  "messages": "Messages",
+  "noChatsYet": "ఇంకా chatలు లేవు",
   "noChatsDescription": "మీరు ఎవరితోనైనా కనెక్ట్ అయినప్పుడు, మీ సంభాషణలు ఇక్కడ కనిపిస్తాయి.",
   "accept": "అంగీకరించు",
   "reject": "తిరస్కరించండి",
   "decline": "తిరస్కరించు",
   "connectionRequest": "కనెక్షన్ అభ్యర్థన",
-  "viewProfile": "ప్రొఫైల్ చూడండి",
+  "viewProfile": "Profileని వీక్షించండి",
   "hired": "హైర్ చేయబడ్డారు",
   "confirmHiring": "నియామకాన్ని ధృవీకరించండి",
   "confirmHiringTitle": "మీరు హైర్ చేయబోతున్నారు",
-  "addPost": "పోస్ట్‌ను జోడించండి",
-  "newPost": "కొత్త పోస్ట్",
-  "createGigPost": "ఉద్యోగ పోస్ట్‌ను సృష్టించండి",
+  "addPost": "Postని జోడించండి",
+  "newPost": "కొత్త Post",
+  "createGigPost": "Gig Postని సృష్టించండి",
   "selectMedia": "మీడియాను ఎంచుకోండి",
   "nextStep": "తదుపరి",
   "alerts": "అలర్ట్‌లు",
   "noNotifications": "ఇంకా నోటిఫికేషన్‌లు లేవు",
   "noNotificationsDescription": "మీకు నోటిఫికేషన్‌లు వచ్చినప్పుడు, అవి ఇక్కడ కనిపిస్తాయి.",
-  "ratingsAndReviews": "రేటింగ్‌లు & సమీక్షలు",
+  "ratingsAndReviews": "Ratings & Reviews",
   "notificationSettings": "నోటిఫికేషన్ సెట్టింగ్‌లు",
   "language": "భాష",
   "locationSettings": "స్థాన సెట్టింగ్‌లు",
@@ -186,7 +186,7 @@
   "account": "ఖాతా",
   "preferences": "ప్రాధాన్యతలు",
   "support": "మద్దతు",
-  "continueToChat": "చాట్‌ను కొనసాగించండి",
+  "continueToChat": "chatకి కొనసాగండి",
   "youAreHired": "మీరు హైర్ చేయబడ్డారు!",
   "hiredExclamation": "హైర్ చేయబడ్డారు!",
   "youHaveBeenHiredBy": "మీరు {name} ద్వారా హైర్ చేయబడ్డారు!\nపని ప్రారంభించడానికి ఇది సమయం.",
@@ -216,14 +216,15 @@
     }
   },
   "notificationsDisabled": "నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి",
-  "notificationsDisabledMessage": "నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి. అప్‌డేట్‌లను పొందడానికి దయచేసి సెట్టింగ్‌లలో వాటిని ప్రారంభించండి.",
+  "notificationsDisabledMessage": "నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి. సెట్టింగ్‌లను తెరిచి, ViHi కోసం నోటిఫికేషన్‌లను అనుమతించండి, ఆపై నవీకరణలను స్వీకరించడానికి ఇక్కడకు తిరిగి వెళ్లండి.",
+  "notificationsDisabledInlineMessage": "సందేశాలు, కోట్‌లు మరియు కార్యకలాప అప్‌డేట్‌ల కోసం వాటిని ఆన్ చేయండి.",
   "locationDisabled": "స్థానం నిలిపివేయబడింది",
-  "locationDisabledMessage": "స్థాన యాక్సెస్ నిలిపివేయబడింది. ఈ ఫీచర్‌ని ఉపయోగించడానికి దయచేసి సెట్టింగ్‌లలో దాన్ని ప్రారంభించండి.",
+  "locationDisabledMessage": "స్థాన యాక్సెస్ నిలిపివేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం స్థానాన్ని అనుమతించండి, ఆపై ఈ లక్షణాన్ని ఉపయోగించడానికి ఇక్కడికి తిరిగి వెళ్లండి.",
   "reportUser": "యూజర్‌ని నివేదించండి",
   "reportUserMessage": "దయచేసి ఈ యూజర్‌ని నివేదించడానికి కారణాన్ని ఎంచుకోండి.",
   "report": "నివేదించు",
   "reportWhyTitle": "మీరు ఈ ఖాతాను ఎందుకు నివేదిస్తున్నారు?",
-  "reportWhySubtitle": "మీ నివేదిక అజ్ఞాతంగా ఉంటుంది; ప్రమాద సందర్భంలో స్థానిక ఎమర్జెన్సీ సేవలను సంప్రదించండి.",
+  "reportWhySubtitle": "మీ నివేదిక అనామకంగా ఉంది మరియు ViHiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.",
   "reportReasonFake": "నకిలీ లేదా ఎవరినైనా అనుకరించడం",
   "reportReasonScam": "మోసం లేదా వంచనా కార్యకలాపం",
   "reportReasonMisleading": "దారి తప్పించే సేవా ప్రదాత సమాచారం",
@@ -234,7 +235,7 @@
   "reportReasonOther": "ఇతర",
   "reportOtherPlaceholder": "మీ నివేదిక కారణం ఇక్కడ రాయండి.",
   "reportThanksTitle": "మీ అభిప్రాయానికి ధన్యవాదాలు",
-  "reportThanksMessage": "ViHiను సురక్షితంగా ఉంచడంలో సహాయం చేసినందుకు ధన్యవాదాలు. మా టీమ్ ఈ నివేదికను సమీక్షించి, అవసరమైతే తగిన చర్య తీసుకుంటుంది.",
+  "reportThanksMessage": "మాకు తెలియజేసినందుకు ధన్యవాదాలు. మా బృందం దీన్ని త్వరలో review చేస్తుంది. మీ నివేదిక గోప్యంగా ఉంది.",
   "blockUsername": "బ్లాక్ చేయి {username}",
   "@blockUsername": {
     "placeholders": {
@@ -244,15 +245,15 @@
     }
   },
   "blockUser": "యూజర్‌ని బ్లాక్ చేయి",
-  "blockUserMessage": "మీరు ఖచ్చితంగా ఈ యూజర్‌ని బ్లాక్ చేయాలనుకుంటున్నారా? ఇకపై మీరు వారి నుండి సందేశాలను అందుకోలేరు.",
+  "blockUserMessage": "మీరు ఖచ్చితంగా ఈ వినియోగదారుని బ్లాక్ చేయాలనుకుంటున్నారా? మీరు ఇకపై వారి నుండి messagesని అందుకోలేరు.",
   "block": "బ్లాక్ చేయి",
-  "shareProfile": "ప్రొఫైల్ షేర్ చేయండి",
-  "tapAgainToExit": "నిష్క్రమించడానికి మళ్ళీ ట్యాప్ చేయండి",
+  "shareProfile": "భాగస్వామ్యం చేయండి profile",
+  "tapAgainToExit": "నిష్క్రమించడానికి again నొక్కండి",
   "stopExportTitle": "ఎగుమతిని ఆపాలా?",
-  "backToEditorExportMessage": "మీరు ఎడిటర్‌కి తిరిగి వెళితే, ప్రస్తుత ఎగుమతి ఆగిపోతుంది మరియు మీరు మళ్ళీ ఎగుమతి చేయాల్సి ఉంటుంది. తిరిగి వెళ్ళాలా?",
-  "backExportGoBackMessage": "మీరు వెనక్కి వెళ్తే, ఎగుమతి ఆగిపోతుంది మరియు మీరు మళ్ళీ ఎగుమతి చేయాల్సి ఉంటుంది. కొనసాగించాలా?",
+  "backToEditorExportMessage": "మీరు ఎడిటర్‌కి తిరిగి వెళితే, ప్రస్తుత ఎగుమతి నిలిపివేయబడుతుంది మరియు మీరు again ఎగుమతి చేయాలి. వెనక్కి వెళ్లాలా?",
+  "backExportGoBackMessage": "మీరు వెనక్కి వెళితే, ఎగుమతి నిలిపివేయబడుతుంది మరియు మీరు againని ఎగుమతి చేయాలి. కొనసాగించాలా?",
   "goBack": "వెనక్కి వెళ్ళు",
-  "stay": "ఉండండి",
+  "stay": "ఉండు",
   "select": "ఎంచుకోండి",
   "mediaPickerRecents": "ఇటీవలివి",
   "mediaPickerPhotos": "ఫోటోలు",
@@ -264,50 +265,50 @@
   "updateReadyMessage": "తాజా మార్పులను వర్తింపజేయడానికి ఇప్పుడే పునఃప్రారంభించండి.",
   "restartNow": "ఇప్పుడే పునఃప్రారంభించండి",
   "remindMeIn5Min": "5 నిమిషాల తర్వాత గుర్తు చేయండి",
-  "updateAvailableTitle": "అప్‌డేట్ అందుబాటులో ఉంది",
-  "updateAvailableMessage": "ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది. తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి.",
+  "updateAvailableTitle": "availableని నవీకరించండి",
+  "updateAvailableMessage": "కొత్త వెర్షన్ Play Storeలో available. తాజా ఫీచర్‌లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి.",
   "update": "అప్‌డేట్ చేయండి",
   "appUpdate": "యాప్ అప్‌డేట్",
-  "appStore": "యాప్ స్టోర్",
-  "playStore": "ప్లే స్టోర్",
+  "appStore": "App Store",
+  "playStore": "Play Store",
   "shorebird": "షోర్‌బర్డ్",
   "appUpdateInstalledVersion": "ప్రస్తుత వెర్షన్",
-  "appUpdateCheckAgain": "మళ్లీ తనిఖీ చేయండి",
-  "appUpdateCheckAgainCountdown": "{seconds} సెకండ్లలో మళ్లీ తనిఖీ చేయండి",
+  "appUpdateCheckAgain": "againని తనిఖీ చేయండి",
+  "appUpdateCheckAgainCountdown": "{seconds}sలో againని తనిఖీ చేయండి",
   "appUpdateStatusNotChecked": "ఇంకా తనిఖీ చేయలేదు",
-  "appUpdateStatusUnsupported": "అందుబాటులో లేదు",
+  "appUpdateStatusUnsupported": "Unavailable",
   "appUpdateStatusChecking": "అప్‌డేట్ల కోసం తనిఖీ చేస్తున్నారు...",
   "appUpdateStatusUpToDate": "తాజా వెర్షన్‌లో ఉంది",
-  "appUpdateStatusAvailable": "అప్‌డేట్ అందుబాటులో ఉంది",
+  "appUpdateStatusAvailable": "availableని నవీకరించండి",
   "appUpdateStatusInProgress": "అప్‌డేట్ కొనసాగుతోంది",
   "appUpdateStatusDownloaded": "పూర్తి చేయడానికి సిద్ధంగా ఉంది",
-  "appUpdateStatusOpenStore": "ప్లే స్టోర్‌లో తెరవండి",
+  "appUpdateStatusOpenStore": "Play Storeలో తెరవండి",
   "appUpdateStatusError": "ఇప్పుడే తనిఖీ చేయలేకపోయాము",
   "appUpdateDownloadUpdate": "ఇప్పుడే అప్‌డేట్ చేయండి",
   "appUpdateRestartToInstall": "పూర్తి చేయడానికి పునఃప్రారంభించండి",
-  "appUpdateOpenPlayStore": "ప్లే స్టోర్ తెరవండి",
+  "appUpdateOpenPlayStore": "Play Store తెరవండి",
   "appUpdateDownloadPatch": "ఇప్పుడే అప్‌డేట్ చేయండి",
-  "appUpdateShorebirdOutdated": "ప్యాచ్ అందుబాటులో ఉంది",
+  "appUpdateShorebirdOutdated": "ప్యాచ్ available",
   "appUpdateShorebirdRestartRequired": "పునఃప్రారంభం అవసరం",
-  "appUpdateShorebirdUnavailable": "ఈ బిల్డ్‌లో అందుబాటులో లేదు",
-  "appUpdateShorebirdBlockedByPlayStore": "ప్లే స్టోర్ అప్‌డేట్‌కు ప్రాధాన్యం ఉంటుంది",
-  "appUpdateIosTitle": "అప్‌డేట్లు యాప్ స్టోర్ ద్వారా వస్తాయి",
-  "appUpdateIosPlaceholder": "iPhone‌లో కొత్త వెర్షన్‌లను ఇన్‌స్టాల్ చేయడానికి యాప్ స్టోర్‌ను ఉపయోగించండి. ఇప్పటికే డౌన్‌లోడ్ చేసిన అప్‌డేట్‌ను పూర్తి చేయడానికి పునఃప్రారంభం అవసరమైతే, దాన్ని ఇక్కడి నుంచి పూర్తి చేయవచ్చు.",
-  "appUpdateCheckingMessage": "మీ యాప్‌కు కొత్త వెర్షన్ అందుబాటులో ఉందో లేదో మేము తనిఖీ చేస్తున్నాం.",
-  "appUpdateUpToDateMessage": "మీ వద్ద ఇప్పటికే యాప్ యొక్క తాజా అందుబాటులో ఉన్న వెర్షన్ ఉంది.",
+  "appUpdateShorebirdUnavailable": "ఈ బిల్డ్‌లో Unavailable",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store నవీకరణ ప్రాధాన్యతనిస్తుంది",
+  "appUpdateIosTitle": "నవీకరణలు App Store ద్వారా వస్తాయి",
+  "appUpdateIosPlaceholder": "iPhoneలో App Store నుండి కొత్త వెర్షన్‌లను ఇన్‌స్టాల్ చేయండి. ఇప్పటికే డౌన్‌లోడ్ చేయబడిన నవీకరణకు పునఃప్రారంభం కావాలంటే, మీరు దాన్ని ఇక్కడ పూర్తి చేయవచ్చు.",
+  "appUpdateCheckingMessage": "మేము మీ యాప్ కోసం సరికొత్త సంస్కరణ available ఉందో లేదో తనిఖీ చేస్తున్నాము.",
+  "appUpdateUpToDateMessage": "మీరు ఇప్పటికే యాప్ యొక్క తాజా available వెర్షన్‌ని కలిగి ఉన్నారు.",
   "appUpdateAvailableMessageSimple": "యాప్ యొక్క కొత్త వెర్షన్ సిద్ధంగా ఉంది. అన్నీ తాజాగా ఉండేందుకు ఇప్పుడే అప్‌డేట్ చేయండి.",
   "appUpdateInProgressMessage": "మీ అప్‌డేట్ సిద్ధమవుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.",
   "appUpdateReadyMessage": "అప్‌డేట్ డౌన్‌లోడ్ అయింది. ఇన్‌స్టాలేషన్ పూర్తిచేయడానికి యాప్‌ను పునఃప్రారంభించండి.",
-  "appUpdateOpenStoreMessage": "ప్లే స్టోర్ నుండి యాప్ యొక్క తాజా వెర్షన్‌ను పొందండి.",
-  "appUpdateUnsupportedBuildTitle": "ఈ బిల్డ్‌లో అప్‌డేట్లు అందుబాటులో లేవు",
-  "appUpdateUnsupportedBuildMessage": "ఇక్కడ అప్‌డేట్లు పొందడానికి ఈ పరికరంలో యాప్ యొక్క ప్లే స్టోర్ వెర్షన్‌ను ఇన్‌స్టాల్ చేయండి.",
-  "appUpdateErrorMessage": "ఇప్పుడే అప్‌డేట్ తనిఖీని పూర్తి చేయలేకపోయాము. దయచేసి కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+  "appUpdateOpenStoreMessage": "Play Store నుండి తాజా సంస్కరణను పొందండి.",
+  "appUpdateUnsupportedBuildTitle": "ఈ బిల్డ్‌లో అప్‌డేట్‌లు available కాదు",
+  "appUpdateUnsupportedBuildMessage": "ఇక్కడ అప్‌డేట్‌లను స్వీకరించడానికి ఈ పరికరంలో యాప్ యొక్క Play Store వెర్షన్‌ని ఇన్‌స్టాల్ చేయండి.",
+  "appUpdateErrorMessage": "మేము ప్రస్తుతం నవీకరణ తనిఖీని పూర్తి చేయలేకపోయాము. దయచేసి ఒక క్షణంలో again ప్రయత్నించండి.",
   "appUpdateCurrentPatch": "ప్రస్తుత ప్యాచ్: {number}",
   "appUpdateNextPatch": "డౌన్‌లోడ్ చేసిన ప్యాచ్: {number}",
-  "appUpdateAvailableVersionCode": "అందుబాటులో ఉన్న వెర్షన్ కోడ్: {code}",
-  "appUpdateStalenessDays": "{days} రోజులుగా అందుబాటులో ఉంది",
-  "profileTabGigsPosted": "ప్రచురించిన పనులు",
-  "profileTabGigsDone": "పూర్తి చేసిన పనులు",
+  "appUpdateAvailableVersionCode": "Available వెర్షన్ code: {code}",
+  "appUpdateStalenessDays": "Available {days} రోజు(లు)",
+  "profileTabGigsPosted": "Gigs Posted",
+  "profileTabGigsDone": "Gigs పూర్తయింది",
   "profileTabSaved": "సేవ్ చేసినవి",
   "genderMale": "పురుషుడు",
   "genderFemale": "స్త్రీ",
@@ -327,18 +328,18 @@
   "shareWith": "ఇతరులతో షేర్ చేయండి",
   "whatsapp": "WhatsApp",
   "whatsappStatus": "WhatsApp స్థితి",
-  "snapchat": "Snapchat",
+  "snapchat": "స్నాప్chat",
   "copyLink": "లింక్ కాపీ చేయండి",
   "share": "షేర్ చేయండి",
   "send": "పంపండి",
   "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
   "gigRibbonView": "చూడండి",
   "gigDetailsUrgent": "అత్యవసరం",
-  "gigDetailsGigCompleted": "ఉద్యోగం పూర్తయింది",
-  "gigDetailsGigInProgress": "ఉద్యోగం జరుగుతోంది",
+  "gigDetailsGigCompleted": "Gig పూర్తయింది",
+  "gigDetailsGigInProgress": "Gig ప్రోగ్రెస్‌లో ఉంది",
   "gigDetailsEngineerArriving": "ఇంజనీర్ రావడం",
-  "gigDetailsGigStartPending": "ఉద్యోగం ప్రారంభానికి వేచి ఉంది",
-  "gigDetailsCancelGig": "ఉద్యోగం రద్దు చేయండి",
+  "gigDetailsGigStartPending": "Gig పెండింగ్‌లో ప్రారంభించండి",
+  "gigDetailsCancelGig": "రద్దు చేయి Gig",
   "gigDetailsReject": "తిరస్కరించండి",
   "gigDetailsStart": "ప్రారంభించండి",
   "gigDetailsHire": "నియమించండి",
@@ -346,7 +347,7 @@
   "gigHistoryAll": "అన్నీ",
   "gigHistoryThisMonth": "ఈ నెల",
   "gigHistoryCompleted": "పూర్తయింది",
-  "gigHistoryEmpty": "ఇంకా ఏ పనులు లేవు.",
+  "gigHistoryEmpty": "ఇంకా gigs లేదు.",
   "quoteHistoryAll": "అన్నీ",
   "quoteHistoryHired": "ఉద్యోగంలో తీసుకున్నారు",
   "quoteHistoryPending": "పెండింగ్‌లో",
@@ -355,10 +356,10 @@
   "notificationsPauseAllTitle": "అన్నింటినీ నిలిపివేయి",
   "notificationsPauseAllSubtitle": "అన్ని నోటిఫికేషన్లను తాత్కాలికంగా నిలిపివేయి",
   "notificationsSystemAlerts": "సిస్టమ్ అలర్ట్లు",
-  "notificationsNewGigPostings": "క్రొత్త ఉద్యోగ ప్రకటనలు",
-  "notificationsQuoteStatusUpdates": "బిడ్ స్థితి అప్‌డేట్లు",
-  "notificationsMessagesSection": "సందేశాలు",
-  "notificationsDirectMessages": "ప్రత్యక్ష సందేశాలు",
+  "notificationsNewGigPostings": "కొత్త Gig Postings",
+  "notificationsQuoteStatusUpdates": "Quote స్థితి నవీకరణలు",
+  "notificationsMessagesSection": "Messages",
+  "notificationsDirectMessages": "డైరెక్ట్ Messages",
   "notificationsComments": "వ్యాఖ్యలు",
   "notificationsMentions": "మెన్షన్లు",
   "notificationsPromotionSection": "ప్రచారం",
@@ -366,74 +367,90 @@
   "notificationsNewsletter": "న్యూస్లెటర్",
   "contactSupportIntro": "క్రింద మమ్మల్ని సంప్రదించండి లేదా సమస్యను రిపోర్ట్ చేయండి. మా బృందం వీలైనంత త్వరగా మిమ్మల్ని సంప్రదిస్తుంది.",
   "contactSupportSectionCustomerSupport": "కస్టమర్ సపోర్ట్",
-  "contactSupportEmailLabel": "ఈమెయిల్ చిరునామా",
+  "contactSupportEmailLabel": "Email చిరునామా",
   "contactSupportEmailValue": "hello@neosenth.com",
-  "contactSupportReportProblemSubtitle": "ఇక్కడ ఏదైనా సమస్య లేదా సాంకేతిక ఫిర్యాదును సమర్పించండి",
+  "contactSupportReportProblemSubtitle": "సమస్యను లేదా సాంకేతిక complaintని ఇక్కడ సమర్పించండి",
   "helpSupportSectionContactUs": "మాతో సంప్రదించండి",
   "helpSupportSectionFaq": "తరచుగా అడిగే ప్రశ్నలు",
   "helpSupportContactSupportButton": "సపోర్ట్‌ను సంప్రదించండి",
-  "helpSupportFaqQ1": "ఉద్యోగాన్ని ఎలా పోస్ట్ చేయాలి?",
-  "helpSupportFaqA1": "ఫీడ్ ట్యాబ్‌కి వెళ్లి + బటన్‌ను ట్యాప్ చేయండి, లేదా ఉద్యోగాల విభాగం తెరిచి \"ఉద్యోగాన్ని పోస్ట్ చేయండి\" అనే ఎంపికను ట్యాప్ చేయండి. వివరాలు పూరించి ప్రచురించండి.",
+  "helpSupportFaqQ1": "gig ఎలా post చేయాలి?",
+  "helpSupportFaqA1": "Feed ట్యాబ్‌కి వెళ్లి + బటన్‌ను నొక్కండి, లేదా Gigs విభాగాన్ని తెరిచి \"Post a gig\"ని నొక్కండి. వివరాలు పూరించి ప్రచురించండి.",
   "helpSupportFaqQ2": "ఏ పేమెంట్ పద్ధతులు సపోర్ట్ చేస్తారు?",
   "helpSupportFaqA2": "మేము కార్డ్, UPI మరియు డిజిటల్ వాలెట్ ద్వారా చెల్లింపులను అంగీకరిస్తాము. సెట్టింగ్‌ల నుండి చెల్లింపు పద్ధతులను జోడించవచ్చు లేదా మార్చవచ్చు.",
   "helpSupportFaqQ3": "నా అకౌంట్ను ఎలా వెరిఫై చేయాలి?",
-  "helpSupportFaqA3": "మీ ప్రొఫైల్ పూర్తి చేసి మొబైల్ నంబర్ జోడించండి. గుర్తింపును నిర్ధారించడానికి మేము OTP లేదా లింక్ పంపవచ్చు.",
+  "helpSupportFaqA3": "మీ profileని పూర్తి చేసి, ఫోన్ నంబర్‌ను జోడించండి. మేము మీ గుర్తింపును ధృవీకరించడానికి ధృవీకరణ code లేదా లింక్‌ని పంపవచ్చు.",
   "helpSupportFaqQ4": "నేను హైర్ చేసిన సేవను రద్దు చేయవచ్చా?",
-  "helpSupportFaqA4": "అవును. పని ప్రారంభానికి ముందు సంబంధిత ఉద్యోగం లేదా బిడ్ వివరాలు తెరిచి \"Cancel\" ను ఎంచుకోండి. రిఫండ్‌లు మా రద్దు విధానానికి అనుగుణంగా ఉంటాయి.",
+  "helpSupportFaqA4": "అవును. పని ప్రారంభించే ముందు gig లేదా quote details తెరిచి, \"రద్దు చేయి\"ని ఉపయోగించండి. రీఫండ్‌లు మా రద్దు విధానాన్ని అనుసరిస్తాయి.",
   "reportProblemIssueTitleLabel": "ఇష్యూ టైటిల్",
-  "reportProblemIssueTitleHint": "ఉదా: జాబ్ వీడియో అప్‌లోడ్ కావడం లేదు",
+  "reportProblemIssueTitleHint": "ఉదా. gig వీడియోను అప్‌లోడ్ చేయడం సాధ్యపడలేదు",
   "reportProblemDescriptionLabel": "వివరణ",
   "reportProblemDescriptionHint": "మీ సమస్యను ఇక్కడ వివరించండి",
   "reportProblemSupportingText": "సపోర్టింగ్ టెక్స్ట్",
   "reportProblemUploadProofLabel": "ప్రూఫ్ అప్లోడ్ చేయండి",
   "reportProblemUploadButtonTitle": "ఇమేజ్‌లు లేదా వీడియోలు జోడించండి",
+  "reportProblemUploadMoreButtonTitle": "మరిన్ని చిత్రాలు లేదా వీడియోలను జోడించండి",
+  "reportProblemAttachmentsSelected": "{current}/{max} ఎంపికయ్యాయి",
+  "@reportProblemAttachmentsSelected": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "max": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reportProblemVideoAttachment": "వీడియో అటాచ్‌మెంట్",
+  "reportProblemImageAttachment": "చిత్ర అటాచ్‌మెంట్",
   "reportProblemUploadButtonSubtitle": "గరిష్టం 3 ఫైళ్లు (ప్రతి ఒక్కటి 100MB లోపు)",
   "reportProblemSubmitButton": "సబ్మిట్",
   "gigDetailsAccept": "అంగీకరించు",
-  "gigQuoteUnavailable": "బిడ్ (అందుబాటులో లేదు)",
-  "gigViewQuote": "బిడ్ చూడండి",
-  "gigQuoteAction": "బిడ్",
+  "gigQuoteUnavailable": "QUOTE (Unavailable)",
+  "gigViewQuote": "VIEW QUOTE",
+  "gigQuoteAction": "QUOTE",
   "selectedDate": "ఎంచుకున్న తేదీ",
-  "myQuotesTitle": "నా బిడ్లు",
+  "myQuotesTitle": "నా Quotes",
   "quotesFilterAll": "అన్నీ",
   "quotesFilterHired": "నియమించబడ్డారు",
   "quotesFilterPending": "పెండింగ్",
   "quotesFilterRejected": "తిరస్కరించబడింది",
-  "quotesNoQuotes": "ఇంకా బిడ్లు లేవు.",
-  "quotesCancelConfirmTitle": "ఈ బిడ్‌ను రద్దు చేయాలా?",
-  "quotesCancelConfirmMessage": "మీరు ఖచ్చితంగా ఈ బిడ్‌ను రద్దు చేయాలనుకుంటున్నారా? ఈ చర్యను వెనక్కి తీసుకోలేము.",
-  "quotesKeepQuote": "బిడ్‌ను ఉంచండి",
+  "quotesNoQuotes": "ఇంకా quotes లేదు.",
+  "quotesCancelConfirmTitle": "దీన్ని Quote రద్దు చేయాలా?",
+  "quotesCancelConfirmMessage": "మీరు దీన్ని ఖచ్చితంగా రద్దు చేయాలనుకుంటున్నారా quote? ఈ చర్య రద్దు చేయబడదు.",
+  "quotesKeepQuote": "Quote ఉంచండి",
   "quotesConfirmCancel": "రద్దును ధృవీకరించండి",
-  "quotesCancelSuccess": "బిడ్ విజయవంతంగా రద్దు చేయబడింది",
-  "quotesCancelError": "బిడ్ రద్దు చేయడం విఫలమైంది",
-  "quotesViewDetails": "వివరాలను చూడండి",
+  "quotesCancelSuccess": "Quote విజయవంతంగా రద్దు చేయబడింది",
+  "quotesCancelError": "Faiరద్దు చేయడానికి దారితీసింది quote",
+  "quotesViewDetails": "Details వీక్షించండి",
   "quotesCancelling": "రద్దు అవుతోంది...",
-  "quotesCancelQuote": "బిడ్‌ను రద్దు చేయండి",
+  "quotesCancelQuote": "రద్దు చేయి Quote",
   "quotesStatusPending": "పెండింగ్",
   "quotesStatusAccepted": "ఆమోదించబడింది",
   "quotesStatusRejected": "తిరస్కరించబడింది",
   "quotesStatusWithdrawn": "ఉపసంహరించబడింది",
   "quotesStatusHired": "నియమించబడ్డారు",
-  "gigDetailTitle": "ఉద్యోగం",
-  "quotesSectionTitle": "బిడ్లు",
-  "couldNotLoadQuotes": "బిడ్లు లోడ్ కాలేదు",
-  "quoteAcceptedMessage": "బిడ్ అంగీకరించబడింది",
-  "quoteRejectedMessage": "బిడ్ తిరస్కరించబడింది",
-  "failedToAcceptQuote": "బిడ్ అంగీకరించడంలో విఫలం",
-  "failedToRejectQuote": "బిడ్ తిరస్కరించడంలో విఫలం",
-  "hiredSuccessMessage": "నియమించబడ్డారు! మీరు సంభాషణలో చాట్ చేయవచ్చు.",
-  "failedToHire": "నియమించడంలో విఫలం",
-  "quoterLabel": "బిడ్డర్",
-  "chatAction": "చాట్",
+  "gigDetailTitle": "Gig",
+  "quotesSectionTitle": "Quotes",
+  "couldNotLoadQuotes": "quotes లోడ్ చేయడం సాధ్యపడలేదు",
+  "quoteAcceptedMessage": "Quote ఆమోదించబడింది",
+  "quoteRejectedMessage": "Quote తిరస్కరించబడింది",
+  "failedToAcceptQuote": "Fai ఆమోదించడానికి దారితీసింది quote",
+  "failedToRejectQuote": "Faiతిరస్కరణకు దారితీసింది quote",
+  "hiredSuccessMessage": "నియామకం! మీరు సంభాషణలో chat చేయవచ్చు.",
+  "failedToHire": "Fai అద్దెకు తీసుకున్నారు",
+  "quoterLabel": "Quoter",
+  "chatAction": "Chat",
   "quotesStatusUnknown": "తెలియదు",
-  "quoteDetailsYourAmount": "మీ బిడ్ మొత్తం",
-  "quoteDetailsGigDescription": "పని వివరణ",
+  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
+  "quoteDetailsGigDescription": "GIG DESCRIPTION",
   "quoteDetailsSubmittedAt": "{time} క్రితం సమర్పించబడింది",
   "quoteDetailsEmployer": "యజమాని",
-  "quoteDetailsRejectedMessage": "ఈ బిడ్ ఎంపిక చేయబడలేదు. ఇతర పనులను అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
-  "quoteDetailsChatWithClient": "క్లయింట్‌తో చాట్ చేయండి",
-  "gigNotFound": "ఉద్యోగం కనుగొనబడలేదు",
-  "gigQuoteCount": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
+  "quoteDetailsRejectedMessage": "ఈ quote ఎంచుకోబడలేదు. ఇతర gigsని అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
+  "quoteDetailsChatWithClient": "క్లయింట్‌తో Chat",
+  "gigNotFound": "Gig కనుగొనబడలేదు",
+  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@gigQuoteCount": {
     "placeholders": {
       "count": {
@@ -441,9 +458,9 @@
       }
     }
   },
-  "gigPostedByYou": "మీరు ఈ ఉద్యోగాన్ని పోస్ట్ చేసారు. ఉద్యోగ వివరాల నుండి బిడ్‌లను చూడండి.",
-  "gigQuotedingClosed": "ఈ ఉద్యోగానికి బిడ్డింగ్ ముగిసింది.",
-  "quotesLeftToday": "ఈ రోజు మిగిలి ఉన్న బిడ్‌లు: {count}",
+  "gigPostedByYou": "మీరు post దీన్ని gig చేసారు. gig detail నుండి quotesని వీక్షించండి.",
+  "gigQuotedingClosed": "దీని కోసం Quoteding మూసివేయబడింది gig.",
+  "quotesLeftToday": "ఈరోజు Quotes మిగిలి ఉంది: {count}",
   "@quotesLeftToday": {
     "placeholders": {
       "count": {
@@ -451,17 +468,17 @@
       }
     }
   },
-  "noQuotesLeftToday": "ఈ రోజు మీకు బిడ్‌లేవీ మిగిలి లేవు. రేపు మళ్ళీ ప్రయత్నించండి.",
+  "noQuotesLeftToday": "ఈరోజు మీకు quotes ఏదీ లేదు. రేపు again ప్రయత్నించండి.",
   "quoteAmountLabel": "మొత్తం (INR)",
   "quotePitchLabel": "పిచ్ (ఐచ్ఛికం)",
-  "submitQuoteAction": "బిడ్ సమర్పించండి",
+  "submitQuoteAction": "quote సమర్పించండి",
   "enterValidAmount": "చెల్లుబాటు అయ్యే మొత్తాన్ని నమోదు చేయండి",
   "pitchTooLong": "పిచ్ చాలా పొడవుగా ఉంది",
-  "quoteQueuedOffline": "ఆన్‌లైన్‌లోకి వచ్చినప్పుడు బిడ్ ఉంచబడుతుంది",
-  "quotePlacedSuccess": "బిడ్ విజయవంతంగా ఉంచబడింది",
-  "quoteSourceUnavailable": "మూల వీడియో అందుబాటులో లేదు. ఈ ఉద్యోగం ఇకపై బిడ్‌లను అంగీకరించదు.",
-  "quotePlaceError": "బిడ్ ఉంచడంలో విఫలమైంది",
-  "quotesQuotaUnavailable": "కోటా అందుబాటులో లేదు",
+  "quoteQueuedOffline": "ఆన్‌లైన్‌లో ఉన్నప్పుడు Quote ఉంచబడుతుంది",
+  "quotePlacedSuccess": "Quote విజయవంతంగా ఉంచబడింది",
+  "quoteSourceUnavailable": "మూల వీడియో unavailable. ఈ gig ఇకపై quotesని ఆమోదించదు.",
+  "quotePlaceError": "Faiస్థానానికి quote దారితీసింది",
+  "quotesQuotaUnavailable": "కోటా unavailable",
   "quotesTimeJustNow": "ఇప్పుడే",
   "quotesTimeMinsAgo": "{minutes} నిమిషాల క్రితం",
   "@quotesTimeMinsAgo": {
@@ -498,8 +515,8 @@
       }
     }
   },
-  "gigLabel": "ఉద్యోగం",
-  "quoteCountLabel": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
+  "gigLabel": "Gig",
+  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@quoteCountLabel": {
     "placeholders": {
       "count": {
@@ -509,13 +526,13 @@
   },
   "moreLabel": "మరింత",
   "lessLabel": "తక్కువ",
-  "editPostLabel": "పోస్ట్‌ను సవరించండి",
+  "editPostLabel": "సవరించు Post",
   "deletePostLabel": "తొలగించు",
   "deleteVideoTitle": "వీడియోను తొలగించండి",
   "deleteVideoConfirmation": "మీరు ఖచ్చితంగా ఈ వీడియోను తొలగించాలనుకుంటున్నారా? ఈ చర్యను వెనక్కి తీసుకోలేము.",
-  "notInterestedInPost": "ఈ పోస్ట్‌పై ఆసక్తి లేదు",
+  "notInterestedInPost": "దీనిపై ఆసక్తి లేదు post",
   "reportLabel": "నివేదించు",
-  "interestedInPost": "ఈ పోస్ట్‌పై ఆసక్తి ఉంది",
+  "interestedInPost": "దీని పట్ల ఆసక్తి ఉంది post",
   "notInterestedInVideo": "నాకు ఈ వీడియోపై ఆసక్తి లేదు",
   "notInterestedInCreator": "నాకు @{username} పై ఆసక్తి లేదు",
   "@notInterestedInCreator": {
@@ -537,19 +554,19 @@
   "originalSoundLabel": "అసలు ధ్వని",
   "creatorLabel": "సృష్టికర్త",
   "userLabel": "వినియోగదారు",
-  "searchHint": "వెతకండి",
+  "searchHint": "శోధించండి",
   "copyLinkLabel": "లింక్ కాపీ చేయండి",
   "whatsappLabel": "WhatsApp",
   "smsLabel": "SMS",
   "facebookLabel": "Facebook",
-  "threadsLabel": "Threads",
+  "threadsLabel": "దారాలు",
   "moreShareLabel": "మరింత",
   "linkCopiedMessage": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
   "commentsTitle": "కామెంట్లు",
   "noCommentsMessage": "ఇంకా కామెంట్లు లేవు.",
   "writeCommentHint": "మీరు దీని గురించి ఏమనుకుంటున్నారు?",
   "replyAction": "సమాధానం ఇవ్వండి",
-  "viewReplies": "{count, plural, =1{1 సమాధానం చూడండి} other{{count} సమాధానాలు చూడండి}}",
+  "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
   "@viewReplies": {
     "placeholders": {
       "count": {
@@ -583,7 +600,7 @@
   },
   "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు",
   "alertsFilterAll": "అన్నీ",
-  "alertsFilterQuotes": "కోట్",
+  "alertsFilterQuotes": "Quotes",
   "alertsFilterLikes": "ఇష్టాలు",
   "alertsFilterComments": "వ్యాఖ్యలు",
   "alertsFilterFollowers": "అనుచరులు",
@@ -592,32 +609,32 @@
   "alertTitleMention": "ప్రస్తావన",
   "alertTitleReply": "సమాధానం",
   "alertTitleNewFollower": "కొత్త అనుచరుడు",
-  "alertTitleNewMessage": "కొత్త సందేశం",
+  "alertTitleNewMessage": "కొత్త Message",
   "alertTitleVideoReady": "వీడియో సిద్ధం",
   "alertTitleMilestone": "మైలురాయి",
   "alertTitleAlert": "హెచ్చరిక",
-  "alertTitleQuoteAlert": "కోట్ అలర్ట్",
+  "alertTitleQuoteAlert": "Quote హెచ్చరిక",
   "alertSubtitleNewFollowerNoActor": "మీకు కొత్త అనుచరుడు ఉన్నారు.",
   "alertSubtitleNewFollowerActor": "{actor} మిమ్మల్ని అనుసరించడం ప్రారంభించారు.",
   "alertSubtitleDefaultNoActor": "మీకు కొత్త అప్‌డేట్ ఉంది.",
   "alertSubtitleDefaultActor": "{actor} అప్‌డేట్ పంపారు.",
   "alertQuoteBestMatch": "ఉత్తమ సరిపోలిక",
   "alertQuoteHighlyRated": "అధిక రేటింగ్",
-  "alertQuoteSubtitle": "{actor} ఒక కోట్ పంపారు.",
+  "alertQuoteSubtitle": "{actor} ఒక quoteని పంపారు.",
   "alertQuoteAccepted": "అంగీకరించబడింది",
   "alertQuoteDenied": "తిరస్కరించబడింది",
   "alertQuoteCompleted": "పూర్తయింది",
   "alertActionAccept": "అంగీకరించు",
   "alertActionDeny": "తిరస్కరించు",
-  "alertActionChat": "చాట్",
+  "alertActionChat": "Chat",
   "alertActionOpen": "తెరువు",
   "alertActionView": "చూడు",
-  "alertActionProfile": "ప్రొఫైల్",
+  "alertActionProfile": "Profile",
   "alertActionDefault": "చర్య",
-  "alertActionMessage": "సందేశం",
+  "alertActionMessage": "Message",
   "alertActionFollowBack": "తిరిగి అనుసరించు",
-  "viewQuoteTitle": "కోట్ చూడండి",
-  "viewQuoteQuotedPrice": "కోట్ చేసిన ధర",
+  "viewQuoteTitle": "Quoteని వీక్షించండి",
+  "viewQuoteQuotedPrice": "Quoted ధర",
   "viewQuoteWithdrawn": "వెనక్కి తీసుకున్నారు",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
@@ -641,8 +658,8 @@
     }
   },
   "chatUnknownUser": "తెలియని వ్యక్తి",
-  "chatPeerUnknown": "చాట్",
-  "chatPeerLoadFailed": "ప్రొఫైల్ లోడ్ కాలేదు",
+  "chatPeerUnknown": "Chat",
+  "chatPeerLoadFailed": "profile లోడ్ చేయడం సాధ్యపడలేదు",
   "chatPeerOnline": "ఆన్‌లైన్",
   "chatPeerLastSeen": "చివరిగా చూసింది {time}",
   "@chatPeerLastSeen": {
@@ -652,7 +669,7 @@
       }
     }
   },
-  "customerReviews": "కస్టమర్ సమీక్షలు",
+  "customerReviews": "కస్టమర్ reviews",
   "reportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
   "reportVideoReasonFake": "నకిలీ లేదా తప్పుదోవ పట్టించేది",
   "reportVideoReasonScam": "స్కామ్ లేదా మోసం",
@@ -661,29 +678,29 @@
   "reportVideoReasonHarassment": "వేధింపు లేదా అసభ్య కంటెంట్",
   "reportVideoReasonNudity": "నగ్నత్వం లేదా లైంగిక చర్య",
   "reportVideoReasonPrivacy": "గోప్యత ఉల్లంఘన",
-  "reportWhyPostTitle": "మీరు ఈ పోస్ట్‌ను ఎందుకు రిపోర్ట్ చేస్తున్నారు?",
-  "reportWhyPostSubtitle": "మీ రిపోర్టు గోప్యంగా ఉంటుంది, మరియు ViHiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.",
-  "searchGigsPeopleOrServices": "ఉద్యోగాలు, వ్యక్తులు లేదా సేవలను శోధించండి...",
-  "tryAgain": "మళ్లీ ప్రయత్నించండి",
+  "reportWhyPostTitle": "మీరు దీన్ని post ఎందుకు నివేదిస్తున్నారు?",
+  "reportWhyPostSubtitle": "మీ నివేదిక అనామకంగా ఉంది మరియు ViHiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.",
+  "searchGigsPeopleOrServices": "gigs, వ్యక్తులు లేదా సేవలను శోధించండి...",
+  "tryAgain": "Againని ప్రయత్నించండి",
   "useCamera": "కెమెరాను ఉపయోగించు",
   "useGallery": "గ్యాలరీని ఉపయోగించు",
   "photosTab": "ఫోటోలు",
   "albumsTab": "ఆల్బమ్‌లు",
-  "permissionNotificationPrimerMessage": "ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.",
+  "permissionNotificationPrimerMessage": "ViHi మీకు ముఖ్యమైన messages, quotes మరియు కార్యాచరణ గురించి మీకు తెలియజేయడానికి నోటిఫికేషన్‌లను ఉపయోగిస్తుంది.",
   "permissionNotificationPrimerFooter": "గోప్యత ముందుగా: దీన్ని మీరు ఎప్పుడైనా సెట్టింగ్‌లలో మార్చవచ్చు.",
-  "permissionMicrophonePrimerMessage": "ViHi uses your microphone when you record voiceovers or videos with sound.",
+  "permissionMicrophonePrimerMessage": "మీరు వాయిస్‌ఓవర్‌లు లేదా వీడియోలను ధ్వనితో రికార్డ్ చేసినప్పుడు ViHi మీ మైక్రోఫోన్‌ను ఉపయోగిస్తుంది.",
   "permissionMicrophonePrimerFooter": "గోప్యత ముందుగా: మీరు రికార్డ్ చేయాలని ఎంచుకున్నప్పుడే ఆడియో రికార్డ్ అవుతుంది.",
-  "permissionPhotosPrimerMessage": "ViHi uses your photo library so you can browse photos and videos when you choose to share or update content.",
-  "permissionCameraPrimerMessage": "ViHi uses your camera so you can capture photos and videos when you choose to create content.",
+  "permissionPhotosPrimerMessage": "ViHi మీ ఫోటో లైబ్రరీని ఉపయోగిస్తుంది కాబట్టి మీరు కంటెంట్‌ను భాగస్వామ్యం చేయడానికి లేదా నవీకరించడానికి ఎంచుకున్నప్పుడు మీరు ఫోటోలు మరియు వీడియోలను బ్రౌజ్ చేయవచ్చు.",
+  "permissionCameraPrimerMessage": "ViHi మీ కెమెరాను ఉపయోగిస్తుంది కాబట్టి మీరు కంటెంట్‌ని సృష్టించాలని ఎంచుకున్నప్పుడు మీరు ఫోటోలు మరియు వీడియోలను క్యాప్చర్ చేయవచ్చు.",
   "permissionLocationTitle": "స్థాన అనుమతి",
-  "permissionLocationPrimerMessage": "ViHi uses your location to tag posts, improve nearby matches, and support location-based features when you use them.",
+  "permissionLocationPrimerMessage": "ViHi మీ స్థానాన్ని postsని ట్యాగ్ చేయడానికి, సమీపంలోని సరిపోలికలను మెరుగుపరచడానికి మరియు మీరు వాటిని ఉపయోగించినప్పుడు స్థాన-ఆధారిత లక్షణాలను సపోర్ట్ చేయడానికి ఉపయోగిస్తుంది.",
   "permissionMicrophoneBlockedTitle": "మైక్రోఫోన్ నిలిపివేయబడింది",
-  "permissionMicrophoneBlockedMessage": "మైక్రోఫోన్ అనుమతి నిలిపివేయబడింది. ఆడియో రికార్డ్ చేయడానికి సెట్టింగ్‌లలో దీన్ని ఆన్ చేయండి.",
+  "permissionMicrophoneBlockedMessage": "మైక్రోఫోన్ యాక్సెస్ నిలిపివేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం మైక్రోఫోన్‌ను అనుమతించండి, ఆపై ఆడియోను రికార్డ్ చేయడానికి ఇక్కడికి తిరిగి వెళ్లండి.",
   "permissionMicrophoneRequired": "ఆడియో రికార్డ్ చేయడానికి మైక్రోఫోన్ అనుమతి అవసరం.",
-  "mediaPickerPermissionMessage": "ViHi uses your photo library so you can browse photos and videos.",
-  "mediaPickerPermissionBlockedMessage": "ఫోటో అనుమతి ఆఫ్‌లో ఉంది. మీ లైబ్రరీని బ్రౌజ్ చేయడానికి సెట్టింగ్‌లు తెరవండి.",
+  "mediaPickerPermissionMessage": "ViHi మీ ఫోటో లైబ్రరీని ఉపయోగిస్తుంది కాబట్టి మీరు ఫోటోలు మరియు వీడియోలను బ్రౌజ్ చేయవచ్చు.",
+  "mediaPickerPermissionBlockedMessage": "ఫోటో యాక్సెస్ ఆఫ్ చేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం ఫోటోలను అనుమతించండి, ఆపై మీ లైబ్రరీని బ్రౌజ్ చేయడానికి ఇక్కడకు తిరిగి రండి.",
   "mediaPickerNoAlbumsFound": "ఏ ఆల్బమ్‌లు కనబడలేదు.",
-  "cameraScreenPermissionMessage": "ViHi uses your camera so you can capture photos and videos in ViHi.",
+  "cameraScreenPermissionMessage": "ViHi మీ కెమెరాను ఉపయోగిస్తుంది కాబట్టి మీరు ViHiలో ఫోటోలు మరియు వీడియోలను క్యాప్చర్ చేయవచ్చు.",
   "mediaPickerSelectedCount": "{count} ఎంపిక చేయబడింది",
   "@mediaPickerSelectedCount": {
     "placeholders": {
@@ -695,17 +712,17 @@
   "mediaPickerHdLabel": "HD",
   "cameraModeVideo": "వీడియో",
   "cameraModePhoto": "ఫోటో",
-  "createPostLocationPermissionRequiredMessage": "పోస్టులు సృష్టించడానికి మరియు AI విశ్లేషణ నడిపించడానికి స్థాన అనుమతి అవసరం.",
-  "createPostInProgressMessage": "ప్రస్తుత పోస్ట్ పూర్తయ్యే వరకు దయచేసి వేచి ఉండండి.",
-  "createPostDialogTitle": "మీరు ఏమి\nపోస్ట్ చేయాలనుకుంటున్నారు?",
-  "createPostNormalOptionTitle": "సాధారణ పోస్ట్",
+  "createPostLocationPermissionRequiredMessage": "postsని సృష్టించడానికి మరియు AI విశ్లేషణను అమలు చేయడానికి స్థాన ప్రాప్యత అవసరం.",
+  "createPostInProgressMessage": "దయచేసి ప్రస్తుత post పూర్తి చేయడానికి wait.",
+  "createPostDialogTitle": "మీరు ఏమి చేయాలనుకుంటున్నారు\npost?",
+  "createPostNormalOptionTitle": "సాధారణ Post",
   "createPostNormalOptionSubtitle": "ఒక సాధారణ వీడియోను పంచుకోండి",
-  "createPostGigOptionTitle": "గిగ్ పోస్ట్",
-  "createPostGigOptionSubtitle": "గిగ్ వీడియోను పంచుకోండి",
-  "alertQuoteSubtitleFallback": "ఎవరో ఒక కోట్ పంపారు.",
-  "alertQuoteOutcomeAccepted": "మీ కోట్ ఆమోదించబడింది.",
-  "alertQuoteOutcomeRejected": "మీ కోట్ ఎంపిక కాలేదు.",
-  "alertQuoteQuotaRefunded": "మీ కోటా తిరిగి ఇవ్వబడింది.",
+  "createPostGigOptionTitle": "Gig Post",
+  "createPostGigOptionSubtitle": "gig వీడియోను భాగస్వామ్యం చేయండి",
+  "alertQuoteSubtitleFallback": "ఒకరు quoteని పంపారు.",
+  "alertQuoteOutcomeAccepted": "మీ quote ఆమోదించబడింది.",
+  "alertQuoteOutcomeRejected": "మీ quote ఎంచుకోబడలేదు.",
+  "alertQuoteQuotaRefunded": "మీ quote కోటా రీఫండ్ చేయబడింది.",
   "alertSectionToday": "ఈ రోజు",
   "alertSectionYesterday": "నిన్న",
   "alertSectionLast7Days": "గత 7 రోజులు",
@@ -727,7 +744,7 @@
   "alertTailMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
   "alertTailRepliedToYourComment": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు.",
   "alertTailRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు",
-  "alertTailSentAQuote": "ఒక కోట్ పంపారు.",
+  "alertTailSentAQuote": "quoteని పంపారు.",
   "alertTailSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
   "alertGenericLikedYourVideo": "మీ వీడియోను ఇష్టపడ్డారు",
   "alertGenericStartedFollowingYou": "మీకు కొత్త అనుచరుడు ఉన్నారు",
@@ -737,10 +754,10 @@
   "alertGenericMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
   "alertGenericRepliedToYourComment": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది.",
   "alertGenericRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది",
-  "alertGenericSentAQuote": "ఎవరో ఒక కోట్ పంపారు.",
+  "alertGenericSentAQuote": "ఒకరు quoteని పంపారు.",
   "alertGenericSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
   "reportThanksButton": "హోమ్",
-  "notificationsPushOnlyInfo": "ఈ సెట్టింగ్స్ పుష్ నోటిఫికేషన్లకు మాత్రమే వర్తిస్తాయి. యాప్‌లోని అలర్ట్లు మరియు చాట్ బ్యానర్లు మాత్రం అలాగే కనిపిస్తాయి.",
+  "notificationsPushOnlyInfo": "ఈ సెట్టింగ్‌లు పుష్ నోటిఫికేషన్‌లను మాత్రమే ప్రభావితం చేస్తాయి. యాప్‌లో హెచ్చరికలు మరియు chat బ్యానర్‌లు ఇప్పటికీ కనిపిస్తాయి.",
   "notificationsSocialSection": "సోషల్",
   "notificationsLikes": "లైక్స్",
   "notificationsFollows": "ఫాలోలు",
@@ -755,9 +772,9 @@
       }
     }
   },
-  "chatBlockDescription": "వారు ఇకపై మీకు మెసేజ్ చేయలేరు, కాల్ చేయలేరు, లేదా చాట్‌లో మీ ప్రొఫైల్‌ను కనుగొనలేరు.",
+  "chatBlockDescription": "వారు message మీకు, కాల్ చేయలేరు లేదా chatలో మీ profileని కనుగొనలేరు.",
   "chatAlsoReportLabel": "ఇదీ రిపోర్ట్ చేయండి",
-  "chatAlsoReportMessage": "మా బృందం ఈ ఖాతాను సమీక్షించేందుకు ఒక రిపోర్ట్ పంపండి.",
+  "chatAlsoReportMessage": "నివేదికను పంపండి, తద్వారా మా బృందం ఈ ఖాతాను review చేయగలదు.",
   "chatAlsoBlockLabel": "{username} ను కూడా బ్లాక్ చేయండి",
   "@chatAlsoBlockLabel": {
     "placeholders": {
@@ -766,15 +783,15 @@
       }
     }
   },
-  "chatAlsoBlockMessage": "వారు ఇకపై ViHi లో మిమ్మల్ని సంప్రదించలేరు.",
+  "chatAlsoBlockMessage": "వారు మిమ్మల్ని ViHiలో again సంప్రదించలేరు.",
   "chatReportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
-  "chatBlockRestrictedByWorkflow": "మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు.",
+  "chatBlockRestrictedByWorkflow": "మీ మధ్య యాక్టివ్ హైర్డ్ gig ఉన్నప్పుడు మీరు ఈ వినియోగదారుని బ్లాక్ చేయలేరు.",
   "chatSafetyActionError": "ఈ చర్యను ప్రస్తుతం పూర్తి చేయలేము.",
   "chatSafetyStatusError": "ఈ సంభాషణకు సంబంధించిన బ్లాక్ స్థితిని నిర్ధారించలేకపోయాము.",
-  "chatDeleteChat": "చాట్ తొలగించు",
-  "chatDeleteChatTitle": "ఈ చాట్ తొలగించాలా?",
+  "chatDeleteChat": "chatని తొలగించండి",
+  "chatDeleteChatTitle": "దీన్ని chat తొలగించాలా?",
   "chatDeleteChatMessage": "ఈ సంభాషణ మీ ఇన్‌బాక్స్ నుంచి తొలగించబడుతుంది.",
-  "chatDeleteChatSuccess": "చాట్ తొలగించబడింది",
+  "chatDeleteChatSuccess": "Chat తొలగించబడింది",
   "chatUnblockTitle": "{username} ను అన్‌బ్లాక్ చేయాలా?",
   "@chatUnblockTitle": {
     "placeholders": {
@@ -783,11 +800,11 @@
       }
     }
   },
-  "chatUnblockMessage": "వారు మళ్లీ మీకు సందేశాలు పంపగలరు.",
-  "chatBlockedByPeerTitle": "మీరు ఈ ఖాతాకు సందేశం పంపలేరు",
+  "chatUnblockMessage": "వారు message మీరు again చేయగలరు.",
+  "chatBlockedByPeerTitle": "మీరు ఈ ఖాతాను message చేయలేరు",
   "chatBlockedByPeerMessage": "ఈ ఖాతా ఈ సంభాషణను పరిమితం చేసింది.",
-  "chatBlockedByYouMessage": "మీరు ఈ ఖాతాను బ్లాక్ చేశారు. మళ్లీ సందేశాలు పంపడానికి అన్‌బ్లాక్ చేయండి.",
-  "chatBlockedSendMessageError": "ఈ సంభాషణలో ఇకపై మీరు సందేశాలు పంపలేరు.",
+  "chatBlockedByYouMessage": "మీరు ఈ ఖాతాను బ్లాక్ చేసారు. messages again పంపడానికి వారిని అన్‌బ్లాక్ చేయండి.",
+  "chatBlockedSendMessageError": "మీరు ఇకపై ఈ సంభాషణలో messagesని పంపలేరు.",
   "chatBlockSuccess": "{username} బ్లాక్ చేయబడింది",
   "@chatBlockSuccess": {
     "placeholders": {
@@ -832,7 +849,7 @@
   "discoverPeopleEmptyMessage": "ఇంకా వ్యక్తుల సూచనలు లేవు.",
   "discoverTopicsEmptyMessage": "ఇంకా అంశాల సూచనలు లేవు.",
   "locationPermissionNeededTitle": "సమీప ఉద్యోగాల కోసం స్థానాన్ని ఆన్ చేయండి",
-  "locationPermissionNeededMessage": "సమీప ఆన్-సైట్ గిగ్స్ మరియు మెరుగైన స్థానిక సూచనలను పొందడానికి స్థాన అనుమతిని ఆన్ చేయండి.",
+  "locationPermissionNeededMessage": "సమీపంలోని ఆన్-సైట్ gigs మరియు మెరుగైన స్థానిక సూచనలను అన్‌లాక్ చేయడానికి స్థాన ప్రాప్యతను ఆన్ చేయండి.",
   "locationServiceOffTitle": "స్థాన సేవలను ఆన్ చేయండి",
   "locationServiceOffMessage": "స్థాన సేవలు ప్రస్తుతం ఆఫ్‌లో ఉన్నాయి, కాబట్టి సమీప ఉద్యోగ విభాగాలు పరిమితమవచ్చు.",
   "kmAwayLabel": "{count} కి.మీ దూరం",
@@ -843,7 +860,7 @@
       }
     }
   },
-  "postsCountLabel": "{count} పోస్టులు",
+  "postsCountLabel": "{count} posts",
   "@postsCountLabel": {
     "placeholders": {
       "count": {
@@ -867,17 +884,17 @@
       }
     }
   },
-  "seeOriginal": "See original",
-  "seeTranslated": "See translated",
-  "inboxWorkflowQuoteAccepted": "కోట్ ఆమోదించబడింది",
+  "seeOriginal": "అసలు చూడండి",
+  "seeTranslated": "అనువాదం చూడండి",
+  "inboxWorkflowQuoteAccepted": "Quote ఆమోదించబడింది",
   "inboxWorkflowHired": "హైర్ చేయబడింది",
   "inboxWorkflowStartRequested": "ప్రారంభించమని అభ్యర్థించారు",
   "inboxWorkflowInProgress": "ప్రగతిలో ఉంది",
   "inboxWorkflowCompletionRequested": "పూర్తి చేయమని అభ్యర్థించారు",
-  "inboxWorkflowReviewPending": "రివ్యూ పెండింగ్‌లో ఉంది",
+  "inboxWorkflowReviewPending": "Review పెండింగ్‌లో ఉంది",
   "inboxWorkflowCancellationPending": "రద్దు పెండింగ్‌లో ఉంది",
-  "inboxWorkflowGigUpdate": "గిగ్ అప్డేట్",
-  "inboxWorkflowActiveGigs": "{count} యాక్టివ్ గిగ్స్",
+  "inboxWorkflowGigUpdate": "Gig నవీకరణ",
+  "inboxWorkflowActiveGigs": "{count} యాక్టివ్ gigs",
   "@inboxWorkflowActiveGigs": {
     "placeholders": {
       "count": {
@@ -888,76 +905,76 @@
   "appUpdateInstallNow": "ఇప్పుడే ఇన్‌స్టాల్ చేయండి",
   "appUpdateRequiredFromPlayStore": "Play Store నుండి అవసరం",
   "appUpdatePatchForCurrentVersion": "ప్రస్తుత వెర్షన్ కోసం ప్యాచ్",
-  "appUpdateStoreRequiredCardMessage": "Play Storeలో కొత్త తప్పనిసరి వెర్షన్ అందుబాటులో ఉంది. ప్యాచ్‌ల కంటే స్టోర్ రిలీజ్‌లు ఎప్పుడూ ముందుండేందుకు ఇప్పుడే ఇన్‌స్టాల్ చేయండి.",
-  "appUpdateStoreInProgressCardMessage": "అవసరమైన Play Store అప్డేట్ ఇప్పటికే జరుగుతోంది. అది పూర్తయ్యే వరకు యాప్‌ను తెరిచి ఉంచండి.",
-  "appUpdateStoreInstallReadyCardMessage": "అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాలేషన్ పూర్తి చేయడానికి సిద్ధంగా ఉంది.",
-  "appUpdatePatchAvailableMessage": "ఈ డివైస్‌లో ఇప్పటికే ఇన్‌స్టాల్ చేసిన వెర్షన్ కోసం ఒక ప్యాచ్ అందుబాటులో ఉంది.",
+  "appUpdateStoreRequiredCardMessage": "Play Storeలో available అవసరమైన కొత్త వెర్షన్. ఇప్పుడే దీన్ని ఇన్‌స్టాల్ చేయండి కాబట్టి స్టోర్ విడుదలలు ఎల్లప్పుడూ ప్యాచ్‌ల కంటే ముందు ఉంటాయి.",
+  "appUpdateStoreInProgressCardMessage": "అవసరమైన Play Store నవీకరణ ఇప్పటికే ప్రోగ్రెస్‌లో ఉంది. యాప్ పూర్తయ్యే వరకు దాన్ని తెరిచి ఉంచండి.",
+  "appUpdateStoreInstallReadyCardMessage": "అవసరమైన Play Store నవీకరణ ఇన్‌స్టాల్ చేయడాన్ని పూర్తి చేయడానికి సిద్ధంగా ఉంది.",
+  "appUpdatePatchAvailableMessage": "ఈ పరికరంలో ఇప్పటికే ఇన్‌స్టాల్ చేయబడిన సంస్కరణకు ఒక ప్యాచ్ available.",
   "appUpdatePatchReadyAutoRestartMessage": "ప్యాచ్ సిద్ధంగా ఉంది. ఇప్పుడే రీస్టార్ట్ చేస్తే యాప్ స్వయంచాలకంగా మళ్లీ ప్రారంభమవుతుంది.",
   "appUpdateCloseAppToApply": "వర్తింపజేయడానికి యాప్‌ను మూసివేయండి",
   "appUpdateReopenManuallyMessage": "అప్డేట్ డౌన్‌లోడ్ అయింది. దాన్ని వర్తింపజేయడానికి యాప్‌ను మూసి మళ్లీ తెరవండి.",
   "appUpdateStoreRequiredTitle": "Play Store నుండి అవసరం",
   "appUpdateStoreRequiredMessage": "ఈ యాప్ సరైన అప్డేట్స్‌ను పొందుతూ ఉండాలంటే ముందుగా కొత్త స్టోర్ వెర్షన్ అవసరం. కొనసాగడానికి Google Play నుండి అప్డేట్ చేయండి.",
-  "appUpdateStoreInstallRequiredTitle": "అవసరమైన Play Store అప్డేట్‌ను పూర్తి చేయండి",
-  "appUpdateStoreInstallRequiredMessage": "అవసరమైన Play Store అప్డేట్ ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది. ఈ డివైస్‌ను తాజా మద్దతు ఉన్న వెర్షన్‌లో ఉంచేందుకు ఇప్పుడే ఇన్‌స్టాలేషన్ పూర్తి చేయండి.",
-  "identityVerificationTitle": "Identity verification",
-  "verificationStatusVerified": "Verified",
-  "verificationStatusFailed": "Failed",
-  "verificationStatusInProgress": "In progress",
+  "appUpdateStoreInstallRequiredTitle": "పూర్తి చేయడం అవసరం Play Store నవీకరణ",
+  "appUpdateStoreInstallRequiredMessage": "అవసరమైన Play Store నవీకరణ ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది. ఇప్పుడే దీన్ని ఇన్‌స్టాల్ చేయడం పూర్తి చేయండి, తద్వారా ఈ పరికరం తాజా మద్దతు ఉన్న వెర్షన్‌లో ఉంటుంది.",
+  "identityVerificationTitle": "గుర్తింపు ధృవీకరణ",
+  "verificationStatusVerified": "ధృవీకరించబడింది",
+  "verificationStatusFailed": "Faiలీడ్",
+  "verificationStatusInProgress": "పురోగతిలో ఉంది",
   "verificationStatusReviewing": "Reviewing",
-  "verificationStatusExpired": "Expired",
-  "verificationStatusRevoked": "Revoked",
-  "verificationStatusNotStarted": "Not started",
-  "verificationStatusPreparing": "Preparing",
-  "verificationStatusReady": "Ready",
-  "verificationStatusCheckingResult": "Checking result",
-  "verificationStatusChecking": "Checking",
+  "verificationStatusExpired": "గడువు ముగిసింది",
+  "verificationStatusRevoked": "రద్దు చేయబడింది",
+  "verificationStatusNotStarted": "ప్రారంభం కాలేదు",
+  "verificationStatusPreparing": "సిద్ధమౌతోంది",
+  "verificationStatusReady": "సిద్ధంగా ఉంది",
+  "verificationStatusCheckingResult": "ఫలితాన్ని తనిఖీ చేస్తోంది",
+  "verificationStatusChecking": "తనిఖీ చేస్తోంది",
   "verificationStatusDigiLocker": "DigiLocker",
-  "verifyNow": "Verify now",
-  "agreeAndStart": "Agree and start",
-  "verificationCancelled": "Verification was cancelled.",
-  "verificationTimedOut": "Verification did not finish in time. Please check your connection and try again.",
-  "verificationFailedTitle": "Verification failed",
-  "identitySelfieVerificationTitle": "Selfie verification",
-  "identitySelfieVerificationSubtitle": "A quick video check before you place quotes.",
-  "identityRetryAfterCooldown": "Try again after the cooldown.",
-  "identityVerifySelfie": "Verify selfie",
-  "identityAadhaarVerificationTitle": "Aadhaar verification",
-  "identityCompleteSelfieFirst": "Complete selfie verification first.",
-  "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
-  "identityAadhaarLaterSubtitle": "Secure DigiLocker check after your completed-gig milestone.",
-  "identityVerifyAadhaar": "Verify Aadhaar",
-  "identityRequiredBadge": "Required",
-  "identityOverviewVerifiedTitle": "Verified and ready",
-  "identityOverviewSelfieTitle": "Ready to quote",
-  "identityOverviewRequiredTitle": "Verify to start quoting",
-  "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
-  "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.",
-  "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
-  "identityOverviewAadhaarProcessingTitle": "Aadhaar verification in progress",
-  "identityOverviewAadhaarProcessingMessage": "We are checking your Aadhaar verification result.",
-  "identityOverviewAadhaarFailedTitle": "Aadhaar verification failed",
-  "identityOverviewAadhaarFailedMessage": "Try Aadhaar verification again to continue quoting.",
-  "identityOverviewAadhaarRequiredTitle": "Aadhaar verification required",
-  "identityOverviewAadhaarRequiredMessage": "Complete Aadhaar verification to keep quoting.",
-  "identityOverviewSelfieProcessingTitle": "Selfie verification in progress",
-  "identityOverviewSelfieProcessingMessage": "We are checking your selfie verification result.",
-  "identityOverviewSelfieCooldownTitle": "Selfie retry cooldown",
-  "identityOverviewSelfieCooldownMessage": "Please wait before trying selfie verification again.",
-  "identityOverviewSelfieFailedTitle": "Selfie verification failed",
-  "identityOverviewSelfieFailedMessage": "Try the selfie check again to continue.",
-  "identitySelfieVerifiedSubtitle": "Selfie verification complete.",
-  "identitySelfieCheckingSubtitle": "Checking your selfie verification.",
-  "identitySelfieCooldownSubtitle": "You can retry selfie verification after the cooldown.",
-  "identitySelfieFailedSubtitle": "Selfie verification needs another attempt.",
-  "identityAadhaarVerifiedSubtitle": "Aadhaar verification complete.",
-  "identityAadhaarCheckingSubtitle": "Checking your Aadhaar verification.",
-  "identityAadhaarFailedSubtitle": "Aadhaar verification needs another attempt.",
-  "identityAadhaarLockedSubtitle": "Complete selfie verification before Aadhaar.",
-  "identityAadhaarMilestoneTitle": "Aadhaar milestone",
-  "identityAadhaarMilestoneVerified": "Aadhaar verified",
-  "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
-  "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
-  "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
+  "verifyNow": "ఇప్పుడే ధృవీకరించండి",
+  "agreeAndStart": "అంగీకరించి ప్రారంభించండి",
+  "verificationCancelled": "ధృవీకరణ రద్దు చేయబడింది.",
+  "verificationTimedOut": "వెరిఫికేషన్ సకాలంలో పూర్తి కాలేదు. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేసి, again ప్రయత్నించండి.",
+  "verificationFailedTitle": "ధృవీకరణ failed",
+  "identitySelfieVerificationTitle": "సెల్ఫీ ధృవీకరణ",
+  "identitySelfieVerificationSubtitle": "మీరు quotesని ఉంచడానికి ముందు త్వరిత వీడియో తనిఖీ.",
+  "identityRetryAfterCooldown": "కూల్‌డౌన్ తర్వాత again ప్రయత్నించండి.",
+  "identityVerifySelfie": "సెల్ఫీని ధృవీకరించండి",
+  "identityAadhaarVerificationTitle": "Aadhaar ధృవీకరణ",
+  "identityCompleteSelfieFirst": "ముందుగా సెల్ఫీ వెరిఫికేషన్‌ను పూర్తి చేయండి.",
+  "identityAadhaarRequiredNowSubtitle": "quotingని సురక్షితంగా ఉంచడానికి ఇప్పుడు అవసరం.",
+  "identityAadhaarLaterSubtitle": "మీరు పూర్తయిన తర్వాత సురక్షితంగా DigiLocker తనిఖీ చేయండి-gig మైలురాయి.",
+  "identityVerifyAadhaar": "Aadhaarని ధృవీకరించండి",
+  "identityRequiredBadge": "అవసరం",
+  "identityOverviewVerifiedTitle": "ధృవీకరించబడింది మరియు సిద్ధంగా ఉంది",
+  "identityOverviewSelfieTitle": "quoteకి సిద్ధంగా ఉంది",
+  "identityOverviewRequiredTitle": "quotingని ప్రారంభించడానికి ధృవీకరించండి",
+  "identityOverviewVerifiedMessage": "మీ గుర్తింపు తనిఖీలు పూర్తయ్యాయి. మీ profile ధృవీకరించబడిన బ్యాడ్జ్‌ని చూపగలదు.",
+  "identityOverviewSelfieMessage": "మీరు ఇప్పుడు quotesని ఉంచవచ్చు. మీరు పూర్తి చేసిన తర్వాత Aadhaar ధృవీకరణ అవసరం-gig మైలురాయి.",
+  "identityOverviewRequiredMessage": "మీ మొదటి quoteని ఉంచడానికి ముందు త్వరిత సెల్ఫీ తనిఖీని పూర్తి చేయండి.",
+  "identityOverviewAadhaarProcessingTitle": "Aadhaar ధృవీకరణ ప్రోగ్రెస్‌లో ఉంది",
+  "identityOverviewAadhaarProcessingMessage": "మేము మీ Aadhaar ధృవీకరణ ఫలితాన్ని తనిఖీ చేస్తున్నాము.",
+  "identityOverviewAadhaarFailedTitle": "Aadhaar ధృవీకరణ failed",
+  "identityOverviewAadhaarFailedMessage": "quoting కొనసాగించడానికి Aadhaar ధృవీకరణ again ప్రయత్నించండి.",
+  "identityOverviewAadhaarRequiredTitle": "Aadhaar ధృవీకరణ అవసరం",
+  "identityOverviewAadhaarRequiredMessage": "quotingని ఉంచడానికి Aadhaar ధృవీకరణను పూర్తి చేయండి.",
+  "identityOverviewSelfieProcessingTitle": "సెల్ఫీ వెరిఫికేషన్ ప్రోగ్రెస్‌లో ఉంది",
+  "identityOverviewSelfieProcessingMessage": "మేము మీ సెల్ఫీ ధృవీకరణ ఫలితాన్ని తనిఖీ చేస్తున్నాము.",
+  "identityOverviewSelfieCooldownTitle": "సెల్ఫీని మళ్లీ ట్రై చేయండి",
+  "identityOverviewSelfieCooldownMessage": "దయచేసి సెల్ఫీ ధృవీకరణను ప్రయత్నించే ముందు wait again.",
+  "identityOverviewSelfieFailedTitle": "సెల్ఫీ ధృవీకరణ failed",
+  "identityOverviewSelfieFailedMessage": "కొనసాగడానికి సెల్ఫీ చెక్ again ప్రయత్నించండి.",
+  "identitySelfieVerifiedSubtitle": "సెల్ఫీ వెరిఫికేషన్ పూర్తయింది.",
+  "identitySelfieCheckingSubtitle": "మీ సెల్ఫీ ధృవీకరణను తనిఖీ చేస్తోంది.",
+  "identitySelfieCooldownSubtitle": "కూల్‌డౌన్ తర్వాత మీరు సెల్ఫీ వెరిఫికేషన్‌ని మళ్లీ ప్రయత్నించవచ్చు.",
+  "identitySelfieFailedSubtitle": "సెల్ఫీ ధృవీకరణకు మరో ప్రయత్నం అవసరం.",
+  "identityAadhaarVerifiedSubtitle": "Aadhaar ధృవీకరణ పూర్తయింది.",
+  "identityAadhaarCheckingSubtitle": "మీ Aadhaar ధృవీకరణను తనిఖీ చేస్తోంది.",
+  "identityAadhaarFailedSubtitle": "Aadhaar ధృవీకరణకు మరొక ప్రయత్నం అవసరం.",
+  "identityAadhaarLockedSubtitle": "Aadhaar కంటే ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.",
+  "identityAadhaarMilestoneTitle": "Aadhaar మైలురాయి",
+  "identityAadhaarMilestoneVerified": "Aadhaar ధృవీకరించబడింది",
+  "identityAadhaarMilestoneRequiredNow": "Aadhaar ఇప్పుడు అవసరం",
+  "identityAadhaarMilestoneNoGigs": "ఇంకా gigs ఏదీ పూర్తి కాలేదు",
+  "identityAadhaarMilestoneProgress": "{total} gigsలో {completed} పూర్తయింది",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
       "completed": {
@@ -968,10 +985,10 @@
       }
     }
   },
-  "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
-  "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
-  "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
-  "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
+  "identityAadhaarMilestoneVerifiedDescription": "మీ Aadhaar తనిఖీ పూర్తయింది.",
+  "identityAadhaarMilestoneRequiredDescription": "కొనసాగించడానికి Aadhaarని ధృవీకరించండి quoting.",
+  "identityAadhaarMilestoneOneRemaining": "Aadhaar కంటే ముందు మరో 1 పూర్తి gig అవసరం.",
+  "identityAadhaarMilestoneDescription": "{count} gigs పూర్తయిన తర్వాత, quotingని ఉంచడానికి Aadhaar ధృవీకరణ అవసరం.",
   "@identityAadhaarMilestoneDescription": {
     "placeholders": {
       "count": {
@@ -979,17 +996,17 @@
       }
     }
   },
-  "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
-  "selfieStageCheckingVideo": "Checking video",
-  "selfieProcessingAsyncMessage": "You can leave this screen while we process your selfie verification.",
-  "selfieStageUploadingSecurely": "Uploading securely",
-  "selfieStageRecordingChallenge": "Recording selfie",
-  "selfieStageCheckingFace": "Checking face",
-  "selfieStageRequiredBeforeQuoting": "Required before quoting",
-  "selfiePreparingTitle": "Preparing verification",
-  "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
-  "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
-  "selfieUploadingMessage": "Uploading selfie artifacts. {percent}%",
+  "selfieHeroSubtitle": "ఒక చిన్న సెల్ఫీ వీడియో quoting వ్యక్తి నిజమని నిర్ధారిస్తుంది.",
+  "selfieStageCheckingVideo": "వీడియోను తనిఖీ చేస్తోంది",
+  "selfieProcessingAsyncMessage": "మేము మీ సెల్ఫీ ధృవీకరణను ప్రాసెస్ చేస్తున్నప్పుడు మీరు ఈ స్క్రీన్ నుండి నిష్క్రమించవచ్చు.",
+  "selfieStageUploadingSecurely": "సురక్షితంగా అప్‌లోడ్ చేస్తోంది",
+  "selfieStageRecordingChallenge": "సెల్ఫీ రికార్డింగ్",
+  "selfieStageCheckingFace": "ముఖాన్ని తనిఖీ చేస్తోంది",
+  "selfieStageRequiredBeforeQuoting": "quoting ముందు అవసరం",
+  "selfiePreparingTitle": "ధృవీకరణను సిద్ధం చేస్తోంది",
+  "selfiePreparingMessage": "అనుమతులు, స్థానం మరియు సురక్షిత అప్‌లోడ్ లక్ష్యాలను తనిఖీ చేస్తోంది.",
+  "selfieCheckingFaceMessage": "మేము రికార్డింగ్‌ని సిద్ధం చేస్తున్నప్పుడు మీ ముఖం స్పష్టంగా కనిపించేలా ఉంచండి.",
+  "selfieUploadingMessage": "సెల్ఫీ కళాఖండాలను అప్‌లోడ్ చేస్తోంది. {percent}%",
   "@selfieUploadingMessage": {
     "placeholders": {
       "percent": {
@@ -997,7 +1014,7 @@
       }
     }
   },
-  "selfieProcessingMessage": "AI verification is checking your selfie video. Attempt {attempt}.",
+  "selfieProcessingMessage": "AI ధృవీకరణ మీ సెల్ఫీ వీడియోను తనిఖీ చేస్తోంది. ప్రయత్నం {attempt}.",
   "@selfieProcessingMessage": {
     "placeholders": {
       "attempt": {
@@ -1005,96 +1022,96 @@
       }
     }
   },
-  "selfieVerifiedTitle": "Selfie verified",
-  "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
-  "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
-  "selfieRecordVideo": "Record selfie video",
-  "selfieKeepFaceCentered": "Keep your face centered",
-  "selfieCameraPermissionRequired": "Camera permission is required for selfie verification.",
-  "selfieCouldNotStart": "Could not start selfie verification.",
-  "selfieLocationPermissionRequired": "Location permission is required for selfie verification.",
-  "selfieNoCameraAvailable": "No camera is available on this device.",
-  "selfieOneFaceRequired": "Please keep exactly one face clearly visible, then try again.",
-  "selfieVideoTooShort": "The selfie video was too short. Please try again.",
-  "selfieRecordingInterrupted": "Recording was interrupted. Please try again.",
-  "selfieVideoNotRecorded": "Selfie video could not be recorded.",
-  "selfieVideoUploadTargetMissing": "Selfie video upload target is missing.",
-  "selfieImageUploadFailed": "Image upload failed.",
-  "selfieVideoUploadFailed": "Video upload failed.",
-  "selfieCouldNotSubmit": "Selfie verification could not be submitted.",
-  "selfieChecklistFrontCamera": "Front camera selfie video",
-  "selfieChecklistOneFace": "One clear face in good lighting",
-  "selfieChecklistLocation": "Location saved with the attempt",
-  "selfieConsentText": "I consent to record and upload a selfie image, selfie video, local face detection telemetry, and capture location for ViHi identity verification.",
-  "selfieRecordingAutoStops": "Keep your face centered until recording stops automatically.",
-  "selfieDuringRecordingTitle": "During recording",
-  "selfieStartVerification": "Start verification",
-  "selfiePreparingCamera": "Preparing camera",
-  "selfieInstructionPositionFace": "Position your face",
-  "selfieInstructionMoveCloser": "Move closer",
-  "selfieInstructionMoveFarther": "Move farther",
-  "selfieInstructionCenterFace": "Center your face",
-  "selfieInstructionLookStraight": "Look straight",
-  "selfieInstructionHoldStill": "Hold still",
-  "selfieInstructionBlinkOnce": "Blink once",
-  "selfieInstructionRecording": "Recording",
-  "selfiePassiveIntroHelper": "Keep one clear face inside the circle. We will record a short video after your face is steady.",
-  "selfiePassivePositioningHelper": "Keep one face inside the circle in good light.",
-  "selfiePassiveRecordingHelper": "Keep looking at the camera while we record a short video.",
-  "selfieUploadingHelper": "Uploading your selfie video and photo securely.",
-  "selfiePositioningTimedOut": "We could not get a clear face in time. Please try again in good light.",
-  "selfieMultipleFacesRestart": "Only one face can be in the frame. Starting again.",
-  "selfieFramingLostRestart": "Your face moved out of frame. Starting again.",
-  "selfiePassiveCheckFailed": "We could not confirm liveness. Please try again.",
-  "selfieImageNotCaptured": "Selfie photo could not be captured.",
-  "selfieImageUploadTargetMissing": "Selfie photo upload target is missing.",
-  "selfiePreviewTitle": "Local capture preview",
-  "selfiePreviewHelper": "Review the recorded clip and telemetry before server upload is enabled.",
-  "selfiePreviewLocalOnly": "Temporary test mode: nothing is uploaded or submitted.",
-  "selfiePreviewMetadataTitle": "Capture metadata",
-  "selfiePreviewLocalPass": "Local pass",
-  "selfiePreviewVideoFile": "Video",
-  "selfiePreviewStillFile": "Photo",
-  "selfiePreviewRetake": "Record again",
-  "selfiePreviewYes": "Yes",
-  "selfiePreviewNo": "No",
-  "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
-  "aadhaarStartingTitle": "Starting verification",
-  "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
-  "aadhaarConfirmingTitle": "Confirming with Digio",
-  "aadhaarWaitingResult": "Waiting for the final verification result.",
-  "aadhaarStillCheckingResult": "Still checking the final result.",
-  "aadhaarVerifiedTitle": "Aadhaar verified",
-  "aadhaarVerifiedMessage": "Your profile can now show the government ID verified badge.",
-  "aadhaarFailedMessage": "The verification could not be completed. Please start again with DigiLocker.",
-  "aadhaarDigiLockerOnlyTitle": "DigiLocker only",
-  "aadhaarDigiLockerOnlySubtitle": "Aadhaar is fetched through your DigiLocker account.",
-  "aadhaarLimitedStorageTitle": "Limited storage",
-  "aadhaarLimitedStorageSubtitle": "ViHi stores the result and minimized ID metadata.",
-  "aadhaarLocationCapturedTitle": "Location captured",
-  "aadhaarLocationCapturedSubtitle": "Location is attached to this verification attempt.",
-  "aadhaarConsentText": "I consent to verify my Aadhaar through DigiLocker using Digio and allow ViHi to store the verification result and minimized document metadata for fraud prevention.",
-  "aadhaarLoadingDigiLockerTitle": "Loading DigiLocker",
-  "aadhaarLoadingDigiLockerMessage": "Opening the secure verification screen.",
-  "aadhaarCompletedVerification": "I completed verification",
-  "aadhaarCouldNotStart": "Could not start Aadhaar verification.",
-  "aadhaarDigiLockerLoadFailed": "DigiLocker could not be loaded. Please check your connection and try again.",
-  "aadhaarLocationPermissionRequired": "Location permission is required for Aadhaar verification.",
-  "aadhaarAttemptUnavailable": "Aadhaar verification attempt is unavailable.",
-  "aadhaarNotApproved": "Aadhaar verification was not approved.",
-  "aadhaarCouldNotBeStarted": "Aadhaar verification could not be started.",
-  "profileGovernmentIdVerifiedTitle": "Government ID verified",
-  "profileGovernmentIdVerifiedMessage": "This person's identity is verified by government ID.",
-  "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
-  "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
-  "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",
-  "quoteSelfieVerificationRequiredMessage": "Complete selfie verification before placing this quote.",
-  "quoteSelfieVerificationPanelMessage": "Complete selfie verification before placing quotes.",
-  "identityCouldNotLoadVerificationStatus": "Could not load verification status.",
-  "verificationStatusUnavailable": "Verification status is not available yet.",
-  "verificationFileUnavailable": "Verification file is unavailable.",
-  "verificationFileTooLarge": "Verification file is too large. Please try again.",
-  "verificationUploadFailed": "Verification upload failed ({statusCode}).",
+  "selfieVerifiedTitle": "సెల్ఫీ ధృవీకరించబడింది",
+  "selfieVerifiedMessage": "మీరు ఇప్పుడు quoteని gigsలో చేయవచ్చు, దీనికి సెల్ఫీ ధృవీకరణ అవసరం.",
+  "selfieFailedMessage": "సెల్ఫీ చెక్ పాస్ కాలేదు. దయచేసి మెరుగైన లైటింగ్‌లో againని రికార్డ్ చేయండి.",
+  "selfieRecordVideo": "సెల్ఫీ వీడియో రికార్డ్ చేయండి",
+  "selfieKeepFaceCentered": "మీ ముఖాన్ని మధ్యలో ఉంచండి",
+  "selfieCameraPermissionRequired": "సెల్ఫీ వెరిఫికేషన్ కోసం కెమెరా అనుమతి అవసరం.",
+  "selfieCouldNotStart": "సెల్ఫీ ధృవీకరణను ప్రారంభించడం సాధ్యపడలేదు.",
+  "selfieLocationPermissionRequired": "సెల్ఫీ వెరిఫికేషన్ కోసం లొకేషన్ అనుమతి అవసరం.",
+  "selfieNoCameraAvailable": "ఈ పరికరంలో ఏ కెమెరా available లేదు.",
+  "selfieOneFaceRequired": "దయచేసి ఒక ముఖం స్పష్టంగా కనిపించేలా ఉంచండి, ఆపై again ప్రయత్నించండి.",
+  "selfieVideoTooShort": "సెల్ఫీ వీడియో చాలా చిన్నదిగా ఉంది. దయచేసి again ప్రయత్నించండి.",
+  "selfieRecordingInterrupted": "రికార్డింగ్‌కు అంతరాయం కలిగింది. దయచేసి again ప్రయత్నించండి.",
+  "selfieVideoNotRecorded": "సెల్ఫీ వీడియో రికార్డ్ చేయడం సాధ్యపడలేదు.",
+  "selfieVideoUploadTargetMissing": "సెల్ఫీ వీడియో అప్‌లోడ్ లక్ష్యం లేదు.",
+  "selfieImageUploadFailed": "చిత్రం అప్‌లోడ్ failed.",
+  "selfieVideoUploadFailed": "వీడియో అప్‌లోడ్ failed.",
+  "selfieCouldNotSubmit": "సెల్ఫీ ధృవీకరణను సమర్పించడం సాధ్యపడలేదు.",
+  "selfieChecklistFrontCamera": "ఫ్రంట్ కెమెరా సెల్ఫీ వీడియో",
+  "selfieChecklistOneFace": "మంచి వెలుతురులో ఒక స్పష్టమైన ముఖం",
+  "selfieChecklistLocation": "ప్రయత్నంతో స్థానం సేవ్ చేయబడింది",
+  "selfieConsentText": "ViHi గుర్తింపు ధృవీకరణ కోసం సెల్ఫీ ఇమేజ్, సెల్ఫీ వీడియో, లోకల్ ఫేస్ డిటెక్షన్ టెలిమెట్రీ మరియు క్యాప్చర్ లొకేషన్‌ను రికార్డ్ చేయడానికి మరియు అప్‌లోడ్ చేయడానికి నేను సమ్మతిస్తున్నాను.",
+  "selfieRecordingAutoStops": "రికార్డింగ్ స్వయంచాలకంగా ఆగిపోయే వరకు మీ ముఖాన్ని మధ్యలో ఉంచండి.",
+  "selfieDuringRecordingTitle": "రికార్డింగ్ సమయంలో",
+  "selfieStartVerification": "ధృవీకరణను ప్రారంభించండి",
+  "selfiePreparingCamera": "కెమెరాను సిద్ధం చేస్తోంది",
+  "selfieInstructionPositionFace": "మీ ముఖాన్ని ఉంచండి",
+  "selfieInstructionMoveCloser": "Move దగ్గరగా",
+  "selfieInstructionMoveFarther": "Move దూరంగా",
+  "selfieInstructionCenterFace": "మీ ముఖాన్ని మధ్యలో ఉంచండి",
+  "selfieInstructionLookStraight": "straight చూడండి",
+  "selfieInstructionHoldStill": "ఇంకా పట్టుకోండి",
+  "selfieInstructionBlinkOnce": "ఒక్కసారి రెప్ప వేయండి",
+  "selfieInstructionRecording": "రికార్డింగ్",
+  "selfiePassiveIntroHelper": "సర్కిల్ లోపల ఒక స్పష్టమైన ముఖాన్ని ఉంచండి. మీ ముఖం స్థిరంగా ఉన్న తర్వాత మేము చిన్న వీడియోను రికార్డ్ చేస్తాము.",
+  "selfiePassivePositioningHelper": "వృత్తం లోపల ఒక ముఖాన్ని మంచి వెలుతురులో ఉంచండి.",
+  "selfiePassiveRecordingHelper": "మేము చిన్న వీడియోను రికార్డ్ చేస్తున్నప్పుడు కెమెరా వైపు చూస్తూ ఉండండి.",
+  "selfieUploadingHelper": "మీ సెల్ఫీ వీడియో మరియు ఫోటోను సురక్షితంగా అప్‌లోడ్ చేస్తోంది.",
+  "selfiePositioningTimedOut": "మేము సమయానికి స్పష్టమైన ముఖాన్ని పొందలేకపోయాము. దయచేసి మంచి వెలుగులో again ప్రయత్నించండి.",
+  "selfieMultipleFacesRestart": "ఫ్రేమ్‌లో ఒక ముఖం మాత్రమే ఉంటుంది. again నుండి ప్రారంభమవుతుంది.",
+  "selfieFramingLostRestart": "మీ ముఖం movఫ్రేమ్ వెలుపల ఉంది. again నుండి ప్రారంభమవుతుంది.",
+  "selfiePassiveCheckFailed": "మేము సజీవతను నిర్ధారించలేకపోయాము. దయచేసి again ప్రయత్నించండి.",
+  "selfieImageNotCaptured": "సెల్ఫీ ఫోటో తీయడం సాధ్యపడలేదు.",
+  "selfieImageUploadTargetMissing": "సెల్ఫీ ఫోటో అప్‌లోడ్ లక్ష్యం లేదు.",
+  "selfiePreviewTitle": "లోకల్ క్యాప్చర్ preview",
+  "selfiePreviewHelper": "Review సర్వర్ అప్‌లోడ్ ప్రారంభించబడటానికి ముందు రికార్డ్ చేయబడిన క్లిప్ మరియు టెలిమెట్రీ.",
+  "selfiePreviewLocalOnly": "తాత్కాలిక పరీక్ష మోడ్: ఏదీ అప్‌లోడ్ చేయబడలేదు లేదా సమర్పించబడలేదు.",
+  "selfiePreviewMetadataTitle": "మెటాడేటాను క్యాప్చర్ చేయండి",
+  "selfiePreviewLocalPass": "స్థానిక పాస్",
+  "selfiePreviewVideoFile": "వీడియో",
+  "selfiePreviewStillFile": "ఫోటో",
+  "selfiePreviewRetake": "రికార్డ్ again",
+  "selfiePreviewYes": "అవును",
+  "selfiePreviewNo": "నం",
+  "governmentIdHeroSubtitle": "ప్రభుత్వ ID ధృవీకరణ అన్‌లాక్‌లు gigs పూర్తయిన తర్వాత quoting కొనసాగాయి.",
+  "aadhaarStartingTitle": "ధృవీకరణను ప్రారంభిస్తోంది",
+  "aadhaarStartingMessage": "సురక్షితమైన DigiLocker సెషన్‌ను సృష్టిస్తోంది.",
+  "aadhaarConfirmingTitle": "డిజియోతో ధృవీకరిస్తోంది",
+  "aadhaarWaitingResult": "తుది ధృవీకరణ ఫలితం కోసం Waiting.",
+  "aadhaarStillCheckingResult": "ఇంకా తుది ఫలితాన్ని తనిఖీ చేస్తోంది.",
+  "aadhaarVerifiedTitle": "Aadhaar ధృవీకరించబడింది",
+  "aadhaarVerifiedMessage": "మీ profile ఇప్పుడు ప్రభుత్వానికి ID ధృవీకరించబడిన బ్యాడ్జ్‌ని చూపగలదు.",
+  "aadhaarFailedMessage": "ధృవీకరణ పూర్తి కాలేదు. దయచేసి DigiLockerతో again ప్రారంభించండి.",
+  "aadhaarDigiLockerOnlyTitle": "DigiLocker మాత్రమే",
+  "aadhaarDigiLockerOnlySubtitle": "Aadhaar మీ DigiLocker ఖాతా ద్వారా పొందబడింది.",
+  "aadhaarLimitedStorageTitle": "పరిమిత నిల్వ",
+  "aadhaarLimitedStorageSubtitle": "ViHi ఫలితాన్ని నిల్వ చేస్తుంది మరియు ID మెటాడేటాను కనిష్టీకరించింది.",
+  "aadhaarLocationCapturedTitle": "లొకేషన్ క్యాప్చర్ చేయబడింది",
+  "aadhaarLocationCapturedSubtitle": "ఈ ధృవీకరణ ప్రయత్నానికి స్థానం జోడించబడింది.",
+  "aadhaarConsentText": "నేను డిజియోని ఉపయోగించి DigiLocker ద్వారా నా Aadhaarని ధృవీకరించడానికి సమ్మతిస్తున్నాను మరియు మోసం నివారణ కోసం ధృవీకరణ ఫలితాన్ని మరియు కనిష్టీకరించిన డాక్యుమెంట్ మెటాడేటాను నిల్వ చేయడానికి ViHiని అనుమతిస్తున్నాను.",
+  "aadhaarLoadingDigiLockerTitle": "DigiLocker లోడ్ అవుతోంది",
+  "aadhaarLoadingDigiLockerMessage": "సురక్షిత ధృవీకరణ స్క్రీన్‌ను తెరవడం.",
+  "aadhaarCompletedVerification": "నేను ధృవీకరణను పూర్తి చేసాను",
+  "aadhaarCouldNotStart": "Aadhaar ధృవీకరణను ప్రారంభించడం సాధ్యపడలేదు.",
+  "aadhaarDigiLockerLoadFailed": "DigiLocker లోడ్ చేయబడలేదు. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేసి, again ప్రయత్నించండి.",
+  "aadhaarLocationPermissionRequired": "Aadhaar ధృవీకరణ కోసం స్థాన అనుమతి అవసరం.",
+  "aadhaarAttemptUnavailable": "Aadhaar ధృవీకరణ ప్రయత్నం unavailable.",
+  "aadhaarNotApproved": "Aadhaar ధృవీకరణ ఆమోదించబడలేదు.",
+  "aadhaarCouldNotBeStarted": "Aadhaar ధృవీకరణ ప్రారంభించబడలేదు.",
+  "profileGovernmentIdVerifiedTitle": "ప్రభుత్వం ID ధృవీకరించబడింది",
+  "profileGovernmentIdVerifiedMessage": "ఈ వ్యక్తి యొక్క గుర్తింపు ప్రభుత్వం ID ద్వారా ధృవీకరించబడింది.",
+  "quoteAadhaarVerificationRequiredTitle": "Aadhaar ధృవీకరణ అవసరం",
+  "quoteSelfieVerificationRequiredTitle": "సెల్ఫీ వెరిఫికేషన్ అవసరం",
+  "quoteAadhaarVerificationRequiredMessage": "quoting again కంటే ముందు DigiLocker నుండి Aadhaar ధృవీకరణను పూర్తి చేయండి.",
+  "quoteSelfieVerificationRequiredMessage": "ఈ quoteని ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.",
+  "quoteSelfieVerificationPanelMessage": "quotes ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.",
+  "identityCouldNotLoadVerificationStatus": "ధృవీకరణ స్థితిని లోడ్ చేయడం సాధ్యపడలేదు.",
+  "verificationStatusUnavailable": "ధృవీకరణ స్థితి ఇంకా available లేదు.",
+  "verificationFileUnavailable": "ధృవీకరణ ఫైల్ unavailable.",
+  "verificationFileTooLarge": "ధృవీకరణ ఫైల్ చాలా పెద్దది. దయచేసి again ప్రయత్నించండి.",
+  "verificationUploadFailed": "ధృవీకరణ అప్‌లోడ్ failed ({statusCode}).",
   "@verificationUploadFailed": {
     "placeholders": {
       "statusCode": {
@@ -1102,15 +1119,900 @@
       }
     }
   },
-  "verificationUploadTimedOut": "Verification upload timed out. Please try again.",
-  "verificationResultUnavailable": "Verification result is not available yet.",
-  "selfieBackendOnlyRecordingHelper": "Keep looking at the camera while we record. The server will check the full video.",
-  "selfiePreviewCaptureMode": "Mode",
-  "selfiePreviewQuality": "Quality",
-  "selfiePreviewLocalCheck": "Local check",
-  "selfieCaptureModeParallel": "Live check + server review",
-  "selfieCaptureModeBackendOnly": "Server review",
-  "selfieCaptureModeUnsupported": "Unsupported",
-  "selfieLocalCheckPassed": "Passed",
-  "selfieLocalCheckNeedsServer": "Server decides"
+  "verificationUploadTimedOut": "ధృవీకరణ అప్‌లోడ్ సమయం ముగిసింది. దయచేసి again ప్రయత్నించండి.",
+  "verificationResultUnavailable": "ధృవీకరణ ఫలితం ఇంకా available లేదు.",
+  "selfieBackendOnlyRecordingHelper": "మేము రికార్డ్ చేస్తున్నప్పుడు కెమెరా వైపు చూస్తూ ఉండండి. సర్వర్ పూర్తి వీడియోను తనిఖీ చేస్తుంది.",
+  "selfiePreviewCaptureMode": "మోడ్",
+  "selfiePreviewQuality": "నాణ్యత",
+  "selfiePreviewLocalCheck": "స్థానిక తనిఖీ",
+  "selfieCaptureModeParallel": "ప్రత్యక్ష తనిఖీ + సర్వర్ review",
+  "selfieCaptureModeBackendOnly": "సర్వర్ review",
+  "selfieCaptureModeUnsupported": "మద్దతు లేదు",
+  "selfieLocalCheckPassed": "ఉత్తీర్ణులయ్యారు",
+  "selfieLocalCheckNeedsServer": "సర్వర్ నిర్ణయిస్తుంది",
+  "deleteAccountMenuTitle": "ఖాతాను తొలగించండి",
+  "showActivityStatusTitle": "కార్యాచరణ స్థితిని చూపు",
+  "showActivityStatusSubtitle": "మీరు ఆన్‌లైన్‌లో ఉన్నప్పుడు పరస్పర అనుచరులు మాత్రమే చూడగలరు.",
+  "termsPrivacyMenuTitle": "నిబంధనలు & గోప్యతా విధానం",
+  "noUserFound": "వినియోగదారు లేరు",
+  "userNotFound": "వినియోగదారు కనుగొనబడలేదు",
+  "messageAction": "Message",
+  "followBack": "తిరిగి అనుసరించండి",
+  "requested": "అభ్యర్థించారు",
+  "profileReviewsTitle": "Reviews",
+  "profileReviewsLoadError": "ప్రస్తుతం reviewsని లోడ్ చేయడం సాధ్యపడలేదు.",
+  "profileNoReviewsTitle": "ఇంకా reviews లేదు",
+  "profileNoReviewsSubtitle": "పూర్తయిన gig reviews ఇక్కడ కనిపిస్తుంది.",
+  "reviewFallbackMedia": "భాగస్వామ్యం చేయబడిన ఫోటో/వీడియో feedతిరిగి.",
+  "reviewFallbackRatingOnly": "ఒక rating వదిలి.",
+  "reviewDeleteTitle": "reviewని తొలగించాలా?",
+  "reviewDeletedMessage": "Review తొలగించబడింది",
+  "reviewsLoadError": "reviewsని లోడ్ చేయడం సాధ్యపడలేదు.",
+  "reviewsSortNewest": "సరికొత్త",
+  "reviewsSortOldest": "అతి పురాతనమైనది",
+  "reviewAttachmentLimitReached": "జోడింపు పరిమితిని చేరుకున్నారు",
+  "reviewUnsupportedAttachmentSingle": "ఒక అటాచ్‌మెంట్ ఉపయోగించబడలేదు. దయచేసి JPG, PNG, WEBP, HEIC, MP4, MOV, లేదా WEBM ఫైల్‌ని ఎంచుకోండి.",
+  "reviewUnsupportedAttachmentMultiple": "{count} జోడింపులు ఉపయోగించబడలేదు. దయచేసి JPG, PNG, WEBP, HEIC, MP4, MOV, లేదా WEBM ఫైల్‌లను ఎంచుకోండి.",
+  "@reviewUnsupportedAttachmentMultiple": {
+    "description": "Shown when multiple selected review attachments have unsupported file types.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "reviewSubmitFailed": "Fai సమర్పించడానికి దారితీసింది review",
+  "reviewRateExperienceTitle": "మీ అనుభవాన్ని రేట్ చేయండి",
+  "reviewEditTitle": "మీ reviewని సవరించండి",
+  "reviewProfessionalFallback": "వృత్తిపరమైన",
+  "reviewExperiencePrompt": "HOW WAS THE EXPERIENCE?",
+  "reviewSelectRatingSemantic": "review rating ఎంచుకోండి",
+  "reviewWriteHint": "review (ఐచ్ఛికం) వ్రాయండి...",
+  "reviewAddPhotosVideos": "ఫోటోలు / వీడియోలను జోడించండి",
+  "reviewSubmitAction": "review సమర్పించండి",
+  "reviewUpdateAction": "reviewని నవీకరించండి",
+  "reviewEditAction": "సవరించు review",
+  "reviewDeleteAction": "reviewని తొలగించండి",
+  "reviewReportAction": "నివేదించు review",
+  "reviewEditedLabel": "సవరించబడింది",
+  "readMore": "మరింత చదవండి",
+  "showLess": "తక్కువ చూపించు",
+  "helpful": "సహాయకారిగా",
+  "notHelpful": "సహాయకరంగా లేదు",
+  "searchCountryHint": "దేశాన్ని వెతకండి...",
+  "searchCurrencyHint": "కరెన్సీని శోధించండి",
+  "noCurrenciesMatchSearch": "మీ శోధనకు కరెన్సీలు ఏవీ సరిపోలలేదు.",
+  "locationAccessTitle": "స్థాన యాక్సెస్‌ని ఆన్ చేయండి",
+  "locationAccessMessage": "మీ ప్రస్తుత స్థానానికి వెళ్లడానికి, సెట్టింగ్‌లను తెరిచి, ViHi కోసం స్థానాన్ని అనుమతించండి. ఆపై ఇక్కడికి తిరిగి వచ్చి, ప్రస్తుత-స్థాన బటన్ again నొక్కండి.",
+  "locationResolveCurrentAreaError": "మేము మీ ప్రస్తుత ప్రాంతాన్ని ఇంకా పరిష్కరించలేకపోయాము. again ప్రయత్నించండి.",
+  "locationUnavailableWithError": "స్థానం unavailable: {error}",
+  "@locationUnavailableWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "locationOpenPlaceError": "ఆ స్థలాన్ని తెరవడం సాధ్యపడలేదు. మరొక ఫలితాన్ని ప్రయత్నించండి.",
+  "searchAddressHint": "శోధించండి లేదా చిరునామాను నమోదు చేయండి",
+  "limitedPhotoAccessTitle": "ఎంచుకున్న మీడియా మాత్రమే",
+  "limitedPhotoAccessBody": "మీరు ఎంచుకున్న లైబ్రరీకి మరిన్ని ఫోటోలు మరియు వీడియోలను జోడించండి.",
+  "addMore": "మరిన్ని జోడించండి",
+  "locationTitle": "స్థానం",
+  "notificationPermissionStillOff": "అనుమతి ప్రారంభించబడే వరకు నోటిఫికేషన్‌లు నిలిపివేయబడతాయి.",
+  "currentUsernameLabel": "ప్రస్తుత వినియోగదారు పేరు",
+  "newUsernameLabel": "కొత్త వినియోగదారు పేరు",
+  "removeAttachmentTooltip": "Remove జోడింపు",
+  "cancelDeletion": "తొలగింపును రద్దు చేయండి",
+  "cropAvatarTitle": "క్రాప్ అవతార్",
+  "cropAvatarAction": "పంట",
+  "imageNotFound": "చిత్రం కనుగొనబడలేదు",
+  "cropFailedWithError": "failed: {error}",
+  "@cropFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file not found"
+      }
+    }
+  },
+  "deleteAccountDialogTitle": "ఖాతాను తొలగించాలా?",
+  "deleteAccountAction": "ఖాతాను తొలగించండి",
+  "postDeletedMessage": "Post తొలగించబడింది",
+  "deleteFailedWithError": "failed: {error}ని తొలగించండి",
+  "@deleteFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "couldNotLoadVideoForEditing": "ఎడిటింగ్ కోసం వీడియోను లోడ్ చేయడం సాధ్యపడలేదు",
+  "viewQuotesAction": "Quotesని వీక్షించండి",
+  "viewQuoteAction": "Quoteని వీక్షించండి",
+  "quoteActionsTooltip": "Quote చర్యలు",
+  "chooseCoverTitle": "కవర్ ఎంచుకోండి",
+  "useDetectedArea": "గుర్తించబడిన ప్రాంతాన్ని ఉపయోగించండి",
+  "adjustOnMap": "మ్యాప్‌లో సర్దుబాటు చేయండి",
+  "voiceRecordingComingSoon": "వాయిస్ రికార్డింగ్ ఫీచర్ త్వరలో వస్తుంది!",
+  "gigCurrencyUnavailable": "Gig కరెన్సీ ఇంకా available కాదు.",
+  "pleaseAddDescription": "దయచేసి వివరణను జోడించండి",
+  "updateFailedWithError": "నవీకరణ failed: {error}",
+  "@updateFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "postUpdatedMessage": "Post విజయవంతంగా నవీకరించబడింది",
+  "exportingVideoPleaseWait": "వీడియోను ఎగుమతి చేస్తోంది... దయచేసి wait",
+  "aiAnalysisRequiredBeforePosting": "ఈ వీడియోని post చేయడానికి ముందు AI విశ్లేషణ అవసరం.",
+  "preparingCoverTryAgain": "కవర్ సిద్ధమవుతోంది... wait ఒక క్షణం మరియు again ప్రయత్నించండి",
+  "selectLocationBeforePosting": "దయచేసి posting ముందు స్థానాన్ని ఎంచుకోండి.",
+  "preparedVideoNotFound": "సిద్ధం చేసిన వీడియో కనుగొనబడలేదు. దయచేసి again ప్రయత్నించండి.",
+  "changeCover": "కవర్ మార్చండి",
+  "gigTitleHint": "ఉదా. కిచెన్ సింక్ ప్రతినిధిair",
+  "gigDescriptionHint": "సమస్యను క్లుప్తంగా వివరించండి",
+  "gigTimelineHint": "ఉదా. 2 రోజులు లేదా 4 గంటలు",
+  "cannotRemoveLastClip": "చివరి క్లిప్‌ని తిరిగిmove చేయలేరు.",
+  "splitPlayheadInsideSegment": "విభజించడానికి ఎంచుకున్న సెగ్మెంట్ లోపల Move ప్లేహెడ్.",
+  "trimWithTimelineHandles": "ట్రిమ్ చేయడానికి టైమ్‌లైన్‌లో తెలుపు హ్యాండిల్స్‌ని ఉపయోగించండి.",
+  "splitComingSoon": "విభజన త్వరలో వస్తుంది",
+  "reorderSingleClipUnavailable": "ఒకే క్లిప్‌తో క్రమాన్ని మార్చడం available కాదు.",
+  "addVideoFirst": "ముందుగా వీడియోని జోడించండి",
+  "preparing": "సిద్ధమవుతోంది...",
+  "exitEditorTitle": "ఎడిటర్ నుండి నిష్క్రమించాలా?",
+  "exit": "నిష్క్రమించు",
+  "videoTooLongTitle": "వీడియో చాలా పొడవుగా ఉంది",
+  "maximumOverlayLimitReached": "గరిష్ట అతివ్యాప్తి పరిమితిని చేరుకున్నారు",
+  "comingSoon": "త్వరలో వస్తుంది",
+  "videoEditorTypeSomethingHint": "ఏదైనా టైప్ చేయండి...",
+  "videoEditorTrimTitle": "కత్తిరించు",
+  "videoEditorYourDeviceTitle": "మీ పరికరం",
+  "apply": "దరఖాస్తు చేసుకోండి",
+  "gigOfferReceivedTitle": "Gig ఆఫర్ స్వీకరించబడింది",
+  "cancelGigReasonHint": "దయచేసి మీ కారణాన్ని ఇక్కడ క్లుప్తంగా వివరించండి...",
+  "typeMessageHint": "message టైప్ చేయండి...",
+  "addCaptionHint": "శీర్షికను జోడించండి...",
+  "failedToLoadVideoWithError": "Faiవీడియోను లోడ్ చేయడానికి దారితీసింది: {error}",
+  "@failedToLoadVideoWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "noMedia": "మీడియా లేదు",
+  "discardRecordingTitle": "రికార్డింగ్‌ని విస్మరించాలా?",
+  "discard": "విస్మరించండి",
+  "failedToOpenFileWithError": "Faiఫైల్ తెరవడానికి దారితీసింది: {error}",
+  "@failedToOpenFileWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "couldNotPrepareMedia": "మీడియాను సిద్ధం చేయడం సాధ్యపడలేదు. దయచేసి again ప్రయత్నించండి.",
+  "failedToOpenGalleryWithError": "Fai గ్యాలరీని తెరవడానికి దారితీసింది: {error}",
+  "@failedToOpenGalleryWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "permission denied"
+      }
+    }
+  },
+  "uploadFailedWithError": "అప్‌లోడ్ failed: {error}",
+  "@uploadFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "file too large"
+      }
+    }
+  },
+  "unsupportedMediaType": "మద్దతు లేని మీడియా రకం",
+  "unsupportedFileTypeWithName": "మద్దతు లేని ఫైల్ రకం: {fileName}",
+  "@unsupportedFileTypeWithName": {
+    "placeholders": {
+      "fileName": {
+        "type": "String",
+        "example": "report.pdf"
+      }
+    }
+  },
+  "noGigContextForRating": "rating కోసం gig సందర్భం ఏదీ కనుగొనబడలేదు",
+  "confirmed": "నిర్ధారించబడింది!",
+  "failedToUpdateLikeWithError": "Faiఇలా నవీకరించబడింది: {error}",
+  "@failedToUpdateLikeWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateBookmarkWithError": "Fai బుక్‌మార్క్‌ని నవీకరించడానికి దారితీసింది: {error}",
+  "@failedToUpdateBookmarkWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToPostCommentWithError": "Fai post వ్యాఖ్యకు దారితీసింది: {error}",
+  "@failedToPostCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUpdateCommentWithError": "Fai వ్యాఖ్యను నవీకరించడానికి దారితీసింది: {error}",
+  "@failedToUpdateCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToDeleteCommentWithError": "Fai వ్యాఖ్యను తొలగించడానికి దారితీసింది: {error}",
+  "@failedToDeleteCommentWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "videoReportedThanks": "వీడియో నివేదించబడింది. ధన్యవాదాలు.",
+  "commentReportedThanks": "వ్యాఖ్య నివేదించబడింది. ధన్యవాదాలు.",
+  "failedToFollowWithError": "Fai అనుసరించడానికి దారితీసింది: {error}",
+  "@failedToFollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "failedToUnfollowWithError": "Faiఅనుసరణను రద్దు చేసింది: {error}",
+  "@failedToUnfollowWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "network error"
+      }
+    }
+  },
+  "errorNoImagePath": "లోపం: చిత్ర మార్గం లేదు",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "addHashtagsLabel": "హ్యాష్‌ట్యాగ్‌లను జోడించండి",
+  "allReviews": "అన్ని reviews",
+  "deleteAccountCleanupBody": "మీ profile, posts, reviews, messages మరియు సేవ్ చేయబడిన కార్యాచరణ గ్రేస్ పీరియడ్ తర్వాత తీసివేయబడతాయి.",
+  "deleteAccountCleanupTitle": "ఏమి తొలగించబడుతుంది",
+  "deleteAccountConfirmationMessage": "ఇది 30 రోజుల గ్రేస్ పీరియడ్ తర్వాత ఖాతా తొలగింపును షెడ్యూల్ చేస్తుంది. మీరు ముందు రద్దు చేయవచ్చు.",
+  "deleteAccountGracePeriodBody": "తదుపరి 30 రోజుల వరకు, మీరు తిరిగి సైన్ ఇన్ చేసి, తొలగింపును రద్దు చేస్తే మీ ఖాతా పునరుద్ధరించబడుతుంది.",
+  "deleteAccountGracePeriodTitle": "30-రోజుల గ్రేస్ పీరియడ్",
+  "deleteAccountNewAccountBody": "తొలగింపు పూర్తయిన తర్వాత, మీరు అదే ఫోన్ నంబర్‌తో కొత్త ViHi ఖాతాను సృష్టించవచ్చు.",
+  "deleteAccountNewAccountTitle": "మళ్లీ మొదలు",
+  "deleteAccountScheduling": "తొలగింపును షెడ్యూల్ చేస్తోంది...",
+  "deleteAccountSignInAgain": "దయచేసి మీ ఖాతాను తొలగించడానికి మళ్లీ సైన్ ఇన్ చేయండి.",
+  "deleteAccountStartError": "ఖాతా తొలగింపును ప్రారంభించడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  "deleteAccountWarningBody": "ఈ చర్య గ్రేస్ పీరియడ్ తర్వాత మీ ఖాతాను తీసివేస్తుంది. ఇది పూర్తయ్యేలోపు మీరు తొలగింపును రద్దు చేయవచ్చు.",
+  "deleteAccountWarningTitle": "మీరు తొలగించే ముందు",
+  "descriptionLabel": "వివరణ",
+  "descriptionMaxLengthError": "వివరణ తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "@descriptionMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "2200"
+      }
+    }
+  },
+  "editGigPost": "gig postని సవరించండి",
+  "estimatedDurationLabel": "అంచనా వ్యవధి",
+  "generatedWithAi": "AIతో రూపొందించబడింది",
+  "gigCurrencyCodeInvalid": "ఈ gig కోసం కరెన్సీని ఎంచుకోండి.",
+  "gigEstimatedAmountInvalid": "ఈ gig కోసం చెల్లుబాటు అయ్యే అంచనా మొత్తాన్ని నమోదు చేయండి.",
+  "gigEstimatedDurationMaxLengthError": "అంచనా వ్యవధి తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "@gigEstimatedDurationMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "gigTitleLabel": "GIG శీర్షిక",
+  "gigTitleMaxLengthError": "gig శీర్షిక తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "@gigTitleMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "gigTypeLabel": "gig రకం",
+  "gigTypeRequired": "gig రకాన్ని ఎంచుకోండి.",
+  "hashtagMaxCountError": "{maxCount} హ్యాష్‌ట్యాగ్‌ల వరకు జోడించండి.",
+  "@hashtagMaxCountError": {
+    "placeholders": {
+      "maxCount": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "hashtagMaxLengthError": "ప్రతి హ్యాష్‌ట్యాగ్ తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "@hashtagMaxLengthError": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "highPriority": "అధిక ప్రాధాన్యత",
+  "hybrid": "హైబ్రిడ్",
+  "newGigPost": "కొత్త gig post",
+  "onsite": "ఆన్-సైట్",
+  "phoneEnterDigitRange": "{minLength}-{maxLength} అంకెలను నమోదు చేయండి",
+  "@phoneEnterDigitRange": {
+    "placeholders": {
+      "minLength": {
+        "type": "int",
+        "example": "8"
+      },
+      "maxLength": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterDigits": "{count} అంకెలను నమోదు చేయండి",
+  "@phoneEnterDigits": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "phoneEnterMobileNumber": "మీ మొబైల్ నంబర్‌ను నమోదు చేయండి",
+  "pleaseAddGigTitle": "దయచేసి gig శీర్షికను జోడించండి.",
+  "postDurationOverLimit": "ఈ post వ్యవధి పరిమితి కంటే {duration}.",
+  "@postDurationOverLimit": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "profileNoGigsDoneSubtitle": "పూర్తయిన gig posts ఇక్కడ కనిపిస్తుంది.",
+  "profileNoGigsDoneTitle": "gigs ఇంకా పూర్తి కాలేదు",
+  "profileNoGigsPostedSubtitle": "ప్రచురించబడిన gig posts ఇక్కడ కనిపిస్తుంది.",
+  "profileNoGigsPostedTitle": "ఇంకా gig posts లేదు",
+  "profileNoSavedVideosSubtitle": "మీరు సేవ్ చేసే వీడియోలు ఇక్కడ కనిపిస్తాయి.",
+  "profileNoSavedVideosTitle": "ఇంకా సేవ్ చేయబడిన వీడియోలు లేవు",
+  "profileNoVideosSubtitle": "ఈ profile నుండి posts ఇక్కడ కనిపిస్తాయి.",
+  "profileNoVideosTitle": "ఇంకా వీడియోలు లేవు",
+  "ratingSummaryLoadError": "rating సారాంశాన్ని లోడ్ చేయడం సాధ్యపడలేదు.",
+  "recordOwnNarration": "మీ స్వంత కథనాన్ని రికార్డ్ చేయండి",
+  "regular": "రెగ్యులర్",
+  "reviewDeleteFailed": "reviewని తొలగించడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  "reviewDeleteMessage": "ఈ review శాశ్వతంగా తొలగించబడుతుంది.",
+  "signOut": "సైన్ అవుట్ చేయండి",
+  "signingOut": "సైన్ అవుట్ చేస్తోంది...",
+  "thisPost": "ఈ post",
+  "thisPostUpdate": "ఈ post నవీకరణ",
+  "usingLocation": "{label} ఉపయోగించి",
+  "@usingLocation": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "locationDetectAreaForContext": "మేము {contextLabel} కోసం ఒక ప్రాంతాన్ని గుర్తించాలి.",
+  "@locationDetectAreaForContext": {
+    "placeholders": {
+      "contextLabel": {
+        "type": "String",
+        "example": "this post"
+      }
+    }
+  },
+  "locatingYourArea": "మీ ప్రాంతాన్ని గుర్తించడం...",
+  "addLocation": "స్థానాన్ని జోడించండి",
+  "detectedAreaOldHelper": "గుర్తించిన ప్రాంతం కొద్దిగా పాతది. మీరు దీన్ని మ్యాప్‌లో ఉంచవచ్చు లేదా మెరుగుపరచవచ్చు.",
+  "locationBroadHelper": "స్థానం విస్తృతంగా ఉండవచ్చు. మీరు ఈ ప్రాంతాన్ని ఉంచవచ్చు లేదా మ్యాప్‌లో మెరుగుపరచవచ్చు.",
+  "detectedAreaLabel": "గుర్తించబడిన ప్రాంతం",
+  "detectedAreaOldTitle": "గుర్తించిన ప్రాంతం కొద్దిగా పాతది",
+  "locationMayBeBroadTitle": "స్థానం విస్తృతంగా ఉండవచ్చు",
+  "detectedAreaOldMessage": "మేము {label}ని కనుగొన్నాము, కానీ లొకేషన్ ఫిక్స్ కొంచెం పాతది. మీరు దీన్ని మ్యాప్‌లో ఉంచవచ్చు లేదా మెరుగుపరచవచ్చు.",
+  "@detectedAreaOldMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateRadius": "సుమారు {radius} వ్యాసార్థం",
+  "@approximateRadius": {
+    "placeholders": {
+      "radius": {
+        "type": "String",
+        "example": "500 m"
+      }
+    }
+  },
+  "locationMayBeBroadMessage": "మేము {label}ని గుర్తించాము, కానీ స్థానం ఇంకా కొంచెం విస్తృతంగా ఉంది. మీరు ఈ ప్రాంతాన్ని ఉంచవచ్చు లేదా మ్యాప్‌లో మెరుగుపరచవచ్చు.",
+  "@locationMayBeBroadMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bengaluru"
+      }
+    }
+  },
+  "approximateLocationWarning": "మీ ఫోన్ ప్రస్తుతం సుమారు లొకేషన్‌ను షేర్ చేస్తోంది, కాబట్టి ఈ ప్రాంతం సాధారణం కంటే విస్తృతంగా ఉండవచ్చు.",
+  "bestQuoteAmount": "ఉత్తమ quote: {amount}",
+  "@bestQuoteAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "completedGigsCount": "{count} gigs పూర్తయింది",
+  "@completedGigsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "uploadFailed": "అప్‌లోడ్ విఫలమైంది",
+  "confirmContinueMessage": "మీరు కొనసాగించాలనుకుంటున్నారా?",
+  "notNow": "ఇప్పుడు కాదు",
+  "cancelGigQuestion": "మీరు ఈ gigని ఎందుకు రద్దు చేస్తున్నారు?",
+  "keepGig": "gig ఉంచండి",
+  "cancelGigOtherReason": "ఇతర కారణం",
+  "cancelGigReasonResolved": "సమస్య పరిష్కరించబడింది / gig ఇక అవసరం లేదు",
+  "cancelGigReasonProviderElsewhere": "వేరే చోట సర్వీస్ ప్రొవైడర్ దొరికారు",
+  "cancelGigReasonProviderNotResponding": "ప్రొవైడర్ ప్రతిస్పందించడం లేదు",
+  "cancelGigReasonProviderLate": "ప్రొవైడర్ ఆలస్యం / ఆలస్యమైంది",
+  "cancelGigReasonPlansChanged": "ప్రణాళికలలో మార్పు",
+  "cancelGigReasonBudgetIssue": "ధర లేదా బడ్జెట్ సమస్య",
+  "discardRecordingMessage": "మీ ప్రస్తుత రికార్డింగ్ తొలగించబడుతుంది మరియు పంపబడదు.",
+  "gigOfferReceivedMessage": "మీరు \"{gigTitle}\" కోసం gig ఆఫర్‌ను స్వీకరించారు.\nబడ్జెట్: {budget}\n\nమీరు ఈ ఆఫర్‌ని అంగీకరించాలనుకుంటున్నారా?",
+  "@gigOfferReceivedMessage": {
+    "placeholders": {
+      "gigTitle": {
+        "type": "String",
+        "example": "Fix kitchen sink"
+      },
+      "budget": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "exitEditorProcessingMessage": "ప్రాసెసింగ్ ప్రోగ్రెస్‌లో ఉంది. మీరు ఇప్పుడు నిష్క్రమిస్తే, ఎగుమతి ఆగిపోతుంది మరియు మార్పులు విస్మరించబడతాయి.",
+  "exitEditorDiscardMessage": "మీరు ఇప్పుడు నిష్క్రమిస్తే, మీ ఎడిటర్ మార్పులు విస్మరించబడతాయి.",
+  "videoTooLongMessage": "మీ వీడియో {seconds} సెకన్ల కంటే ఎక్కువ పొడవు ఉంది. దయచేసి కొనసాగించడానికి దాన్ని కత్తిరించండి.",
+  "@videoTooLongMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "videoEditorDragHandlesSubtitle": "టైమ్‌లైన్‌లో హ్యాండిల్‌లను లాగండి",
+  "textStylePresetNone": "ఏదీ లేదు",
+  "textStylePresetHardShadow": "హార్డ్ షాడో",
+  "textStylePresetNeon": "నియాన్",
+  "textStylePresetShimmer": "షిమ్మర్",
+  "textStylePresetHalo": "హాలో",
+  "textStylePresetBlockOffset": "బ్లాక్ ఆఫ్‌సెట్",
+  "filterPresetNone": "ఏదీ లేదు",
+  "filterPresetVintage": "వింటేజ్",
+  "filterPresetBlackAndWhite": "B&W",
+  "filterPresetVivid": "స్పష్టమైన",
+  "filterPresetWarm": "వార్మ్",
+  "filterPresetCool": "కూల్",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@quoteDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingIntroHireTitle": "విశ్వసనీయతను నియమించుకోండి\nనిపుణులు",
+  "onboardingIntroHireSubtitle": "సేవను అంగీకరించే ముందు ప్రొఫైల్‌లు, ratings మరియు reviewsని తనిఖీ చేయండి.",
+  "onboardingIntroPayTitle": "తర్వాత మాత్రమే చెల్లించండి\nపూర్తి",
+  "onboardingIntroPaySubtitle": "సేవ పూర్తయిన తర్వాత మాత్రమే డబ్బును బదిలీ చేయండి.",
+  "onboardingIntroOtpTitle": "మీ OTPని ఉంచండి\nసురక్షితమైన",
+  "onboardingIntroOtpSubtitle": "సేవ పూర్తయిన తర్వాత మాత్రమే మీ OTPని ప్రొఫెషనల్‌తో షేర్ చేయండి.",
+  "splashHeroTitle": "టాస్క్ ఉందా?\nవీడియో షూట్ చేయండి",
+  "splashStartupSlowTitle": "ViHi ప్రారంభించడానికి చాలా సమయం తీసుకుంటోంది",
+  "splashStartupSlowMessage": "దయచేసి మీ ఇంటర్నెట్ కనెక్షన్‌ని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి. ఇది ఇప్పటికీ నిలిచిపోయినట్లయితే, యాప్‌ను మూసివేసి, మళ్లీ తెరవండి.",
+  "closeApp": "యాప్‌ను మూసివేయండి",
+  "loading": "లోడ్ అవుతోంది",
+  "chatUploadStartFailed": "అప్‌లోడ్ ప్రారంభించడం సాధ్యపడలేదు. దయచేసి యాప్‌ని తెరిచి ఉంచి, మళ్లీ ప్రయత్నించండి.",
+  "chooseDocument": "పత్రాన్ని ఎంచుకోండి",
+  "chooseFromFiles": "ఫైల్‌ల నుండి ఎంచుకోండి",
+  "choosePhotoOrVideo": "ఫోటో లేదా వీడియోని ఎంచుకోండి",
+  "messageSendFailed": "Message పంపడంలో విఫలమైంది",
+  "gigContextUnavailable": "gig సందర్భం అందుబాటులో లేదు",
+  "startConversation": "సంభాషణను ప్రారంభించండి",
+  "unreadMessages": "చదవని messages",
+  "sendingMediaProgress": "{total}లో {current}ని పంపుతోంది",
+  "@sendingMediaProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "quickChatTitle": "త్వరిత chat",
+  "quickChatReachedLocation": "నేను స్థానానికి చేరుకున్నాను",
+  "quickChatWhenShouldArrive": "నేను ఎప్పుడు రావాలి?",
+  "quickChatShareExactAddress": "దయచేసి ఖచ్చితమైన చిరునామాను భాగస్వామ్యం చేయండి",
+  "quickChatCanYouFixSink": "మీరు నా సింక్‌ని సరిచేయగలరా?",
+  "quickChatCanYouComeTomorrow": "మీరు రేపు రాగలరా?",
+  "quickChatSimilarWorkBefore": "మీరు ఇంతకు ముందు ఇలాంటి పని చేశారా?",
+  "sendCurrentLocation": "ప్రస్తుత స్థానాన్ని పంపండి",
+  "scheduleTiming": "షెడ్యూల్ టైమింగ్",
+  "gigInProgress": "gig ప్రోగ్రెస్‌లో ఉంది",
+  "gigStartPending": "gig ప్రారంభం పెండింగ్‌లో ఉంది",
+  "chatBannerDetailsUnavailable": "వివరాలు అందుబాటులో లేవు",
+  "view": "చూడండి",
+  "connectionRequestMessage": "మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లోని ఏ యాక్టివ్ gig ద్వారా కనెక్ట్ కాలేదు.",
+  "allow": "అనుమతించు",
+  "scheduledArrival": "షెడ్యూల్డ్ రాక",
+  "yesConfirm": "అవును, నిర్ధారించండి",
+  "changeTime": "సమయాన్ని మార్చండి",
+  "selectDateTime": "తేదీ మరియు సమయాన్ని ఎంచుకోండి",
+  "scheduleDialogSubtitle": "gig కోసం తగిన సమయం మరియు తేదీని ఎంచుకోండి",
+  "date": "తేదీ",
+  "time": "సమయం",
+  "setScheduleAction": "సెట్",
+  "openCamera": "కెమెరా తెరవండి",
+  "location": "స్థానం",
+  "file": "ఫైల్",
+  "editVideoLabel": "వీడియోను సవరించండి",
+  "exportingYourVideo": "మీ వీడియోను ఎగుమతి చేస్తోంది...",
+  "waitingForExport": "ఎగుమతి కోసం వేచి ఉంది...",
+  "couldNotPrepareVideoRetry": "ఈ వీడియోను సిద్ధం చేయడం సాధ్యపడలేదు. దయచేసి వెనుకకు వెళ్లి మళ్లీ ప్రయత్నించండి.",
+  "locationDetectAreaAdjustOnMap": "మేము మీ ప్రాంతాన్ని గుర్తించలేకపోయాము. దయచేసి దీన్ని మ్యాప్‌లో సర్దుబాటు చేయండి.",
+  "couldNotStartKeepAppOpen": "ప్రారంభం కాలేదు. దయచేసి యాప్‌ని తెరిచి ఉంచి, మళ్లీ ప్రయత్నించండి.",
+  "couldNotFinishPreparingVideoTryAgain": "మేము మీ వీడియోను సిద్ధం చేయడం పూర్తి చేయలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  "aiErrorTitle": "మేము ఒక బంప్ కొట్టాము",
+  "aiErrorSubtitle": "మీ వీడియో సురక్షితంగా ఉంది. మీరు సిద్ధంగా ఉన్నప్పుడు మళ్లీ ప్రయత్నించండి.",
+  "aiErrorOverlayReady": "మీరు ఉన్నప్పుడు సిద్ధంగా ఉండండి",
+  "aiErrorOverlaySubtitle": "మేము ఇక్కడ నుండి కొనసాగవచ్చు.",
+  "aiErrorTipTitle": "ఇంకా ఏదీ పోస్ట్ చేయలేదు.",
+  "aiErrorTipBody": "మీరు మీ వీడియోను సవరించడానికి మళ్లీ ప్రయత్నించవచ్చు లేదా తిరిగి వెళ్లవచ్చు.",
+  "aiRetryingTitle": "స్పష్టమైన క్షణం కనుగొనడం",
+  "aiRetryingSubtitle": "మేము స్వయంచాలకంగా కొనసాగుతాము.",
+  "aiRetryOverlayFinding": "స్పష్టమైన క్షణాన్ని కనుగొంటోంది...",
+  "aiRetryOverlayKeepingReady": "మీ వీడియోను సిద్ధంగా ఉంచుతోంది...",
+  "aiRetryOverlayAlmostBack": "దాదాపు తిరిగి ట్రాక్‌లోకి...",
+  "aiRetryOverlaySubtitle": "ఇది సాధారణంగా కొన్ని సెకన్లలో క్లియర్ అవుతుంది.",
+  "aiRetryTipTitle": "పునఃప్రారంభించవలసిన అవసరం లేదు.",
+  "aiRetryTipBody": "యాప్‌ని తెరిచి ఉంచండి మరియు మేము మీ కోసం కొనసాగిస్తాము.",
+  "aiGigTitle": "మీ విధిని అర్థం చేసుకోవడం",
+  "aiGigSubtitleExporting": "మేము మీ వీడియోను సిద్ధం చేస్తున్నాము, తద్వారా మేము పనిని స్పష్టంగా అర్థం చేసుకోవచ్చు.",
+  "aiGigSubtitleAnalysing": "మేము వివరాలను పరిశీలిస్తున్నాము కాబట్టి మీ gig వివరించడం సులభం.",
+  "aiGigOverlayUnderstanding": "మీ విధిని అర్థం చేసుకోవడం...",
+  "aiGigOverlaySpottingDetails": "సేవ వివరాలను గుర్తించడం...",
+  "aiGigOverlayPreparingDraft": "స్పష్టమైన gig డ్రాఫ్ట్‌ని సిద్ధం చేస్తోంది...",
+  "aiGigOverlayCheckingContext": "ఉపయోగకరమైన సేవా సందర్భాన్ని తనిఖీ చేస్తోంది...",
+  "aiAnalysisMayTakeMoments": "దీనికి కొన్ని క్షణాలు పట్టవచ్చు.",
+  "aiGigTipTitle": "చిట్కా: వివరాలను క్లియర్ చేయడంలో సహాయపడండి.",
+  "aiGigTipBody": "మేము శీర్షిక, వివరణ మరియు ఉపయోగకరమైన సేవా సమాచారాన్ని సూచిస్తాము.",
+  "aiPostTitle": "మీ postని సిద్ధం చేస్తోంది",
+  "aiPostSubtitleExporting": "స్మార్ట్ సూచనల కోసం మేము మీ వీడియోను సిద్ధం చేస్తున్నాము.",
+  "aiPostSubtitleAnalysing": "మేము శీర్షిక, అంశాలు మరియు ఆడియో వివరాలను సూచించడానికి మీ వీడియోను చదువుతున్నాము.",
+  "aiPostOverlayReadingScene": "దృశ్యాన్ని చదువుతూ...",
+  "aiPostOverlayCaptionIdeas": "శీర్షిక ఆలోచనలను కనుగొంటోంది...",
+  "aiPostOverlayListeningSpeech": "ప్రసంగం వింటూ...",
+  "aiPostOverlayPickingTags": "ఉపయోగకరమైన ట్యాగ్‌లను ఎంచుకోవడం...",
+  "aiPostTipTitle": "చిట్కా: మెరుగైన సందర్భం, మెరుగైన post.",
+  "aiPostTipBody": "మేము శీర్షిక ఆలోచనలు, అంశాలు మరియు భాషా సూచనలతో సహాయం చేస్తాము.",
+  "doNotCloseAppTitle": "దయచేసి యాప్‌ను మూసివేయవద్దు",
+  "doNotCloseAppSubtitle": "యాప్‌ను మూసివేయడం వలన ఈ దశ ఆగిపోవచ్చు.",
+  "postAction": "Post",
+  "publicPostsCount": "{count} పబ్లిక్ posts",
+  "@publicPostsCount": {
+    "description": "Count label for public posts using a hashtag.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "aiSuggestionsApplied": "AI సూచనలు వర్తింపజేయబడ్డాయి. మీరు పోస్ట్ చేయడానికి ముందు ప్రతిదీ సవరించవచ్చు.",
+  "aiPreparingGigPostSuggestions": "AI ఈ gig post కోసం సూచనలను సిద్ధం చేస్తోంది.",
+  "aiPreparingPostSuggestions": "AI ఈ post కోసం సూచనలను సిద్ధం చేస్తోంది.",
+  "aiAnalysed": "AI విశ్లేషించబడింది",
+  "estimatedAmountLabel": "అంచనా మొత్తం",
+  "aiSuggestsAmount": "AI {amount}ని సూచిస్తున్నారు",
+  "@aiSuggestsAmount": {
+    "description": "AI suggested amount label. Amount includes currency formatting.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      }
+    }
+  },
+  "chooseUrgency": "అత్యవసరాన్ని ఎంచుకోండి",
+  "couldNotResolveMentions": "పరిష్కరించడం సాధ్యం కాలేదు: {mentions}",
+  "@couldNotResolveMentions": {
+    "description": "Validation message for unresolved @mention handles.",
+    "placeholders": {
+      "mentions": {
+        "type": "String",
+        "example": "@alex, @sam"
+      }
+    }
+  },
+  "mentionMaxCountError": "మీరు గరిష్టంగా {count} వ్యక్తులను పేర్కొనవచ్చు.",
+  "@mentionMaxCountError": {
+    "description": "Validation message for mention count limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "couldNotVerifyVideoLength": "వీడియో నిడివిని ధృవీకరించడం సాధ్యపడలేదు. దయచేసి ఎడిటర్‌ని మళ్లీ తెరిచి, మళ్లీ ప్రయత్నించండి.",
+  "backToEditorTitle": "ఎడిటర్‌కి తిరిగి వెళ్లాలా?",
+  "backToEditorPreparingMessage": "మీ వీడియో ఇంకా సిద్ధం చేయబడుతోంది. మీరు ఇప్పుడు వెనక్కి వెళితే, మేము ఈ దశను ఆపివేస్తాము మరియు మీరు పోస్ట్ చేయడానికి ముందు వీడియోను మళ్లీ సిద్ధం చేయాలి.",
+  "backToEditorExportErrorMessage": "వీడియో తయారీ పూర్తి కాలేదు. మీరు ఇక్కడే ఉండి, మళ్లీ ప్రయత్నించవచ్చు లేదా మీ వీడియోను సవరించడానికి తిరిగి వెళ్లవచ్చు.",
+  "backToEditorReadyMessage": "మీ వీడియో పోస్ట్ చేయడానికి సిద్ధంగా ఉంది. వెనుకకు వెళ్లడం వలన ఈ సిద్ధం చేయబడిన సంస్కరణ విస్మరించబడుతుంది, కాబట్టి మీరు సవరించిన తర్వాత దీన్ని మళ్లీ సిద్ధం చేయాలి.",
+  "backToEditorNotReadyMessage": "మీ వీడియో ఇంకా సిద్ధంగా లేదు. తిరిగి వెళ్లడం వలన మీరు ఎడిటర్‌కి తిరిగి వెళతారు మరియు పోస్ట్ చేయడానికి ముందు మీరు దాన్ని మళ్లీ సిద్ధం చేయాలి.",
+  "stayHere": "ఇక్కడే ఉండు",
+  "stopAndGoBack": "ఆగి వెనక్కి వెళ్ళు",
+  "keepEditingPost": "postని ఎడిట్ చేస్తూ ఉండండి",
+  "couldNotLoadConversations": "సంభాషణలను లోడ్ చేయడం సాధ్యపడలేదు",
+  "gigCreatedSuccessfully": "Gig విజయవంతంగా సృష్టించబడింది.",
+  "gigCreationRetryFailed": "gig సృష్టిని మళ్లీ ప్రయత్నించడంలో విఫలమైంది.",
+  "unableToLoadSharedVideos": "మరిన్ని షేర్ చేయబడిన వీడియోలను లోడ్ చేయడం సాధ్యపడలేదు",
+  "sharedListSyncFailed": "భాగస్వామ్య జాబితా సమకాలీకరణ విఫలమైంది",
+  "trendingHashtags": "ట్రెండింగ్ హ్యాష్‌ట్యాగ్‌లు",
+  "trendingSearches": "ట్రెండింగ్ శోధనలు",
+  "tryDifferentSearchTerm": "వేరొక శోధన పదాన్ని ప్రయత్నించండి.",
+  "useDeviceLocation": "మీ పరికర స్థానాన్ని ఉపయోగించండి",
+  "noNearbyPlacesFound": "సమీపంలోని స్థలాలు ఏవీ కనుగొనబడలేదు",
+  "tryMovingMapOrSearchArea": "మ్యాప్‌ని తరలించడానికి లేదా వేరే ప్రాంతం కోసం శోధించడానికి ప్రయత్నించండి.",
+  "selected": "ఎంపిక చేయబడింది",
+  "googleMapsNotConfigured": "Google Maps కాన్ఫిగర్ చేయబడలేదు.",
+  "googleMapsConfigInstructions": "Add a Google Maps API key and rebuild the app.\n\nAndroid: set GOOGLE_MAPS_ANDROID_API_KEY in .env or android/local.properties.\niOS: set GOOGLE_MAPS_IOS_API_KEY in .env or ios/Flutter/Secrets.xcconfig.",
+  "musicLibraryTitle": "సంగీత లైబ్రరీ",
+  "useAction": "ఉపయోగించండి",
+  "mediaPickerNoAlbumsMessage": "మీ పరికరంలోని ఆల్బమ్‌లు ఇక్కడ చూపబడతాయి.",
+  "textTool": "వచనం",
+  "editTool": "సవరించు",
+  "audioTool": "ఆడియో",
+  "filterTool": "ఫిల్టర్ చేయండి",
+  "addClipsTool": "క్లిప్‌లను జోడించండి",
+  "close": "మూసివేయి",
+  "quoteSentTitle": "మీ quote పంపబడింది!",
+  "quoteSentMessage": "ఈ gig కోసం {amount} యొక్క మీ quote {recipientName}కి పంపబడింది.",
+  "@quoteSentMessage": {
+    "description": "Confirmation that a quote was sent.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "INR 500"
+      },
+      "recipientName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "seePost": "post చూడండి",
+  "confirmYourQuote": "మీ quoteని నిర్ధారించండి",
+  "quoteConfirmPrefix": "మీరు ఖచ్చితంగా quoteని సమర్పించాలనుకుంటున్నారా",
+  "quoteConfirmSuffix": "దీని కోసం gig?",
+  "whatHappensNext": "తర్వాత ఏం జరుగుతుంది?",
+  "reportReviewStep": "మా బృందం reviews మీ నివేదిక",
+  "reportActionStep": "అవసరమైతే చర్యలు తీసుకుంటారు",
+  "linkNotFound": "లింక్ కనుగొనబడలేదు",
+  "reviewSubmittedTitle": "review సమర్పించారు!",
+  "reviewSubmittedMessage": "మీ అభిప్రాయానికి ధన్యవాదాలు. ఇది ఇతరులు ఉత్తమంగా ఎంచుకోవడానికి సహాయపడుతుంది.",
+  "submittedStatus": "సమర్పించారు",
+  "noPeopleFound": "వ్యక్తులు కనుగొనబడలేదు",
+  "tryDifferentNameOrUsername": "వేరే పేరు లేదా వినియోగదారు పేరును ప్రయత్నించండి.",
+  "accountDeletionPendingTitle": "ఖాతా తొలగింపు పెండింగ్‌లో ఉంది",
+  "accountDeletionPendingMessage": "మీ ఖాతా {date}లో శాశ్వత తొలగింపు కోసం షెడ్యూల్ చేయబడింది. ఈ అదనపు వ్యవధిలో సాధారణ యాప్ యాక్సెస్ పాజ్ చేయబడింది.",
+  "@accountDeletionPendingMessage": {
+    "description": "Account deletion pending message with scheduled deletion date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "noBlockedAccounts": "బ్లాక్ చేయబడిన ఖాతాలు లేవు",
+  "noBlockedAccountsMessage": "మీరు బ్లాక్ చేసిన ఖాతాలు ఇక్కడ చూపబడతాయి.",
+  "viewDetails": "వివరాలను వీక్షించండి",
+  "quotesPlacedEmptyMessage": "మీరు ఇంకా ఏ quotesని ఉంచలేదు. gigsని అన్వేషించండి మరియు కోట్ చేయడం ప్రారంభించండి!",
+  "chatWithUser": "{userName}తో Chat",
+  "@chatWithUser": {
+    "description": "Button label to chat with a named user.",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "ratingsReviewsSummary": "{totalRatings} ratings మరియు {totalReviews} reviews ఆధారంగా",
+  "@ratingsReviewsSummary": {
+    "description": "Ratings and reviews count summary.",
+    "placeholders": {
+      "totalRatings": {
+        "type": "int",
+        "example": "12"
+      },
+      "totalReviews": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "changeUsername": "వినియోగదారు పేరు మార్చండి",
+  "usernameChangeLimitMessage": "మీరు మీ వినియోగదారు పేరును ప్రతి 30 రోజులకు ఒకసారి మాత్రమే మార్చగలరు.",
+  "nextUsernameChangeAllowed": "తదుపరి మార్పు అనుమతించబడుతుంది: {date}",
+  "@nextUsernameChangeAllowed": {
+    "description": "Date when username can be changed again.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2026"
+      }
+    }
+  },
+  "profileNotFound": "Profile కనుగొనబడలేదు",
+  "quotesReceived": "Quotes అందుకుంది",
+  "quotesPlaced": "Quotes ఉంచబడింది",
+  "noReceivedQuotesYet": "ఇంకా quotes ఏదీ స్వీకరించబడలేదు",
+  "quotesFromProfessionalsMessage": "నిపుణులు వచ్చినప్పుడు Quotes ఇక్కడ చూపబడుతుంది.",
+  "unableToLoadGig": "gigని లోడ్ చేయడం సాధ్యపడలేదు",
+  "sortByNewest": "దీని ద్వారా క్రమబద్ధీకరించు: సరికొత్త",
+  "noActiveQuotesYet": "ఇంకా సక్రియ quotes లేదు",
+  "couldNotOpenEditor": "ఎడిటర్‌ని తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ వీడియోని ఎంచుకోండి.",
+  "couldNotOpenPostDetails": "post వివరాలను తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  "reportReviewSubtitle": "{reviewerName} యొక్క review గురించి ఏమి తప్పుగా అనిపిస్తుందో మాకు చెప్పండి.",
+  "@reportReviewSubtitle": {
+    "description": "Subtitle for reporting a review.",
+    "placeholders": {
+      "reviewerName": {
+        "type": "String",
+        "example": "Aarav"
+      }
+    }
+  },
+  "addCommentHint": "వ్యాఖ్యను జోడించండి...",
+  "startConversationFirstComment": "మొదటి వ్యాఖ్యను వదలడం ద్వారా సంభాషణను ప్రారంభించండి.",
+  "videoPlayerNoVideosTitle": "ఇంకా వీడియోలు లేవు",
+  "videoPlayerNoVideosMessage": "తర్వాత తనిఖీ చేయండి లేదా వారి postsని చూడటానికి వ్యక్తులను అనుసరించండి.",
+  "videoPlayerFeedLoadErrorTitle": "feed లోడ్ చేయలేకపోయాం",
+  "findingMoreVideos": "మరిన్ని వీడియోలను కనుగొంటోంది...",
+  "postingToUser": "@{username}కి పోస్ట్ చేస్తోంది",
+  "@postingToUser": {
+    "description": "Posting progress text with username.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "aarav"
+      }
+    }
+  },
+  "replaceVideo": "videoని భర్తీ చేయండి",
+  "trimBeforeAddingClip": "మరొక క్లిప్‌ని జోడించే ముందు 60sకి కత్తిరించండి.",
+  "videoLimitReachedAddClip": "మీరు 60s పరిమితిని చేరుకున్నారు. మరొక క్లిప్‌ని జోడించడానికి కత్తిరించండి లేదా తొలగించండి.",
+  "editClips": "క్లిప్‌లను సవరించండి",
+  "exploreAudio": "ఆడియోను అన్వేషించండి",
+  "tapToBrowse": "బ్రౌజ్ చేయడానికి నొక్కండి",
+  "swipeUpToEdit": "సవరించడానికి పైకి స్వైప్ చేయండి",
+  "timelineTrimHint": "ట్రిమ్ చేయడానికి ట్రాక్‌పై నొక్కండి. జూమ్ చేయడానికి చిటికెడు.",
+  "voiceoverTool": "వాయిస్ ఓవర్",
+  "dragToReorder": "క్రమాన్ని మార్చడానికి లాగండి",
+  "addVoiceover": "voiceoverని జోడించండి",
+  "addText": "వచనాన్ని జోడించండి",
+  "noVideo": "video లేదు",
+  "filtersTool": "ఫిల్టర్లు",
+  "browseRoyaltyFreeTracks": "రాయల్టీ రహిత ట్రాక్‌లను బ్రౌజ్ చేయండి",
+  "recordVoiceover": "రికార్డ్ voiceover",
+  "pickFromDeviceGallery": "పరికర గ్యాలరీ నుండి ఎంచుకోండి",
+  "redo": "పునరావృతం చేయండి",
+  "useRecording": "రికార్డింగ్ ఉపయోగించండి",
+  "adjust": "సర్దుబాటు చేయండి",
+  "brightness": "ప్రకాశం",
+  "contrast": "కాంట్రాస్ట్",
+  "addTool": "జోడించు",
+  "stickersTool": "స్టిక్కర్లు",
+  "reorderTool": "క్రమాన్ని మార్చండి",
+  "captionsTool": "శీర్షికలు",
+  "drawTool": "గీయండి",
+  "adjustTool": "సర్దుబాటు చేయండి",
+  "linksTool": "లింకులు",
+  "delete": "తొలగించు",
+  "cropTool": "పంట",
+  "splitTool": "విభజించండి",
+  "replaceTool": "భర్తీ చేయండి",
+  "currentLocationSection": "ప్రస్తుత స్థానం",
+  "defaultAddress": "డిఫాల్ట్ చిరునామా",
+  "workRadiusSection": "పని వ్యాసార్థం",
+  "savedAddressesSection": "సేవ్ చేసిన చిరునామాలు",
+  "addNew": "కొత్తవి జోడించండి",
+  "work": "పని"
 }

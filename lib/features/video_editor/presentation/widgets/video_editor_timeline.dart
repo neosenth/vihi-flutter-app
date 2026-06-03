@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../app.dart';
 import '../../data/video_export_native.dart';
 import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
@@ -546,7 +547,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                                         const SizedBox(height: 2),
                                         _AddTrackButton(
                                           icon: Icons.add,
-                                          label: 'Add voiceover',
+                                          label: context.l10n.addVoiceover,
                                           onTap: widget.onAddAudio!,
                                           fullWidth: true,
                                         ),
@@ -555,7 +556,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                                         const SizedBox(height: 2),
                                         _AddTrackButton(
                                           icon: Icons.add,
-                                          label: 'Add text',
+                                          label: context.l10n.addText,
                                           onTap: widget.onAddText!,
                                           fullWidth: true,
                                         ),
@@ -952,10 +953,10 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
           color: Colors.black26,
           borderRadius: BorderRadius.circular(6),
         ),
-        child: const Center(
+        child: Center(
           child: Text(
-            'No video',
-            style: TextStyle(color: Colors.white54, fontSize: 12),
+            context.l10n.noVideo,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
         ),
       );

@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../app.dart';
+
 /// Standard avatar size used by many social apps (e.g. Discord, Slack).
 /// Keeps uploads consistent and file size reasonable.
 const int kAvatarResolution = 512;
@@ -64,9 +66,11 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isCropping = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Crop failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.cropFailedWithError(e.toString())),
+          ),
+        );
       }
     }
   }
@@ -76,8 +80,8 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
     final file = io.File(widget.sourcePath);
     if (!file.existsSync()) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Crop avatar')),
-        body: const Center(child: Text('Image not found')),
+        appBar: AppBar(title: Text(context.l10n.cropAvatarTitle)),
+        body: Center(child: Text(context.l10n.imageNotFound)),
       );
     }
     return Scaffold(
@@ -85,7 +89,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Crop avatar'),
+        title: Text(context.l10n.cropAvatarTitle),
         leading: IconButton(
           icon: const Icon(Iconsax.close_circle_copy),
           onPressed: () => Navigator.of(context).pop(),
@@ -99,7 +103,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Crop'),
+                : Text(context.l10n.cropAvatarAction),
           ),
         ],
       ),

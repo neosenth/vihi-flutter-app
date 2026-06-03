@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -251,7 +252,7 @@ class _RibbonPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              'View',
+              context.l10n.view,
               style: TextStyle(
                 color: palette.accent,
                 fontSize: 15,

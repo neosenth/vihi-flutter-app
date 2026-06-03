@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:video_player/video_player.dart';
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/video_controller.dart';
@@ -140,31 +141,31 @@ class EditorToolsBar extends StatelessWidget {
         children: [
           _ToolPillButton(
             icon: Iconsax.text_copy,
-            label: 'Text',
+            label: context.l10n.textTool,
             onTap: () => editor.openTextEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
             icon: Iconsax.scissor_copy,
-            label: 'Edit',
+            label: context.l10n.editTool,
             onTap: () => editor.openCropRotateEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
             icon: Iconsax.musicnote_copy,
-            label: 'Audio',
+            label: context.l10n.audioTool,
             onTap: onPickAudio,
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
             icon: Iconsax.magicpen_copy,
-            label: 'Filter',
+            label: context.l10n.filterTool,
             onTap: () => editor.openFilterEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
             icon: Iconsax.add_copy,
-            label: 'Add Clips',
+            label: context.l10n.addClipsTool,
             onTap: onAddClip,
           ),
         ],
