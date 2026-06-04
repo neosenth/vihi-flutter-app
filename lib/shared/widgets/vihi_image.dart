@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/cache/app_media_cache_keys.dart';
 import '../../core/cache/app_media_cache_manager.dart';
+import 'skeletons.dart';
 
 /// Standard widget for loading any network image in the app.
 ///
@@ -47,6 +48,40 @@ class VihiImage extends StatelessWidget {
       cacheKey: mediaCacheKey(url),
       cacheManager: AppMediaCacheManager.instance,
     );
+  }
+
+  static Widget Function(BuildContext, String) skeletonPlaceholder({
+    double? width,
+    double? height,
+    BorderRadiusGeometry? borderRadius,
+    VihiSkeletonTone tone = VihiSkeletonTone.light,
+  }) {
+    assert(width == null || width >= 0);
+    assert(height == null || height >= 0);
+    return (context, url) {
+      return VihiSkeletonGroup(
+        tone: tone,
+        child: VihiSkeleton(
+          width: width,
+          height: height,
+          borderRadius: borderRadius,
+          tone: tone,
+        ),
+      );
+    };
+  }
+
+  static Widget Function(BuildContext, String) avatarSkeletonPlaceholder({
+    double size = 48,
+    VihiSkeletonTone tone = VihiSkeletonTone.light,
+  }) {
+    assert(size >= 0);
+    return (context, url) {
+      return VihiSkeletonGroup(
+        tone: tone,
+        child: VihiSkeletonAvatar(size: size, tone: tone),
+      );
+    };
   }
 
   @override

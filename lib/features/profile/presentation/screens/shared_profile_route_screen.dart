@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'profile_screen.dart';
 
@@ -45,7 +46,15 @@ class _SharedProfileRouteScreenState
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
             backgroundColor: Colors.white,
-            body: Center(child: CircularProgressIndicator()),
+            body: SafeArea(
+              child: Column(
+                children: [
+                  VihiSkeletonProfileHeader(),
+                  Divider(height: 1, color: Color(0xFFE9ECEF)),
+                  Expanded(child: VihiSkeletonVideoGrid(itemCount: 9)),
+                ],
+              ),
+            ),
           );
         }
         final userId = snapshot.data?.trim() ?? '';

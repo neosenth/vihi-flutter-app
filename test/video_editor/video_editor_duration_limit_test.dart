@@ -6,6 +6,7 @@ import 'package:vihi/features/video_editor/domain/video_editor_config.dart';
 import 'package:vihi/features/video_editor/domain/video_segment.dart';
 import 'package:vihi/features/video_editor/presentation/providers/video_editor_provider.dart';
 import 'package:vihi/features/video_editor/presentation/screens/video_editor_screen.dart';
+import 'package:vihi/l10n/app_localizations.dart';
 
 void main() {
   group('VideoEditorScreen 60s limit', () {
@@ -13,6 +14,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: VideoEditorScreen(
               config: const VideoEditorConfig(
                 maxDuration: Duration(seconds: 60),

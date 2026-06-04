@@ -271,14 +271,20 @@ Widget _notificationsHarness(
     user: User(id: 'viewer-1', username: 'viewer'),
   );
 
+  Widget mediaQueryBuilder(BuildContext context, Widget? child) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        disableAnimations: true,
+        textScaler: textScaler ?? media.textScaler,
+      ),
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
+
   final child = router == null
       ? MaterialApp(
-          builder: textScaler == null
-              ? null
-              : (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-                  child: child!,
-                ),
+          builder: mediaQueryBuilder,
           theme: AppTheme.lightTheme(const Locale('en', 'IN')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
@@ -291,12 +297,7 @@ Widget _notificationsHarness(
         )
       : MaterialApp.router(
           routerConfig: router,
-          builder: textScaler == null
-              ? null
-              : (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-                  child: child!,
-                ),
+          builder: mediaQueryBuilder,
           theme: AppTheme.lightTheme(const Locale('en', 'IN')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [

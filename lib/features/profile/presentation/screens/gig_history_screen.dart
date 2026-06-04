@@ -13,6 +13,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 
 /// Filter for gig history list
@@ -226,7 +227,7 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
             // Gig cards list
             Expanded(
               child: _loading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const _GigHistorySkeleton()
                   : _error != null
                   ? Center(
                       child: Padding(
@@ -281,6 +282,25 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _GigHistorySkeleton extends StatelessWidget {
+  const _GigHistorySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.pagePaddingHorizontal,
+          right: AppSpacing.pagePaddingHorizontal,
+          bottom: AppSpacing.xl,
+        ),
+        children: List.generate(5, (_) => const VihiSkeletonGigCard()),
       ),
     );
   }

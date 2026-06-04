@@ -4,6 +4,15 @@ import 'package:vihi/features/video_editor/domain/video_editor_composition.dart'
 import 'package:vihi/features/video_editor/domain/video_segment.dart';
 import 'package:vihi/features/video_editor/presentation/widgets/video_editor_timeline.dart';
 import 'package:vihi/features/video_editor/presentation/widgets/video_editor_tool_panels.dart';
+import 'package:vihi/l10n/app_localizations.dart';
+
+Widget _harness(Widget child) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,25 +26,23 @@ void main() {
       List<double>? cancelled;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                return ElevatedButton(
-                  onPressed: () {
-                    showAdjSheet(
-                      context,
-                      initialBrightness: 0.1,
-                      initialContrast: 1.1,
-                      onAdjPreviewChanged: (b, c) => previewCalls.add([b, c]),
-                      onAdjCommitted: (b, c) => committed = [b, c],
-                      onAdjCancelled: (b, c) => cancelled = [b, c],
-                    );
-                  },
-                  child: const Text('Open'),
-                );
-              },
-            ),
+        _harness(
+          Builder(
+            builder: (context) {
+              return ElevatedButton(
+                onPressed: () {
+                  showAdjSheet(
+                    context,
+                    initialBrightness: 0.1,
+                    initialContrast: 1.1,
+                    onAdjPreviewChanged: (b, c) => previewCalls.add([b, c]),
+                    onAdjCommitted: (b, c) => committed = [b, c],
+                    onAdjCancelled: (b, c) => cancelled = [b, c],
+                  );
+                },
+                child: const Text('Open'),
+              );
+            },
           ),
         ),
       );
@@ -69,25 +76,23 @@ void main() {
       List<double>? cancelled;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                return ElevatedButton(
-                  onPressed: () {
-                    showAdjSheet(
-                      context,
-                      initialBrightness: 0.0,
-                      initialContrast: 1.0,
-                      onAdjPreviewChanged: (b, c) => previewCalls.add([b, c]),
-                      onAdjCommitted: (b, c) => committed = [b, c],
-                      onAdjCancelled: (b, c) => cancelled = [b, c],
-                    );
-                  },
-                  child: const Text('Open'),
-                );
-              },
-            ),
+        _harness(
+          Builder(
+            builder: (context) {
+              return ElevatedButton(
+                onPressed: () {
+                  showAdjSheet(
+                    context,
+                    initialBrightness: 0.0,
+                    initialContrast: 1.0,
+                    onAdjPreviewChanged: (b, c) => previewCalls.add([b, c]),
+                    onAdjCommitted: (b, c) => committed = [b, c],
+                    onAdjCancelled: (b, c) => cancelled = [b, c],
+                  );
+                },
+                child: const Text('Open'),
+              );
+            },
           ),
         ),
       );
@@ -136,23 +141,21 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: 400,
-              height: 260,
-              child: VideoEditorTimeline(
-                currentPosition: Duration.zero,
-                currentPositionNotifier: notifier,
-                composition: composition,
-                onSeek: seekCalls.add,
-                onReplaceVideo: () {},
-                onMuteOriginal: (_) {},
-                onMuteMusic: (_) {},
-                onMuteVoiceover: (_) {},
-                onUserScrollStart: () => startCalls++,
-                onUserScrollEnd: () => endCalls++,
-              ),
+        _harness(
+          SizedBox(
+            width: 400,
+            height: 260,
+            child: VideoEditorTimeline(
+              currentPosition: Duration.zero,
+              currentPositionNotifier: notifier,
+              composition: composition,
+              onSeek: seekCalls.add,
+              onReplaceVideo: () {},
+              onMuteOriginal: (_) {},
+              onMuteMusic: (_) {},
+              onMuteVoiceover: (_) {},
+              onUserScrollStart: () => startCalls++,
+              onUserScrollEnd: () => endCalls++,
             ),
           ),
         ),

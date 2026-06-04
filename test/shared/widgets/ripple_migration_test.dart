@@ -20,7 +20,11 @@ import 'package:vihi/shared/widgets/bottom_nav_bar.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(Widget child) {
-  return MaterialApp(home: Scaffold(body: child));
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
 }
 
 Widget _localizedHarness({required Widget child, Locale? locale}) {
@@ -53,6 +57,7 @@ Future<void> _pumpBottomNavBar(
   Locale? locale,
   int notificationsUnread = 0,
   bool useLightStyle = false,
+  GlobalKey? addButtonKey,
 }) async {
   await tester.pumpWidget(
     _localizedProviderHarness(
@@ -61,6 +66,7 @@ Future<void> _pumpBottomNavBar(
       child: BottomNavBar(
         currentIndex: currentIndex,
         useLightStyle: useLightStyle,
+        addButtonKey: addButtonKey,
         onTabTap: (_) {},
       ),
     ),
@@ -383,5 +389,25 @@ void main() {
       centers[4] - centers[3],
       moreOrLessEquals(expectedSpacing, epsilon: 0.1),
     );
+  });
+
+  testWidgets('BottomNavBar exposes a measurable coach target for add', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final addButtonKey = GlobalKey(debugLabel: 'bottomNavAddCoach');
+    await _pumpBottomNavBar(
+      tester,
+      currentIndex: 0,
+      addButtonKey: addButtonKey,
+    );
+
+    final addRect = tester.getRect(find.byKey(addButtonKey));
+    expect(addRect.width, greaterThan(40));
+    expect(addRect.height, greaterThan(32));
   });
 }

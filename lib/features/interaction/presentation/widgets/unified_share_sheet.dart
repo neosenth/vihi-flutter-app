@@ -12,6 +12,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/data/repositories/chat_repository.dart';
@@ -711,13 +712,8 @@ class _SearchResultsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isSearching && recipients.isEmpty) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white54,
-          ),
-        ),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: _ShareRecipientsSkeleton(),
       );
     }
     if (recipients.isEmpty) {
@@ -762,6 +758,55 @@ class _SearchResultsSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ShareRecipientsSkeleton extends StatelessWidget {
+  const _ShareRecipientsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      tone: VihiSkeletonTone.dark,
+      child: Column(
+        children: List.generate(3, (index) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: index == 2 ? 0 : 12),
+            child: Row(
+              children: const [
+                VihiSkeletonAvatar(size: 44, tone: VihiSkeletonTone.dark),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      VihiSkeletonLine(
+                        widthFactor: 0.58,
+                        height: 14,
+                        tone: VihiSkeletonTone.dark,
+                      ),
+                      SizedBox(height: 8),
+                      VihiSkeletonLine(
+                        widthFactor: 0.36,
+                        height: 12,
+                        tone: VihiSkeletonTone.dark,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12),
+                VihiSkeleton(
+                  width: 24,
+                  height: 24,
+                  shape: BoxShape.circle,
+                  tone: VihiSkeletonTone.dark,
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }

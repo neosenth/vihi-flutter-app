@@ -18,7 +18,15 @@ void main() {
     expect(find.byType(CupertinoPicker), findsNWidgets(3));
     expect(find.text('You must be at least 18 to use ViHi.'), findsNothing);
 
-    final continueButton = tester.widget<ElevatedButton>(
+    var continueButton = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Continue'),
+    );
+    expect(continueButton.onPressed, isNull);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Demo User');
+    await tester.pump();
+
+    continueButton = tester.widget<ElevatedButton>(
       find.widgetWithText(ElevatedButton, 'Continue'),
     );
     expect(continueButton.onPressed, isNotNull);
@@ -30,6 +38,9 @@ void main() {
 
     await tester.pumpWidget(_buildHarness());
     await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'Demo User');
+    await tester.pump();
 
     await tester.drag(
       find.byType(CupertinoPicker).last,

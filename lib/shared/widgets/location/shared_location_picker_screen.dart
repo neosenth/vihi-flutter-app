@@ -20,6 +20,7 @@ import '../../../core/services/permission_service.dart';
 import '../vihi_empty_state.dart';
 import '../vihi_button.dart';
 import '../dialogs/app_alert_dialog.dart';
+import '../skeletons.dart';
 import 'shared_location_picker_types.dart';
 
 class SharedLocationPickerScreen extends StatefulWidget {
@@ -898,10 +899,10 @@ class _SharedLocationPickerScreenState
   List<Widget> _buildExpandedRows() {
     if (_isSearchActive) {
       if (_isSearching) {
-        return const [
-          SizedBox(height: 28),
-          Center(child: CircularProgressIndicator(color: AppColors.primary)),
-          SizedBox(height: 20),
+        return [
+          const SizedBox(height: 12),
+          ...List.generate(3, (_) => const _LocationRowSkeleton()),
+          const SizedBox(height: 12),
         ];
       }
       if (_searchSuggestions.isEmpty) {
@@ -943,12 +944,7 @@ class _SharedLocationPickerScreenState
       ),
       const Divider(height: 1),
       if (_isLoadingNearby)
-        const Padding(
-          padding: EdgeInsets.all(20),
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          ),
-        )
+        ...List.generate(3, (_) => const _LocationRowSkeleton())
       else if (_nearbyPlaces.isEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(0, 24, 0, 16),
@@ -1309,9 +1305,7 @@ class _SharedLocationPickerScreenState
         centerTitle: true,
       ),
       body: _isInitializing
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
+          ? const _LocationPickerSkeleton()
           : Stack(
               children: [
                 _mapsKeyOk
@@ -1518,6 +1512,80 @@ class _SharedLocationPickerScreenState
                   ),
               ],
             ),
+    );
+  }
+}
+
+class _LocationPickerSkeleton extends StatelessWidget {
+  const _LocationPickerSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: Stack(
+        children: const [
+          Positioned.fill(child: VihiSkeleton()),
+          Positioned(
+            left: 16,
+            right: 16,
+            top: 16,
+            child: VihiSkeleton(
+              height: 50,
+              borderRadius: BorderRadius.all(
+                Radius.circular(AppSpacing.radiusFull),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: VihiSkeletonCard(
+              borderRadius: AppSpacing.radiusXl,
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  VihiSkeletonLine(widthFactor: 0.42, height: 18),
+                  SizedBox(height: 18),
+                  _LocationRowSkeleton(),
+                  Divider(height: 22),
+                  _LocationRowSkeleton(),
+                  Divider(height: 22),
+                  _LocationRowSkeleton(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationRowSkeleton extends StatelessWidget {
+  const _LocationRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(
+        children: [
+          VihiSkeleton(width: 38, height: 38, shape: BoxShape.circle),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                VihiSkeletonLine(widthFactor: 0.62, height: 14),
+                SizedBox(height: 7),
+                VihiSkeletonLine(widthFactor: 0.84, height: 12),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

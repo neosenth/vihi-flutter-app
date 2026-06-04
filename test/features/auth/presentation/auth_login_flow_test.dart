@@ -80,6 +80,28 @@ class _TestOnboardingNotifier extends OnboardingNotifier {
       imageFile: imageFile,
     );
   }
+
+  @override
+  Future<bool> submitAccountSetup({
+    required String displayName,
+    required String dateOfBirth,
+  }) async {
+    final normalized = displayName.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final parts = normalized.split(' ');
+    final firstName = parts.first;
+    final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+    final username = normalized.toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]+'),
+      '',
+    );
+    submitCalls += 1;
+    return onSubmit(
+      firstName: firstName,
+      lastName: lastName,
+      dateOfBirth: dateOfBirth,
+      username: username,
+    );
+  }
 }
 
 class _FakePhoneNumberHintService implements PhoneNumberHintService {
@@ -417,7 +439,7 @@ void main() {
           widget is Image &&
           widget.image is AssetImage &&
           (widget.image as AssetImage).assetName ==
-              'assets/images/auth/phone_illustration.png',
+              'assets/images/auth/phone_login_female_mascot.png',
     );
 
     expect(phoneIllustration, findsNothing);
@@ -504,17 +526,8 @@ void main() {
       );
       await tester.pump();
 
-      await tester.enterText(find.byType(TextFormField).at(0), 'Code');
-      await tester.enterText(find.byType(TextFormField).at(1), 'Sark');
+      await tester.enterText(find.byType(TextFormField).first, 'Code Sark');
       await tester.pump();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(find.byType(TextFormField).first, 'codesark');
-      await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
       await tester.pumpAndSettle();
 

@@ -59,6 +59,42 @@ class CreatePostDialog extends StatelessWidget {
     }
   }
 
+  Future<void> _showHelp(BuildContext context) async {
+    final l10n = context.l10n;
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.createPostHelpTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _HelpRow(
+              icon: Iconsax.video_copy,
+              color: Colors.blue,
+              title: l10n.createPostHelpShareVideoTitle,
+              body: l10n.createPostHelpShareVideoBody,
+            ),
+            const SizedBox(height: 18),
+            _HelpRow(
+              icon: Iconsax.briefcase_copy,
+              color: AppColors.primary,
+              title: l10n.createPostHelpRequestHelpTitle,
+              body: l10n.createPostHelpRequestHelpBody,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -106,7 +142,13 @@ class CreatePostDialog extends StatelessWidget {
                 subtitle: l10n.createPostGigOptionSubtitle,
                 onTap: () => _handlePostSelection(context, true),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
+              TextButton.icon(
+                onPressed: () => _showHelp(context),
+                icon: const Icon(Iconsax.info_circle_copy, size: 18),
+                label: Text(l10n.createPostHelpMeChoose),
+              ),
+              const SizedBox(height: 6),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
@@ -175,6 +217,58 @@ class CreatePostDialog extends StatelessWidget {
           const Icon(Iconsax.play_copy, color: AppColors.primary, size: 24),
         ],
       ),
+    );
+  }
+}
+
+class _HelpRow extends StatelessWidget {
+  const _HelpRow({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: color, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                body,
+                style: TextStyle(color: Colors.grey.shade700, height: 1.35),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

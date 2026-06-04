@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../data/create_post_audio_provider.dart';
 import '../../domain/create_post_constraints.dart';
@@ -317,7 +318,7 @@ class _CreatePostVideoEditorScreenState
     if (_loading) {
       return const Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: Colors.white)),
+        body: VihiSkeletonFullscreenVideo(),
       );
     }
     if (_error != null || _videoPath == null) {

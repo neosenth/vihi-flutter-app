@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/network/media_url.dart';
+import '../../../../../shared/widgets/skeletons.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -226,10 +227,14 @@ class VideoMessageBubble extends StatelessWidget {
   }
 
   Widget _placeholder() {
-    return Container(
-      color: AppColors.border,
-      child: const Center(
-        child: Icon(Iconsax.video, color: Colors.white54, size: 48),
+    return const VihiSkeletonGroup(
+      tone: VihiSkeletonTone.dark,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          VihiSkeleton(tone: VihiSkeletonTone.dark),
+          Center(child: Icon(Iconsax.video, color: Colors.white54, size: 48)),
+        ],
       ),
     );
   }

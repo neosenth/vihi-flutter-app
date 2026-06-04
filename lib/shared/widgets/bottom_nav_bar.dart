@@ -45,12 +45,14 @@ class BottomNavBar extends ConsumerWidget {
   /// When true, uses light background and dark icons (Discover, Notifications, Profile).
   /// When false, uses dark bar with light icons (Feed).
   final bool useLightStyle;
+  final GlobalKey? addButtonKey;
 
   const BottomNavBar({
     super.key,
     required this.currentIndex,
     this.onTabTap,
     this.useLightStyle = false,
+    this.addButtonKey,
   });
 
   void _onTap(int index) {
@@ -104,6 +106,7 @@ class BottomNavBar extends ConsumerWidget {
               ),
               Expanded(
                 child: _BottomNavAddItem(
+                  buttonKey: addButtonKey,
                   semanticLabel: l10n.addPost,
                   useLightStyle: useLightStyle,
                   onTap: () {
@@ -277,11 +280,13 @@ class _BottomNavItem extends StatelessWidget {
 
 class _BottomNavAddItem extends StatelessWidget {
   const _BottomNavAddItem({
+    this.buttonKey,
     required this.semanticLabel,
     required this.useLightStyle,
     required this.onTap,
   });
 
+  final GlobalKey? buttonKey;
   final String semanticLabel;
   final bool useLightStyle;
   final VoidCallback onTap;
@@ -305,6 +310,7 @@ class _BottomNavAddItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
+              key: buttonKey,
               width: _kNavAddButtonWidth,
               height: _kNavAddButtonHeight,
               decoration: BoxDecoration(

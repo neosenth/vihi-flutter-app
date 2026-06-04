@@ -12,9 +12,11 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
+import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../profile/presentation/screens/quote_history_screen.dart';
 import '../providers/quotes_hub_providers.dart';
@@ -154,6 +156,18 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
               ),
             ),
             const Divider(height: 1, color: Color(0xFFE5E7EB)),
+            FirstUseNudge(
+              surfaceId: 'quotes_hub_tracking',
+              icon: Iconsax.briefcase_copy,
+              title: context.l10n.firstUseQuotesNudgeTitle,
+              body: context.l10n.firstUseQuotesNudgeBody,
+              margin: const EdgeInsets.fromLTRB(
+                AppSpacing.pagePaddingHorizontal,
+                AppSpacing.md,
+                AppSpacing.pagePaddingHorizontal,
+                0,
+              ),
+            ),
             Expanded(
               child: IndexedStack(
                 index: _selectedTab.index,
@@ -288,9 +302,7 @@ class _ReceivedQuotesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoading && state.gigs.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const _ReceivedQuotesSkeleton();
     }
 
     if (state.error != null && state.gigs.isEmpty) {
@@ -343,12 +355,7 @@ class _ReceivedQuotesBody extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index >= state.gigs.length) {
           if (!state.isLoadingMore) return const SizedBox.shrink();
-          return const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-          );
+          return const _ReceivedQuotesTailSkeleton();
         }
 
         return Padding(
@@ -356,6 +363,36 @@ class _ReceivedQuotesBody extends StatelessWidget {
           child: _ReceivedGigCard(summary: state.gigs[index]),
         );
       },
+    );
+  }
+}
+
+class _ReceivedQuotesSkeleton extends StatelessWidget {
+  const _ReceivedQuotesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.pagePaddingHorizontal,
+          right: AppSpacing.pagePaddingHorizontal,
+          bottom: AppSpacing.xl,
+        ),
+        children: List.generate(5, (_) => const VihiSkeletonGigCard()),
+      ),
+    );
+  }
+}
+
+class _ReceivedQuotesTailSkeleton extends StatelessWidget {
+  const _ReceivedQuotesTailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const VihiSkeletonGroup(
+      child: Column(children: [VihiSkeletonGigCard(), VihiSkeletonGigCard()]),
     );
   }
 }

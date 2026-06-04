@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_video_player_pool_provider.dart';
@@ -38,7 +39,7 @@ class ProfileGigsDoneGrid extends ConsumerWidget {
         const [];
 
     if (listState.isLoading && listState.videos.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const VihiSkeletonVideoGrid();
     }
     if (listState.error != null && listState.videos.isEmpty) {
       return Center(

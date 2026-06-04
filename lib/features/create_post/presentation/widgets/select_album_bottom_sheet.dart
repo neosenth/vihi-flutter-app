@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -116,7 +117,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
             ),
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const _AlbumListSkeleton()
                   : _albums.isEmpty
                   ? Center(
                       child: VihiEmptyState(
@@ -146,6 +147,53 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AlbumListSkeleton extends StatelessWidget {
+  const _AlbumListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.xl,
+        ),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+        itemCount: 8,
+        itemBuilder: (context, index) {
+          return const VihiSkeletonCard(
+            padding: EdgeInsets.all(12),
+            child: Row(
+              children: [
+                VihiSkeleton(
+                  width: 54,
+                  height: 54,
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(AppSpacing.radiusSm),
+                  ),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      VihiSkeletonLine(widthFactor: 0.58, height: 15),
+                      SizedBox(height: 8),
+                      VihiSkeletonLine(widthFactor: 0.34, height: 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

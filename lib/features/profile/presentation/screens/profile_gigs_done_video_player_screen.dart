@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/services/system_ui_styles.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
@@ -125,8 +126,7 @@ class ProfileGigsDoneVideoPlayerScreen extends ConsumerWidget {
               )
             : const SizedBox.shrink(),
       ),
-      loading: () =>
-          const Center(child: CircularProgressIndicator(color: Colors.white)),
+      loading: () => const VihiSkeletonFullscreenVideo(),
       error: (e, _) => Center(
         child: Text(
           e.toString(),

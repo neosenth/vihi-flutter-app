@@ -19,7 +19,7 @@ import '../../../../shared/widgets/vihi_button.dart';
 
 /// Asset paths for splash screen.
 const _logoAsset = 'assets/images/vihi-logo-280px.png';
-const _clientProSplashAsset = 'assets/images/splash-client-pro.png';
+const _clientProSplashAsset = 'assets/images/splash_welcome_client_pro_mascots.png';
 const _authBootstrapTimeout = Duration(seconds: 12);
 const _autoContinueDelay = Duration(milliseconds: 2300);
 

@@ -14,6 +14,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -440,12 +441,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     }
 
     if (!listState.hasHydrated && listState.users.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
-      );
+      return const _FollowersListSkeleton();
     }
 
     final users = listState.users;
@@ -555,6 +551,22 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
           ),
         Expanded(child: body),
       ],
+    );
+  }
+}
+
+class _FollowersListSkeleton extends StatelessWidget {
+  const _FollowersListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
+        itemCount: 8,
+        itemBuilder: (context, index) => const VihiSkeletonUserRow(),
+      ),
     );
   }
 }

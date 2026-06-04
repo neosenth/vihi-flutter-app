@@ -13,7 +13,7 @@ import '../providers/auth_provider.dart';
 import '../providers/auth_phone_country_provider.dart';
 import '../widgets/auth_step_scaffold.dart';
 
-const _phoneIllustrationAsset = 'assets/images/auth/phone_illustration.png';
+const _phoneIllustrationAsset = 'assets/images/auth/phone_login_female_mascot.png';
 
 class PhoneScreen extends ConsumerStatefulWidget {
   const PhoneScreen({super.key});

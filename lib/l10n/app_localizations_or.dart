@@ -580,6 +580,12 @@ class AppLocalizationsOr extends AppLocalizations {
   String get support => 'ସମର୍ଥନ';
 
   @override
+  String get developerSettingsSectionTitle => 'ଡେଭେଲପର୍';
+
+  @override
+  String get restartOnboardingFlow => 'ଅନବୋର୍ଡିଂ ଫ୍ଲୋ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ';
+
+  @override
   String get continueToChat => 'chat କୁ ଜାରି ରଖନ୍ତୁ |';
 
   @override
@@ -618,7 +624,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get notificationsDisabledInlineMessage =>
-      'ମେସେଜ୍, କୋଟ୍ ଏବଂ କାର୍ଯ୍ୟକଳାପ ଅପଡେଟ୍ ପାଇଁ ସେଗୁଡିକ ଚାଲୁ କରନ୍ତୁ।';
+      'Turn them on for messages, quotes, and activity updates.';
 
   @override
   String get locationDisabled => 'ଲୋକେସନ୍ ଅକ୍ଷମ';
@@ -1153,7 +1159,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get notificationsSocialSection => 'ସୋସିଆଲ୍';
 
   @override
-  String get notificationsNewGigPostings => 'ନୂତନ Gig Postings |';
+  String get notificationsNewGigPostings => 'ନୂତନ ଅନୁରୋଧ';
 
   @override
   String get notificationsQuoteStatusUpdates => 'Quote ସ୍ଥିତି ଅଦ୍ୟତନଗୁଡିକ |';
@@ -2104,16 +2110,18 @@ class AppLocalizationsOr extends AppLocalizations {
   String get createPostDialogTitle => 'ଆପଣ କଣ ଚାହୁଁଛନ୍ତି\npost?';
 
   @override
-  String get createPostNormalOptionTitle => 'ସାଧାରଣ Post';
+  String get createPostNormalOptionTitle => 'ଭିଡିଓ ସେୟାର କରନ୍ତୁ';
 
   @override
-  String get createPostNormalOptionSubtitle => 'ସାଧାରଣ ଭିଡିଓ ସେୟାର୍ କରନ୍ତୁ';
+  String get createPostNormalOptionSubtitle =>
+      'ଅପଡେଟ୍, କାମର ନମୁନା, ଟିପ୍ କିମ୍ବା ସାଧାରଣ ଭିଡିଓ post କରନ୍ତୁ।';
 
   @override
-  String get createPostGigOptionTitle => 'Gig Post';
+  String get createPostGigOptionTitle => 'ସହାୟତା ଅନୁରୋଧ କରନ୍ତୁ';
 
   @override
-  String get createPostGigOptionSubtitle => 'gig ଭିଡିଓ ଅଂଶୀଦାର କରନ୍ତୁ |';
+  String get createPostGigOptionSubtitle =>
+      'ସହାୟକମାନେ ଅଫର୍ ପଠାଇପାରିବେ ବୋଲି ଏକ କାମ post କରନ୍ତୁ।';
 
   @override
   String get alertGenericLikedYourVideo => 'ଆପଣଙ୍କ ଭିଡିଓକୁ ଲାଇକ୍ କରାଗଲା';
@@ -3254,7 +3262,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get aiPreparingGigPostSuggestions =>
-      'AI ଏହି gig post ପାଇଁ ପରାମର୍ଶ ପ୍ରସ୍ତୁତ କରୁଛି |';
+      'AI ଏହି ଅନୁରୋଧ ପାଇଁ ପରାମର୍ଶ ପ୍ରସ୍ତୁତ କରୁଛି।';
 
   @override
   String get aiPreparingPostSuggestions =>
@@ -3522,7 +3530,7 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'gig post ସଂପାଦନ କରନ୍ତୁ |';
+  String get editGigPost => 'ଅନୁରୋଧ ସଂପାଦନ କରନ୍ତୁ';
 
   @override
   String get estimatedDurationLabel => 'ଆନୁମାନିକ ଅବଧି';
@@ -3573,7 +3581,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get hybrid => 'ହାଇବ୍ରିଡ୍ |';
 
   @override
-  String get newGigPost => 'ନୂତନ gig post |';
+  String get newGigPost => 'ନୂତନ ଅନୁରୋଧ';
 
   @override
   String get onsite => 'ଅନ-ସାଇଟ୍ |';
@@ -3600,18 +3608,17 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get profileNoGigsDoneSubtitle => 'ସମାପ୍ତ gig posts ଏଠାରେ ଦେଖାଯିବ |';
+  String get profileNoGigsDoneSubtitle => 'ସମାପ୍ତ କାମ ଏଠାରେ ଦେଖାଯିବ।';
 
   @override
   String get profileNoGigsDoneTitle =>
       'ଏପର୍ଯ୍ୟନ୍ତ କ completed ଣସି ସମାପ୍ତ gigs ନାହିଁ |';
 
   @override
-  String get profileNoGigsPostedSubtitle =>
-      'ପ୍ରକାଶିତ gig posts ଏଠାରେ ଦେଖାଯିବ |';
+  String get profileNoGigsPostedSubtitle => 'ପ୍ରକାଶିତ ଅନୁରୋଧ ଏଠାରେ ଦେଖାଯିବ।';
 
   @override
-  String get profileNoGigsPostedTitle => 'ଏପର୍ଯ୍ୟନ୍ତ କ X ଣସି gig posts ନାହିଁ |';
+  String get profileNoGigsPostedTitle => 'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ନାହିଁ';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3820,27 +3827,6 @@ class AppLocalizationsOr extends AppLocalizations {
   String get filterPresetCool => 'କୁଲ୍';
 
   @override
-  String get onboardingIntroHireTitle => 'ଭରସା କର\nବୃତ୍ତିଗତମାନେ |';
-
-  @override
-  String get onboardingIntroHireSubtitle =>
-      'ଏକ ସେବା ଗ୍ରହଣ କରିବା ପୂର୍ବରୁ ପ୍ରୋଫାଇଲ୍, ratings, ଏବଂ reviews ଯାଞ୍ଚ କରନ୍ତୁ |';
-
-  @override
-  String get onboardingIntroPayTitle => 'କେବଳ ପରେ ଦେୟ ଦିଅ |\nସମାପ୍ତି';
-
-  @override
-  String get onboardingIntroPaySubtitle =>
-      'ସେବା ସମାପ୍ତ ହେବା ପରେ କେବଳ ଟଙ୍କା ସ୍ଥାନାନ୍ତର କରନ୍ତୁ |';
-
-  @override
-  String get onboardingIntroOtpTitle => 'ଆପଣଙ୍କର OTP ରଖନ୍ତୁ |\nସୁରକ୍ଷିତ';
-
-  @override
-  String get onboardingIntroOtpSubtitle =>
-      'ସେବା ସମାପ୍ତ ହେବା ପରେ କେବଳ OTP କୁ ବୃତ୍ତିଗତ ସହିତ ଅଂଶୀଦାର କରନ୍ତୁ |';
-
-  @override
   String get splashHeroTitle =>
       'ଏକ କାର୍ଯ୍ୟ ପାଇଛନ୍ତି କି?\nଏକ ଭିଡିଓ ସୁଟ୍ କରନ୍ତୁ |';
 
@@ -3973,7 +3959,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get couldNotLoadConversations => 'ବାର୍ତ୍ତାଳାପ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ |';
 
   @override
-  String get gigCreatedSuccessfully => 'Gig ସଫଳତାର ସହିତ ସୃଷ୍ଟି ହୋଇଛି |';
+  String get gigCreatedSuccessfully => 'ଅନୁରୋଧ ସଫଳତାର ସହିତ ପୋଷ୍ଟ ହେଲା।';
 
   @override
   String get gigCreationRetryFailed =>
@@ -4321,4 +4307,284 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get work => 'କାମ କର |';
+
+  @override
+  String get accountSetupTitle => 'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସେଟ୍ ଅପ୍ କରନ୍ତୁ';
+
+  @override
+  String get accountSetupSubtitle =>
+      'କେବଳ କିଛି ବିବରଣୀ, ଯାହାଦ୍ୱାରା ଲୋକେ ଜାଣିପାରିବେ ସେମାନେ କାହା ସହ କଥାହେଉଛନ୍ତି।';
+
+  @override
+  String get accountSetupDisplayNameLabel => 'ଦେଖାଯାଉଥିବା ନାମ';
+
+  @override
+  String get accountSetupDisplayNameHint => 'ଆପଣଙ୍କ ନାମ';
+
+  @override
+  String get accountSetupDisplayNameHelper =>
+      'ଏହା ଆପଣଙ୍କ profile ରେ ଦେଖାଯିବ। ପରେ ଆପଣ ଏହା ବଦଳାଇପାରିବେ।';
+
+  @override
+  String get accountSetupBirthdayLabel => 'ଜନ୍ମଦିନ';
+
+  @override
+  String get accountSetupBirthdayHelper =>
+      'ଆପଣ ଆପ୍ ବ୍ୟବହାର କରିବାକୁ ଯଥେଷ୍ଟ ବୟସ୍କ କି ନୁହେଁ ନିଶ୍ଚିତ କରିବା ପାଇଁ ViHi ଏହା ବ୍ୟବହାର କରେ।';
+
+  @override
+  String get accountSetupDisplayNameError =>
+      'ଦୟାକରି ଆପଣଙ୍କ ଦେଖାଯାଉଥିବା ନାମ ଲେଖନ୍ତୁ।';
+
+  @override
+  String get accountSetupUsernameError =>
+      'ୟୁଜରନେମ୍ ସୃଷ୍ଟି କରିହେଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
+
+  @override
+  String get firstUseChoiceTitle => 'ViHi ଦୈନନ୍ଦିନ ସହାୟତାକୁ ସହଜ କରେ';
+
+  @override
+  String get firstUseChoiceSubtitle =>
+      'ସହାୟତା ପାଇଁ ଛୋଟ ଭିଡିଓ post କରନ୍ତୁ, କିମ୍ବା ନିକଟରେ କରିପାରୁଥିବା କାମ ଖୋଜନ୍ତୁ।';
+
+  @override
+  String get firstUseGetHelpTitle => 'କାମ କରାନ୍ତୁ';
+
+  @override
+  String get firstUseGetHelpBody =>
+      'ଆପଣଙ୍କୁ କଣ ଦରକାର ଏକ ଛୋଟ ଭିଡିଓରେ ଦେଖାନ୍ତୁ। ନିକଟସ୍ଥ ସହାୟକମାନେ ପ୍ରସ୍ତାବ ପଠାଇପାରିବେ।';
+
+  @override
+  String get firstUseFindWorkTitle => 'ସ୍ଥାନୀୟ କାମ ଖୋଜନ୍ତୁ';
+
+  @override
+  String get firstUseFindWorkBody =>
+      'ଭିଡିଓ ଅନୁରୋଧ ଦେଖନ୍ତୁ, Quote ପଠାନ୍ତୁ, ଏବଂ ନିକଟରେ କାମ ପାଆନ୍ତୁ।';
+
+  @override
+  String get firstUseServiceAcRepair => 'AC ମରାମତି';
+
+  @override
+  String get firstUseServiceHomeCleaning => 'ଘର ସଫା';
+
+  @override
+  String get firstUseServiceWaterPurifier => 'ୱାଟର ପ୍ୟୁରିଫାୟର';
+
+  @override
+  String get firstUseClientIntroTitle =>
+      'ଆପଣଙ୍କୁ କଣ ଦରକାର ଦେଖାନ୍ତୁ। ପ୍ରସ୍ତାବ ଶୀଘ୍ର ପାଆନ୍ତୁ।';
+
+  @override
+  String get firstUseClientIntroBody =>
+      'ଏକ ଛୋଟ ଭିଡିଓ ରେକର୍ଡ କିମ୍ବା ଅପଲୋଡ୍ କରନ୍ତୁ, ଯାହାଦ୍ୱାରା ନିକଟସ୍ଥ ସହାୟକମାନେ କାମ ବୁଝି ସ୍ପଷ୍ଟ ଉତ୍ତର ଦେଇପାରିବେ।';
+
+  @override
+  String get firstUseClientInfoTitle => 'ପରେ କଣ ହେବ';
+
+  @override
+  String get firstUseClientInfoBody =>
+      'post କରିବା ପୂର୍ବରୁ ସ୍ଥାନ, ଜରୁରୀତା ଏବଂ ବଜେଟ୍ ଭଳି ବିବରଣୀ ଯୋଡିବାରେ ଆମେ ସାହାଯ୍ୟ କରିବୁ।';
+
+  @override
+  String get firstUseClientCta => 'ମୋତେ ଆପ୍‌ଟି ଦେଖାନ୍ତୁ';
+
+  @override
+  String get firstUseProIntroTitle => 'ନିକଟରେ କରିପାରିବା କାମ ଖୋଜନ୍ତୁ';
+
+  @override
+  String get firstUseProIntroBody =>
+      'ସ୍ଥାନୀୟ ଭିଡିଓ ଅନୁରୋଧ ଦେଖନ୍ତୁ, ସ୍ପଷ୍ଟ Quote ପଠାନ୍ତୁ, ଏବଂ ସହାୟତା ଚାହୁଁଥିବା ଲୋକଙ୍କ ସହ chat କରନ୍ତୁ।';
+
+  @override
+  String get firstUseProTrustTitle => 'ଶୀଘ୍ର କାମ ପାଇବାକୁ ବିଶ୍ୱାସ ଗଢନ୍ତୁ';
+
+  @override
+  String get firstUseProTrustBody =>
+      'ଆପଣଙ୍କ profile ପୂରା କରନ୍ତୁ ଏବଂ ପରେ କାମର ଭିଡିଓ ଯୋଡନ୍ତୁ, ଯାହା ଲୋକଙ୍କୁ ଆପଣଙ୍କୁ ବାଛିବାରେ ସାହାଯ୍ୟ କରିବ।';
+
+  @override
+  String get firstUseProCta => 'ଅନୁରୋଧ ଦେଖନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyTitle => 'କାମ ଆରମ୍ଭ ହେବା ପୂର୍ବରୁ';
+
+  @override
+  String get acceptedChatSafetyClientStep1Title =>
+      'ଆପଣ କାହାକୁ ନିଯୁକ୍ତ କରିଛନ୍ତି ଯାଞ୍ଚ କରନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyClientStep1Body =>
+      'କାମ ଆରମ୍ଭ ହେବା ପୂର୍ବରୁ ସହାୟକଙ୍କ profile, Quote ଏବଂ chat ବିବରଣୀ Review କରନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyClientStep2Title =>
+      'କାମ ସରିବା ପରେ ପେମେଣ୍ଟ କରନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyClientStep2Body =>
+      'କାମ ପୂରା ହେଇ ଆପଣ ସନ୍ତୁଷ୍ଟ ହେବା ପରେ ମାତ୍ର ଟଙ୍କା ପଠାନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyClientStep3Title => 'ଆପଣଙ୍କ OTP ସୁରକ୍ଷିତ ରଖନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyClientStep3Body =>
+      'କାମ ସରିଲା ପରେ ମାତ୍ର ପୂରଣ OTP ସେୟାର କରନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyProStep1Title => 'କାମର ବିବରଣୀ ନିଶ୍ଚିତ କରନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyProStep1Body =>
+      'ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ chat ରେ ସମୟ, ସ୍ଥାନ, କାମର ସୀମା ଏବଂ ଦାମ ନିଶ୍ଚିତ କରନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyProStep2Title => 'ପ୍ରଥମେ କାମ ପୂରା କରନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyProStep2Body =>
+      'କାମ ସରିବା ପରେ ମାତ୍ର ପୂରଣ ସ୍ୱୀକୃତି ମାଗନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyProStep3Title => 'ସବୁକିଛି ViHi ଭିତରେ ରଖନ୍ତୁ';
+
+  @override
+  String get acceptedChatSafetyProStep3Body =>
+      'ଦୁଇ ପକ୍ଷ କାମକୁ ସ୍ପଷ୍ଟଭାବେ ଟ୍ରାକ୍ କରିପାରିବା ପାଇଁ ViHi chat ବ୍ୟବହାର କରନ୍ତୁ।';
+
+  @override
+  String get acceptedChatSafetyGotIt => 'ବୁଝିଲି';
+
+  @override
+  String get createPostHelpMeChoose => 'ବାଛିବାରେ ମୋତେ ସହାୟତା କରନ୍ତୁ';
+
+  @override
+  String get createPostHelpTitle => 'ମୁଁ କେଉଁଟି ବାଛିବି?';
+
+  @override
+  String get createPostHelpShareVideoTitle => 'ଭିଡିଓ ସେୟାର କରନ୍ତୁ';
+
+  @override
+  String get createPostHelpShareVideoBody =>
+      'ଅପଡେଟ୍, କାମର ନମୁନା, ଟିପ୍ସ କିମ୍ବା ସାଧାରଣ ଭିଡିଓ ପାଇଁ ଏହା ବ୍ୟବହାର କରନ୍ତୁ। ଲୋକେ ଦେଖିପାରିବେ, ଲାଇକ୍, କମେଣ୍ଟ ଏବଂ ସେୟାର କରିପାରିବେ।';
+
+  @override
+  String get createPostHelpRequestHelpTitle => 'ସହାୟତା ଅନୁରୋଧ କରନ୍ତୁ';
+
+  @override
+  String get createPostHelpRequestHelpBody =>
+      'ଯେତେବେଳେ ଆପଣଙ୍କୁ ସତରେ କୌଣସି କାମ କରାଇବାକୁ ହୁଏ, ସେତେବେଳେ ଏହା ବ୍ୟବହାର କରନ୍ତୁ। ସହାୟକମାନେ ଅଫର୍ ପଠାଇପାରନ୍ତି, ଆପଣଙ୍କ ସହ chat କରିପାରନ୍ତି, ଏବଂ ଆପଣ କାହାକୁ ନିଯୁକ୍ତ କରିବେ ବାଛିପାରନ୍ତି।';
+
+  @override
+  String get firstUseFeedClientNudgeTitle => 'ସହାୟତା ପାଇବାକୁ ପ୍ରସ୍ତୁତ?';
+
+  @override
+  String get firstUseFeedClientNudgeBody =>
+      'ଛୋଟ ଭିଡିଓ ଅନୁରୋଧ post କରିବାକୁ ପ୍ଲସ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ। ନିକଟର ସହାୟକମାନେ ଅଫର୍ ପଠାଇପାରନ୍ତି।';
+
+  @override
+  String get firstUseFeedClientNudgeCta => 'ଅନୁରୋଧ post କରନ୍ତୁ';
+
+  @override
+  String get firstUseFeedProNudgeTitle => 'feed ରୁ କାମ ଖୋଜନ୍ତୁ';
+
+  @override
+  String get firstUseFeedProNudgeBody =>
+      'ଅନୁରୋଧ ଦେଖନ୍ତୁ, କାମ ମିଳିଲେ Quote ଟାପ୍ କରନ୍ତୁ, ଏବଂ ପଠାଇଥିବା Quotes My Quotes ରୁ ଟ୍ରାକ୍ କରନ୍ତୁ।';
+
+  @override
+  String firstUseCoachStepOf(int current, int total) {
+    return '$total ମଧ୍ୟରୁ ପଦକ୍ଷେପ $current';
+  }
+
+  @override
+  String get firstUseCoachGotIt => 'ବୁଝିଲି';
+
+  @override
+  String get firstUseCoachClientPostTitle => 'ଅନୁରୋଧ post କରନ୍ତୁ';
+
+  @override
+  String get firstUseCoachClientPostBody =>
+      'ସହାୟତା ଦରକାର ହେଲେ ପ୍ଲସ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ। ସହାୟତା ଅନୁରୋଧ କରନ୍ତୁ ବାଛନ୍ତୁ ଏବଂ ଛୋଟ ଭିଡିଓ ସେୟାର କରନ୍ତୁ।';
+
+  @override
+  String get firstUseCoachClientInboxTitle => 'ଉତ୍ତର ଦେଖନ୍ତୁ';
+
+  @override
+  String get firstUseCoachClientInboxBody =>
+      'messages ଏବଂ ଗ୍ରହଣ କରାଯାଇଥିବା କାମର chat ଏଠାରେ ଦେଖାଯିବ।';
+
+  @override
+  String get firstUseCoachClientQuotesTitle => 'ଅଫର୍ ତୁଳନା କରନ୍ତୁ';
+
+  @override
+  String get firstUseCoachClientQuotesBody =>
+      'ଆପଣଙ୍କ ଅନୁରୋଧ ପାଇଁ ଲୋକେ ପଠାଇଥିବା ଅଫର୍ review କରିବାକୁ Quotes ଖୋଲନ୍ତୁ।';
+
+  @override
+  String get firstUseCoachProQuoteTitle => 'Quote ପଠାନ୍ତୁ';
+
+  @override
+  String get firstUseCoachProQuoteBody =>
+      'ଅନୁରୋଧଟି ଆପଣଙ୍କ କୌଶଳ ସହିତ ମେଳ ହେଲେ, ଦର ଓ message ପଠାଇବାକୁ Quote ଟ୍ୟାପ୍ କରନ୍ତୁ।';
+
+  @override
+  String get firstUseCoachProLanguageTitle => 'ଭାଷା ସହାୟତା ବ୍ୟବହାର କରନ୍ତୁ';
+
+  @override
+  String get firstUseCoachProLanguageBody =>
+      'ଅନୁରୋଧଟି ସ୍ପଷ୍ଟ ବୁଝିବା ପାଇଁ captions କିମ୍ବା ମୂଳ ଦେଖନ୍ତୁ ବ୍ୟବହାର କରନ୍ତୁ।';
+
+  @override
+  String get firstUseCoachProInboxTitle => 'ପୋଷ୍ଟର ସହିତ chat କରନ୍ତୁ';
+
+  @override
+  String get firstUseCoachProInboxBody =>
+      'କେହି ଉତ୍ତର ଦେଲେ କିମ୍ବା ଆପଣଙ୍କ quote ଗ୍ରହଣ କଲେ, କଥାବାର୍ତ୍ତା ଏଠାରେ ଦେଖାଯିବ।';
+
+  @override
+  String get firstUseCoachProQuotesTitle => 'ଆପଣଙ୍କ quotes ଟ୍ରାକ୍ କରନ୍ତୁ';
+
+  @override
+  String get firstUseCoachProQuotesBody =>
+      'ପଠାଇଥିବା quotes, ଗ୍ରହଣ କରାଯାଇଥିବା କାମ ଏବଂ follow-up ଦେଖିବାକୁ My Quotes ଖୋଲନ୍ତୁ।';
+
+  @override
+  String get firstUseMediaPickerNudgeTitle => 'ସ୍ପଷ୍ଟ ଭିଡିଓ ସହ ଆରମ୍ଭ କରନ୍ତୁ';
+
+  @override
+  String get firstUseMediaPickerNudgeBody =>
+      'ସମସ୍ୟାଟି ରେକର୍ଡ କରନ୍ତୁ କିମ୍ବା କଣ କରିବାକୁ ହେବ ଦେଖାଉଥିବା ଏକ ଛୋଟ ଭିଡିଓ ବାଛନ୍ତୁ।';
+
+  @override
+  String get firstUsePostDetailsNudgeTitle =>
+      'post କରିବା ପୂର୍ବରୁ Review କରନ୍ତୁ';
+
+  @override
+  String get firstUsePostDetailsNudgeBody =>
+      'ଶୀର୍ଷକ, ବିବରଣୀ, ଅବସ୍ଥାନ, ଜରୁରୀୟତା ଏବଂ ବଜେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ। ଲାଇଭ୍ ହେବା ପୂର୍ବରୁ ଆପଣ କିଛି ବି ସମ୍ପାଦନା କରିପାରିବେ।';
+
+  @override
+  String get firstUseInboxNudgeTitle => 'କାମର ଚାଟ୍ ଏଠି ରଖନ୍ତୁ';
+
+  @override
+  String get firstUseInboxNudgeBody =>
+      'ପ୍ରଶ୍ନ, ପ୍ରସ୍ତାବ ଏବଂ ସ୍ୱୀକୃତ କାମ ଇନବକ୍ସରେ ରହେ, ଯାହାଦ୍ୱାରା ଦୁଇ ପକ୍ଷ କଥାବାର୍ତ୍ତାକୁ ଟ୍ରାକ୍ କରିପାରନ୍ତି।';
+
+  @override
+  String get firstUseQuotesNudgeTitle => 'ପ୍ରସ୍ତାବ ଏବଂ Quotes ଟ୍ରାକ୍ କରନ୍ତୁ';
+
+  @override
+  String get firstUseQuotesNudgeBody =>
+      'ଆପଣଙ୍କ ଅନୁରୋଧରେ ଆସିଥିବା ପ୍ରସ୍ତାବ ତୁଳନା କରିବାକୁ ପ୍ରାପ୍ତ ବିଭାଗ ବ୍ୟବହାର କରନ୍ତୁ। ଆପଣ ପଠାଇଥିବା Quotes ପରିଚାଳନା କରିବାକୁ ପଠାଇଥିବା ବିଭାଗ ବ୍ୟବହାର କରନ୍ତୁ।';
+
+  @override
+  String get firstUseProfileTrustNudgeTitle => 'ଶୀଘ୍ର ବିଶ୍ୱାସ ଗଢନ୍ତୁ';
+
+  @override
+  String get firstUseProfileTrustNudgeBody =>
+      'ଫଟୋ, profile ବିବରଣୀ ଏବଂ କାମର ଭିଡିଓ ଯୋଡନ୍ତୁ, ଯାହା ଲୋକଙ୍କୁ ଆପଣଙ୍କୁ ବାଛିବାରେ ଭରସା ଦେବ।';
+
+  @override
+  String get firstUseProfileTrustNudgeCta => 'profile ସମ୍ପାଦନ କରନ୍ତୁ';
 }

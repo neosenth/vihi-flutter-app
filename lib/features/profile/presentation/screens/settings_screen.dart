@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,12 +7,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/l10n/locale_provider.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
 import '../providers/feed_discovery_settings_provider.dart';
@@ -219,6 +221,20 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (kDebugMode) ...[
+                SizedBox(height: AppSpacing.xl),
+                _SectionHeader(title: l10n.developerSettingsSectionTitle),
+                SizedBox(height: AppSpacing.sm),
+                _SettingsCard(
+                  children: [
+                    _SettingsRow(
+                      icon: Icons.restart_alt_rounded,
+                      label: l10n.restartOnboardingFlow,
+                      onTap: () => _restartOnboardingFlow(context, ref),
+                    ),
+                  ],
+                ),
+              ],
               SizedBox(height: AppSpacing.xl),
               _LogoutCard(
                 label: l10n.logout,
@@ -244,6 +260,14 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _restartOnboardingFlow(BuildContext context, WidgetRef ref) async {
+  if (!kDebugMode) return;
+  HapticFeedback.selectionClick();
+  await ref.read(firstUseAssistanceProvider.notifier).resetForDebug();
+  if (!context.mounted) return;
+  context.go(AppRoutes.firstUse);
 }
 
 class _FeedDiscoverySettingsCard extends StatefulWidget {

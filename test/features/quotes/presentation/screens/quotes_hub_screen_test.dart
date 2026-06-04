@@ -275,7 +275,7 @@ void main() {
     await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
     await _pumpUntilFound(tester, find.text('Switchboard Repair'));
 
-    expect(find.text('Quotes Received'), findsOneWidget);
+    expect(find.text('Quotes received'), findsOneWidget);
     expect(find.text('Rejected'), findsOneWidget);
     expect(find.text('Switchboard Repair'), findsOneWidget);
     expect(find.text('View Quotes'), findsNWidgets(2));
@@ -331,7 +331,7 @@ void main() {
     expect(find.text('Fan Check'), findsNothing);
     expect(find.text('Switchboard Repair'), findsNothing);
 
-    await tester.tap(find.text('Quotes Placed'));
+    await tester.tap(find.text('Quotes placed'));
     await _pumpUntilFound(tester, find.text('6/10 Left'));
 
     expect(repo.myQuotesPageSizes, contains(20));
@@ -398,9 +398,9 @@ void main() {
       );
 
       await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
-      await _pumpUntilFound(tester, find.text('Quotes Received'));
+      await _pumpUntilFound(tester, find.text('Quotes received'));
 
-      await tester.tap(find.text('Quotes Placed'));
+      await tester.tap(find.text('Quotes placed'));
       await tester.pump();
       await _pumpUntilFound(
         tester,

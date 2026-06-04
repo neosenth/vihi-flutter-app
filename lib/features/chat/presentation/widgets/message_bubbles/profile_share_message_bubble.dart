@@ -6,6 +6,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../core/util/user_display_name.dart';
+import '../../../../../shared/widgets/skeletons.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../profile/presentation/providers/viewer_profile_provider.dart';
@@ -121,10 +122,15 @@ class ProfileShareMessageBubble extends ConsumerWidget {
                   ],
                   if (profileAsync.isLoading) ...[
                     const SizedBox(height: 8),
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                    const VihiSkeletonGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VihiSkeletonLine(widthFactor: 0.72, height: 10),
+                          SizedBox(height: 6),
+                          VihiSkeletonLine(widthFactor: 0.48, height: 10),
+                        ],
+                      ),
                     ),
                   ],
                 ],

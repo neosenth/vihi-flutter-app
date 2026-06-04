@@ -7,6 +7,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/user_facing_error.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -1035,9 +1036,7 @@ class _ContentCommentsBottomSheetState
               const SizedBox(height: 16),
               Expanded(
                 child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: Colors.white70),
-                      )
+                    ? const _CommentsSkeleton()
                     : _error != null
                     ? Center(
                         child: Text(
@@ -1492,6 +1491,58 @@ class _ContentCommentsBottomSheetState
           ),
         );
       },
+    );
+  }
+}
+
+class _CommentsSkeleton extends StatelessWidget {
+  const _CommentsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      tone: VihiSkeletonTone.dark,
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 4, bottom: 16),
+        itemCount: 6,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 18),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const VihiSkeletonAvatar(size: 34, tone: VihiSkeletonTone.dark),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      VihiSkeletonLine(
+                        widthFactor: index.isEven ? 0.34 : 0.46,
+                        height: 12,
+                        tone: VihiSkeletonTone.dark,
+                      ),
+                      const SizedBox(height: 8),
+                      VihiSkeletonLine(
+                        widthFactor: index.isEven ? 0.84 : 0.68,
+                        height: 14,
+                        tone: VihiSkeletonTone.dark,
+                      ),
+                      const SizedBox(height: 7),
+                      VihiSkeletonLine(
+                        widthFactor: index.isEven ? 0.52 : 0.74,
+                        height: 14,
+                        tone: VihiSkeletonTone.dark,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

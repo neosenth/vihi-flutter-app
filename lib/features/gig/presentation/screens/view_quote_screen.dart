@@ -11,6 +11,7 @@ import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
@@ -79,9 +80,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
           body: Builder(
             builder: (context) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                );
+                return const VihiSkeletonDetailPage();
               }
               if (snapshot.hasError || view == null) {
                 final error = snapshot.error;

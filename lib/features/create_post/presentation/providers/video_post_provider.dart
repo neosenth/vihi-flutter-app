@@ -251,7 +251,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
-        error: 'Gig title is required to create a gig post.',
+        error: 'A request title is required before posting.',
       );
       return false;
     }
@@ -267,7 +267,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
-        error: 'Gig type is required to create a gig post.',
+        error: 'Choose whether this request is on-site or remote.',
       );
       return false;
     }
@@ -323,7 +323,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           isProcessing: false,
           error:
               reserveResult.error ??
-              'Unable to reserve gig posting slot right now.',
+              'Unable to reserve a request slot right now.',
         );
         return false;
       }
@@ -332,7 +332,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         state = state.copyWith(
           isUploading: false,
           isProcessing: false,
-          error: 'Daily gig posting limit reached. Try again tomorrow.',
+          error: 'Daily request limit reached. Try again tomorrow.',
         );
         return false;
       }
@@ -518,14 +518,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       state = state.copyWith(
         error:
             reserveResult.error ??
-            'Unable to reserve gig posting slot right now.',
+            'Unable to reserve a request slot right now.',
       );
       return false;
     }
     final reserveResp = reserveResult.data!;
     if (!reserveResp.allowed || reserveResp.reservationId.isEmpty) {
       state = state.copyWith(
-        error: 'Daily gig posting limit reached. Try again tomorrow.',
+        error: 'Daily request limit reached. Try again tomorrow.',
       );
       return false;
     }
@@ -534,7 +534,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       error: null,
       gigCreateFailed: false,
       gigFailureMessage: null,
-      processingMessage: 'Retrying gig creation...',
+      processingMessage: 'Retrying request posting...',
     );
 
     final ok = await _createGigWithReservation(
@@ -556,7 +556,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         pendingGigRetry: null,
         gigCreateFailed: false,
         gigFailureMessage: null,
-        processingMessage: 'Gig created successfully.',
+        processingMessage: 'Request posted successfully.',
       );
       return true;
     }
@@ -630,7 +630,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       await gigRepo.releaseGigPostSlot(reservationId);
       state = state.copyWith(
         gigCreateFailed: true,
-        gigFailureMessage: 'Gig type is required to create a gig post.',
+        gigFailureMessage: 'Choose whether this request is on-site or remote.',
       );
       return false;
     }

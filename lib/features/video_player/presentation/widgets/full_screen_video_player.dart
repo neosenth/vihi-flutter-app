@@ -22,6 +22,7 @@ import '../../../../core/services/video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
@@ -101,6 +102,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.resumeOnAppLifecycleResumed = true,
     this.isPoolOwnerVisible,
     this.startFromBeginningOnSurfaceOpen = true,
+    this.coachQuoteCtaKey,
+    this.coachTranslationToggleKey,
+    this.coachCcButtonKey,
   });
 
   final AsyncValue<List<FeedContent>> videos;
@@ -209,6 +213,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   /// current video seeks to start and plays. This keeps reopen behavior
   /// consistent across feed/profile/shared.
   final bool startFromBeginningOnSurfaceOpen;
+  final GlobalKey? coachQuoteCtaKey;
+  final GlobalKey? coachTranslationToggleKey;
+  final GlobalKey? coachCcButtonKey;
 
   @override
   ConsumerState<FullScreenVideoPlayer> createState() =>
@@ -1981,6 +1988,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         (video.hasPlayableUrl ||
             widget.uploadHlsUrl != null ||
             widget.uploadLocalPath != null);
+    final useCoachKeys = isCurrent;
     // Always show the overlay so caption & creator info is visible immediately
     // while scrolling — same behaviour as Instagram Reels. The scrubber is
     // still gated to the current page only.
@@ -2058,6 +2066,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           onSeekCommitted: (from, to) {
             unawaited(_handleSeekCommitted(from, to));
           },
+          coachQuoteCtaKey: useCoachKeys ? widget.coachQuoteCtaKey : null,
+          coachTranslationToggleKey: useCoachKeys
+              ? widget.coachTranslationToggleKey
+              : null,
+          coachCcButtonKey: useCoachKeys ? widget.coachCcButtonKey : null,
         ),
       ],
     );
@@ -2441,35 +2454,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   Widget _defaultLoadingPlaceholder(BuildContext context) {
-    return Container(
-      color: Colors.black,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (kDebugMode) ...[
-              const SizedBox(
-                width: 48,
-                height: 48,
-                child: CircularProgressIndicator(
-                  color: Colors.white54,
-                  strokeWidth: 2,
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            Text(
-              context.l10n.loading,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return const VihiSkeletonFullscreenVideo();
   }
 
   Widget _defaultEmptyPlaceholder(BuildContext context) {

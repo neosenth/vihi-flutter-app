@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../reviews/data/repositories/reviews_repository.dart';
 import '../../../reviews/presentation/widgets/report_review_bottom_sheet.dart';
@@ -375,10 +376,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
               ),
               const SizedBox(height: 16),
               if (listState.isLoading)
-                const Padding(
-                  padding: EdgeInsets.only(top: 48),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                const _ReviewListSkeleton()
               else if (listState.reviews.isEmpty)
                 const _EmptyReviewsState()
               else ...[
@@ -399,7 +397,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                   ),
                 if (listState.isLoadingMore) ...[
                   const SizedBox(height: 16),
-                  const Center(child: CircularProgressIndicator()),
+                  const _ReviewListTailSkeleton(),
                 ],
               ],
               if (listState.error != null && !listState.isLoading) ...[
@@ -530,14 +528,51 @@ class _SummaryCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return const SizedBox(
       height: 132,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
-        borderRadius: BorderRadius.circular(24),
+      child: VihiSkeletonGroup(
+        child: VihiSkeletonCard(
+          borderRadius: 24,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              VihiSkeletonLine(width: 86, height: 28),
+              SizedBox(height: 12),
+              VihiSkeletonLine(widthFactor: 0.58, height: 14),
+              SizedBox(height: 8),
+              VihiSkeletonLine(widthFactor: 0.74, height: 12),
+            ],
+          ),
+        ),
       ),
-      child: const Center(child: CircularProgressIndicator()),
     );
+  }
+}
+
+class _ReviewListSkeleton extends StatelessWidget {
+  const _ReviewListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const VihiSkeletonGroup(
+      child: Column(
+        children: [
+          VihiSkeletonQuoteCard(),
+          VihiSkeletonQuoteCard(),
+          VihiSkeletonQuoteCard(),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewListTailSkeleton extends StatelessWidget {
+  const _ReviewListTailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const VihiSkeletonGroup(child: VihiSkeletonQuoteCard());
   }
 }
 

@@ -573,6 +573,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get support => 'Support';
 
   @override
+  String get developerSettingsSectionTitle => 'Developer';
+
+  @override
+  String get restartOnboardingFlow => 'Restart onboarding flow';
+
+  @override
   String get continueToChat => 'Continue to chat';
 
   @override
@@ -1146,7 +1152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSocialSection => 'Social';
 
   @override
-  String get notificationsNewGigPostings => 'New Gig Postings';
+  String get notificationsNewGigPostings => 'New requests';
 
   @override
   String get notificationsQuoteStatusUpdates => 'Quote Status Updates';
@@ -2091,16 +2097,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPostDialogTitle => 'What would you like to\npost?';
 
   @override
-  String get createPostNormalOptionTitle => 'Normal Post';
+  String get createPostNormalOptionTitle => 'Share a video';
 
   @override
-  String get createPostNormalOptionSubtitle => 'Share a regular video';
+  String get createPostNormalOptionSubtitle =>
+      'Post an update, work sample, tip, or regular video.';
 
   @override
-  String get createPostGigOptionTitle => 'Gig Post';
+  String get createPostGigOptionTitle => 'Request help';
 
   @override
-  String get createPostGigOptionSubtitle => 'Share the gig video';
+  String get createPostGigOptionSubtitle =>
+      'Post a job so helpers can send offers.';
 
   @override
   String get alertGenericLikedYourVideo => 'Your video was liked';
@@ -3237,7 +3245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPreparingGigPostSuggestions =>
-      'AI is preparing suggestions for this gig post.';
+      'AI is preparing suggestions for this request.';
 
   @override
   String get aiPreparingPostSuggestions =>
@@ -3504,7 +3512,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'Edit gig post';
+  String get editGigPost => 'Edit request';
 
   @override
   String get estimatedDurationLabel => 'Estimated duration';
@@ -3555,7 +3563,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hybrid => 'Hybrid';
 
   @override
-  String get newGigPost => 'New gig post';
+  String get newGigPost => 'New request';
 
   @override
   String get onsite => 'On-site';
@@ -3582,18 +3590,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileNoGigsDoneSubtitle =>
-      'Completed gig posts will appear here.';
+  String get profileNoGigsDoneSubtitle => 'Completed work will appear here.';
 
   @override
   String get profileNoGigsDoneTitle => 'No completed gigs yet';
 
   @override
   String get profileNoGigsPostedSubtitle =>
-      'Published gig posts will appear here.';
+      'Published requests will appear here.';
 
   @override
-  String get profileNoGigsPostedTitle => 'No gig posts yet';
+  String get profileNoGigsPostedTitle => 'No requests yet';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3799,27 +3806,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterPresetCool => 'Cool';
 
   @override
-  String get onboardingIntroHireTitle => 'Hire trusted\nprofessionals';
-
-  @override
-  String get onboardingIntroHireSubtitle =>
-      'Check profiles, ratings, and reviews before accepting a service.';
-
-  @override
-  String get onboardingIntroPayTitle => 'Pay only after\ncompletion';
-
-  @override
-  String get onboardingIntroPaySubtitle =>
-      'Only transfer money once the service is completed.';
-
-  @override
-  String get onboardingIntroOtpTitle => 'Keep your OTP\nsecure';
-
-  @override
-  String get onboardingIntroOtpSubtitle =>
-      'Share your OTP with the professional only after the service is completed.';
-
-  @override
   String get splashHeroTitle => 'Got a task?\nShoot a video';
 
   @override
@@ -3949,7 +3935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadConversations => 'Could not load conversations';
 
   @override
-  String get gigCreatedSuccessfully => 'Gig created successfully.';
+  String get gigCreatedSuccessfully => 'Request posted successfully.';
 
   @override
   String get gigCreationRetryFailed => 'Failed to retry gig creation.';
@@ -4289,4 +4275,280 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get work => 'Work';
+
+  @override
+  String get accountSetupTitle => 'Set up your account';
+
+  @override
+  String get accountSetupSubtitle =>
+      'Just a couple of details so people know who they are talking to.';
+
+  @override
+  String get accountSetupDisplayNameLabel => 'Display name';
+
+  @override
+  String get accountSetupDisplayNameHint => 'Your name';
+
+  @override
+  String get accountSetupDisplayNameHelper =>
+      'This appears on your profile. You can change it later.';
+
+  @override
+  String get accountSetupBirthdayLabel => 'Birthday';
+
+  @override
+  String get accountSetupBirthdayHelper =>
+      'ViHi uses this to confirm you are old enough to use the app.';
+
+  @override
+  String get accountSetupDisplayNameError => 'Please enter your display name.';
+
+  @override
+  String get accountSetupUsernameError =>
+      'Could not create a username. Please try again.';
+
+  @override
+  String get firstUseChoiceTitle => 'ViHi makes everyday help easy';
+
+  @override
+  String get firstUseChoiceSubtitle =>
+      'Post a short video to get help, or find nearby work you can do.';
+
+  @override
+  String get firstUseGetHelpTitle => 'Get something done';
+
+  @override
+  String get firstUseGetHelpBody =>
+      'Show what you need with a short video. Nearby helpers can send offers.';
+
+  @override
+  String get firstUseFindWorkTitle => 'Find local work';
+
+  @override
+  String get firstUseFindWorkBody =>
+      'Browse video requests, send a quote, and get hired nearby.';
+
+  @override
+  String get firstUseServiceAcRepair => 'AC repair';
+
+  @override
+  String get firstUseServiceHomeCleaning => 'Home cleaning';
+
+  @override
+  String get firstUseServiceWaterPurifier => 'Water purifier';
+
+  @override
+  String get firstUseClientIntroTitle =>
+      'Show what you need. Get offers faster.';
+
+  @override
+  String get firstUseClientIntroBody =>
+      'Record or upload a short video so nearby helpers can understand the job and respond clearly.';
+
+  @override
+  String get firstUseClientInfoTitle => 'What happens next';
+
+  @override
+  String get firstUseClientInfoBody =>
+      'We will help you add details like location, urgency, and budget before you post.';
+
+  @override
+  String get firstUseClientCta => 'Show me around';
+
+  @override
+  String get firstUseProIntroTitle => 'Find nearby work you can do';
+
+  @override
+  String get firstUseProIntroBody =>
+      'Watch local video requests, send a clear quote, and chat with people who need help.';
+
+  @override
+  String get firstUseProTrustTitle => 'Build trust to get hired faster';
+
+  @override
+  String get firstUseProTrustBody =>
+      'Complete your profile and add work videos later to help people choose you.';
+
+  @override
+  String get firstUseProCta => 'Browse requests';
+
+  @override
+  String get acceptedChatSafetyTitle => 'Before the work starts';
+
+  @override
+  String get acceptedChatSafetyClientStep1Title => 'Check who you hired';
+
+  @override
+  String get acceptedChatSafetyClientStep1Body =>
+      'Review the helper profile, quote, and chat details before work starts.';
+
+  @override
+  String get acceptedChatSafetyClientStep2Title => 'Pay after the work is done';
+
+  @override
+  String get acceptedChatSafetyClientStep2Body =>
+      'Only transfer money once the job is completed and you are satisfied.';
+
+  @override
+  String get acceptedChatSafetyClientStep3Title => 'Keep your OTP safe';
+
+  @override
+  String get acceptedChatSafetyClientStep3Body =>
+      'Share the completion OTP only after the work is finished.';
+
+  @override
+  String get acceptedChatSafetyProStep1Title => 'Confirm the job details';
+
+  @override
+  String get acceptedChatSafetyProStep1Body =>
+      'Use chat to confirm timing, location, scope, and price before you start.';
+
+  @override
+  String get acceptedChatSafetyProStep2Title => 'Complete the work first';
+
+  @override
+  String get acceptedChatSafetyProStep2Body =>
+      'Ask for completion confirmation only after the job is done.';
+
+  @override
+  String get acceptedChatSafetyProStep3Title => 'Keep everything in ViHi';
+
+  @override
+  String get acceptedChatSafetyProStep3Body =>
+      'Use ViHi chat so both sides can track the work clearly.';
+
+  @override
+  String get acceptedChatSafetyGotIt => 'Got it';
+
+  @override
+  String get createPostHelpMeChoose => 'Help me choose';
+
+  @override
+  String get createPostHelpTitle => 'Which one should I choose?';
+
+  @override
+  String get createPostHelpShareVideoTitle => 'Share a video';
+
+  @override
+  String get createPostHelpShareVideoBody =>
+      'Use this for updates, work samples, tips, or regular videos. People can watch, like, comment, and share.';
+
+  @override
+  String get createPostHelpRequestHelpTitle => 'Request help';
+
+  @override
+  String get createPostHelpRequestHelpBody =>
+      'Use this when you need a real job done. Helpers can send offers, chat with you, and you can choose who to hire.';
+
+  @override
+  String get firstUseFeedClientNudgeTitle => 'Ready to get help?';
+
+  @override
+  String get firstUseFeedClientNudgeBody =>
+      'Tap plus to post a short video request. Nearby helpers can send offers.';
+
+  @override
+  String get firstUseFeedClientNudgeCta => 'Post a request';
+
+  @override
+  String get firstUseFeedProNudgeTitle => 'Find work from the feed';
+
+  @override
+  String get firstUseFeedProNudgeBody =>
+      'Watch requests, tap Quote when the work fits, and track sent quotes from My Quotes.';
+
+  @override
+  String firstUseCoachStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get firstUseCoachGotIt => 'Got it';
+
+  @override
+  String get firstUseCoachClientPostTitle => 'Post a request';
+
+  @override
+  String get firstUseCoachClientPostBody =>
+      'Tap plus when you need help. Choose Request help and share a short video.';
+
+  @override
+  String get firstUseCoachClientInboxTitle => 'Watch for replies';
+
+  @override
+  String get firstUseCoachClientInboxBody =>
+      'Messages and accepted work chats appear here.';
+
+  @override
+  String get firstUseCoachClientQuotesTitle => 'Compare offers';
+
+  @override
+  String get firstUseCoachClientQuotesBody =>
+      'Open Quotes to review offers people send for your requests.';
+
+  @override
+  String get firstUseCoachProQuoteTitle => 'Send a quote';
+
+  @override
+  String get firstUseCoachProQuoteBody =>
+      'If the request fits your skills, tap Quote to send your price and message.';
+
+  @override
+  String get firstUseCoachProLanguageTitle => 'Use language help';
+
+  @override
+  String get firstUseCoachProLanguageBody =>
+      'Use captions or See original when you want to understand the request clearly.';
+
+  @override
+  String get firstUseCoachProInboxTitle => 'Chat with posters';
+
+  @override
+  String get firstUseCoachProInboxBody =>
+      'When someone replies or accepts your quote, the conversation appears here.';
+
+  @override
+  String get firstUseCoachProQuotesTitle => 'Track your quotes';
+
+  @override
+  String get firstUseCoachProQuotesBody =>
+      'Open My Quotes to see sent quotes, accepted work, and follow-ups.';
+
+  @override
+  String get firstUseMediaPickerNudgeTitle => 'Start with a clear video';
+
+  @override
+  String get firstUseMediaPickerNudgeBody =>
+      'Record the issue or choose a short video that shows what needs to be done.';
+
+  @override
+  String get firstUsePostDetailsNudgeTitle => 'Review before posting';
+
+  @override
+  String get firstUsePostDetailsNudgeBody =>
+      'Check the title, description, location, urgency, and budget. You can edit anything before it goes live.';
+
+  @override
+  String get firstUseInboxNudgeTitle => 'Keep work chats here';
+
+  @override
+  String get firstUseInboxNudgeBody =>
+      'Questions, offers, and accepted jobs stay in Inbox so both sides can track the conversation.';
+
+  @override
+  String get firstUseQuotesNudgeTitle => 'Track offers and quotes';
+
+  @override
+  String get firstUseQuotesNudgeBody =>
+      'Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.';
+
+  @override
+  String get firstUseProfileTrustNudgeTitle => 'Build trust faster';
+
+  @override
+  String get firstUseProfileTrustNudgeBody =>
+      'Add a photo, profile details, and work videos so people feel confident choosing you.';
+
+  @override
+  String get firstUseProfileTrustNudgeCta => 'Edit profile';
 }

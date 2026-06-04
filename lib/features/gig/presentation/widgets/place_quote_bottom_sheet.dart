@@ -14,6 +14,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/util/currency_format.dart';
 
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../quotes/data/quotes_cache.dart';
@@ -403,8 +404,8 @@ class _PlaceQuoteSheetContentState
           return sheetContent;
         },
         loading: () => const Padding(
-          padding: EdgeInsets.symmetric(vertical: 32),
-          child: Center(child: CircularProgressIndicator()),
+          padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+          child: VihiSkeletonGroup(child: VihiSkeletonQuoteCard()),
         ),
         error: (err, _) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),

@@ -26,8 +26,14 @@ import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/auth/presentation/screens/onboarding_intro_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
+import '../../features/first_use_assistance/domain/first_use_intent.dart';
+import '../../features/first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
+import '../../features/first_use_assistance/presentation/providers/first_use_coach_target_keys_provider.dart';
+import '../../features/first_use_assistance/presentation/screens/first_use_choice_screen.dart';
+import '../../features/first_use_assistance/presentation/screens/first_use_client_intro_screen.dart';
+import '../../features/first_use_assistance/presentation/screens/first_use_pro_intro_screen.dart';
+import '../../features/first_use_assistance/presentation/widgets/feed_first_use_coach_host.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
 import '../../features/feed/presentation/screens/post_ready_video_overlay_screen.dart';
@@ -292,6 +298,7 @@ class _MainShellWithBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final networkRecovery = ref.watch(networkRecoveryServiceProvider);
+    final coachTargetKeys = ref.watch(firstUseCoachTargetKeysProvider);
     return ValueListenableBuilder<bool>(
       valueListenable: networkRecovery.isOfflineNotifier,
       builder: (context, isOffline, _) {
@@ -312,12 +319,16 @@ class _MainShellWithBanner extends ConsumerWidget {
                 children: [
                   if (isOffline) const OfflineBanner(),
                   Expanded(
-                    child: Scaffold(
-                      body: navigationShell,
-                      bottomNavigationBar: BottomNavBar(
-                        currentIndex: barIndex,
-                        useLightStyle: barIndex != 0,
-                        onTabTap: onTabTap,
+                    child: FeedFirstUseCoachHost(
+                      isFeedTabVisible: barIndex == 0 && !isOffline,
+                      child: Scaffold(
+                        body: navigationShell,
+                        bottomNavigationBar: BottomNavBar(
+                          currentIndex: barIndex,
+                          useLightStyle: barIndex != 0,
+                          addButtonKey: coachTargetKeys.bottomNavAdd,
+                          onTabTap: onTabTap,
+                        ),
                       ),
                     ),
                   ),
@@ -345,6 +356,10 @@ class GoRouterRefreshStream extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void refresh() {
+    notifyListeners();
+  }
 }
 
 /// App router provider
@@ -359,6 +374,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
     final status = next.value?.status;
     if (status != null) refreshNotifier.updateStatus(status);
+  });
+  ref.listen(firstUseAssistanceProvider, (_, _) {
+    refreshNotifier.refresh();
   });
 
   // Ensure the notifier is disposed when the provider is disposed
@@ -404,12 +422,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     observers: [feedVideoPauseObserver, analyticsRouteObserver],
     redirect: (context, state) {
       final authState = ref.read(authStateProvider).value;
-      final status = authState?.status ?? AuthStatus.initial;
+      final status = authState?.status ?? preloadedStatus;
       final currentPath = state.uri.path;
-      final isPostOnboardingIntro =
-          currentPath == AppRoutes.onboardingIntro &&
-          state.uri.queryParameters['from'] == 'onboarding';
-
       if (status == AuthStatus.initial) {
         return null;
       }
@@ -418,7 +432,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthRoute =
           currentPath == AppRoutes.splash ||
           currentPath == AppRoutes.language ||
-          currentPath == AppRoutes.onboardingIntro ||
           currentPath == AppRoutes.phone ||
           currentPath == AppRoutes.otp;
 
@@ -427,6 +440,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           currentPath == AppRoutes.onboardingName ||
           currentPath.startsWith('${AppRoutes.onboardingName}/');
       final isOnboardingSupportRoute = currentPath == AppRoutes.camera;
+      final isFirstUseRoute =
+          currentPath == AppRoutes.firstUse ||
+          currentPath == AppRoutes.firstUseClient ||
+          currentPath == AppRoutes.firstUsePro;
       final isPublicShareRoute =
           currentPath.startsWith('/v/') ||
           currentPath.startsWith('/u/') ||
@@ -464,11 +481,32 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // If authenticated, redirect away from auth/onboarding routes
       if (status == AuthStatus.authenticated) {
-        if (isPostOnboardingIntro) {
-          return null;
+        final firstUseValue = ref.read(firstUseAssistanceProvider);
+        final firstUseState = firstUseValue.asData?.value;
+        if (firstUseValue.isLoading || firstUseState?.isPending == true) {
+          if (currentPath == AppRoutes.firstUse) {
+            return null;
+          }
+          if (isFirstUseRoute || isAuthRoute || isOnboardingRoute) {
+            return AppRoutes.firstUse;
+          }
+          if (currentPath == AppRoutes.feed || currentPath == '/') {
+            return AppRoutes.firstUse;
+          }
+        } else if (isFirstUseRoute && firstUseState != null) {
+          final nextFirstUsePath = switch (firstUseState.selectedIntent) {
+            FirstUseIntent.getHelp when !firstUseState.clientIntroSeen =>
+              AppRoutes.firstUseClient,
+            FirstUseIntent.findWork when !firstUseState.proIntroSeen =>
+              AppRoutes.firstUsePro,
+            _ => AppRoutes.feed,
+          };
+          if (currentPath != nextFirstUsePath) {
+            return nextFirstUsePath;
+          }
         }
         if (isOnboardingRoute) {
-          return '${AppRoutes.onboardingIntro}?from=onboarding';
+          return AppRoutes.firstUse;
         }
         if (isAuthRoute) {
           return AppRoutes.feed;
@@ -508,16 +546,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.onboardingIntro,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: OnboardingIntroScreen(
-            afterOnboarding: state.uri.queryParameters['from'] == 'onboarding',
-          ),
-        ),
-      ),
-      GoRoute(
         path: AppRoutes.phone,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
@@ -544,6 +572,30 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const OnboardingFlowScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.firstUse,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const FirstUseChoiceScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.firstUseClient,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const FirstUseClientIntroScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.firstUsePro,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const FirstUseProIntroScreen(),
         ),
       ),
       GoRoute(

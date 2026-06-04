@@ -599,12 +599,12 @@ void main() {
     final state = container.read(videoPostProvider);
     expect(state.gigCreateFailed, isFalse);
     expect(state.pendingGigRetry, isNull);
-    expect(state.processingMessage, 'Gig created successfully.');
+    expect(state.processingMessage, 'Request posted successfully.');
     expect(gigRepository.reserveCount, 2);
     expect(gigRepository.lastCreateGigTitle, 'Need help with sink repair');
   });
 
-  test('gig post requires a title before reserving or uploading', () async {
+  test('request post requires a title before reserving or uploading', () async {
     final gigRepository = _TrackingGigRepository();
     final container = ProviderContainer(
       overrides: [
@@ -643,7 +643,7 @@ void main() {
     expect(gigRepository.lastCreateGigTitle, isNull);
     expect(
       container.read(videoPostProvider).error,
-      contains('Gig title is required'),
+      contains('request title is required'),
     );
   });
 

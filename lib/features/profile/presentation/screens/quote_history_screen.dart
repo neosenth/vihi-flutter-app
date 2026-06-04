@@ -14,6 +14,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
@@ -447,9 +448,7 @@ Widget _buildBody(
   required void Function(gigv1.Quote quote, gigv1.Gig? gig) onViewDetails,
 }) {
   if (quotesState.isLoading && quotesState.visibleQuotes.isEmpty) {
-    return const Center(
-      child: CircularProgressIndicator(color: AppColors.primary),
-    );
+    return const _QuoteHistorySkeleton();
   }
 
   if (quotesState.error != null && quotesState.visibleQuotes.isEmpty) {
@@ -502,12 +501,7 @@ Widget _buildBody(
     itemBuilder: (context, index) {
       if (index >= quotesState.visibleQuotes.length) {
         if (!quotesState.isLoadingMore) return const SizedBox.shrink();
-        return const Padding(
-          padding: EdgeInsets.all(16),
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          ),
-        );
+        return const _QuoteHistoryTailSkeleton();
       }
 
       final quote = quotesState.visibleQuotes[index];
@@ -829,6 +823,38 @@ class _QuoteCard extends ConsumerWidget {
   }
 }
 
+class _QuoteHistorySkeleton extends StatelessWidget {
+  const _QuoteHistorySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.pagePaddingHorizontal,
+          right: AppSpacing.pagePaddingHorizontal,
+          bottom: AppSpacing.xl,
+        ),
+        children: List.generate(5, (_) => const VihiSkeletonQuoteCard()),
+      ),
+    );
+  }
+}
+
+class _QuoteHistoryTailSkeleton extends StatelessWidget {
+  const _QuoteHistoryTailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const VihiSkeletonGroup(
+      child: Column(
+        children: [VihiSkeletonQuoteCard(), VihiSkeletonQuoteCard()],
+      ),
+    );
+  }
+}
+
 DateTime _createdAtFromQuote(gigv1.Quote quote) {
   final createdAtSec = quote.createdAt.toInt();
   if (createdAtSec <= 0) return DateTime.now().toUtc();
@@ -965,13 +991,14 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
     final gig = widget.gig;
     final onChat = widget.onChat;
     if (gig == null) {
-      return Container(
-        height: 200,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(32),
+      return const SizedBox(
+        height: 220,
+        child: VihiSkeletonGroup(
+          child: Padding(
+            padding: EdgeInsets.all(20),
+            child: VihiSkeletonQuoteCard(),
+          ),
         ),
-        child: const Center(child: CircularProgressIndicator()),
       );
     }
 

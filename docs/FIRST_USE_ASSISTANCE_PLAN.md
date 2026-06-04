@@ -869,6 +869,14 @@ Recommended parameters:
 
 All new user-facing strings must be added to ARB files and generated localizations.
 
+This is a hard requirement for implementation:
+
+- No new user-facing text should be hardcoded in Dart widgets.
+- Every new screen, CTA, helper message, dialog, coach mark, safety primer, empty state, and error message must use generated localization accessors.
+- ARB entries must include clear descriptions for non-obvious strings and placeholders.
+- Existing hardcoded text touched by this project should be moved into localization as part of the same change.
+- Localization generation must be run and verified before completion.
+
 Keep strings:
 
 - Short

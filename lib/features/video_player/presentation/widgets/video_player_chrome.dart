@@ -83,6 +83,9 @@ class VideoPlayerChrome extends ConsumerWidget {
     this.onProfileTap,
     this.onHashtagTap,
     this.onSeekCommitted,
+    this.coachQuoteCtaKey,
+    this.coachTranslationToggleKey,
+    this.coachCcButtonKey,
   });
 
   final FeedContent video;
@@ -101,6 +104,9 @@ class VideoPlayerChrome extends ConsumerWidget {
   final ValueChanged<String>? onProfileTap;
   final ValueChanged<String>? onHashtagTap;
   final void Function(Duration from, Duration to)? onSeekCommitted;
+  final GlobalKey? coachQuoteCtaKey;
+  final GlobalKey? coachTranslationToggleKey;
+  final GlobalKey? coachCcButtonKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,7 +217,10 @@ class VideoPlayerChrome extends ConsumerWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 152,
             right: 0,
-            child: const LocalizedTranslationEdgeTag(visible: true),
+            child: LocalizedTranslationEdgeTag(
+              key: coachTranslationToggleKey,
+              visible: true,
+            ),
           ),
         if (showOverlay)
           Positioned(
@@ -248,6 +257,7 @@ class VideoPlayerChrome extends ConsumerWidget {
               if (video.hasPlayableUrl && videoId.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _CCButton(
+                  key: coachCcButtonKey,
                   onTap: () => showClosedCaptionBottomSheet(
                     context,
                     captionTracks,
@@ -286,6 +296,9 @@ class VideoPlayerChrome extends ConsumerWidget {
             right: 16.0, // Replaced AppSpacing.lg
             bottom: scrubberTopOffset + chromeGapAboveScrubber + 2.0,
             child: SizedBox(
+              key: gigCtaMode == GigPlaybackCtaMode.quote
+                  ? coachQuoteCtaKey
+                  : null,
               height: 44.0,
               child: FilledButton(
                 onPressed: gigCtaOnPressed,
@@ -344,7 +357,7 @@ class VideoPlayerChrome extends ConsumerWidget {
 class _CCButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _CCButton({required this.onTap});
+  const _CCButton({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

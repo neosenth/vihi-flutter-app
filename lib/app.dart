@@ -32,6 +32,7 @@ import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import 'features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
+import 'features/first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
 import 'features/notifications/presentation/providers/notification_permission_provider.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
@@ -243,8 +244,13 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     final AsyncValue<AuthState> authValue =
         authState ?? ref.read(authStateProvider);
     final state = authValue.value;
+    final firstUseValue = ref.read(firstUseAssistanceProvider);
+    final firstUsePending =
+        firstUseValue.isLoading ||
+        firstUseValue.asData?.value.isPending == true;
     return state?.status == AuthStatus.authenticated &&
-        state?.onboardingCompleted == true;
+        state?.onboardingCompleted == true &&
+        !firstUsePending;
   }
 
   void _scheduleNotificationPermissionPrompt() {
@@ -369,6 +375,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     final theme = AppTheme.lightTheme(activeLocale);
     final sessionResetState = ref.watch(sessionTeardownProvider);
     final isSessionTeardownInProgress = sessionResetState.inProgress;
+    ref.watch(firstUseAssistanceProvider);
     if (!isSessionTeardownInProgress) {
       ref.watch(appRealtimeSupervisorProvider);
     }

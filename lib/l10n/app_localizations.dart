@@ -1200,6 +1200,18 @@ abstract class AppLocalizations {
   /// **'Support'**
   String get support;
 
+  /// No description provided for @developerSettingsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developerSettingsSectionTitle;
+
+  /// No description provided for @restartOnboardingFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart onboarding flow'**
+  String get restartOnboardingFlow;
+
   /// No description provided for @continueToChat.
   ///
   /// In en, this message translates to:
@@ -2217,7 +2229,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsNewGigPostings.
   ///
   /// In en, this message translates to:
-  /// **'New Gig Postings'**
+  /// **'New requests'**
   String get notificationsNewGigPostings;
 
   /// No description provided for @notificationsQuoteStatusUpdates.
@@ -3909,25 +3921,25 @@ abstract class AppLocalizations {
   /// No description provided for @createPostNormalOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Normal Post'**
+  /// **'Share a video'**
   String get createPostNormalOptionTitle;
 
   /// No description provided for @createPostNormalOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Share a regular video'**
+  /// **'Post an update, work sample, tip, or regular video.'**
   String get createPostNormalOptionSubtitle;
 
   /// No description provided for @createPostGigOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gig Post'**
+  /// **'Request help'**
   String get createPostGigOptionTitle;
 
   /// No description provided for @createPostGigOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Share the gig video'**
+  /// **'Post a job so helpers can send offers.'**
   String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
@@ -5919,7 +5931,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiPreparingGigPostSuggestions.
   ///
   /// In en, this message translates to:
-  /// **'AI is preparing suggestions for this gig post.'**
+  /// **'AI is preparing suggestions for this request.'**
   String get aiPreparingGigPostSuggestions;
 
   /// No description provided for @aiPreparingPostSuggestions.
@@ -6357,7 +6369,7 @@ abstract class AppLocalizations {
   /// No description provided for @editGigPost.
   ///
   /// In en, this message translates to:
-  /// **'Edit gig post'**
+  /// **'Edit request'**
   String get editGigPost;
 
   /// No description provided for @estimatedDurationLabel.
@@ -6441,7 +6453,7 @@ abstract class AppLocalizations {
   /// No description provided for @newGigPost.
   ///
   /// In en, this message translates to:
-  /// **'New gig post'**
+  /// **'New request'**
   String get newGigPost;
 
   /// No description provided for @onsite.
@@ -6483,7 +6495,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileNoGigsDoneSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Completed gig posts will appear here.'**
+  /// **'Completed work will appear here.'**
   String get profileNoGigsDoneSubtitle;
 
   /// No description provided for @profileNoGigsDoneTitle.
@@ -6495,13 +6507,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileNoGigsPostedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Published gig posts will appear here.'**
+  /// **'Published requests will appear here.'**
   String get profileNoGigsPostedSubtitle;
 
   /// No description provided for @profileNoGigsPostedTitle.
   ///
   /// In en, this message translates to:
-  /// **'No gig posts yet'**
+  /// **'No requests yet'**
   String get profileNoGigsPostedTitle;
 
   /// No description provided for @profileNoSavedVideosSubtitle.
@@ -6852,42 +6864,6 @@ abstract class AppLocalizations {
   /// **'Cool'**
   String get filterPresetCool;
 
-  /// No description provided for @onboardingIntroHireTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hire trusted\nprofessionals'**
-  String get onboardingIntroHireTitle;
-
-  /// No description provided for @onboardingIntroHireSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Check profiles, ratings, and reviews before accepting a service.'**
-  String get onboardingIntroHireSubtitle;
-
-  /// No description provided for @onboardingIntroPayTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay only after\ncompletion'**
-  String get onboardingIntroPayTitle;
-
-  /// No description provided for @onboardingIntroPaySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Only transfer money once the service is completed.'**
-  String get onboardingIntroPaySubtitle;
-
-  /// No description provided for @onboardingIntroOtpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep your OTP\nsecure'**
-  String get onboardingIntroOtpTitle;
-
-  /// No description provided for @onboardingIntroOtpSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Share your OTP with the professional only after the service is completed.'**
-  String get onboardingIntroOtpSubtitle;
-
   /// No description provided for @splashHeroTitle.
   ///
   /// In en, this message translates to:
@@ -7137,7 +7113,7 @@ abstract class AppLocalizations {
   /// No description provided for @gigCreatedSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'Gig created successfully.'**
+  /// **'Request posted successfully.'**
   String get gigCreatedSuccessfully;
 
   /// No description provided for @gigCreationRetryFailed.
@@ -7763,6 +7739,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work'**
   String get work;
+
+  /// No description provided for @accountSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your account'**
+  String get accountSetupTitle;
+
+  /// No description provided for @accountSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just a couple of details so people know who they are talking to.'**
+  String get accountSetupSubtitle;
+
+  /// No description provided for @accountSetupDisplayNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get accountSetupDisplayNameLabel;
+
+  /// No description provided for @accountSetupDisplayNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accountSetupDisplayNameHint;
+
+  /// No description provided for @accountSetupDisplayNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears on your profile. You can change it later.'**
+  String get accountSetupDisplayNameHelper;
+
+  /// No description provided for @accountSetupBirthdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get accountSetupBirthdayLabel;
+
+  /// No description provided for @accountSetupBirthdayHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'ViHi uses this to confirm you are old enough to use the app.'**
+  String get accountSetupBirthdayHelper;
+
+  /// No description provided for @accountSetupDisplayNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your display name.'**
+  String get accountSetupDisplayNameError;
+
+  /// No description provided for @accountSetupUsernameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create a username. Please try again.'**
+  String get accountSetupUsernameError;
+
+  /// No description provided for @firstUseChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ViHi makes everyday help easy'**
+  String get firstUseChoiceTitle;
+
+  /// No description provided for @firstUseChoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a short video to get help, or find nearby work you can do.'**
+  String get firstUseChoiceSubtitle;
+
+  /// No description provided for @firstUseGetHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get something done'**
+  String get firstUseGetHelpTitle;
+
+  /// No description provided for @firstUseGetHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what you need with a short video. Nearby helpers can send offers.'**
+  String get firstUseGetHelpBody;
+
+  /// No description provided for @firstUseFindWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find local work'**
+  String get firstUseFindWorkTitle;
+
+  /// No description provided for @firstUseFindWorkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse video requests, send a quote, and get hired nearby.'**
+  String get firstUseFindWorkBody;
+
+  /// No description provided for @firstUseServiceAcRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'AC repair'**
+  String get firstUseServiceAcRepair;
+
+  /// No description provided for @firstUseServiceHomeCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Home cleaning'**
+  String get firstUseServiceHomeCleaning;
+
+  /// No description provided for @firstUseServiceWaterPurifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Water purifier'**
+  String get firstUseServiceWaterPurifier;
+
+  /// No description provided for @firstUseClientIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what you need. Get offers faster.'**
+  String get firstUseClientIntroTitle;
+
+  /// No description provided for @firstUseClientIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record or upload a short video so nearby helpers can understand the job and respond clearly.'**
+  String get firstUseClientIntroBody;
+
+  /// No description provided for @firstUseClientInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens next'**
+  String get firstUseClientInfoTitle;
+
+  /// No description provided for @firstUseClientInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We will help you add details like location, urgency, and budget before you post.'**
+  String get firstUseClientInfoBody;
+
+  /// No description provided for @firstUseClientCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me around'**
+  String get firstUseClientCta;
+
+  /// No description provided for @firstUseProIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby work you can do'**
+  String get firstUseProIntroTitle;
+
+  /// No description provided for @firstUseProIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch local video requests, send a clear quote, and chat with people who need help.'**
+  String get firstUseProIntroBody;
+
+  /// No description provided for @firstUseProTrustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build trust to get hired faster'**
+  String get firstUseProTrustTitle;
+
+  /// No description provided for @firstUseProTrustBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile and add work videos later to help people choose you.'**
+  String get firstUseProTrustBody;
+
+  /// No description provided for @firstUseProCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse requests'**
+  String get firstUseProCta;
+
+  /// No description provided for @acceptedChatSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the work starts'**
+  String get acceptedChatSafetyTitle;
+
+  /// No description provided for @acceptedChatSafetyClientStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check who you hired'**
+  String get acceptedChatSafetyClientStep1Title;
+
+  /// No description provided for @acceptedChatSafetyClientStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the helper profile, quote, and chat details before work starts.'**
+  String get acceptedChatSafetyClientStep1Body;
+
+  /// No description provided for @acceptedChatSafetyClientStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay after the work is done'**
+  String get acceptedChatSafetyClientStep2Title;
+
+  /// No description provided for @acceptedChatSafetyClientStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Only transfer money once the job is completed and you are satisfied.'**
+  String get acceptedChatSafetyClientStep2Body;
+
+  /// No description provided for @acceptedChatSafetyClientStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your OTP safe'**
+  String get acceptedChatSafetyClientStep3Title;
+
+  /// No description provided for @acceptedChatSafetyClientStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the completion OTP only after the work is finished.'**
+  String get acceptedChatSafetyClientStep3Body;
+
+  /// No description provided for @acceptedChatSafetyProStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the job details'**
+  String get acceptedChatSafetyProStep1Title;
+
+  /// No description provided for @acceptedChatSafetyProStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Use chat to confirm timing, location, scope, and price before you start.'**
+  String get acceptedChatSafetyProStep1Body;
+
+  /// No description provided for @acceptedChatSafetyProStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the work first'**
+  String get acceptedChatSafetyProStep2Title;
+
+  /// No description provided for @acceptedChatSafetyProStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for completion confirmation only after the job is done.'**
+  String get acceptedChatSafetyProStep2Body;
+
+  /// No description provided for @acceptedChatSafetyProStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep everything in ViHi'**
+  String get acceptedChatSafetyProStep3Title;
+
+  /// No description provided for @acceptedChatSafetyProStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Use ViHi chat so both sides can track the work clearly.'**
+  String get acceptedChatSafetyProStep3Body;
+
+  /// No description provided for @acceptedChatSafetyGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get acceptedChatSafetyGotIt;
+
+  /// No description provided for @createPostHelpMeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me choose'**
+  String get createPostHelpMeChoose;
+
+  /// No description provided for @createPostHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one should I choose?'**
+  String get createPostHelpTitle;
+
+  /// No description provided for @createPostHelpShareVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a video'**
+  String get createPostHelpShareVideoTitle;
+
+  /// No description provided for @createPostHelpShareVideoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this for updates, work samples, tips, or regular videos. People can watch, like, comment, and share.'**
+  String get createPostHelpShareVideoBody;
+
+  /// No description provided for @createPostHelpRequestHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request help'**
+  String get createPostHelpRequestHelpTitle;
+
+  /// No description provided for @createPostHelpRequestHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this when you need a real job done. Helpers can send offers, chat with you, and you can choose who to hire.'**
+  String get createPostHelpRequestHelpBody;
+
+  /// No description provided for @firstUseFeedClientNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to get help?'**
+  String get firstUseFeedClientNudgeTitle;
+
+  /// No description provided for @firstUseFeedClientNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap plus to post a short video request. Nearby helpers can send offers.'**
+  String get firstUseFeedClientNudgeBody;
+
+  /// No description provided for @firstUseFeedClientNudgeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a request'**
+  String get firstUseFeedClientNudgeCta;
+
+  /// No description provided for @firstUseFeedProNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find work from the feed'**
+  String get firstUseFeedProNudgeTitle;
+
+  /// No description provided for @firstUseFeedProNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch requests, tap Quote when the work fits, and track sent quotes from My Quotes.'**
+  String get firstUseFeedProNudgeBody;
+
+  /// No description provided for @firstUseCoachStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String firstUseCoachStepOf(int current, int total);
+
+  /// No description provided for @firstUseCoachGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get firstUseCoachGotIt;
+
+  /// No description provided for @firstUseCoachClientPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a request'**
+  String get firstUseCoachClientPostTitle;
+
+  /// No description provided for @firstUseCoachClientPostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap plus when you need help. Choose Request help and share a short video.'**
+  String get firstUseCoachClientPostBody;
+
+  /// No description provided for @firstUseCoachClientInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch for replies'**
+  String get firstUseCoachClientInboxTitle;
+
+  /// No description provided for @firstUseCoachClientInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages and accepted work chats appear here.'**
+  String get firstUseCoachClientInboxBody;
+
+  /// No description provided for @firstUseCoachClientQuotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare offers'**
+  String get firstUseCoachClientQuotesTitle;
+
+  /// No description provided for @firstUseCoachClientQuotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Quotes to review offers people send for your requests.'**
+  String get firstUseCoachClientQuotesBody;
+
+  /// No description provided for @firstUseCoachProQuoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a quote'**
+  String get firstUseCoachProQuoteTitle;
+
+  /// No description provided for @firstUseCoachProQuoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the request fits your skills, tap Quote to send your price and message.'**
+  String get firstUseCoachProQuoteBody;
+
+  /// No description provided for @firstUseCoachProLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use language help'**
+  String get firstUseCoachProLanguageTitle;
+
+  /// No description provided for @firstUseCoachProLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use captions or See original when you want to understand the request clearly.'**
+  String get firstUseCoachProLanguageBody;
+
+  /// No description provided for @firstUseCoachProInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with posters'**
+  String get firstUseCoachProInboxTitle;
+
+  /// No description provided for @firstUseCoachProInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone replies or accepts your quote, the conversation appears here.'**
+  String get firstUseCoachProInboxBody;
+
+  /// No description provided for @firstUseCoachProQuotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your quotes'**
+  String get firstUseCoachProQuotesTitle;
+
+  /// No description provided for @firstUseCoachProQuotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open My Quotes to see sent quotes, accepted work, and follow-ups.'**
+  String get firstUseCoachProQuotesBody;
+
+  /// No description provided for @firstUseMediaPickerNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a clear video'**
+  String get firstUseMediaPickerNudgeTitle;
+
+  /// No description provided for @firstUseMediaPickerNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the issue or choose a short video that shows what needs to be done.'**
+  String get firstUseMediaPickerNudgeBody;
+
+  /// No description provided for @firstUsePostDetailsNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before posting'**
+  String get firstUsePostDetailsNudgeTitle;
+
+  /// No description provided for @firstUsePostDetailsNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the title, description, location, urgency, and budget. You can edit anything before it goes live.'**
+  String get firstUsePostDetailsNudgeBody;
+
+  /// No description provided for @firstUseInboxNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep work chats here'**
+  String get firstUseInboxNudgeTitle;
+
+  /// No description provided for @firstUseInboxNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions, offers, and accepted jobs stay in Inbox so both sides can track the conversation.'**
+  String get firstUseInboxNudgeBody;
+
+  /// No description provided for @firstUseQuotesNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track offers and quotes'**
+  String get firstUseQuotesNudgeTitle;
+
+  /// No description provided for @firstUseQuotesNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.'**
+  String get firstUseQuotesNudgeBody;
+
+  /// No description provided for @firstUseProfileTrustNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build trust faster'**
+  String get firstUseProfileTrustNudgeTitle;
+
+  /// No description provided for @firstUseProfileTrustNudgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo, profile details, and work videos so people feel confident choosing you.'**
+  String get firstUseProfileTrustNudgeBody;
+
+  /// No description provided for @firstUseProfileTrustNudgeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get firstUseProfileTrustNudgeCta;
 }
 
 class _AppLocalizationsDelegate

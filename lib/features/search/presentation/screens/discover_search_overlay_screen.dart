@@ -9,6 +9,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
@@ -263,12 +264,7 @@ class _SearchSuggestionsView extends StatelessWidget {
           ),
         ],
         if (isAutocompleteLoading && autocompleteSuggestions.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-          ),
+          const _SearchSuggestionSkeletonList(),
         if (recentSearches.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -371,9 +367,7 @@ class _SearchResultsView extends StatelessWidget {
             child: Builder(
               builder: (context) {
                 if (tabState.isLoading && tabState.items.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
+                  return _SearchResultsSkeleton(tab: state.activeTab);
                 }
                 if (tabState.error != null && tabState.items.isEmpty) {
                   return Center(
@@ -402,14 +396,7 @@ class _SearchResultsView extends StatelessWidget {
                       tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index >= tabState.items.length) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      );
+                      return _SearchResultsTailSkeleton(tab: state.activeTab);
                     }
                     final item = tabState.items[index];
                     return switch (item) {
@@ -435,6 +422,108 @@ class _SearchResultsView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SearchSuggestionSkeletonList extends StatelessWidget {
+  const _SearchSuggestionSkeletonList();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: Column(
+        children: List.generate(3, (index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                const VihiSkeleton(
+                  width: 36,
+                  height: 36,
+                  shape: BoxShape.circle,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: VihiSkeletonLine(
+                    widthFactor: index.isEven ? 0.62 : 0.46,
+                    height: 15,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _SearchResultsSkeleton extends StatelessWidget {
+  const _SearchResultsSkeleton({required this.tab});
+
+  final DiscoverTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        padding: const EdgeInsets.only(top: 4, bottom: 24),
+        children: [
+          if (tab == DiscoverTab.people)
+            for (var i = 0; i < 7; i++) const VihiSkeletonUserRow()
+          else if (tab == DiscoverTab.topics)
+            for (var i = 0; i < 8; i++)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: VihiSkeletonCard(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    children: [
+                      VihiSkeleton(
+                        width: 42,
+                        height: 42,
+                        shape: BoxShape.circle,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: VihiSkeletonLine(widthFactor: 0.58, height: 16),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+          else
+            for (var i = 0; i < 5; i++)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: VihiSkeletonGigCard(),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchResultsTailSkeleton extends StatelessWidget {
+  const _SearchResultsTailSkeleton({required this.tab});
+
+  final DiscoverTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: Column(
+        children: List.generate(2, (index) {
+          if (tab == DiscoverTab.people) {
+            return const VihiSkeletonUserRow();
+          }
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: VihiSkeletonGigCard(),
+          );
+        }),
+      ),
     );
   }
 }

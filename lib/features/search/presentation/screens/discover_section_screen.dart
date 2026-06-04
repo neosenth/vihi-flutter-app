@@ -7,6 +7,7 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../presentation/discover_route_args.dart';
@@ -39,9 +40,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
       body: Builder(
         builder: (context) {
           if (sectionState.isLoading && sectionState.section == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
+            return _DiscoverSectionSkeleton(sectionType: args.sectionType);
           }
 
           final effectiveNotice = _effectiveNotice(sectionState.notice);
@@ -183,14 +182,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
                     ),
                   ],
                   if (sectionState.isLoadingMore)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
+                    _SectionTailSkeleton(sectionType: args.sectionType),
                 ],
               ),
             ),
@@ -202,6 +194,87 @@ class DiscoverSectionScreen extends ConsumerWidget {
 
   DiscoverNoticeData? _effectiveNotice(DiscoverNoticeData? serverNotice) =>
       serverNotice;
+}
+
+class _DiscoverSectionSkeleton extends StatelessWidget {
+  const _DiscoverSectionSkeleton({required this.sectionType});
+
+  final feedv1.DiscoverSectionType sectionType;
+
+  bool get _isPeople =>
+      sectionType == feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE;
+
+  bool get _isTopics =>
+      sectionType == feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
+        children: [
+          if (_isPeople)
+            for (var i = 0; i < 7; i++) const VihiSkeletonUserRow()
+          else if (_isTopics)
+            for (var i = 0; i < 8; i++)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: VihiSkeletonCard(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  child: Row(
+                    children: [
+                      VihiSkeleton(
+                        width: 42,
+                        height: 42,
+                        shape: BoxShape.circle,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: VihiSkeletonLine(widthFactor: 0.56, height: 16),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+          else
+            for (var i = 0; i < 5; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: VihiSkeletonGigCard(
+                  key: ValueKey('section-skeleton-$i'),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTailSkeleton extends StatelessWidget {
+  const _SectionTailSkeleton({required this.sectionType});
+
+  final feedv1.DiscoverSectionType sectionType;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child:
+          sectionType == feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE
+          ? Column(
+              children: List.generate(2, (_) => const VihiSkeletonUserRow()),
+            )
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Column(
+                children: List.generate(2, (_) => const VihiSkeletonGigCard()),
+              ),
+            ),
+    );
+  }
 }
 
 class _SectionEmptyState extends StatelessWidget {

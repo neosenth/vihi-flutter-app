@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
+import '../../../../../shared/widgets/skeletons.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../feed/domain/feed_content.dart';
@@ -74,14 +75,11 @@ class VideoShareMessageBubble extends ConsumerWidget {
                 else
                   _placeholder(),
                 if (previewAsync.isLoading && thumbnailUrl == null)
-                  const Center(
-                    child: SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
+                  const VihiSkeletonGroup(
+                    tone: VihiSkeletonTone.dark,
+                    child: VihiSkeleton(
+                      tone: VihiSkeletonTone.dark,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
                     ),
                   ),
                 Center(

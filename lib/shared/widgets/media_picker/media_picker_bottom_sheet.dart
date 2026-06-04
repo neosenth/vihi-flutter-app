@@ -14,6 +14,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/permission_service.dart';
+import '../skeletons.dart';
 import 'camera_capture_result.dart';
 import 'limited_photo_access_banner.dart';
 import '../vihi_button.dart';
@@ -532,7 +533,12 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
 
   Widget _buildContent() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const VihiSkeletonVideoGrid(
+        itemCount: 12,
+        spacing: 2,
+        padding: EdgeInsets.symmetric(horizontal: 2),
+        aspectRatio: 1,
+      );
     }
     if (!_hasPermission) {
       return _buildPermissionState();

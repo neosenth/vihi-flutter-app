@@ -12,6 +12,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
@@ -43,9 +44,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
         ),
       ),
       body: viewAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
+        loading: () => const VihiSkeletonDetailPage(),
         error: (error, _) => _ReceivedQuoteGigError(
           message: error.toString(),
           onRetry: () => ref.invalidate(receivedQuoteGigViewProvider(gigId)),

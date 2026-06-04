@@ -21,6 +21,7 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
@@ -248,7 +249,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           _loadUser(user);
           return _buildBody(context, user);
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _EditProfileSkeleton(),
         error: (e, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -624,6 +625,48 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _EditProfileSkeleton extends StatelessWidget {
+  const _EditProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+        children: const [
+          Center(child: VihiSkeletonAvatar(size: 96)),
+          SizedBox(height: 28),
+          VihiSkeletonLine(width: 92, height: 13),
+          SizedBox(height: 10),
+          VihiSkeleton(
+            height: 54,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          SizedBox(height: 18),
+          VihiSkeletonLine(width: 92, height: 13),
+          SizedBox(height: 10),
+          VihiSkeleton(
+            height: 54,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          SizedBox(height: 18),
+          VihiSkeletonLine(width: 72, height: 13),
+          SizedBox(height: 10),
+          VihiSkeleton(
+            height: 104,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          SizedBox(height: 24),
+          VihiSkeleton(
+            height: 48,
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+          ),
+        ],
+      ),
     );
   }
 }

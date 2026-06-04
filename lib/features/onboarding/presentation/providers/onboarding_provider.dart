@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
@@ -173,6 +175,78 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     return true;
   }
 
+  Future<bool> submitAccountSetup({
+    required String displayName,
+    required String dateOfBirth,
+  }) async {
+    if (state.isLoading) return false;
+
+    final normalizedDisplayName = _normalizeDisplayName(displayName);
+    if (normalizedDisplayName.length < 2) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'onboarding_display_name_required',
+      );
+      return false;
+    }
+
+    state = state.copyWith(isLoading: true, error: null);
+
+    final repository = ref.read(onboardingRepositoryProvider);
+    final authStateNotifier = ref.read(authStateProvider.notifier);
+    final splitName = _splitDisplayName(normalizedDisplayName);
+
+    final profileResult = await repository.updateProfile(
+      firstName: splitName.firstName,
+      lastName: splitName.lastName,
+      dateOfBirth: dateOfBirth,
+    );
+    if (!profileResult.isSuccess) {
+      state = state.copyWith(
+        isLoading: false,
+        error: profileResult.error,
+        firstName: splitName.firstName,
+        lastName: splitName.lastName,
+        dateOfBirth: dateOfBirth,
+      );
+      return false;
+    }
+
+    final username = await _generateAvailableUsername(normalizedDisplayName);
+    if (username == null) {
+      state = state.copyWith(
+        isLoading: false,
+        error: 'onboarding_username_auto_failed',
+        firstName: splitName.firstName,
+        lastName: splitName.lastName,
+        dateOfBirth: dateOfBirth,
+      );
+      return false;
+    }
+
+    final usernameResult = await repository.updateUsername(username);
+    if (!usernameResult.isSuccess) {
+      state = state.copyWith(isLoading: false, error: usernameResult.error);
+      return false;
+    }
+
+    await authStateNotifier.updateUserProfile(
+      displayName: normalizedDisplayName,
+      username: username,
+    );
+
+    await authStateNotifier.completeOnboarding();
+
+    state = state.copyWith(
+      isLoading: false,
+      firstName: splitName.firstName,
+      lastName: splitName.lastName,
+      dateOfBirth: dateOfBirth,
+      username: username,
+    );
+    return true;
+  }
+
   Future<bool> checkUsername(String username) async {
     final repository = ref.read(onboardingRepositoryProvider);
     final result = await repository.checkUsernameAvailability(username);
@@ -185,6 +259,63 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
   void clearError() {
     state = state.copyWith(error: null);
+  }
+
+  String _normalizeDisplayName(String value) {
+    return value.trim().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  ({String firstName, String lastName}) _splitDisplayName(String displayName) {
+    final parts = displayName
+        .split(RegExp(r'\s+'))
+        .where((part) => part.trim().isNotEmpty)
+        .toList(growable: false);
+    if (parts.isEmpty) return (firstName: displayName, lastName: '');
+    if (parts.length == 1) return (firstName: parts.first, lastName: '');
+    return (firstName: parts.first, lastName: parts.skip(1).join(' '));
+  }
+
+  String _usernameBaseFromDisplayName(String displayName) {
+    final sanitized = displayName
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'_+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final base = sanitized.isEmpty ? 'vihi_user' : sanitized;
+    final padded = base.length < 3 ? '${base}_vihi' : base;
+    return padded.length > 24 ? padded.substring(0, 24) : padded;
+  }
+
+  Future<String?> _generateAvailableUsername(String displayName) async {
+    final base = _usernameBaseFromDisplayName(displayName);
+    final nowSuffix = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
+    final random = math.Random();
+    final candidates = <String>[
+      base,
+      _withSuffix(base, nowSuffix.substring(math.max(0, nowSuffix.length - 4))),
+      _withSuffix(base, '${random.nextInt(9000) + 1000}'),
+      _withSuffix(base, '${random.nextInt(90000) + 10000}'),
+      _withSuffix('vihi_user', nowSuffix),
+    ];
+
+    for (var i = 0; i < 6; i++) {
+      candidates.add(_withSuffix(base, '${random.nextInt(900000) + 100000}'));
+    }
+
+    for (final candidate in candidates) {
+      final available = await checkUsername(candidate);
+      if (available) return candidate;
+    }
+    return null;
+  }
+
+  String _withSuffix(String base, String suffix) {
+    final cleanSuffix = suffix.replaceAll(RegExp(r'[^a-z0-9]+'), '');
+    final maxBaseLength = math.max(3, 29 - cleanSuffix.length);
+    final trimmedBase = base.length > maxBaseLength
+        ? base.substring(0, maxBaseLength).replaceAll(RegExp(r'_+$'), '')
+        : base;
+    return '${trimmedBase}_$cleanSuffix';
   }
 }
 

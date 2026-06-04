@@ -13,9 +13,11 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
+import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
@@ -140,12 +142,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           shareContentId: shareContentId,
         );
       },
-      loading: () => _buildScaffold(
-        context,
-        [],
-        filter: InboxFilter.all,
-        isLoading: false,
-      ),
+      loading: () =>
+          _buildScaffold(context, [], filter: InboxFilter.all, isLoading: true),
       error: (e, st) => _buildScaffoldWithError(context, e, st),
     );
   }
@@ -467,12 +465,25 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             ),
           ),
 
+          FirstUseNudge(
+            surfaceId: 'inbox_work_tracking',
+            icon: Iconsax.message_copy,
+            title: context.l10n.firstUseInboxNudgeTitle,
+            body: context.l10n.firstUseInboxNudgeBody,
+            margin: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
+          ),
+
           const SizedBox(height: AppSpacing.sm),
 
           // Message List
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const _InboxListSkeleton()
                 : RefreshIndicator(
                     onRefresh: onRefresh ?? () async {},
                     child: list.isEmpty
@@ -547,6 +558,22 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _InboxListSkeleton extends StatelessWidget {
+  const _InboxListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
+        itemCount: 7,
+        itemBuilder: (context, index) => const VihiSkeletonConversationRow(),
       ),
     );
   }

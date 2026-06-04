@@ -15,6 +15,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -22,6 +23,8 @@ import '../../domain/entities/viewer_profile_data.dart';
 import '../../domain/entities/profile_review.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../first_use_assistance/domain/first_use_intent.dart';
+import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../reviews/presentation/widgets/review_rating_stars.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -182,7 +185,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               }
               return _OwnProfileContent(user: user);
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const _ProfileScreenSkeleton(),
             error: (err, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -212,7 +215,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: profileAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const _ProfileScreenSkeleton(),
           error: (err, _) => _buildViewerErrorContent(context, theme),
           data: (data) {
             if (data == null) {
@@ -561,6 +564,21 @@ class _OwnProfileContent extends ConsumerWidget {
                                     ),
                                   ),
                                 ],
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              FirstUseNudge(
+                                surfaceId: 'profile_pro_trust',
+                                icon: Iconsax.shield_tick_copy,
+                                title:
+                                    context.l10n.firstUseProfileTrustNudgeTitle,
+                                body:
+                                    context.l10n.firstUseProfileTrustNudgeBody,
+                                primaryLabel:
+                                    context.l10n.firstUseProfileTrustNudgeCta,
+                                onlyForIntent: FirstUseIntent.findWork,
+                                showWhenSkipped: false,
+                                onPrimaryPressed: () =>
+                                    context.push(AppRoutes.editProfile),
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               _ProfileReviewsStrip(
@@ -1109,7 +1127,6 @@ class _PinnedOwnProfileIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return _PinnedProfileIdentitySurface(
       topBar: Row(
         children: [
@@ -1118,9 +1135,10 @@ class _PinnedOwnProfileIdentity extends StatelessWidget {
             child: Center(
               child: Text(
                 user.username,
-                style: theme.textTheme.titleMedium?.copyWith(
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1158,7 +1176,6 @@ class _ViewerPinnedProfileIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return _PinnedProfileIdentitySurface(
       topBar: Row(
         children: [
@@ -1170,9 +1187,10 @@ class _ViewerPinnedProfileIdentity extends StatelessWidget {
             child: Center(
               child: Text(
                 headerUsername,
-                style: theme.textTheme.titleMedium?.copyWith(
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1512,15 +1530,45 @@ class _ReviewStripLoadingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
+      child: SizedBox(
         height: _reviewStripHeight(context),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE9ECEF)),
+        child: const VihiSkeletonGroup(
+          child: VihiSkeletonCard(
+            borderRadius: 18,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                VihiSkeletonLine(width: 92, height: 18),
+                SizedBox(height: 12),
+                VihiSkeletonLine(widthFactor: 0.82, height: 13),
+                SizedBox(height: 8),
+                VihiSkeletonLine(widthFactor: 0.58, height: 13),
+              ],
+            ),
+          ),
         ),
-        child: const Center(child: CircularProgressIndicator()),
       ),
+    );
+  }
+}
+
+class _ProfileScreenSkeleton extends StatelessWidget {
+  const _ProfileScreenSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        VihiSkeletonProfileHeader(),
+        Divider(height: 1, color: Color(0xFFE9ECEF)),
+        Expanded(
+          child: VihiSkeletonVideoGrid(
+            itemCount: 9,
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          ),
+        ),
+      ],
     );
   }
 }

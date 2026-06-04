@@ -8,6 +8,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../domain/entities/discover_home_data.dart';
@@ -52,9 +53,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       ),
       body: homeAsync.when(
         data: _buildLoadedBody,
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
+        loading: () => _DiscoverHomeSkeleton(activeTab: _activeTab),
         error: (error, _) => _DiscoverErrorState(
           message: error.toString(),
           onRetry: () => ref.read(discoverHomeProvider.notifier).refresh(),
@@ -567,6 +566,118 @@ class _DiscoverEmptyState extends StatelessWidget {
                 child: Text(context.l10n.searchActionLabel),
               ),
       ),
+    );
+  }
+}
+
+class _DiscoverHomeSkeleton extends StatelessWidget {
+  const _DiscoverHomeSkeleton({required this.activeTab});
+
+  final DiscoverTab activeTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiSkeletonGroup(
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const VihiSkeletonLine(width: 140, height: 18),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    height: 214,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: 3,
+                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      itemBuilder: (context, index) {
+                        return const SizedBox(
+                          width: 132,
+                          child: VihiSkeletonVideoTile(),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _DiscoverTabsHeaderDelegate(
+              minExtent: 70,
+              maxExtent: 70,
+              child: Container(
+                color: AppColors.background,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: const _DiscoverTabsSkeleton(),
+              ),
+            ),
+          ),
+          if (activeTab == DiscoverTab.people)
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => const VihiSkeletonUserRow(),
+                childCount: 6,
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => const VihiSkeletonVideoTile(),
+                  childCount: 12,
+                ),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 3 / 4,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DiscoverTabsSkeleton extends StatelessWidget {
+  const _DiscoverTabsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: const [
+        Expanded(
+          child: VihiSkeleton(
+            height: 54,
+            borderRadius: BorderRadius.all(Radius.circular(999)),
+          ),
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: VihiSkeleton(
+            height: 54,
+            borderRadius: BorderRadius.all(Radius.circular(999)),
+          ),
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: VihiSkeleton(
+            height: 54,
+            borderRadius: BorderRadius.all(Radius.circular(999)),
+          ),
+        ),
+      ],
     );
   }
 }

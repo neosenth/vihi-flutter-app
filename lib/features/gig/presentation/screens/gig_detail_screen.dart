@@ -10,6 +10,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../localized_content/domain/localized_text_for_mode.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
@@ -238,8 +239,14 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                             .toList(),
                       );
                     },
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
+                    loading: () => const VihiSkeletonGroup(
+                      child: Column(
+                        children: [
+                          VihiSkeletonQuoteCard(),
+                          VihiSkeletonQuoteCard(),
+                        ],
+                      ),
+                    ),
                     error: (e, _) => Text(e.toString()),
                   ),
                 ],
@@ -262,7 +269,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => VihiSkeletonDetailPage(
+          tone: isDark ? VihiSkeletonTone.dark : VihiSkeletonTone.light,
+        ),
         error: (err, _) => Center(child: Text(err.toString())),
       ),
     );

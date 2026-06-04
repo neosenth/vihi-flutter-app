@@ -16,7 +16,7 @@ import '../../data/services/otp_sms_parser.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_step_scaffold.dart';
 
-const _otpIllustrationAsset = 'assets/images/auth/otp_illustration.png';
+const _otpIllustrationAsset = 'assets/images/auth/otp_verification_female_mascot.png';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;

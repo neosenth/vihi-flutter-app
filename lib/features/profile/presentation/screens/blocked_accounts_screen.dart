@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -126,9 +127,15 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_isLoading)
-              const Expanded(
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+              Expanded(
+                child: VihiSkeletonGroup(
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(top: 8, bottom: 24),
+                    itemCount: 6,
+                    itemBuilder: (context, index) =>
+                        const VihiSkeletonUserRow(),
+                  ),
                 ),
               )
             else if (_error != null)

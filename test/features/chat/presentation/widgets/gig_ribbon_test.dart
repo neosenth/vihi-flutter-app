@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/presentation/widgets/gig_ribbon.dart';
+import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(Widget child) {
   return ProviderScope(
-    child: MaterialApp(home: Scaffold(body: child)),
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: child),
+    ),
   );
 }
 

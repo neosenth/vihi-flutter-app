@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_gig_pill.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -64,7 +65,7 @@ class ProfileVideosGrid extends ConsumerWidget {
         ref.watch(userFeedContentsProvider(userId)).asData?.value ?? const [];
 
     if (listState.isLoading && listState.videos.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const VihiSkeletonVideoGrid();
     }
     if (listState.error != null && listState.videos.isEmpty) {
       return Center(

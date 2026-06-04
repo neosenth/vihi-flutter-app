@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
@@ -17,9 +19,8 @@ import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../../create_post/data/repositories/content_repository.dart';
+import '../../../first_use_assistance/presentation/providers/first_use_coach_target_keys_provider.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
-import 'package:go_router/go_router.dart';
-import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_content.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../providers/feed_providers.dart';
@@ -240,6 +241,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final feedState = ref.watch(feedFeedNotifierProvider(mode));
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
+    final coachTargetKeys = ref.watch(firstUseCoachTargetKeysProvider);
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
@@ -394,6 +396,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
+              coachQuoteCtaKey: coachTargetKeys.gigQuoteCta,
+              coachTranslationToggleKey: coachTargetKeys.translationToggle,
+              coachCcButtonKey: coachTargetKeys.ccButton,
             ),
             // Top Protection Gradient (Dynamic UI protection)
             Positioned(
@@ -440,6 +445,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             draft.compositionThumbnails!.isNotEmpty
                         ? draft.compositionThumbnails!.first.path
                         : null),
+                quotesCoachKey: coachTargetKeys.feedQuotes,
+                inboxCoachKey: coachTargetKeys.feedInbox,
               ),
             ),
           ],

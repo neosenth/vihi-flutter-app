@@ -59,5 +59,20 @@ class PreferencesDao extends DatabaseAccessor<AppDatabase>
     await (delete(preferenceEntries)..where((t) => t.prefKey.equals(key))).go();
   }
 
+  Future<void> removeByPrefix(String prefix) async {
+    if (prefix.isEmpty) return;
+    await customStatement(
+      "DELETE FROM preference_entries WHERE pref_key LIKE ? ESCAPE '\\'",
+      ['${_escapeLikePattern(prefix)}%'],
+    );
+  }
+
   Future<void> clearAll() => delete(preferenceEntries).go();
+
+  String _escapeLikePattern(String value) {
+    return value
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+  }
 }

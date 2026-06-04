@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../data/repositories/share_link_repository.dart';
 
 class SharedShortLinkRouteScreen extends ConsumerStatefulWidget {
@@ -52,7 +53,7 @@ class _SharedShortLinkRouteScreenState
         if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
             backgroundColor: Colors.white,
-            body: Center(child: CircularProgressIndicator()),
+            body: VihiSkeletonDetailPage(),
           );
         }
 
@@ -73,7 +74,7 @@ class _SharedShortLinkRouteScreenState
 
         return const Scaffold(
           backgroundColor: Colors.white,
-          body: Center(child: CircularProgressIndicator()),
+          body: VihiSkeletonDetailPage(),
         );
       },
     );

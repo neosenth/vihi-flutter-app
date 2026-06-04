@@ -34,7 +34,7 @@ const String _selfieConsentVersion = 'selfie-native-adaptive-v1';
 const String _captureProfileVersion = 'selfie-native-adaptive-v1';
 const String _livenessMode = 'passive_mlkit';
 const String _selfiePlaceholderAsset =
-    'assets/images/auth/selfie_verification_placeholder.png';
+    'assets/images/auth/selfie_verification_female_mascot_viewfinder.png';
 const Duration _stableFramingRequired = Duration(milliseconds: 800);
 const Duration _positioningTimeout = Duration(seconds: 25);
 const Duration _frameLossTolerance = Duration(milliseconds: 700);
@@ -198,7 +198,7 @@ class _SelfieVerificationScreenState
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: AppColors.primary),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: AppColors.iconPrimary),
           onPressed: _isBusy
               ? null
               : () => context.go(AppRoutes.identityVerification),
@@ -206,9 +206,9 @@ class _SelfieVerificationScreenState
         title: Text(
           l10n.identitySelfieVerificationTitle,
           style: const TextStyle(
-            color: AppColors.primary,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
           ),
         ),
         centerTitle: true,
@@ -1586,19 +1586,22 @@ class _SelfiePreviewPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      _selfiePlaceholderAsset,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (context, error, stackTrace) {
-        return Center(
-          child: Icon(
-            Icons.face_retouching_natural_outlined,
-            size: 56,
-            color: AppColors.textSecondary.withValues(alpha: 0.28),
-          ),
-        );
-      },
+    return ColoredBox(
+      color: Colors.white,
+      child: Image.asset(
+        _selfiePlaceholderAsset,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (context, error, stackTrace) {
+          return Center(
+            child: Icon(
+              Icons.face_retouching_natural_outlined,
+              size: 56,
+              color: AppColors.textSecondary.withValues(alpha: 0.28),
+            ),
+          );
+        },
+      ),
     );
   }
 }

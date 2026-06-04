@@ -121,6 +121,35 @@ void main() {
     expect(headerRect.top, 67);
   });
 
+  testWidgets('FeedHeaderOverlay exposes coach targets for feed icons', (
+    tester,
+  ) async {
+    final quotesKey = GlobalKey(debugLabel: 'quotesCoach');
+    final inboxKey = GlobalKey(debugLabel: 'inboxCoach');
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        child: FeedHeaderOverlay(
+          showStatusBanner: false,
+          isUploading: false,
+          isProcessing: false,
+          username: null,
+          quotesCoachKey: quotesKey,
+          inboxCoachKey: inboxKey,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final quotesRect = tester.getRect(find.byKey(quotesKey));
+    final inboxRect = tester.getRect(find.byKey(inboxKey));
+
+    expect(quotesRect.width, greaterThan(0));
+    expect(quotesRect.height, greaterThan(0));
+    expect(inboxRect.width, greaterThan(0));
+    expect(inboxRect.height, greaterThan(0));
+  });
+
   testWidgets('FeedUploadStatusBanner shows completed success state', (
     tester,
   ) async {

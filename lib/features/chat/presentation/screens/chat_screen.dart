@@ -62,6 +62,7 @@ import '../providers/chat_outbox_provider.dart';
 import '../providers/chat_peer_resolver.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_session_notifier.dart';
+import '../providers/accepted_chat_safety_primer_provider.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
@@ -72,6 +73,7 @@ import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/profile_share_message_bubble.dart';
 import '../widgets/smart_message_renderer.dart';
 import '../widgets/workflow_surface_presentation.dart';
+import '../widgets/accepted_chat_safety_primer_sheet.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
 import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../widgets/message_bubbles/video_share_message_bubble.dart';
@@ -241,6 +243,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final Map<String, DateTime> _pendingEntranceMessageKeys =
       <String, DateTime>{};
   final Set<String> _autoRevealedUnreadMessageIds = <String>{};
+  bool _acceptedChatSafetyPrimerShowing = false;
+  final Set<String> _acceptedChatSafetyPrimerCheckedKeys = <String>{};
 
   static const int _kHeaderItems = 1; // top loading/spacer row
   static const int _kFooterItems =
@@ -2824,6 +2828,111 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  void _maybeShowAcceptedJobSafetyPrimer(ChatSessionState session) {
+    if (_acceptedChatSafetyPrimerShowing || !session.workflowViewsLoaded) {
+      return;
+    }
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+
+    chatpb.ConversationWorkflowView? candidate;
+    for (final view in session.activeWorkflowViews) {
+      if (_isAcceptedJobPrimerEligible(view)) {
+        candidate = view;
+        break;
+      }
+    }
+    if (candidate == null) return;
+
+    final role = _viewerRoleForSafetyPrimer(candidate);
+    if (role == null) return;
+
+    final viewerUserId = _viewerUserId;
+    final workflowKey = candidate.workflowInstanceId.trim().isEmpty
+        ? candidate.gigId.trim()
+        : candidate.workflowInstanceId.trim();
+    final checkedKey = '$viewerUserId:${role.value}:$workflowKey';
+    if (!_acceptedChatSafetyPrimerCheckedKeys.add(checkedKey)) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        _showAcceptedJobSafetyPrimerIfNeeded(
+          viewerUserId: viewerUserId,
+          role: role,
+        ),
+      );
+    });
+  }
+
+  bool _isAcceptedJobPrimerEligible(chatpb.ConversationWorkflowView view) {
+    if (!view.hasRibbonItem()) return false;
+    return switch (view.ribbonItem.workflowState) {
+      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE ||
+      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START ||
+      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL ||
+      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS ||
+      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED => true,
+      _ => false,
+    };
+  }
+
+  gigv1.GigWorkflowViewerRole? _viewerRoleForSafetyPrimer(
+    chatpb.ConversationWorkflowView view,
+  ) {
+    final ribbonRole = view.hasRibbonItem()
+        ? view.ribbonItem.viewerRole
+        : gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED;
+    final detailRole = view.hasDetailCard()
+        ? view.detailCard.viewerRole
+        : gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED;
+    final role =
+        ribbonRole !=
+            gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED
+        ? ribbonRole
+        : detailRole;
+    return switch (role) {
+      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT ||
+      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO => role,
+      _ => null,
+    };
+  }
+
+  Future<void> _showAcceptedJobSafetyPrimerIfNeeded({
+    required String viewerUserId,
+    required gigv1.GigWorkflowViewerRole role,
+  }) async {
+    if (_acceptedChatSafetyPrimerShowing || !mounted) return;
+
+    final store = ref.read(acceptedChatSafetyPrimerStoreProvider);
+    final bool hasSeen;
+    try {
+      hasSeen = await store.hasSeen(viewerUserId: viewerUserId, role: role);
+    } catch (_) {
+      return;
+    }
+    if (!mounted || hasSeen) return;
+
+    _acceptedChatSafetyPrimerShowing = true;
+    try {
+      await showAcceptedChatSafetyPrimerSheet(
+        context,
+        isClient:
+            role == gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
+      );
+      try {
+        await store.markSeen(viewerUserId: viewerUserId, role: role);
+      } catch (_) {
+        // Best-effort local education should never disrupt an active chat.
+      }
+    } finally {
+      _acceptedChatSafetyPrimerShowing = false;
+    }
+  }
+
   Future<void> _showRatingDialog([String? gigId]) async {
     if (_isRatingDialogOpen) {
       return;
@@ -3342,6 +3451,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (_ribbonIndex > maxRibbonIndex) {
         setState(() => _ribbonIndex = maxRibbonIndex);
       }
+      _maybeShowAcceptedJobSafetyPrimer(next);
       if (prev != null && wasAutoReviewPromptArmed && messagesAppendedAtTail) {
         _maybeAutoPromptForCompletedReview(prev, next);
       }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,6 +80,22 @@ Widget _buildHarness(_FakeSessionTeardownNotifier notifier) {
 }
 
 void main() {
+  testWidgets('debug settings expose onboarding restart action', (
+    tester,
+  ) async {
+    final logoutCompleter = Completer<void>();
+    final notifier = _FakeSessionTeardownNotifier(logoutCompleter);
+
+    await tester.pumpWidget(_buildHarness(notifier));
+    await tester.pump();
+
+    expect(kDebugMode, isTrue);
+    expect(find.text('Developer'), findsOneWidget);
+    expect(find.text('Restart onboarding flow'), findsOneWidget);
+
+    logoutCompleter.complete();
+  });
+
   testWidgets(
     'logout dialog blocks dismissal and disables actions on confirm',
     (tester) async {

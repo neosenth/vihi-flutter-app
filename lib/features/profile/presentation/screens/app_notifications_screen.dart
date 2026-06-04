@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../notifications/presentation/providers/notification_permission_provider.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -260,7 +261,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
     if (_loadingPrefs) {
       return const Scaffold(
         backgroundColor: AppColors.backgroundSecondary,
-        body: Center(child: CircularProgressIndicator()),
+        body: _NotificationSettingsSkeleton(),
       );
     }
 
@@ -596,6 +597,53 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
             vertical: AppSpacing.xs,
           ),
       child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
+  }
+}
+
+class _NotificationSettingsSkeleton extends StatelessWidget {
+  const _NotificationSettingsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: VihiSkeletonGroup(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+          children: [
+            const VihiSkeletonLine(width: 180, height: 20),
+            const SizedBox(height: 18),
+            for (var i = 0; i < 8; i++) ...[
+              const VihiSkeletonCard(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    VihiSkeleton(width: 38, height: 38, shape: BoxShape.circle),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VihiSkeletonLine(widthFactor: 0.62, height: 14),
+                          SizedBox(height: 7),
+                          VihiSkeletonLine(widthFactor: 0.44, height: 12),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    VihiSkeleton(
+                      width: 48,
+                      height: 28,
+                      borderRadius: BorderRadius.all(Radius.circular(999)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

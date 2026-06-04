@@ -133,7 +133,9 @@ class VihiInputDecorations {
 class VihiLabeledField extends StatelessWidget {
   final String label;
   final Widget field;
+  final String? helperText;
   final TextStyle? labelStyle;
+  final TextStyle? helperStyle;
   final double leftInset;
   final double labelBottomSpacing;
   final TextAlign labelTextAlign;
@@ -142,7 +144,9 @@ class VihiLabeledField extends StatelessWidget {
     super.key,
     required this.label,
     required this.field,
+    this.helperText,
     this.labelStyle,
+    this.helperStyle,
     this.leftInset = AppSpacing.sm,
     this.labelBottomSpacing = AppSpacing.sm,
     this.labelTextAlign = TextAlign.start,
@@ -164,6 +168,20 @@ class VihiLabeledField extends StatelessWidget {
         ),
         SizedBox(height: labelBottomSpacing),
         field,
+        if (helperText != null && helperText!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: EdgeInsets.only(left: leftInset),
+            child: Text(
+              helperText!,
+              style:
+                  helperStyle ??
+                  theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                  ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -338,6 +356,8 @@ class VihiClearableTextField extends StatefulWidget {
   final bool autofocus;
   final String? errorText;
   final InputDecoration? decoration;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
 
   const VihiClearableTextField({
     super.key,
@@ -350,6 +370,8 @@ class VihiClearableTextField extends StatefulWidget {
     this.autofocus = false,
     this.errorText,
     this.decoration,
+    this.focusNode,
+    this.textInputAction,
   });
 
   @override
@@ -393,7 +415,9 @@ class _VihiClearableTextFieldState extends State<VihiClearableTextField> {
       validator: widget.validator,
       onChanged: widget.onChanged,
       keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
       autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
       errorText: widget.errorText,
       decoration: widget.decoration,
       suffixIcon: _showClear

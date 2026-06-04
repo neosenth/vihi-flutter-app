@@ -21,6 +21,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -104,7 +105,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         centerTitle: true,
         title: Text(
           context.l10n.notificationsTitle,
-          style: context.appTypography.h6.copyWith(fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       body: Column(
@@ -183,16 +188,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
   Widget _buildBody(BuildContext context, NotificationsState state) {
     if (state.isLoading && state.alerts.isEmpty) {
-      return ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        itemCount: 4,
-        itemBuilder: (context, index) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: _NotificationCardSkeleton(),
-          );
-        },
+      return VihiSkeletonGroup(
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          itemCount: 4,
+          itemBuilder: (context, index) {
+            return const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: _NotificationCardSkeleton(),
+            );
+          },
+        ),
       );
     }
 
@@ -215,8 +222,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       itemBuilder: (context, index) {
         if (index >= entries.length) {
           return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            padding: EdgeInsets.only(top: 4, bottom: 12),
+            child: VihiSkeletonGroup(child: _NotificationCardSkeleton()),
           );
         }
 
@@ -1023,23 +1030,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     required double width,
     required double height,
   }) {
-    return Container(
+    return VihiSkeletonGroup(
       key: ValueKey<String>('notification-trailing-thumbnail-skeleton:$itemId'),
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
+      child: VihiSkeleton(
+        width: width,
+        height: height,
         borderRadius: BorderRadius.circular(14),
       ),
     );
   }
 
   Widget _circleSkeleton({required double radius}) {
-    return Container(
-      width: radius * 2,
-      height: radius * 2,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
+    return VihiSkeletonGroup(
+      child: VihiSkeleton(
+        width: radius * 2,
+        height: radius * 2,
         shape: BoxShape.circle,
       ),
     );
@@ -1968,14 +1973,7 @@ class _AvatarSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 58,
-      height: 58,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
-        shape: BoxShape.circle,
-      ),
-    );
+    return const VihiSkeleton(width: 58, height: 58, shape: BoxShape.circle);
   }
 }
 
@@ -1984,13 +1982,10 @@ class _ThumbnailSkeletonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return VihiSkeleton(
       width: 60,
       height: 60,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      borderRadius: BorderRadius.circular(14),
     );
   }
 }
@@ -2012,13 +2007,10 @@ class _NotificationTextSkeleton extends StatelessWidget {
   }
 
   Widget _skeletonLine({required double width}) {
-    return Container(
+    return VihiSkeleton(
       width: width,
       height: 16,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(999),
-      ),
+      borderRadius: BorderRadius.circular(999),
     );
   }
 }
@@ -2028,12 +2020,11 @@ class _PricePillSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return VihiSkeletonGroup(
       key: const ValueKey<String>('notification-quote-price-pill-skeleton'),
-      width: 78,
-      height: 32,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
+      child: VihiSkeleton(
+        width: 78,
+        height: 32,
         borderRadius: BorderRadius.circular(999),
       ),
     );
@@ -2045,12 +2036,11 @@ class _FollowActionButtonSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return VihiSkeletonGroup(
       key: const ValueKey<String>('notification-follow-action-skeleton'),
-      width: 112,
-      height: 36,
-      decoration: BoxDecoration(
-        color: AppColors.shimmer.withValues(alpha: 0.72),
+      child: VihiSkeleton(
+        width: 112,
+        height: 36,
         borderRadius: BorderRadius.circular(999),
       ),
     );

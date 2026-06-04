@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../shared/widgets/skeletons.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -44,7 +45,11 @@ class ImageMessageBubble extends StatelessWidget {
             placeholder: (_, _) => const SizedBox(
               width: 240,
               height: 320,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              child: VihiSkeletonGroup(
+                child: VihiSkeleton(
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+              ),
             ),
             errorWidget: (_, _, _) => const SizedBox(
               width: 240,

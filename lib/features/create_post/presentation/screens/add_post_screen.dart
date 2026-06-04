@@ -13,8 +13,11 @@ import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/limited_photo_access_banner.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../first_use_assistance/domain/first_use_intent.dart';
+import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../widgets/select_album_bottom_sheet.dart';
@@ -780,8 +783,12 @@ class _AddPostScreenState extends State<AddPostScreen>
                 child: Stack(
                   children: [
                     if (_isLoading)
-                      const Center(
-                        child: CircularProgressIndicator(color: _darkText),
+                      const VihiSkeletonVideoGrid(
+                        itemCount: 15,
+                        spacing: 2,
+                        padding: EdgeInsets.fromLTRB(2, 2, 2, 80),
+                        aspectRatio: 9 / 16,
+                        tone: VihiSkeletonTone.dark,
                       )
                     else if (!_hasMediaPermission)
                       _buildPermissionState(l10n)
@@ -801,20 +808,30 @@ class _AddPostScreenState extends State<AddPostScreen>
                         itemBuilder: (context, index) {
                           if (index == 0) return _buildCameraItem();
                           if (index > _mediaList.length) {
-                            return const Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: _darkText,
-                                ),
+                            return const VihiSkeletonGroup(
+                              tone: VihiSkeletonTone.dark,
+                              child: VihiSkeletonVideoTile(
+                                tone: VihiSkeletonTone.dark,
                               ),
                             );
                           }
                           return _buildMediaItem(index - 1);
                         },
                       ),
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 96,
+                      child: FirstUseNudge(
+                        surfaceId: 'client_media_picker_clear_video',
+                        icon: Iconsax.camera_copy,
+                        title: l10n.firstUseMediaPickerNudgeTitle,
+                        body: l10n.firstUseMediaPickerNudgeBody,
+                        onlyForIntent: FirstUseIntent.getHelp,
+                        showWhenSkipped: false,
+                        tone: FirstUseNudgeTone.dark,
+                      ),
+                    ),
                     Positioned(
                       bottom: 32,
                       right: 16,

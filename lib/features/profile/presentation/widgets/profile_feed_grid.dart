@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_feed_list_providers.dart';
@@ -100,7 +101,7 @@ class ProfileFeedGrid extends ConsumerWidget {
 
     // While loading first page, show a spinner instead of the empty state text.
     if (listState.isLoading && listState.videos.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const VihiSkeletonVideoGrid();
     }
 
     if (listState.error != null && listState.videos.isEmpty) {

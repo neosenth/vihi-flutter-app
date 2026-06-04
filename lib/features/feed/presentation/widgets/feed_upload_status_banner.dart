@@ -63,6 +63,8 @@ class FeedHeaderOverlay extends StatelessWidget {
     this.progress,
     this.thumbnailUrl,
     this.thumbnailFilePath,
+    this.quotesCoachKey,
+    this.inboxCoachKey,
   });
 
   static const double _minimumTopGap = 56;
@@ -75,6 +77,8 @@ class FeedHeaderOverlay extends StatelessWidget {
   final double? progress;
   final String? thumbnailUrl;
   final String? thumbnailFilePath;
+  final GlobalKey? quotesCoachKey;
+  final GlobalKey? inboxCoachKey;
 
   @override
   Widget build(BuildContext context) {
@@ -107,8 +111,14 @@ class FeedHeaderOverlay extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     const Center(child: FeedTopToggle()),
-                    const Positioned(left: 8, child: QuotesIconBadge()),
-                    const Positioned(right: 8, child: InboxIconBadge()),
+                    Positioned(
+                      left: 8,
+                      child: QuotesIconBadge(key: quotesCoachKey),
+                    ),
+                    Positioned(
+                      right: 8,
+                      child: InboxIconBadge(key: inboxCoachKey),
+                    ),
                   ],
                 ),
               ),

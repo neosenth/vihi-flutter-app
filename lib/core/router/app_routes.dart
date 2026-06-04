@@ -10,8 +10,10 @@ class AppRoutes {
   static const String otp = '/otp';
 
   // Onboarding
-  static const String onboardingIntro = '/onboarding-intro';
   static const String onboardingName = '/onboarding';
+  static const String firstUse = '/first-use';
+  static const String firstUseClient = '/first-use/client';
+  static const String firstUsePro = '/first-use/pro';
 
   // Main tabs (shell)
   static const String feed = '/feed';

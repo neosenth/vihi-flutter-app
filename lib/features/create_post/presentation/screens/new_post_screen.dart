@@ -31,6 +31,8 @@ import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_presentation_override.dart';
 import '../../../feed/presentation/providers/content_presentation_overrides.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../first_use_assistance/domain/first_use_intent.dart';
+import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/currency_picker_bottom_sheet.dart';
@@ -1545,6 +1547,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   : Colors.black87,
                             ),
                           ),
+                        ),
+                      ),
+                    if (widget.content == null && widget.isTask)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: FirstUseNudge(
+                          surfaceId: 'client_post_details_review',
+                          icon: Iconsax.document_text_copy,
+                          title: l10n.firstUsePostDetailsNudgeTitle,
+                          body: l10n.firstUsePostDetailsNudgeBody,
+                          onlyForIntent: FirstUseIntent.getHelp,
+                          showWhenSkipped: false,
                         ),
                       ),
                     // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
