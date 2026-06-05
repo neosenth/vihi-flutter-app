@@ -86,7 +86,7 @@ class CreatePostDialog extends StatelessWidget {
         (typography?.buttonMedium ??
                 theme.textTheme.labelLarge ??
                 const TextStyle())
-            .copyWith(color: AppColors.primary);
+            .copyWith(color: AppColors.textSecondary);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
@@ -123,8 +123,7 @@ class CreatePostDialog extends StatelessWidget {
                     _buildOption(
                       context: context,
                       icon: Iconsax.video_copy,
-                      iconColor: _createPostVideoBlue,
-                      iconBgColor: _createPostVideoBlue.withValues(alpha: 0.1),
+                      color: _createPostVideoBlue,
                       title: l10n.createPostNormalOptionTitle,
                       subtitle: l10n.createPostNormalOptionSubtitle,
                       onTap: () => _handlePostSelection(context, false),
@@ -133,27 +132,36 @@ class CreatePostDialog extends StatelessWidget {
                     _buildOption(
                       context: context,
                       icon: Iconsax.briefcase_copy,
-                      iconColor: AppColors.primary,
-                      iconBgColor: AppColors.primary.withValues(alpha: 0.1),
+                      color: AppColors.primary,
                       title: l10n.createPostGigOptionTitle,
                       subtitle: l10n.createPostGigOptionSubtitle,
                       onTap: () => _handlePostSelection(context, true),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    TextButton.icon(
-                      onPressed: () => _showHelp(context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        minimumSize: const Size(0, 40),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      alignment: Alignment.center,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _showHelp(context),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: AppColors.textSecondary,
+                          minimumSize: const Size(0, 42),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                            vertical: AppSpacing.sm,
+                          ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          textStyle: secondaryActionStyle,
+                          side: BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusFull,
+                            ),
+                          ),
                         ),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: secondaryActionStyle,
+                        icon: const Icon(Iconsax.info_circle_copy, size: 18),
+                        label: Text(l10n.createPostHelpMeChoose),
                       ),
-                      icon: const Icon(Iconsax.info_circle_copy, size: 18),
-                      label: Text(l10n.createPostHelpMeChoose),
                     ),
                   ],
                 ),
@@ -168,8 +176,7 @@ class CreatePostDialog extends StatelessWidget {
   Widget _buildOption({
     required BuildContext context,
     required IconData icon,
-    required Color iconColor,
-    required Color iconBgColor,
+    required Color color,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -186,28 +193,39 @@ class CreatePostDialog extends StatelessWidget {
             );
     final subtitleStyle =
         (typography?.caption ?? theme.textTheme.bodySmall ?? const TextStyle())
-            .copyWith(color: AppColors.textSecondary, height: 1.35);
+            .copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+              height: 1.32,
+            );
+    final borderRadius = BorderRadius.circular(AppSpacing.radiusLg);
 
     return VihiPressable(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.border),
+        color: color.withValues(alpha: 0.055),
+        borderRadius: borderRadius,
+        border: Border.all(color: color.withValues(alpha: 0.22), width: 1.2),
       ),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      borderRadius: borderRadius,
+      tone: VihiPressableTone.custom,
+      overlayBaseColor: color,
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
-              color: iconBgColor,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              border: Border.all(color: color.withValues(alpha: 0.18)),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(icon, color: color, size: 22),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -222,10 +240,17 @@ class CreatePostDialog extends StatelessWidget {
                   style: titleStyle,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(subtitle, style: subtitleStyle),
+                Text(
+                  subtitle,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: subtitleStyle,
+                ),
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          Icon(Iconsax.arrow_right_2_copy, color: color, size: 20),
         ],
       ),
     );
