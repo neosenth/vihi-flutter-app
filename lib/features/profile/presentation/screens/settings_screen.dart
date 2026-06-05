@@ -14,7 +14,6 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
-import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
 import '../providers/feed_discovery_settings_provider.dart';
 import 'ratings_reviews_screen.dart';
@@ -36,7 +35,6 @@ class SettingsScreen extends ConsumerWidget {
     final appVersion = _displayAppVersion(
       ref.watch(appVersionProvider).asData?.value,
     );
-    final activityStatusState = ref.watch(activityStatusSettingsProvider);
     final feedDiscoverySettingsState = ref.watch(feedDiscoverySettingsProvider);
     final currentUserId =
         ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
@@ -56,15 +54,7 @@ class SettingsScreen extends ConsumerWidget {
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
-        title: Text(
-          l10n.settings, // "Settings"
-          style: TextStyle(
-            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: Text(l10n.settings), // "Settings"
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -161,29 +151,15 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsCard(
                 children: [
                   _SettingsRow(
-                    icon: Iconsax.notification_copy,
-                    label: l10n.notificationSettings,
-                    onTap: () => context.push(AppRoutes.notificationSettings),
+                    icon: Icons.privacy_tip_outlined,
+                    label: l10n.privacy,
+                    onTap: () => context.push(AppRoutes.privacy),
                   ),
                   const _RowDivider(),
-                  _SettingsSwitchRow(
-                    icon: Icons.visibility_outlined,
-                    label: l10n.showActivityStatusTitle,
-                    subtitle: l10n.showActivityStatusSubtitle,
-                    value: activityStatusState.showActivityStatus,
-                    isLoading:
-                        activityStatusState.isLoading ||
-                        activityStatusState.isSaving,
-                    onChanged: (value) async {
-                      final error = await ref
-                          .read(activityStatusSettingsProvider.notifier)
-                          .setShowActivityStatus(value);
-                      if (error != null && context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(error)));
-                      }
-                    },
+                  _SettingsRow(
+                    icon: Iconsax.notification_copy,
+                    label: l10n.notification,
+                    onTap: () => context.push(AppRoutes.notificationSettings),
                   ),
                   const _RowDivider(),
                   _SettingsRow(
@@ -308,7 +284,8 @@ class _FeedDiscoverySettingsCardState
 
   int _sliderIndexFor(int gigRadiusKm) {
     final selectedIndex = kGigRadiusOptions.indexOf(gigRadiusKm);
-    return selectedIndex >= 0 ? selectedIndex : 1;
+    if (selectedIndex >= 0) return selectedIndex;
+    return kGigRadiusOptions.indexOf(kDefaultGigRadiusKm);
   }
 
   void _handleRadiusChanged(double value) {
@@ -620,89 +597,6 @@ class _SettingsRow extends StatelessWidget {
             Iconsax.arrow_right_3_copy,
             size: 18,
             color: AppColors.iconSecondary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsSwitchRow extends StatelessWidget {
-  const _SettingsSwitchRow({
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.value,
-    required this.isLoading,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final bool value;
-  final bool isLoading;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF4F6F8),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppColors.iconPrimary, size: 18),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Switch.adaptive(
-            value: value,
-            onChanged: isLoading ? null : onChanged,
-            activeTrackColor: AppColors.primary,
-            activeThumbColor: Colors.white,
           ),
         ],
       ),

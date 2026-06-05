@@ -557,6 +557,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get notificationSettings => 'ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
 
   @override
+  String get notification => 'ಅಧಿಸೂಚನೆ';
+
+  @override
+  String get privacy => 'ಗೌಪ್ಯತೆ';
+
+  @override
   String get language => 'ಭಾಷೆ';
 
   @override
@@ -2127,11 +2133,11 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಅಪ್‌ಡೇಟ್, ಕೆಲಸದ ಮಾದರಿ, ಸಲಹೆ ಅಥವಾ ಸಾಮಾನ್ಯ ವೀಡಿಯೊ post ಮಾಡಿ.';
 
   @override
-  String get createPostGigOptionTitle => 'ಸಹಾಯವನ್ನು ವಿನಂತಿಸಿ';
+  String get createPostGigOptionTitle => 'task post ಮಾಡಿ';
 
   @override
   String get createPostGigOptionSubtitle =>
-      'ಸಹಾಯಗಾರರು ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಲು ಕೆಲಸವನ್ನು post ಮಾಡಿ.';
+      'ನೀವು ಮಾಡಿಸಬೇಕಾದ ಕೆಲಸವನ್ನು ತೋರಿಸಿ, ಹತ್ತಿರದ pros ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
 
   @override
   String get alertGenericLikedYourVideo => 'ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಇಷ್ಟಪಡಲಾಗಿದೆ';
@@ -4375,21 +4381,21 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get firstUseChoiceSubtitle =>
-      'ಸಹಾಯ ಪಡೆಯಲು ಚಿಕ್ಕ ವೀಡಿಯೊ post ಮಾಡಿ, ಅಥವಾ ಹತ್ತಿರದಲ್ಲಿ ನೀವು ಮಾಡಬಹುದಾದ ಕೆಲಸ ಹುಡುಕಿ.';
+      'ನೀವು ಮಾಡಿಸಬೇಕಾದ ಕೆಲಸದ ಚಿಕ್ಕ ವೀಡಿಯೊ post ಮಾಡಿ, ಅಥವಾ ಹತ್ತಿರದಲ್ಲಿ ನೀವು ಮಾಡಬಹುದಾದ ಕೆಲಸ ನೋಡಿ.';
 
   @override
-  String get firstUseGetHelpTitle => 'ಕೆಲಸ ಮಾಡಿಸಿಕೊಳ್ಳಿ';
+  String get firstUseGetHelpTitle => 'task post ಮಾಡಿ';
 
   @override
   String get firstUseGetHelpBody =>
-      'ನಿಮಗೆ ಬೇಕಿರುವುದನ್ನು ಚಿಕ್ಕ ವೀಡಿಯೊದಲ್ಲಿ ತೋರಿಸಿ. ಹತ್ತಿರದ ಸಹಾಯಗಾರರು ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
+      'ನೀವು ಮಾಡಿಸಬೇಕಾದ ಕೆಲಸವನ್ನು ಚಿಕ್ಕ ವೀಡಿಯೊದಲ್ಲಿ ತೋರಿಸಿ. ಹತ್ತಿರದ pros ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
 
   @override
-  String get firstUseFindWorkTitle => 'ಸ್ಥಳೀಯ ಕೆಲಸ ಹುಡುಕಿ';
+  String get firstUseFindWorkTitle => 'ಹತ್ತಿರದಲ್ಲಿ ಕೆಲಸ ಹುಡುಕಿ';
 
   @override
   String get firstUseFindWorkBody =>
-      'ವೀಡಿಯೊ ವಿನಂತಿಗಳನ್ನು ನೋಡಿ, Quote ಕಳುಹಿಸಿ, ಹತ್ತಿರದಲ್ಲೇ ಕೆಲಸ ಪಡೆಯಿರಿ.';
+      'ಹತ್ತಿರದ ವೀಡಿಯೊ tasks ನೋಡಿ, quote ಕಳುಹಿಸಿ, ಕೆಲಸ ಪಡೆಯಿರಿ.';
 
   @override
   String get firstUseServiceAcRepair => 'AC ದುರಸ್ತಿ';
@@ -4402,11 +4408,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get firstUseClientIntroTitle =>
-      'ನಿಮಗೆ ಬೇಕಿರುವುದನ್ನು ತೋರಿಸಿ. ಆಫರ್‌ಗಳನ್ನು ವೇಗವಾಗಿ ಪಡೆಯಿರಿ.';
+      'ನೀವು ಮಾಡಿಸಬೇಕಾದ ಕೆಲಸವನ್ನು ತೋರಿಸಿ. ಆಫರ್‌ಗಳನ್ನು ವೇಗವಾಗಿ ಪಡೆಯಿರಿ.';
 
   @override
   String get firstUseClientIntroBody =>
-      'ಚಿಕ್ಕ ವೀಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಹೀಗಾಗಿ ಹತ್ತಿರದ ಸಹಾಯಗಾರರು ಕೆಲಸವನ್ನು ಅರ್ಥಮಾಡಿಕೊಂಡು ಸ್ಪಷ್ಟವಾಗಿ ಉತ್ತರಿಸಬಹುದು.';
+      'ಚಿಕ್ಕ ವೀಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ಹೀಗಾಗಿ ಹತ್ತಿರದ pros task ಅರ್ಥಮಾಡಿಕೊಂಡು ಸ್ಪಷ್ಟವಾಗಿ ಉತ್ತರಿಸಬಹುದು.';
 
   @override
   String get firstUseClientInfoTitle => 'ಮುಂದೇನು ಆಗುತ್ತದೆ';
@@ -4444,7 +4450,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyClientStep1Body =>
-      'ಕೆಲಸ ಆರಂಭವಾಗುವ ಮೊದಲು ಸಹಾಯಗಾರರ profile, Quote ಮತ್ತು chat ವಿವರಗಳನ್ನು Review ಮಾಡಿ.';
+      'ಕೆಲಸ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು pro profile, quote ಮತ್ತು chat ವಿವರಗಳನ್ನು Review ಮಾಡಿ.';
 
   @override
   String get acceptedChatSafetyClientStep2Title => 'ಕೆಲಸ ಮುಗಿದ ನಂತರ ಪಾವತಿಸಿ';
@@ -4498,21 +4504,32 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಅಪ್‌ಡೇಟ್‌ಗಳು, ಕೆಲಸದ ಮಾದರಿಗಳು, ಸಲಹೆಗಳು ಅಥವಾ ಸಾಮಾನ್ಯ ವೀಡಿಯೊಗಳಿಗೆ ಇದನ್ನು ಬಳಸಿ. ಜನರು ನೋಡಬಹುದು, ಲೈಕ್ ಮಾಡಬಹುದು, ಕಾಮೆಂಟ್ ಮಾಡಬಹುದು ಮತ್ತು ಹಂಚಿಕೊಳ್ಳಬಹುದು.';
 
   @override
-  String get createPostHelpRequestHelpTitle => 'ಸಹಾಯವನ್ನು ವಿನಂತಿಸಿ';
+  String get createPostHelpShareVideoExamples =>
+      'ಚಿಕ್ಕ repair tip, ಕೆಲಸದ sample, ಮೊದಲು-ನಂತರದ ವೀಡಿಯೊ, ಅಥವಾ ಸಾಮಾನ್ಯ update.';
+
+  @override
+  String get createPostHelpRequestHelpTitle => 'task post ಮಾಡಿ';
 
   @override
   String get createPostHelpRequestHelpBody =>
-      'ನಿಮಗೆ ನಿಜವಾದ ಕೆಲಸ ಮಾಡಿಸಬೇಕಾದಾಗ ಇದನ್ನು ಬಳಸಿ. ಸಹಾಯಗಾರರು ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು, ನಿಮ್ಮೊಂದಿಗೆ chat ಮಾಡಬಹುದು, ಮತ್ತು ಯಾರನ್ನು ನೇಮಿಸಬೇಕು ಎಂದು ನೀವು ಆಯ್ಕೆ ಮಾಡಬಹುದು.';
+      'ನೀವು ಕೆಲಸ ಮಾಡಿಸಬೇಕೆಂದಿದ್ದಾಗ ಇದನ್ನು ಬಳಸಿ. ಹತ್ತಿರದ pros ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು, ನಿಮ್ಮೊಂದಿಗೆ chat ಮಾಡಬಹುದು, ಮತ್ತು ಯಾರನ್ನು ನೇಮಿಸಬೇಕು ಎಂದು ನೀವು ಆಯ್ಕೆ ಮಾಡಬಹುದು.';
 
   @override
-  String get firstUseFeedClientNudgeTitle => 'ಸಹಾಯ ಪಡೆಯಲು ಸಿದ್ಧವೇ?';
+  String get createPostHelpRequestHelpExamples =>
+      'AC ತಣ್ಣಗಾಗುತ್ತಿಲ್ಲ, ಟ್ಯಾಪ್ leak ಆಗುತ್ತಿದೆ, ರೂಮ್ cleaning, furniture assembly, ಅಥವಾ ನೀವು ಮಾಡಿಸಬೇಕಾದ ಯಾವುದೇ ಕೆಲಸ.';
+
+  @override
+  String get createPostHelpExamplesLabel => 'ಉದಾಹರಣೆಗಳು';
+
+  @override
+  String get firstUseFeedClientNudgeTitle => 'task post ಮಾಡಲು ಸಿದ್ಧವೇ?';
 
   @override
   String get firstUseFeedClientNudgeBody =>
-      'ಚಿಕ್ಕ ವೀಡಿಯೊ ವಿನಂತಿಯನ್ನು post ಮಾಡಲು ಪ್ಲಸ್ ಟ್ಯಾಪ್ ಮಾಡಿ. ಹತ್ತಿರದ ಸಹಾಯಗಾರರು ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
+      'ಚಿಕ್ಕ ವೀಡಿಯೊ task post ಮಾಡಲು ಪ್ಲಸ್ ಟ್ಯಾಪ್ ಮಾಡಿ. ಹತ್ತಿರದ pros ಆಫರ್‌ಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
 
   @override
-  String get firstUseFeedClientNudgeCta => 'ವಿನಂತಿಯನ್ನು post ಮಾಡಿ';
+  String get firstUseFeedClientNudgeCta => 'task post ಮಾಡಿ';
 
   @override
   String get firstUseFeedProNudgeTitle => 'feed ನಿಂದ ಕೆಲಸ ಹುಡುಕಿ';
@@ -4530,11 +4547,11 @@ class AppLocalizationsKn extends AppLocalizations {
   String get firstUseCoachGotIt => 'ಅರ್ಥವಾಯಿತು';
 
   @override
-  String get firstUseCoachClientPostTitle => 'ವಿನಂತಿಯನ್ನು post ಮಾಡಿ';
+  String get firstUseCoachClientPostTitle => 'task post ಮಾಡಿ';
 
   @override
   String get firstUseCoachClientPostBody =>
-      'ಸಹಾಯ ಬೇಕಾದಾಗ ಪ್ಲಸ್ ಟ್ಯಾಪ್ ಮಾಡಿ. ಸಹಾಯವನ್ನು ವಿನಂತಿಸಿ ಆಯ್ಕೆ ಮಾಡಿ, ಚಿಕ್ಕ ವೀಡಿಯೊ ಹಂಚಿಕೊಳ್ಳಿ.';
+      'ಕೆಲಸ ಮಾಡಿಸಬೇಕಾದಾಗ ಪ್ಲಸ್ ಟ್ಯಾಪ್ ಮಾಡಿ. task post ಮಾಡಿ ಆಯ್ಕೆ ಮಾಡಿ, ಹತ್ತಿರದ pros ಗಾಗಿ ಚಿಕ್ಕ ವೀಡಿಯೊ ಹಂಚಿಕೊಳ್ಳಿ.';
 
   @override
   String get firstUseCoachClientInboxTitle => 'ಉತ್ತರಗಳನ್ನು ಗಮನಿಸಿ';

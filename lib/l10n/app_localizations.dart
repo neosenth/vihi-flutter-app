@@ -1152,6 +1152,18 @@ abstract class AppLocalizations {
   /// **'Notification Settings'**
   String get notificationSettings;
 
+  /// No description provided for @notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notification;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -3933,13 +3945,13 @@ abstract class AppLocalizations {
   /// No description provided for @createPostGigOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Request help'**
+  /// **'Post a task'**
   String get createPostGigOptionTitle;
 
   /// No description provided for @createPostGigOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a job so helpers can send offers.'**
+  /// **'Show work you need done so nearby pros can send offers.'**
   String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
@@ -7803,31 +7815,31 @@ abstract class AppLocalizations {
   /// No description provided for @firstUseChoiceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a short video to get help, or find nearby work you can do.'**
+  /// **'Post a short video of the work you need done, or browse nearby work you can do.'**
   String get firstUseChoiceSubtitle;
 
   /// No description provided for @firstUseGetHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Get something done'**
+  /// **'Post a task'**
   String get firstUseGetHelpTitle;
 
   /// No description provided for @firstUseGetHelpBody.
   ///
   /// In en, this message translates to:
-  /// **'Show what you need with a short video. Nearby helpers can send offers.'**
+  /// **'Show the work you need done with a short video. Nearby pros can send offers.'**
   String get firstUseGetHelpBody;
 
   /// No description provided for @firstUseFindWorkTitle.
   ///
   /// In en, this message translates to:
-  /// **'Find local work'**
+  /// **'Find work nearby'**
   String get firstUseFindWorkTitle;
 
   /// No description provided for @firstUseFindWorkBody.
   ///
   /// In en, this message translates to:
-  /// **'Browse video requests, send a quote, and get hired nearby.'**
+  /// **'Browse nearby video tasks, send a quote, and get hired.'**
   String get firstUseFindWorkBody;
 
   /// No description provided for @firstUseServiceAcRepair.
@@ -7851,13 +7863,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstUseClientIntroTitle.
   ///
   /// In en, this message translates to:
-  /// **'Show what you need. Get offers faster.'**
+  /// **'Show the work you need done. Get offers faster.'**
   String get firstUseClientIntroTitle;
 
   /// No description provided for @firstUseClientIntroBody.
   ///
   /// In en, this message translates to:
-  /// **'Record or upload a short video so nearby helpers can understand the job and respond clearly.'**
+  /// **'Record or upload a short video so nearby pros can understand the task and respond clearly.'**
   String get firstUseClientIntroBody;
 
   /// No description provided for @firstUseClientInfoTitle.
@@ -7923,7 +7935,7 @@ abstract class AppLocalizations {
   /// No description provided for @acceptedChatSafetyClientStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'Review the helper profile, quote, and chat details before work starts.'**
+  /// **'Review the pro profile, quote, and chat details before work starts.'**
   String get acceptedChatSafetyClientStep1Body;
 
   /// No description provided for @acceptedChatSafetyClientStep2Title.
@@ -8016,34 +8028,52 @@ abstract class AppLocalizations {
   /// **'Use this for updates, work samples, tips, or regular videos. People can watch, like, comment, and share.'**
   String get createPostHelpShareVideoBody;
 
+  /// No description provided for @createPostHelpShareVideoExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick repair tip, a work sample, a before-and-after, or a regular update.'**
+  String get createPostHelpShareVideoExamples;
+
   /// No description provided for @createPostHelpRequestHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Request help'**
+  /// **'Post a task'**
   String get createPostHelpRequestHelpTitle;
 
   /// No description provided for @createPostHelpRequestHelpBody.
   ///
   /// In en, this message translates to:
-  /// **'Use this when you need a real job done. Helpers can send offers, chat with you, and you can choose who to hire.'**
+  /// **'Use this when you want work done. Nearby pros can send offers, chat with you, and you can choose who to hire.'**
   String get createPostHelpRequestHelpBody;
+
+  /// No description provided for @createPostHelpRequestHelpExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'AC not cooling, a leaking tap, room cleaning, furniture assembly, or any work you want done.'**
+  String get createPostHelpRequestHelpExamples;
+
+  /// No description provided for @createPostHelpExamplesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Examples'**
+  String get createPostHelpExamplesLabel;
 
   /// No description provided for @firstUseFeedClientNudgeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ready to get help?'**
+  /// **'Ready to post a task?'**
   String get firstUseFeedClientNudgeTitle;
 
   /// No description provided for @firstUseFeedClientNudgeBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap plus to post a short video request. Nearby helpers can send offers.'**
+  /// **'Tap plus to post a short video task. Nearby pros can send offers.'**
   String get firstUseFeedClientNudgeBody;
 
   /// No description provided for @firstUseFeedClientNudgeCta.
   ///
   /// In en, this message translates to:
-  /// **'Post a request'**
+  /// **'Post a task'**
   String get firstUseFeedClientNudgeCta;
 
   /// No description provided for @firstUseFeedProNudgeTitle.
@@ -8073,13 +8103,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstUseCoachClientPostTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a request'**
+  /// **'Post a task'**
   String get firstUseCoachClientPostTitle;
 
   /// No description provided for @firstUseCoachClientPostBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap plus when you need help. Choose Request help and share a short video.'**
+  /// **'Tap plus when you need work done. Choose Post a task and share a short video for nearby pros.'**
   String get firstUseCoachClientPostBody;
 
   /// No description provided for @firstUseCoachClientInboxTitle.

@@ -84,6 +84,7 @@ import '../../features/profile/presentation/screens/app_language_screen.dart'
     as profile_language;
 import '../../features/profile/presentation/screens/app_update_screen.dart';
 import '../../features/profile/presentation/screens/app_notifications_screen.dart';
+import '../../features/profile/presentation/screens/privacy_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/create_post_video_editor_screen.dart';
@@ -870,6 +871,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const AppNotificationsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PrivacyScreen(),
         ),
       ),
       GoRoute(

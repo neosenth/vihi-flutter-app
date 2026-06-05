@@ -362,7 +362,7 @@ void main() {
           (message) => userv1.GetFeedDiscoverySettingsResponse(
             settings: userv1.FeedDiscoverySettings(
               showOnlyNearbyGigs: true,
-              gigRadiusKm: 125,
+              gigRadiusKm: 25,
             ),
           ),
         );
@@ -374,7 +374,7 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(result.data, isNotNull);
       expect(result.data!.showOnlyNearbyGigs, isTrue);
-      expect(result.data!.gigRadiusKm, 125);
+      expect(result.data!.gigRadiusKm, 25);
     });
 
     test('sends full replacement settings update payload', () async {
@@ -391,13 +391,13 @@ void main() {
 
       final result = await repository.updateFeedDiscoverySettings(
         showOnlyNearbyGigs: false,
-        gigRadiusKm: 175,
+        gigRadiusKm: 50,
       );
 
       expect(result.isSuccess, isTrue);
       expect(result.data, isNotNull);
       expect(result.data!.showOnlyNearbyGigs, isFalse);
-      expect(result.data!.gigRadiusKm, 175);
+      expect(result.data!.gigRadiusKm, 50);
 
       final request = transport
           .lastRequestFor<userv1.UpdateFeedDiscoverySettingsRequest>(
@@ -405,7 +405,7 @@ void main() {
           );
       expect(request, isNotNull);
       expect(request!.settings.showOnlyNearbyGigs, isFalse);
-      expect(request.settings.gigRadiusKm, 175);
+      expect(request.settings.gigRadiusKm, 50);
     });
   });
 

@@ -20,6 +20,12 @@ class AppSpacing {
   static const double pagePaddingHorizontal = 24.0;
   static const double pagePaddingVertical = 16.0;
 
+  // Top app bar metrics
+  static const double topBarHeight = 56.0;
+  static const double topBarSideWidth = 56.0;
+  static const double topBarActionEndPadding = 4.0;
+  static const double topBarTitleSpacing = 0.0;
+
   // Card padding
   static const double cardPadding = 16.0;
 

@@ -69,14 +69,7 @@ class _IdentityVerificationScreenState
           ),
           onPressed: () => context.go(AppRoutes.settings),
         ),
-        title: Text(
-          l10n.identityVerificationTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: Text(l10n.identityVerificationTitle),
         centerTitle: true,
       ),
       body: SafeArea(

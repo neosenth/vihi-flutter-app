@@ -21,6 +21,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/permission/subtle_permission_banner.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -103,14 +104,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Text(
-          context.l10n.notificationsTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: Text(context.l10n.notificationsTitle),
       ),
       body: Column(
         children: [
@@ -1784,84 +1778,17 @@ class _NotificationPermissionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label:
+    return SubtlePermissionBanner(
+      key: const ValueKey<String>('notifications-permission-banner'),
+      title: context.l10n.notificationsDisabled,
+      message: context.l10n.notificationsDisabledInlineMessage,
+      leadingIcon: Iconsax.notification_bing_copy,
+      trailingIcon: status.isBlocked
+          ? Iconsax.setting_2_copy
+          : Iconsax.notification_copy,
+      onTap: onTap,
+      semanticsLabel:
           '${context.l10n.notificationsDisabled}. ${context.l10n.notificationsDisabledInlineMessage}',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          key: const ValueKey<String>('notifications-permission-banner'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: AppColors.border.withValues(alpha: 0.72),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Iconsax.notification_bing_copy,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.l10n.notificationsDisabled,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.appTypography.labelMedium.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        context.l10n.notificationsDisabledInlineMessage,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.appTypography.labelSmall.copyWith(
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                          height: 1.25,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  status.isBlocked
-                      ? Iconsax.setting_2_copy
-                      : Iconsax.notification_copy,
-                  size: 17,
-                  color: AppColors.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

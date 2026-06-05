@@ -10,6 +10,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
@@ -54,8 +55,6 @@ class FollowersFollowingScreen extends ConsumerWidget {
         : '';
     final listUserId = userId ?? currentUserId;
 
-    final theme = Theme.of(context);
-
     return DefaultTabController(
       length: 2,
       initialIndex: initialTab == FollowersTab.followers ? 0 : 1,
@@ -75,9 +74,7 @@ class FollowersFollowingScreen extends ConsumerWidget {
           centerTitle: true,
           title: Text(
             username,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
+            style: context.appTypography.topBarTitle.copyWith(
               color: AppColors.textPrimary,
             ),
             overflow: TextOverflow.ellipsis,

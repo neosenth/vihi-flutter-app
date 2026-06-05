@@ -5,11 +5,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../domain/first_use_intent.dart';
 import '../providers/first_use_assistance_provider.dart';
 
-const _heroAsset = 'assets/images/first_use_choice_client_pro_mascots_location_pin.png';
+const _heroAsset =
+    'assets/images/first_use_choice_client_pro_mascots_location_pin.png';
 const _choiceInk = Color(0xFF08111F);
 const _choiceBody = Color(0xFF4A5874);
 const _choiceBlue = Color(0xFF1768F2);
@@ -37,7 +39,9 @@ class FirstUseChoiceScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final typography = theme.extension<AppTypographyData>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -59,16 +63,8 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                 : isShort
                 ? 260.0
                 : isMedium
-                ? 250.0
+                ? 220.0
                 : 315.0;
-            final titleFontSize = isVeryShort || hasLargeText
-                ? 28.0
-                : isShort
-                ? 30.0
-                : isMedium
-                ? 30.0
-                : 32.0;
-            final subtitleFontSize = isCompact ? 14.5 : 15.5;
             final contentTopPadding = isVeryShort
                 ? 2.0
                 : isTight
@@ -84,6 +80,22 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                 : isTight
                 ? 14.0
                 : 20.0;
+            final titleStyle =
+                ((isVeryShort || isMedium || hasLargeText
+                            ? typography?.h3
+                            : typography?.h2) ??
+                        (isVeryShort || isMedium || hasLargeText
+                            ? textTheme.displaySmall
+                            : textTheme.displayMedium) ??
+                        const TextStyle())
+                    .copyWith(color: _choiceInk);
+            final subtitleStyle =
+                ((isCompact ? typography?.bodySmall : typography?.bodyMedium) ??
+                        (isCompact
+                            ? textTheme.bodySmall
+                            : textTheme.bodyMedium) ??
+                        const TextStyle())
+                    .copyWith(color: _choiceBody);
 
             return Stack(
               children: [
@@ -101,20 +113,13 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            SizedBox(height: isCompact || isMedium ? 16 : 24),
+                            SizedBox(height: isCompact || isMedium ? 10 : 24),
                             _HeroIllustration(height: heroHeight),
                             SizedBox(height: isCompact || isMedium ? 10 : 14),
                             Text(
                               context.l10n.firstUseChoiceTitle,
                               textAlign: TextAlign.center,
-                              style: textTheme.headlineLarge?.copyWith(
-                                color: _choiceInk,
-                                fontSize: titleFontSize,
-                                height: 1.08,
-                                letterSpacing: 0,
-                                fontWeight: FontWeight.w800,
-                                // Prevent text scaling from inflating size on standard height tests
-                              ),
+                              style: titleStyle,
                             ),
                             const SizedBox(height: 10),
                             Padding(
@@ -124,12 +129,7 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                               child: Text(
                                 context.l10n.firstUseChoiceSubtitle,
                                 textAlign: TextAlign.center,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  fontSize: subtitleFontSize,
-                                  height: 1.35,
-                                  letterSpacing: 0,
-                                  color: _choiceBody,
-                                ),
+                                style: subtitleStyle,
                               ),
                             ),
                             SizedBox(height: isCompact || isMedium ? 20 : 24),
@@ -140,9 +140,7 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                               iconColor: _choiceBlue,
                               iconBackground: const Color(0xFFEAF2FF),
                               title: context.l10n.firstUseGetHelpTitle,
-                              body: context.l10n.firstUseGetHelpBody,
                               borderColor: const Color(0xFFD8E6FF),
-                              arrowBackground: const Color(0xFFEAF2FF),
                               onTap: () =>
                                   _select(context, ref, FirstUseIntent.getHelp),
                             ),
@@ -154,9 +152,7 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                               iconColor: AppColors.primary,
                               iconBackground: const Color(0xFFFFF1EA),
                               title: context.l10n.firstUseFindWorkTitle,
-                              body: context.l10n.firstUseFindWorkBody,
                               borderColor: const Color(0xFFFFD9C7),
-                              arrowBackground: const Color(0xFFFFF1EA),
                               onTap: () => _select(
                                 context,
                                 ref,
@@ -183,19 +179,9 @@ class FirstUseChoiceScreen extends ConsumerWidget {
                       ),
                       minimumSize: const Size(0, 36),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      textStyle: textTheme.labelLarge?.copyWith(
-                        letterSpacing: 0,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      textStyle: textTheme.labelLarge,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(context.l10n.skip),
-                        const SizedBox(width: 4),
-                        const Icon(Iconsax.arrow_right_3_copy, size: 18),
-                      ],
-                    ),
+                    child: Text(context.l10n.skip),
                   ),
                 ),
               ],
@@ -360,11 +346,9 @@ class _FloatingServiceChip extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: _choiceInk,
-                letterSpacing: 0,
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: _choiceInk),
             ),
           ),
         ],
@@ -381,9 +365,7 @@ class _ChoiceCard extends StatelessWidget {
     required this.iconColor,
     required this.iconBackground,
     required this.title,
-    required this.body,
     required this.borderColor,
-    required this.arrowBackground,
     required this.onTap,
   });
 
@@ -392,20 +374,23 @@ class _ChoiceCard extends StatelessWidget {
   final Color iconColor;
   final Color iconBackground;
   final String title;
-  final String body;
   final Color borderColor;
-  final Color arrowBackground;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final typography = theme.extension<AppTypographyData>();
     final iconBoxSize = compact ? 58.0 : 70.0;
-    final arrowSize = compact ? 38.0 : 42.0;
     final cardPadding = compact
         ? const EdgeInsets.all(14)
         : const EdgeInsets.all(16);
     final borderRadius = BorderRadius.circular(22);
+    final titleStyle =
+        ((compact ? typography?.h6 : typography?.h5) ??
+                theme.textTheme.titleMedium ??
+                const TextStyle())
+            .copyWith(color: _choiceInk);
 
     return Container(
       decoration: BoxDecoration(
@@ -457,41 +442,9 @@ class _ChoiceCard extends StatelessWidget {
                             title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: _choiceInk,
-                              fontSize: compact ? 19 : 21,
-                              height: 1.15,
-                              letterSpacing: 0,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            body,
-                            maxLines: compact ? 4 : 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: _choiceBody,
-                              fontSize: compact ? 14 : 15,
-                              height: 1.28,
-                              letterSpacing: 0,
-                            ),
+                            style: titleStyle,
                           ),
                         ],
-                      ),
-                    ),
-                    SizedBox(width: compact ? 10 : 12),
-                    Container(
-                      width: arrowSize,
-                      height: arrowSize,
-                      decoration: BoxDecoration(
-                        color: arrowBackground,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Iconsax.arrow_right_copy,
-                        color: iconColor,
-                        size: 22,
                       ),
                     ),
                   ],

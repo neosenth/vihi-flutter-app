@@ -7,11 +7,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/first_use_assistance_provider.dart';
 
-const _clientHeroAsset = 'assets/images/first_use_client_intro_female_mascot_broken_toaster.png';
+const _clientHeroAsset =
+    'assets/images/first_use_client_intro_female_mascot_broken_toaster.png';
 const _introInk = Color(0xFF08111F);
 const _introBody = Color(0xFF4A5874);
 const _introBlue = Color(0xFF1768F2);
@@ -39,7 +41,9 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final typography = theme.extension<AppTypographyData>();
 
     return PopScope(
       canPop: false,
@@ -68,12 +72,6 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                   : isShort
                   ? 260.0
                   : 315.0;
-              final titleFontSize = isVeryShort || hasLargeText
-                  ? 27.0
-                  : isShort
-                  ? 29.0
-                  : 32.0;
-              final subtitleFontSize = isCompact ? 14.5 : 15.5;
               final contentTopPadding = isVeryShort
                   ? 2.0
                   : isTight
@@ -89,6 +87,24 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                   : isTight
                   ? 14.0
                   : 20.0;
+              final titleStyle =
+                  ((isVeryShort || hasLargeText
+                              ? typography?.h3
+                              : typography?.h2) ??
+                          (isVeryShort || hasLargeText
+                              ? textTheme.displaySmall
+                              : textTheme.displayMedium) ??
+                          const TextStyle())
+                      .copyWith(color: _introInk);
+              final subtitleStyle =
+                  ((isCompact
+                              ? typography?.bodySmall
+                              : typography?.bodyMedium) ??
+                          (isCompact
+                              ? textTheme.bodySmall
+                              : textTheme.bodyMedium) ??
+                          const TextStyle())
+                      .copyWith(color: _introBody);
 
               return Stack(
                 children: [
@@ -112,24 +128,13 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                               Text(
                                 context.l10n.firstUseClientIntroTitle,
                                 textAlign: TextAlign.center,
-                                style: textTheme.headlineLarge?.copyWith(
-                                  color: _introInk,
-                                  fontSize: titleFontSize,
-                                  height: 1.1,
-                                  letterSpacing: 0,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                style: titleStyle,
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 context.l10n.firstUseClientIntroBody,
                                 textAlign: TextAlign.center,
-                                style: textTheme.bodyMedium?.copyWith(
-                                  fontSize: subtitleFontSize,
-                                  height: 1.35,
-                                  letterSpacing: 0,
-                                  color: _introBody,
-                                ),
+                                style: subtitleStyle,
                               ),
                               SizedBox(height: isCompact ? 18 : 22),
                               _InfoCard(
@@ -157,10 +162,7 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                         ),
                         minimumSize: const Size(0, 36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: textTheme.labelLarge?.copyWith(
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        textStyle: textTheme.labelLarge,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -185,10 +187,7 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                         ),
                         minimumSize: const Size(0, 36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: textTheme.labelLarge?.copyWith(
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        textStyle: textTheme.labelLarge,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -209,7 +208,7 @@ class FirstUseClientIntroScreen extends ConsumerWidget {
                         constraints: const BoxConstraints(maxWidth: 520),
                         child: VihiButton(
                           text: context.l10n.firstUseClientCta,
-                          icon: Iconsax.video_copy,
+                          icon: Iconsax.discover_1_copy,
                           onPressed: () => _continue(context, ref),
                         ),
                       ),
@@ -344,6 +343,15 @@ class _InfoCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(22);
     final iconSize = compact ? 54.0 : 62.0;
     final theme = Theme.of(context);
+    final typography = theme.extension<AppTypographyData>();
+    final titleStyle =
+        ((compact ? typography?.h6 : typography?.h5) ??
+                theme.textTheme.titleMedium ??
+                const TextStyle())
+            .copyWith(color: _introInk);
+    final bodyStyle = (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
+      color: _introBody,
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -389,25 +397,14 @@ class _InfoCard extends StatelessWidget {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: _introInk,
-                          fontSize: compact ? 18 : 20,
-                          height: 1.15,
-                          letterSpacing: 0,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: titleStyle,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         body,
                         maxLines: compact ? 4 : 3,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: _introBody,
-                          fontSize: compact ? 14 : 15,
-                          height: 1.28,
-                          letterSpacing: 0,
-                        ),
+                        style: bodyStyle,
                       ),
                     ],
                   ),

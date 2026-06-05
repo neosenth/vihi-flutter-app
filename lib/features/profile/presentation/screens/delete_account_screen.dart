@@ -102,14 +102,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           onPressed: _isDeleting ? null : () => context.go(AppRoutes.settings),
         ),
         centerTitle: true,
-        title: Text(
-          context.l10n.deleteAccountMenuTitle,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: Text(context.l10n.deleteAccountMenuTitle),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

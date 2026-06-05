@@ -10,6 +10,7 @@ import 'package:vihi/features/search/presentation/providers/discover_home_provid
 import 'package:vihi/features/search/presentation/screens/discover_screen.dart';
 import 'package:vihi/features/search/presentation/widgets/discover_common_widgets.dart';
 import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi/shared/widgets/permission/subtle_permission_banner.dart';
 import 'package:vihi/shared/widgets/vihi_empty_state.dart';
 import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
@@ -81,6 +82,10 @@ void main() {
 
       expect(find.text('Enable location'), findsOneWidget);
       expect(find.text('Turn on location access.'), findsOneWidget);
+      final banner = tester.widget<SubtlePermissionBanner>(
+        find.byKey(const ValueKey<String>('discover-notice-banner')),
+      );
+      expect(banner.onTap, isNotNull);
     },
   );
 

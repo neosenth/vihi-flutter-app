@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../../core/services/video_controller.dart';
@@ -538,7 +539,12 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
             backgroundColor: Colors.black,
             foregroundColor: Colors.white,
             iconTheme: const IconThemeData(color: Colors.white),
-            title: Text(l10n.chooseCoverTitle),
+            title: Text(
+              l10n.chooseCoverTitle,
+              style: context.appTypography.topBarTitle.copyWith(
+                color: Colors.white,
+              ),
+            ),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back, color: Colors.white),
               onPressed: _handleBack,

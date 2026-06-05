@@ -198,19 +198,15 @@ class _SelfieVerificationScreenState
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: AppColors.iconPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_2_copy,
+            color: AppColors.iconPrimary,
+          ),
           onPressed: _isBusy
               ? null
               : () => context.go(AppRoutes.identityVerification),
         ),
-        title: Text(
-          l10n.identitySelfieVerificationTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: Text(l10n.identitySelfieVerificationTitle),
         centerTitle: true,
       ),
       body: SafeArea(

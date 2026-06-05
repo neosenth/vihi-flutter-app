@@ -162,12 +162,7 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.gigHistory,
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: context.appFontScheme.headingFontFamily,
-            fontWeight: FontWeight.w600,
-            color: _textTitle,
-          ),
+          style: context.appTypography.topBarTitle.copyWith(color: _textTitle),
         ),
       ),
       body: SafeArea(

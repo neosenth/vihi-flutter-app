@@ -169,7 +169,7 @@ class ProfileRepository {
   FeedDiscoverySettingsPreference get _defaultFeedDiscoverySettings =>
       const FeedDiscoverySettingsPreference(
         showOnlyNearbyGigs: false,
-        gigRadiusKm: 50,
+        gigRadiusKm: 15,
       );
 
   NotificationPreferences _mapNotificationPreferences(

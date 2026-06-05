@@ -55,6 +55,7 @@ class AppRoutes {
   static const String appLanguage = '/appLanguage';
   static const String appUpdate = '/appUpdate';
   static const String notificationSettings = '/notificationSettings';
+  static const String privacy = '/privacy';
   static const String helpAndSupport = '/helpAndSupport';
   static const String location = '/location';
   static const String contactSupport = '/contactSupport';

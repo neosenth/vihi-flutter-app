@@ -78,14 +78,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
           ),
           onPressed: () => context.go(AppRoutes.settings),
         ),
-        title: Text(
-          l10n.appUpdate,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: Text(l10n.appUpdate),
         centerTitle: true,
       ),
       body: SafeArea(

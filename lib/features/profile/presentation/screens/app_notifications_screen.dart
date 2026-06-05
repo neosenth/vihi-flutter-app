@@ -295,15 +295,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         centerTitle: true,
-        title: Text(
-          l10n.notificationsTitle, // e.g. "Notifications"
-          style: TextStyle(
-            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        title: Text(l10n.notificationsTitle), // e.g. "Notifications"
       ),
       body: SafeArea(
         child: SingleChildScrollView(

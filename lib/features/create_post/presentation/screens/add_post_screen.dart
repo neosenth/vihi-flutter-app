@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
@@ -523,11 +524,7 @@ class _AddPostScreenState extends State<AddPostScreen>
           ),
           title: Text(
             _screenTitle(),
-            style: TextStyle(
-              color: _darkText,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
+            style: context.appTypography.topBarTitle.copyWith(color: _darkText),
           ),
           centerTitle: true,
           actions: [

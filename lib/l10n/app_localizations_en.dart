@@ -549,6 +549,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSettings => 'Notification Settings';
 
   @override
+  String get notification => 'Notification';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -2104,11 +2110,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Post an update, work sample, tip, or regular video.';
 
   @override
-  String get createPostGigOptionTitle => 'Request help';
+  String get createPostGigOptionTitle => 'Post a task';
 
   @override
   String get createPostGigOptionSubtitle =>
-      'Post a job so helpers can send offers.';
+      'Show work you need done so nearby pros can send offers.';
 
   @override
   String get alertGenericLikedYourVideo => 'Your video was liked';
@@ -4312,21 +4318,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstUseChoiceSubtitle =>
-      'Post a short video to get help, or find nearby work you can do.';
+      'Post a short video of the work you need done, or browse nearby work you can do.';
 
   @override
-  String get firstUseGetHelpTitle => 'Get something done';
+  String get firstUseGetHelpTitle => 'Post a task';
 
   @override
   String get firstUseGetHelpBody =>
-      'Show what you need with a short video. Nearby helpers can send offers.';
+      'Show the work you need done with a short video. Nearby pros can send offers.';
 
   @override
-  String get firstUseFindWorkTitle => 'Find local work';
+  String get firstUseFindWorkTitle => 'Find work nearby';
 
   @override
   String get firstUseFindWorkBody =>
-      'Browse video requests, send a quote, and get hired nearby.';
+      'Browse nearby video tasks, send a quote, and get hired.';
 
   @override
   String get firstUseServiceAcRepair => 'AC repair';
@@ -4339,11 +4345,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstUseClientIntroTitle =>
-      'Show what you need. Get offers faster.';
+      'Show the work you need done. Get offers faster.';
 
   @override
   String get firstUseClientIntroBody =>
-      'Record or upload a short video so nearby helpers can understand the job and respond clearly.';
+      'Record or upload a short video so nearby pros can understand the task and respond clearly.';
 
   @override
   String get firstUseClientInfoTitle => 'What happens next';
@@ -4380,7 +4386,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyClientStep1Body =>
-      'Review the helper profile, quote, and chat details before work starts.';
+      'Review the pro profile, quote, and chat details before work starts.';
 
   @override
   String get acceptedChatSafetyClientStep2Title => 'Pay after the work is done';
@@ -4434,21 +4440,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use this for updates, work samples, tips, or regular videos. People can watch, like, comment, and share.';
 
   @override
-  String get createPostHelpRequestHelpTitle => 'Request help';
+  String get createPostHelpShareVideoExamples =>
+      'A quick repair tip, a work sample, a before-and-after, or a regular update.';
+
+  @override
+  String get createPostHelpRequestHelpTitle => 'Post a task';
 
   @override
   String get createPostHelpRequestHelpBody =>
-      'Use this when you need a real job done. Helpers can send offers, chat with you, and you can choose who to hire.';
+      'Use this when you want work done. Nearby pros can send offers, chat with you, and you can choose who to hire.';
 
   @override
-  String get firstUseFeedClientNudgeTitle => 'Ready to get help?';
+  String get createPostHelpRequestHelpExamples =>
+      'AC not cooling, a leaking tap, room cleaning, furniture assembly, or any work you want done.';
+
+  @override
+  String get createPostHelpExamplesLabel => 'Examples';
+
+  @override
+  String get firstUseFeedClientNudgeTitle => 'Ready to post a task?';
 
   @override
   String get firstUseFeedClientNudgeBody =>
-      'Tap plus to post a short video request. Nearby helpers can send offers.';
+      'Tap plus to post a short video task. Nearby pros can send offers.';
 
   @override
-  String get firstUseFeedClientNudgeCta => 'Post a request';
+  String get firstUseFeedClientNudgeCta => 'Post a task';
 
   @override
   String get firstUseFeedProNudgeTitle => 'Find work from the feed';
@@ -4466,11 +4483,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstUseCoachGotIt => 'Got it';
 
   @override
-  String get firstUseCoachClientPostTitle => 'Post a request';
+  String get firstUseCoachClientPostTitle => 'Post a task';
 
   @override
   String get firstUseCoachClientPostBody =>
-      'Tap plus when you need help. Choose Request help and share a short video.';
+      'Tap plus when you need work done. Choose Post a task and share a short video for nearby pros.';
 
   @override
   String get firstUseCoachClientInboxTitle => 'Watch for replies';

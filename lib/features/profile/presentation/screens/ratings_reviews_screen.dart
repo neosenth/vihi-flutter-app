@@ -287,12 +287,6 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
           titleCount > 0
               ? '${context.l10n.ratingsAndReviews} ($titleCount)'
               : context.l10n.ratingsAndReviews,
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
         ),
       ),
       body: SafeArea(

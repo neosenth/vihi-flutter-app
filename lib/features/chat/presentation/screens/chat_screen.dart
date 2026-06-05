@@ -3484,10 +3484,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         toolbarHeight: 68,
-        titleSpacing: 0,
+        titleSpacing: AppSpacing.topBarTitleSpacing,
         backgroundColor: const Color(0xFFF5F1EB),
         elevation: 0,
-        leadingWidth: 48,
+        leadingWidth: AppSpacing.topBarSideWidth,
         leading: GestureDetector(
           onTap: () {
             _clearCurrentOpenChatIfOwnedNow();
@@ -3535,23 +3535,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                       ),
                 const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _peerTitleName,
-                      style: TextStyle(
-                        fontFamily: context.appFontScheme.headingFontFamily,
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        height: 1.6,
-                        letterSpacing: 16 * 0.02,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _peerTitleName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTypography.topBarTitle.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    _buildPresenceSubtitle(context, presence),
-                  ].whereType<Widget>().toList(),
+                      _buildPresenceSubtitle(context, presence),
+                    ].whereType<Widget>().toList(),
+                  ),
                 ),
               ],
             ),

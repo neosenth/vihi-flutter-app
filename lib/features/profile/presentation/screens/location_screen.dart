@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -61,11 +62,8 @@ class _LocationScreenState extends State<LocationScreen> {
           scrolledUnderElevation: 0,
           shadowColor: Colors.black26,
           iconTheme: const IconThemeData(color: _LocationDesign.appBarTitle),
-          titleTextStyle: const TextStyle(
+          titleTextStyle: context.appTypography.topBarTitle.copyWith(
             color: _LocationDesign.appBarTitle,
-            fontSize: 18,
-            fontWeight: FontWeight.normal,
-            height: 1.5,
           ),
           leading: IconButton(
             icon: const Icon(

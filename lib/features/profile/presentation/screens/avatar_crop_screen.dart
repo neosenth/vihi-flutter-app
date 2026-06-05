@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../app.dart';
+import '../../../../core/constants/app_typography.dart';
 
 /// Standard avatar size used by many social apps (e.g. Discord, Slack).
 /// Keeps uploads consistent and file size reasonable.
@@ -89,7 +90,12 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text(context.l10n.cropAvatarTitle),
+        title: Text(
+          context.l10n.cropAvatarTitle,
+          style: context.appTypography.topBarTitle.copyWith(
+            color: Colors.white,
+          ),
+        ),
         leading: IconButton(
           icon: const Icon(Iconsax.close_circle_copy),
           onPressed: () => Navigator.of(context).pop(),

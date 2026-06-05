@@ -114,10 +114,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.blockedAccounts,
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: context.appFontScheme.headingFontFamily,
-            fontWeight: FontWeight.w500,
+          style: context.appTypography.topBarTitle.copyWith(
             color: _appBarTitle,
           ),
         ),

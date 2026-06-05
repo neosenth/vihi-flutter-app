@@ -5,8 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/profile_repository.dart';
 
-const int kDefaultGigRadiusKm = 50;
-const List<int> kGigRadiusOptions = <int>[25, 50, 75, 100, 125, 150, 175, 200];
+const int kDefaultGigRadiusKm = 15;
+const List<int> kGigRadiusOptions = <int>[1, 5, 10, 15, 25, 50];
+
+int normalizeGigRadiusKm(int gigRadiusKm) {
+  if (gigRadiusKm <= 0) return kDefaultGigRadiusKm;
+  return kGigRadiusOptions.reduce((closest, option) {
+    final closestDistance = (closest - gigRadiusKm).abs();
+    final optionDistance = (option - gigRadiusKm).abs();
+    if (optionDistance < closestDistance) return option;
+    if (optionDistance == closestDistance && option > closest) return option;
+    return closest;
+  });
+}
 
 class FeedDiscoverySettingsState {
   const FeedDiscoverySettingsState({
@@ -134,11 +145,14 @@ class FeedDiscoverySettingsNotifier
       return;
     }
 
-    _persistedShowOnlyNearbyGigs = result.data!.showOnlyNearbyGigs;
-    _persistedGigRadiusKm = result.data!.gigRadiusKm;
+    final settings = result.data!;
+    final normalizedGigRadiusKm = normalizeGigRadiusKm(settings.gigRadiusKm);
+
+    _persistedShowOnlyNearbyGigs = settings.showOnlyNearbyGigs;
+    _persistedGigRadiusKm = normalizedGigRadiusKm;
     state = state.copyWith(
-      showOnlyNearbyGigs: result.data!.showOnlyNearbyGigs,
-      gigRadiusKm: result.data!.gigRadiusKm,
+      showOnlyNearbyGigs: settings.showOnlyNearbyGigs,
+      gigRadiusKm: normalizedGigRadiusKm,
       isLoading: false,
       isSaving: false,
       clearError: true,
@@ -175,11 +189,14 @@ class FeedDiscoverySettingsNotifier
       return state.error;
     }
 
-    _persistedShowOnlyNearbyGigs = result.data!.showOnlyNearbyGigs;
-    _persistedGigRadiusKm = result.data!.gigRadiusKm;
+    final settings = result.data!;
+    final normalizedGigRadiusKm = normalizeGigRadiusKm(settings.gigRadiusKm);
+
+    _persistedShowOnlyNearbyGigs = settings.showOnlyNearbyGigs;
+    _persistedGigRadiusKm = normalizedGigRadiusKm;
     state = state.copyWith(
-      showOnlyNearbyGigs: result.data!.showOnlyNearbyGigs,
-      gigRadiusKm: result.data!.gigRadiusKm,
+      showOnlyNearbyGigs: settings.showOnlyNearbyGigs,
+      gigRadiusKm: normalizedGigRadiusKm,
       isSaving: false,
       clearError: true,
     );
@@ -208,11 +225,14 @@ class FeedDiscoverySettingsNotifier
       return state.error;
     }
 
-    _persistedShowOnlyNearbyGigs = result.data!.showOnlyNearbyGigs;
-    _persistedGigRadiusKm = result.data!.gigRadiusKm;
+    final settings = result.data!;
+    final normalizedGigRadiusKm = normalizeGigRadiusKm(settings.gigRadiusKm);
+
+    _persistedShowOnlyNearbyGigs = settings.showOnlyNearbyGigs;
+    _persistedGigRadiusKm = normalizedGigRadiusKm;
     state = state.copyWith(
-      showOnlyNearbyGigs: result.data!.showOnlyNearbyGigs,
-      gigRadiusKm: result.data!.gigRadiusKm,
+      showOnlyNearbyGigs: settings.showOnlyNearbyGigs,
+      gigRadiusKm: normalizedGigRadiusKm,
       isSaving: false,
       clearError: true,
     );

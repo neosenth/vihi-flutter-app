@@ -3,9 +3,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/permission/subtle_permission_banner.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_gig_pill.dart';
@@ -97,44 +97,26 @@ class DiscoverNoticeCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.message,
+    this.onTap,
+    this.leadingIcon = Iconsax.location_copy,
+    this.trailingIcon = Iconsax.location_copy,
   });
 
   final String title;
   final String message;
+  final VoidCallback? onTap;
+  final IconData leadingIcon;
+  final IconData trailingIcon;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF4EC),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFFD4BA)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          if (message.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              message,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ],
-      ),
+    return SubtlePermissionBanner(
+      key: const ValueKey<String>('discover-notice-banner'),
+      title: title,
+      message: message,
+      leadingIcon: leadingIcon,
+      trailingIcon: trailingIcon,
+      onTap: onTap,
     );
   }
 }

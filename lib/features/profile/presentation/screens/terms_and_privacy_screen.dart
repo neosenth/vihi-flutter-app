@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/legal_strings.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 
 /// Design colors for Terms and Privacy screen
@@ -64,11 +65,8 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
         centerTitle: true,
         title: Text(
           LegalStrings.termsAndPrivacyTitle,
-          style: const TextStyle(
+          style: context.appTypography.topBarTitle.copyWith(
             color: _TermsPrivacyColors.title,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-            height: 1.5,
           ),
         ),
         bottom: PreferredSize(

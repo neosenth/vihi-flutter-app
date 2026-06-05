@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/core/db/app_database.dart';
 import 'package:vihi/core/router/app_router.dart';
 import 'package:vihi/core/theme/app_theme.dart';
@@ -45,8 +46,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-      expect(find.text('Get something done'), findsOneWidget);
-      expect(find.text('Find local work'), findsOneWidget);
+      expect(find.text('Post a task'), findsOneWidget);
+      expect(find.text('Find work nearby'), findsOneWidget);
     },
   );
 
@@ -70,6 +71,8 @@ void main() {
       find.byKey(const ValueKey('first-use-find-work-card')),
       findsOneWidget,
     );
+    expect(find.byIcon(Iconsax.arrow_right_copy), findsNothing);
+    expect(find.byIcon(Iconsax.arrow_right_3_copy), findsNothing);
     expect(tester.takeException(), isNull);
 
     final findWorkCardBottom = tester
@@ -117,7 +120,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Show what you need. Get offers faster.'),
+        find.text('Show the work you need done. Get offers faster.'),
         findsOneWidget,
       );
       expect(find.text('Show me around'), findsOneWidget);
@@ -144,8 +147,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-    expect(find.text('Get something done'), findsOneWidget);
-    expect(find.text('Find local work'), findsOneWidget);
+    expect(find.text('Post a task'), findsOneWidget);
+    expect(find.text('Find work nearby'), findsOneWidget);
   });
 
   testWidgets('first-use resumes the selected pro intro when not completed', (
@@ -187,8 +190,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-    expect(find.text('Get something done'), findsOneWidget);
-    expect(find.text('Find local work'), findsOneWidget);
+    expect(find.text('Post a task'), findsOneWidget);
+    expect(find.text('Find work nearby'), findsOneWidget);
   });
 }
 

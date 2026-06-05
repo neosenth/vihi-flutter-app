@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,8 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
@@ -83,6 +87,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 child: DiscoverNoticeCard(
                   title: notice.title,
                   message: notice.message,
+                  onTap: _noticeTapFor(notice),
                 ),
               ),
             ),
@@ -268,6 +273,59 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
     return home.notice;
+  }
+
+  VoidCallback? _noticeTapFor(DiscoverNoticeData notice) {
+    return _isLocationActionableNotice(notice)
+        ? () => unawaited(_handleLocationNoticeTap())
+        : null;
+  }
+
+  bool _isLocationActionableNotice(DiscoverNoticeData notice) {
+    switch (notice.type) {
+      case feedv1
+          .DiscoverHomeNoticeType
+          .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION:
+      case feedv1
+          .DiscoverHomeNoticeType
+          .DISCOVER_HOME_NOTICE_TYPE_LOCATION_STALE:
+        return true;
+      case feedv1.DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_UNSPECIFIED:
+      case feedv1
+          .DiscoverHomeNoticeType
+          .DISCOVER_HOME_NOTICE_TYPE_NO_NEARBY_GIGS:
+        return false;
+    }
+    return false;
+  }
+
+  Future<void> _handleLocationNoticeTap() async {
+    if (PermissionService.isRequestInFlight) return;
+
+    var status = await PermissionService.getStatus(AppPermissionKind.location);
+    if (!mounted) return;
+
+    if (!status.hasAccess) {
+      await PermissionService.requestPermission(
+        context,
+        kind: AppPermissionKind.location,
+        deniedRationale: PermissionService.defaultDeniedRationale(
+          context,
+          AppPermissionKind.location,
+        ),
+      );
+      if (!mounted) return;
+      status = await PermissionService.getStatus(AppPermissionKind.location);
+      if (!mounted) return;
+    }
+
+    if (!status.hasAccess) return;
+
+    await ref
+        .read(viewerLocationCoordinatorProvider)
+        .ensureFreshLocationForFeed(maxWait: const Duration(seconds: 2));
+    if (!mounted) return;
+    await ref.read(discoverHomeProvider.notifier).refresh();
   }
 
   void _openSearchOverlay({

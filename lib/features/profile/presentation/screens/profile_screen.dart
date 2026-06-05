@@ -12,6 +12,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -1128,27 +1129,17 @@ class _PinnedOwnProfileIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PinnedProfileIdentitySurface(
-      topBar: Row(
-        children: [
-          const SizedBox(width: 40),
-          Expanded(
-            child: Center(
-              child: Text(
-                user.username,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Iconsax.menu_copy),
-            onPressed: () => context.push(AppRoutes.settings),
-          ),
-        ],
+      topBar: _PinnedProfileTopBar(
+        leading: const SizedBox.shrink(),
+        title: Text(
+          user.username,
+          style: context.appTypography.topBarTitle,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: IconButton(
+          icon: const Icon(Iconsax.menu_1_copy),
+          onPressed: () => context.push(AppRoutes.settings),
+        ),
       ),
       identity: _PinnedProfileIdentityRow(
         userId: user.id,
@@ -1156,6 +1147,38 @@ class _PinnedOwnProfileIdentity extends StatelessWidget {
         bio: bio,
         avatarUrl: avatarUrl,
         showOnlineDot: false,
+      ),
+    );
+  }
+}
+
+class _PinnedProfileTopBar extends StatelessWidget {
+  const _PinnedProfileTopBar({
+    required this.leading,
+    required this.title,
+    required this.trailing,
+  });
+
+  final Widget leading;
+  final Widget title;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: AppSpacing.topBarHeight,
+      child: Row(
+        children: [
+          SizedBox(
+            width: AppSpacing.topBarSideWidth,
+            child: Center(child: leading),
+          ),
+          Expanded(child: Center(child: title)),
+          SizedBox(
+            width: AppSpacing.topBarSideWidth,
+            child: Center(child: trailing),
+          ),
+        ],
       ),
     );
   }
@@ -1177,30 +1200,20 @@ class _ViewerPinnedProfileIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PinnedProfileIdentitySurface(
-      topBar: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Iconsax.arrow_left_2_copy),
-            onPressed: () => context.pop(),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                headerUsername,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Iconsax.more_2_copy, size: 20),
-            onPressed: onMore,
-          ),
-        ],
+      topBar: _PinnedProfileTopBar(
+        leading: IconButton(
+          icon: const Icon(Iconsax.arrow_left_2_copy),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          headerUsername,
+          style: context.appTypography.topBarTitle,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: IconButton(
+          icon: const Icon(Icons.more_vert, size: 20),
+          onPressed: onMore,
+        ),
       ),
       identity: _PinnedProfileIdentityRow(
         userId: profile.userId,
@@ -1228,13 +1241,7 @@ class _PinnedProfileIdentitySurface extends StatelessWidget {
       decoration: const BoxDecoration(color: Colors.white),
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
-            ),
-            child: topBar,
-          ),
+          topBar,
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: identity,

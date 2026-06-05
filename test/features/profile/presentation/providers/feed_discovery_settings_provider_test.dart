@@ -138,11 +138,19 @@ ProviderContainer _buildContainerWithAuth(
 
 void main() {
   group('feedDiscoverySettingsProvider', () {
+    test('normalizes radius values to the current slider range', () {
+      expect(kDefaultGigRadiusKm, 15);
+      expect(kGigRadiusOptions, <int>[1, 5, 10, 15, 25, 50]);
+      expect(normalizeGigRadiusKm(0), 15);
+      expect(normalizeGigRadiusKm(3), 5);
+      expect(normalizeGigRadiusKm(125), 50);
+    });
+
     test('loads persisted settings for the authenticated user once', () async {
       final repository = _FakeProfileRepository(
         const FeedDiscoverySettingsPreference(
           showOnlyNearbyGigs: true,
-          gigRadiusKm: 125,
+          gigRadiusKm: 15,
         ),
       );
       final container = _buildContainer(repository);
@@ -159,8 +167,33 @@ void main() {
       expect(repository.getCalls, 1);
       expect(state.isLoading, isFalse);
       expect(state.showOnlyNearbyGigs, isTrue);
-      expect(state.gigRadiusKm, 125);
+      expect(state.gigRadiusKm, 15);
     });
+
+    test(
+      'normalizes legacy persisted radius to an allowed slider value',
+      () async {
+        final repository = _FakeProfileRepository(
+          const FeedDiscoverySettingsPreference(
+            showOnlyNearbyGigs: true,
+            gigRadiusKm: 125,
+          ),
+        );
+        final container = _buildContainer(repository);
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          feedDiscoverySettingsProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+
+        await _flush();
+
+        final state = container.read(feedDiscoverySettingsProvider);
+        expect(state.showOnlyNearbyGigs, isTrue);
+        expect(state.gigRadiusKm, 50);
+      },
+    );
 
     test(
       'slider preview does not save until saveGigRadius is called',
@@ -168,7 +201,7 @@ void main() {
         final repository = _FakeProfileRepository(
           const FeedDiscoverySettingsPreference(
             showOnlyNearbyGigs: false,
-            gigRadiusKm: 50,
+            gigRadiusKm: 15,
           ),
         );
         final container = _buildContainer(repository);
@@ -182,17 +215,17 @@ void main() {
         await _flush();
 
         final notifier = container.read(feedDiscoverySettingsProvider.notifier);
-        notifier.setGigRadiusPreview(125);
-        notifier.setGigRadiusPreview(150);
+        notifier.setGigRadiusPreview(25);
+        notifier.setGigRadiusPreview(50);
 
         expect(repository.updateCalls, 0);
-        expect(container.read(feedDiscoverySettingsProvider).gigRadiusKm, 150);
+        expect(container.read(feedDiscoverySettingsProvider).gigRadiusKm, 50);
 
         await notifier.saveGigRadius();
 
         expect(repository.updateCalls, 1);
-        expect(repository.lastUpdate?.gigRadiusKm, 150);
-        expect(container.read(feedDiscoverySettingsProvider).gigRadiusKm, 150);
+        expect(repository.lastUpdate?.gigRadiusKm, 50);
+        expect(container.read(feedDiscoverySettingsProvider).gigRadiusKm, 50);
       },
     );
 
@@ -200,7 +233,7 @@ void main() {
       final repository = _FakeProfileRepository(
         const FeedDiscoverySettingsPreference(
           showOnlyNearbyGigs: false,
-          gigRadiusKm: 50,
+          gigRadiusKm: 15,
         ),
       );
       final container = _buildContainer(repository);
@@ -228,7 +261,7 @@ void main() {
       final repository = _FakeProfileRepository(
         const FeedDiscoverySettingsPreference(
           showOnlyNearbyGigs: false,
-          gigRadiusKm: 50,
+          gigRadiusKm: 15,
         ),
       );
       final container = _buildContainer(repository);
@@ -242,14 +275,14 @@ void main() {
       await _flush();
 
       final notifier = container.read(feedDiscoverySettingsProvider.notifier);
-      notifier.setGigRadiusPreview(125);
+      notifier.setGigRadiusPreview(25);
       repository.failNextUpdate = true;
 
       final error = await notifier.saveGigRadius();
       final state = container.read(feedDiscoverySettingsProvider);
 
       expect(error, 'backend said no');
-      expect(state.gigRadiusKm, 50);
+      expect(state.gigRadiusKm, 15);
       expect(state.showOnlyNearbyGigs, isFalse);
       expect(state.error, 'backend said no');
     });
@@ -258,7 +291,7 @@ void main() {
       final repository = _FakeProfileRepository(
         const FeedDiscoverySettingsPreference(
           showOnlyNearbyGigs: false,
-          gigRadiusKm: 50,
+          gigRadiusKm: 15,
         ),
       );
 
@@ -274,7 +307,7 @@ void main() {
           .setShowOnlyNearbyGigs(true);
       firstContainer
           .read(feedDiscoverySettingsProvider.notifier)
-          .setGigRadiusPreview(175);
+          .setGigRadiusPreview(50);
       await firstContainer
           .read(feedDiscoverySettingsProvider.notifier)
           .saveGigRadius();
@@ -293,14 +326,14 @@ void main() {
 
       final state = secondContainer.read(feedDiscoverySettingsProvider);
       expect(state.showOnlyNearbyGigs, isTrue);
-      expect(state.gigRadiusKm, 175);
+      expect(state.gigRadiusKm, 50);
     });
 
     test('stale save response is ignored after session change', () async {
       final repository = _FakeProfileRepository(
         const FeedDiscoverySettingsPreference(
           showOnlyNearbyGigs: false,
-          gigRadiusKm: 50,
+          gigRadiusKm: 15,
         ),
       );
       repository.pendingUpdateResult =
@@ -335,7 +368,7 @@ void main() {
         ProfileResult.success(
           const FeedDiscoverySettingsPreference(
             showOnlyNearbyGigs: true,
-            gigRadiusKm: 50,
+            gigRadiusKm: 15,
           ),
         ),
       );

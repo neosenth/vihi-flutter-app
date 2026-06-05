@@ -70,14 +70,7 @@ class _GovernmentIdVerificationScreenState
           ),
           onPressed: _isBusy ? null : _closeToIdentityVerification,
         ),
-        title: Text(
-          l10n.identityAadhaarVerificationTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        title: Text(l10n.identityAadhaarVerificationTitle),
         centerTitle: true,
       ),
       body: _isWebFlow

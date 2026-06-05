@@ -260,8 +260,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               safePadding.top + AppSpacing.xl,
               math.min(height * 0.095, panelTop - artSize - AppSpacing.lg),
             );
-            final backdropWidth = artSize * 1.04;
-            final backdropHeight = artSize * 0.76;
             final titleGap = height < 700 ? 32.0 : 44.0;
             final earliestTitleTop = logoTop + logoSize + 20;
             final preferredTitleTop = logoTop + logoSize + titleGap;
@@ -285,13 +283,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     clipper: const _SplashBottomCurveClipper(),
                     child: const ColoredBox(color: Colors.white),
                   ),
-                ),
-                Positioned(
-                  top: artTop + artSize * 0.07,
-                  left: (width - backdropWidth) / 2,
-                  width: backdropWidth,
-                  height: backdropHeight,
-                  child: const _HeroArtworkBackdrop(),
                 ),
                 Positioned(
                   top: artTop,
@@ -397,70 +388,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         ],
       ),
     );
-  }
-}
-
-class _HeroArtworkBackdrop extends StatelessWidget {
-  const _HeroArtworkBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(painter: _HeroArtworkBackdropPainter());
-  }
-}
-
-class _HeroArtworkBackdropPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final mainSide = math.min(size.width * 0.76, size.height * 0.92);
-    final rearSide = mainSide * 0.94;
-
-    _drawRotatedRoundedSquare(
-      canvas,
-      center,
-      side: rearSide,
-      angle: 0.18,
-      radius: 30,
-      color: const Color(0xFFFFC2A6).withValues(alpha: 0.46),
-    );
-    _drawRotatedRoundedSquare(
-      canvas,
-      center,
-      side: mainSide,
-      angle: -0.24,
-      radius: 30,
-      color: const Color(0xFFFFA77E).withValues(alpha: 0.54),
-    );
-  }
-
-  void _drawRotatedRoundedSquare(
-    Canvas canvas,
-    Offset center, {
-    required double side,
-    required double angle,
-    required double radius,
-    required Color color,
-  }) {
-    final rect = Rect.fromCenter(
-      center: Offset.zero,
-      width: side,
-      height: side,
-    );
-    canvas
-      ..save()
-      ..translate(center.dx, center.dy)
-      ..rotate(angle)
-      ..drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(radius)),
-        Paint()..color = color,
-      )
-      ..restore();
-  }
-
-  @override
-  bool shouldRepaint(_HeroArtworkBackdropPainter oldDelegate) {
-    return false;
   }
 }
 

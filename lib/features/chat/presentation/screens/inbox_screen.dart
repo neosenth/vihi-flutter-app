@@ -176,11 +176,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ),
         title: Text(
           context.l10n.inbox,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: context.appTypography.topBarTitle,
         ),
         centerTitle: true,
       ),
@@ -354,14 +350,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              context.l10n.inbox,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(context.l10n.inbox, style: context.appTypography.topBarTitle),
             if (totalUnread > 0) ...[
               const SizedBox(width: 8),
               Container(

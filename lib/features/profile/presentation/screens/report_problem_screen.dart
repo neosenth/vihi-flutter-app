@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/device/app_device_metadata.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../interaction/presentation/screens/report_submitted_screen.dart';
@@ -199,11 +200,8 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.reportProblem,
-          style: TextStyle(
-            color: Color(0xFF494D4F),
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            height: 1.5,
+          style: context.appTypography.topBarTitle.copyWith(
+            color: const Color(0xFF494D4F),
           ),
         ),
       ),

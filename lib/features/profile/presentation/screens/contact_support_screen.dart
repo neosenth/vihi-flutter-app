@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -33,11 +34,8 @@ class ContactSupportScreen extends StatelessWidget {
         centerTitle: true,
         title: Text(
           context.l10n.helpSupport,
-          style: TextStyle(
-            color: Color(0xFF494D4F),
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-            height: 1.5,
+          style: context.appTypography.topBarTitle.copyWith(
+            color: const Color(0xFF494D4F),
           ),
         ),
       ),

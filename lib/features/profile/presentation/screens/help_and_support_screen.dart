@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
@@ -47,11 +48,8 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
         ),
         title: Text(
           l10n.helpSupport,
-          style: const TextStyle(
+          style: context.appTypography.topBarTitle.copyWith(
             color: _HelpSupportColors.title,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-            height: 1.5,
           ),
         ),
         centerTitle: true,

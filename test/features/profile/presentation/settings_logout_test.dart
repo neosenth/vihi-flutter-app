@@ -96,6 +96,26 @@ void main() {
     logoutCompleter.complete();
   });
 
+  testWidgets('preferences link privacy before notification', (tester) async {
+    final logoutCompleter = Completer<void>();
+    final notifier = _FakeSessionTeardownNotifier(logoutCompleter);
+
+    await tester.pumpWidget(_buildHarness(notifier));
+    await tester.pump();
+
+    expect(find.text('Privacy'), findsOneWidget);
+    expect(find.text('Notification'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Privacy')).dy,
+      lessThan(tester.getTopLeft(find.text('Notification')).dy),
+    );
+    expect(find.text('Notification Settings'), findsNothing);
+    expect(find.text('Notifications'), findsNothing);
+    expect(find.text('Show Activity Status'), findsNothing);
+
+    logoutCompleter.complete();
+  });
+
   testWidgets(
     'logout dialog blocks dismissal and disables actions on confirm',
     (tester) async {

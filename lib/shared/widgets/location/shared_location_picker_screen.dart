@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import '../../../app.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/constants/app_typography.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
 import '../../../core/services/image_compression_service.dart';
@@ -1296,10 +1297,8 @@ class _SharedLocationPickerScreenState
         ),
         title: Text(
           widget.args.title,
-          style: const TextStyle(
+          style: context.appTypography.topBarTitle.copyWith(
             color: Colors.black,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
           ),
         ),
         centerTitle: true,

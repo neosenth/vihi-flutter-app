@@ -151,12 +151,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.changeUsername,
-          style: TextStyle(
-            fontFamily: context.appFontScheme.headingFontFamily,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
+          style: context.appTypography.topBarTitle,
         ),
       ),
       body: SafeArea(

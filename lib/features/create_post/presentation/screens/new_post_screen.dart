@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/l10n/localized_text_value.dart';
@@ -1501,10 +1502,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ),
           title: Text(
             _screenTitle(l10n),
-            style: const TextStyle(
+            style: context.appTypography.topBarTitle.copyWith(
               color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
             ),
           ),
           centerTitle: true,

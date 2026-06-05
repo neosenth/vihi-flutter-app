@@ -140,6 +140,7 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
   final TextStyle h4;
   final TextStyle h5;
   final TextStyle h6;
+  final TextStyle topBarTitle;
   final TextStyle bodyLarge;
   final TextStyle bodyMedium;
   final TextStyle bodySmall;
@@ -158,6 +159,7 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
     required this.h4,
     required this.h5,
     required this.h6,
+    required this.topBarTitle,
     required this.bodyLarge,
     required this.bodyMedium,
     required this.bodySmall,
@@ -244,6 +246,13 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
         height: 1.5,
         letterSpacing: 0.1,
       ),
+      topBarTitle: TextStyle(
+        fontFamily: fontScheme.bodyFontFamily,
+        fontFamilyFallback: fontScheme.fontFamilyFallback,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
       bodyLarge: bodyStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
@@ -315,6 +324,7 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
     TextStyle? h4,
     TextStyle? h5,
     TextStyle? h6,
+    TextStyle? topBarTitle,
     TextStyle? bodyLarge,
     TextStyle? bodyMedium,
     TextStyle? bodySmall,
@@ -333,6 +343,7 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
       h4: h4 ?? this.h4,
       h5: h5 ?? this.h5,
       h6: h6 ?? this.h6,
+      topBarTitle: topBarTitle ?? this.topBarTitle,
       bodyLarge: bodyLarge ?? this.bodyLarge,
       bodyMedium: bodyMedium ?? this.bodyMedium,
       bodySmall: bodySmall ?? this.bodySmall,
@@ -356,6 +367,8 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
       h4: TextStyle.lerp(h4, other.h4, t) ?? h4,
       h5: TextStyle.lerp(h5, other.h5, t) ?? h5,
       h6: TextStyle.lerp(h6, other.h6, t) ?? h6,
+      topBarTitle:
+          TextStyle.lerp(topBarTitle, other.topBarTitle, t) ?? topBarTitle,
       bodyLarge: TextStyle.lerp(bodyLarge, other.bodyLarge, t) ?? bodyLarge,
       bodyMedium: TextStyle.lerp(bodyMedium, other.bodyMedium, t) ?? bodyMedium,
       bodySmall: TextStyle.lerp(bodySmall, other.bodySmall, t) ?? bodySmall,

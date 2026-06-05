@@ -99,12 +99,19 @@ class AppTheme {
         onSurface: AppColors.textPrimary,
         onError: AppColors.textOnPrimary,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: true,
-        iconTheme: IconThemeData(color: AppColors.iconPrimary),
+        leadingWidth: AppSpacing.topBarSideWidth,
+        toolbarHeight: AppSpacing.topBarHeight,
+        titleSpacing: AppSpacing.topBarTitleSpacing,
+        actionsPadding: const EdgeInsetsDirectional.only(
+          end: AppSpacing.topBarActionEndPadding,
+        ),
+        iconTheme: const IconThemeData(color: AppColors.iconPrimary),
+        titleTextStyle: typography.topBarTitle,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style:

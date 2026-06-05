@@ -72,25 +72,19 @@ class QuoteHistoryScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
-        leadingWidth: 48,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: IconButton(
-            icon: const Icon(
-              Iconsax.arrow_left_2_copy,
-              color: Colors.black,
-              size: 22,
-            ),
-            onPressed: () => context.pop(),
+        leading: IconButton(
+          icon: const Icon(
+            Iconsax.arrow_left_2_copy,
+            color: Colors.black,
+            size: 22,
           ),
+          onPressed: () => context.pop(),
         ),
         centerTitle: true,
         title: Text(
           context.l10n.quoteHistory,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF303030),
+          style: context.appTypography.topBarTitle.copyWith(
+            color: const Color(0xFF303030),
           ),
         ),
         actions: [

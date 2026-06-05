@@ -228,12 +228,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.editProfile,
-          style: TextStyle(
-            fontFamily: context.appFontScheme.headingFontFamily,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
+          style: context.appTypography.topBarTitle,
         ),
       ),
       body: userAsync.when(

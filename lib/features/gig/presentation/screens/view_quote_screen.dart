@@ -69,9 +69,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
             centerTitle: true,
             title: Text(
               context.l10n.viewQuoteTitle,
-              style: context.appTypography.h6.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: context.appTypography.topBarTitle,
             ),
           ),
           bottomNavigationBar: view == null
