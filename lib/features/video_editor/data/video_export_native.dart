@@ -18,6 +18,8 @@ import 'native_export_config.dart';
 const String _kVideoExportChannel = 'com.neosenth.vihi/video_export';
 const String _kVideoExportProgressChannel =
     'com.neosenth.vihi/video_export_progress';
+const String _kVideoThumbnailEventsChannel =
+    'com.neosenth.vihi/video_thumbnail_events';
 
 /// Keys for export argument and result maps.
 const String _kVideoPath = 'videoPath';
@@ -125,11 +127,49 @@ class NativeMediaInspection {
   }
 }
 
+class NativeThumbnailExtractionEvent {
+  const NativeThumbnailExtractionEvent({
+    required this.requestId,
+    this.index,
+    this.path,
+    this.outputPath,
+    this.error,
+    this.done = false,
+  });
+
+  final String requestId;
+  final int? index;
+  final String? path;
+  final String? outputPath;
+  final String? error;
+  final bool done;
+
+  static NativeThumbnailExtractionEvent? fromEvent(dynamic raw) {
+    if (raw is! Map) return null;
+    final map = Map<String, dynamic>.from(raw);
+    if (map['type'] != 'thumbnail') return null;
+    final requestId = map['requestId']?.toString() ?? '';
+    if (requestId.isEmpty) return null;
+    final index = map['index'] is num ? (map['index'] as num).toInt() : null;
+    return NativeThumbnailExtractionEvent(
+      requestId: requestId,
+      index: index,
+      path: map[_kPath]?.toString(),
+      outputPath: map[_kOutputPath]?.toString(),
+      error: map[_kError]?.toString(),
+      done: map['done'] == true,
+    );
+  }
+}
+
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
 class VideoExportNative {
   static const _methodChannel = MethodChannel(_kVideoExportChannel);
   static const _eventChannel = EventChannel(_kVideoExportProgressChannel);
+  static const _thumbnailEventChannel = EventChannel(
+    _kVideoThumbnailEventsChannel,
+  );
 
   /// Max wall-clock time for a single export attempt (long videos).
   static const Duration _exportTimeout = Duration(minutes: 10);
@@ -182,6 +222,10 @@ class VideoExportNative {
           return 'Export was cancelled.';
         case 'E_MULTI_SEGMENT':
           return 'Export with multiple clips is not available yet on this build.';
+        case 'E_FFMPEG':
+          return 'Fallback export failed. Try trimming the video or muting one audio source.';
+        case 'E_FFMPEG_SIZE':
+          return 'Export is too large. Try shortening the video.';
       }
     }
     final lower = nativeError.toLowerCase();
@@ -236,6 +280,12 @@ class VideoExportNative {
     if (lower.contains('multi-segment') ||
         lower.contains('multiple segments')) {
       return 'Export with multiple clips is not available yet on this build.';
+    }
+    if (lower.contains('fallback export') || lower.contains('ffmpeg')) {
+      return 'Fallback export failed. Try trimming the video or muting one audio source.';
+    }
+    if (lower.contains('output exceeded')) {
+      return 'Export is too large. Try shortening the video.';
     }
     return 'Export failed. Please try again.';
   }
@@ -979,7 +1029,8 @@ class VideoExportNative {
         return name.startsWith('video_editor_export_') &&
             (lower.endsWith('.mp4') ||
                 lower.endsWith('.mov') ||
-                lower.endsWith('.m4v'));
+                lower.endsWith('.m4v') ||
+                lower.endsWith('.webm'));
       });
       final cutoff = DateTime.now().subtract(maxAge);
       var deleted = 0;
@@ -1235,6 +1286,96 @@ class VideoExportNative {
       return [];
     } catch (_) {
       return [];
+    }
+  }
+
+  static Stream<NativeThumbnailExtractionEvent> streamExtractThumbnails({
+    required String videoPath,
+    required List<Map<String, dynamic>> requests,
+    String? requestId,
+  }) async* {
+    if (kIsWeb || requests.isEmpty) return;
+    final id =
+        requestId ?? DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    final allowedRoots = await _allowedMediaInputRoots();
+    final safeVideoPath = await _validateMediaInputPath(
+      videoPath,
+      allowedRoots: allowedRoots,
+      allowedExtensions: _kAllowedVideoExtensions,
+    );
+    if (safeVideoPath == null) return;
+
+    final safeRequests = <Map<String, dynamic>>[];
+    for (final request in requests) {
+      final rawOutputPath = request['outputPath']?.toString() ?? '';
+      final safeOutputPath = await _validateMediaOutputPath(
+        rawOutputPath,
+        allowedRoots: allowedRoots,
+        allowedExtensions: _kAllowedThumbnailExtensions,
+      );
+      if (safeOutputPath == null) continue;
+      final index = request['index'];
+      final timeMs = request['timeMs'];
+      final quality = request['quality'];
+      final maxWidth = request['maxWidth'];
+      final maxHeight = request['maxHeight'];
+      safeRequests.add(<String, dynamic>{
+        'index': index is num ? index.round() : safeRequests.length,
+        'outputPath': safeOutputPath,
+        'timeMs': timeMs is num ? timeMs.round() : 0,
+        'quality': quality is num ? quality.clamp(1, 100).round() : 75,
+        'maxWidth': maxWidth is num && maxWidth > 0 ? maxWidth.round() : 0,
+        'maxHeight': maxHeight is num && maxHeight > 0 ? maxHeight.round() : 0,
+      });
+    }
+    if (safeRequests.isEmpty) return;
+
+    var sawTerminalEvent = false;
+    final controller = StreamController<NativeThumbnailExtractionEvent>();
+    late final StreamSubscription<dynamic> subscription;
+    subscription = _thumbnailEventChannel.receiveBroadcastStream().listen(
+      (dynamic raw) {
+        final event = NativeThumbnailExtractionEvent.fromEvent(raw);
+        if (event == null || event.requestId != id) return;
+        if (event.done) sawTerminalEvent = true;
+        controller.add(event);
+        if (event.done) {
+          unawaited(controller.close());
+        }
+      },
+      onError: controller.addError,
+      onDone: controller.close,
+    );
+
+    try {
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'streamExtractThumbnails',
+        <String, dynamic>{
+          _kVideoPath: safeVideoPath,
+          'requestId': id,
+          'requests': safeRequests,
+        },
+      );
+      final map = result != null ? Map<String, dynamic>.from(result) : null;
+      if (map == null || map[_kError] != null || map[_kStarted] != true) {
+        await controller.close();
+      }
+
+      await for (final event in controller.stream) {
+        yield event;
+        if (event.done) break;
+      }
+    } on PlatformException {
+      await controller.close();
+    } finally {
+      await subscription.cancel();
+      if (!sawTerminalEvent) {
+        try {
+          await _methodChannel.invokeMethod('cancelThumbnailExtraction', {
+            'requestId': id,
+          });
+        } catch (_) {}
+      }
     }
   }
 }

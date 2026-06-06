@@ -37,6 +37,108 @@ private const val TARGET_WIDTH = 1080
 private const val TARGET_HEIGHT = 1920
 private const val JPEG_QUALITY = 90
 
+private data class ThumbnailSize(val width: Int, val height: Int)
+
+private fun isThumbnailColorAdjustmentNoOp(
+    filterMatrix: List<Float>?,
+    brightness: Float,
+    contrast: Float
+): Boolean {
+    return filterMatrix == null &&
+        kotlin.math.abs(brightness) <= 0.0001f &&
+        kotlin.math.abs(contrast - 1f) <= 0.0001f
+}
+
+private fun fitThumbnailSize(
+    sourceWidth: Int,
+    sourceHeight: Int,
+    maxWidth: Int,
+    maxHeight: Int,
+    fallbackMaxWidth: Int = TARGET_WIDTH,
+    fallbackMaxHeight: Int = TARGET_HEIGHT
+): ThumbnailSize {
+    val srcW = sourceWidth.coerceAtLeast(1)
+    val srcH = sourceHeight.coerceAtLeast(1)
+    val boundW = if (maxWidth > 0) maxWidth else fallbackMaxWidth
+    val boundH = if (maxHeight > 0) maxHeight else fallbackMaxHeight
+    val scale = when {
+        maxWidth > 0 && maxHeight > 0 -> minOf(
+            maxWidth.toFloat() / srcW.toFloat(),
+            maxHeight.toFloat() / srcH.toFloat()
+        )
+        maxWidth > 0 -> maxWidth.toFloat() / srcW.toFloat()
+        maxHeight > 0 -> maxHeight.toFloat() / srcH.toFloat()
+        else -> minOf(
+            fallbackMaxWidth.toFloat() / srcW.toFloat(),
+            fallbackMaxHeight.toFloat() / srcH.toFloat()
+        ).coerceAtMost(1f)
+    }
+    return ThumbnailSize(
+        width = (srcW * scale).toInt().coerceIn(1, boundW.coerceAtLeast(1)),
+        height = (srcH * scale).toInt().coerceIn(1, boundH.coerceAtLeast(1))
+    )
+}
+
+private fun retrieverVideoSize(retriever: MediaMetadataRetriever): ThumbnailSize? {
+    val width = retriever
+        .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+        ?.toIntOrNull()
+        ?: return null
+    val height = retriever
+        .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+        ?.toIntOrNull()
+        ?: return null
+    val rotation = retriever
+        .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+        ?.toIntOrNull()
+        ?: 0
+    return if (rotation == 90 || rotation == 270) {
+        ThumbnailSize(height.coerceAtLeast(1), width.coerceAtLeast(1))
+    } else {
+        ThumbnailSize(width.coerceAtLeast(1), height.coerceAtLeast(1))
+    }
+}
+
+private fun scaledBitmapForThumbnail(
+    frame: Bitmap,
+    maxWidth: Int,
+    maxHeight: Int
+): Bitmap {
+    val target = fitThumbnailSize(
+        sourceWidth = frame.width,
+        sourceHeight = frame.height,
+        maxWidth = maxWidth,
+        maxHeight = maxHeight,
+        fallbackMaxWidth = frame.width,
+        fallbackMaxHeight = frame.height
+    )
+    return if (target.width != frame.width || target.height != frame.height) {
+        Bitmap.createScaledBitmap(frame, target.width, target.height, true)
+    } else {
+        frame
+    }
+}
+
+private fun writeThumbnailBitmap(
+    frame: Bitmap,
+    outputPath: String,
+    quality: Int,
+    maxWidth: Int,
+    maxHeight: Int
+) {
+    val scaledBitmap = scaledBitmapForThumbnail(frame, maxWidth, maxHeight)
+    try {
+        FileOutputStream(outputPath).use { fos ->
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, fos)
+        }
+    } finally {
+        if (scaledBitmap !== frame) {
+            scaledBitmap.recycle()
+        }
+        frame.recycle()
+    }
+}
+
 @OptIn(UnstableApi::class)
 private fun buildFrameEffects(
     targetWidth: Int,
@@ -343,13 +445,46 @@ internal fun extractThumbnail(
     try {
         val file = File(videoPath)
         if (!file.exists()) return null
+        if (isThumbnailColorAdjustmentNoOp(filterMatrix, brightness, contrast)) {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(videoPath)
+                val frame = retriever.getFrameAtTime(
+                    timeMs.toLong().coerceAtLeast(0L) * 1000L,
+                    MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                ) ?: return null
+                writeThumbnailBitmap(
+                    frame = frame,
+                    outputPath = outputPath,
+                    quality = quality,
+                    maxWidth = maxWidth,
+                    maxHeight = maxHeight
+                )
+                return outputPath
+            } finally {
+                try { retriever.release() } catch (_: Throwable) {}
+            }
+        }
         val appContext = AppContextHolder.appContext
         if (appContext == null) {
             Log.e(TAG, "Frame extractor context not initialized")
             return null
         }
-        val thumbTargetW = if (maxWidth > 0) maxWidth else TARGET_WIDTH
-        val thumbTargetH = if (maxHeight > 0) maxHeight else TARGET_HEIGHT
+        val sourceSize = runCatching {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(videoPath)
+                retrieverVideoSize(retriever)
+            } finally {
+                try { retriever.release() } catch (_: Throwable) {}
+            }
+        }.getOrNull()
+        val renderTarget = fitThumbnailSize(
+            sourceWidth = sourceSize?.width ?: TARGET_WIDTH,
+            sourceHeight = sourceSize?.height ?: TARGET_HEIGHT,
+            maxWidth = maxWidth,
+            maxHeight = maxHeight
+        )
         val tempRendered = File(
             appContext.cacheDir,
             "thumb_extract_${SystemClock.elapsedRealtimeNanos()}.mp4"
@@ -358,8 +493,8 @@ internal fun extractThumbnail(
             videoPath = videoPath,
             timeMs = timeMs,
             tempOutPath = tempRendered.absolutePath,
-            targetWidth = thumbTargetW,
-            targetHeight = thumbTargetH,
+            targetWidth = renderTarget.width,
+            targetHeight = renderTarget.height,
             overlayPath = null,
             filterMatrix = filterMatrix,
             brightness = brightness,
@@ -374,48 +509,16 @@ internal fun extractThumbnail(
         val frame = retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
         retriever.release()
         tempRendered.delete()
-        
+
         if (frame == null) return null
 
-        val originalWidth = frame.width
-        val originalHeight = frame.height
-        var newWidth = originalWidth
-        var newHeight = originalHeight
-
-        if (maxHeight > 0 && maxWidth > 0) {
-            // Scale to fit within box
-            val ratio = kotlin.math.min(maxWidth.toFloat() / originalWidth, maxHeight.toFloat() / originalHeight)
-            newWidth = (originalWidth * ratio).toInt()
-            newHeight = (originalHeight * ratio).toInt()
-        } else if (maxHeight > 0) {
-            val ratio = maxHeight.toFloat() / originalHeight
-            newWidth = (originalWidth * ratio).toInt()
-            newHeight = maxHeight
-        } else if (maxWidth > 0) {
-            val ratio = maxWidth.toFloat() / originalWidth
-            newWidth = maxWidth
-            newHeight = (originalHeight * ratio).toInt()
-        }
-
-        val scaledBitmap = if (newWidth != originalWidth || newHeight != originalHeight) {
-            Bitmap.createScaledBitmap(frame, newWidth, newHeight, true)
-        } else {
-            frame
-        }
-        
-        if (scaledBitmap != frame) {
-            frame.recycle()
-        }
-
-        FileOutputStream(outputPath).use { fos ->
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, fos)
-        }
-        
-        if (scaledBitmap != frame) {
-            scaledBitmap.recycle()
-        } else {
-            frame.recycle()
-        }
+        writeThumbnailBitmap(
+            frame = frame,
+            outputPath = outputPath,
+            quality = quality,
+            maxWidth = maxWidth,
+            maxHeight = maxHeight
+        )
 
         return outputPath
     } catch (e: Exception) {
@@ -437,6 +540,25 @@ internal fun batchExtractThumbnails(
     videoPath: String,
     requests: List<Map<String, Any?>>,
 ): List<String> {
+    return streamExtractThumbnails(
+        videoPath = videoPath,
+        requestId = "",
+        requests = requests,
+        isCancelled = { false },
+        onThumbnail = null
+    )
+}
+
+/**
+ * Extract thumbnails and optionally emit each generated path immediately.
+ */
+internal fun streamExtractThumbnails(
+    videoPath: String,
+    requestId: String,
+    requests: List<Map<String, Any?>>,
+    isCancelled: () -> Boolean,
+    onThumbnail: ((Map<String, Any?>) -> Unit)?,
+): List<String> {
     val results = mutableListOf<String>()
     val file = File(videoPath)
     if (!file.exists()) return results
@@ -452,7 +574,9 @@ internal fun batchExtractThumbnails(
 
     try {
         for (req in requests) {
+            if (isCancelled()) break
             val outputPath = req["outputPath"] as? String ?: continue
+            val index = (req["index"] as? Number)?.toInt()
             val timeMs = ((req["timeMs"] as? Number)?.toLong() ?: 0L).coerceAtLeast(0L)
             val quality = ((req["quality"] as? Number)?.toInt() ?: 75).coerceIn(1, 100)
             val maxWidth = (req["maxWidth"] as? Number)?.toInt() ?: 0
@@ -464,41 +588,24 @@ internal fun batchExtractThumbnails(
                     MediaMetadataRetriever.OPTION_CLOSEST_SYNC
                 ) ?: continue
 
-                val originalWidth = frame.width
-                val originalHeight = frame.height
-                var newWidth = originalWidth
-                var newHeight = originalHeight
-
-                if (maxHeight > 0 && maxWidth > 0) {
-                    val ratio = kotlin.math.min(
-                        maxWidth.toFloat() / originalWidth,
-                        maxHeight.toFloat() / originalHeight
-                    )
-                    newWidth = (originalWidth * ratio).toInt().coerceAtLeast(1)
-                    newHeight = (originalHeight * ratio).toInt().coerceAtLeast(1)
-                } else if (maxHeight > 0) {
-                    val ratio = maxHeight.toFloat() / originalHeight
-                    newWidth = (originalWidth * ratio).toInt().coerceAtLeast(1)
-                    newHeight = maxHeight
-                } else if (maxWidth > 0) {
-                    val ratio = maxWidth.toFloat() / originalWidth
-                    newWidth = maxWidth
-                    newHeight = (originalHeight * ratio).toInt().coerceAtLeast(1)
-                }
-
-                val scaledBitmap = if (newWidth != originalWidth || newHeight != originalHeight) {
-                    Bitmap.createScaledBitmap(frame, newWidth, newHeight, true)
-                } else {
-                    frame
-                }
-
-                FileOutputStream(outputPath).use { fos ->
-                    scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, fos)
-                }
+                writeThumbnailBitmap(
+                    frame = frame,
+                    outputPath = outputPath,
+                    quality = quality,
+                    maxWidth = maxWidth,
+                    maxHeight = maxHeight
+                )
                 results.add(outputPath)
-
-                if (scaledBitmap !== frame) scaledBitmap.recycle()
-                frame.recycle()
+                if (onThumbnail != null) {
+                    val event = mutableMapOf<String, Any?>(
+                        "type" to "thumbnail",
+                        "requestId" to requestId,
+                        "path" to outputPath,
+                        "outputPath" to outputPath
+                    )
+                    if (index != null) event["index"] = index
+                    onThumbnail(event)
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "batchExtractThumbnails: failed frame at ${timeMs}ms", e)
                 try { File(outputPath).delete() } catch (_: Exception) {}

@@ -11,6 +11,36 @@ import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_composition.dart';
 
+@visibleForTesting
+const int videoEditorTimelineThumbnailCacheVersion = 2;
+
+@visibleForTesting
+int videoEditorTimelineThumbnailTargetPixels(
+  double logicalExtent,
+  double devicePixelRatio, {
+  int minPixels = 96,
+  int maxPixels = 320,
+}) {
+  final safeExtent = logicalExtent.isFinite && logicalExtent > 0
+      ? logicalExtent
+      : 1.0;
+  final safeRatio = devicePixelRatio.isFinite && devicePixelRatio > 0
+      ? devicePixelRatio
+      : 2.0;
+  return (safeExtent * safeRatio).ceil().clamp(minPixels, maxPixels).toInt();
+}
+
+@visibleForTesting
+String videoEditorTimelineThumbnailFileName({
+  required String videoHash,
+  required int localTimeMs,
+  required int targetWidth,
+  required int targetHeight,
+}) {
+  return 'thumb_v${videoEditorTimelineThumbnailCacheVersion}_'
+      '${videoHash}_${localTimeMs}ms_${targetWidth}x$targetHeight.jpg';
+}
+
 /// Timeline: horizontally scrollable track (thumbnails), fixed center playhead, "+ Add audio/text", hint.
 /// Secondary rows (text overlays, audio tracks) appear below the main track and scroll vertically.
 class VideoEditorTimeline extends StatefulWidget {
@@ -75,6 +105,24 @@ class VideoEditorTimeline extends StatefulWidget {
   State<VideoEditorTimeline> createState() => _VideoEditorTimelineState();
 }
 
+class _TimelineThumbnailRequest {
+  const _TimelineThumbnailRequest({
+    required this.index,
+    required this.videoPath,
+    required this.localTimeMs,
+    required this.outputPath,
+    required this.targetWidth,
+    required this.targetHeight,
+  });
+
+  final int index;
+  final String videoPath;
+  final int localTimeMs;
+  final String outputPath;
+  final int targetWidth;
+  final int targetHeight;
+}
+
 class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
   static const double _trackHeight = 44.0;
   static const double _secondaryTrackHeight = 32.0;
@@ -91,7 +139,6 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
   /// Debounce delay so we don't regenerate on every frame while user drags trim.
   static const Duration _debounceDuration = Duration(milliseconds: 400);
-  static const int _maxConcurrentThumbnailExtractions = 4;
 
   /// Dynamic thumb count based on duration and interval.
   int get _thumbCount {
@@ -135,6 +182,12 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
   double get _totalStripWidth =>
       _totalDuration.inMilliseconds * _pixelsPerSecond / 1000;
+
+  double get _thumbnailDevicePixelRatio {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return 2.0;
+    return views.first.devicePixelRatio;
+  }
 
   @override
   void initState() {
@@ -237,6 +290,16 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
     }
     final id = ++_generationId;
     final count = _thumbCount;
+    final thumbWidth = count > 0 ? _totalStripWidth / count : _totalStripWidth;
+    final devicePixelRatio = _thumbnailDevicePixelRatio;
+    final targetWidth = videoEditorTimelineThumbnailTargetPixels(
+      thumbWidth,
+      devicePixelRatio,
+    );
+    final targetHeight = videoEditorTimelineThumbnailTargetPixels(
+      _trackHeight,
+      devicePixelRatio,
+    );
     setState(() {
       _thumbPaths = List.filled(count, null);
       _thumbLoading = true;
@@ -246,10 +309,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       final outDir = '${dir.path}/video_editor_thumbs';
       await Directory(outDir).create(recursive: true);
 
-      final pendingItems =
-          <
-            ({int index, String videoPath, int localTimeMs, String outputPath})
-          >[];
+      final pendingItems = <_TimelineThumbnailRequest>[];
       final cachedPaths = List<String?>.filled(count, null);
       var allCached = true;
 
@@ -274,7 +334,8 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         }
 
         final videoHash = videoPath.hashCode.toUnsigned(32).toRadixString(16);
-        final thumbFile = '$outDir/thumb_${videoHash}_${localTimeMs}ms.jpg';
+        final thumbFile =
+            '$outDir/${videoEditorTimelineThumbnailFileName(videoHash: videoHash, localTimeMs: localTimeMs, targetWidth: targetWidth, targetHeight: targetHeight)}';
 
         if (File(thumbFile).existsSync()) {
           cachedPaths[index] = thumbFile;
@@ -282,12 +343,16 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         }
 
         allCached = false;
-        pendingItems.add((
-          index: index,
-          videoPath: videoPath,
-          localTimeMs: localTimeMs,
-          outputPath: thumbFile,
-        ));
+        pendingItems.add(
+          _TimelineThumbnailRequest(
+            index: index,
+            videoPath: videoPath,
+            localTimeMs: localTimeMs,
+            outputPath: thumbFile,
+            targetWidth: targetWidth,
+            targetHeight: targetHeight,
+          ),
+        );
       }
 
       // Apply cached results immediately
@@ -328,45 +393,91 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
   Future<void> _generatePendingThumbnails(
     int generationId,
-    List<({int index, String videoPath, int localTimeMs, String outputPath})>
-    items,
+    List<_TimelineThumbnailRequest> items,
   ) async {
     if (items.isEmpty) return;
-    var nextIndex = 0;
-    final workerCount = items.length < _maxConcurrentThumbnailExtractions
-        ? items.length
-        : _maxConcurrentThumbnailExtractions;
-
-    Future<void> worker() async {
-      while (true) {
-        if (generationId != _generationId || !mounted) return;
-        final current = nextIndex++;
-        if (current >= items.length) return;
-        final item = items[current];
-        final path = await VideoExportNative.extractThumbnail(
-          videoPath: item.videoPath,
-          outputPath: item.outputPath,
-          timeMs: item.localTimeMs,
-          quality: 70,
-          maxHeight: 128,
-          maxWidth: 0,
-        );
-        if (generationId != _generationId || !mounted) return;
-        if (path == null || path.isEmpty || item.index >= _thumbPaths.length) {
-          continue;
-        }
-        final file = File(path);
-        final isUsable = file.existsSync() && file.lengthSync() > 0;
-        if (!isUsable) continue;
-        setState(() {
-          if (item.index < _thumbPaths.length) {
-            _thumbPaths[item.index] = path;
-          }
-        });
-      }
+    final grouped = <String, List<_TimelineThumbnailRequest>>{};
+    for (final item in items) {
+      grouped.putIfAbsent(item.videoPath, () => []).add(item);
     }
 
-    await Future.wait(List.generate(workerCount, (_) => worker()));
+    for (final entry in grouped.entries) {
+      if (generationId != _generationId || !mounted) return;
+      final groupItems = entry.value;
+      var anyApplied = false;
+      final itemsByIndex = <int, _TimelineThumbnailRequest>{
+        for (final item in groupItems) item.index: item,
+      };
+      final requests = groupItems
+          .map(
+            (item) => <String, dynamic>{
+              'index': item.index,
+              'outputPath': item.outputPath,
+              'timeMs': item.localTimeMs,
+              'quality': 82,
+              'maxWidth': item.targetWidth,
+              'maxHeight': item.targetHeight,
+            },
+          )
+          .toList(growable: false);
+
+      try {
+        await for (final event in VideoExportNative.streamExtractThumbnails(
+          videoPath: entry.key,
+          requests: requests,
+        )) {
+          if (generationId != _generationId || !mounted) return;
+          if (event.done) break;
+          final index = event.index;
+          if (index == null) continue;
+          final item = itemsByIndex[index];
+          if (item == null) continue;
+          final path = event.path ?? event.outputPath;
+          if (_applyGeneratedThumbnail(generationId, item, path)) {
+            anyApplied = true;
+          }
+        }
+      } catch (_) {
+        anyApplied = false;
+      }
+
+      if (anyApplied) continue;
+
+      final paths = await VideoExportNative.batchExtractThumbnails(
+        videoPath: entry.key,
+        requests: requests,
+      );
+      if (generationId != _generationId || !mounted) return;
+      final returnedPaths = paths.toSet();
+      for (final item in groupItems) {
+        final path =
+            returnedPaths.contains(item.outputPath) ||
+                File(item.outputPath).existsSync()
+            ? item.outputPath
+            : null;
+        _applyGeneratedThumbnail(generationId, item, path);
+      }
+    }
+  }
+
+  bool _applyGeneratedThumbnail(
+    int generationId,
+    _TimelineThumbnailRequest item,
+    String? path,
+  ) {
+    if (generationId != _generationId || !mounted) return false;
+    if (path == null || path.isEmpty || item.index >= _thumbPaths.length) {
+      return false;
+    }
+    final file = File(path);
+    final isUsable = file.existsSync() && file.lengthSync() > 0;
+    if (!isUsable) return false;
+    setState(() {
+      if (item.index < _thumbPaths.length) {
+        _thumbPaths[item.index] = path;
+      }
+    });
+    return true;
   }
 
   double _durationToFraction(Duration d) {
@@ -963,6 +1074,15 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
     }
 
     final count = _thumbCount;
+    final devicePixelRatio = _thumbnailDevicePixelRatio;
+    final cacheWidth = videoEditorTimelineThumbnailTargetPixels(
+      thumbWidth,
+      devicePixelRatio,
+    );
+    final cacheHeight = videoEditorTimelineThumbnailTargetPixels(
+      _trackHeight,
+      devicePixelRatio,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox(
@@ -981,7 +1101,10 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                       fit: BoxFit.cover,
                       width: thumbWidth,
                       height: _trackHeight,
-                      cacheWidth: (thumbWidth * 2).toInt(),
+                      cacheWidth: cacheWidth,
+                      cacheHeight: cacheHeight,
+                      filterQuality: FilterQuality.medium,
+                      gaplessPlayback: true,
                     )
                   : Container(
                       color: const Color(0xFF1A1A1A),

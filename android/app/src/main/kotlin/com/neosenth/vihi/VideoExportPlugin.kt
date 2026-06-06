@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 import io.flutter.plugin.common.BinaryMessenger
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -139,8 +140,19 @@ class VideoExportPlugin(
             }
         })
     }
+    private val thumbnailEventChannel = EventChannel(messenger, "com.neosenth.vihi/video_thumbnail_events").apply {
+        setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                thumbnailEventSink = events
+            }
+            override fun onCancel(arguments: Any?) {
+                thumbnailEventSink = null
+            }
+        })
+    }
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val thumbnailCancellation = ConcurrentHashMap<String, AtomicBoolean>()
 
     private val mediaProcessingWakeLockCount = AtomicInteger(0)
     private val stopMediaProcessingServiceRunnable = Runnable {
@@ -204,6 +216,9 @@ class VideoExportPlugin(
     }
     @Volatile
     var progressSink: EventChannel.EventSink? = null
+        private set
+    @Volatile
+    var thumbnailEventSink: EventChannel.EventSink? = null
         private set
     @Volatile
     private var currentSessionId: String? = null
@@ -536,6 +551,63 @@ class VideoExportPlugin(
                         }
                     }
                 }
+            }
+            "streamExtractThumbnails" -> {
+                val videoPath = call.argument<String>("videoPath") ?: run {
+                    result.success(mapOf("error" to "videoPath required"))
+                    return
+                }
+                val requestId = call.argument<String>("requestId") ?: java.util.UUID.randomUUID().toString()
+                val requests = call.argument<List<Map<String, Any?>>>("requests") ?: run {
+                    result.success(mapOf("error" to "requests required"))
+                    return
+                }
+                val token = AtomicBoolean(false)
+                thumbnailCancellation[requestId] = token
+                result.success(mapOf("started" to true, "requestId" to requestId))
+                executor.execute {
+                    try {
+                        streamExtractThumbnails(
+                            videoPath = videoPath,
+                            requestId = requestId,
+                            requests = requests,
+                            isCancelled = { token.get() },
+                            onThumbnail = { event ->
+                                mainHandler.post {
+                                    thumbnailEventSink?.success(event)
+                                }
+                            }
+                        )
+                    } catch (e: Exception) {
+                        mainHandler.post {
+                            thumbnailEventSink?.success(
+                                mapOf(
+                                    "type" to "thumbnail",
+                                    "requestId" to requestId,
+                                    "error" to (e.message ?: "Streaming thumbnail extraction failed")
+                                )
+                            )
+                        }
+                    } finally {
+                        thumbnailCancellation.remove(requestId)
+                        mainHandler.post {
+                            thumbnailEventSink?.success(
+                                mapOf(
+                                    "type" to "thumbnail",
+                                    "requestId" to requestId,
+                                    "done" to true
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+            "cancelThumbnailExtraction" -> {
+                val requestId = call.argument<String>("requestId")
+                if (!requestId.isNullOrEmpty()) {
+                    thumbnailCancellation[requestId]?.set(true)
+                }
+                result.success(true)
             }
             else -> result.notImplemented()
         }

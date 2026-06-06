@@ -672,6 +672,9 @@ private enum ExportOutcome {
 final class VideoExportPlugin: NSObject {
   private let exportQueue = DispatchQueue(label: "com.neosenth.vihi.video_export")
   private var eventSink: FlutterEventSink?
+  private var thumbnailEventSink: FlutterEventSink?
+  private var cancelledThumbnailRequests = Set<String>()
+  private let thumbnailCancellationLock = NSLock()
   private var cancelled = false
 
   private func isAllowedOutputPath(_ path: String) -> Bool {
@@ -724,6 +727,29 @@ final class VideoExportPlugin: NSObject {
     eventSink = sink
   }
 
+  func setThumbnailEventSink(_ sink: FlutterEventSink?) {
+    thumbnailEventSink = sink
+  }
+
+  private func markThumbnailRequestCancelled(_ requestId: String) {
+    thumbnailCancellationLock.lock()
+    cancelledThumbnailRequests.insert(requestId)
+    thumbnailCancellationLock.unlock()
+  }
+
+  private func clearThumbnailRequestCancellation(_ requestId: String) {
+    thumbnailCancellationLock.lock()
+    cancelledThumbnailRequests.remove(requestId)
+    thumbnailCancellationLock.unlock()
+  }
+
+  private func isThumbnailRequestCancelled(_ requestId: String) -> Bool {
+    thumbnailCancellationLock.lock()
+    let cancelled = cancelledThumbnailRequests.contains(requestId)
+    thumbnailCancellationLock.unlock()
+    return cancelled
+  }
+
   func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "export":
@@ -741,6 +767,10 @@ final class VideoExportPlugin: NSObject {
       handleExtractThumbnail(call: call, result: result)
     case "batchExtractThumbnails":
       handleBatchExtractThumbnails(call: call, result: result)
+    case "streamExtractThumbnails":
+      handleStreamExtractThumbnails(call: call, result: result)
+    case "cancelThumbnailExtraction":
+      handleCancelThumbnailExtraction(call: call, result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -887,6 +917,118 @@ final class VideoExportPlugin: NSObject {
         result(["paths": paths])
       }
     }
+  }
+
+  private func handleStreamExtractThumbnails(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let videoPath = args["videoPath"] as? String,
+          let requests = args["requests"] as? [[String: Any]] else {
+      result(["error": "videoPath and requests required"])
+      return
+    }
+    let rawRequestId = (args["requestId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let requestId = rawRequestId?.isEmpty == false ? rawRequestId! : UUID().uuidString
+
+    clearThumbnailRequestCancellation(requestId)
+    result(["started": true, "requestId": requestId])
+
+    exportQueue.async { [weak self] in
+      guard let self else { return }
+      let videoURL = URL(fileURLWithPath: videoPath)
+      guard FileManager.default.fileExists(atPath: videoPath) else {
+        emitFlutterEvent(self.thumbnailEventSink, [
+          "type": "thumbnail",
+          "requestId": requestId,
+          "error": "Video file not found"
+        ])
+        emitFlutterEvent(self.thumbnailEventSink, [
+          "type": "thumbnail",
+          "requestId": requestId,
+          "done": true
+        ])
+        return
+      }
+
+      let asset = AVURLAsset(url: videoURL)
+      if let loadError = loadAssetForReading(asset) {
+        emitFlutterEvent(self.thumbnailEventSink, [
+          "type": "thumbnail",
+          "requestId": requestId,
+          "error": loadError
+        ])
+        emitFlutterEvent(self.thumbnailEventSink, [
+          "type": "thumbnail",
+          "requestId": requestId,
+          "done": true
+        ])
+        return
+      }
+
+      let generator = AVAssetImageGenerator(asset: asset)
+      generator.appliesPreferredTrackTransform = true
+      generator.requestedTimeToleranceBefore = CMTime(seconds: 0.25, preferredTimescale: 600)
+      generator.requestedTimeToleranceAfter = CMTime(seconds: 0.25, preferredTimescale: 600)
+      let assetDuration = CMTimeGetSeconds(asset.duration)
+
+      for req in requests {
+        if self.isThumbnailRequestCancelled(requestId) { break }
+        guard let outputPath = req["outputPath"] as? String else { continue }
+        let index = (req["index"] as? NSNumber)?.intValue
+        let timeMs = (req["timeMs"] as? NSNumber)?.intValue ?? 0
+        let quality = (req["quality"] as? NSNumber)?.intValue ?? 75
+        let maxWidth = (req["maxWidth"] as? NSNumber)?.intValue ?? 0
+        let maxHeight = (req["maxHeight"] as? NSNumber)?.intValue ?? 0
+
+        if maxHeight > 0 || maxWidth > 0 {
+          let w = maxWidth > 0 ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+          let h = maxHeight > 0 ? CGFloat(maxHeight) : CGFloat.greatestFiniteMagnitude
+          generator.maximumSize = CGSize(width: w, height: h)
+        } else {
+          generator.maximumSize = .zero
+        }
+
+        let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, assetDuration - 0.001))
+        let time = CMTime(seconds: timeSec, preferredTimescale: 600)
+
+        do {
+          let cgImage = try generator.copyCGImage(at: time, actualTime: nil)
+          if let path = writeJpeg(
+            cgImage,
+            outputPath: outputPath,
+            quality: CGFloat(max(1, min(100, quality))) / 100.0
+          ) {
+            var event: [String: Any] = [
+              "type": "thumbnail",
+              "requestId": requestId,
+              "path": path,
+              "outputPath": outputPath
+            ]
+            if let index { event["index"] = index }
+            emitFlutterEvent(self.thumbnailEventSink, event)
+          } else {
+            try? FileManager.default.removeItem(atPath: outputPath)
+          }
+        } catch {
+          try? FileManager.default.removeItem(atPath: outputPath)
+        }
+      }
+
+      self.clearThumbnailRequestCancellation(requestId)
+      emitFlutterEvent(self.thumbnailEventSink, [
+        "type": "thumbnail",
+        "requestId": requestId,
+        "done": true
+      ])
+    }
+  }
+
+  private func handleCancelThumbnailExtraction(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    if let args = call.arguments as? [String: Any],
+       let requestId = args["requestId"] as? String,
+       !requestId.isEmpty {
+      markThumbnailRequestCancelled(requestId)
+    }
+    result(true)
   }
 
   private func handleExtractFrameAtTime(call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -1735,6 +1877,24 @@ final class VideoExportProgressStreamHandler: NSObject, FlutterStreamHandler {
 
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     plugin.setEventSink(nil)
+    return nil
+  }
+}
+
+final class VideoThumbnailEventsStreamHandler: NSObject, FlutterStreamHandler {
+  private let plugin: VideoExportPlugin
+
+  init(plugin: VideoExportPlugin) {
+    self.plugin = plugin
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    plugin.setThumbnailEventSink(events)
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    plugin.setThumbnailEventSink(nil)
     return nil
   }
 }

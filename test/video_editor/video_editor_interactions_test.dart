@@ -120,6 +120,25 @@ void main() {
   });
 
   group('VideoEditorTimeline', () {
+    test('thumbnail cache profile uses density-sized v2 files', () {
+      expect(videoEditorTimelineThumbnailTargetPixels(40, 3), 120);
+      expect(videoEditorTimelineThumbnailTargetPixels(12, 1), 96);
+      expect(videoEditorTimelineThumbnailTargetPixels(200, 3), 320);
+
+      final filename = videoEditorTimelineThumbnailFileName(
+        videoHash: 'abcd',
+        localTimeMs: 1500,
+        targetWidth: 120,
+        targetHeight: 132,
+      );
+
+      expect(
+        filename,
+        'thumb_v${videoEditorTimelineThumbnailCacheVersion}_'
+        'abcd_1500ms_120x132.jpg',
+      );
+    });
+
     testWidgets('user drag notifies scroll start/end and seeks', (
       tester,
     ) async {

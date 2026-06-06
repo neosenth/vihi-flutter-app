@@ -306,10 +306,10 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     _aiPreviewGeneration++;
     state = const VideoExportState(phase: VideoExportPhase.none);
     if (exportSessionToken != null) {
-      unawaited(VideoExportNative.cancelExport(exportSessionToken));
+      unawaited(VideoExportService.cancelExport(exportSessionToken));
     }
     if (aiPreviewSessionToken != null) {
-      unawaited(VideoExportNative.cancelExport(aiPreviewSessionToken));
+      unawaited(VideoExportService.cancelExport(aiPreviewSessionToken));
     }
   }
 }

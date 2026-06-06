@@ -168,6 +168,20 @@ void main() {
     expect(transport.requests, isEmpty);
   });
 
+  test('repository sends WebM previews with video/webm content type', () async {
+    final file = await _writeTempPreview([1, 2, 3, 4], suffix: '.webm');
+    final transport = _RecordingTransport(_previewResponse());
+
+    final result = await AiPostAnalysisRepository(
+      transport,
+    ).analyzeVideo(file: file, flowKind: PostFlowKind.normal);
+
+    expect(result.isSuccess, isTrue);
+    expect(transport.requests, hasLength(1));
+    expect(transport.requests.single.filename, 'preview.webm');
+    expect(transport.requests.single.contentType, 'video/webm');
+  });
+
   test('repository retries retryable capacity responses', () async {
     final file = await _writeTempPreview([1, 2, 3, 4]);
     final transport = _RecordingTransport.sequence([

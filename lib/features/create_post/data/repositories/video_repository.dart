@@ -52,7 +52,7 @@ class VideoRepository {
       _safeProgress(onUploadProgress, 0, 'Initiating upload...');
       final String filename = file.path.split('/').last;
       final length = await file.length();
-      final mimeType = _getMimeType(filename);
+      final mimeType = videoUploadContentTypeForFilename(filename);
 
       // 1. Initiate media upload for an existing content draft.
       final initReq = videov1.InitiateVideoUploadRequest(
@@ -91,18 +91,14 @@ class VideoRepository {
         _safeProgress(onUploadProgress, 0, 'Cover uploaded');
       }
 
-      // Verification: Check first 16 bytes for MP4 header (ftyp)
+      // Lightweight container sanity check. Non-fatal: server-side validation
+      // and MediaConvert remain the source of truth.
       try {
         final raf = await file.open();
         try {
           final headerBytes = await raf.read(16);
           if (headerBytes.isNotEmpty) {
-            final header = headerBytes
-                .map((b) => b.toRadixString(16).padLeft(2, '0'))
-                .join(' ');
-            if (!header.contains('66 74 79 70')) {
-              // Non-fatal: allow upload; server-side validation will handle if needed.
-            }
+            looksLikeDeclaredVideoContainer(headerBytes, mimeType);
           }
         } finally {
           await raf.close();
@@ -276,22 +272,6 @@ class VideoRepository {
     }
   }
 
-  String _getMimeType(String filename) {
-    final ext = filename.split('.').last.toLowerCase();
-    switch (ext) {
-      case 'mp4':
-        return 'video/mp4';
-      case 'mov':
-        return 'video/quicktime';
-      case 'avi':
-        return 'video/x-msvideo';
-      case 'mkv':
-        return 'video/x-matroska';
-      default:
-        return 'application/octet-stream';
-    }
-  }
-
   /// Get a single video by ID
   Future<VideoResult<videov1.GetVideoResponse>> getVideo(String videoId) async {
     try {
@@ -334,6 +314,50 @@ class VideoRepository {
       return VideoResult.failure(e.toString());
     }
   }
+}
+
+String videoUploadContentTypeForFilename(String filename) {
+  final ext = filename.split('.').last.toLowerCase();
+  switch (ext) {
+    case 'mp4':
+      return 'video/mp4';
+    case 'm4v':
+      return 'video/x-m4v';
+    case 'mov':
+      return 'video/quicktime';
+    case 'webm':
+      return 'video/webm';
+    case 'avi':
+      return 'video/x-msvideo';
+    case 'mkv':
+      return 'video/x-matroska';
+    default:
+      return 'application/octet-stream';
+  }
+}
+
+bool looksLikeDeclaredVideoContainer(List<int> header, String mimeType) {
+  if (mimeType == 'video/webm') {
+    return header.length >= 4 &&
+        header[0] == 0x1a &&
+        header[1] == 0x45 &&
+        header[2] == 0xdf &&
+        header[3] == 0xa3;
+  }
+  if (mimeType == 'video/mp4' ||
+      mimeType == 'video/x-m4v' ||
+      mimeType == 'video/quicktime') {
+    for (var i = 0; i <= header.length - 4; i++) {
+      if (header[i] == 0x66 &&
+          header[i + 1] == 0x74 &&
+          header[i + 2] == 0x79 &&
+          header[i + 3] == 0x70) {
+        return true;
+      }
+    }
+    return false;
+  }
+  return true;
 }
 
 /// Provider for VideoRepository

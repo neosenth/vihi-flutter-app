@@ -1,15 +1,58 @@
-import 'dart:io';
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../domain/video_editor_composition.dart';
+import 'ffmpeg_webm_fallback_encoder.dart';
 import 'native_export_config.dart';
 import 'video_export_native.dart';
 
-/// Service that runs native (Android MediaCodec / iOS AVFoundation) export.
-/// On Web, returns null. No FFmpeg.
+typedef NativeVideoExportRunner =
+    Future<(File?, String?)> Function(
+      VideoEditorComposition composition, {
+      required NativeExportConfig config,
+      String? overlayPngPath,
+      String foregroundPhase,
+      void Function(Object sessionId)? onSessionStarted,
+      void Function(double progress)? onProgress,
+    });
+
+typedef WebmFallbackExportRunner =
+    Future<(File?, String?)> Function(
+      VideoEditorComposition composition, {
+      required NativeExportConfig config,
+      required FfmpegWebmExportProfile profile,
+      String? overlayPngPath,
+      String foregroundPhase,
+      void Function(Object sessionId)? onSessionStarted,
+      void Function(double progress)? onProgress,
+    });
+
+const bool _forceWebmExportFallback = bool.fromEnvironment(
+  'VIHI_FORCE_WEBM_EXPORT_FALLBACK',
+);
+
+/// App-level video export entrypoint.
+///
+/// It prefers native Android/iOS export and uses LGPL FFmpeg WebM only as an
+/// upload-only fallback when native export cannot complete on a device.
 class VideoExportService {
+  VideoExportService({
+    NativeVideoExportRunner? nativeExport,
+    WebmFallbackExportRunner? webmFallbackExport,
+    bool enableInitialTempCleanup = true,
+    bool? forceWebmFallback,
+  }) : _nativeExport = nativeExport ?? VideoExportNative.exportWithConfig,
+       _webmFallbackExport = webmFallbackExport,
+       _enableInitialTempCleanup = enableInitialTempCleanup,
+       _forceWebmFallback = forceWebmFallback ?? _forceWebmExportFallback;
+
+  final NativeVideoExportRunner _nativeExport;
+  final WebmFallbackExportRunner? _webmFallbackExport;
+  final bool _enableInitialTempCleanup;
+  final bool _forceWebmFallback;
+
   static bool _didInitialTempCleanup = false;
 
   static void _ensureTempCleanup() {
@@ -35,9 +78,23 @@ class VideoExportService {
     void Function(double progress)? onProgress,
   }) async {
     if (kIsWeb) return (null, null);
-    _ensureTempCleanup();
+    if (_enableInitialTempCleanup) {
+      _ensureTempCleanup();
+    }
 
-    var (file, nativeError) = await VideoExportNative.exportWithConfig(
+    if (_forceWebmFallback) {
+      return _exportWebmFallback(
+        composition,
+        config: config,
+        overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+        nativeError: 'E_FORCE_WEBM_FALLBACK|forced by dart define',
+      );
+    }
+
+    var (file, nativeError) = await _nativeExport(
       composition,
       config: config,
       overlayPngPath: overlayPngPath,
@@ -47,11 +104,29 @@ class VideoExportService {
     );
 
     if (file != null) return (file, null);
-    if (nativeError == null) return (null, null);
+    if (nativeError == null) {
+      return _exportWebmFallback(
+        composition,
+        config: config,
+        overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+        nativeError: null,
+      );
+    }
 
     if (!config.isUltraResolution ||
         !VideoExportNative.isRetriableError(nativeError)) {
-      return (null, nativeError);
+      return _exportWebmFallback(
+        composition,
+        config: config,
+        overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+        nativeError: nativeError,
+      );
     }
 
     final fallbackConfigs = [
@@ -60,7 +135,7 @@ class VideoExportService {
     ];
 
     for (final fallback in fallbackConfigs) {
-      final result = await VideoExportNative.exportWithConfig(
+      final result = await _nativeExport(
         composition,
         config: fallback,
         overlayPngPath: overlayPngPath,
@@ -76,6 +151,57 @@ class VideoExportService {
       }
     }
 
-    return (null, nativeError);
+    return _exportWebmFallback(
+      composition,
+      config: config,
+      overlayPngPath: overlayPngPath,
+      foregroundPhase: foregroundPhase,
+      onSessionStarted: onSessionStarted,
+      onProgress: onProgress,
+      nativeError: nativeError,
+    );
   }
+
+  Future<(File?, String?)> _exportWebmFallback(
+    VideoEditorComposition composition, {
+    required NativeExportConfig config,
+    required String? overlayPngPath,
+    required String foregroundPhase,
+    required void Function(Object sessionId)? onSessionStarted,
+    required void Function(double progress)? onProgress,
+    required String? nativeError,
+  }) async {
+    final fallback = _webmFallbackExport == null
+        ? FfmpegWebmFallbackEncoder()
+        : null;
+    final profiles = foregroundPhase == 'ai_preview_export'
+        ? const [FfmpegWebmExportProfile.aiPreview]
+        : const [
+            FfmpegWebmExportProfile.finalUpload,
+            FfmpegWebmExportProfile.safeUpload,
+          ];
+
+    String? fallbackError;
+    for (final profile in profiles) {
+      final (file, error) = await (_webmFallbackExport ?? fallback!.export)(
+        composition,
+        config: config,
+        profile: profile,
+        overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+      );
+      if (file != null) return (file, null);
+      fallbackError = error;
+      if (error == null || !error.startsWith('E_FFMPEG_SIZE|')) {
+        break;
+      }
+    }
+
+    return (null, fallbackError ?? nativeError ?? 'E_FFMPEG|fallback failed');
+  }
+
+  static Future<void> cancelExport(Object sessionId) =>
+      FfmpegWebmFallbackEncoder.cancelToken(sessionId);
 }

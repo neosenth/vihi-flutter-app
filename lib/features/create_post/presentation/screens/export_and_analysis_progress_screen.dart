@@ -1081,6 +1081,9 @@ class _AiAnalysisMediaCard extends StatelessWidget {
         final minHeight = cardHeight < metrics.mediaMinHeight
             ? cardHeight
             : metrics.mediaMinHeight;
+        final overlayWidth =
+            fittedWidth - metrics.mediaOverlayHorizontalPadding * 2;
+        final safeOverlayWidth = overlayWidth > 0 ? overlayWidth : fittedWidth;
 
         return Center(
           child: SizedBox(
@@ -1125,82 +1128,93 @@ class _AiAnalysisMediaCard extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                           horizontal: metrics.mediaOverlayHorizontalPadding,
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: disableAnimations
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 380),
-                              transitionBuilder: (child, animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: ScaleTransition(
-                                    scale: Tween<double>(
-                                      begin: 0.88,
-                                      end: 1,
-                                    ).animate(animation),
-                                    child: child,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: safeOverlayWidth,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AnimatedSwitcher(
+                                  duration: disableAnimations
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 380),
+                                  transitionBuilder: (child, animation) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: ScaleTransition(
+                                        scale: Tween<double>(
+                                          begin: 0.88,
+                                          end: 1,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: _AiGlowIndicator(
+                                    key: ValueKey(
+                                      'overlay-icon-${overlayIcon.codePoint}-$overlayTitle',
+                                    ),
+                                    metrics: metrics,
+                                    controller: glowController,
+                                    icon: overlayIcon,
+                                    disableAnimations: disableAnimations,
                                   ),
-                                );
-                              },
-                              child: _AiGlowIndicator(
-                                key: ValueKey(
-                                  'overlay-icon-${overlayIcon.codePoint}-$overlayTitle',
                                 ),
-                                metrics: metrics,
-                                controller: glowController,
-                                icon: overlayIcon,
-                                disableAnimations: disableAnimations,
-                              ),
-                            ),
-                            SizedBox(height: metrics.mediaOverlayIconGap),
-                            AnimatedSwitcher(
-                              duration: disableAnimations
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 380),
-                              transitionBuilder: (child, animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
-                                      begin: const Offset(0, 0.08),
-                                      end: Offset.zero,
-                                    ).animate(animation),
-                                    child: child,
+                                SizedBox(height: metrics.mediaOverlayIconGap),
+                                AnimatedSwitcher(
+                                  duration: disableAnimations
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 380),
+                                  transitionBuilder: (child, animation) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 0.08),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    overlayTitle,
+                                    key: ValueKey(overlayTitle),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize:
+                                          metrics.mediaOverlayTitleFontSize,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.15,
+                                      letterSpacing: 0,
+                                    ),
                                   ),
-                                );
-                              },
-                              child: Text(
-                                overlayTitle,
-                                key: ValueKey(overlayTitle),
-                                textAlign: TextAlign.center,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: metrics.mediaOverlayTitleFontSize,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.15,
-                                  letterSpacing: 0,
                                 ),
-                              ),
+                                SizedBox(
+                                  height: metrics.mediaOverlaySubtitleGap,
+                                ),
+                                Text(
+                                  overlaySubtitle,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.72),
+                                    fontSize:
+                                        metrics.mediaOverlaySubtitleFontSize,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.35,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(height: metrics.mediaOverlaySubtitleGap),
-                            Text(
-                              overlaySubtitle,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.72),
-                                fontSize: metrics.mediaOverlaySubtitleFontSize,
-                                fontWeight: FontWeight.w500,
-                                height: 1.35,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),

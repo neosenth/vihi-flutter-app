@@ -9,6 +9,7 @@ import UserNotifications
   private let shareTargetsChannelName = "com.neosenth.vihi/share_targets"
   private let videoExportChannelName = "com.neosenth.vihi/video_export"
   private let videoExportProgressChannelName = "com.neosenth.vihi/video_export_progress"
+  private let videoThumbnailEventsChannelName = "com.neosenth.vihi/video_thumbnail_events"
   private let mediaProcessingChannelName = "com.neosenth.vihi/media_processing"
   private let phoneNumberHintChannelName = "com.neosenth.vihi/phone_number_hint"
   private let imageCompressionChannelName = "com.neosenth.vihi/image_compression"
@@ -85,6 +86,9 @@ import UserNotifications
 
     let videoExportProgressChannel = FlutterEventChannel(name: videoExportProgressChannelName, binaryMessenger: binaryMessenger)
     videoExportProgressChannel.setStreamHandler(VideoExportProgressStreamHandler(plugin: videoExportPlugin))
+
+    let videoThumbnailEventsChannel = FlutterEventChannel(name: videoThumbnailEventsChannelName, binaryMessenger: binaryMessenger)
+    videoThumbnailEventsChannel.setStreamHandler(VideoThumbnailEventsStreamHandler(plugin: videoExportPlugin))
 
     let imageCompressionChannel = FlutterMethodChannel(name: imageCompressionChannelName, binaryMessenger: binaryMessenger)
     imageCompressionChannel.setMethodCallHandler { [weak self] call, result in
