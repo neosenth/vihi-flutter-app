@@ -4190,6 +4190,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineTrimHint => 'Tap on a track to trim. Pinch to zoom.';
 
   @override
+  String get editorTooltipPlay => 'Play';
+
+  @override
+  String get editorTooltipPause => 'Pause';
+
+  @override
+  String get editorTooltipUndo => 'Undo';
+
+  @override
+  String get editorTooltipRedo => 'Redo';
+
+  @override
+  String get editorTooltipClose => 'Close editor';
+
+  @override
+  String get editorTooltipCollapse => 'Collapse preview';
+
+  @override
+  String get editorTooltipExport => 'Export video';
+
+  @override
+  String get editorTooltipDelete => 'Delete';
+
+  @override
   String get voiceoverTool => 'Voiceover';
 
   @override

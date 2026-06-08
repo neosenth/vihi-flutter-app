@@ -4259,6 +4259,30 @@ class AppLocalizationsMl extends AppLocalizations {
       'ട്രിം ചെയ്യാൻ ഒരു ട്രാക്കിൽ ടാപ്പ് ചെയ്യുക. സൂം ചെയ്യാൻ പിഞ്ച് ചെയ്യുക.';
 
   @override
+  String get editorTooltipPlay => 'പ്ലേ ചെയ്യുക';
+
+  @override
+  String get editorTooltipPause => 'താൽക്കാലികമായി നിർത്തുക';
+
+  @override
+  String get editorTooltipUndo => 'പഴയപടിയാക്കുക';
+
+  @override
+  String get editorTooltipRedo => 'വീണ്ടും ചെയ്യുക';
+
+  @override
+  String get editorTooltipClose => 'എഡിറ്റർ അടയ്ക്കുക';
+
+  @override
+  String get editorTooltipCollapse => 'പ്രിവ്യൂ ചുരുക്കുക';
+
+  @override
+  String get editorTooltipExport => 'വീഡിയോ എക്സ്പോർട്ട് ചെയ്യുക';
+
+  @override
+  String get editorTooltipDelete => 'ഇല്ലാതാക്കുക';
+
+  @override
   String get voiceoverTool => 'വോയ്സ്ഓവർ';
 
   @override

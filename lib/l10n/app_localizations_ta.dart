@@ -4258,6 +4258,30 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஒழுங்கமைக்க ஒரு பாதையில் தட்டவும். பெரிதாக்க பிஞ்ச் செய்யவும்.';
 
   @override
+  String get editorTooltipPlay => 'இயக்கு';
+
+  @override
+  String get editorTooltipPause => 'இடைநிறுத்து';
+
+  @override
+  String get editorTooltipUndo => 'செயல்தவிர்';
+
+  @override
+  String get editorTooltipRedo => 'மீண்டும் செய்';
+
+  @override
+  String get editorTooltipClose => 'எடிட்டரை மூடு';
+
+  @override
+  String get editorTooltipCollapse => 'முன்னோட்டத்தை சுருக்கு';
+
+  @override
+  String get editorTooltipExport => 'வீடியோவை ஏற்றுமதி செய்';
+
+  @override
+  String get editorTooltipDelete => 'நீக்கு';
+
+  @override
   String get voiceoverTool => 'குரல்வழி';
 
   @override

@@ -41,6 +41,25 @@ void main() {
       expect(c.totalDuration, const Duration(seconds: 30));
     });
 
+    test('setInitialSegments treats the first editor clip as baseline', () {
+      final notifier = container.read(videoEditorProvider.notifier);
+      notifier.setInitialSegments(const [
+        VideoSegment(
+          id: 's1',
+          videoPath: '/video.mp4',
+          trimStart: Duration.zero,
+          trimEnd: Duration(seconds: 30),
+        ),
+      ]);
+
+      expect(notifier.canUndo, false);
+      expect(notifier.canRedo, false);
+      notifier.undo();
+      final c = container.read(videoEditorProvider);
+      expect(c.segments.length, 1);
+      expect(c.primarySegment?.videoPath, '/video.mp4');
+    });
+
     test('setSegmentTrim updates selected segment range', () {
       final notifier = container.read(videoEditorProvider.notifier);
       notifier.setSegments(const [
@@ -160,6 +179,32 @@ void main() {
       expect(notifier.canRedo, true);
     });
 
+    test('same-value segment update does not create redundant undo entry', () {
+      final notifier = container.read(videoEditorProvider.notifier);
+      notifier.setSegments([
+        VideoSegment(
+          id: 's1',
+          videoPath: '/v',
+          trimStart: Duration.zero,
+          trimEnd: Duration(seconds: 10),
+          originalDuration: Duration(seconds: 10),
+        ),
+      ]);
+
+      notifier.setSegments([
+        VideoSegment(
+          id: 's1',
+          videoPath: '/v',
+          trimStart: Duration.zero,
+          trimEnd: Duration(seconds: 10),
+          originalDuration: Duration(seconds: 10),
+        ),
+      ]);
+
+      notifier.undo();
+      expect(container.read(videoEditorProvider).segments, isEmpty);
+    });
+
     test('reset clears state and stacks', () {
       final notifier = container.read(videoEditorProvider.notifier);
       notifier.setSegments(const [
@@ -179,7 +224,7 @@ void main() {
       expect(notifier.canRedo, false);
     });
 
-    test('setMuteOriginal does not push undo', () {
+    test('setMuteOriginal supports undo', () {
       final notifier = container.read(videoEditorProvider.notifier);
       notifier.setSegments(const [
         VideoSegment(
@@ -193,7 +238,67 @@ void main() {
       notifier.undo();
       final c = container.read(videoEditorProvider);
       expect(c.muteOriginal, false);
-      expect(c.segments, isEmpty);
+      expect(c.segments.length, 1);
+    });
+
+    test('preview adjustment commits as one undoable edit', () {
+      final notifier = container.read(videoEditorProvider.notifier);
+      notifier.setSegments(const [
+        VideoSegment(
+          id: 's1',
+          videoPath: '/v',
+          trimStart: Duration.zero,
+          trimEnd: Duration(seconds: 10),
+        ),
+      ]);
+      notifier.previewAdj(brightness: 0.4, contrast: 1.5);
+      expect(container.read(videoEditorProvider).brightness, 0.4);
+      notifier.commitAdj(brightness: 0.4, contrast: 1.5);
+      notifier.undo();
+      final c = container.read(videoEditorProvider);
+      expect(c.brightness, 0.0);
+      expect(c.contrast, 0.0);
+      expect(c.segments.length, 1);
+      notifier.redo();
+      expect(container.read(videoEditorProvider).brightness, 0.4);
+    });
+
+    test('same-value layer commit does not create redundant undo entry', () {
+      final notifier = container.read(videoEditorProvider.notifier);
+      final layer = TextLayer(
+        id: 'l1',
+        position: Offset.zero,
+        rect: Rect.fromLTWH(0, 0, 100, 50),
+        text: 'Hi',
+      );
+      notifier.addLayer(layer);
+      notifier.commitLayerUpdate(
+        'l1',
+        layer.copyWith(
+          position: Offset.zero,
+          rect: Rect.fromLTWH(0, 0, 100, 50),
+        ),
+      );
+
+      notifier.undo();
+      expect(container.read(videoEditorProvider).layers, isEmpty);
+    });
+
+    test('preview adjustment can be cancelled without touching undo stack', () {
+      final notifier = container.read(videoEditorProvider.notifier);
+      notifier.setSegments(const [
+        VideoSegment(
+          id: 's1',
+          videoPath: '/v',
+          trimStart: Duration.zero,
+          trimEnd: Duration(seconds: 10),
+        ),
+      ]);
+      notifier.previewAdj(brightness: -0.3, contrast: 1.7);
+      notifier.cancelPreviewMutation();
+      expect(container.read(videoEditorProvider).brightness, 0.0);
+      notifier.undo();
+      expect(container.read(videoEditorProvider).segments, isEmpty);
     });
 
     test('restoreState replaces state and clears undo/redo', () {

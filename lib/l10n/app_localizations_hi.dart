@@ -4212,6 +4212,30 @@ class AppLocalizationsHi extends AppLocalizations {
       'ट्रिम करने के लिए ट्रैक पर टैप करें। ज़ूम करने के लिए पिंच करें.';
 
   @override
+  String get editorTooltipPlay => 'चलाएं';
+
+  @override
+  String get editorTooltipPause => 'विराम दें';
+
+  @override
+  String get editorTooltipUndo => 'पूर्ववत करें';
+
+  @override
+  String get editorTooltipRedo => 'फिर से करें';
+
+  @override
+  String get editorTooltipClose => 'एडिटर बंद करें';
+
+  @override
+  String get editorTooltipCollapse => 'प्रीव्यू छोटा करें';
+
+  @override
+  String get editorTooltipExport => 'वीडियो एक्सपोर्ट करें';
+
+  @override
+  String get editorTooltipDelete => 'हटाएं';
+
+  @override
   String get voiceoverTool => 'पार्श्व स्वर';
 
   @override

@@ -4222,6 +4222,30 @@ class AppLocalizationsOr extends AppLocalizations {
       'ଛେଦନ କରିବାକୁ ଏକ ଟ୍ରାକ୍ ଉପରେ ଟ୍ୟାପ୍ କରନ୍ତୁ | ଜୁମ୍ କରିବାକୁ ପିଚ୍ କରନ୍ତୁ |';
 
   @override
+  String get editorTooltipPlay => 'ଚଲାନ୍ତୁ';
+
+  @override
+  String get editorTooltipPause => 'ବିରତି';
+
+  @override
+  String get editorTooltipUndo => 'ପୂର୍ବବତ୍ କରନ୍ତୁ';
+
+  @override
+  String get editorTooltipRedo => 'ପୁନଃ କରନ୍ତୁ';
+
+  @override
+  String get editorTooltipClose => 'ଏଡିଟର ବନ୍ଦ କରନ୍ତୁ';
+
+  @override
+  String get editorTooltipCollapse => 'ପ୍ରିଭ୍ୟୁ କମାନ୍ତୁ';
+
+  @override
+  String get editorTooltipExport => 'ଭିଡିଓ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ';
+
+  @override
+  String get editorTooltipDelete => 'ଡିଲିଟ୍ କରନ୍ତୁ';
+
+  @override
   String get voiceoverTool => 'ଭଏସ୍ ଓଭର |';
 
   @override

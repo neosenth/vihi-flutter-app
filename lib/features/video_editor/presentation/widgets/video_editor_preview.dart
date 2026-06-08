@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../app.dart';
 import '../../domain/color_pipeline.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_composition.dart';
 import '../utils/video_editor_text_style.dart';
+import 'editor_floating_icon_button.dart';
 import 'overlay_rasterizer.dart';
 
 /// 9:16 preview: video (FittedBox contain) + overlay stack. Driven by [composition] and [currentPosition].
@@ -19,6 +21,7 @@ class VideoEditorPreview extends StatefulWidget {
   final Duration currentPosition;
   final String? selectedLayerId;
   final String? hiddenLayerId;
+  final Map<String, OverlayLayer> liveLayerOverrides;
   final void Function(String layerId)? onLayerTap;
   final void Function(String layerId, Rect newRect)? onLayerMove;
   final void Function(
@@ -35,8 +38,11 @@ class VideoEditorPreview extends StatefulWidget {
     double canvasH,
   )?
   onLayerScaleUpdate;
+  final void Function(String layerId)? onLayerScaleEnd;
   final VoidCallback? onDeselect;
   final void Function(String layerId)? onLayerDelete;
+  final void Function(int pointerId, String layerId)? onLayerPointerDown;
+  final void Function(int pointerId)? onLayerPointerUp;
 
   const VideoEditorPreview({
     super.key,
@@ -45,12 +51,16 @@ class VideoEditorPreview extends StatefulWidget {
     required this.currentPosition,
     this.selectedLayerId,
     this.hiddenLayerId,
+    this.liveLayerOverrides = const {},
     this.onLayerTap,
     this.onLayerMove,
     this.onLayerScaleStart,
     this.onLayerScaleUpdate,
+    this.onLayerScaleEnd,
     this.onDeselect,
     this.onLayerDelete,
+    this.onLayerPointerDown,
+    this.onLayerPointerUp,
   });
 
   @override
@@ -58,9 +68,19 @@ class VideoEditorPreview extends StatefulWidget {
 }
 
 class _VideoEditorPreviewState extends State<VideoEditorPreview> {
+  static const double _deleteTargetTop = 12.0;
+  static const double _deleteTargetHitSize = 72.0;
+  static const double _deleteHoverLayerScale = 0.72;
+  static const Duration _deleteTargetAnimDuration = Duration(milliseconds: 130);
+  static const double _previewCornerRadius = 24.0;
+
   String? _scaleTargetLayerId;
   int? _firstPointerId;
-  Offset? _firstPointerLocal;
+  Offset? _firstPointerDownLocal;
+  bool _isOverDeleteTarget = false;
+  final GlobalKey _deleteTargetKey = GlobalKey();
+  final Map<String, List<int>> _layerBytesSources = {};
+  final Map<String, Uint8List> _layerBytesCache = {};
 
   @override
   Widget build(BuildContext context) {
@@ -86,18 +106,22 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.contain,
-                  child: SizedBox(
-                    width: canvasW,
-                    height: canvasH,
-                    child: Container(
-                      color: Colors.black,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        clipBehavior: Clip.hardEdge,
-                        children: [
-                          _buildVideoPartWithAdj(context, canvasW, canvasH),
-                          _buildOverlayStack(context, canvasW, canvasH),
-                        ],
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(_previewCornerRadius),
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: canvasW,
+                      height: canvasH,
+                      child: Container(
+                        color: Colors.black,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          clipBehavior: Clip.hardEdge,
+                          children: [
+                            _buildVideoPartWithAdj(context, canvasW, canvasH),
+                            _buildOverlayStack(context, canvasW, canvasH),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -105,23 +129,7 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
               ),
             ),
             if (widget.selectedLayerId != null && widget.onLayerDelete != null)
-              Positioned(
-                top: 24,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                    onPressed: () {
-                      widget.onLayerDelete!(widget.selectedLayerId!);
-                    },
-                  ),
-                ),
-              ),
+              _buildDeleteDropTarget(),
           ],
         );
       },
@@ -183,6 +191,43 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
   bool get _scaleGestureEnabled =>
       widget.onLayerScaleStart != null && widget.onLayerScaleUpdate != null;
 
+  Widget _buildDeleteDropTarget() {
+    final isArmed = _isOverDeleteTarget && _scaleTargetLayerId != null;
+    return Positioned(
+      top: _deleteTargetTop,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: SizedBox(
+          key: _deleteTargetKey,
+          width: _deleteTargetHitSize,
+          height: _deleteTargetHitSize,
+          child: Center(
+            child: AnimatedScale(
+              key: const ValueKey('video_editor_delete_drop_target_scale'),
+              scale: isArmed ? 1.16 : 1.0,
+              duration: _deleteTargetAnimDuration,
+              curve: Curves.easeOutBack,
+              child: EditorFloatingIconButton(
+                key: const ValueKey('video_editor_delete_drop_target'),
+                icon: Icons.delete_outline,
+                iconSize: 26,
+                backgroundColor: isArmed
+                    ? const Color(0xFFE53935)
+                    : const Color(0x8A000000),
+                foregroundColor: Colors.white,
+                tooltip: context.l10n.editorTooltipDelete,
+                onPressed: () {
+                  widget.onLayerDelete!(widget.selectedLayerId!);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Topmost layer whose rect contains [localPoint] in canvas coordinates, or null.
   static String? _findLayerAtPoint(
     Offset localPoint,
@@ -199,19 +244,23 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     double canvasW,
     double canvasH,
   ) {
-    final visibleLayers = widget.composition.layers.where((layer) {
-      if (layer.id == widget.hiddenLayerId) return false;
-      if (layer.startTime != null || layer.endTime != null) {
-        if (layer.startTime != null &&
-            widget.currentPosition < layer.startTime!) {
-          return false;
-        }
-        if (layer.endTime != null && widget.currentPosition > layer.endTime!) {
-          return false;
-        }
-      }
-      return true;
-    }).toList();
+    final visibleLayers = widget.composition.layers
+        .where((layer) {
+          if (layer.id == widget.hiddenLayerId) return false;
+          if (layer.startTime != null || layer.endTime != null) {
+            if (layer.startTime != null &&
+                widget.currentPosition < layer.startTime!) {
+              return false;
+            }
+            if (layer.endTime != null &&
+                widget.currentPosition > layer.endTime!) {
+              return false;
+            }
+          }
+          return true;
+        })
+        .map((layer) => widget.liveLayerOverrides[layer.id] ?? layer)
+        .toList();
     if (visibleLayers.isEmpty) return const SizedBox.shrink();
     return Builder(
       builder: (stackCtx) {
@@ -230,64 +279,59 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
         if (!_scaleGestureEnabled) {
           return Stack(clipBehavior: Clip.hardEdge, children: stackChildren);
         }
-        final box = stackCtx.findRenderObject() as RenderBox?;
+        RenderBox? stackBox() => stackCtx.findRenderObject() as RenderBox?;
         return Listener(
           behavior: HitTestBehavior.translucent,
           onPointerDown: (event) {
+            final box = stackBox();
             if (box == null) return;
+            final local = box.globalToLocal(event.position);
+            final layerId = _findLayerAtPoint(local, visibleLayers);
+            if (layerId != null) {
+              widget.onLayerPointerDown?.call(event.pointer, layerId);
+            }
             if (_firstPointerId == null) {
-              setState(() {
-                _firstPointerId = event.pointer;
-                _firstPointerLocal = box.globalToLocal(event.position);
-              });
+              _firstPointerId = event.pointer;
+              _firstPointerDownLocal = local;
             }
           },
-          onPointerMove: (event) {
-            if (box == null || _firstPointerId != event.pointer) return;
-            setState(() {
-              _firstPointerLocal = box.globalToLocal(event.position);
-            });
-          },
           onPointerUp: (event) {
+            widget.onLayerPointerUp?.call(event.pointer);
             if (_firstPointerId == event.pointer) {
-              setState(() {
-                _firstPointerId = null;
-                _firstPointerLocal = null;
-              });
+              _firstPointerId = null;
+              _firstPointerDownLocal = null;
             }
           },
           onPointerCancel: (event) {
+            widget.onLayerPointerUp?.call(event.pointer);
             if (_firstPointerId == event.pointer) {
-              setState(() {
-                _firstPointerId = null;
-                _firstPointerLocal = null;
-              });
+              _firstPointerId = null;
+              _firstPointerDownLocal = null;
             }
           },
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onScaleStart: (details) {
+              final box = stackBox();
               if (box == null) return;
               final local = box.globalToLocal(details.focalPoint);
               String? layerId = _findLayerAtPoint(local, visibleLayers);
-              if (layerId == null && _firstPointerLocal != null) {
-                layerId = _findLayerAtPoint(_firstPointerLocal!, visibleLayers);
-              }
-              if (layerId == null &&
-                  widget.selectedLayerId != null &&
-                  visibleLayers.any((l) => l.id == widget.selectedLayerId)) {
-                layerId = widget.selectedLayerId;
+              if (layerId == null && _firstPointerDownLocal != null) {
+                layerId = _findLayerAtPoint(
+                  _firstPointerDownLocal!,
+                  visibleLayers,
+                );
               }
               if (layerId == null) return;
-              setState(() {
-                _scaleTargetLayerId = layerId;
-                _firstPointerId = null;
-                _firstPointerLocal = null;
-              });
+              _scaleTargetLayerId = layerId;
+              _firstPointerId = null;
+              _firstPointerDownLocal = null;
+              _updateDeleteTargetHover(details.focalPoint);
               widget.onLayerScaleStart?.call(layerId, details, stackCtx);
             },
             onScaleUpdate: (details) {
               if (_scaleTargetLayerId == null) return;
+              _updateDeleteTargetHover(details.focalPoint);
               widget.onLayerScaleUpdate?.call(
                 _scaleTargetLayerId!,
                 details,
@@ -297,8 +341,15 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
               );
             },
             onScaleEnd: (_) {
-              if (_scaleTargetLayerId != null) {
-                setState(() => _scaleTargetLayerId = null);
+              final layerId = _scaleTargetLayerId;
+              if (layerId == null) return;
+              final shouldDelete =
+                  _isOverDeleteTarget && widget.onLayerDelete != null;
+              _clearScaleTargetState();
+              if (shouldDelete) {
+                widget.onLayerDelete?.call(layerId);
+              } else {
+                widget.onLayerScaleEnd?.call(layerId);
               }
             },
             child: Stack(clipBehavior: Clip.hardEdge, children: stackChildren),
@@ -317,6 +368,8 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     final r = layer.rect;
     final isSelected =
         _interactionEnabled && widget.selectedLayerId == layer.id;
+    final isDeleteHover =
+        _isOverDeleteTarget && _scaleTargetLayerId == layer.id;
     Widget content = _layerContent(layer);
     if (_interactionEnabled) {
       content = SizedBox(
@@ -359,12 +412,48 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     }
 
     return Positioned(
+      key: ValueKey('video_editor_preview_layer_${layer.id}'),
       left: r.left,
       top: r.top,
       width: r.width,
       height: r.height,
-      child: content,
+      child: AnimatedScale(
+        key: ValueKey('video_editor_preview_layer_scale_${layer.id}'),
+        scale: isDeleteHover ? _deleteHoverLayerScale : 1.0,
+        duration: _deleteTargetAnimDuration,
+        curve: Curves.easeOutBack,
+        child: content,
+      ),
     );
+  }
+
+  bool _globalPointHitsDeleteTarget(Offset globalPoint) {
+    final context = _deleteTargetKey.currentContext;
+    if (context == null) return false;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return false;
+    final local = box.globalToLocal(globalPoint);
+    return (Offset.zero & box.size).contains(local);
+  }
+
+  void _updateDeleteTargetHover(Offset globalPoint) {
+    final next =
+        widget.onLayerDelete != null &&
+        _globalPointHitsDeleteTarget(globalPoint);
+    if (next == _isOverDeleteTarget) return;
+    setState(() => _isOverDeleteTarget = next);
+  }
+
+  void _clearScaleTargetState() {
+    if (mounted && (_isOverDeleteTarget || _scaleTargetLayerId != null)) {
+      setState(() {
+        _scaleTargetLayerId = null;
+        _isOverDeleteTarget = false;
+      });
+      return;
+    }
+    _scaleTargetLayerId = null;
+    _isOverDeleteTarget = false;
   }
 
   List<Widget> _buildResizeHandles(
@@ -425,6 +514,18 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     return FontWeight.values[hundred - 1];
   }
 
+  Uint8List _stableBytesForLayer(String layerId, List<int> bytes) {
+    if (bytes is Uint8List) return bytes;
+    final cached = _layerBytesCache[layerId];
+    if (cached != null && identical(_layerBytesSources[layerId], bytes)) {
+      return cached;
+    }
+    final typed = Uint8List.fromList(bytes);
+    _layerBytesSources[layerId] = bytes;
+    _layerBytesCache[layerId] = typed;
+    return typed;
+  }
+
   Widget _layerContent(OverlayLayer layer) {
     if (layer is TextLayer) {
       final style = getOverlayTextStyle(
@@ -468,13 +569,20 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
       if (layer.imagePath != null) {
         final f = File(layer.imagePath!);
         if (f.existsSync()) {
-          return Image.file(f, fit: BoxFit.fill);
+          return Image.file(
+            f,
+            fit: BoxFit.fill,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+          );
         }
       }
       if (layer.imageBytes != null && layer.imageBytes!.isNotEmpty) {
         return Image.memory(
-          Uint8List.fromList(layer.imageBytes!),
+          _stableBytesForLayer(layer.id, layer.imageBytes!),
           fit: BoxFit.fill,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
         );
       }
       return const SizedBox.shrink();
@@ -483,13 +591,20 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
       if (layer.imagePath != null) {
         final f = File(layer.imagePath!);
         if (f.existsSync()) {
-          return Image.file(f, fit: BoxFit.fill);
+          return Image.file(
+            f,
+            fit: BoxFit.fill,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+          );
         }
       }
       if (layer.imageBytes != null && layer.imageBytes!.isNotEmpty) {
         return Image.memory(
-          Uint8List.fromList(layer.imageBytes!),
+          _stableBytesForLayer(layer.id, layer.imageBytes!),
           fit: BoxFit.fill,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
         );
       }
       return const SizedBox.shrink();

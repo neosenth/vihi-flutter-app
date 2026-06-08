@@ -4251,6 +4251,30 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಟ್ರಿಮ್ ಮಾಡಲು ಟ್ರ್ಯಾಕ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ. ಜೂಮ್ ಮಾಡಲು ಪಿಂಚ್ ಮಾಡಿ.';
 
   @override
+  String get editorTooltipPlay => 'ಪ್ಲೇ ಮಾಡಿ';
+
+  @override
+  String get editorTooltipPause => 'ವಿರಾಮ';
+
+  @override
+  String get editorTooltipUndo => 'ರದ್ದುಮಾಡಿ';
+
+  @override
+  String get editorTooltipRedo => 'ಮತ್ತೆಮಾಡಿ';
+
+  @override
+  String get editorTooltipClose => 'ಎಡಿಟರ್ ಮುಚ್ಚಿ';
+
+  @override
+  String get editorTooltipCollapse => 'ಪೂರ್ವವೀಕ್ಷಣೆ ಕುಗ್ಗಿಸಿ';
+
+  @override
+  String get editorTooltipExport => 'ವೀಡಿಯೊ ರಫ್ತು ಮಾಡಿ';
+
+  @override
+  String get editorTooltipDelete => 'ಅಳಿಸಿ';
+
+  @override
   String get voiceoverTool => 'ಧ್ವನಿಮುದ್ರಿಕೆ';
 
   @override

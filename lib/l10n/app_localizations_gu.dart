@@ -4206,6 +4206,30 @@ class AppLocalizationsGu extends AppLocalizations {
       'ટ્રિમ કરવા માટે ટ્રૅક પર ટૅપ કરો. ઝૂમ કરવા માટે પિંચ કરો.';
 
   @override
+  String get editorTooltipPlay => 'ચલાવો';
+
+  @override
+  String get editorTooltipPause => 'વિરામ';
+
+  @override
+  String get editorTooltipUndo => 'પૂર્વવત્ કરો';
+
+  @override
+  String get editorTooltipRedo => 'ફરી કરો';
+
+  @override
+  String get editorTooltipClose => 'એડિટર બંધ કરો';
+
+  @override
+  String get editorTooltipCollapse => 'પ્રિવ્યૂ સંકોચો';
+
+  @override
+  String get editorTooltipExport => 'વિડિયો નિકાસ કરો';
+
+  @override
+  String get editorTooltipDelete => 'કાઢી નાખો';
+
+  @override
   String get voiceoverTool => 'વૉઇસઓવર';
 
   @override

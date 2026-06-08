@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/video_editor_composition.dart';
+import '../../../../app.dart';
+import 'editor_long_press_tooltip.dart';
 
 /// Reusable playback bar: play/pause, current time / duration, undo/redo.
 class VideoEditorPlaybackBar extends StatelessWidget {
@@ -42,12 +44,17 @@ class VideoEditorPlaybackBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
-          IconButton(
-            icon: Icon(
-              isInitialized && isPlaying ? Icons.pause : Icons.play_arrow,
-              color: Colors.white,
+          EditorLongPressTooltip(
+            message: isPlaying
+                ? context.l10n.editorTooltipPause
+                : context.l10n.editorTooltipPlay,
+            child: IconButton(
+              icon: Icon(
+                isInitialized && isPlaying ? Icons.pause : Icons.play_arrow,
+                color: Colors.white,
+              ),
+              onPressed: isInitialized ? onTogglePlayPause : null,
             ),
-            onPressed: isInitialized ? onTogglePlayPause : null,
           ),
           ValueListenableBuilder<Duration>(
             valueListenable: currentPositionNotifier,
@@ -66,13 +73,23 @@ class VideoEditorPlaybackBar extends StatelessWidget {
             },
           ),
           const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.undo, color: Colors.white70),
-            onPressed: canUndo ? onUndo : null,
+          EditorLongPressTooltip(
+            message: context.l10n.editorTooltipUndo,
+            child: IconButton(
+              icon: const Icon(Icons.undo),
+              color: Colors.white70,
+              disabledColor: Colors.white24,
+              onPressed: canUndo ? onUndo : null,
+            ),
           ),
-          IconButton(
-            icon: const Icon(Icons.redo, color: Colors.white70),
-            onPressed: canRedo ? onRedo : null,
+          EditorLongPressTooltip(
+            message: context.l10n.editorTooltipRedo,
+            child: IconButton(
+              icon: const Icon(Icons.redo),
+              color: Colors.white70,
+              disabledColor: Colors.white24,
+              onPressed: canRedo ? onRedo : null,
+            ),
           ),
         ],
       ),

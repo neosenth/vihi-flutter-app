@@ -26,6 +26,7 @@ import '../../domain/video_segment.dart';
 import '../../data/video_export_native.dart';
 import '../../data/video_source_materializer.dart';
 import '../providers/video_editor_provider.dart';
+import '../widgets/editor_floating_icon_button.dart';
 import '../widgets/overlay_rasterizer.dart';
 import '../widgets/video_editor_playback_bar.dart';
 import '../widgets/video_editor_preview.dart';
@@ -55,14 +56,24 @@ class VideoEditorScreen extends ConsumerStatefulWidget {
 class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     with SingleTickerProviderStateMixin {
   static const Duration _timelineDragSeekInterval = Duration(milliseconds: 33);
+  static const double _editorResizeAxisLockSlop = 10.0;
 
   VideoPlayerController? _controller;
   String? _controllerVideoPath;
   final ValueNotifier<Duration> _currentPosition = ValueNotifier(Duration.zero);
   String? _selectedLayerId;
-  Size? _scaleStartSize;
-  Offset? _scaleStartPos;
-  Offset? _scaleStartLocalFocal;
+  String? _overlayGestureLayerId;
+  OverlayLayer? _overlayGestureStartLayer;
+  OverlayLayer? _overlayGestureLiveLayer;
+  Offset? _overlayGestureStartLocalFocal;
+  bool _isEditorResizeGestureActive = false;
+  int? _editorResizePointerId;
+  Offset? _editorResizePointerStart;
+  Offset? _editorResizeLastPointerPosition;
+  DateTime? _editorResizeLastPointerTime;
+  double _editorResizeVelocityDy = 0.0;
+  bool _editorResizePointerIgnored = false;
+  final Set<int> _overlayPointerIds = <int>{};
 
   /// Preview-first (collapsible) mode only.
   String? _pendingMusicPath;
@@ -92,6 +103,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   Duration? _latestTimelineDragSeekRequest;
   bool _isTimelineDragging = false;
   bool _didPushImmediateTimelineSeekInDrag = false;
+  ({String segmentId, Duration start, Duration end})? _activeTrimPreview;
   bool _isBoundaryCorrectingSeek =
       false; // prevents infinite loop in _onControllerUpdate
   bool _isExportFlowBusy = false;
@@ -109,6 +121,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   final Object _shutdownHookToken = Object();
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
+
+  bool get _shouldBlockEditorResizeGesture =>
+      _isOverlayActive ||
+      _overlayGestureLayerId != null ||
+      _overlayPointerIds.isNotEmpty;
+
+  Map<String, OverlayLayer> get _liveLayerOverrides {
+    final live = _overlayGestureLiveLayer;
+    if (live == null) return const {};
+    return {live.id: live};
+  }
 
   @override
   void initState() {
@@ -170,8 +193,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         originalDuration: duration,
       );
       if (widget.config.showSwipeUpPreviewFirst) {
-        ref.read(videoEditorProvider.notifier).reset();
-        ref.read(videoEditorProvider.notifier).setSegments([segment]);
+        ref.read(videoEditorProvider.notifier).setInitialSegments([segment]);
         _selectedTimelineSegmentId = segment.id;
         _activePlaybackSegmentId = segment.id;
         if (_pendingMusicPath != null) {
@@ -187,7 +209,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         controller.setLooping(false);
         await pauseVideoController(controller);
       } else {
-        ref.read(videoEditorProvider.notifier).setSegments([segment]);
+        ref.read(videoEditorProvider.notifier).setInitialSegments([segment]);
         _selectedTimelineSegmentId = segment.id;
         _activePlaybackSegmentId = segment.id;
       }
@@ -292,7 +314,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
   }
 
-  void _onVerticalDragStart(DragStartDetails details) {
+  void _stopSnapAnimation() {
     if (_snapController.isAnimating) {
       _snapController.stop();
       _snapController.reset();
@@ -301,27 +323,92 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _snapAnimation = null;
       }
     }
-    _dragStartExpansion = _expansion;
-    _dragStartDy = details.globalPosition.dy;
   }
 
-  void _onVerticalDragUpdate(DragUpdateDetails details, double viewportHeight) {
+  void _onEditorResizePointerDown(PointerDownEvent event) {
+    if (_editorResizePointerId != null) return;
+    _editorResizePointerId = event.pointer;
+    _editorResizePointerStart = event.position;
+    _editorResizeLastPointerPosition = event.position;
+    _editorResizeLastPointerTime = DateTime.now();
+    _editorResizeVelocityDy = 0.0;
+    _editorResizePointerIgnored = _shouldBlockEditorResizeGesture;
+    _isEditorResizeGestureActive = false;
+  }
+
+  void _onEditorResizePointerMove(
+    PointerMoveEvent event,
+    double viewportHeight,
+  ) {
+    if (event.pointer != _editorResizePointerId ||
+        _editorResizePointerIgnored) {
+      return;
+    }
+    if (_shouldBlockEditorResizeGesture) {
+      _editorResizePointerIgnored = true;
+      _isEditorResizeGestureActive = false;
+      return;
+    }
+    final start = _editorResizePointerStart;
+    if (start == null) return;
+    final totalPointerDelta = event.position - start;
+    if (!_isEditorResizeGestureActive) {
+      if (totalPointerDelta.distance < _editorResizeAxisLockSlop) return;
+      if (totalPointerDelta.dy.abs() <= totalPointerDelta.dx.abs()) {
+        _editorResizePointerIgnored = true;
+        return;
+      }
+      _stopSnapAnimation();
+      _isEditorResizeGestureActive = true;
+      _dragStartExpansion = _expansion;
+      _dragStartDy = start.dy;
+    }
+    _recordEditorResizeVelocity(event.position);
     if (viewportHeight <= 0) return;
-    final dy = details.globalPosition.dy;
-    final delta = _dragStartDy - dy;
-    final expansionDelta = delta / viewportHeight;
+    final dy = event.position.dy;
+    final resizeDeltaDy = _dragStartDy - dy;
+    final expansionDelta = resizeDeltaDy / viewportHeight;
     setState(() {
       _expansion = (_dragStartExpansion + expansionDelta).clamp(0.0, 1.0);
       if (_expansion >= 0.5) _hasExpandedOnce = true;
     });
   }
 
-  void _onVerticalDragEnd(DragEndDetails details, double viewportHeight) {
-    final vy = details.velocity.pixelsPerSecond.dy;
+  void _recordEditorResizeVelocity(Offset position) {
+    final lastPosition = _editorResizeLastPointerPosition;
+    final lastTime = _editorResizeLastPointerTime;
+    final now = DateTime.now();
+    if (lastPosition != null && lastTime != null) {
+      final seconds = now.difference(lastTime).inMicroseconds / 1000000.0;
+      if (seconds > 0) {
+        _editorResizeVelocityDy = (position.dy - lastPosition.dy) / seconds;
+      }
+    }
+    _editorResizeLastPointerPosition = position;
+    _editorResizeLastPointerTime = now;
+  }
+
+  void _onEditorResizePointerUp(PointerUpEvent event, double viewportHeight) {
+    _finishEditorResizePointer(event.pointer, viewportHeight);
+  }
+
+  void _onEditorResizePointerCancel(PointerCancelEvent event) {
+    if (event.pointer != _editorResizePointerId) return;
+    _clearEditorResizePointer();
+  }
+
+  void _finishEditorResizePointer(int pointerId, double viewportHeight) {
+    if (pointerId != _editorResizePointerId) return;
+    final wasActive = _isEditorResizeGestureActive;
+    final velocityDy = _editorResizeVelocityDy;
+    _clearEditorResizePointer();
+    if (!wasActive) return;
     const velocityThreshold = 50.0;
-    final target = vy < -velocityThreshold
+    final target = velocityDy < -velocityThreshold
         ? 1.0
-        : (vy > velocityThreshold ? 0.0 : (_expansion > 0.25 ? 1.0 : 0.0));
+        : (velocityDy > velocityThreshold
+              ? 0.0
+              : (_expansion > 0.25 ? 1.0 : 0.0));
     if (target >= 0.5) _hasExpandedOnce = true;
     if ((target - _expansion).abs() < 0.001) return;
     if (_snapAnimation != null) {
@@ -333,6 +420,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     ).animate(CurvedAnimation(parent: _snapController, curve: Curves.easeOut));
     _snapAnimation!.addListener(_onSnapTick);
     _snapController.forward(from: 0);
+  }
+
+  void _clearEditorResizePointer() {
+    _editorResizePointerId = null;
+    _editorResizePointerStart = null;
+    _editorResizeLastPointerPosition = null;
+    _editorResizeLastPointerTime = null;
+    _editorResizeVelocityDy = 0.0;
+    _editorResizePointerIgnored = false;
+    _isEditorResizeGestureActive = false;
   }
 
   /*
@@ -726,8 +823,29 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
   }
 
+  VideoEditorComposition _compositionWithActiveTrimPreview(
+    VideoEditorComposition composition,
+  ) {
+    final preview = _activeTrimPreview;
+    if (preview == null) return composition;
+    return composition.copyWith(
+      segments: composition.segments
+          .map(
+            (segment) => segment.id == preview.segmentId
+                ? segment.copyWith(
+                    trimStart: preview.start,
+                    trimEnd: preview.end,
+                  )
+                : segment,
+          )
+          .toList(growable: false),
+    );
+  }
+
   void _onSeek(Duration position) {
-    final comp = ref.read(videoEditorProvider);
+    final comp = _compositionWithActiveTrimPreview(
+      ref.read(videoEditorProvider),
+    );
     if (!comp.hasSegments) return;
     final total = comp.totalDuration;
     final clamped = position < Duration.zero
@@ -795,6 +913,25 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _scheduleTimelineDragSeekFlush();
   }
 
+  void _onTimelineTrimPreview(String segmentId, Duration start, Duration end) {
+    _activeTrimPreview = (segmentId: segmentId, start: start, end: end);
+  }
+
+  void _clearTimelineTrimPreview() {
+    _activeTrimPreview = null;
+  }
+
+  void _onTimelineTrimCommitted(
+    String segmentId,
+    Duration start,
+    Duration end,
+  ) {
+    ref
+        .read(videoEditorProvider.notifier)
+        .setSegmentTrim(segmentId, start, end);
+    _clearTimelineTrimPreview();
+  }
+
   void _onTimelineScrollStart() {
     _isTimelineDragging = true;
     _didPushImmediateTimelineSeekInDrag = false;
@@ -817,6 +954,56 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _didPushImmediateTimelineSeekInDrag = false;
     if (target != null) {
       _onSeek(target);
+    }
+  }
+
+  OverlayLayer _copyLayerWithRect(
+    OverlayLayer layer,
+    Rect rect, {
+    double? textFontSize,
+  }) {
+    if (layer is TextLayer) {
+      return layer.copyWith(
+        position: rect.topLeft,
+        rect: rect,
+        fontSize: textFontSize ?? layer.fontSize,
+      );
+    }
+    return layer.copyWithPositionSize(rect.topLeft, rect.size);
+  }
+
+  void _clearOverlayGestureState() {
+    _overlayGestureLayerId = null;
+    _overlayGestureStartLayer = null;
+    _overlayGestureLiveLayer = null;
+    _overlayGestureStartLocalFocal = null;
+  }
+
+  void _onOverlayPointerDown(int pointerId, String layerId) {
+    _overlayPointerIds.add(pointerId);
+  }
+
+  void _onOverlayPointerUp(int pointerId) {
+    _overlayPointerIds.remove(pointerId);
+  }
+
+  void _commitOverlayGestureIfNeeded({bool clearSelection = false}) {
+    final liveLayer = _overlayGestureLiveLayer;
+    if (liveLayer == null) {
+      setState(() {
+        if (clearSelection) _selectedLayerId = null;
+        _clearOverlayGestureState();
+      });
+      return;
+    }
+    ref
+        .read(videoEditorProvider.notifier)
+        .commitLayerUpdate(liveLayer.id, liveLayer);
+    if (mounted) {
+      setState(() {
+        if (clearSelection) _selectedLayerId = null;
+        _clearOverlayGestureState();
+      });
     }
   }
 
@@ -1356,11 +1543,14 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         child: Column(
           children: [
             // ── Top: resizable video preview ───────────────────────────
-            GestureDetector(
+            Listener(
               behavior: HitTestBehavior.opaque,
-              onVerticalDragStart: _onVerticalDragStart,
-              onVerticalDragUpdate: (d) => _onVerticalDragUpdate(d, safeHeight),
-              onVerticalDragEnd: (d) => _onVerticalDragEnd(d, safeHeight),
+              onPointerDown: _onEditorResizePointerDown,
+              onPointerMove: (event) =>
+                  _onEditorResizePointerMove(event, safeHeight),
+              onPointerUp: (event) =>
+                  _onEditorResizePointerUp(event, safeHeight),
+              onPointerCancel: _onEditorResizePointerCancel,
               child: ClipRRect(
                 borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(12),
@@ -1384,6 +1574,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                               hiddenLayerId: _isOverlayActive
                                   ? _selectedLayerId
                                   : null,
+                              liveLayerOverrides: _liveLayerOverrides,
+                              onLayerPointerDown: _onOverlayPointerDown,
+                              onLayerPointerUp: _onOverlayPointerUp,
                               onLayerTap: (id) {
                                 if (_selectedLayerId == id) {
                                   final found = composition.layers
@@ -1399,7 +1592,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                       onAddTextLayer: (layer) {
                                         ref
                                             .read(videoEditorProvider.notifier)
-                                            .updateLayer(id, layer);
+                                            .commitLayerUpdate(id, layer);
                                       },
                                     ).then((_) {
                                       if (mounted) {
@@ -1414,20 +1607,20 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                 }
                               },
                               onLayerMove: (id, newRect) {
-                                final found = composition.layers
-                                    .where((l) => l.id == id)
-                                    .toList();
-                                if (found.isEmpty) return;
-                                final layer = found.first;
-                                ref
-                                    .read(videoEditorProvider.notifier)
-                                    .updateLayer(
-                                      id,
-                                      layer.copyWithPositionSize(
-                                        newRect.topLeft,
-                                        newRect.size,
-                                      ),
-                                    );
+                                final layer =
+                                    _overlayGestureStartLayer ??
+                                    composition.layers
+                                        .where((l) => l.id == id)
+                                        .firstOrNull;
+                                if (layer == null) return;
+                                setState(() {
+                                  _overlayGestureLayerId = id;
+                                  _overlayGestureStartLayer = layer;
+                                  _overlayGestureLiveLayer = _copyLayerWithRect(
+                                    layer,
+                                    newRect,
+                                  );
+                                });
                               },
                               onLayerScaleStart: (id, details, context) {
                                 final box =
@@ -1439,18 +1632,23 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                 if (found.isEmpty) return;
                                 final layer = found.first;
                                 setState(() {
-                                  _scaleStartSize = layer.rect.size;
-                                  _scaleStartPos = layer.rect.topLeft;
-                                  _scaleStartLocalFocal = box.globalToLocal(
-                                    details.focalPoint,
-                                  );
+                                  _selectedLayerId = id;
+                                  _overlayGestureLayerId = id;
+                                  _overlayGestureStartLayer = layer;
+                                  _overlayGestureLiveLayer = layer;
+                                  _overlayGestureStartLocalFocal = box
+                                      .globalToLocal(details.focalPoint);
                                 });
                               },
                               onLayerScaleUpdate:
                                   (id, details, context, canvasW, canvasH) {
-                                    if (_scaleStartSize == null ||
-                                        _scaleStartPos == null ||
-                                        _scaleStartLocalFocal == null) {
+                                    final startLayer =
+                                        _overlayGestureStartLayer;
+                                    final startFocal =
+                                        _overlayGestureStartLocalFocal;
+                                    if (startLayer == null ||
+                                        startFocal == null ||
+                                        _overlayGestureLayerId != id) {
                                       return;
                                     }
                                     final box =
@@ -1461,65 +1659,55 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                       details.focalPoint,
                                     );
                                     final totalDelta =
-                                        currentLocal - _scaleStartLocalFocal!;
-                                    final found = composition.layers
-                                        .where((l) => l.id == id)
-                                        .toList();
-                                    if (found.isEmpty) return;
-                                    final layer = found.first;
+                                        currentLocal - startFocal;
+                                    final startRect = startLayer.rect;
                                     final newLeft =
-                                        _scaleStartPos!.dx + totalDelta.dx;
+                                        startRect.left + totalDelta.dx;
                                     final newTop =
-                                        _scaleStartPos!.dy + totalDelta.dy;
+                                        startRect.top + totalDelta.dy;
                                     final newPos = Offset(newLeft, newTop);
                                     final isPinch = details.pointerCount >= 2;
                                     final newW = isPinch
-                                        ? (_scaleStartSize!.width *
-                                                  details.scale)
+                                        ? (startRect.width * details.scale)
                                               .clamp(24.0, canvasW)
-                                        : _scaleStartSize!.width;
+                                        : startRect.width;
                                     final newH = isPinch
-                                        ? (_scaleStartSize!.height *
-                                                  details.scale)
+                                        ? (startRect.height * details.scale)
                                               .clamp(24.0, canvasH)
-                                        : _scaleStartSize!.height;
+                                        : startRect.height;
                                     final newRect = Rect.fromLTWH(
                                       newPos.dx,
                                       newPos.dy,
                                       newW,
                                       newH,
                                     );
-                                    OverlayLayer updated;
-                                    if (layer is TextLayer) {
-                                      final tl = layer;
-                                      updated = tl.copyWith(
-                                        position: newPos,
-                                        rect: newRect,
-                                        fontSize: isPinch
-                                            ? (tl.fontSize * details.scale)
-                                                  .clamp(8.0, 200.0)
-                                            : tl.fontSize,
-                                      );
-                                    } else {
-                                      updated = layer.copyWithPositionSize(
-                                        newPos,
-                                        Size(newW, newH),
-                                      );
-                                    }
-                                    ref
-                                        .read(videoEditorProvider.notifier)
-                                        .updateLayer(id, updated);
+                                    final textFontSize =
+                                        startLayer is TextLayer && isPinch
+                                        ? (startLayer.fontSize * details.scale)
+                                              .clamp(8.0, 200.0)
+                                        : null;
+                                    setState(() {
+                                      _overlayGestureLiveLayer =
+                                          _copyLayerWithRect(
+                                            startLayer,
+                                            newRect,
+                                            textFontSize: textFontSize,
+                                          );
+                                    });
                                   },
+                              onLayerScaleEnd: (_) =>
+                                  _commitOverlayGestureIfNeeded(
+                                    clearSelection: true,
+                                  ),
                               onDeselect: () {
                                 WidgetsBinding.instance.addPostFrameCallback((
                                   _,
                                 ) {
                                   if (!mounted) return;
+                                  if (_overlayGestureLayerId != null) return;
                                   setState(() {
                                     _selectedLayerId = null;
-                                    _scaleStartSize = null;
-                                    _scaleStartPos = null;
-                                    _scaleStartLocalFocal = null;
+                                    _clearOverlayGestureState();
                                   });
                                 });
                               },
@@ -1527,7 +1715,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                 ref
                                     .read(videoEditorProvider.notifier)
                                     .removeLayer(id);
-                                setState(() => _selectedLayerId = null);
+                                setState(() {
+                                  _selectedLayerId = null;
+                                  _clearOverlayGestureState();
+                                });
                               },
                             );
                           },
@@ -1548,12 +1739,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             ignoring: _expansion >= 0.2,
                             child: Opacity(
                               opacity: previewOverlayOpacity,
-                              child: IconButton(
-                                icon: const Icon(
-                                  Icons.close,
-                                  color: Colors.white,
-                                  size: 28,
-                                ),
+                              child: EditorFloatingIconButton(
+                                icon: Icons.close,
+                                iconSize: 28,
+                                tooltip: context.l10n.editorTooltipClose,
                                 onPressed: () =>
                                     unawaited(_requestExitEditor()),
                               ),
@@ -1676,15 +1865,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                           ignoring: _expansion < 0.2,
                           child: Opacity(
                             opacity: editOverlayOpacity,
-                            child: IconButton(
-                              icon: const CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Color(0xFF2C2C2E),
-                                child: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: Colors.white,
-                                ),
-                              ),
+                            child: EditorFloatingIconButton(
+                              icon: Icons.keyboard_arrow_down,
+                              tooltip: context.l10n.editorTooltipCollapse,
                               onPressed: _collapseToPreviewMode,
                             ),
                           ),
@@ -1697,32 +1880,45 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                           ignoring: _expansion < 0.2,
                           child: Opacity(
                             opacity: editOverlayOpacity,
-                            child: IconButton(
-                              key: const ValueKey('video_editor_export_button'),
-                              onPressed: canTapExport ? _onExport : null,
-                              icon: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: isExportAllowed
-                                    ? AppColors.primary
-                                    : const Color(0xFF5B5B5F),
-                                child: _isExportFlowBusy
-                                    ? const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
+                            child: _isExportFlowBusy
+                                ? Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.primary,
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Colors.black45,
+                                          blurRadius: 10,
+                                          offset: Offset(0, 3),
                                         ),
-                                      )
-                                    : Icon(
-                                        Icons.arrow_forward,
-                                        color: isExportAllowed
-                                            ? Colors.white
-                                            : Colors.white54,
-                                        size: 20,
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
                                       ),
-                              ),
-                            ),
+                                    ),
+                                  )
+                                : EditorFloatingIconButton(
+                                    key: const ValueKey(
+                                      'video_editor_export_button',
+                                    ),
+                                    icon: Icons.arrow_forward,
+                                    backgroundColor: isExportAllowed
+                                        ? AppColors.primary
+                                        : const Color(0xFF5B5B5F),
+                                    foregroundColor: isExportAllowed
+                                        ? Colors.white
+                                        : Colors.white54,
+                                    tooltip: context.l10n.editorTooltipExport,
+                                    onPressed: canTapExport ? _onExport : null,
+                                  ),
                           ),
                         ),
                       ),
@@ -1736,12 +1932,14 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
             Container(
               height: bottomHeight,
               decoration: const BoxDecoration(color: Colors.black),
-              child: GestureDetector(
+              child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onVerticalDragStart: _onVerticalDragStart,
-                onVerticalDragUpdate: (d) =>
-                    _onVerticalDragUpdate(d, safeHeight),
-                onVerticalDragEnd: (d) => _onVerticalDragEnd(d, safeHeight),
+                onPointerDown: _onEditorResizePointerDown,
+                onPointerMove: (event) =>
+                    _onEditorResizePointerMove(event, safeHeight),
+                onPointerUp: (event) =>
+                    _onEditorResizePointerUp(event, safeHeight),
+                onPointerCancel: _onEditorResizePointerCancel,
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
                   children: [
@@ -1787,7 +1985,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                             .read(videoEditorProvider.notifier)
                                             .redo(),
                                       ),
-                                      Expanded(
+                                      Flexible(
+                                        fit: FlexFit.loose,
                                         child: VideoEditorTimeline(
                                           currentPosition:
                                               _currentPosition.value,
@@ -1804,17 +2003,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                             });
                                           },
                                           onSeek: _onTimelineSeek,
+                                          onSegmentTrimPreview:
+                                              _onTimelineTrimPreview,
+                                          onSegmentTrimPreviewEnd:
+                                              _clearTimelineTrimPreview,
                                           onSegmentTrimChange:
-                                              (segmentId, start, end) => ref
-                                                  .read(
-                                                    videoEditorProvider
-                                                        .notifier,
-                                                  )
-                                                  .setSegmentTrim(
-                                                    segmentId,
-                                                    start,
-                                                    end,
-                                                  ),
+                                              _onTimelineTrimCommitted,
                                           onReplaceVideo: _onReplaceVideo,
                                           onAddAudio: () =>
                                               _onToolTap(VideoEditorTool.voice),
@@ -1857,6 +2051,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               false,
                                           isVideoTrackSelected:
                                               _isEditToolsExpanded,
+                                          maxTimelineHeightFactor: 0.5,
                                           onUserScrollStart:
                                               _onTimelineScrollStart,
                                           onUserScrollEnd: _onTimelineScrollEnd,
@@ -2109,7 +2304,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           context,
           currentFilterId: ref.read(videoEditorProvider).filterId,
           thumbnailPath: _filterPreviewThumbnailPath,
-          onFilterSelected: (id) => notifier.setFilterId(id),
+          onFilterSelected: (id) => notifier.commitFilterId(id),
         ).then((_) {
           if (mounted) setState(() => _isOverlayActive = false);
         });
@@ -2171,9 +2366,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               ? 1.0
               : ref.read(videoEditorProvider).contrast,
           onAdjPreviewChanged: (b, c) =>
-              notifier.setAdj(brightness: b, contrast: c),
-          onAdjCommitted: (b, c) => notifier.setAdj(brightness: b, contrast: c),
-          onAdjCancelled: (b, c) => notifier.setAdj(brightness: b, contrast: c),
+              notifier.previewAdj(brightness: b, contrast: c),
+          onAdjCommitted: (b, c) =>
+              notifier.commitAdj(brightness: b, contrast: c),
+          onAdjCancelled: (_, _) => notifier.cancelPreviewMutation(),
         );
         break;
       /*

@@ -4207,6 +4207,30 @@ class AppLocalizationsMr extends AppLocalizations {
       'ट्रिम करण्यासाठी ट्रॅकवर टॅप करा. झूम करण्यासाठी पिंच करा.';
 
   @override
+  String get editorTooltipPlay => 'प्ले करा';
+
+  @override
+  String get editorTooltipPause => 'विराम द्या';
+
+  @override
+  String get editorTooltipUndo => 'पूर्ववत करा';
+
+  @override
+  String get editorTooltipRedo => 'पुन्हा करा';
+
+  @override
+  String get editorTooltipClose => 'एडिटर बंद करा';
+
+  @override
+  String get editorTooltipCollapse => 'प्रिव्ह्यू छोटा करा';
+
+  @override
+  String get editorTooltipExport => 'व्हिडिओ एक्सपोर्ट करा';
+
+  @override
+  String get editorTooltipDelete => 'हटवा';
+
+  @override
   String get voiceoverTool => 'व्हॉइसओव्हर';
 
   @override

@@ -7566,6 +7566,54 @@ abstract class AppLocalizations {
   /// **'Tap on a track to trim. Pinch to zoom.'**
   String get timelineTrimHint;
 
+  /// No description provided for @editorTooltipPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get editorTooltipPlay;
+
+  /// No description provided for @editorTooltipPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get editorTooltipPause;
+
+  /// No description provided for @editorTooltipUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get editorTooltipUndo;
+
+  /// No description provided for @editorTooltipRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get editorTooltipRedo;
+
+  /// No description provided for @editorTooltipClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close editor'**
+  String get editorTooltipClose;
+
+  /// No description provided for @editorTooltipCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse preview'**
+  String get editorTooltipCollapse;
+
+  /// No description provided for @editorTooltipExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export video'**
+  String get editorTooltipExport;
+
+  /// No description provided for @editorTooltipDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get editorTooltipDelete;
+
   /// No description provided for @voiceoverTool.
   ///
   /// In en, this message translates to:

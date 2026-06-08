@@ -4205,6 +4205,30 @@ class AppLocalizationsBn extends AppLocalizations {
       'ট্রিম করতে একটি ট্র্যাকে আলতো চাপুন৷ জুম করতে চিমটি করুন।';
 
   @override
+  String get editorTooltipPlay => 'চালান';
+
+  @override
+  String get editorTooltipPause => 'বিরতি';
+
+  @override
+  String get editorTooltipUndo => 'পূর্বাবস্থায় ফেরান';
+
+  @override
+  String get editorTooltipRedo => 'আবার করুন';
+
+  @override
+  String get editorTooltipClose => 'এডিটর বন্ধ করুন';
+
+  @override
+  String get editorTooltipCollapse => 'প্রিভিউ ছোট করুন';
+
+  @override
+  String get editorTooltipExport => 'ভিডিও এক্সপোর্ট করুন';
+
+  @override
+  String get editorTooltipDelete => 'মুছুন';
+
+  @override
   String get voiceoverTool => 'ভয়েসওভার';
 
   @override

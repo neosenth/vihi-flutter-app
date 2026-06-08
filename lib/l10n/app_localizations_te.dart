@@ -4231,6 +4231,30 @@ class AppLocalizationsTe extends AppLocalizations {
       'ట్రిమ్ చేయడానికి ట్రాక్‌పై నొక్కండి. జూమ్ చేయడానికి చిటికెడు.';
 
   @override
+  String get editorTooltipPlay => 'ప్లే చేయండి';
+
+  @override
+  String get editorTooltipPause => 'పాజ్ చేయండి';
+
+  @override
+  String get editorTooltipUndo => 'రద్దు చేయండి';
+
+  @override
+  String get editorTooltipRedo => 'మళ్లీ చేయండి';
+
+  @override
+  String get editorTooltipClose => 'ఎడిటర్ మూసివేయండి';
+
+  @override
+  String get editorTooltipCollapse => 'ప్రివ్యూను కుదించండి';
+
+  @override
+  String get editorTooltipExport => 'వీడియోను ఎగుమతి చేయండి';
+
+  @override
+  String get editorTooltipDelete => 'తొలగించు';
+
+  @override
   String get voiceoverTool => 'వాయిస్ ఓవర్';
 
   @override

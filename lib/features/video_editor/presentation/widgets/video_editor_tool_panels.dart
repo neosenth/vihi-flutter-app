@@ -22,6 +22,7 @@ import '../utils/text_overlay_measure.dart';
 import '../utils/video_editor_text_style.dart';
 import '../../domain/editor_audio_provider.dart';
 import '../../domain/overlay_layer.dart';
+import 'editor_long_press_tooltip.dart';
 import 'overlay_rasterizer.dart';
 
 /// Maximum characters for a single text overlay layer.
@@ -561,55 +562,71 @@ class VideoEditorTextToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const itemCount = 7;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF1C1C1E),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _ToolbarItem(
-            icon: Icons.keyboard_alt_outlined,
-            isSelected: activeTab == TextToolTab.keyboard,
-            onTap: () => onTabChanged(TextToolTab.keyboard),
-          ),
-          _ToolbarItem(
-            label: 'Aa',
-            isSelected: activeTab == TextToolTab.fonts,
-            onTap: () => onTabChanged(TextToolTab.fonts),
-          ),
-          _ToolbarItem(
-            widget: const _ColorWheelIcon(),
-            isSelected: activeTab == TextToolTab.color,
-            onTap: () => onTabChanged(TextToolTab.color),
-          ),
-          _ToolbarItem(
-            widget: _CustomAIcon(type: 'style'),
-            isSelected: activeTab == TextToolTab.style,
-            onTap: () => onTabChanged(TextToolTab.style),
-          ),
-          _ToolbarItem(
-            widget: _CustomAIcon(type: 'effects'),
-            isSelected: activeTab == TextToolTab.effects,
-            onTap: () => onTabChanged(TextToolTab.effects),
-          ),
-          _ToolbarItem(
-            widget: _CustomAIcon(type: 'background'),
-            isSelected: activeTab == TextToolTab.background,
-            onTap: () => onTabChanged(TextToolTab.background),
-          ),
-          _ToolbarItem(
-            icon: textAlign == 0
-                ? Icons.format_align_left
-                : (textAlign == 2
-                      ? Icons.format_align_right
-                      : Icons.format_align_center),
-            isSelected: false,
-            onTap: () => onTabChanged(TextToolTab.alignment),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final itemSize = constraints.maxWidth.isFinite
+              ? math.min(44.0, constraints.maxWidth / itemCount)
+              : 44.0;
+          final safeItemSize = itemSize.clamp(36.0, 44.0).toDouble();
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _ToolbarItem(
+                size: safeItemSize,
+                icon: Icons.keyboard_alt_outlined,
+                isSelected: activeTab == TextToolTab.keyboard,
+                onTap: () => onTabChanged(TextToolTab.keyboard),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                label: 'Aa',
+                isSelected: activeTab == TextToolTab.fonts,
+                onTap: () => onTabChanged(TextToolTab.fonts),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                widget: const _ColorWheelIcon(),
+                isSelected: activeTab == TextToolTab.color,
+                onTap: () => onTabChanged(TextToolTab.color),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                widget: _CustomAIcon(type: 'style'),
+                isSelected: activeTab == TextToolTab.style,
+                onTap: () => onTabChanged(TextToolTab.style),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                widget: _CustomAIcon(type: 'effects'),
+                isSelected: activeTab == TextToolTab.effects,
+                onTap: () => onTabChanged(TextToolTab.effects),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                widget: _CustomAIcon(type: 'background'),
+                isSelected: activeTab == TextToolTab.background,
+                onTap: () => onTabChanged(TextToolTab.background),
+              ),
+              _ToolbarItem(
+                size: safeItemSize,
+                icon: textAlign == 0
+                    ? Icons.format_align_left
+                    : (textAlign == 2
+                          ? Icons.format_align_right
+                          : Icons.format_align_center),
+                isSelected: false,
+                onTap: () => onTabChanged(TextToolTab.alignment),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -621,6 +638,7 @@ class _ToolbarItem extends StatelessWidget {
   final Widget? widget;
   final bool isSelected;
   final VoidCallback onTap;
+  final double size;
 
   const _ToolbarItem({
     this.icon,
@@ -628,15 +646,18 @@ class _ToolbarItem extends StatelessWidget {
     this.widget,
     required this.isSelected,
     required this.onTap,
+    this.size = 44,
   });
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = math.min(24.0, size * 0.56);
+    final labelSize = math.min(18.0, size * 0.42);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 44,
-        height: 44,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: isSelected ? Colors.white12 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -645,13 +666,13 @@ class _ToolbarItem extends StatelessWidget {
           child:
               widget ??
               (icon != null
-                  ? Icon(icon, color: Colors.white, size: 24)
+                  ? Icon(icon, color: Colors.white, size: iconSize)
                   : Text(
                       label!,
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontSize: labelSize,
                       ),
                     )),
         ),
@@ -1593,9 +1614,13 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                           color: Colors.black.withValues(alpha: 0.3),
                           shape: BoxShape.circle,
                         ),
-                        child: IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: const Icon(Icons.close, color: Colors.white),
+                        child: EditorLongPressTooltip(
+                          message: context.l10n.editorTooltipClose,
+                          placement: EditorTooltipPlacement.below,
+                          child: IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(Icons.close, color: Colors.white),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -1605,13 +1630,17 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                             color: Colors.black.withValues(alpha: 0.3),
                             shape: BoxShape.circle,
                           ),
-                          child: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _strokes.removeLast();
-                              });
-                            },
-                            icon: const Icon(Icons.undo, color: Colors.white),
+                          child: EditorLongPressTooltip(
+                            message: context.l10n.editorTooltipUndo,
+                            placement: EditorTooltipPlacement.below,
+                            child: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _strokes.removeLast();
+                                });
+                              },
+                              icon: const Icon(Icons.undo, color: Colors.white),
+                            ),
                           ),
                         ),
                     ],

@@ -6,6 +6,7 @@ import 'package:vihi/features/video_editor/domain/video_editor_config.dart';
 import 'package:vihi/features/video_editor/domain/video_segment.dart';
 import 'package:vihi/features/video_editor/presentation/providers/video_editor_provider.dart';
 import 'package:vihi/features/video_editor/presentation/screens/video_editor_screen.dart';
+import 'package:vihi/features/video_editor/presentation/widgets/editor_floating_icon_button.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 
 void main() {
@@ -51,7 +52,7 @@ void main() {
         ]);
         await tester.pump();
 
-        final exportButton = tester.widget<IconButton>(
+        final exportButton = tester.widget<EditorFloatingIconButton>(
           find.byKey(const ValueKey('video_editor_export_button')),
         );
         expect(exportButton.onPressed, isNotNull);
@@ -85,7 +86,7 @@ void main() {
         ]);
         await tester.pump();
 
-        final enabledExportButton = tester.widget<IconButton>(
+        final enabledExportButton = tester.widget<EditorFloatingIconButton>(
           find.byKey(const ValueKey('video_editor_export_button')),
         );
         expect(enabledExportButton.onPressed, isNotNull);
