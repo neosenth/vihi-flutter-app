@@ -3,10 +3,18 @@ package com.neosenth.vihi
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.hardware.camera2.CameraMetadata
+import android.hardware.camera2.CaptureRequest
+import android.hardware.camera2.CaptureResult
+import android.hardware.camera2.TotalCaptureResult
 import android.os.Handler
 import android.os.Looper
 import android.util.Size
 import android.view.View
+import androidx.camera.camera2.interop.Camera2Interop
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
@@ -154,17 +162,29 @@ private class SelfieCaptureView(
   private var videoCapture: VideoCapture<Recorder>? = null
   private var selectedProfile: CaptureQualityProfile = CaptureQualityProfile.Preferred
   private var captureMode: CaptureMode = CaptureMode.Unsupported
+  private var detectorProvider: DetectorProvider = DetectorProvider.None
   private var fallbackReason: String? = null
   private var phase: String = "idle"
   private var phaseStartedAtMs: Long = System.currentTimeMillis()
   private var lastAnalysisAtMs: Long = 0
+  private var lastMlkitCompletedAtMs: Long = 0
+  private var consecutiveMlkitFailures = 0
+  private var precheckFallbackRunnable: Runnable? = null
+  private var camera2FaceDetectMode: Int? = null
+  private var camera2ActiveArray: Rect? = null
+  private var lastNativeFaceStatsAtMs: Long = 0
   private var recordingStartedAtUnix: Long = 0
+  private var recordingToken: Long = 0
   private var stillPath: String = ""
   private var recordingFinalized = false
 
   override fun getView(): View = previewView
 
   override fun dispose() {
+    cancelMlkitPrecheckFallback()
+    recordingToken++
+    phase = "idle"
+    detectorProvider = DetectorProvider.None
     try {
       activeRecording?.stop()
     } catch (_: Exception) {
@@ -216,10 +236,18 @@ private class SelfieCaptureView(
       return
     }
     try {
-      bindPrecheck(lifecycleOwner, provider)
       phase = "precheck"
       phaseStartedAtMs = System.currentTimeMillis()
+      lastAnalysisAtMs = 0
+      lastMlkitCompletedAtMs = 0
+      consecutiveMlkitFailures = 0
+      bindPrecheck(lifecycleOwner, provider)
       emitCapability("captureModeChanged")
+      if (detectorProvider == DetectorProvider.Mlkit) {
+        scheduleMlkitPrecheckFallback()
+      } else {
+        cancelMlkitPrecheckFallback()
+      }
       result.success(emptyMap<String, Any?>())
     } catch (error: Exception) {
       result.error("SELFIE_PRECHECK_FAILED", error.message ?: "Could not start precheck.", null)
@@ -266,10 +294,13 @@ private class SelfieCaptureView(
   private fun probeCapabilities(lifecycleOwner: LifecycleOwner) {
     val provider = cameraProvider ?: return
     captureMode = CaptureMode.Unsupported
+    detectorProvider = DetectorProvider.None
     fallbackReason = null
+    refreshCamera2FaceStatsSupport()
     for (profile in CaptureQualityProfile.All) {
       try {
         selectedProfile = profile
+        detectorProvider = DetectorProvider.Mlkit
         val preview = buildPreview()
         val analysis = buildAnalysis(profile, "probe")
         val video = buildVideoCapture(profile)
@@ -286,6 +317,7 @@ private class SelfieCaptureView(
         fallbackReason = null
         return
       } catch (error: Exception) {
+        detectorProvider = DetectorProvider.None
         fallbackReason = error.message ?: "Parallel camera binding failed."
         try {
           provider.unbindAll()
@@ -297,21 +329,36 @@ private class SelfieCaptureView(
     for (profile in CaptureQualityProfile.All) {
       try {
         selectedProfile = profile
+        detectorProvider = DetectorProvider.Mlkit
         val preview = buildPreview()
-        val video = buildVideoCapture(profile)
+        val analysis = buildAnalysis(profile, "probe")
+        val capture = ImageCapture.Builder()
+          .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+          .build()
         provider.unbindAll()
         provider.bindToLifecycle(
           lifecycleOwner,
           CameraSelector.DEFAULT_FRONT_CAMERA,
           preview,
+          capture,
+          analysis
+        )
+        provider.unbindAll()
+        val videoPreview = buildPreview()
+        val video = buildVideoCapture(profile)
+        provider.bindToLifecycle(
+          lifecycleOwner,
+          CameraSelector.DEFAULT_FRONT_CAMERA,
+          videoPreview,
           video
         )
         provider.unbindAll()
         captureMode = CaptureMode.PrecheckOnlyBackendValidation
-        fallbackReason = fallbackReason ?: "Parallel ML Kit analysis is not supported on this device."
+        fallbackReason = "Parallel ML Kit recording analysis is not supported on this device."
         return
       } catch (error: Exception) {
-        fallbackReason = error.message ?: "Video camera binding failed."
+        detectorProvider = DetectorProvider.None
+        fallbackReason = error.message ?: "ML Kit precheck binding failed."
         try {
           provider.unbindAll()
         } catch (_: Exception) {
@@ -319,10 +366,68 @@ private class SelfieCaptureView(
       }
     }
 
+    if (camera2FaceDetectMode != null) {
+      for (profile in CaptureQualityProfile.All) {
+        try {
+          selectedProfile = profile
+          detectorProvider = DetectorProvider.AndroidCamera2FaceStats
+          val preview = buildNativeFaceStatsPreview(profile, "probe", emitTelemetry = false)
+          val capture = ImageCapture.Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .build()
+          provider.unbindAll()
+          provider.bindToLifecycle(
+            lifecycleOwner,
+            CameraSelector.DEFAULT_FRONT_CAMERA,
+            preview,
+            capture
+          )
+          provider.unbindAll()
+          val videoPreview = buildPreview()
+          val video = buildVideoCapture(profile)
+          provider.bindToLifecycle(
+            lifecycleOwner,
+            CameraSelector.DEFAULT_FRONT_CAMERA,
+            videoPreview,
+            video
+          )
+          provider.unbindAll()
+          captureMode = CaptureMode.PrecheckOnlyBackendValidation
+          fallbackReason = fallbackReason ?: "ML Kit face detection is not supported on this device."
+          return
+        } catch (error: Exception) {
+          detectorProvider = DetectorProvider.None
+          fallbackReason = error.message ?: "Native face precheck binding failed."
+          try {
+            provider.unbindAll()
+          } catch (_: Exception) {
+          }
+        }
+      }
+    }
+
     captureMode = CaptureMode.Unsupported
+    detectorProvider = DetectorProvider.None
   }
 
   private fun bindPrecheck(lifecycleOwner: LifecycleOwner, provider: ProcessCameraProvider) {
+    if (detectorProvider == DetectorProvider.AndroidCamera2FaceStats) {
+      bindNativeFaceStatsPrecheck(lifecycleOwner, provider)
+      return
+    }
+    try {
+      detectorProvider = DetectorProvider.Mlkit
+      bindMlkitPrecheck(lifecycleOwner, provider)
+    } catch (mlkitError: Exception) {
+      if (camera2FaceDetectMode == null) throw mlkitError
+      captureMode = CaptureMode.PrecheckOnlyBackendValidation
+      detectorProvider = DetectorProvider.AndroidCamera2FaceStats
+      fallbackReason = mlkitError.message ?: "ML Kit precheck failed; using native face framing."
+      bindNativeFaceStatsPrecheck(lifecycleOwner, provider)
+    }
+  }
+
+  private fun bindMlkitPrecheck(lifecycleOwner: LifecycleOwner, provider: ProcessCameraProvider) {
     val preview = buildPreview()
     val analysis = buildAnalysis(selectedProfile, "precheck")
     val capture = ImageCapture.Builder()
@@ -340,6 +445,61 @@ private class SelfieCaptureView(
     videoCapture = null
   }
 
+  private fun bindNativeFaceStatsPrecheck(
+    lifecycleOwner: LifecycleOwner,
+    provider: ProcessCameraProvider
+  ) {
+    val preview = buildNativeFaceStatsPreview(selectedProfile, "precheck")
+    val capture = ImageCapture.Builder()
+      .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+      .build()
+    provider.unbindAll()
+    provider.bindToLifecycle(
+      lifecycleOwner,
+      CameraSelector.DEFAULT_FRONT_CAMERA,
+      preview,
+      capture
+    )
+    imageCapture = capture
+    videoCapture = null
+  }
+
+  private fun refreshCamera2FaceStatsSupport(): Boolean {
+    camera2FaceDetectMode = null
+    camera2ActiveArray = null
+    val cameraManager = appContext.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+      ?: return false
+    return try {
+      for (cameraId in cameraManager.cameraIdList) {
+        val characteristics = cameraManager.getCameraCharacteristics(cameraId)
+        val lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING)
+        if (lensFacing != CameraCharacteristics.LENS_FACING_FRONT) continue
+        val modes = characteristics.get(
+          CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES
+        ) ?: continue
+        val preferredMode = when {
+          modes.contains(CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE) ->
+            CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE
+          modes.contains(CameraMetadata.STATISTICS_FACE_DETECT_MODE_FULL) ->
+            CameraMetadata.STATISTICS_FACE_DETECT_MODE_FULL
+          else -> null
+        }
+        if (preferredMode != null) {
+          camera2FaceDetectMode = preferredMode
+          camera2ActiveArray = characteristics.get(
+            CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE
+          )
+          return true
+        }
+      }
+      false
+    } catch (_: Exception) {
+      camera2FaceDetectMode = null
+      camera2ActiveArray = null
+      false
+    }
+  }
+
   @SuppressLint("MissingPermission")
   private fun startVideoAfterStill(durationSeconds: Int, result: MethodChannel.Result) {
     val lifecycleOwner = activity as? LifecycleOwner
@@ -352,15 +512,17 @@ private class SelfieCaptureView(
       val video = bindRecording(lifecycleOwner, provider)
       val videoFile = File(appContext.cacheDir, "selfie_native_${System.currentTimeMillis()}.mp4")
       val fileOptions = FileOutputOptions.Builder(videoFile).build()
+      val token = ++recordingToken
       recordingFinalized = false
       phase = "recording"
       phaseStartedAtMs = System.currentTimeMillis()
       recordingStartedAtUnix = System.currentTimeMillis() / 1000
-      activeRecording = video.output
+      val recording = video.output
         .prepareRecording(appContext, fileOptions)
         .start(mainExecutor) { event ->
           when (event) {
             is VideoRecordEvent.Start -> {
+              if (token != recordingToken) return@start
               emit(
                 mapOf(
                   "type" to "recordingStarted",
@@ -369,6 +531,7 @@ private class SelfieCaptureView(
               )
             }
             is VideoRecordEvent.Finalize -> {
+              if (token != recordingToken) return@start
               if (recordingFinalized) return@start
               recordingFinalized = true
               activeRecording = null
@@ -398,9 +561,12 @@ private class SelfieCaptureView(
             }
           }
         }
+      activeRecording = recording
       mainHandler.postDelayed({
         try {
-          activeRecording?.stop()
+          if (token == recordingToken && activeRecording === recording) {
+            recording.stop()
+          }
         } catch (_: Exception) {
         }
       }, durationSeconds * 1000L)
@@ -463,6 +629,40 @@ private class SelfieCaptureView(
     }
   }
 
+  private fun buildNativeFaceStatsPreview(
+    profile: CaptureQualityProfile,
+    analysisPhase: String,
+    emitTelemetry: Boolean = true
+  ): Preview {
+    val faceDetectMode = camera2FaceDetectMode
+      ?: throw IllegalStateException("Native camera face detection is unavailable.")
+    val builder = Preview.Builder()
+    val extender = Camera2Interop.Extender(builder)
+    extender.setCaptureRequestOption(
+      CaptureRequest.STATISTICS_FACE_DETECT_MODE,
+      faceDetectMode
+    )
+    extender.setSessionCaptureCallback(
+      object : CameraCaptureSession.CaptureCallback() {
+        override fun onCaptureCompleted(
+          session: CameraCaptureSession,
+          request: CaptureRequest,
+          result: TotalCaptureResult
+        ) {
+          if (!emitTelemetry || phase != "precheck") return
+          val now = System.currentTimeMillis()
+          if (now - lastNativeFaceStatsAtMs < profile.analysisIntervalMs) return
+          lastNativeFaceStatsAtMs = now
+          val faces = result.get(CaptureResult.STATISTICS_FACES)?.toList() ?: emptyList()
+          emit(nativeFaceStatsTelemetryMap(faces, analysisPhase))
+        }
+      }
+    )
+    return builder.build().also {
+      it.setSurfaceProvider(previewView.surfaceProvider)
+    }
+  }
+
   private fun buildVideoCapture(profile: CaptureQualityProfile): VideoCapture<Recorder> {
     val qualitySelector = QualitySelector.from(
       profile.quality,
@@ -503,17 +703,101 @@ private class SelfieCaptureView(
       mediaImage,
       imageProxy.imageInfo.rotationDegrees
     )
+    val framePhaseStartedAtMs = phaseStartedAtMs
     detector.process(inputImage)
       .addOnSuccessListener { faces ->
+        if (phaseStartedAtMs != framePhaseStartedAtMs) return@addOnSuccessListener
+        consecutiveMlkitFailures = 0
+        lastMlkitCompletedAtMs = System.currentTimeMillis()
         emit(telemetryMap(faces, imageProxy, analysisPhase))
       }
-      .addOnFailureListener {
-        emit(telemetryMap(emptyList(), imageProxy, analysisPhase))
+      .addOnFailureListener { error ->
+        if (phaseStartedAtMs != framePhaseStartedAtMs) return@addOnFailureListener
+        consecutiveMlkitFailures++
+        lastMlkitCompletedAtMs = System.currentTimeMillis()
+        handleMlkitAnalysisFailure(error, analysisPhase)
       }
       .addOnCompleteListener {
         processingFrame.set(false)
         imageProxy.close()
       }
+  }
+
+  private fun scheduleMlkitPrecheckFallback() {
+    cancelMlkitPrecheckFallback()
+    val startedAtMs = phaseStartedAtMs
+    val fallback = Runnable {
+      if (phase != "precheck" ||
+        phaseStartedAtMs != startedAtMs ||
+        detectorProvider != DetectorProvider.Mlkit ||
+        lastMlkitCompletedAtMs >= startedAtMs
+      ) {
+        return@Runnable
+      }
+      downgradePrecheckToNativeFaceStats("ML Kit did not produce face telemetry on this device.")
+    }
+    precheckFallbackRunnable = fallback
+    mainHandler.postDelayed(fallback, MlkitPrecheckStallFallbackMs)
+  }
+
+  private fun cancelMlkitPrecheckFallback() {
+    precheckFallbackRunnable?.let { mainHandler.removeCallbacks(it) }
+    precheckFallbackRunnable = null
+  }
+
+  private fun handleMlkitAnalysisFailure(error: Exception, analysisPhase: String) {
+    val message = error.message ?: "ML Kit face detection failed on this device."
+    if (analysisPhase == "precheck" && consecutiveMlkitFailures >= MlkitFailureFallbackThreshold) {
+      mainHandler.post {
+        downgradePrecheckToNativeFaceStats(message)
+      }
+      return
+    }
+    if (analysisPhase == "recording" && captureMode == CaptureMode.ParallelMlkit) {
+      captureMode = CaptureMode.PrecheckOnlyBackendValidation
+      fallbackReason = message
+      emitCapability("captureModeChanged")
+    }
+  }
+
+  private fun downgradePrecheckToNativeFaceStats(reason: String) {
+    if (phase != "precheck" || detectorProvider == DetectorProvider.AndroidCamera2FaceStats) {
+      return
+    }
+    val lifecycleOwner = activity as? LifecycleOwner
+    val provider = cameraProvider
+    if (lifecycleOwner == null || provider == null || camera2FaceDetectMode == null) {
+      emit(
+        mapOf(
+          "type" to "error",
+          "viewId" to viewId,
+          "message" to "Selfie face detection is unavailable on this device."
+        )
+      )
+      return
+    }
+    try {
+      cancelMlkitPrecheckFallback()
+      processingFrame.set(false)
+      captureMode = CaptureMode.PrecheckOnlyBackendValidation
+      detectorProvider = DetectorProvider.AndroidCamera2FaceStats
+      fallbackReason = reason
+      lastNativeFaceStatsAtMs = 0
+      bindNativeFaceStatsPrecheck(lifecycleOwner, provider)
+      emitCapability("captureModeChanged")
+    } catch (fallbackError: Exception) {
+      captureMode = CaptureMode.Unsupported
+      detectorProvider = DetectorProvider.None
+      fallbackReason = fallbackError.message ?: "Native face detection is unavailable."
+      emitCapability("captureModeChanged")
+      emit(
+        mapOf(
+          "type" to "error",
+          "viewId" to viewId,
+          "message" to "Selfie face detection is unavailable on this device."
+        )
+      )
+    }
   }
 
   private fun telemetryMap(
@@ -534,6 +818,7 @@ private class SelfieCaptureView(
       "yaw" to 0.0,
       "pitch" to 0.0,
       "roll" to 0.0,
+      "detectorProvider" to detectorProvider.wireValue,
       "leftEyeOpenProbability" to null,
       "rightEyeOpenProbability" to null
     )
@@ -555,6 +840,40 @@ private class SelfieCaptureView(
     return base
   }
 
+  private fun nativeFaceStatsTelemetryMap(
+    faces: List<android.hardware.camera2.params.Face>,
+    analysisPhase: String
+  ): Map<String, Any?> {
+    val elapsed = (System.currentTimeMillis() - phaseStartedAtMs).coerceAtLeast(0)
+    val base = mutableMapOf<String, Any?>(
+      "type" to "frameTelemetry",
+      "viewId" to viewId,
+      "phase" to analysisPhase,
+      "tMs" to elapsed.toInt(),
+      "faceCount" to faces.size,
+      "faceWidthRatio" to 0.0,
+      "centerOffsetX" to 0.0,
+      "centerOffsetY" to 0.0,
+      "yaw" to 0.0,
+      "pitch" to 0.0,
+      "roll" to 0.0,
+      "detectorProvider" to detectorProvider.wireValue,
+      "leftEyeOpenProbability" to null,
+      "rightEyeOpenProbability" to null
+    )
+    val activeArray = camera2ActiveArray
+    if (faces.size != 1 || activeArray == null) return base
+    val frame = NormalizedFaceFrame.bestFor(
+      box = faces.first().bounds,
+      imageWidth = activeArray.width().toDouble(),
+      imageHeight = activeArray.height().toDouble()
+    )
+    base["faceWidthRatio"] = frame.faceWidthRatio
+    base["centerOffsetX"] = frame.centerOffsetX
+    base["centerOffsetY"] = frame.centerOffsetY
+    return base
+  }
+
   private fun emitCapability(type: String) {
     emit(capabilityMap().plus(mapOf("type" to type, "viewId" to viewId)))
   }
@@ -564,6 +883,7 @@ private class SelfieCaptureView(
       "mode" to captureMode.wireValue,
       "qualityProfile" to selectedProfile.label,
       "parallelMlkitSupported" to (captureMode == CaptureMode.ParallelMlkit),
+      "detectorProvider" to detectorProvider.wireValue,
       "fallbackReason" to fallbackReason
     )
   }
@@ -603,6 +923,15 @@ private enum class CaptureMode(val wireValue: String) {
   PrecheckOnlyBackendValidation("precheck_only_backend_validation"),
   Unsupported("unsupported")
 }
+
+private enum class DetectorProvider(val wireValue: String) {
+  Mlkit("mlkit"),
+  AndroidCamera2FaceStats("android_camera2_face_stats"),
+  None("none")
+}
+
+private const val MlkitFailureFallbackThreshold = 2
+private const val MlkitPrecheckStallFallbackMs = 2000L
 
 private data class NormalizedFaceFrame(
   val faceWidthRatio: Double,

@@ -46,12 +46,14 @@ class NativeSelfieCaptureCapability {
     required this.mode,
     required this.qualityProfile,
     required this.parallelMlkitSupported,
+    required this.detectorProvider,
     this.fallbackReason,
   });
 
   final NativeSelfieCaptureMode mode;
   final String qualityProfile;
   final bool parallelMlkitSupported;
+  final String detectorProvider;
   final String? fallbackReason;
 
   factory NativeSelfieCaptureCapability.fromMap(Map<Object?, Object?> map) {
@@ -62,6 +64,7 @@ class NativeSelfieCaptureCapability {
       parallelMlkitSupported:
           (map['parallelMlkitSupported'] as bool?) ??
           mode == NativeSelfieCaptureMode.parallelMlkit,
+      detectorProvider: (map['detectorProvider'] as String?) ?? 'unknown',
       fallbackReason: map['fallbackReason'] as String?,
     );
   }
@@ -71,6 +74,7 @@ class NativeSelfieCaptureCapability {
       'capture_mode': mode.wireValue,
       'capture_quality_profile': qualityProfile,
       'parallel_mlkit_supported': parallelMlkitSupported,
+      'detector_provider': detectorProvider,
       'fallback_reason': fallbackReason,
     };
   }
@@ -87,6 +91,7 @@ class NativeSelfieFrameTelemetry {
     required this.yaw,
     required this.pitch,
     required this.roll,
+    required this.detectorProvider,
     this.leftEyeOpenProbability,
     this.rightEyeOpenProbability,
   });
@@ -100,6 +105,7 @@ class NativeSelfieFrameTelemetry {
   final double yaw;
   final double pitch;
   final double roll;
+  final String detectorProvider;
   final double? leftEyeOpenProbability;
   final double? rightEyeOpenProbability;
 
@@ -114,6 +120,7 @@ class NativeSelfieFrameTelemetry {
       yaw: _asDouble(map['yaw']),
       pitch: _asDouble(map['pitch']),
       roll: _asDouble(map['roll']),
+      detectorProvider: (map['detectorProvider'] as String?) ?? 'unknown',
       leftEyeOpenProbability: _asNullableDouble(map['leftEyeOpenProbability']),
       rightEyeOpenProbability: _asNullableDouble(
         map['rightEyeOpenProbability'],
@@ -132,6 +139,7 @@ class NativeSelfieFrameTelemetry {
       'yaw': _round(yaw),
       'pitch': _round(pitch),
       'roll': _round(roll),
+      'detector_provider': detectorProvider,
       'left_eye_open_probability': leftEyeOpenProbability == null
           ? null
           : _round(leftEyeOpenProbability!),

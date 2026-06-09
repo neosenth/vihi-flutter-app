@@ -131,12 +131,13 @@ private final class SelfiePreviewView: UIView {
   }
 }
 
-private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureFileOutputRecordingDelegate {
+private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureMetadataOutputObjectsDelegate, AVCaptureFileOutputRecordingDelegate {
   private let container: SelfiePreviewView
   private let session = AVCaptureSession()
   private let sessionQueue = DispatchQueue(label: "com.neosenth.vihi.selfie_capture.session", qos: .userInitiated)
   private let analysisQueue = DispatchQueue(label: "com.neosenth.vihi.selfie_capture.analysis", qos: .userInitiated)
   private let videoDataOutput = AVCaptureVideoDataOutput()
+  private let metadataOutput = AVCaptureMetadataOutput()
   private let movieOutput = AVCaptureMovieFileOutput()
   private let photoOutput = AVCapturePhotoOutput()
   private let viewId: Int64
@@ -144,13 +145,18 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
   private let detector: FaceDetector
   private var selectedProfile = CaptureQualityProfile.preferred
   private var captureMode = CaptureMode.parallelMlkit
+  private var detectorProvider = DetectorProvider.mlkit
   private var lastKnownImageOrientation: UIImage.Orientation = .leftMirrored
   private var fallbackReason: String?
   private var phase = "idle"
   private var phaseStartedAtMs: Int64 = 0
   private var lastAnalysisAtMs: Int64 = 0
+  private var lastMLKitCompletedAtMs: Int64 = 0
+  private var consecutiveMLKitFailures = 0
+  private var lastNativeFaceMetadataAtMs: Int64 = 0
   private var isProcessingFrame = false
   private var recordingStartedAtUnix: Int64 = 0
+  private var recordingToken: Int64 = 0
   private var recordingCompletedResult: FlutterResult?
   private var stillPath = ""
   private var activeVideoPath = ""
@@ -179,6 +185,13 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
   func dispose() {
     sessionQueue.async { [weak self] in
       guard let self else { return }
+      self.recordingToken += 1
+      self.phase = "idle"
+      self.detectorProvider = .none
+      self.recordingCompletedResult = nil
+      self.activeVideoPath = ""
+      self.videoDataOutput.setSampleBufferDelegate(nil, queue: nil)
+      self.metadataOutput.setMetadataObjectsDelegate(nil, queue: nil)
       if self.movieOutput.isRecording {
         self.movieOutput.stopRecording()
       }
@@ -220,17 +233,28 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     sessionQueue.async { [weak self] in
       guard let self else { return }
       do {
+        self.phase = "precheck"
+        self.phaseStartedAtMs = Self.nowMs()
+        self.lastAnalysisAtMs = 0
+        self.lastMLKitCompletedAtMs = 0
+        self.consecutiveMLKitFailures = 0
         try self.configureSession(includeMovie: false, includeAnalysis: true)
         if !self.session.isRunning {
           self.session.startRunning()
         }
-        self.phase = "precheck"
-        self.phaseStartedAtMs = Self.nowMs()
         self.emitCapability(type: "captureModeChanged")
+        if self.detectorProvider == .mlkit {
+          self.scheduleMLKitPrecheckFallback(startedAtMs: self.phaseStartedAtMs)
+        }
         DispatchQueue.main.async { result([:]) }
       } catch {
-        DispatchQueue.main.async {
-          result(FlutterError(code: "SELFIE_PRECHECK_FAILED", message: error.localizedDescription, details: nil))
+        do {
+          try self.startNativeFaceMetadataPrecheck(reason: error.localizedDescription)
+          DispatchQueue.main.async { result([:]) }
+        } catch {
+          DispatchQueue.main.async {
+            result(FlutterError(code: "SELFIE_PRECHECK_FAILED", message: error.localizedDescription, details: nil))
+          }
         }
       }
     }
@@ -272,7 +296,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     session.addInput(input)
     configureFrameRate(camera, fps: selectedProfile.frameRate)
 
-    if includeAnalysis {
+    if includeAnalysis && detectorProvider == .mlkit {
       videoDataOutput.alwaysDiscardsLateVideoFrames = true
       videoDataOutput.videoSettings = [
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
@@ -291,6 +315,29 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
           connection.isVideoMirrored = false
         }
       }
+    } else if includeAnalysis && detectorProvider == .iosAVMetadataFace {
+      metadataOutput.setMetadataObjectsDelegate(self, queue: analysisQueue)
+      guard session.canAddOutput(metadataOutput) else {
+        session.commitConfiguration()
+        throw CaptureError.metadataOutputUnavailable
+      }
+      session.addOutput(metadataOutput)
+      guard metadataOutput.availableMetadataObjectTypes.contains(.face) else {
+        session.commitConfiguration()
+        throw CaptureError.metadataFaceDetectionUnavailable
+      }
+      metadataOutput.metadataObjectTypes = [.face]
+      if let connection = metadataOutput.connection(with: .metadata) {
+        if connection.isVideoOrientationSupported {
+          connection.videoOrientation = .portrait
+        }
+        if connection.isVideoMirroringSupported {
+          connection.isVideoMirrored = true
+        }
+      }
+    } else if includeAnalysis {
+      session.commitConfiguration()
+      throw CaptureError.analysisOutputUnavailable
     }
 
     if session.canAddOutput(photoOutput) {
@@ -332,6 +379,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     var lastError: Error?
     for profile in CaptureQualityProfile.all {
       selectedProfile = profile
+      detectorProvider = .mlkit
       do {
         try configureSession(includeMovie: true, includeAnalysis: true)
         captureMode = .parallelMlkit
@@ -345,15 +393,32 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     for profile in CaptureQualityProfile.all {
       selectedProfile = profile
       do {
+        detectorProvider = .mlkit
+        try configureSession(includeMovie: false, includeAnalysis: true)
         try configureSession(includeMovie: true, includeAnalysis: false)
         captureMode = .precheckOnlyBackendValidation
-        fallbackReason = "Parallel ML Kit analysis is not supported on this device."
+        fallbackReason = "Parallel ML Kit recording analysis is not supported on this device."
         return
       } catch {
         lastError = error
       }
     }
 
+    for profile in CaptureQualityProfile.all {
+      selectedProfile = profile
+      do {
+        detectorProvider = .iosAVMetadataFace
+        try configureSession(includeMovie: false, includeAnalysis: true)
+        try configureSession(includeMovie: true, includeAnalysis: false)
+        captureMode = .precheckOnlyBackendValidation
+        fallbackReason = "ML Kit face detection is not supported on this device."
+        return
+      } catch {
+        lastError = error
+      }
+    }
+
+    detectorProvider = .none
     throw lastError ?? CaptureError.cameraUnavailable
   }
 
@@ -423,12 +488,18 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       phase = "recording"
       phaseStartedAtMs = Self.nowMs()
       recordingStartedAtUnix = Self.nowMs() / 1000
+      recordingToken += 1
+      let token = recordingToken
       activeVideoPath = FileManager.default.temporaryDirectory
         .appendingPathComponent("selfie_native_\(Self.nowMs()).mp4")
         .path
+      let recordingPath = activeVideoPath
       movieOutput.startRecording(to: URL(fileURLWithPath: activeVideoPath), recordingDelegate: self)
       DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(durationSeconds)) { [weak self] in
-        guard let self, self.movieOutput.isRecording else { return }
+        guard let self,
+              self.recordingToken == token,
+              self.activeVideoPath == recordingPath,
+              self.movieOutput.isRecording else { return }
         self.movieOutput.stopRecording()
       }
       DispatchQueue.main.async { [weak self] in
@@ -450,6 +521,9 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     didStartRecordingTo fileURL: URL,
     from connections: [AVCaptureConnection]
   ) {
+    guard fileURL.path == activeVideoPath else {
+      return
+    }
     emit([
       "type": "recordingStarted",
       "viewId": viewId,
@@ -462,6 +536,9 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     from connections: [AVCaptureConnection],
     error: Error?
   ) {
+    guard outputFileURL.path == activeVideoPath else {
+      return
+    }
     if let error {
       emit([
         "type": "recordingFailed",
@@ -492,14 +569,43 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     }
     lastAnalysisAtMs = now
     isProcessingFrame = true
+    let framePhase = phase
+    let framePhaseStartedAtMs = phaseStartedAtMs
 
     let image = VisionImage(buffer: sampleBuffer)
     image.orientation = mlKitImageOrientation()
-    detector.process(image) { [weak self] faces, _ in
+    detector.process(image) { [weak self] faces, error in
       guard let self else { return }
-      self.emit(self.telemetryMap(faces: faces ?? [], sampleBuffer: sampleBuffer))
+      guard self.phase == framePhase,
+            self.phaseStartedAtMs == framePhaseStartedAtMs else {
+        self.isProcessingFrame = false
+        return
+      }
+      self.lastMLKitCompletedAtMs = Self.nowMs()
+      if let error {
+        self.consecutiveMLKitFailures += 1
+        self.handleMLKitAnalysisFailure(error)
+      } else {
+        self.consecutiveMLKitFailures = 0
+        self.emit(self.telemetryMap(faces: faces ?? [], sampleBuffer: sampleBuffer))
+      }
       self.isProcessingFrame = false
     }
+  }
+
+  func metadataOutput(
+    _ output: AVCaptureMetadataOutput,
+    didOutput metadataObjects: [AVMetadataObject],
+    from connection: AVCaptureConnection
+  ) {
+    let now = Self.nowMs()
+    guard phase == "precheck",
+          now - lastNativeFaceMetadataAtMs >= selectedProfile.analysisIntervalMs else {
+      return
+    }
+    lastNativeFaceMetadataAtMs = now
+    let faces = metadataObjects.compactMap { $0 as? AVMetadataFaceObject }
+    emit(nativeFaceMetadataTelemetryMap(faces: faces))
   }
 
   private func mlKitImageOrientation() -> UIImage.Orientation {
@@ -522,6 +628,70 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     return orientation
   }
 
+  private func scheduleMLKitPrecheckFallback(startedAtMs: Int64) {
+    analysisQueue.asyncAfter(deadline: .now() + .milliseconds(Int(mlKitPrecheckStallFallbackMs))) { [weak self] in
+      guard let self,
+            self.phase == "precheck",
+            self.phaseStartedAtMs == startedAtMs,
+            self.detectorProvider == .mlkit,
+            self.lastMLKitCompletedAtMs < startedAtMs else {
+        return
+      }
+      self.sessionQueue.async { [weak self] in
+        do {
+          try self?.startNativeFaceMetadataPrecheck(
+            reason: "ML Kit did not produce face telemetry on this device."
+          )
+        } catch {
+          self?.emit([
+            "type": "error",
+            "viewId": self?.viewId,
+            "message": "Selfie face detection is unavailable on this device.",
+          ])
+        }
+      }
+    }
+  }
+
+  private func handleMLKitAnalysisFailure(_ error: Error) {
+    let reason = error.localizedDescription
+    if phase == "precheck", consecutiveMLKitFailures >= mlKitFailureFallbackThreshold {
+      sessionQueue.async { [weak self] in
+        do {
+          try self?.startNativeFaceMetadataPrecheck(reason: reason)
+        } catch {
+          self?.emit([
+            "type": "error",
+            "viewId": self?.viewId,
+            "message": "Selfie face detection is unavailable on this device.",
+          ])
+        }
+      }
+      return
+    }
+    if phase == "recording", captureMode == .parallelMlkit {
+      captureMode = .precheckOnlyBackendValidation
+      fallbackReason = reason
+      emitCapability(type: "captureModeChanged")
+    }
+  }
+
+  private func startNativeFaceMetadataPrecheck(reason: String) throws {
+    guard phase == "precheck", detectorProvider != .iosAVMetadataFace else {
+      return
+    }
+    captureMode = .precheckOnlyBackendValidation
+    detectorProvider = .iosAVMetadataFace
+    fallbackReason = reason
+    isProcessingFrame = false
+    lastNativeFaceMetadataAtMs = 0
+    try configureSession(includeMovie: false, includeAnalysis: true)
+    if !session.isRunning {
+      session.startRunning()
+    }
+    emitCapability(type: "captureModeChanged")
+  }
+
   private func telemetryMap(faces: [Face], sampleBuffer: CMSampleBuffer) -> [String: Any?] {
     let elapsed = max(0, Self.nowMs() - phaseStartedAtMs)
     var out: [String: Any?] = [
@@ -536,6 +706,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       "yaw": 0.0,
       "pitch": 0.0,
       "roll": 0.0,
+      "detectorProvider": detectorProvider.rawValue,
     ]
     guard faces.count == 1,
           let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else {
@@ -556,6 +727,35 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
     return out
   }
 
+  private func nativeFaceMetadataTelemetryMap(faces: [AVMetadataFaceObject]) -> [String: Any?] {
+    let elapsed = max(0, Self.nowMs() - phaseStartedAtMs)
+    var out: [String: Any?] = [
+      "type": "frameTelemetry",
+      "viewId": viewId,
+      "phase": phase,
+      "tMs": Int(elapsed),
+      "faceCount": faces.count,
+      "faceWidthRatio": 0.0,
+      "centerOffsetX": 0.0,
+      "centerOffsetY": 0.0,
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0,
+      "detectorProvider": detectorProvider.rawValue,
+    ]
+    guard faces.count == 1 else {
+      return out
+    }
+    let face = faces[0]
+    let frame = NormalizedFaceFrame.bestFor(box: face.bounds, imageWidth: 1, imageHeight: 1)
+    out["faceWidthRatio"] = frame.faceWidthRatio
+    out["centerOffsetX"] = frame.centerOffsetX
+    out["centerOffsetY"] = frame.centerOffsetY
+    out["yaw"] = face.hasYawAngle ? Double(face.yawAngle) : 0.0
+    out["roll"] = face.hasRollAngle ? Double(face.rollAngle) : 0.0
+    return out
+  }
+
   private func emitCapability(type: String) {
     emit(capabilityMap().merging([
       "type": type,
@@ -568,6 +768,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       "mode": captureMode.rawValue,
       "qualityProfile": selectedProfile.label,
       "parallelMlkitSupported": captureMode == .parallelMlkit,
+      "detectorProvider": detectorProvider.rawValue,
       "fallbackReason": fallbackReason,
     ]
   }
@@ -626,10 +827,21 @@ private enum CaptureMode: String {
   case unsupported = "unsupported"
 }
 
+private enum DetectorProvider: String {
+  case mlkit
+  case iosAVMetadataFace = "ios_avmetadata_face"
+  case none
+}
+
+private let mlKitFailureFallbackThreshold = 2
+private let mlKitPrecheckStallFallbackMs: Int64 = 2000
+
 private enum CaptureError: LocalizedError {
   case cameraUnavailable
   case cameraInputUnavailable
   case analysisOutputUnavailable
+  case metadataOutputUnavailable
+  case metadataFaceDetectionUnavailable
   case movieOutputUnavailable
 
   var errorDescription: String? {
@@ -640,6 +852,10 @@ private enum CaptureError: LocalizedError {
       return "Front camera input is unavailable."
     case .analysisOutputUnavailable:
       return "Face analysis output is unavailable."
+    case .metadataOutputUnavailable:
+      return "Native face metadata output is unavailable."
+    case .metadataFaceDetectionUnavailable:
+      return "Native face metadata detection is unavailable."
     case .movieOutputUnavailable:
       return "Video recording output is unavailable."
     }

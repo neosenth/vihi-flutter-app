@@ -76,6 +76,24 @@ void main() {
       );
     });
 
+    test('accepts simple native face frames without pose or eye data', () {
+      final sample = _sample(
+        faceWidthRatio: 0.44,
+        centerOffsetX: -0.08,
+        centerOffsetY: 0.05,
+      );
+
+      expect(
+        PassiveSelfieLivenessPolicy.instructionFor(
+          sample,
+          needsBlink: false,
+          isRecording: false,
+        ),
+        PassiveSelfieInstruction.holdStill,
+      );
+      expect(PassiveSelfieLivenessPolicy.isAcceptable(sample), isTrue);
+    });
+
     test('recording usability rejects true face loss and severe framing', () {
       expect(
         PassiveSelfieLivenessPolicy.isUsableDuringRecording(

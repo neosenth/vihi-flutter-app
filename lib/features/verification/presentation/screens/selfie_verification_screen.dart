@@ -38,7 +38,8 @@ const String _selfiePlaceholderAsset =
 const Duration _stableFramingRequired = Duration(milliseconds: 800);
 const Duration _positioningTimeout = Duration(seconds: 25);
 const Duration _frameLossTolerance = Duration(milliseconds: 700);
-const Duration _targetRecordingDuration = Duration(seconds: 10);
+const Duration _defaultTargetRecordingDuration = Duration(seconds: 5);
+const Duration _nativeMinRecordingDuration = Duration(seconds: 3);
 const Duration _hardMaxRecordingDuration = Duration(seconds: 12);
 const Duration _blinkFallbackAfter = Duration(seconds: 5);
 const Duration _recordingWarmupTolerance = Duration(milliseconds: 1500);
@@ -46,6 +47,9 @@ const Duration _recordingFrameGapTimeout = Duration(milliseconds: 2200);
 const Duration _nativeStopTimeout = Duration(seconds: 2);
 const Duration _nativePreviewReadyTimeout = Duration(seconds: 4);
 const int _minRecordingGuardSamples = 3;
+const int _minFallbackPrecheckSamples = 3;
+const double _minFallbackPrecheckOneFaceRatio = 0.70;
+const double _minFallbackPrecheckAcceptableRatio = 0.55;
 
 enum _SelfieStage {
   intro,
@@ -76,7 +80,9 @@ class _SelfieVerificationScreenState
 
   verificationv1.GeoEvidence? _geoEvidence;
   verificationv1.VerificationAttempt? _attempt;
+  verificationv1.InitiateSelfieVerificationResponse? _selfieSession;
   NativeSelfieCaptureCapability? _capability;
+  String? _recordingFallbackReason;
   StreamSubscription<NativeSelfieCaptureEvent>? _captureEventsSubscription;
   String? _stillImagePath;
   String? _videoPath;
@@ -117,7 +123,59 @@ class _SelfieVerificationScreenState
       _stage == _SelfieStage.processing;
 
   bool get _isParallelCapture =>
+      _recordingFallbackReason == null &&
       _capability?.mode == NativeSelfieCaptureMode.parallelMlkit;
+
+  bool get _usesBackendValidationCapture =>
+      _recordingFallbackReason != null ||
+      _capability?.mode ==
+          NativeSelfieCaptureMode.precheckOnlyBackendValidation;
+
+  String get _submissionCaptureModeWire {
+    if (_usesBackendValidationCapture) {
+      return NativeSelfieCaptureMode.precheckOnlyBackendValidation.wireValue;
+    }
+    return _capability?.mode.wireValue ?? 'unknown';
+  }
+
+  String? get _submissionFallbackReason {
+    final reason = _recordingFallbackReason ?? _capability?.fallbackReason;
+    if (_usesBackendValidationCapture &&
+        (reason == null || reason.trim().isEmpty)) {
+      return 'Backend video validation fallback is active.';
+    }
+    return reason;
+  }
+
+  Duration get _targetRecordingDuration {
+    final constraints = _selfieSession?.constraints;
+    if (constraints == null) return _defaultTargetRecordingDuration;
+    final targetMs = constraints.targetVideoDurationMs;
+    if (targetMs <= 0) return _defaultTargetRecordingDuration;
+    final minMs = constraints.minVideoDurationMs > 0
+        ? constraints.minVideoDurationMs
+        : _nativeMinRecordingDuration.inMilliseconds;
+    final maxMs = constraints.maxVideoDurationMs > 0
+        ? constraints.maxVideoDurationMs
+        : _hardMaxRecordingDuration.inMilliseconds;
+    final safeMinMs = minMs
+        .clamp(
+          _nativeMinRecordingDuration.inMilliseconds,
+          _hardMaxRecordingDuration.inMilliseconds,
+        )
+        .toInt();
+    final safeMaxMs = maxMs
+        .clamp(safeMinMs, _hardMaxRecordingDuration.inMilliseconds)
+        .toInt();
+    return Duration(milliseconds: targetMs.clamp(safeMinMs, safeMaxMs).toInt());
+  }
+
+  int get _targetRecordingSeconds {
+    final milliseconds = _targetRecordingDuration.inMilliseconds;
+    return ((milliseconds + 999) ~/ 1000)
+        .clamp(_nativeMinRecordingDuration.inSeconds, 15)
+        .toInt();
+  }
 
   bool get _shouldShowNativePreview =>
       _nativePreviewActive &&
@@ -608,6 +666,8 @@ class _SelfieVerificationScreenState
       _stage = _SelfieStage.preparing;
       _error = null;
       _attempt = null;
+      _selfieSession = null;
+      _recordingFallbackReason = null;
       _uploadProgress = 0;
     });
 
@@ -706,6 +766,7 @@ class _SelfieVerificationScreenState
     _recordingStartedAt = null;
     _lastRecordingFrameAt = null;
     _recordingStartRequested = false;
+    _recordingFallbackReason = null;
     _fallbackBlinkPrompted = false;
     _setInstruction(PassiveSelfieInstruction.positionFace, force: true);
 
@@ -867,8 +928,16 @@ class _SelfieVerificationScreenState
     if (_stage != _SelfieStage.positioning || _recordingStartRequested) return;
     final couldNotStart = context.l10n.selfieCouldNotStart;
     _recordingStartRequested = true;
+    try {
+      await _initiateSelfieSession();
+    } catch (_) {
+      _recordingStartRequested = false;
+      await _pauseCaptureForRetry(couldNotStart);
+      return;
+    }
     _positioningTimer?.cancel();
     _recordingSamples.clear();
+    _recordingFallbackReason = null;
     _recordingStartedAt = DateTime.now();
     _lastRecordingFrameAt = _isParallelCapture ? null : DateTime.now();
     _captureStartedAt = _unixSeconds();
@@ -882,7 +951,7 @@ class _SelfieVerificationScreenState
 
     try {
       await _captureController.startRecording(
-        durationSeconds: _targetRecordingDuration.inSeconds,
+        durationSeconds: _targetRecordingSeconds,
       );
     } catch (_) {
       _recordingStartRequested = false;
@@ -902,6 +971,7 @@ class _SelfieVerificationScreenState
       if (_isParallelCapture &&
           _recordingSamples.isEmpty &&
           elapsed >= _recordingWarmupTolerance + _recordingFrameGapTimeout) {
+        if (_switchRecordingToBackendValidationFallback()) return;
         unawaited(_pauseCaptureForRetry(context.l10n.selfieFramingLostRestart));
         return;
       }
@@ -909,6 +979,7 @@ class _SelfieVerificationScreenState
           lastFrameAt != null &&
           elapsed >= _recordingWarmupTolerance &&
           now.difference(lastFrameAt) >= _recordingFrameGapTimeout) {
+        if (_switchRecordingToBackendValidationFallback()) return;
         unawaited(_pauseCaptureForRetry(context.l10n.selfieFramingLostRestart));
         return;
       }
@@ -960,11 +1031,31 @@ class _SelfieVerificationScreenState
   }
 
   bool _shouldAutoSubmitCapture() {
-    if (!_isParallelCapture) {
-      return _positioningSamples.isNotEmpty && _videoPath != null;
+    final videoPath = _videoPath;
+    if (videoPath == null || videoPath.isEmpty) return false;
+    if (_usesBackendValidationCapture) {
+      return _hasFallbackPrecheckEvidence();
     }
     if (_recordingSamples.isEmpty) return false;
     return PassiveSelfieLivenessPolicy.summarize(_recordingSamples).isLocalPass;
+  }
+
+  bool _switchRecordingToBackendValidationFallback() {
+    if (!_hasFallbackPrecheckEvidence()) return false;
+    if (_recordingFallbackReason == null) {
+      setState(() {
+        _recordingFallbackReason =
+            'ML Kit recording telemetry stalled; using backend video validation.';
+      });
+    }
+    return true;
+  }
+
+  bool _hasFallbackPrecheckEvidence() {
+    final summary = PassiveSelfieLivenessPolicy.summarize(_positioningSamples);
+    return summary.sampleCount >= _minFallbackPrecheckSamples &&
+        summary.oneFaceRatio >= _minFallbackPrecheckOneFaceRatio &&
+        summary.acceptableFrameRatio >= _minFallbackPrecheckAcceptableRatio;
   }
 
   Future<void> _showLocalCaptureFailure() async {
@@ -1128,6 +1219,8 @@ class _SelfieVerificationScreenState
     if (geoEvidence == null) {
       throw StateError(l10n.selfieLocationPermissionRequired);
     }
+    final cached = _selfieSession;
+    if (cached != null) return cached;
     final request = verificationv1.InitiateSelfieVerificationRequest(
       clientRequestId: const Uuid().v4(),
       consent: verificationv1.ConsentEvidence(
@@ -1151,6 +1244,7 @@ class _SelfieVerificationScreenState
         ),
       );
     }
+    _selfieSession = result.data!;
     _attempt = result.data!.attempt;
     return result.data!;
   }
@@ -1319,10 +1413,13 @@ class _SelfieVerificationScreenState
       'liveness_mode': _livenessMode,
       'provider': 'native_selfie_capture',
       'device_id_present': (_deviceId ?? '').isNotEmpty,
-      'capture_mode': capability?.mode.wireValue ?? 'unknown',
+      'capture_mode': _submissionCaptureModeWire,
       'capture_quality_profile': capability?.qualityProfile ?? 'unknown',
-      'parallel_mlkit_supported': capability?.parallelMlkitSupported ?? false,
-      'fallback_reason': capability?.fallbackReason,
+      'parallel_mlkit_supported':
+          _submissionCaptureModeWire ==
+          NativeSelfieCaptureMode.parallelMlkit.wireValue,
+      'detector_provider': capability?.detectorProvider ?? 'unknown',
+      'fallback_reason': _submissionFallbackReason,
       'capture': <String, Object?>{
         'started_at_unix': _captureStartedAt,
         'completed_at_unix': _captureCompletedAt,
@@ -1356,10 +1453,13 @@ class _SelfieVerificationScreenState
       'debug_preview': true,
       'capture_profile_version': _captureProfileVersion,
       'liveness_mode': _livenessMode,
-      'capture_mode': _capability?.mode.wireValue ?? 'unknown',
+      'capture_mode': _submissionCaptureModeWire,
       'capture_quality_profile': _capability?.qualityProfile ?? 'unknown',
-      'parallel_mlkit_supported': _capability?.parallelMlkitSupported ?? false,
-      'fallback_reason': _capability?.fallbackReason,
+      'parallel_mlkit_supported':
+          _submissionCaptureModeWire ==
+          NativeSelfieCaptureMode.parallelMlkit.wireValue,
+      'detector_provider': _capability?.detectorProvider ?? 'unknown',
+      'fallback_reason': _submissionFallbackReason,
       'capture': <String, Object?>{
         'started_at_unix': _captureStartedAt,
         'completed_at_unix': _captureCompletedAt,
