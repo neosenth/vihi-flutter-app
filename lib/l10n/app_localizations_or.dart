@@ -1085,6 +1085,9 @@ class AppLocalizationsOr extends AppLocalizations {
   String get send => 'ପଠାନ୍ତୁ';
 
   @override
+  String get writeAMessageHint => 'ଏକ ବାର୍ତ୍ତା ଲେଖନ୍ତୁ…';
+
+  @override
   String get linkCopied => 'ଲିଙ୍କ୍ କ୍ଲିପବୋର୍ଡକୁ କପି ହେଲା';
 
   @override

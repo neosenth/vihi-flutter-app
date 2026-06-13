@@ -1081,6 +1081,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get send => 'पाठवा';
 
   @override
+  String get writeAMessageHint => 'संदेश लिहा…';
+
+  @override
   String get linkCopied => 'लिंक क्लिपबोर्डवर कॉपी झाला';
 
   @override

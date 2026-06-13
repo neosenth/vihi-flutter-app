@@ -1089,6 +1089,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get send => 'ಕಳುಹಿಸಿ';
 
   @override
+  String get writeAMessageHint => 'ಸಂದೇಶ ಬರೆಯಿರಿ…';
+
+  @override
   String get linkCopied => 'ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ';
 
   @override

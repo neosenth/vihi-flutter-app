@@ -69,6 +69,7 @@ class UnifiedShareSheet extends ConsumerStatefulWidget {
 
 class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _messageController = TextEditingController();
   Timer? _debounce;
   final Map<String, _ShareRecipient> _selectedRecipientsById =
       <String, _ShareRecipient>{};
@@ -98,6 +99,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     _searchController
       ..removeListener(_handleQueryChanged)
       ..dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
@@ -249,6 +251,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     final chatRepository = ref.read(chatRepositoryProvider);
     final genericError = context.l10n.errorGeneric;
     final recipients = _selectedRecipientsById.values.toList(growable: false);
+    final note = _messageController.text.trim();
 
     setState(() {
       _isSendingRecipients = true;
@@ -288,6 +291,16 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
         if (!sendResult.isSuccess) {
           firstError ??= sendResult.error ?? genericError;
           continue;
+        }
+
+        // Attach the optional note as a follow-up text message so it renders
+        // as its own bubble (the share bubble uses its text as the item label).
+        if (note.isNotEmpty) {
+          await chatRepository.sendMessage(
+            conversationId: conversationId,
+            content: note,
+            messageType: chatv1.MessageType.MESSAGE_TYPE_TEXT,
+          );
         }
 
         successCount += 1;
@@ -422,7 +435,8 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                   // replaces the apps row, keeping the sheet compact on small
                   // devices.
                   if (_selectedRecipientsById.isNotEmpty)
-                    _SendButton(
+                    _SendSection(
+                      controller: _messageController,
                       recipientCount: _selectedRecipientsById.length,
                       isSending: _isSendingRecipients,
                       onSend: _sendToSelectedRecipients,
@@ -950,13 +964,15 @@ class _RecipientAvatar extends StatelessWidget {
   }
 }
 
-class _SendButton extends StatelessWidget {
-  const _SendButton({
+class _SendSection extends StatelessWidget {
+  const _SendSection({
+    required this.controller,
     required this.recipientCount,
     required this.isSending,
     required this.onSend,
   });
 
+  final TextEditingController controller;
   final int recipientCount;
   final bool isSending;
   final Future<void> Function() onSend;
@@ -966,44 +982,88 @@ class _SendButton extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
-        10,
+        12,
         16,
         14 + MediaQuery.of(context).padding.bottom,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 52,
-        child: FilledButton(
-          onPressed: isSending ? null : () => unawaited(onSend()),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: const Color(0xFF3A3A3A),
-            foregroundColor: Colors.white,
-            disabledForegroundColor: Colors.white54,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: controller,
+            enabled: !isSending,
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.newline,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+            decoration: InputDecoration(
+              hintText: context.l10n.writeAMessageHint,
+              hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.white.withValues(alpha: 0.42),
+              ),
+              filled: true,
+              fillColor: const Color(0xFF2C2C2C),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  width: 1,
+                ),
+              ),
             ),
           ),
-          child: isSending
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(
-                  recipientCount <= 1
-                      ? context.l10n.send
-                      : 'Send Separately',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: FilledButton(
+              onPressed: isSending ? null : () => unawaited(onSend()),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                disabledBackgroundColor: const Color(0xFF3A3A3A),
+                foregroundColor: Colors.white,
+                disabledForegroundColor: Colors.white54,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
                 ),
-        ),
+              ),
+              child: isSending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      recipientCount <= 1
+                          ? context.l10n.send
+                          : 'Send Separately',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }

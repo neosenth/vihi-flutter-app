@@ -2082,6 +2082,12 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get send;
 
+  /// No description provided for @writeAMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get writeAMessageHint;
+
   /// No description provided for @linkCopied.
   ///
   /// In en, this message translates to:

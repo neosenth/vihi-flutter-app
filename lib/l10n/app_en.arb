@@ -440,6 +440,7 @@
   "copyLink": "Copy Link",
   "share": "Share",
   "send": "Send",
+  "writeAMessageHint": "Write a message…",
   "linkCopied": "Link copied to clipboard",
   "gigRibbonView": "View",
   "gigDetailsUrgent": "Urgent",

@@ -261,6 +261,26 @@ class MainActivity : FlutterActivity() {
     }
   }
 
+  // Share targets we want to surface first, in priority order. Anything not
+  // in this list is treated as a generic target and ordered after these,
+  // keeping the resolver's own order among the leftovers. This mirrors the
+  // Instagram-style sheet where messaging/social apps lead and utilities
+  // (Bluetooth, Chrome, etc.) fall to the back.
+  private val preferredBrandOrder = listOf(
+    "whatsapp",
+    "instagram",
+    "messenger",
+    "telegram",
+    "snapchat",
+    "messages",
+    "signal",
+    "x",
+    "threads",
+    "facebook",
+    "gmail",
+    "discord"
+  )
+
   private fun getShareTargets(): List<Map<String, String>> {
     val intent = Intent(Intent.ACTION_SEND).apply {
       type = "text/plain"
@@ -293,7 +313,13 @@ class MainActivity : FlutterActivity() {
         "iconBase64" to iconBase64
       )
     }
-    return targets.take(8)
+    // Stable sort: preferred brands first (by their order above), everyone
+    // else keeps the system resolver ordering behind them.
+    val ranked = targets.sortedBy { target ->
+      val index = preferredBrandOrder.indexOf(target["brandKey"].orEmpty())
+      if (index >= 0) index else Int.MAX_VALUE
+    }
+    return ranked.take(8)
   }
 
   private fun shareTextToTarget(packageName: String, text: String, subject: String?): Boolean {
@@ -352,12 +378,17 @@ class MainActivity : FlutterActivity() {
     return when {
       pkg.contains("whatsapp") -> "whatsapp"
       pkg.contains("instagram") -> "instagram"
+      // Facebook Messenger (com.facebook.orca) must be checked before the
+      // generic facebook match below.
+      pkg.contains("orca") || pkg.contains("messenger") -> "messenger"
       pkg.contains("facebook") -> "facebook"
       pkg.contains("snapchat") -> "snapchat"
       pkg.contains("telegram") -> "telegram"
+      pkg.contains("org.thoughtcrime.securesms") || pkg.contains("signal") -> "signal"
+      pkg.contains("com.discord") || pkg.contains("discord") -> "discord"
       pkg.contains("gmail") || pkg.contains("com.google.android.gm") -> "gmail"
       pkg.contains("message") || pkg.contains("mms") || pkg.contains("sms") -> "messages"
-      pkg.contains("twitter") || pkg.endsWith(".x") -> "x"
+      pkg.contains("twitter") || pkg == "com.twitter.android" || pkg.endsWith(".x") -> "x"
       pkg.contains("threads") -> "threads"
       else -> ""
     }

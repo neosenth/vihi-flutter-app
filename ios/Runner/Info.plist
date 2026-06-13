@@ -23,6 +23,15 @@
 	</array>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+		<string>tg</string>
+		<string>fb-messenger</string>
+		<string>twitter</string>
+		<string>googlegmail</string>
+		<string>sms</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>ViHi</string>
 	<key>CFBundlePackageType</key>

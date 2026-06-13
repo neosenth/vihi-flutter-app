@@ -1086,6 +1086,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get send => 'పంపండి';
 
   @override
+  String get writeAMessageHint => 'సందేశం రాయండి…';
+
+  @override
   String get linkCopied => 'లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది';
 
   @override

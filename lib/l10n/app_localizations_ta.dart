@@ -1093,6 +1093,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get send => 'அனுப்பு';
 
   @override
+  String get writeAMessageHint => 'ஒரு செய்தியை எழுதுங்கள்…';
+
+  @override
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
 
   @override

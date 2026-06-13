@@ -1095,6 +1095,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get send => 'അയയ്ക്കുക';
 
   @override
+  String get writeAMessageHint => 'ഒരു സന്ദേശം എഴുതുക…';
+
+  @override
   String get linkCopied => 'ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി';
 
   @override

@@ -1081,6 +1081,9 @@ class AppLocalizationsGu extends AppLocalizations {
   String get send => 'મોકલો';
 
   @override
+  String get writeAMessageHint => 'સંદેશ લખો…';
+
+  @override
   String get linkCopied => 'લિંક ક્લિપબોર્ડ પર કૉપિ થયું';
 
   @override

@@ -1078,6 +1078,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
+  String get writeAMessageHint => 'Write a message…';
+
+  @override
   String get linkCopied => 'Link copied to clipboard';
 
   @override

@@ -51,7 +51,7 @@ class ShareTargetsService {
   );
 
   Future<List<NativeShareTarget>> getShareTargets() async {
-    if (!Platform.isAndroid) {
+    if (!Platform.isAndroid && !Platform.isIOS) {
       return const [];
     }
     try {
@@ -79,7 +79,9 @@ class ShareTargetsService {
     required String text,
     String? subject,
   }) async {
-    if (!Platform.isAndroid || packageName.trim().isEmpty || text.trim().isEmpty) {
+    if ((!Platform.isAndroid && !Platform.isIOS) ||
+        packageName.trim().isEmpty ||
+        text.trim().isEmpty) {
       return false;
     }
     try {
@@ -133,6 +135,15 @@ ShareTargetVisualSpec shareTargetVisualSpecFor(NativeShareTarget target) {
       label: 'Instagram',
       icon: Iconsax.instagram_copy,
       color: Color(0xFFE1306C),
+    );
+  }
+  // Messenger must be matched before the generic Facebook case because its
+  // package (com.facebook.orca) also contains "facebook".
+  if (hasAny(const ['messenger', 'orca', 'com.facebook.orca'])) {
+    return const ShareTargetVisualSpec(
+      label: 'Messenger',
+      icon: Iconsax.message_copy,
+      color: Color(0xFF0084FF),
     );
   }
   if (hasAny(const ['facebook', 'com.facebook.katana'])) {

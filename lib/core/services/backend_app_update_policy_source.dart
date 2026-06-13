@@ -1,8 +1,13 @@
 import 'dart:convert';
 
+import 'package:connectrpc/connect.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/user/v1/user.connect.client.dart' as userconnect;
+import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
 
+import '../network/api_client.dart';
 import '../storage/app_update_preferences.dart';
 import 'app_update_adapters.dart';
 import 'app_update_policy.dart';
@@ -78,10 +83,55 @@ class StubAppConfigClient implements AppConfigClient {
   }
 }
 
+/// Real client: calls the public `user.v1.UserService.GetAppConfig` RPC.
+class GrpcAppConfigClient implements AppConfigClient {
+  GrpcAppConfigClient(this._transport);
+
+  final Transport _transport;
+
+  @override
+  Future<AppConfigResult> getAppConfig({
+    required String platform,
+    required String version,
+    required int buildNumber,
+    required String packageName,
+  }) async {
+    final client = userconnect.UserServiceClient(_transport);
+    final resp = await client.getAppConfig(
+      userpb.GetAppConfigRequest(
+        platform: platform,
+        version: version,
+        buildNumber: Int64(buildNumber),
+        packageName: packageName,
+      ),
+    );
+    return AppConfigResult(
+      updateState: _directiveFromProto(resp.updateState),
+      storeUrl: resp.storeUrl,
+      message: resp.message,
+      latestVersionLabel: resp.latestVersionLabel,
+      checkIntervalMinutes: resp.checkIntervalMinutes,
+      shorebirdEnabled: resp.shorebirdEnabled,
+      blockShorebirdWhenStoreUpdate: resp.blockShorebirdWhenStoreUpdate,
+      patchRolloutPercent: resp.patchBetaRolloutPercent,
+      policyVersion: resp.policyVersion,
+    );
+  }
+
+  AppUpdateDirective _directiveFromProto(userpb.AppUpdateState state) {
+    switch (state) {
+      case userpb.AppUpdateState.APP_UPDATE_STATE_REQUIRED:
+        return AppUpdateDirective.required;
+      case userpb.AppUpdateState.APP_UPDATE_STATE_OPTIONAL:
+        return AppUpdateDirective.optional;
+      default:
+        return AppUpdateDirective.none;
+    }
+  }
+}
+
 final appConfigClientProvider = Provider<AppConfigClient>((ref) {
-  // TODO(app-config-backend): return a Connect-backed client wrapping
-  // AppServiceClient(ref.read(transportProvider)) once app.v1.AppService ships.
-  return const StubAppConfigClient();
+  return GrpcAppConfigClient(ref.read(transportProvider));
 });
 
 /// On-disk cache for the resolved policy + the sticky "required" verdict.

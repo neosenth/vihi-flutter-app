@@ -61,9 +61,13 @@ import UserNotifications
     shareTargetsChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "getShareTargets":
-        result([])
+        result(self.availableShareTargets())
       case "shareTextToTarget":
-        result(false)
+        let args = call.arguments as? [String: Any]
+        let packageName = (args?["packageName"] as? String ?? "")
+          .trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = (args?["text"] as? String ?? "")
+        self.shareText(toPackage: packageName, text: text, result: result)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -120,6 +124,120 @@ import UserNotifications
       default:
         result(FlutterMethodNotImplemented)
       }
+    }
+  }
+
+  // MARK: - Share targets
+  //
+  // iOS does not allow apps to enumerate installed apps or their share
+  // extensions (there is no equivalent to Android's queryIntentActivities).
+  // Instead we surface a curated set of well-known messaging apps that we can
+  // detect via canOpenURL (their schemes are declared in Info.plist's
+  // LSApplicationQueriesSchemes) and open with their documented share deep
+  // links. Anything not in this list is still reachable through the system
+  // share sheet (the "More" button, handled by share_plus on the Dart side).
+  private struct IOSShareTarget {
+    let packageName: String
+    let label: String
+    let brandKey: String
+    let probeScheme: String
+    let shareURLBuilder: (String) -> String
+  }
+
+  // packageName values mirror the Android package ids so the Dart-side brand
+  // styling (shareTargetVisualSpecFor) matches identically across platforms.
+  private func iosShareTargets() -> [IOSShareTarget] {
+    return [
+      IOSShareTarget(
+        packageName: "com.whatsapp",
+        label: "WhatsApp",
+        brandKey: "whatsapp",
+        probeScheme: "whatsapp://app",
+        shareURLBuilder: { "whatsapp://send?text=\($0)" }
+      ),
+      IOSShareTarget(
+        packageName: "org.telegram.messenger",
+        label: "Telegram",
+        brandKey: "telegram",
+        probeScheme: "tg://msg",
+        shareURLBuilder: { "tg://msg_url?url=\($0)" }
+      ),
+      IOSShareTarget(
+        packageName: "com.facebook.orca",
+        label: "Messenger",
+        brandKey: "messenger",
+        probeScheme: "fb-messenger://",
+        shareURLBuilder: { "fb-messenger://share?link=\($0)" }
+      ),
+      IOSShareTarget(
+        packageName: "com.apple.MobileSMS",
+        label: "Messages",
+        brandKey: "messages",
+        probeScheme: "sms://",
+        shareURLBuilder: { "sms:&body=\($0)" }
+      ),
+      IOSShareTarget(
+        packageName: "com.twitter.android",
+        label: "X",
+        brandKey: "x",
+        probeScheme: "twitter://app",
+        shareURLBuilder: { "twitter://post?message=\($0)" }
+      ),
+      IOSShareTarget(
+        packageName: "com.google.android.gm",
+        label: "Gmail",
+        brandKey: "gmail",
+        probeScheme: "googlegmail://",
+        shareURLBuilder: { "googlegmail://co?body=\($0)" }
+      ),
+    ]
+  }
+
+  private func encodeShareText(_ text: String) -> String {
+    let allowed = CharacterSet(
+      charactersIn:
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+    )
+    return text.addingPercentEncoding(withAllowedCharacters: allowed) ?? text
+  }
+
+  private func availableShareTargets() -> [[String: String]] {
+    var targets: [[String: String]] = []
+    for target in iosShareTargets() {
+      guard let probeURL = URL(string: target.probeScheme) else { continue }
+      if UIApplication.shared.canOpenURL(probeURL) {
+        targets.append([
+          "packageName": target.packageName,
+          "label": target.label,
+          "brandKey": target.brandKey,
+          "iconBase64": "",
+        ])
+      }
+    }
+    return targets
+  }
+
+  private func shareText(
+    toPackage packageName: String,
+    text: String,
+    result: @escaping FlutterResult
+  ) {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !packageName.isEmpty, !trimmed.isEmpty,
+      let target = iosShareTargets().first(where: { $0.packageName == packageName })
+    else {
+      result(false)
+      return
+    }
+    let encoded = encodeShareText(trimmed)
+    guard let url = URL(string: target.shareURLBuilder(encoded)),
+      UIApplication.shared.canOpenURL(url)
+    else {
+      result(false)
+      return
+    }
+    UIApplication.shared.open(url, options: [:]) { success in
+      result(success)
     }
   }
 

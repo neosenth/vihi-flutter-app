@@ -1084,6 +1084,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get send => 'পাঠান';
 
   @override
+  String get writeAMessageHint => 'একটি বার্তা লিখুন…';
+
+  @override
   String get linkCopied => 'লিংক ক্লিপবোর্ডে কপি হয়েছে';
 
   @override
