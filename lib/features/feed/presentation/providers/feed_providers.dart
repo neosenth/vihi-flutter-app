@@ -1053,7 +1053,17 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         return;
       }
 
+      // The resolver streams one batch per resolved video. Pushing `state` on
+      // every batch triggers a full feed rebuild — ~N rebuilds back-to-back on
+      // fresh open, which starves the UI thread and makes the first few swipes
+      // stutter. Coalesce: emit immediately when a video in the initial visible
+      // window becomes playable (so the first frame isn't black on landing),
+      // otherwise throttle trailing batches and flush the final list once.
       var latest = baseVideosWithCreators;
+      final emitThrottle = Stopwatch()..start();
+      const coalesceWindow = Duration(milliseconds: 200);
+      const priorityWindow = 3;
+      var pendingUnemitted = false;
       await for (final resolvedList
           in _resolver
               .resolve(unresolvedIds)
@@ -1064,6 +1074,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         final resolvedById = {
           for (final video in resolvedList) video.heroMediaAssetId: video,
         };
+        final previousLatest = latest;
         final merged = <FeedContent>[];
         for (var i = 0; i < state.videos.length; i++) {
           final base = state.videos[i];
@@ -1087,7 +1098,32 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           );
         }
         latest = merged;
-        state = state.copyWith(videos: merged);
+
+        // Did a video in the initial visible window just become playable?
+        var priorityBecamePlayable = false;
+        final priorityCount = priorityWindow < merged.length
+            ? priorityWindow
+            : merged.length;
+        for (var i = 0; i < priorityCount; i++) {
+          final wasPlayable =
+              i < previousLatest.length && previousLatest[i].hasPlayableUrl;
+          if (!wasPlayable && merged[i].hasPlayableUrl) {
+            priorityBecamePlayable = true;
+            break;
+          }
+        }
+
+        pendingUnemitted = true;
+        if (priorityBecamePlayable || emitThrottle.elapsed >= coalesceWindow) {
+          state = state.copyWith(videos: merged);
+          pendingUnemitted = false;
+          emitThrottle.reset();
+        }
+      }
+      // Flush the final, fully-resolved list if the last batch was coalesced.
+      if (pendingUnemitted &&
+          _isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        state = state.copyWith(videos: latest);
       }
       if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         unawaited(

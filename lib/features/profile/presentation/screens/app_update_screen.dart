@@ -197,6 +197,22 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
                 state.activeOperation == AppUpdateOperation.openingStoreListing,
           ),
         );
+      case AppResolvedUpdateDecision.storeOptional:
+        return _UpdatePresentation(
+          icon: Icons.system_update_alt_rounded,
+          iconColor: AppColors.primary,
+          title: l10n.updateAvailableTitle,
+          message: l10n.updateAvailableMessage,
+          action: _UpdateAction(
+            label: l10n.update,
+            onPressed: () {
+              unawaited(notifier.openStoreListing());
+            },
+            variant: VihiButtonVariant.outlined,
+            isLoading:
+                state.activeOperation == AppUpdateOperation.openingStoreListing,
+          ),
+        );
       case AppResolvedUpdateDecision.storeInProgress:
         return _UpdatePresentation(
           icon: Icons.downloading_rounded,

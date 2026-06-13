@@ -8,14 +8,15 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../localized_content/domain/localized_text_for_mode.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
 import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
-import '../../../quotes/data/quotes_cache.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
 import '../providers/gig_providers.dart';
@@ -144,12 +145,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  gigDescription.trim().startsWith(gigTitle.trim())
-                      ? gigDescription
-                            .trim()
-                            .substring(gigTitle.trim().length)
-                            .trim()
-                      : gigDescription,
+                  gigDescription,
                   style: TextStyle(
                     fontSize: 16,
                     color: isDark ? Colors.white : const Color(0xFF6B7280),
@@ -216,9 +212,15 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                           (quotesResult.data as gigv1.GetGigQuotesResponse)
                               .quotes;
                       if (quotes.isEmpty) {
-                        return Text(
-                          context.l10n.quotesNoQuotes,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: VihiEmptyState(
+                            icon: Iconsax.note_2_copy,
+                            title: context.l10n.quotesNoQuotes,
+                            message:
+                                context.l10n.quotesFromProfessionalsMessage,
+                            contentPadding: EdgeInsets.zero,
+                          ),
                         );
                       }
                       return Column(
@@ -229,8 +231,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                                 acceptedPrice: gig.acceptedPrice.toInt(),
                                 quoteCurrency: gig.currency,
                                 onAccept: () => _acceptQuote(quote.id),
-                                onReject: () => _rejectQuote(quote.id),
-                                onHire: () => _hireQuoter(quote.id, quote),
+                                onReject: () => _confirmAndRejectQuote(quote.id),
+                                onHire: () =>
+                                    _confirmAndHireQuoter(quote.id, quote),
                                 onChat: quote.conversationId.isNotEmpty
                                     ? () => _openChat(quote)
                                     : null,
@@ -299,21 +302,18 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
       final response = result.data as gigv1.AcceptQuoteResponse;
-      await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+      await invalidateGigMutationCaches(ref, widget.gigId);
       if (!mounted) return;
-      ref.invalidate(gigDetailProvider(widget.gigId));
-      ref.invalidate(gigQuotesProvider(widget.gigId));
-      ref.invalidate(myQuotesProvider);
-      ref.invalidate(quoteQuotaProvider);
       if (response.conversationId.isNotEmpty && response.quote.hasQuoter()) {
         context.push(
           AppRoutes.chat,
           extra: {
             'conversationId': response.conversationId,
             'otherUserId': response.quote.quoterId,
-            'userName': response.quote.quoter.displayName.isNotEmpty
-                ? response.quote.quoter.displayName
-                : response.quote.quoter.username,
+            'userName': userFullNameOrUsername(
+              displayName: response.quote.quoter.displayName,
+              username: response.quote.quoter.username,
+            ),
             'userAvatar': response.quote.quoter.avatarUrl,
             'gigId': widget.gigId,
           },
@@ -331,16 +331,78 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     }
   }
 
+  Future<void> _confirmAndRejectQuote(String quoteId) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.declineQuoteConfirmTitle),
+        content: Text(l10n.declineQuoteConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.notNow),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.gigDetailsReject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _rejectQuote(quoteId);
+  }
+
+  Future<void> _confirmAndHireQuoter(String quoteId, gigv1.Quote quote) async {
+    final l10n = context.l10n;
+    final quoterName = quote.hasQuoter()
+        ? userFullNameOrUsername(
+            displayName: quote.quoter.displayName,
+            username: quote.quoter.username,
+          )
+        : l10n.quoterLabel;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmHiringTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.areYouSureWantToHire(quoterName)),
+            const SizedBox(height: 12),
+            Text(
+              l10n.hireConfirmSafetyNote,
+              style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                color: Theme.of(dialogContext).colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.notNow),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.yesHire),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _hireQuoter(quoteId, quote);
+  }
+
   Future<void> _rejectQuote(String quoteId) async {
     final repo = ref.read(gigRepositoryProvider);
     final result = await repo.rejectQuote(quoteId: quoteId);
     if (!mounted) return;
-    await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+    await invalidateGigMutationCaches(ref, widget.gigId);
     if (!mounted) return;
-    ref.invalidate(gigDetailProvider(widget.gigId));
-    ref.invalidate(gigQuotesProvider(widget.gigId));
-    ref.invalidate(myQuotesProvider);
-    ref.invalidate(quoteQuotaProvider);
     if (result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.quoteRejectedMessage)),
@@ -360,12 +422,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
       final response = result.data as gigv1.HireQuoterResponse;
-      await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+      await invalidateGigMutationCaches(ref, widget.gigId);
       if (!mounted) return;
-      ref.invalidate(gigDetailProvider(widget.gigId));
-      ref.invalidate(gigQuotesProvider(widget.gigId));
-      ref.invalidate(myQuotesProvider);
-      ref.invalidate(quoteQuotaProvider);
       if (response.conversationId.isNotEmpty) {
         context.push(
           AppRoutes.chat,
@@ -373,9 +431,10 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
             'conversationId': response.conversationId,
             'otherUserId': response.quote.quoterId,
             'userName': response.quote.hasQuoter()
-                ? (response.quote.quoter.displayName.isNotEmpty
-                      ? response.quote.quoter.displayName
-                      : response.quote.quoter.username)
+                ? userFullNameOrUsername(
+                    displayName: response.quote.quoter.displayName,
+                    username: response.quote.quoter.username,
+                  )
                 : null,
             'userAvatar': response.quote.hasQuoter()
                 ? response.quote.quoter.avatarUrl
@@ -401,9 +460,10 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
         'conversationId': quote.conversationId,
         'otherUserId': quote.quoterId,
         'userName': quote.hasQuoter()
-            ? (quote.quoter.displayName.isNotEmpty
-                  ? quote.quoter.displayName
-                  : quote.quoter.username)
+            ? userFullNameOrUsername(
+                displayName: quote.quoter.displayName,
+                username: quote.quoter.username,
+              )
             : null,
         'userAvatar': quote.hasQuoter() ? quote.quoter.avatarUrl : null,
         'gigId': widget.gigId,
@@ -411,8 +471,6 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     );
   }
 }
-
-enum _QuoteMenuAction { accept, reject }
 
 class _QuoteTile extends StatelessWidget {
   const _QuoteTile({
@@ -441,9 +499,10 @@ class _QuoteTile extends StatelessWidget {
     final isHired = status == gigv1.QuoteStatus.QUOTE_STATUS_HIRED;
 
     final quoterName = quote.hasQuoter()
-        ? (quote.quoter.displayName.isNotEmpty
-              ? quote.quoter.displayName
-              : quote.quoter.username)
+        ? userFullNameOrUsername(
+            displayName: quote.quoter.displayName,
+            username: quote.quoter.username,
+          )
         : context.l10n.quoterLabel;
 
     final effectiveAmount = (isHired && acceptedPrice > 0)
@@ -499,6 +558,19 @@ class _QuoteTile extends StatelessWidget {
                         ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
+                      if (_trustSignalLabel(context, quote) != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            _trustSignalLabel(context, quote)!,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -518,31 +590,6 @@ class _QuoteTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
-                if (isPending)
-                  PopupMenuButton<_QuoteMenuAction>(
-                    icon: const Icon(Icons.more_vert, size: 20),
-                    tooltip: context.l10n.quoteActionsTooltip,
-                    onSelected: (value) {
-                      switch (value) {
-                        case _QuoteMenuAction.accept:
-                          onAccept();
-                          return;
-                        case _QuoteMenuAction.reject:
-                          onReject();
-                          return;
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem<_QuoteMenuAction>(
-                        value: _QuoteMenuAction.accept,
-                        child: Text(context.l10n.gigDetailsAccept),
-                      ),
-                      PopupMenuItem<_QuoteMenuAction>(
-                        value: _QuoteMenuAction.reject,
-                        child: Text(context.l10n.gigDetailsReject),
-                      ),
-                    ],
-                  ),
               ],
             ),
             if (quote.pitch.isNotEmpty) ...[
@@ -560,6 +607,19 @@ class _QuoteTile extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
+                  if (isPending) ...[
+                    OutlinedButton(
+                      onPressed: onReject,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                      child: Text(context.l10n.gigDetailsReject),
+                    ),
+                    FilledButton(
+                      onPressed: onAccept,
+                      child: Text(context.l10n.quoteActionShortlist),
+                    ),
+                  ],
                   if (isAccepted)
                     FilledButton(
                       onPressed: onHire,
@@ -833,4 +893,20 @@ class _GigDetailSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+String? _trustSignalLabel(BuildContext context, gigv1.Quote quote) {
+  if (!quote.hasQuoter()) return null;
+  final quoter = quote.quoter;
+  final parts = <String>[];
+  if (quoter.hasAvgRating() && quoter.avgRating > 0) {
+    parts.add(
+      context.l10n.quoteRatingLabel(quoter.avgRating.toStringAsFixed(1)),
+    );
+  }
+  if (quoter.hasCompletedGigs() && quoter.completedGigs > 0) {
+    parts.add(context.l10n.completedGigsCount(quoter.completedGigs));
+  }
+  if (parts.isEmpty) return null;
+  return parts.join(' · ');
 }

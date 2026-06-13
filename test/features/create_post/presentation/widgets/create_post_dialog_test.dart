@@ -22,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Share a video'), findsOneWidget);
-    expect(find.text('Post a task'), findsOneWidget);
+    expect(find.text('Post a gig'), findsOneWidget);
     expect(find.text('Help me choose'), findsOneWidget);
     expect(find.text('Cancel'), findsNothing);
     expect(tester.takeException(), isNull);

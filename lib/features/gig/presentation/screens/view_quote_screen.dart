@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
@@ -42,7 +43,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     final repo = ref.read(gigRepositoryProvider);
     final result = await repo.getQuoteDetailView(widget.quoteId);
     if (!result.isSuccess || result.data?.view == null) {
-      throw _QuoteLoadError(result.error ?? 'Unable to load quote');
+      throw _QuoteLoadError(result.error ?? '');
     }
     return _QuoteViewData(result.data!.view);
   }
@@ -82,9 +83,12 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
               }
               if (snapshot.hasError || view == null) {
                 final error = snapshot.error;
-                final message = error is _QuoteLoadError
-                    ? error.message
-                    : 'Unable to load quote';
+                final loadError = error is _QuoteLoadError
+                    ? error.message.trim()
+                    : '';
+                final message = loadError.isNotEmpty
+                    ? loadError
+                    : context.l10n.unableToLoadQuote;
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -248,9 +252,10 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      quoter.displayName.trim().isNotEmpty
-                          ? quoter.displayName
-                          : quoter.username,
+                      userFullNameOrUsername(
+                        displayName: quoter.displayName,
+                        username: quoter.username,
+                      ),
                       style: context.appTypography.h6.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -468,9 +473,10 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
       extra: ChatRouteArgs(
         conversationId: conversationId.isEmpty ? null : conversationId,
         otherUserId: otherUserId.isEmpty ? null : otherUserId,
-        hintDisplayName: view.quoter.displayName.trim().isNotEmpty
-            ? view.quoter.displayName
-            : view.quoter.username,
+        hintDisplayName: userFullNameOrUsername(
+          displayName: view.quoter.displayName,
+          username: view.quoter.username,
+        ),
         hintAvatarUrl: view.quoter.avatarUrl.trim().isEmpty
             ? null
             : view.quoter.avatarUrl,

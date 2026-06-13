@@ -62,9 +62,9 @@
   "following": "फॉलो करत आहात",
   "profileTitle": "Profile",
   "settings": "सेटिंग्ज",
-  "gigRadius": "Gig त्रिज्या",
-  "showOnlyNearbyGigs": "फक्त जवळपास दर्शवा gigs",
-  "gigRadiusPreferenceSubtitle": "जलद प्रवासासाठी तुमची नोकरी discovery तात्काळ स्थानिक क्षेत्रापर्यंत मर्यादित करते.",
+  "gigRadius": "गिग त्रिज्या",
+  "showOnlyNearbyGigs": "फक्त जवळपास दर्शवा गिग",
+  "gigRadiusPreferenceSubtitle": "जलद प्रवासासाठी तुमचा गिग शोध जवळच्या स्थानिक क्षेत्रापुरता मर्यादित करते.",
   "gigRadiusValue": "{value} किमी",
   "@gigRadiusValue": {
     "placeholders": {
@@ -92,8 +92,8 @@
   "logoutConfirmMessage": "तुम्ही खात्रीने लॉग आउट करू इच्छिता?",
   "feedForYou": "तुमच्यासाठी",
   "feedFollowing": "फॉलो करत आहात",
-  "feedGigs": "Gigs",
-  "quote": "Quote",
+  "feedGigs": "गिग",
+  "quote": "क्वोट",
   "errorGeneric": "काहीतरी चूक झाली. कृपया again करून पहा.",
   "errorNetwork": "कनेक्शन त्रुटी. कृपया तुमचे इंटरनेट तपासा.",
   "offlineBannerMessage": "तुम्ही ऑफलाइन आहात. काही वैशिष्ट्ये मर्यादित असू शकतात.",
@@ -112,13 +112,13 @@
   "gender": "लिंग",
   "bioAbout": "बायो / बद्दल",
   "phoneNo": "फोन नं.",
-  "gigHistory": "Gig इतिहास",
-  "quoteHistory": "Quote इतिहास",
-  "profilePosts": "Posts",
+  "gigHistory": "गिग इतिहास",
+  "quoteHistory": "क्वोट इतिहास",
+  "profilePosts": "पोस्ट",
   "profileFollowers": "फॉलोअर्स",
-  "profileRatings": "Ratings",
-  "profileGigs": "Gigs",
-  "postUploadedSuccess": "Post यशस्वीरित्या अपलोड केले!",
+  "profileRatings": "रेटिंग",
+  "profileGigs": "गिग",
+  "postUploadedSuccess": "पोस्ट यशस्वीरित्या अपलोड केले!",
   "videoFeedComingSoon": "व्हिडिओ Feed लवकरच येत आहे",
   "connectBackendToLoadVideos": "व्हिडिओ लोड करण्यासाठी बॅकएंडशी कनेक्ट करा",
   "addAudio": "ऑडिओ जोडा",
@@ -155,10 +155,10 @@
   "searchInbox": "इनबॉक्स शोधा...",
   "inboxFilterAll": "सर्व",
   "inboxFilterUnread": "न वाचलेले",
-  "inboxFilterGigs": "Gigs",
+  "inboxFilterGigs": "गिग",
   "typeAMessage": "एक message टाइप करा...",
   "messages": "Messages",
-  "noChatsYet": "अद्याप chat नाही",
+  "noChatsYet": "अद्याप चॅट नाही",
   "noChatsDescription": "जेव्हा तुम्ही कोणाशी कनेक्ट व्हाल, तेव्हा तुमचे संभाषण येथे दिसेल.",
   "accept": "स्वीकारा",
   "reject": "नकारा",
@@ -168,15 +168,15 @@
   "hired": "कामावर घेतले",
   "confirmHiring": "कामावर घेण्याची खात्री करा",
   "confirmHiringTitle": "तुम्ही कामावर घेणार आहात",
-  "addPost": "Post जोडा",
-  "newPost": "नवीन Post",
-  "createGigPost": "Gig Post तयार करा",
+  "addPost": "पोस्ट जोडा",
+  "newPost": "नवीन पोस्ट",
+  "createGigPost": "गिग पोस्ट तयार करा",
   "selectMedia": "मीडिया निवडा",
   "nextStep": "पुढील",
   "alerts": "अलर्ट",
   "noNotifications": "अद्याप कोणतीही सूचना नाही",
   "noNotificationsDescription": "जेव्हा तुम्हाला सूचना मिळतील, तेव्हा त्या येथे दिसतील.",
-  "ratingsAndReviews": "Ratings आणि Reviews",
+  "ratingsAndReviews": "रेटिंग आणि रिव्ह्यू",
   "notificationSettings": "सूचना सेटिंग्ज",
   "notification": "सूचना",
   "privacy": "गोपनीयता",
@@ -190,7 +190,7 @@
   "support": "समर्थन",
   "developerSettingsSectionTitle": "डेव्हलपर",
   "restartOnboardingFlow": "ऑनबोर्डिंग फ्लो पुन्हा सुरू करा",
-  "continueToChat": "chat वर सुरू ठेवा",
+  "continueToChat": "चॅट वर सुरू ठेवा",
   "youAreHired": "तुम्हाला कामावर घेतले आहे!",
   "hiredExclamation": "कामावर घेतले!",
   "youHaveBeenHiredBy": "तुम्हाला {name} यांनी कामावर घेतले आहे!\nकामावर लागण्याची वेळ झाली आहे.",
@@ -221,7 +221,7 @@
   },
   "notificationsDisabled": "सूचना अक्षम",
   "notificationsDisabledMessage": "सूचना अक्षम केल्या आहेत. सेटिंग्ज उघडा, ViHi साठी सूचनांना अनुमती द्या, नंतर अद्यतने प्राप्त करण्यासाठी येथे परत या.",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, quotes, and activity updates.",
+  "notificationsDisabledInlineMessage": "Turn them on for messages, क्वोट, and activity updates.",
   "locationDisabled": "स्थान अक्षम",
   "locationDisabledMessage": "स्थान प्रवेश अक्षम केला आहे. सेटिंग्ज उघडा, ViHi साठी स्थानास अनुमती द्या, नंतर हे वैशिष्ट्य वापरण्यासाठी येथे परत या.",
   "reportUser": "वापरकर्त्याची तक्रार करा",
@@ -239,7 +239,7 @@
   "reportReasonOther": "इतर",
   "reportOtherPlaceholder": "तुमच्या नोंदीचे कारण येथे लिहा.",
   "reportThanksTitle": "तुमच्या अभिप्रायाबद्दल धन्यवाद",
-  "reportThanksMessage": "आम्हाला कळवल्याबद्दल धन्यवाद. आमचा कार्यसंघ हे लवकरच review करेल. तुमचा अहवाल गोपनीय आहे.",
+  "reportThanksMessage": "आम्हाला कळवल्याबद्दल धन्यवाद. आमचा कार्यसंघ हे लवकरच रिव्ह्यू करेल. तुमचा अहवाल गोपनीय आहे.",
   "blockUsername": "ब्लॉक करा {username}",
   "@blockUsername": {
     "placeholders": {
@@ -265,8 +265,8 @@
   "mediaPickerAllAlbums": "सर्व अल्बम",
   "mediaPickerSelectAlbum": "अल्बम निवडा",
   "profileTabVideos": "व्हिडिओ",
-  "profileTabGigsPosted": "Gigs Posted",
-  "profileTabGigsDone": "Gigs पूर्ण झाले",
+  "profileTabGigsPosted": "गिग Posted",
+  "profileTabGigsDone": "गिग पूर्ण झाले",
   "updateReadyTitle": "अपडेट तयार",
   "updateReadyMessage": "नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.",
   "restartNow": "आता पुन्हा सुरू करा",
@@ -339,29 +339,24 @@
   "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला",
   "gigRibbonView": "पहा",
   "gigDetailsUrgent": "तातडीचे",
-  "gigDetailsGigCompleted": "Gig पूर्ण झाले",
-  "gigDetailsGigInProgress": "Gig प्रगतीपथावर आहे",
-  "gigDetailsEngineerArriving": "अभियंता येत आहेत",
-  "gigDetailsGigStartPending": "Gig प्रारंभ प्रलंबित",
-  "gigDetailsCancelGig": "Gig रद्द करा",
+  "gigDetailsGigCompleted": "गिग पूर्ण झाले",
+  "gigDetailsCancelGig": "गिग रद्द करा",
   "gigDetailsReject": "नकार",
-  "gigDetailsStart": "सुरू करा",
   "gigDetailsHire": "नियुक्त करा",
-  "gigDetailsMarkAsDone": "पूर्ण म्हणून चिन्हांकित करा",
   "gigHistoryAll": "सर्व",
   "gigHistoryThisMonth": "या महिन्यात",
   "gigHistoryCompleted": "पूर्ण झाले",
-  "gigHistoryEmpty": "अद्याप gigs नाही.",
+  "gigHistoryEmpty": "अद्याप गिग नाही.",
   "quoteHistoryAll": "सर्व",
   "quoteHistoryHired": "नियुक्त",
   "quoteHistoryPending": "प्रलंबित",
-  "quoteHistoryRejected": "नाकारले",
+  "quoteHistoryRejected": "निवडले नाही",
   "notificationsTitle": "सूचना",
   "notificationsPauseAllTitle": "सर्व थांबवा",
   "notificationsPauseAllSubtitle": "सर्व सूचना तात्पुरत्या थांबवा",
   "notificationsSystemAlerts": "सिस्टम अलर्ट्स",
-  "notificationsNewGigPostings": "नवीन विनंत्या",
-  "notificationsQuoteStatusUpdates": "Quote स्थिती अद्यतने",
+  "notificationsNewGigPostings": "नवीन गिग",
+  "notificationsQuoteStatusUpdates": "क्वोट स्थिती अद्यतने",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "थेट Messages",
   "notificationsComments": "टिप्पण्या",
@@ -377,16 +372,16 @@
   "helpSupportSectionContactUs": "आमच्याशी संपर्क करा",
   "helpSupportSectionFaq": "वारंवार विचारले जाणारे प्रश्न",
   "helpSupportContactSupportButton": "सपोर्टशी संपर्क करा",
-  "helpSupportFaqQ1": "post a gig कसे करावे?",
-  "helpSupportFaqA1": "Feed टॅबवर जा आणि + बटण टॅप करा किंवा Gigs विभाग उघडा आणि \"Post a gig\" वर टॅप करा. details भरा आणि प्रकाशित करा.",
+  "helpSupportFaqQ1": "पोस्ट a गिग कसे करावे?",
+  "helpSupportFaqA1": "Feed टॅबवर जा आणि + बटण टॅप करा किंवा गिग विभाग उघडा आणि \"पोस्ट a गिग\" वर टॅप करा. details भरा आणि प्रकाशित करा.",
   "helpSupportFaqQ2": "कोणते पेमेंट पद्धती समर्थित आहेत?",
   "helpSupportFaqA2": "आम्ही कार्ड, UPI आणि डिजिटल वॉलेटद्वारे पेमेंट स्वीकारतो. सेटिंग्जमधून पेमेंट पद्धती जोडू किंवा बदलू शकता.",
   "helpSupportFaqQ3": "मी माझे खाते कसे व्हेरिफाय करावे?",
   "helpSupportFaqA3": "तुमचे profile पूर्ण करा आणि फोन नंबर जोडा. आम्ही एक पडताळणी code किंवा तुमची ओळख सत्यापित करण्यासाठी लिंक पाठवू शकतो.",
   "helpSupportFaqQ4": "मी हायर केलेली सेवा रद्द करू शकतो/शकते का?",
-  "helpSupportFaqA4": "होय. gig किंवा quote details उघडा आणि काम सुरू होण्यापूर्वी \"रद्द करा\" वापरा. परतावा आमच्या रद्द करण्याच्या धोरणाचे पालन करतात.",
+  "helpSupportFaqA4": "होय. गिग किंवा क्वोट details उघडा आणि काम सुरू होण्यापूर्वी \"रद्द करा\" वापरा. परतावा आमच्या रद्द करण्याच्या धोरणाचे पालन करतात.",
   "reportProblemIssueTitleLabel": "इश्यू टायटल",
-  "reportProblemIssueTitleHint": "उदा. gig व्हिडिओ अपलोड करण्यात अक्षम",
+  "reportProblemIssueTitleHint": "उदा. गिग व्हिडिओ अपलोड करण्यात अक्षम",
   "reportProblemDescriptionLabel": "वर्णन",
   "reportProblemDescriptionHint": "तुमची समस्या येथे लिहा",
   "reportProblemSupportingText": "सपोर्टिंग टेक्स्ट",
@@ -411,50 +406,49 @@
   "reportProblemUploadButtonSubtitle": "जास्तीत जास्त 3 फायली (प्रत्येकी 100MB पर्यंत)",
   "reportProblemSubmitButton": "सबमिट",
   "gigDetailsAccept": "स्वीकारा",
-  "gigQuoteUnavailable": "QUOTE (Unavailable)",
-  "gigViewQuote": "VIEW QUOTE",
-  "gigQuoteAction": "QUOTE",
+  "gigQuoteUnavailable": "क्वोट (Unavailable)",
+  "gigViewQuote": "VIEW क्वोट",
+  "gigQuoteAction": "क्वोट",
   "selectedDate": "निवडलेली तारीख",
-  "myQuotesTitle": "माझे Quotes",
+  "myQuotesTitle": "माझे क्वोट",
   "quotesFilterAll": "सर्व",
   "quotesFilterHired": "नियुक्त",
   "quotesFilterPending": "प्रलंबित",
-  "quotesFilterRejected": "नाकारले",
-  "quotesNoQuotes": "अद्याप quotes नाही.",
-  "quotesCancelConfirmTitle": "हे Quote रद्द करायचे?",
-  "quotesCancelConfirmMessage": "तुमची खात्री आहे की तुम्ही हे quote रद्द करू इच्छिता? ही क्रिया पूर्ववत केली जाऊ शकत नाही.",
-  "quotesKeepQuote": "ठेवा Quote",
+  "quotesFilterRejected": "निवडले नाही",
+  "quotesNoQuotes": "अद्याप क्वोट नाही.",
+  "quotesCancelConfirmTitle": "हे क्वोट रद्द करायचे?",
+  "quotesCancelConfirmMessage": "तुमची खात्री आहे की तुम्ही हे क्वोट रद्द करू इच्छिता? ही क्रिया पूर्ववत केली जाऊ शकत नाही.",
+  "quotesKeepQuote": "ठेवा क्वोट",
   "quotesConfirmCancel": "रद्द करण्याची पुष्टी करा",
-  "quotesCancelSuccess": "Quote यशस्वीरित्या रद्द केले",
-  "quotesCancelError": "Fai ने quote रद्द केले",
+  "quotesCancelSuccess": "क्वोट यशस्वीरित्या रद्द केले",
+  "quotesCancelError": "Fai ने क्वोट रद्द केले",
   "quotesViewDetails": "Details पहा",
   "quotesCancelling": "रद्द करत आहे...",
-  "quotesCancelQuote": "Quote रद्द करा",
+  "quotesCancelQuote": "क्वोट रद्द करा",
   "quotesStatusPending": "प्रलंबित",
   "quotesStatusAccepted": "स्वीकारले",
-  "quotesStatusRejected": "नाकारले",
+  "quotesStatusRejected": "निवडले नाही",
   "quotesStatusWithdrawn": "परत घेतली",
   "quotesStatusHired": "नियुक्त",
   "quotesStatusUnknown": "अज्ञात",
-  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
-  "quoteDetailsGigDescription": "GIG DESCRIPTION",
+  "quoteDetailsYourAmount": "तुमची क्वोट रक्कम",
+  "quoteDetailsGigDescription": "गिग वर्णन",
   "quoteDetailsSubmittedAt": "{time} पूर्वी सादर केले",
-  "quoteDetailsEmployer": "नियोक्ता",
-  "quoteDetailsRejectedMessage": "हे quote निवडले गेले नाही. इतर gigs एक्सप्लोर करा आणि अर्ज करत रहा.",
-  "quoteDetailsChatWithClient": "क्लायंटसह Chat",
-  "gigDetailTitle": "Gig",
-  "quotesSectionTitle": "Quotes",
-  "couldNotLoadQuotes": "लोड करू शकलो नाही quotes",
-  "quoteAcceptedMessage": "Quote स्वीकारले",
-  "quoteRejectedMessage": "Quote नाकारले",
-  "failedToAcceptQuote": "Fai ने स्वीकारले quote",
-  "failedToRejectQuote": "Faiने quote नाकारले",
-  "hiredSuccessMessage": "भाड्याने घेतले! आपण संभाषणात chat करू शकता.",
+  "quoteDetailsRejectedMessage": "हे क्वोट निवडले गेले नाही. इतर गिग एक्सप्लोर करा आणि अर्ज करत रहा.",
+  "quoteDetailsChatWithClient": "क्लायंटसह चॅट",
+  "gigDetailTitle": "गिग",
+  "quotesSectionTitle": "क्वोट",
+  "couldNotLoadQuotes": "लोड करू शकलो नाही क्वोट",
+  "quoteAcceptedMessage": "क्वोट शॉर्टलिस्ट झाले. चॅटमध्ये तपशील निश्चित करा.",
+  "quoteRejectedMessage": "क्वोट निवडले गेले नाही",
+  "failedToAcceptQuote": "Fai ने स्वीकारले क्वोट",
+  "failedToRejectQuote": "क्वोट अपडेट करता आले नाही",
+  "hiredSuccessMessage": "भाड्याने घेतले! आपण संभाषणात चॅट करू शकता.",
   "failedToHire": "Fai ने भाड्याने घेतले",
-  "quoterLabel": "Quoter",
-  "chatAction": "Chat",
-  "gigNotFound": "Gig आढळले नाही",
-  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "quoterLabel": "प्रो",
+  "chatAction": "चॅट",
+  "gigNotFound": "गिग आढळले नाही",
+  "gigQuoteCount": "{count, plural, =1{1 क्वोट} other{{count} क्वोट}}",
   "@gigQuoteCount": {
     "placeholders": {
       "count": {
@@ -462,9 +456,10 @@
       }
     }
   },
-  "gigPostedByYou": "तुम्ही हे post संपादित केले gig. gig detail वरून quotes पहा.",
-  "gigQuotedingClosed": "या gig साठी Quoteding बंद आहे.",
-  "quotesLeftToday": "Quotes आज सोडले: {count}",
+  "gigPostedByYou": "तुम्ही हे पोस्ट संपादित केले गिग. गिग detail वरून क्वोट पहा.",
+  "gigQuotedingClosed": "या गिग साठी क्वोटिंग बंद आहे.",
+  "quoteAlreadyPlacedNotice": "तुम्ही या गिगवर आधीच क्वोट दिला आहे.",
+  "quotesLeftToday": "क्वोट आज सोडले: {count}",
   "@quotesLeftToday": {
     "placeholders": {
       "count": {
@@ -472,16 +467,16 @@
       }
     }
   },
-  "noQuotesLeftToday": "आज तुमच्याकडे quotes शिल्लक नाही. उद्या again प्रयत्न करा.",
+  "noQuotesLeftToday": "आज तुमच्याकडे क्वोट शिल्लक नाही. उद्या again प्रयत्न करा.",
   "quoteAmountLabel": "रक्कम (INR)",
   "quotePitchLabel": "पिच (पर्यायी)",
-  "submitQuoteAction": "सबमिट करा quote",
+  "submitQuoteAction": "सबमिट करा क्वोट",
   "enterValidAmount": "वैध रक्कम प्रविष्ट करा",
   "pitchTooLong": "पिच खूप लांब आहे",
-  "quoteQueuedOffline": "ऑनलाइन असताना Quote ठेवला जाईल",
-  "quotePlacedSuccess": "Quote यशस्वीरित्या ठेवले",
-  "quoteSourceUnavailable": "स्रोत व्हिडिओ unavailable आहे. हे gig यापुढे quotes स्वीकारू शकत नाही.",
-  "quotePlaceError": "Fai ने quote ला स्थान दिले",
+  "quoteQueuedOffline": "ऑनलाइन असताना क्वोट ठेवला जाईल",
+  "quotePlacedSuccess": "क्वोट यशस्वीरित्या ठेवले",
+  "quoteSourceUnavailable": "स्रोत व्हिडिओ unavailable आहे. हे गिग यापुढे क्वोट स्वीकारू शकत नाही.",
+  "quotePlaceError": "Fai ने क्वोट ला स्थान दिले",
   "quotesQuotaUnavailable": "कोटा unavailable",
   "quotesTimeJustNow": "आत्ताच",
   "quotesTimeMinsAgo": "{minutes} मिनिटांपूर्वी",
@@ -519,8 +514,8 @@
       }
     }
   },
-  "gigLabel": "Gig",
-  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "gigLabel": "गिग",
+  "quoteCountLabel": "{count, plural, =1{1 क्वोट} other{{count} क्वोट}}",
   "@quoteCountLabel": {
     "placeholders": {
       "count": {
@@ -530,13 +525,13 @@
   },
   "moreLabel": "अधिक",
   "lessLabel": "कमी",
-  "editPostLabel": "संपादित करा Post",
+  "editPostLabel": "संपादित करा पोस्ट",
   "deletePostLabel": "हटवा",
   "deleteVideoTitle": "व्हिडिओ हटवा",
   "deleteVideoConfirmation": "तुम्हाला खात्री आहे की तुम्ही हा व्हिडिओ हटवू इच्छिता? ही कृती पूर्ववत केली जाऊ शकत नाही.",
-  "notInterestedInPost": "या post मध्ये स्वारस्य नाही",
+  "notInterestedInPost": "या पोस्ट मध्ये स्वारस्य नाही",
   "reportLabel": "तक्रार करा",
-  "interestedInPost": "या post मध्ये स्वारस्य आहे",
+  "interestedInPost": "या पोस्ट मध्ये स्वारस्य आहे",
   "notInterestedInVideo": "मला या व्हिडिओमध्ये रस नाही",
   "notInterestedInCreator": "मला @{username} मध्ये रस नाही",
   "@notInterestedInCreator": {
@@ -604,7 +599,7 @@
   },
   "editingCommentLabel": "कमेंट संपादित करत आहे",
   "alertsFilterAll": "सर्व",
-  "alertsFilterQuotes": "Quotes",
+  "alertsFilterQuotes": "क्वोट",
   "alertsFilterLikes": "आवडले",
   "alertsFilterComments": "टिप्पण्या",
   "alertsFilterFollowers": "फॉलोअर्स",
@@ -617,28 +612,27 @@
   "alertTitleVideoReady": "व्हिडिओ तयार",
   "alertTitleMilestone": "टप्पा",
   "alertTitleAlert": "अलर्ट",
-  "alertTitleQuoteAlert": "Quote इशारा",
+  "alertTitleQuoteAlert": "क्वोट इशारा",
   "alertSubtitleNewFollowerNoActor": "तुमचा नवीन फॉलोअर आहे.",
   "alertSubtitleNewFollowerActor": "{actor} ने तुम्हाला फॉलो करणे सुरू केले.",
   "alertSubtitleDefaultNoActor": "तुमच्यासाठी नवीन अपडेट आहे.",
   "alertSubtitleDefaultActor": "{actor} ने अपडेट पाठवले आहे.",
   "alertQuoteBestMatch": "सर्वोत्तम जुळणी",
   "alertQuoteHighlyRated": "उच्च रेटिंग",
-  "alertQuoteSubtitle": "{actor} ने quote पाठवले.",
+  "alertQuoteSubtitle": "{actor} ने क्वोट पाठवले.",
   "alertQuoteAccepted": "स्वीकारले",
-  "alertQuoteDenied": "नाकारले",
   "alertQuoteCompleted": "पूर्ण झाले",
   "alertActionAccept": "स्वीकारा",
   "alertActionDeny": "नाकारा",
-  "alertActionChat": "Chat",
+  "alertActionChat": "चॅट",
   "alertActionOpen": "उघडा",
   "alertActionView": "पहा",
   "alertActionProfile": "Profile",
   "alertActionDefault": "कृती",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "फॉलो बॅक",
-  "viewQuoteTitle": "पहा Quote",
-  "viewQuoteQuotedPrice": "Quoted किंमत",
+  "viewQuoteTitle": "पहा क्वोट",
+  "viewQuoteQuotedPrice": "क्वोट केलेली किंमत",
   "viewQuoteWithdrawn": "मागे घेतले",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
@@ -662,7 +656,7 @@
     }
   },
   "chatUnknownUser": "अज्ञात",
-  "chatPeerUnknown": "Chat",
+  "chatPeerUnknown": "चॅट",
   "chatPeerLoadFailed": "लोड करू शकलो नाही profile",
   "chatPeerOnline": "ऑनलाइन",
   "chatPeerLastSeen": "शेवटचे पाहिले {time}",
@@ -673,7 +667,7 @@
       }
     }
   },
-  "customerReviews": "ग्राहक reviews",
+  "customerReviews": "ग्राहक रिव्ह्यू",
   "reportAndBlock": "रिपोर्ट आणि ब्लॉक करा",
   "reportVideoReasonFake": "खोटे किंवा दिशाभूल करणारे",
   "reportVideoReasonScam": "फसवणूक किंवा घोटाळा",
@@ -682,22 +676,22 @@
   "reportVideoReasonHarassment": "त्रास देणे किंवा अपमानास्पद भाषा",
   "reportVideoReasonNudity": "नग्नता किंवा लैंगिक क्रियाकलाप",
   "reportVideoReasonPrivacy": "गोपनीयतेचे उल्लंघन",
-  "reportWhyPostTitle": "तुम्ही याची तक्रार का करत आहात post?",
+  "reportWhyPostTitle": "तुम्ही याची तक्रार का करत आहात पोस्ट?",
   "reportWhyPostSubtitle": "तुमचा अहवाल निनावी आहे आणि ViHi सुरक्षित ठेवण्यास मदत करतो.",
-  "searchGigsPeopleOrServices": "gigs, लोक किंवा सेवा शोधा...",
+  "searchGigsPeopleOrServices": "गिग, लोक किंवा सेवा शोधा...",
   "tryAgain": "Again वापरून पहा",
   "useCamera": "कॅमेरा वापरा",
   "useGallery": "गॅलरी वापरा",
   "photosTab": "फोटो",
   "albumsTab": "अल्बम",
-  "permissionNotificationPrimerMessage": "ViHi तुम्हाला messages, quotes आणि तुमच्यासाठी महत्त्वाच्या असलेल्या क्रियाकलापांबद्दल अपडेट ठेवण्यासाठी सूचना वापरते.",
+  "permissionNotificationPrimerMessage": "ViHi तुम्हाला messages, क्वोट आणि तुमच्यासाठी महत्त्वाच्या असलेल्या क्रियाकलापांबद्दल अपडेट ठेवण्यासाठी सूचना वापरते.",
   "permissionNotificationPrimerFooter": "गोपनीयता प्रथम: हे तुम्ही सेटिंग्जमध्ये कधीही बदलू शकता.",
   "permissionMicrophonePrimerMessage": "जेव्हा तुम्ही ध्वनीसह व्हॉइसओवर किंवा व्हिडिओ रेकॉर्ड करता तेव्हा ViHi तुमचा मायक्रोफोन वापरते.",
   "permissionMicrophonePrimerFooter": "गोपनीयता प्रथम: तुम्ही रेकॉर्ड करण्याची निवड करता तेव्हाच ऑडिओ कॅप्चर केला जातो.",
   "permissionPhotosPrimerMessage": "ViHi तुमची फोटो लायब्ररी वापरते जेणेकरून तुम्ही सामग्री शेअर करणे किंवा अपडेट करणे निवडता तेव्हा तुम्ही फोटो आणि व्हिडिओ ब्राउझ करू शकता.",
   "permissionCameraPrimerMessage": "ViHi तुमचा कॅमेरा वापरते जेणेकरून तुम्ही सामग्री तयार करणे निवडता तेव्हा तुम्ही फोटो आणि व्हिडिओ कॅप्चर करू शकता.",
   "permissionLocationTitle": "स्थान प्रवेश",
-  "permissionLocationPrimerMessage": "ViHi तुमचे स्थान posts ला टॅग करण्यासाठी, जवळपासचे सामने सुधारण्यासाठी आणि स्थान-आधारित वैशिष्ट्ये वापरता तेव्हा त्यांना समर्थन देण्यासाठी वापरते.",
+  "permissionLocationPrimerMessage": "ViHi तुमचे स्थान पोस्ट ला टॅग करण्यासाठी, जवळपासचे सामने सुधारण्यासाठी आणि स्थान-आधारित वैशिष्ट्ये वापरता तेव्हा त्यांना समर्थन देण्यासाठी वापरते.",
   "permissionMicrophoneBlockedTitle": "मायक्रोफोन निष्क्रिय",
   "permissionMicrophoneBlockedMessage": "मायक्रोफोन प्रवेश अक्षम केला आहे. सेटिंग्ज उघडा, ViHi साठी मायक्रोफोनला अनुमती द्या, नंतर ऑडिओ रेकॉर्ड करण्यासाठी येथे परत या.",
   "permissionMicrophoneRequired": "ऑडिओ रेकॉर्ड करण्यासाठी मायक्रोफोन प्रवेश आवश्यक आहे.",
@@ -716,17 +710,17 @@
   "mediaPickerHdLabel": "HD",
   "cameraModeVideo": "व्हिडिओ",
   "cameraModePhoto": "फोटो",
-  "createPostLocationPermissionRequiredMessage": "posts तयार करण्यासाठी आणि AI विश्लेषण चालविण्यासाठी स्थान प्रवेश आवश्यक आहे.",
-  "createPostInProgressMessage": "कृपया वर्तमान post पूर्ण करण्यासाठी wait करा.",
-  "createPostDialogTitle": "तुम्हाला काय आवडेल\npost?",
+  "createPostLocationPermissionRequiredMessage": "पोस्ट तयार करण्यासाठी आणि AI विश्लेषण चालविण्यासाठी स्थान प्रवेश आवश्यक आहे.",
+  "createPostInProgressMessage": "कृपया वर्तमान पोस्ट पूर्ण करण्यासाठी wait करा.",
+  "createPostDialogTitle": "तुम्हाला काय आवडेल\nपोस्ट?",
   "createPostNormalOptionTitle": "व्हिडिओ शेअर करा",
-  "createPostNormalOptionSubtitle": "अपडेट, कामाचा नमुना, टिप किंवा नियमित व्हिडिओ post करा.",
-  "createPostGigOptionTitle": "task post करा",
-  "createPostGigOptionSubtitle": "तुम्हाला जे काम करून घ्यायचे आहे ते दाखवा, म्हणजे जवळचे pros ऑफर पाठवू शकतील.",
-  "alertQuoteSubtitleFallback": "कोणीतरी quote पाठवले.",
-  "alertQuoteOutcomeAccepted": "तुमचे quote स्वीकारले गेले.",
-  "alertQuoteOutcomeRejected": "तुमचे quote निवडले गेले नाही.",
-  "alertQuoteQuotaRefunded": "तुमचा quote कोटा परत केला गेला आहे.",
+  "createPostNormalOptionSubtitle": "अपडेट, कामाचा नमुना, टिप किंवा नियमित व्हिडिओ पोस्ट करा.",
+  "createPostGigOptionTitle": "गिग पोस्ट करा",
+  "createPostGigOptionSubtitle": "तुम्हाला जे काम करून घ्यायचे आहे ते दाखवा, म्हणजे जवळचे प्रो क्वोट पाठवू शकतील.",
+  "alertQuoteSubtitleFallback": "कोणीतरी क्वोट पाठवले.",
+  "alertQuoteOutcomeAccepted": "तुमचे क्वोट स्वीकारले गेले.",
+  "alertQuoteOutcomeRejected": "तुमचे क्वोट निवडले गेले नाही.",
+  "alertQuoteQuotaRefunded": "तुमचा क्वोट कोटा परत केला गेला आहे.",
   "alertSectionToday": "आज",
   "alertSectionYesterday": "काल",
   "alertSectionLast7Days": "मागील 7 दिवस",
@@ -748,7 +742,7 @@
   "alertTailMentionedYouInComments": "ने टिप्पण्यांमध्ये तुमचा उल्लेख केला",
   "alertTailRepliedToYourComment": "ने तुमच्या टिप्पणीला उत्तर दिले.",
   "alertTailRepliedToYourCommentGrouped": "ने तुमच्या टिप्पणीला उत्तर दिले",
-  "alertTailSentAQuote": "quote पाठवले.",
+  "alertTailSentAQuote": "क्वोट पाठवले.",
   "alertTailSharedYourVideo": "ने तुमचा व्हिडिओ शेअर केला",
   "alertGenericLikedYourVideo": "तुमचा व्हिडिओ लाईक केला गेला",
   "alertGenericStartedFollowingYou": "तुमचा नवीन फॉलोअर आहे",
@@ -758,10 +752,10 @@
   "alertGenericMentionedYouInComments": "टिप्पण्यांमध्ये तुमचा उल्लेख झाला",
   "alertGenericRepliedToYourComment": "तुमच्या टिप्पणीवर नवीन उत्तर आले आहे.",
   "alertGenericRepliedToYourCommentGrouped": "तुमच्या टिप्पणीवर नवीन उत्तर आले आहे",
-  "alertGenericSentAQuote": "कोणीतरी quote पाठवले.",
+  "alertGenericSentAQuote": "कोणीतरी क्वोट पाठवले.",
   "alertGenericSharedYourVideo": "तुमचा व्हिडिओ शेअर केला गेला",
   "reportThanksButton": "होम",
-  "notificationsPushOnlyInfo": "या सेटिंग्ज केवळ पुश सूचनांना प्रभावित करतात. ॲप-मधील सूचना आणि chat बॅनर अजूनही दिसतील.",
+  "notificationsPushOnlyInfo": "या सेटिंग्ज केवळ पुश सूचनांना प्रभावित करतात. ॲप-मधील सूचना आणि चॅट बॅनर अजूनही दिसतील.",
   "notificationsSocialSection": "सोशल",
   "notificationsLikes": "लाईक्स",
   "notificationsFollows": "फॉलोज",
@@ -776,9 +770,9 @@
       }
     }
   },
-  "chatBlockDescription": "ते तुम्हाला message करू शकणार नाहीत, कॉल करू शकणार नाहीत किंवा chat मध्ये तुमचे profile शोधू शकणार नाहीत.",
+  "chatBlockDescription": "ते तुम्हाला message करू शकणार नाहीत, कॉल करू शकणार नाहीत किंवा चॅट मध्ये तुमचे profile शोधू शकणार नाहीत.",
   "chatAlsoReportLabel": "सोबत रिपोर्ट करा",
-  "chatAlsoReportMessage": "एक अहवाल पाठवा जेणेकरून आमचा कार्यसंघ हे खाते review करू शकेल.",
+  "chatAlsoReportMessage": "एक अहवाल पाठवा जेणेकरून आमचा कार्यसंघ हे खाते रिव्ह्यू करू शकेल.",
   "chatAlsoBlockLabel": "{username} ला देखील ब्लॉक करा",
   "@chatAlsoBlockLabel": {
     "placeholders": {
@@ -789,13 +783,13 @@
   },
   "chatAlsoBlockMessage": "ते तुमच्याशी ViHi वर again संपर्क करू शकणार नाहीत.",
   "chatReportAndBlock": "रिपोर्ट करा आणि ब्लॉक करा",
-  "chatBlockRestrictedByWorkflow": "तुमच्या दरम्यान सक्रिय भाड्याने घेतलेले gig असताना तुम्ही या वापरकर्त्याला ब्लॉक करू शकत नाही.",
+  "chatBlockRestrictedByWorkflow": "तुमच्या दरम्यान सक्रिय भाड्याने घेतलेले गिग असताना तुम्ही या वापरकर्त्याला ब्लॉक करू शकत नाही.",
   "chatSafetyActionError": "ही क्रिया सध्या पूर्ण करता येत नाही.",
   "chatSafetyStatusError": "या संभाषणाची ब्लॉक स्थिती पडताळता आली नाही.",
-  "chatDeleteChat": "chat हटवा",
-  "chatDeleteChatTitle": "हे chat हटवायचे?",
+  "chatDeleteChat": "चॅट हटवा",
+  "chatDeleteChatTitle": "हे चॅट हटवायचे?",
   "chatDeleteChatMessage": "हे संभाषण तुमच्या इनबॉक्समधून काढून टाकले जाईल.",
-  "chatDeleteChatSuccess": "Chat हटवले",
+  "chatDeleteChatSuccess": "चॅट हटवले",
   "chatUnblockTitle": "{username} ला अनब्लॉक करायचे?",
   "@chatUnblockTitle": {
     "placeholders": {
@@ -853,7 +847,7 @@
   "discoverPeopleEmptyMessage": "अजून लोकांच्या सूचना नाहीत.",
   "discoverTopicsEmptyMessage": "अजून विषयांच्या सूचना नाहीत.",
   "locationPermissionNeededTitle": "जवळच्या नोकऱ्यांसाठी स्थान सुरू करा",
-  "locationPermissionNeededMessage": "जवळील ऑन-साइट अनलॉक करण्यासाठी स्थान प्रवेश चालू करा gigs आणि चांगल्या स्थानिक सूचना.",
+  "locationPermissionNeededMessage": "जवळील ऑन-साइट अनलॉक करण्यासाठी स्थान प्रवेश चालू करा गिग आणि चांगल्या स्थानिक सूचना.",
   "locationServiceOffTitle": "स्थान सेवा सुरू करा",
   "locationServiceOffMessage": "स्थान सेवा सध्या बंद आहेत, त्यामुळे जवळच्या नोकरीच्या विभागांवर मर्यादा असू शकतात.",
   "kmAwayLabel": "{count} किमी दूर",
@@ -864,7 +858,7 @@
       }
     }
   },
-  "postsCountLabel": "{count} posts",
+  "postsCountLabel": "{count} पोस्ट",
   "@postsCountLabel": {
     "placeholders": {
       "count": {
@@ -890,15 +884,15 @@
   },
   "seeOriginal": "मूळ पहा",
   "seeTranslated": "अनुवादित पहा",
-  "inboxWorkflowQuoteAccepted": "Quote स्वीकारले",
+  "inboxWorkflowQuoteAccepted": "क्वोट स्वीकारले",
   "inboxWorkflowHired": "हायर केले",
   "inboxWorkflowStartRequested": "सुरू करण्याची विनंती केली",
   "inboxWorkflowInProgress": "प्रगतीत",
   "inboxWorkflowCompletionRequested": "पूर्ण करण्याची विनंती केली",
-  "inboxWorkflowReviewPending": "Review प्रलंबित",
+  "inboxWorkflowReviewPending": "रिव्ह्यू प्रलंबित",
   "inboxWorkflowCancellationPending": "रद्द करणे बाकी",
-  "inboxWorkflowGigUpdate": "Gig अद्यतन",
-  "inboxWorkflowActiveGigs": "{count} सक्रिय gigs",
+  "inboxWorkflowGigUpdate": "गिग अद्यतन",
+  "inboxWorkflowActiveGigs": "{count} सक्रिय गिग",
   "@inboxWorkflowActiveGigs": {
     "placeholders": {
       "count": {
@@ -939,27 +933,27 @@
   "verificationTimedOut": "पडताळणी वेळेत पूर्ण झाली नाही. कृपया तुमचे कनेक्शन तपासा आणि again प्रयत्न करा.",
   "verificationFailedTitle": "सत्यापन failed",
   "identitySelfieVerificationTitle": "सेल्फी पडताळणी",
-  "identitySelfieVerificationSubtitle": "आपण quotes ठेवण्यापूर्वी एक द्रुत व्हिडिओ तपासा.",
+  "identitySelfieVerificationSubtitle": "आपण क्वोट ठेवण्यापूर्वी एक द्रुत व्हिडिओ तपासा.",
   "identityRetryAfterCooldown": "कूलडाउन नंतर again वापरून पहा.",
   "identityVerifySelfie": "सेल्फीची पडताळणी करा",
   "identityAadhaarVerificationTitle": "Aadhaar सत्यापन",
   "identityCompleteSelfieFirst": "प्रथम सेल्फी पडताळणी पूर्ण करा.",
-  "identityAadhaarRequiredNowSubtitle": "quoting सुरक्षितपणे ठेवण्यासाठी आता आवश्यक आहे.",
-  "identityAadhaarLaterSubtitle": "तुमचे पूर्ण झाल्यानंतर DigiLocker तपासा सुरक्षित करा-gig मैलाचा दगड.",
+  "identityAadhaarRequiredNowSubtitle": "क्वोटिंग सुरक्षितपणे ठेवण्यासाठी आता आवश्यक आहे.",
+  "identityAadhaarLaterSubtitle": "तुमचे पूर्ण झाल्यानंतर DigiLocker तपासा सुरक्षित करा-गिग मैलाचा दगड.",
   "identityVerifyAadhaar": "Aadhaar सत्यापित करा",
   "identityRequiredBadge": "आवश्यक आहे",
   "identityOverviewVerifiedTitle": "सत्यापित आणि तयार",
-  "identityOverviewSelfieTitle": "quote साठी तयार",
-  "identityOverviewRequiredTitle": "quoting सुरू करण्यासाठी सत्यापित करा",
+  "identityOverviewSelfieTitle": "क्वोट साठी तयार",
+  "identityOverviewRequiredTitle": "क्वोटिंग सुरू करण्यासाठी सत्यापित करा",
   "identityOverviewVerifiedMessage": "तुमच्या ओळखीच्या तपासण्या पूर्ण झाल्या आहेत. तुमचा profile सत्यापित बॅज दाखवू शकतो.",
-  "identityOverviewSelfieMessage": "तुम्ही आता quotes ठेवू शकता. तुमचे पूर्ण झाल्यानंतर Aadhaar सत्यापन आवश्यक आहे-gig मैलाचा दगड.",
-  "identityOverviewRequiredMessage": "तुमचा पहिला quote ठेवण्यापूर्वी त्वरित सेल्फी तपासणी पूर्ण करा.",
+  "identityOverviewSelfieMessage": "तुम्ही आता क्वोट ठेवू शकता. तुमचे पूर्ण झाल्यानंतर Aadhaar सत्यापन आवश्यक आहे-गिग मैलाचा दगड.",
+  "identityOverviewRequiredMessage": "तुमचा पहिला क्वोट ठेवण्यापूर्वी त्वरित सेल्फी तपासणी पूर्ण करा.",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar सत्यापन प्रगतीपथावर आहे",
   "identityOverviewAadhaarProcessingMessage": "आम्ही तुमचा Aadhaar पडताळणी परिणाम तपासत आहोत.",
   "identityOverviewAadhaarFailedTitle": "Aadhaar पडताळणी fai नेतृत्व",
-  "identityOverviewAadhaarFailedMessage": "quoting सुरू ठेवण्यासाठी Aadhaar सत्यापन again वापरून पहा.",
+  "identityOverviewAadhaarFailedMessage": "क्वोटिंग सुरू ठेवण्यासाठी Aadhaar सत्यापन again वापरून पहा.",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar सत्यापन आवश्यक आहे",
-  "identityOverviewAadhaarRequiredMessage": "quoting ठेवण्यासाठी Aadhaar सत्यापन पूर्ण करा.",
+  "identityOverviewAadhaarRequiredMessage": "क्वोटिंग ठेवण्यासाठी Aadhaar सत्यापन पूर्ण करा.",
   "identityOverviewSelfieProcessingTitle": "सेल्फी पडताळणी प्रगतीपथावर आहे",
   "identityOverviewSelfieProcessingMessage": "आम्ही तुमचा सेल्फी पडताळणीचा निकाल तपासत आहोत.",
   "identityOverviewSelfieCooldownTitle": "सेल्फी कूलडाउनचा पुन्हा प्रयत्न करा",
@@ -977,8 +971,8 @@
   "identityAadhaarMilestoneTitle": "Aadhaar मैलाचा दगड",
   "identityAadhaarMilestoneVerified": "Aadhaar सत्यापित",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar आता आवश्यक आहे",
-  "identityAadhaarMilestoneNoGigs": "अद्याप कोणतेही gigs पूर्ण झाले नाही",
-  "identityAadhaarMilestoneProgress": "{total} पैकी {completed} gigs पूर्ण झाले",
+  "identityAadhaarMilestoneNoGigs": "अद्याप कोणतेही गिग पूर्ण झाले नाही",
+  "identityAadhaarMilestoneProgress": "{total} पैकी {completed} गिग पूर्ण झाले",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
       "completed": {
@@ -990,9 +984,9 @@
     }
   },
   "identityAadhaarMilestoneVerifiedDescription": "तुमची Aadhaar तपासणी पूर्ण झाली आहे.",
-  "identityAadhaarMilestoneRequiredDescription": "quoting सुरू ठेवण्यासाठी Aadhaar सत्यापित करा.",
-  "identityAadhaarMilestoneOneRemaining": "Aadhaar पूर्वी आणखी 1 पूर्ण gig आवश्यक आहे.",
-  "identityAadhaarMilestoneDescription": "{count} पूर्ण झाल्यानंतर gigs, quoting ठेवण्यासाठी Aadhaar सत्यापन आवश्यक आहे.",
+  "identityAadhaarMilestoneRequiredDescription": "क्वोटिंग सुरू ठेवण्यासाठी Aadhaar सत्यापित करा.",
+  "identityAadhaarMilestoneOneRemaining": "Aadhaar पूर्वी आणखी 1 पूर्ण गिग आवश्यक आहे.",
+  "identityAadhaarMilestoneDescription": "{count} पूर्ण झाल्यानंतर गिग, क्वोटिंग ठेवण्यासाठी Aadhaar सत्यापन आवश्यक आहे.",
   "@identityAadhaarMilestoneDescription": {
     "placeholders": {
       "count": {
@@ -1000,13 +994,13 @@
       }
     }
   },
-  "selfieHeroSubtitle": "एक लहान सेल्फी व्हिडिओ quoting ही व्यक्ती खरी असल्याची पुष्टी करतो.",
+  "selfieHeroSubtitle": "एक लहान सेल्फी व्हिडिओ क्वोटिंग ही व्यक्ती खरी असल्याची पुष्टी करतो.",
   "selfieStageCheckingVideo": "व्हिडिओ तपासत आहे",
   "selfieProcessingAsyncMessage": "आम्ही तुमच्या सेल्फी पडताळणीवर प्रक्रिया करत असताना तुम्ही ही स्क्रीन सोडू शकता.",
   "selfieStageUploadingSecurely": "सुरक्षितपणे अपलोड करत आहे",
   "selfieStageRecordingChallenge": "सेल्फी रेकॉर्ड करत आहे",
   "selfieStageCheckingFace": "चेहरा तपासत आहे",
-  "selfieStageRequiredBeforeQuoting": "quoting पूर्वी आवश्यक",
+  "selfieStageRequiredBeforeQuoting": "क्वोटिंग पूर्वी आवश्यक",
   "selfiePreparingTitle": "पडताळणीची तयारी करत आहे",
   "selfiePreparingMessage": "परवानग्या, स्थान आणि सुरक्षित अपलोड लक्ष्य तपासत आहे.",
   "selfieCheckingFaceMessage": "आम्ही रेकॉर्डिंग तयार करत असताना तुमचा चेहरा स्पष्टपणे दृश्यमान ठेवा.",
@@ -1027,7 +1021,7 @@
     }
   },
   "selfieVerifiedTitle": "सेल्फीची पडताळणी केली",
-  "selfieVerifiedMessage": "तुम्ही आता gigs वर quote करू शकता ज्यासाठी सेल्फी पडताळणी आवश्यक आहे.",
+  "selfieVerifiedMessage": "तुम्ही आता गिग वर क्वोट करू शकता ज्यासाठी सेल्फी पडताळणी आवश्यक आहे.",
   "selfieFailedMessage": "सेल्फी तपासणी पास झाली नाही. कृपया चांगल्या प्रकाशात again रेकॉर्ड करा.",
   "selfieRecordVideo": "सेल्फी व्हिडिओ रेकॉर्ड करा",
   "selfieKeepFaceCentered": "तुमचा चेहरा मध्यभागी ठेवा",
@@ -1070,7 +1064,7 @@
   "selfieImageNotCaptured": "सेल्फी फोटो काढता आला नाही.",
   "selfieImageUploadTargetMissing": "सेल्फी फोटो अपलोड लक्ष्य गहाळ आहे.",
   "selfiePreviewTitle": "स्थानिक कॅप्चर preview",
-  "selfiePreviewHelper": "सर्व्हर अपलोड सक्षम करण्यापूर्वी रेकॉर्ड केलेली क्लिप आणि टेलीमेट्री Review.",
+  "selfiePreviewHelper": "सर्व्हर अपलोड सक्षम करण्यापूर्वी रेकॉर्ड केलेली क्लिप आणि टेलीमेट्री रिव्ह्यू.",
   "selfiePreviewLocalOnly": "तात्पुरती चाचणी मोड: काहीही अपलोड किंवा सबमिट केलेले नाही.",
   "selfiePreviewMetadataTitle": "मेटाडेटा कॅप्चर करा",
   "selfiePreviewLocalPass": "लोकल पास",
@@ -1079,7 +1073,7 @@
   "selfiePreviewRetake": "again रेकॉर्ड करा",
   "selfiePreviewYes": "होय",
   "selfiePreviewNo": "नाही",
-  "governmentIdHeroSubtitle": "सरकारी ID पडताळणी अनलॉक चालू ठेवली quoting पूर्ण झाल्यानंतर gigs.",
+  "governmentIdHeroSubtitle": "सरकारी ID पडताळणी अनलॉक चालू ठेवली क्वोटिंग पूर्ण झाल्यानंतर गिग.",
   "aadhaarStartingTitle": "पडताळणी सुरू करत आहे",
   "aadhaarStartingMessage": "सुरक्षित DigiLocker सत्र तयार करणे.",
   "aadhaarConfirmingTitle": "Digio सह पुष्टी करत आहे",
@@ -1108,9 +1102,9 @@
   "profileGovernmentIdVerifiedMessage": "या व्यक्तीची ओळख सरकारने ID द्वारे सत्यापित केली आहे.",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar सत्यापन आवश्यक आहे",
   "quoteSelfieVerificationRequiredTitle": "सेल्फी पडताळणी आवश्यक",
-  "quoteAadhaarVerificationRequiredMessage": "quoting again पूर्वी DigiLocker कडून Aadhaar सत्यापन पूर्ण करा.",
-  "quoteSelfieVerificationRequiredMessage": "हे quote ठेवण्यापूर्वी सेल्फी पडताळणी पूर्ण करा.",
-  "quoteSelfieVerificationPanelMessage": "quotes ठेवण्यापूर्वी सेल्फी पडताळणी पूर्ण करा.",
+  "quoteAadhaarVerificationRequiredMessage": "क्वोटिंग again पूर्वी DigiLocker कडून Aadhaar सत्यापन पूर्ण करा.",
+  "quoteSelfieVerificationRequiredMessage": "हे क्वोट ठेवण्यापूर्वी सेल्फी पडताळणी पूर्ण करा.",
+  "quoteSelfieVerificationPanelMessage": "क्वोट ठेवण्यापूर्वी सेल्फी पडताळणी पूर्ण करा.",
   "identityCouldNotLoadVerificationStatus": "पडताळणी स्थिती लोड करू शकलो नाही.",
   "verificationStatusUnavailable": "सत्यापन स्थिती अद्याप available नाही.",
   "verificationFileUnavailable": "सत्यापन फाइल unavailable आहे.",
@@ -1129,8 +1123,8 @@
   "selfiePreviewCaptureMode": "मोड",
   "selfiePreviewQuality": "गुणवत्ता",
   "selfiePreviewLocalCheck": "स्थानिक तपासणी",
-  "selfieCaptureModeParallel": "थेट तपासणी + सर्व्हर review",
-  "selfieCaptureModeBackendOnly": "सर्व्हर review",
+  "selfieCaptureModeParallel": "थेट तपासणी + सर्व्हर रिव्ह्यू",
+  "selfieCaptureModeBackendOnly": "सर्व्हर रिव्ह्यू",
   "selfieCaptureModeUnsupported": "असमर्थित",
   "selfieLocalCheckPassed": "उत्तीर्ण",
   "selfieLocalCheckNeedsServer": "सर्व्हर ठरवतो",
@@ -1143,15 +1137,15 @@
   "messageAction": "Message",
   "followBack": "पाठपुरावा करा",
   "requested": "विनंती केली",
-  "profileReviewsTitle": "Reviews",
-  "profileReviewsLoadError": "आत्ता reviews लोड करण्यात अक्षम.",
-  "profileNoReviewsTitle": "अद्याप reviews नाही",
-  "profileNoReviewsSubtitle": "पूर्ण झालेले gig reviews येथे दिसेल.",
+  "profileReviewsTitle": "रिव्ह्यू",
+  "profileReviewsLoadError": "आत्ता रिव्ह्यू लोड करण्यात अक्षम.",
+  "profileNoReviewsTitle": "अद्याप रिव्ह्यू नाही",
+  "profileNoReviewsSubtitle": "पूर्ण झालेले गिग रिव्ह्यू येथे दिसेल.",
   "reviewFallbackMedia": "शेअर केलेला फोटो/व्हिडिओ feedback.",
-  "reviewFallbackRatingOnly": "एक rating सोडले.",
-  "reviewDeleteTitle": "review हटवायचे?",
-  "reviewDeletedMessage": "Review हटवले",
-  "reviewsLoadError": "reviews लोड करण्यात अक्षम.",
+  "reviewFallbackRatingOnly": "एक रेटिंग सोडले.",
+  "reviewDeleteTitle": "रिव्ह्यू हटवायचे?",
+  "reviewDeletedMessage": "रिव्ह्यू हटवले",
+  "reviewsLoadError": "रिव्ह्यू लोड करण्यात अक्षम.",
   "reviewsSortNewest": "सर्वात नवीन",
   "reviewsSortOldest": "सर्वात जुने",
   "reviewAttachmentLimitReached": "संलग्नक मर्यादा गाठली",
@@ -1166,19 +1160,19 @@
       }
     }
   },
-  "reviewSubmitFailed": "Faiने review सबमिट केले",
+  "reviewSubmitFailed": "Faiने रिव्ह्यू सबमिट केले",
   "reviewRateExperienceTitle": "तुमचा अनुभव रेट करा",
-  "reviewEditTitle": "तुमचे review संपादित करा",
+  "reviewEditTitle": "तुमचे रिव्ह्यू संपादित करा",
   "reviewProfessionalFallback": "व्यावसायिक",
   "reviewExperiencePrompt": "HOW WAS THE EXPERIENCE?",
-  "reviewSelectRatingSemantic": "review rating निवडा",
-  "reviewWriteHint": "review (पर्यायी) लिहा...",
+  "reviewSelectRatingSemantic": "रिव्ह्यू रेटिंग निवडा",
+  "reviewWriteHint": "रिव्ह्यू (पर्यायी) लिहा...",
   "reviewAddPhotosVideos": "फोटो / व्हिडिओ जोडा",
-  "reviewSubmitAction": "सबमिट करा review",
-  "reviewUpdateAction": "अपडेट करा review",
-  "reviewEditAction": "संपादित करा review",
-  "reviewDeleteAction": "review हटवा",
-  "reviewReportAction": "अहवाल review",
+  "reviewSubmitAction": "सबमिट करा रिव्ह्यू",
+  "reviewUpdateAction": "अपडेट करा रिव्ह्यू",
+  "reviewEditAction": "संपादित करा रिव्ह्यू",
+  "reviewDeleteAction": "रिव्ह्यू हटवा",
+  "reviewReportAction": "अहवाल रिव्ह्यू",
   "reviewEditedLabel": "संपादित",
   "readMore": "अधिक वाचा",
   "showLess": "कमी दाखवा",
@@ -1224,7 +1218,7 @@
   },
   "deleteAccountDialogTitle": "खाते हटवायचे?",
   "deleteAccountAction": "खाते हटवा",
-  "postDeletedMessage": "Post हटवले",
+  "postDeletedMessage": "पोस्ट हटवले",
   "deleteFailedWithError": "failed हटवा: {error}",
   "@deleteFailedWithError": {
     "placeholders": {
@@ -1235,14 +1229,14 @@
     }
   },
   "couldNotLoadVideoForEditing": "संपादनासाठी व्हिडिओ लोड करू शकलो नाही",
-  "viewQuotesAction": "पहा Quotes",
-  "viewQuoteAction": "पहा Quote",
-  "quoteActionsTooltip": "Quote क्रिया",
+  "viewQuotesAction": "पहा क्वोट",
+  "viewQuoteAction": "पहा क्वोट",
+  "quoteActionsTooltip": "क्वोट क्रिया",
   "chooseCoverTitle": "कव्हर निवडा",
   "useDetectedArea": "आढळलेले क्षेत्र वापरा",
   "adjustOnMap": "नकाशावर समायोजित करा",
   "voiceRecordingComingSoon": "व्हॉइस रेकॉर्डिंग वैशिष्ट्य लवकरच येत आहे!",
-  "gigCurrencyUnavailable": "Gig चलन अद्याप available नाही.",
+  "gigCurrencyUnavailable": "गिग चलन अद्याप available नाही.",
   "pleaseAddDescription": "कृपया वर्णन जोडा",
   "updateFailedWithError": "अपडेट failed: {error}",
   "@updateFailedWithError": {
@@ -1253,9 +1247,9 @@
       }
     }
   },
-  "postUpdatedMessage": "Post यशस्वीरित्या अद्यतनित केले",
+  "postUpdatedMessage": "पोस्ट यशस्वीरित्या अद्यतनित केले",
   "exportingVideoPleaseWait": "व्हिडिओ निर्यात करत आहे... कृपया wait",
-  "aiAnalysisRequiredBeforePosting": "हा व्हिडिओ post करण्यापूर्वी AI विश्लेषण आवश्यक आहे.",
+  "aiAnalysisRequiredBeforePosting": "हा व्हिडिओ पोस्ट करण्यापूर्वी AI विश्लेषण आवश्यक आहे.",
   "preparingCoverTryAgain": "कव्हर तयार करत आहे... एक क्षण wai आणि प्रयत्न करा again",
   "selectLocationBeforePosting": "कृपया posting करण्यापूर्वी एक स्थान निवडा.",
   "preparedVideoNotFound": "तयार केलेला व्हिडिओ सापडला नाही. कृपया again करून पहा.",
@@ -1279,7 +1273,7 @@
   "videoEditorTrimTitle": "ट्रिम करा",
   "videoEditorYourDeviceTitle": "तुमचे डिव्हाइस",
   "apply": "अर्ज करा",
-  "gigOfferReceivedTitle": "Gig ऑफर प्राप्त झाली",
+  "gigOfferReceivedTitle": "गिग ऑफर प्राप्त झाली",
   "cancelGigReasonHint": "कृपया तुमचे कारण येथे थोडक्यात सांगा...",
   "typeMessageHint": "एक message टाइप करा...",
   "addCaptionHint": "एक मथळा जोडा...",
@@ -1333,7 +1327,7 @@
       }
     }
   },
-  "noGigContextForRating": "rating साठी कोणताही gig संदर्भ सापडला नाही",
+  "noGigContextForRating": "रेटिंग साठी कोणताही गिग संदर्भ सापडला नाही",
   "confirmed": "पुष्टी केली!",
   "failedToUpdateLikeWithError": "Fai ने असे अपडेट केले: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1353,7 +1347,7 @@
       }
     }
   },
-  "failedToPostCommentWithError": "Fai ने post टिप्पणी केली: {error}",
+  "failedToPostCommentWithError": "Fai ने पोस्ट टिप्पणी केली: {error}",
   "@failedToPostCommentWithError": {
     "placeholders": {
       "error": {
@@ -1423,8 +1417,8 @@
     }
   },
   "addHashtagsLabel": "हॅशटॅग जोडा",
-  "allReviews": "सर्व reviews",
-  "deleteAccountCleanupBody": "तुमची profile, posts, reviews, messages आणि सेव्ह केलेली ॲक्टिव्हिटी वाढीव कालावधीनंतर काढून टाकली जाईल.",
+  "allReviews": "सर्व रिव्ह्यू",
+  "deleteAccountCleanupBody": "तुमची profile, पोस्ट, रिव्ह्यू, messages आणि सेव्ह केलेली ॲक्टिव्हिटी वाढीव कालावधीनंतर काढून टाकली जाईल.",
   "deleteAccountCleanupTitle": "काय हटवले जाते",
   "deleteAccountConfirmationMessage": "हे 30-दिवसांच्या वाढीव कालावधीनंतर खाते हटविण्याचे शेड्यूल करते. त्यापूर्वी तुम्ही रद्द करू शकता.",
   "deleteAccountGracePeriodBody": "पुढील 30 दिवसांसाठी, तुम्ही पुन्हा साइन इन केल्यास आणि हटवणे रद्द केल्यास तुमचे खाते पुनर्संचयित केले जाऊ शकते.",
@@ -1446,11 +1440,11 @@
       }
     }
   },
-  "editGigPost": "विनंती संपादित करा",
+  "editGigPost": "गिग संपादित करा",
   "estimatedDurationLabel": "अंदाजे कालावधी",
   "generatedWithAi": "AI सह व्युत्पन्न",
-  "gigCurrencyCodeInvalid": "या gig साठी चलन निवडा.",
-  "gigEstimatedAmountInvalid": "या gig साठी वैध अंदाजे रक्कम प्रविष्ट करा.",
+  "gigCurrencyCodeInvalid": "या गिग साठी चलन निवडा.",
+  "gigEstimatedAmountInvalid": "या गिग साठी वैध अंदाजे रक्कम प्रविष्ट करा.",
   "gigEstimatedDurationMaxLengthError": "अंदाजे कालावधी {maxLength} वर्ण किंवा कमी असणे आवश्यक आहे.",
   "@gigEstimatedDurationMaxLengthError": {
     "placeholders": {
@@ -1460,8 +1454,8 @@
       }
     }
   },
-  "gigTitleLabel": "GIG TITLE",
-  "gigTitleMaxLengthError": "gig शीर्षक {maxLength} वर्ण किंवा त्यापेक्षा कमी असणे आवश्यक आहे.",
+  "gigTitleLabel": "गिग शीर्षक",
+  "gigTitleMaxLengthError": "गिग शीर्षक {maxLength} वर्ण किंवा त्यापेक्षा कमी असणे आवश्यक आहे.",
   "@gigTitleMaxLengthError": {
     "placeholders": {
       "maxLength": {
@@ -1470,8 +1464,8 @@
       }
     }
   },
-  "gigTypeLabel": "gig प्रकार",
-  "gigTypeRequired": "gig प्रकार निवडा.",
+  "gigTypeLabel": "गिग प्रकार",
+  "gigTypeRequired": "गिग प्रकार निवडा.",
   "hashtagMaxCountError": "{maxCount} हॅशटॅग पर्यंत जोडा.",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1492,7 +1486,7 @@
   },
   "highPriority": "उच्च प्राधान्य",
   "hybrid": "संकरित",
-  "newGigPost": "नवीन विनंती",
+  "newGigPost": "नवीन गिग",
   "onsite": "साइटवर",
   "phoneEnterDigitRange": "{minLength}-{maxLength} अंक प्रविष्ट करा",
   "@phoneEnterDigitRange": {
@@ -1517,8 +1511,8 @@
     }
   },
   "phoneEnterMobileNumber": "तुमचा मोबाईल नंबर टाका",
-  "pleaseAddGigTitle": "कृपया एक gig शीर्षक जोडा.",
-  "postDurationOverLimit": "हे post कालावधी मर्यादेपेक्षा {duration} आहे.",
+  "pleaseAddGigTitle": "कृपया एक गिग शीर्षक जोडा.",
+  "postDurationOverLimit": "हे पोस्ट कालावधी मर्यादेपेक्षा {duration} आहे.",
   "@postDurationOverLimit": {
     "placeholders": {
       "duration": {
@@ -1528,22 +1522,22 @@
     }
   },
   "profileNoGigsDoneSubtitle": "पूर्ण झालेले काम येथे दिसेल.",
-  "profileNoGigsDoneTitle": "अद्याप gigs पूर्ण झाले नाही",
-  "profileNoGigsPostedSubtitle": "प्रकाशित विनंत्या येथे दिसतील.",
-  "profileNoGigsPostedTitle": "अद्याप कोणत्याही विनंत्या नाहीत",
+  "profileNoGigsDoneTitle": "अद्याप गिग पूर्ण झाले नाही",
+  "profileNoGigsPostedSubtitle": "तुम्ही पोस्ट केलेले गिग येथे दिसतील.",
+  "profileNoGigsPostedTitle": "अद्याप कोणतेही गिग पोस्ट नाही",
   "profileNoSavedVideosSubtitle": "तुम्ही सेव्ह केलेले व्हिडिओ येथे दिसतील.",
   "profileNoSavedVideosTitle": "अद्याप कोणतेही जतन केलेले व्हिडिओ नाहीत",
-  "profileNoVideosSubtitle": "या profile वरील posts येथे दिसतील.",
+  "profileNoVideosSubtitle": "या profile वरील पोस्ट येथे दिसतील.",
   "profileNoVideosTitle": "अद्याप कोणतेही व्हिडिओ नाहीत",
-  "ratingSummaryLoadError": "rating सारांश लोड करण्यात अक्षम.",
+  "ratingSummaryLoadError": "रेटिंग सारांश लोड करण्यात अक्षम.",
   "recordOwnNarration": "तुमचे स्वतःचे कथन रेकॉर्ड करा",
   "regular": "नियमित",
-  "reviewDeleteFailed": "review हटवू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
-  "reviewDeleteMessage": "हे review कायमचे हटवले जाईल.",
+  "reviewDeleteFailed": "रिव्ह्यू हटवू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
+  "reviewDeleteMessage": "हे रिव्ह्यू कायमचे हटवले जाईल.",
   "signOut": "साइन आउट करा",
   "signingOut": "साइन आउट करत आहे...",
-  "thisPost": "हे post",
-  "thisPostUpdate": "हे post अद्यतन",
+  "thisPost": "हे पोस्ट",
+  "thisPostUpdate": "हे पोस्ट अद्यतन",
   "usingLocation": "{label} वापरणे",
   "@usingLocation": {
     "placeholders": {
@@ -1597,7 +1591,7 @@
     }
   },
   "approximateLocationWarning": "तुमचा फोन सध्या अंदाजे स्थान शेअर करत आहे, त्यामुळे हे क्षेत्र नेहमीपेक्षा जास्त विस्तीर्ण असू शकते.",
-  "bestQuoteAmount": "सर्वोत्तम quote: {amount}",
+  "bestQuoteAmount": "सर्वोत्तम क्वोट: {amount}",
   "@bestQuoteAmount": {
     "placeholders": {
       "amount": {
@@ -1606,7 +1600,7 @@
       }
     }
   },
-  "completedGigsCount": "{count} gigs पूर्ण झाले",
+  "completedGigsCount": "{count} गिग पूर्ण झाले",
   "@completedGigsCount": {
     "placeholders": {
       "count": {
@@ -1618,17 +1612,17 @@
   "uploadFailed": "अपलोड अयशस्वी",
   "confirmContinueMessage": "तुम्हाला सुरू ठेवायचे आहे का?",
   "notNow": "आता नाही",
-  "cancelGigQuestion": "तुम्ही हे gig का रद्द करत आहात?",
-  "keepGig": "gig ठेवा",
+  "cancelGigQuestion": "तुम्ही हे गिग का रद्द करत आहात?",
+  "keepGig": "गिग ठेवा",
   "cancelGigOtherReason": "इतर कारण",
-  "cancelGigReasonResolved": "समस्येचे निराकरण झाले / gig यापुढे आवश्यक नाही",
+  "cancelGigReasonResolved": "समस्येचे निराकरण झाले / गिग यापुढे आवश्यक नाही",
   "cancelGigReasonProviderElsewhere": "इतरत्र एक सेवा प्रदाता सापडला",
   "cancelGigReasonProviderNotResponding": "प्रदाता प्रतिसाद देत नाही",
   "cancelGigReasonProviderLate": "प्रदाता उशीरा / विलंबित आहे",
   "cancelGigReasonPlansChanged": "योजनांमध्ये बदल",
   "cancelGigReasonBudgetIssue": "किंमत किंवा बजेट समस्या",
   "discardRecordingMessage": "तुमचे वर्तमान रेकॉर्डिंग हटवले जाईल आणि पाठवले जाणार नाही.",
-  "gigOfferReceivedMessage": "तुम्हाला \"{gigTitle}\" साठी gig ऑफर मिळाली आहे.\nबजेट: {budget}\n\nतुम्हाला ही ऑफर स्वीकारायची आहे का?",
+  "gigOfferReceivedMessage": "तुम्हाला \"{gigTitle}\" साठी गिग ऑफर मिळाली आहे.\nबजेट: {budget}\n\nतुम्हाला ही ऑफर स्वीकारायची आहे का?",
   "@gigOfferReceivedMessage": {
     "placeholders": {
       "gigTitle": {
@@ -1696,7 +1690,7 @@
   "chooseFromFiles": "फायलींमधून निवडा",
   "choosePhotoOrVideo": "फोटो किंवा व्हिडिओ निवडा",
   "messageSendFailed": "Message पाठवण्यात अयशस्वी",
-  "gigContextUnavailable": "gig संदर्भ अनुपलब्ध आहे",
+  "gigContextUnavailable": "गिग संदर्भ अनुपलब्ध आहे",
   "startConversation": "संभाषण सुरू करा",
   "unreadMessages": "न वाचलेले messages",
   "sendingMediaProgress": "{total} चा {current} पाठवत आहे",
@@ -1712,7 +1706,7 @@
       }
     }
   },
-  "quickChatTitle": "द्रुत chat",
+  "quickChatTitle": "द्रुत चॅट",
   "quickChatReachedLocation": "मी त्या ठिकाणी पोहोचलो आहे",
   "quickChatWhenShouldArrive": "मी कधी पोहोचू?",
   "quickChatShareExactAddress": "कृपया अचूक पत्ता शेअर करा",
@@ -1721,17 +1715,17 @@
   "quickChatSimilarWorkBefore": "तुम्ही यापूर्वी असेच काम केले आहे का?",
   "sendCurrentLocation": "वर्तमान स्थान पाठवा",
   "scheduleTiming": "वेळापत्रक करा",
-  "gigInProgress": "gig प्रगतीपथावर आहे",
-  "gigStartPending": "gig प्रारंभ प्रलंबित",
+  "gigInProgress": "गिग प्रगतीपथावर आहे",
+  "gigStartPending": "गिग प्रारंभ प्रलंबित",
   "chatBannerDetailsUnavailable": "तपशील अनुपलब्ध",
   "view": "पहा",
-  "connectionRequestMessage": "तुम्ही आणि हा वापरकर्ता प्लॅटफॉर्मवरील कोणत्याही सक्रिय gig द्वारे कनेक्ट केलेले नाही.",
+  "connectionRequestMessage": "तुम्ही आणि हा वापरकर्ता प्लॅटफॉर्मवरील कोणत्याही सक्रिय गिग द्वारे कनेक्ट केलेले नाही.",
   "allow": "परवानगी द्या",
   "scheduledArrival": "नियोजित आगमन",
   "yesConfirm": "होय, पुष्टी करा",
   "changeTime": "वेळ बदला",
   "selectDateTime": "तारीख आणि वेळ निवडा",
-  "scheduleDialogSubtitle": "gig साठी योग्य वेळ आणि तारीख निवडा",
+  "scheduleDialogSubtitle": "गिग साठी योग्य वेळ आणि तारीख निवडा",
   "date": "तारीख",
   "time": "वेळ",
   "setScheduleAction": "सेट करा",
@@ -1761,27 +1755,27 @@
   "aiRetryTipBody": "ॲप उघडे ठेवा आणि आम्ही तुमच्यासाठी सुरू ठेवू.",
   "aiGigTitle": "आपले कार्य समजून घेणे",
   "aiGigSubtitleExporting": "आम्ही तुमचा व्हिडिओ तयार करत आहोत जेणेकरून आम्हाला काम स्पष्टपणे समजू शकेल.",
-  "aiGigSubtitleAnalysing": "आम्ही तपशील पाहत आहोत जेणेकरून तुमचे gig वर्णन करणे सोपे होईल.",
+  "aiGigSubtitleAnalysing": "आम्ही तपशील पाहत आहोत जेणेकरून तुमचे गिग वर्णन करणे सोपे होईल.",
   "aiGigOverlayUnderstanding": "तुमचे कार्य समजून घेणे...",
   "aiGigOverlaySpottingDetails": "सेवा तपशील शोधत आहे...",
-  "aiGigOverlayPreparingDraft": "स्पष्ट gig मसुदा तयार करत आहे...",
+  "aiGigOverlayPreparingDraft": "स्पष्ट गिग मसुदा तयार करत आहे...",
   "aiGigOverlayCheckingContext": "उपयुक्त सेवा संदर्भ तपासत आहे...",
   "aiAnalysisMayTakeMoments": "यास काही क्षण लागू शकतात.",
   "aiGigTipTitle": "टीप: तपशील मदत साफ करा.",
   "aiGigTipBody": "आम्ही शीर्षक, वर्णन आणि उपयुक्त सेवा माहिती सुचवू.",
-  "aiPostTitle": "तुमचे post तयार करत आहे",
+  "aiPostTitle": "तुमचे पोस्ट तयार करत आहे",
   "aiPostSubtitleExporting": "आम्ही स्मार्ट सूचनांसाठी तुमचा व्हिडिओ तयार करत आहोत.",
   "aiPostSubtitleAnalysing": "मथळा, विषय आणि ऑडिओ तपशील सुचवण्यासाठी आम्ही तुमचा व्हिडिओ वाचत आहोत.",
   "aiPostOverlayReadingScene": "दृश्य वाचून...",
   "aiPostOverlayCaptionIdeas": "मथळा कल्पना शोधत आहे...",
   "aiPostOverlayListeningSpeech": "भाषण ऐकत आहे...",
   "aiPostOverlayPickingTags": "उपयुक्त टॅग निवडत आहे...",
-  "aiPostTipTitle": "टीप: उत्तम संदर्भ, चांगले post.",
+  "aiPostTipTitle": "टीप: उत्तम संदर्भ, चांगले पोस्ट.",
   "aiPostTipBody": "आम्ही मथळा कल्पना, विषय आणि भाषा इशारे मदत करू.",
   "doNotCloseAppTitle": "कृपया ॲप बंद करू नका",
   "doNotCloseAppSubtitle": "ॲप बंद केल्याने ही पायरी थांबू शकते.",
-  "postAction": "Post",
-  "publicPostsCount": "{count} सार्वजनिक posts",
+  "postAction": "पोस्ट",
+  "publicPostsCount": "{count} सार्वजनिक पोस्ट",
   "@publicPostsCount": {
     "description": "Count label for public posts using a hashtag.",
     "placeholders": {
@@ -1793,7 +1787,7 @@
   },
   "aiSuggestionsApplied": "AI सूचना लागू केल्या. पोस्ट करण्यापूर्वी तुम्ही सर्वकाही संपादित करू शकता.",
   "aiPreparingGigPostSuggestions": "AI या विनंतीसाठी सूचना तयार करत आहे.",
-  "aiPreparingPostSuggestions": "AI या post साठी सूचना तयार करत आहे.",
+  "aiPreparingPostSuggestions": "AI या पोस्ट साठी सूचना तयार करत आहे.",
   "aiAnalysed": "AI चे विश्लेषण केले",
   "estimatedAmountLabel": "अंदाजे रक्कम",
   "aiSuggestsAmount": "AI {amount} सुचवते",
@@ -1835,10 +1829,10 @@
   "backToEditorNotReadyMessage": "तुमचा व्हिडिओ अजून तयार नाही. परत गेल्याने तुम्ही संपादकाकडे परत जाल आणि पोस्ट करण्यापूर्वी तुम्हाला ते पुन्हा तयार करावे लागेल.",
   "stayHere": "इथेच राहा",
   "stopAndGoBack": "थांबा आणि परत जा",
-  "keepEditingPost": "post संपादित करत रहा",
+  "keepEditingPost": "पोस्ट संपादित करत रहा",
   "couldNotLoadConversations": "संभाषणे लोड करू शकलो नाही",
   "gigCreatedSuccessfully": "विनंती यशस्वीरित्या पोस्ट केली.",
-  "gigCreationRetryFailed": "gig निर्मितीचा पुन्हा प्रयत्न करण्यात अयशस्वी.",
+  "gigCreationRetryFailed": "गिग निर्मितीचा पुन्हा प्रयत्न करण्यात अयशस्वी.",
   "unableToLoadSharedVideos": "अधिक शेअर केलेले व्हिडिओ लोड करण्यात अक्षम",
   "sharedListSyncFailed": "सामायिक केलेली सूची समक्रमण अयशस्वी",
   "trendingHashtags": "ट्रेंडिंग हॅशटॅग",
@@ -1859,8 +1853,8 @@
   "filterTool": "फिल्टर करा",
   "addClipsTool": "क्लिप जोडा",
   "close": "बंद करा",
-  "quoteSentTitle": "तुमचे quote पाठवले आहे!",
-  "quoteSentMessage": "तुमचा {amount} चा quote या gig साठी {recipientName} वर पाठवला गेला आहे.",
+  "quoteSentTitle": "तुमचे क्वोट पाठवले आहे!",
+  "quoteSentMessage": "तुमचा {amount} चा क्वोट या गिग साठी {recipientName} वर पाठवला गेला आहे.",
   "@quoteSentMessage": {
     "description": "Confirmation that a quote was sent.",
     "placeholders": {
@@ -1874,15 +1868,15 @@
       }
     }
   },
-  "seePost": "post पहा",
-  "confirmYourQuote": "तुमच्या quote ची पुष्टी करा",
-  "quoteConfirmPrefix": "तुमची खात्री आहे की तुम्ही पैकी एक quote सबमिट करू इच्छिता",
-  "quoteConfirmSuffix": "या gig साठी?",
+  "seePost": "पोस्ट पहा",
+  "confirmYourQuote": "तुमच्या क्वोट ची पुष्टी करा",
+  "quoteConfirmPrefix": "तुमची खात्री आहे की तुम्ही पैकी एक क्वोट सबमिट करू इच्छिता",
+  "quoteConfirmSuffix": "या गिग साठी?",
   "whatHappensNext": "पुढे काय होणार?",
-  "reportReviewStep": "आमची टीम तुमचा अहवाल reviews",
+  "reportReviewStep": "आमची टीम तुमचा अहवाल रिव्ह्यू",
   "reportActionStep": "गरज पडल्यास कारवाई केली जाते",
   "linkNotFound": "लिंक सापडली नाही",
-  "reviewSubmittedTitle": "review सादर केले!",
+  "reviewSubmittedTitle": "रिव्ह्यू सादर केले!",
   "reviewSubmittedMessage": "तुमच्या अभिप्रायाबद्दल धन्यवाद. हे इतरांना चांगले निवडण्यात मदत करते.",
   "submittedStatus": "सादर केले",
   "noPeopleFound": "लोक सापडले नाहीत",
@@ -1901,8 +1895,8 @@
   "noBlockedAccounts": "कोणतीही ब्लॉक केलेली खाती नाहीत",
   "noBlockedAccountsMessage": "तुम्ही ब्लॉक केलेली खाती येथे दिसतील.",
   "viewDetails": "तपशील पहा",
-  "quotesPlacedEmptyMessage": "तुम्ही अद्याप कोणतेही quotes ठेवलेले नाही. gigs एक्सप्लोर करा आणि कोट करणे सुरू करा!",
-  "chatWithUser": "Chat {userName} सह",
+  "quotesPlacedEmptyMessage": "तुम्ही अद्याप कोणतेही क्वोट ठेवलेले नाही. गिग एक्सप्लोर करा आणि कोट करणे सुरू करा!",
+  "chatWithUser": "चॅट {userName} सह",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
     "placeholders": {
@@ -1912,7 +1906,7 @@
       }
     }
   },
-  "ratingsReviewsSummary": "{totalRatings} ratings आणि {totalReviews} reviews वर आधारित",
+  "ratingsReviewsSummary": "{totalRatings} रेटिंग आणि {totalReviews} रिव्ह्यू वर आधारित",
   "@ratingsReviewsSummary": {
     "description": "Ratings and reviews count summary.",
     "placeholders": {
@@ -1939,16 +1933,16 @@
     }
   },
   "profileNotFound": "Profile आढळले नाही",
-  "quotesReceived": "Quotes प्राप्त झाले",
-  "quotesPlaced": "Quotes ठेवले",
-  "noReceivedQuotesYet": "अद्याप quotes प्राप्त झाले नाही",
-  "quotesFromProfessionalsMessage": "जेव्हा ते येतात तेव्हा व्यावसायिकांकडून Quotes येथे दिसून येईल.",
-  "unableToLoadGig": "gig लोड करण्यात अक्षम",
+  "quotesReceived": "क्वोट प्राप्त झाले",
+  "quotesPlaced": "क्वोट ठेवले",
+  "noReceivedQuotesYet": "अद्याप क्वोट प्राप्त झाले नाही",
+  "quotesFromProfessionalsMessage": "जेव्हा ते येतात तेव्हा व्यावसायिकांकडून क्वोट येथे दिसून येईल.",
+  "unableToLoadGig": "गिग लोड करण्यात अक्षम",
   "sortByNewest": "यानुसार क्रमवारी लावा: नवीनतम",
-  "noActiveQuotesYet": "अद्याप कोणतेही सक्रिय quotes नाही",
+  "noActiveQuotesYet": "अद्याप कोणतेही सक्रिय क्वोट नाही",
   "couldNotOpenEditor": "संपादक उघडू शकलो नाही. कृपया पुन्हा एक व्हिडिओ निवडा.",
-  "couldNotOpenPostDetails": "post तपशील उघडू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
-  "reportReviewSubtitle": "{reviewerName} च्या review बद्दल काय चुकीचे वाटते ते आम्हाला सांगा.",
+  "couldNotOpenPostDetails": "पोस्ट तपशील उघडू शकलो नाही. कृपया पुन्हा प्रयत्न करा.",
+  "reportReviewSubtitle": "{reviewerName} च्या रिव्ह्यू बद्दल काय चुकीचे वाटते ते आम्हाला सांगा.",
   "@reportReviewSubtitle": {
     "description": "Subtitle for reporting a review.",
     "placeholders": {
@@ -1961,7 +1955,7 @@
   "addCommentHint": "एक टिप्पणी जोडा...",
   "startConversationFirstComment": "प्रथम टिप्पणी देऊन संभाषण सुरू करा.",
   "videoPlayerNoVideosTitle": "अद्याप कोणतेही व्हिडिओ नाहीत",
-  "videoPlayerNoVideosMessage": "नंतर पुन्हा तपासा किंवा त्यांचे posts पाहण्यासाठी लोकांचे अनुसरण करा.",
+  "videoPlayerNoVideosMessage": "नंतर पुन्हा तपासा किंवा त्यांचे पोस्ट पाहण्यासाठी लोकांचे अनुसरण करा.",
   "videoPlayerFeedLoadErrorTitle": "feed लोड करता आला नाही",
   "findingMoreVideos": "आणखी व्हिडिओ शोधत आहे...",
   "postingToUser": "@{username} वर पोस्ट करत आहे",
@@ -2031,52 +2025,52 @@
   "accountSetupDisplayNameError": "कृपया तुमचे दिसणारे नाव प्रविष्ट करा.",
   "accountSetupUsernameError": "वापरकर्ता नाव तयार करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
   "firstUseChoiceTitle": "ViHi रोजची मदत सोपी करते",
-  "firstUseChoiceSubtitle": "तुम्हाला जे काम करून घ्यायचे आहे त्याचा छोटा व्हिडिओ post करा, किंवा जवळपास तुम्ही करू शकता असे काम पहा.",
-  "firstUseGetHelpTitle": "task post करा",
-  "firstUseGetHelpBody": "तुम्हाला जे काम करून घ्यायचे आहे ते छोट्या व्हिडिओत दाखवा. जवळचे pros ऑफर पाठवू शकतात.",
+  "firstUseChoiceSubtitle": "तुम्हाला जे काम करून घ्यायचे आहे त्याचा छोटा व्हिडिओ पोस्ट करा, किंवा जवळपास तुम्ही करू शकता असे काम पहा.",
+  "firstUseGetHelpTitle": "गिग पोस्ट करा",
+  "firstUseGetHelpBody": "तुम्हाला जे काम करून घ्यायचे आहे ते छोट्या व्हिडिओत दाखवा. जवळचे प्रो ऑफर पाठवू शकतात.",
   "firstUseFindWorkTitle": "जवळपास काम शोधा",
-  "firstUseFindWorkBody": "जवळचे व्हिडिओ tasks पहा, quote पाठवा आणि काम मिळवा.",
+  "firstUseFindWorkBody": "जवळचे व्हिडिओ tasks पहा, क्वोट पाठवा आणि काम मिळवा.",
   "firstUseServiceAcRepair": "AC दुरुस्ती",
   "firstUseServiceHomeCleaning": "घराची साफसफाई",
   "firstUseServiceWaterPurifier": "वॉटर प्यूरीफायर",
   "firstUseClientIntroTitle": "तुम्हाला जे काम करून घ्यायचे आहे ते दाखवा. ऑफर जलद मिळवा.",
-  "firstUseClientIntroBody": "छोटा व्हिडिओ रेकॉर्ड किंवा अपलोड करा, जेणेकरून जवळचे pros task समजून स्पष्ट उत्तर देऊ शकतील.",
+  "firstUseClientIntroBody": "छोटा व्हिडिओ रेकॉर्ड किंवा अपलोड करा, जेणेकरून जवळचे प्रो task समजून स्पष्ट उत्तर देऊ शकतील.",
   "firstUseClientInfoTitle": "पुढे काय होईल",
-  "firstUseClientInfoBody": "post करण्यापूर्वी स्थान, तातडी आणि बजेटसारखे तपशील जोडण्यात आम्ही मदत करू.",
+  "firstUseClientInfoBody": "पोस्ट करण्यापूर्वी स्थान, तातडी आणि बजेटसारखे तपशील जोडण्यात आम्ही मदत करू.",
   "firstUseClientCta": "मला अॅप दाखवा",
   "firstUseProIntroTitle": "जवळपासचे तुम्ही करू शकणारे काम शोधा",
-  "firstUseProIntroBody": "स्थानिक व्हिडिओ विनंत्या पहा, स्पष्ट Quote पाठवा आणि मदत हवी असलेल्या लोकांशी chat करा.",
+  "firstUseProIntroBody": "स्थानिक व्हिडिओ विनंत्या पहा, स्पष्ट क्वोट पाठवा आणि मदत हवी असलेल्या लोकांशी चॅट करा.",
   "firstUseProTrustTitle": "लवकर काम मिळण्यासाठी विश्वास तयार करा",
   "firstUseProTrustBody": "तुमचे profile पूर्ण करा आणि नंतर कामाचे व्हिडिओ जोडा, जेणेकरून लोक तुम्हाला निवडतील.",
   "firstUseProCta": "विनंत्या पहा",
   "acceptedChatSafetyTitle": "काम सुरू होण्यापूर्वी",
   "acceptedChatSafetyClientStep1Title": "तुम्ही ज्यांना ठेवले आहे त्यांची तपासणी करा",
-  "acceptedChatSafetyClientStep1Body": "काम सुरू होण्यापूर्वी pro profile, quote आणि chat तपशील Review करा.",
+  "acceptedChatSafetyClientStep1Body": "काम सुरू होण्यापूर्वी प्रो profile, क्वोट आणि चॅट तपशील रिव्ह्यू करा.",
   "acceptedChatSafetyClientStep2Title": "काम पूर्ण झाल्यानंतर पैसे द्या",
   "acceptedChatSafetyClientStep2Body": "काम पूर्ण होऊन तुम्ही समाधानी झाल्यानंतरच पैसे पाठवा.",
-  "acceptedChatSafetyClientStep3Title": "तुमचा OTP सुरक्षित ठेवा",
-  "acceptedChatSafetyClientStep3Body": "काम पूर्ण झाल्यानंतरच पूर्णतेचा OTP शेअर करा.",
+  "acceptedChatSafetyClientStep3Title": "समाधान झाल्यावरच पैसे द्या",
+  "acceptedChatSafetyClientStep3Body": "कधीही ॲडव्हान्स देऊ नका. काम पूर्ण होऊन पैसे दिल्यानंतरच तुमचा कम्प्लीशन कोड सांगा.",
   "acceptedChatSafetyProStep1Title": "कामाचे तपशील निश्चित करा",
-  "acceptedChatSafetyProStep1Body": "सुरू करण्यापूर्वी chat मध्ये वेळ, स्थान, कामाची व्याप्ती आणि किंमत निश्चित करा.",
+  "acceptedChatSafetyProStep1Body": "सुरू करण्यापूर्वी चॅट मध्ये वेळ, स्थान, कामाची व्याप्ती आणि किंमत निश्चित करा.",
   "acceptedChatSafetyProStep2Title": "आधी काम पूर्ण करा",
   "acceptedChatSafetyProStep2Body": "काम पूर्ण झाल्यानंतरच पूर्णतेची पुष्टी मागा.",
   "acceptedChatSafetyProStep3Title": "सगळे ViHi मध्येच ठेवा",
-  "acceptedChatSafetyProStep3Body": "दोन्ही बाजूंना काम स्पष्टपणे ट्रॅक करता यावे म्हणून ViHi chat वापरा.",
+  "acceptedChatSafetyProStep3Body": "दोन्ही बाजूंना काम स्पष्टपणे ट्रॅक करता यावे म्हणून ViHi चॅट वापरा.",
   "acceptedChatSafetyGotIt": "समजले",
   "createPostHelpMeChoose": "निवडण्यात मला मदत करा",
   "createPostHelpTitle": "मी कोणते निवडावे?",
   "createPostHelpShareVideoTitle": "व्हिडिओ शेअर करा",
   "createPostHelpShareVideoBody": "अपडेट, कामाचे नमुने, टिप्स किंवा नियमित व्हिडिओंसाठी हे वापरा. लोक पाहू, लाइक, कमेंट आणि शेअर करू शकतात.",
   "createPostHelpShareVideoExamples": "छोटी repair tip, कामाचा sample, आधी-नंतरचा व्हिडिओ, किंवा नियमित update.",
-  "createPostHelpRequestHelpTitle": "task post करा",
-  "createPostHelpRequestHelpBody": "तुम्हाला काम करून घ्यायचे असेल तेव्हा हे वापरा. जवळचे pros ऑफर पाठवू शकतात, तुमच्याशी chat करू शकतात आणि कोणाला ठेवायचे ते तुम्ही निवडू शकता.",
+  "createPostHelpRequestHelpTitle": "task पोस्ट करा",
+  "createPostHelpRequestHelpBody": "तुम्हाला काम करून घ्यायचे असेल तेव्हा हे वापरा. जवळचे प्रो ऑफर पाठवू शकतात, तुमच्याशी चॅट करू शकतात आणि कोणाला ठेवायचे ते तुम्ही निवडू शकता.",
   "createPostHelpRequestHelpExamples": "AC थंड करत नाही, नळ leak होत आहे, खोली cleaning, furniture assembly, किंवा तुम्हाला करून घ्यायचे कोणतेही काम.",
   "createPostHelpExamplesLabel": "उदाहरणे",
-  "firstUseFeedClientNudgeTitle": "task post करण्यासाठी तयार?",
-  "firstUseFeedClientNudgeBody": "छोटा व्हिडिओ task post करण्यासाठी प्लसवर टॅप करा. जवळचे pros ऑफर पाठवू शकतात.",
-  "firstUseFeedClientNudgeCta": "task post करा",
+  "firstUseFeedClientNudgeTitle": "task पोस्ट करण्यासाठी तयार?",
+  "firstUseFeedClientNudgeBody": "छोटा व्हिडिओ task पोस्ट करण्यासाठी प्लसवर टॅप करा. जवळचे प्रो ऑफर पाठवू शकतात.",
+  "firstUseFeedClientNudgeCta": "task पोस्ट करा",
   "firstUseFeedProNudgeTitle": "feed मधून काम शोधा",
-  "firstUseFeedProNudgeBody": "विनंत्या पहा, काम योग्य वाटल्यास Quote वर टॅप करा आणि पाठवलेले Quotes My Quotes मधून ट्रॅक करा.",
+  "firstUseFeedProNudgeBody": "विनंत्या पहा, काम योग्य वाटल्यास क्वोट वर टॅप करा आणि पाठवलेले क्वोट My क्वोट मधून ट्रॅक करा.",
   "firstUseCoachStepOf": "{total} पैकी पायरी {current}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -2089,29 +2083,392 @@
     }
   },
   "firstUseCoachGotIt": "समजले",
-  "firstUseCoachClientPostTitle": "task post करा",
-  "firstUseCoachClientPostBody": "काम करून घ्यायचे असेल तेव्हा प्लस टॅप करा. task post करा निवडा आणि जवळच्या pros साठी छोटा व्हिडिओ शेअर करा.",
+  "firstUseCoachClientPostTitle": "task पोस्ट करा",
+  "firstUseCoachClientPostBody": "काम करून घ्यायचे असेल तेव्हा प्लस टॅप करा. task पोस्ट करा निवडा आणि जवळच्या प्रो साठी छोटा व्हिडिओ शेअर करा.",
   "firstUseCoachClientInboxTitle": "उत्तरांवर लक्ष ठेवा",
-  "firstUseCoachClientInboxBody": "messages आणि स्वीकारलेल्या कामाच्या chat येथे दिसतील.",
+  "firstUseCoachClientInboxBody": "messages आणि स्वीकारलेल्या कामाच्या चॅट येथे दिसतील.",
   "firstUseCoachClientQuotesTitle": "ऑफरची तुलना करा",
-  "firstUseCoachClientQuotesBody": "तुमच्या विनंत्यांवर लोकांनी पाठवलेल्या ऑफर review करण्यासाठी Quotes उघडा.",
-  "firstUseCoachProQuoteTitle": "Quote पाठवा",
-  "firstUseCoachProQuoteBody": "विनंती तुमच्या कौशल्यांना जुळत असेल, तर तुमची किंमत आणि message पाठवण्यासाठी Quote टॅप करा.",
+  "firstUseCoachClientQuotesBody": "तुमच्या विनंत्यांवर लोकांनी पाठवलेल्या ऑफर रिव्ह्यू करण्यासाठी क्वोट उघडा.",
+  "firstUseCoachProQuoteTitle": "क्वोट पाठवा",
+  "firstUseCoachProQuoteBody": "विनंती तुमच्या कौशल्यांना जुळत असेल, तर तुमची किंमत आणि message पाठवण्यासाठी क्वोट टॅप करा.",
   "firstUseCoachProLanguageTitle": "भाषेची मदत वापरा",
   "firstUseCoachProLanguageBody": "विनंती स्पष्ट समजण्यासाठी captions किंवा मूळ पहा वापरा.",
-  "firstUseCoachProInboxTitle": "पोस्टरशी chat करा",
-  "firstUseCoachProInboxBody": "कोणी उत्तर दिले किंवा तुमचा quote स्वीकारला, तर संभाषण येथे दिसते.",
-  "firstUseCoachProQuotesTitle": "तुमचे quotes ट्रॅक करा",
-  "firstUseCoachProQuotesBody": "पाठवलेले quotes, स्वीकारलेले काम आणि follow-up पाहण्यासाठी My Quotes उघडा.",
+  "firstUseCoachProInboxTitle": "पोस्टरशी चॅट करा",
+  "firstUseCoachProInboxBody": "कोणी उत्तर दिले किंवा तुमचा क्वोट स्वीकारला, तर संभाषण येथे दिसते.",
+  "firstUseCoachProQuotesTitle": "तुमचे क्वोट ट्रॅक करा",
+  "firstUseCoachProQuotesBody": "पाठवलेले क्वोट, स्वीकारलेले काम आणि follow-up पाहण्यासाठी My क्वोट उघडा.",
   "firstUseMediaPickerNudgeTitle": "स्पष्ट व्हिडिओने सुरुवात करा",
   "firstUseMediaPickerNudgeBody": "समस्या रेकॉर्ड करा किंवा काय करायचे आहे ते दाखवणारा छोटा व्हिडिओ निवडा.",
-  "firstUsePostDetailsNudgeTitle": "post करण्यापूर्वी Review करा",
+  "firstUsePostDetailsNudgeTitle": "पोस्ट करण्यापूर्वी रिव्ह्यू करा",
   "firstUsePostDetailsNudgeBody": "शीर्षक, वर्णन, स्थान, तातडी आणि बजेट तपासा. लाइव्ह होण्यापूर्वी तुम्ही काहीही संपादित करू शकता.",
   "firstUseInboxNudgeTitle": "कामाच्या चॅट्स येथे ठेवा",
   "firstUseInboxNudgeBody": "प्रश्न, ऑफर आणि स्वीकारलेली कामे इनबॉक्समध्ये राहतात, जेणेकरून दोन्ही बाजू संभाषण ट्रॅक करू शकतील.",
-  "firstUseQuotesNudgeTitle": "ऑफर आणि Quotes ट्रॅक करा",
-  "firstUseQuotesNudgeBody": "तुमच्या विनंत्यांवरील ऑफरची तुलना करण्यासाठी प्राप्त विभाग वापरा. तुम्ही पाठवलेले Quotes व्यवस्थापित करण्यासाठी पाठवलेले विभाग वापरा.",
+  "firstUseQuotesNudgeTitle": "ऑफर आणि क्वोट ट्रॅक करा",
+  "firstUseQuotesNudgeBody": "तुमच्या विनंत्यांवरील ऑफरची तुलना करण्यासाठी प्राप्त विभाग वापरा. तुम्ही पाठवलेले क्वोट व्यवस्थापित करण्यासाठी पाठवलेले विभाग वापरा.",
   "firstUseProfileTrustNudgeTitle": "लवकर विश्वास तयार करा",
   "firstUseProfileTrustNudgeBody": "फोटो, profile तपशील आणि कामाचे व्हिडिओ जोडा, जेणेकरून लोक तुम्हाला निवडताना आत्मविश्वास वाटेल.",
-  "firstUseProfileTrustNudgeCta": "profile संपादित करा"
+  "firstUseProfileTrustNudgeCta": "profile संपादित करा",
+  "workflowActionRequestStart": "काम सुरू करा",
+  "workflowActionApproveStart": "सुरुवात मंजूर करा",
+  "workflowActionImFinished": "काम पूर्ण झाले",
+  "workflowActionPay": "पैसे द्या",
+  "workflowActionPayAmount": "{amount} द्या",
+  "@workflowActionPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionLeaveReview": "रिव्ह्यू लिहा",
+  "workflowActionViewGig": "गिग पहा",
+  "workflowActionDeclineQuote": "क्वोट नाकारा",
+  "workflowActionContinue": "सुरू ठेवा",
+  "workflowHeadlineQuoteAccepted": "क्वोट स्वीकारले",
+  "workflowHeadlineHireConfirmed": "हायर निश्चित",
+  "workflowHeadlineStartRequested": "सुरुवातीची विनंती",
+  "workflowHeadlineInProgress": "काम सुरू आहे",
+  "workflowHeadlineWorkFinished": "काम पूर्ण",
+  "workflowHeadlineCompleted": "गिग पूर्ण झाले",
+  "workflowHeadlineCancelled": "गिग रद्द झाले",
+  "workflowHeadlineCancellationRequested": "रद्द करण्याची विनंती",
+  "workflowHeadlineSuperseded": "दुसऱ्या प्रोला हायर केले",
+  "workflowHeadlineUpdate": "गिग अपडेट",
+  "workflowBodyAwaitingHireClient": "तुम्ही {name} यांचे क्वोट शॉर्टलिस्ट केले. चॅटमध्ये तपशील निश्चित करा, मग हायर करा किंवा नाकारा.",
+  "@workflowBodyAwaitingHireClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingHirePro": "{name} यांनी तुमचे क्वोट स्वीकारले. ते हायर करण्याची वाट पाहत आहोत.",
+  "@workflowBodyAwaitingHirePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingStartPro": "{name} यांनी तुम्हाला हायर केले. तयार असाल तेव्हा काम सुरू करा.",
+  "@workflowBodyAwaitingStartPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingStartClient": "{name} हायर झाले आहेत. ते काम सुरू करण्याची वाट पाहत आहोत.",
+  "@workflowBodyAwaitingStartClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyStartApprovalClient": "{name} सुरू करण्यास तयार आहेत. तयार असाल तेव्हा सुरुवात मंजूर करा.",
+  "@workflowBodyStartApprovalClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyStartApprovalPro": "सुरुवातीची विनंती पाठवली. {name} यांच्या मंजुरीची वाट पाहत आहोत.",
+  "@workflowBodyStartApprovalPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyInProgressPro": "{name} यांनी सुरुवात मंजूर केली. काम तपासणीसाठी तयार झाल्यावर 'काम पूर्ण झाले' दाबा.",
+  "@workflowBodyInProgressPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyInProgressClient": "{name} यांनी काम सुरू केले. पूर्ण झाल्यावर ते तुम्हाला कळवतील.",
+  "@workflowBodyInProgressClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedClient": "{name} म्हणतात की काम पूर्ण झाले. तपासा, मग पैसे देऊन गिग पूर्ण करा.",
+  "@workflowBodyFinishedClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedClientWithPrice": "{name} म्हणतात की काम पूर्ण झाले. तपासा, मग {price} देऊन गिग पूर्ण करा.",
+  "@workflowBodyFinishedClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedPro": "{name} काम तपासून गिग पूर्ण करण्याची वाट पाहत आहोत.",
+  "@workflowBodyFinishedPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyCompletedReview": "गिग पूर्ण झाले. तयार असाल तेव्हा रिव्ह्यू लिहा.",
+  "workflowBodyCompleted": "गिग पूर्ण झाले.",
+  "workflowBodyCancelled": "हे गिग रद्द करण्यात आले.",
+  "workflowBodyCancellationRequestedSelf": "रद्द करण्याची विनंती पाठवली. सपोर्टच्या पुनरावलोकनाची वाट पाहत आहोत.",
+  "workflowBodyCancellationRequestedPeer": "{name} यांनी हे गिग रद्द करण्याची विनंती केली. सपोर्टच्या पुनरावलोकनाची वाट पाहत आहोत.",
+  "@workflowBodyCancellationRequestedPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodySuperseded": "{name} यांनी या गिगसाठी दुसऱ्या प्रोला हायर केले.",
+  "@workflowBodySuperseded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFallback": "नवीनतम अपडेटसाठी गिग उघडा.",
+  "workflowPriceQuote": "क्वोट किंमत: {price}",
+  "@workflowPriceQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceFinal": "अंतिम किंमत: {price}",
+  "@workflowPriceFinal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceYourQuote": "तुमचे क्वोट: {price}",
+  "@workflowPriceYourQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceThisQuote": "हे क्वोट: {price}",
+  "@workflowPriceThisQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceGeneric": "किंमत: {price}",
+  "@workflowPriceGeneric": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPeerFallbackName": "ते",
+  "workflowSnackbarHired": "{name} यांना हायर केले",
+  "@workflowSnackbarHired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarQuoteDeclined": "क्वोट नाकारले",
+  "workflowSnackbarStartRequested": "सुरुवातीची विनंती पाठवली",
+  "workflowSnackbarStarted": "गिग सुरू झाले",
+  "workflowSnackbarFinishRequested": "काम पूर्ण म्हणून चिन्हांकित. {name} यांची वाट पाहत आहोत.",
+  "@workflowSnackbarFinishRequested": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarUpdated": "गिग अपडेट झाले",
+  "workflowPayConfirmTitle": "{amount} द्यायचे?",
+  "@workflowPayConfirmTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayConfirmBody": "{name} यांना रोखीने {amount} द्या. यामुळे गिग पूर्ण होईल.",
+  "@workflowPayConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "untitledGig": "शीर्षक नसलेले गिग",
+  "noDescriptionProvided": "वर्णन दिलेले नाही.",
+  "unableToLoadQuote": "क्वोट लोड करता आले नाही",
+  "quotesReceivedCount": "{count, plural, =1{1 क्वोट मिळाले} other{{count} क्वोट मिळाली}}",
+  "@quotesReceivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteActionShortlist": "शॉर्टलिस्ट करा आणि चॅट करा",
+  "declineQuoteConfirmTitle": "हे क्वोट नाकारायचे?",
+  "declineQuoteConfirmBody": "यामुळे हे क्वोट बंद होईल.",
+  "hireConfirmSafetyNote": "काम पूर्ण झाल्यावर फक्त रोखीनेच पैसे द्या. कधीही ॲडव्हान्स देऊ नका.",
+  "quoteRatingLabel": "{rating} ★",
+  "@quoteRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowCompletionCodeLabel": "कम्प्लीशन कोड: {code}",
+  "@workflowCompletionCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowCompletionCodeHint": "काम पूर्ण होऊन पैसे दिल्यानंतरच हा कोड {name} यांना सांगा.",
+  "@workflowCompletionCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionEnterCode": "कम्प्लीशन कोड टाका",
+  "workflowEnterCodeHint": "काम तपासून पैसे दिल्यानंतर {name} यांच्याकडून 4 अंकी कोड मागा.",
+  "@workflowEnterCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowEnterCodeError": "हा कोड बरोबर नाही. {name} यांच्याशी तपासून पुन्हा प्रयत्न करा.",
+  "@workflowEnterCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowEnterCodeLocked": "खूप वेळा चुकीचे प्रयत्न झाले. हे गिग पूर्ण करण्यासाठी सपोर्टशी संपर्क करा.",
+  "workflowActionReportNotPaid": "पैसे मिळाले नाहीत असे कळवा",
+  "workflowNotPaidConfirmTitle": "पैसे मिळाले नाहीत असे कळवायचे?",
+  "workflowNotPaidConfirmBody": "काम पूर्ण होऊनही {name} यांनी पैसे दिले नसतील तरच हे वापरा. सपोर्ट पुनरावलोकन करेल.",
+  "@workflowNotPaidConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyNotPaidPro": "तुम्ही पैसे मिळाले नाहीत असे कळवले. सपोर्ट पुनरावलोकन करेल. {name} अजूनही पैसे देऊन कोड सांगून पूर्ण करू शकतात.",
+  "@workflowBodyNotPaidPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyNotPaidClient": "{name} यांनी पैसे मिळाले नाहीत असे कळवले. रोखीने पैसे देऊन तुमचा कम्प्लीशन कोड सांगा, किंवा सपोर्टशी संपर्क करा.",
+  "@workflowBodyNotPaidClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarNotPaidReported": "रिपोर्ट पाठवला. सपोर्ट पुनरावलोकन करेल.",
+  "gigPostBlockedUnpaid": "तुमच्या एका गिगमध्ये पैसे मिळाले नाहीत असा रिपोर्ट आहे. नवीन गिग पोस्ट करण्यापूर्वी ते सोडवा.",
+  "workflowActionProposePrice": "नवीन किंमत सुचवा",
+  "workflowActionAcceptPrice": "नवीन किंमत स्वीकारा",
+  "workflowActionDeclinePrice": "सध्याची किंमत ठेवा",
+  "workflowProposePriceTitle": "नवीन किंमत सुचवा",
+  "workflowProposePriceHint": "किंमत बदलण्यापूर्वी तुम्ही आणि {name} दोघांची सहमती हवी.",
+  "@workflowProposePriceHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPriceLabel": "सुचवलेली किंमत: {price}",
+  "@workflowProposedPriceLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPricePendingYou": "तुमच्या सुचवलेल्या किमतीवर {name} यांच्या उत्तराची वाट पाहत आहोत.",
+  "@workflowProposedPricePendingYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPricePendingPeer": "{name} यांनी ही किंमत सुचवली. स्वीकारा किंवा सध्याची किंमत ठेवा.",
+  "@workflowProposedPricePendingPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowAcceptPriceConfirmBody": "सहमत किंमत {price} होईल. काम पूर्ण झाल्यावर फक्त रोखीनेच पैसे द्या.",
+  "@workflowAcceptPriceConfirmBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarPriceProposed": "नवीन किंमत मंजुरीसाठी पाठवली",
+  "workflowSnackbarPriceAccepted": "किंमत अपडेट झाली",
+  "workflowSnackbarPriceDeclined": "सध्याची किंमत ठेवली",
+  "workflowProofLabel": "कामाचे फोटो",
+  "chatOffPlatformWarning": "तुमच्या सुरक्षेसाठी चॅट आणि पेमेंट ViHi मध्येच ठेवा. काम पूर्ण झाल्यावर फक्त रोखीनेच पैसे द्या — कधीही ॲडव्हान्स देऊ नका.",
+  "reportReviewReasonExtortion": "रिव्ह्यू धमकी किंवा वसुलीसाठी वापरला गेला",
+  "workflowProofHint": "पूर्ण झालेल्या कामाचे 3 पर्यंत फोटो जोडा (ऐच्छिक). {name} यांनी समस्या कळवली तर हे सपोर्टला उपयोगी पडतात.",
+  "@workflowProofHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProofAddPhotos": "फोटो जोडा",
+  "workflowProofUploadFailed": "फोटो अपलोड होऊ शकले नाहीत. पुन्हा प्रयत्न करा, किंवा ते काढून फोटोशिवाय पूर्ण करा."
 }

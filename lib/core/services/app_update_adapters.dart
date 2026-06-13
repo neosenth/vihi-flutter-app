@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../storage/app_update_preferences.dart';
 import '../widgets/required_store_update_dialog.dart';
 import '../widgets/restart_update_bottom_sheet.dart';
+import '../widgets/update_available_bottom_sheet.dart';
 import 'app_shutdown_coordinator.dart';
 import 'app_update_models.dart';
 
@@ -219,6 +220,10 @@ abstract class AppUpdatePromptPresenter {
     required bool installReady,
   });
 
+  Future<UpdateAvailablePromptAction> showOptionalUpdatePrompt(
+    BuildContext context,
+  );
+
   Future<PatchRestartPromptAction> showPatchRestartPrompt(
     BuildContext context, {
     required AppPatchRelaunchMode relaunchMode,
@@ -248,12 +253,20 @@ class ModalBottomSheetAppUpdatePromptPresenter
   }) {
     return showRequiredStoreUpdateDialog(context, installReady: installReady);
   }
+
+  @override
+  Future<UpdateAvailablePromptAction> showOptionalUpdatePrompt(
+    BuildContext context,
+  ) {
+    return showUpdateAvailableBottomSheet(context);
+  }
 }
 
 abstract class ExternalStoreLauncher {
   Future<bool> openStore({
     required TargetPlatform platform,
     required String packageName,
+    String? storeUrl,
   });
 }
 
@@ -264,7 +277,18 @@ class UrlLauncherExternalStoreLauncher implements ExternalStoreLauncher {
   Future<bool> openStore({
     required TargetPlatform platform,
     required String packageName,
+    String? storeUrl,
   }) async {
+    // Prefer the backend-provided store URL — this is what makes iOS work
+    // without an embedded App Store id, and lets the server change the target.
+    final url = storeUrl?.trim() ?? '';
+    if (url.isNotEmpty) {
+      final uri = Uri.tryParse(url);
+      if (uri != null &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return true;
+      }
+    }
     switch (platform) {
       case TargetPlatform.android:
         final marketUri = Uri.parse('market://details?id=$packageName');
@@ -279,8 +303,8 @@ class UrlLauncherExternalStoreLauncher implements ExternalStoreLauncher {
         );
         return launchUrl(httpsUri, mode: LaunchMode.externalApplication);
       case TargetPlatform.iOS:
-        // TODO(iOS-updates): Replace the placeholder URL with the production
-        // App Store item URL once the iOS app ID is available.
+        // No backend store URL available and no embedded App Store id — nothing
+        // to open. The backend should always provide store_url for iOS.
         return false;
       default:
         return false;

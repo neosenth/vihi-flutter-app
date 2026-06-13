@@ -149,6 +149,28 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     state = state.copyWith(isUpdatePageVisible: visible);
   }
 
+  /// Force a backend-mandated update. Entry point for the phase-2 per-request
+  /// interceptor: when any RPC returns an "upgrade required" signal, flip the
+  /// policy to REQUIRED so the blocking dialog shows on the next prompt.
+  void setBackendMandatoryUpdate({String? storeUrl, String? message}) {
+    final policy = state.policy.copyWith(
+      updateDirective: AppUpdateDirective.required,
+      storeUrl: (storeUrl?.trim().isNotEmpty ?? false)
+          ? storeUrl!.trim()
+          : null,
+      message: (message?.trim().isNotEmpty ?? false) ? message!.trim() : null,
+    );
+    state = state.copyWith(
+      policy: policy,
+      resolvedDecision: _resolveDecision(
+        platform: _platform,
+        policy: policy,
+        playStore: state.playStore,
+        shorebird: state.shorebird,
+      ),
+    );
+  }
+
   Future<void> refresh({
     required UpdateCheckSource source,
     BuildContext? promptContext,
@@ -288,6 +310,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       );
       final decision = _resolveDecision(
         platform: _platform,
+        policy: state.policy,
         playStore: state.playStore,
         shorebird: refreshedShorebird,
       );
@@ -382,6 +405,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     );
     final decision = _resolveDecision(
       platform: _platform,
+      policy: policy,
       playStore: playStore,
       shorebird: shorebird,
     );
@@ -393,6 +417,15 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       resolvedDecision: decision,
       activeOperation: AppUpdateOperation.none,
     );
+
+    // Seamless patches: silently download an available Shorebird patch so it
+    // applies on the next cold start (no "restart now" nag).
+    if (!_suppressAutomaticPrompts &&
+        decision == AppResolvedUpdateDecision.patchAvailable &&
+        !shorebird.actionsBlockedByPlayStore &&
+        state.activeOperation == AppUpdateOperation.none) {
+      unawaited(downloadShorebirdPatch());
+    }
 
     await _logDecision();
     // ignore: use_build_context_synchronously
@@ -440,33 +473,31 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
           }
         }
         return;
-      case AppResolvedUpdateDecision.patchRestartReady:
+      case AppResolvedUpdateDecision.storeOptional:
         final canPrompt = await _promptStore.canShowPromptAgain(
-          AppUpdatePreferences.keyRestartPromptDismissedAt,
+          AppUpdatePreferences.keyOptionalUpdateDismissedAt,
         );
         if (!canPrompt) {
           return;
         }
         // ignore: use_build_context_synchronously
-        final action = await _promptPresenter.showPatchRestartPrompt(
-          // ignore: use_build_context_synchronously
-          context,
-          relaunchMode: state.patchRelaunchMode,
-        );
+        final action = await _promptPresenter.showOptionalUpdatePrompt(context);
         await _logAction(
-          'patch_restart_prompt',
+          'optional_update_prompt',
           extra: <String, Object?>{'action': action.name},
         );
-        if (action == PatchRestartPromptAction.applyNow) {
-          await applyDownloadedPatchUpdate();
-          return;
-        }
-        if (action == PatchRestartPromptAction.remindLater ||
-            action == PatchRestartPromptAction.dismissed) {
+        if (action == UpdateAvailablePromptAction.updateNow) {
+          await _openStoreListing(packageName: _resolvedPackageName());
+        } else {
           await _promptStore.setDismissedNow(
-            AppUpdatePreferences.keyRestartPromptDismissedAt,
+            AppUpdatePreferences.keyOptionalUpdateDismissedAt,
           );
         }
+        return;
+      case AppResolvedUpdateDecision.patchRestartReady:
+        // Seamless patches: the downloaded patch applies on the next cold start,
+        // so we no longer nag with a "restart now" sheet. A manual "Apply now"
+        // remains available on the App Update settings screen.
         return;
       default:
         return;
@@ -687,9 +718,17 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
 
   AppResolvedUpdateDecision _resolveDecision({
     required TargetPlatform platform,
+    required UpdatePolicyConfig policy,
     required PlayStoreUpdateState playStore,
     required ShorebirdUpdateState shorebird,
   }) {
+    // The backend is authoritative for the must-update decision (cross-platform,
+    // unbypassable). A REQUIRED directive blocks regardless of store/patch state.
+    if (policy.updateDirective == AppUpdateDirective.required) {
+      return AppResolvedUpdateDecision.storeMandatory;
+    }
+    // Android in-app-update delivery states still surface so an in-flight update
+    // can be completed.
     if (playStore.status == PlayStoreChannelStatus.fallbackToStore ||
         playStore.requiresStoreOwnership) {
       return AppResolvedUpdateDecision.unsupportedBuild;
@@ -700,8 +739,9 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     if (playStore.status == PlayStoreChannelStatus.inProgress) {
       return AppResolvedUpdateDecision.storeInProgress;
     }
-    if (playStore.status == PlayStoreChannelStatus.updateAvailable) {
-      return AppResolvedUpdateDecision.storeMandatory;
+    // OPTIONAL directive: soft, dismissible nudge (works on iOS + Android).
+    if (policy.updateDirective == AppUpdateDirective.optional) {
+      return AppResolvedUpdateDecision.storeOptional;
     }
     if (playStore.status == PlayStoreChannelStatus.error) {
       return AppResolvedUpdateDecision.error;
@@ -733,7 +773,8 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
   }
 
   Future<void> _openStoreListing({required String packageName}) async {
-    if (packageName.trim().isEmpty) {
+    final storeUrl = state.policy.storeUrl.trim();
+    if (packageName.trim().isEmpty && storeUrl.isEmpty) {
       return;
     }
 
@@ -744,6 +785,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     final opened = await _externalStoreLauncher.openStore(
       platform: _platform,
       packageName: packageName,
+      storeUrl: storeUrl.isEmpty ? null : storeUrl,
     );
     await _logAction(
       'open_store_listing',
@@ -843,6 +885,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       playStore: nextPlayStore,
       resolvedDecision: _resolveDecision(
         platform: _platform,
+        policy: state.policy,
         playStore: nextPlayStore,
         shorebird: state.shorebird,
       ),

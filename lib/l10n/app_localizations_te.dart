@@ -184,14 +184,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get settings => 'సెట్టింగ్‌లు';
 
   @override
-  String get gigRadius => 'Gig వ్యాసార్థం';
+  String get gigRadius => 'గిగ్ వ్యాసార్థం';
 
   @override
-  String get showOnlyNearbyGigs => 'సమీపంలోని gigs మాత్రమే చూపు';
+  String get showOnlyNearbyGigs => 'సమీపంలోని గిగ్ మాత్రమే చూపు';
 
   @override
   String get gigRadiusPreferenceSubtitle =>
-      'వేగవంతమైన ప్రయాణం కోసం మీ ఉద్యోగాన్ని discovery తక్షణ స్థానిక ప్రాంతానికి పరిమితం చేస్తుంది.';
+      'వేగవంతమైన ప్రయాణం కోసం మీ గిగ్ శోధనను సమీప స్థానిక ప్రాంతానికి పరిమితం చేస్తుంది.';
 
   @override
   String gigRadiusValue(int value) {
@@ -259,10 +259,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get feedFollowing => 'ఫాలో అవుతున్నారు';
 
   @override
-  String get feedGigs => 'Gigs';
+  String get feedGigs => 'గిగ్';
 
   @override
-  String get quote => 'Quote';
+  String get quote => 'క్వోట్';
 
   @override
   String get errorGeneric => 'ఏదో తప్పు జరిగింది. దయచేసి again ప్రయత్నించండి.';
@@ -321,25 +321,25 @@ class AppLocalizationsTe extends AppLocalizations {
   String get phoneNo => 'ఫోన్ నం.';
 
   @override
-  String get gigHistory => 'Gig చరిత్ర';
+  String get gigHistory => 'గిగ్ చరిత్ర';
 
   @override
-  String get quoteHistory => 'Quote చరిత్ర';
+  String get quoteHistory => 'క్వోట్ చరిత్ర';
 
   @override
-  String get profilePosts => 'Posts';
+  String get profilePosts => 'పోస్ట్';
 
   @override
   String get profileFollowers => 'ఫాలోవర్లు';
 
   @override
-  String get profileRatings => 'Ratings';
+  String get profileRatings => 'రేటింగ్';
 
   @override
-  String get profileGigs => 'Gigs';
+  String get profileGigs => 'గిగ్';
 
   @override
-  String get postUploadedSuccess => 'Post విజయవంతంగా అప్‌లోడ్ చేయబడింది!';
+  String get postUploadedSuccess => 'పోస్ట్ విజయవంతంగా అప్‌లోడ్ చేయబడింది!';
 
   @override
   String get videoFeedComingSoon => 'వీడియో Feed త్వరలో';
@@ -456,10 +456,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get inboxFilterUnread => 'చదవనివి';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
+  String get inboxFilterGigs => 'గిగ్';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote ఆమోదించబడింది';
+  String get inboxWorkflowQuoteAccepted => 'క్వోట్ ఆమోదించబడింది';
 
   @override
   String get inboxWorkflowHired => 'హైర్ చేయబడింది';
@@ -474,17 +474,17 @@ class AppLocalizationsTe extends AppLocalizations {
   String get inboxWorkflowCompletionRequested => 'పూర్తి చేయమని అభ్యర్థించారు';
 
   @override
-  String get inboxWorkflowReviewPending => 'Review పెండింగ్‌లో ఉంది';
+  String get inboxWorkflowReviewPending => 'రివ్యూ పెండింగ్‌లో ఉంది';
 
   @override
   String get inboxWorkflowCancellationPending => 'రద్దు పెండింగ్‌లో ఉంది';
 
   @override
-  String get inboxWorkflowGigUpdate => 'Gig నవీకరణ';
+  String get inboxWorkflowGigUpdate => 'గిగ్ నవీకరణ';
 
   @override
   String inboxWorkflowActiveGigs(int count) {
-    return '$count యాక్టివ్ gigs';
+    return '$count యాక్టివ్ గిగ్';
   }
 
   @override
@@ -528,10 +528,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get addPost => 'Postని జోడించండి';
 
   @override
-  String get newPost => 'కొత్త Post';
+  String get newPost => 'కొత్త పోస్ట్';
 
   @override
-  String get createGigPost => 'Gig Postని సృష్టించండి';
+  String get createGigPost => 'గిగ్ Postని సృష్టించండి';
 
   @override
   String get selectMedia => 'మీడియాను ఎంచుకోండి';
@@ -550,7 +550,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీకు నోటిఫికేషన్‌లు వచ్చినప్పుడు, అవి ఇక్కడ కనిపిస్తాయి.';
 
   @override
-  String get ratingsAndReviews => 'Ratings & Reviews';
+  String get ratingsAndReviews => 'రేటింగ్ & రివ్యూ';
 
   @override
   String get notificationSettings => 'నోటిఫికేషన్ సెట్టింగ్‌లు';
@@ -631,7 +631,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get notificationsDisabledInlineMessage =>
-      'Turn them on for messages, quotes, and activity updates.';
+      'Turn them on for messages, క్వోట్, and activity updates.';
 
   @override
   String get locationDisabled => 'స్థానం నిలిపివేయబడింది';
@@ -658,7 +658,8 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ నివేదిక అనామకంగా ఉంది మరియు ViHiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.';
 
   @override
-  String get reportWhyPostTitle => 'మీరు దీన్ని post ఎందుకు నివేదిస్తున్నారు?';
+  String get reportWhyPostTitle =>
+      'మీరు దీన్ని పోస్ట్ ఎందుకు నివేదిస్తున్నారు?';
 
   @override
   String get reportWhyPostSubtitle =>
@@ -697,7 +698,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get reportThanksMessage =>
-      'మాకు తెలియజేసినందుకు ధన్యవాదాలు. మా బృందం దీన్ని త్వరలో review చేస్తుంది. మీ నివేదిక గోప్యంగా ఉంది.';
+      'మాకు తెలియజేసినందుకు ధన్యవాదాలు. మా బృందం దీన్ని త్వరలో రివ్యూ చేస్తుంది. మీ నివేదిక గోప్యంగా ఉంది.';
 
   @override
   String get reportThanksButton => 'హోమ్';
@@ -728,14 +729,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get chatDeleteChat => 'chatని తొలగించండి';
 
   @override
-  String get chatDeleteChatTitle => 'దీన్ని chat తొలగించాలా?';
+  String get chatDeleteChatTitle => 'దీన్ని చాట్ తొలగించాలా?';
 
   @override
   String get chatDeleteChatMessage =>
       'ఈ సంభాషణ మీ ఇన్‌బాక్స్ నుంచి తొలగించబడుతుంది.';
 
   @override
-  String get chatDeleteChatSuccess => 'Chat తొలగించబడింది';
+  String get chatDeleteChatSuccess => 'చాట్ తొలగించబడింది';
 
   @override
   String chatUnblockTitle(String username) {
@@ -779,10 +780,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileTabVideos => 'వీడియోలు';
 
   @override
-  String get profileTabGigsPosted => 'Gigs Posted';
+  String get profileTabGigsPosted => 'గిగ్ Posted';
 
   @override
-  String get profileTabGigsDone => 'Gigs పూర్తయింది';
+  String get profileTabGigsDone => 'గిగ్ పూర్తయింది';
 
   @override
   String get profileTabSaved => 'సేవ్ చేసినవి';
@@ -1073,7 +1074,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get whatsappStatus => 'WhatsApp స్థితి';
 
   @override
-  String get snapchat => 'స్నాప్chat';
+  String get snapchat => 'స్నాప్చాట్';
 
   @override
   String get copyLink => 'లింక్ కాపీ చేయండి';
@@ -1094,31 +1095,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get gigDetailsUrgent => 'అత్యవసరం';
 
   @override
-  String get gigDetailsGigCompleted => 'Gig పూర్తయింది';
+  String get gigDetailsGigCompleted => 'గిగ్ పూర్తయింది';
 
   @override
-  String get gigDetailsGigInProgress => 'Gig ప్రోగ్రెస్‌లో ఉంది';
-
-  @override
-  String get gigDetailsEngineerArriving => 'ఇంజనీర్ రావడం';
-
-  @override
-  String get gigDetailsGigStartPending => 'Gig పెండింగ్‌లో ప్రారంభించండి';
-
-  @override
-  String get gigDetailsCancelGig => 'రద్దు చేయి Gig';
+  String get gigDetailsCancelGig => 'రద్దు చేయి గిగ్';
 
   @override
   String get gigDetailsReject => 'తిరస్కరించండి';
 
   @override
-  String get gigDetailsStart => 'ప్రారంభించండి';
-
-  @override
   String get gigDetailsHire => 'నియమించండి';
-
-  @override
-  String get gigDetailsMarkAsDone => 'పూర్తయిందిగా గుర్తించండి';
 
   @override
   String get gigHistoryAll => 'అన్నీ';
@@ -1130,7 +1116,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get gigHistoryCompleted => 'పూర్తయింది';
 
   @override
-  String get gigHistoryEmpty => 'ఇంకా gigs లేదు.';
+  String get gigHistoryEmpty => 'ఇంకా గిగ్ లేదు.';
 
   @override
   String get quoteHistoryAll => 'అన్నీ';
@@ -1142,7 +1128,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quoteHistoryPending => 'పెండింగ్‌లో';
 
   @override
-  String get quoteHistoryRejected => 'తిరస్కరించారు';
+  String get quoteHistoryRejected => 'ఎంచుకోబడలేదు';
 
   @override
   String get notificationsTitle => 'నోటిఫికేషన్లు';
@@ -1156,7 +1142,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'ఈ సెట్టింగ్‌లు పుష్ నోటిఫికేషన్‌లను మాత్రమే ప్రభావితం చేస్తాయి. యాప్‌లో హెచ్చరికలు మరియు chat బ్యానర్‌లు ఇప్పటికీ కనిపిస్తాయి.';
+      'ఈ సెట్టింగ్‌లు పుష్ నోటిఫికేషన్‌లను మాత్రమే ప్రభావితం చేస్తాయి. యాప్‌లో హెచ్చరికలు మరియు చాట్ బ్యానర్‌లు ఇప్పటికీ కనిపిస్తాయి.';
 
   @override
   String get notificationsSystemAlerts => 'సిస్టమ్ అలర్ట్లు';
@@ -1165,10 +1151,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notificationsSocialSection => 'సోషల్';
 
   @override
-  String get notificationsNewGigPostings => 'కొత్త అభ్యర్థనలు';
+  String get notificationsNewGigPostings => 'కొత్త గిగ్';
 
   @override
-  String get notificationsQuoteStatusUpdates => 'Quote స్థితి నవీకరణలు';
+  String get notificationsQuoteStatusUpdates => 'క్వోట్ స్థితి నవీకరణలు';
 
   @override
   String get notificationsLikes => 'లైక్స్';
@@ -1233,11 +1219,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get helpSupportContactSupportButton => 'సపోర్ట్‌ను సంప్రదించండి';
 
   @override
-  String get helpSupportFaqQ1 => 'gig ఎలా post చేయాలి?';
+  String get helpSupportFaqQ1 => 'గిగ్ ఎలా పోస్ట్ చేయాలి?';
 
   @override
   String get helpSupportFaqA1 =>
-      'Feed ట్యాబ్‌కి వెళ్లి + బటన్‌ను నొక్కండి, లేదా Gigs విభాగాన్ని తెరిచి \"Post a gig\"ని నొక్కండి. వివరాలు పూరించి ప్రచురించండి.';
+      'Feed ట్యాబ్‌కి వెళ్లి + బటన్‌ను నొక్కండి, లేదా గిగ్ విభాగాన్ని తెరిచి \"పోస్ట్ a గిగ్\"ని నొక్కండి. వివరాలు పూరించి ప్రచురించండి.';
 
   @override
   String get helpSupportFaqQ2 => 'ఏ పేమెంట్ పద్ధతులు సపోర్ట్ చేస్తారు?';
@@ -1258,14 +1244,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get helpSupportFaqA4 =>
-      'అవును. పని ప్రారంభించే ముందు gig లేదా quote details తెరిచి, \"రద్దు చేయి\"ని ఉపయోగించండి. రీఫండ్‌లు మా రద్దు విధానాన్ని అనుసరిస్తాయి.';
+      'అవును. పని ప్రారంభించే ముందు గిగ్ లేదా క్వోట్ details తెరిచి, \"రద్దు చేయి\"ని ఉపయోగించండి. రీఫండ్‌లు మా రద్దు విధానాన్ని అనుసరిస్తాయి.';
 
   @override
   String get reportProblemIssueTitleLabel => 'ఇష్యూ టైటిల్';
 
   @override
   String get reportProblemIssueTitleHint =>
-      'ఉదా. gig వీడియోను అప్‌లోడ్ చేయడం సాధ్యపడలేదు';
+      'ఉదా. గిగ్ వీడియోను అప్‌లోడ్ చేయడం సాధ్యపడలేదు';
 
   @override
   String get reportProblemDescriptionLabel => 'వివరణ';
@@ -1306,25 +1292,25 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reportProblemSubmitButton => 'సబ్మిట్';
 
   @override
-  String get customerReviews => 'కస్టమర్ reviews';
+  String get customerReviews => 'కస్టమర్ రివ్యూ';
 
   @override
   String get gigDetailsAccept => 'అంగీకరించు';
 
   @override
-  String get gigQuoteUnavailable => 'QUOTE (Unavailable)';
+  String get gigQuoteUnavailable => 'క్వోట్ (Unavailable)';
 
   @override
-  String get gigViewQuote => 'VIEW QUOTE';
+  String get gigViewQuote => 'VIEW క్వోట్';
 
   @override
-  String get gigQuoteAction => 'QUOTE';
+  String get gigQuoteAction => 'క్వోట్';
 
   @override
   String get selectedDate => 'ఎంచుకున్న తేదీ';
 
   @override
-  String get myQuotesTitle => 'నా Quotes';
+  String get myQuotesTitle => 'నా క్వోట్';
 
   @override
   String get quotesFilterAll => 'అన్నీ';
@@ -1336,29 +1322,29 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quotesFilterPending => 'పెండింగ్';
 
   @override
-  String get quotesFilterRejected => 'తిరస్కరించబడింది';
+  String get quotesFilterRejected => 'ఎంచుకోబడలేదు';
 
   @override
-  String get quotesNoQuotes => 'ఇంకా quotes లేదు.';
+  String get quotesNoQuotes => 'ఇంకా క్వోట్ లేదు.';
 
   @override
-  String get quotesCancelConfirmTitle => 'దీన్ని Quote రద్దు చేయాలా?';
+  String get quotesCancelConfirmTitle => 'దీన్ని క్వోట్ రద్దు చేయాలా?';
 
   @override
   String get quotesCancelConfirmMessage =>
-      'మీరు దీన్ని ఖచ్చితంగా రద్దు చేయాలనుకుంటున్నారా quote? ఈ చర్య రద్దు చేయబడదు.';
+      'మీరు దీన్ని ఖచ్చితంగా రద్దు చేయాలనుకుంటున్నారా క్వోట్? ఈ చర్య రద్దు చేయబడదు.';
 
   @override
-  String get quotesKeepQuote => 'Quote ఉంచండి';
+  String get quotesKeepQuote => 'క్వోట్ ఉంచండి';
 
   @override
   String get quotesConfirmCancel => 'రద్దును ధృవీకరించండి';
 
   @override
-  String get quotesCancelSuccess => 'Quote విజయవంతంగా రద్దు చేయబడింది';
+  String get quotesCancelSuccess => 'క్వోట్ విజయవంతంగా రద్దు చేయబడింది';
 
   @override
-  String get quotesCancelError => 'Faiరద్దు చేయడానికి దారితీసింది quote';
+  String get quotesCancelError => 'Faiరద్దు చేయడానికి దారితీసింది క్వోట్';
 
   @override
   String get quotesViewDetails => 'Details వీక్షించండి';
@@ -1367,7 +1353,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quotesCancelling => 'రద్దు అవుతోంది...';
 
   @override
-  String get quotesCancelQuote => 'రద్దు చేయి Quote';
+  String get quotesCancelQuote => 'రద్దు చేయి క్వోట్';
 
   @override
   String get quotesStatusPending => 'పెండింగ్';
@@ -1376,7 +1362,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quotesStatusAccepted => 'ఆమోదించబడింది';
 
   @override
-  String get quotesStatusRejected => 'తిరస్కరించబడింది';
+  String get quotesStatusRejected => 'ఎంచుకోబడలేదు';
 
   @override
   String get quotesStatusWithdrawn => 'ఉపసంహరించబడింది';
@@ -1388,10 +1374,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quotesStatusUnknown => 'తెలియదు';
 
   @override
-  String get quoteDetailsYourAmount => 'YOUR QUOTE AMOUNT';
+  String get quoteDetailsYourAmount => 'మీ క్వోట్ మొత్తం';
 
   @override
-  String get quoteDetailsGigDescription => 'GIG DESCRIPTION';
+  String get quoteDetailsGigDescription => 'గిగ్ వివరణ';
 
   @override
   String quoteDetailsSubmittedAt(String time) {
@@ -1399,77 +1385,79 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get quoteDetailsEmployer => 'యజమాని';
-
-  @override
   String get quoteDetailsRejectedMessage =>
-      'ఈ quote ఎంచుకోబడలేదు. ఇతర gigsని అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.';
+      'ఈ క్వోట్ ఎంచుకోబడలేదు. ఇతర gigsని అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.';
 
   @override
-  String get quoteDetailsChatWithClient => 'క్లయింట్‌తో Chat';
+  String get quoteDetailsChatWithClient => 'క్లయింట్‌తో చాట్';
 
   @override
-  String get gigDetailTitle => 'Gig';
+  String get gigDetailTitle => 'గిగ్';
 
   @override
-  String get quotesSectionTitle => 'Quotes';
+  String get quotesSectionTitle => 'క్వోట్';
 
   @override
-  String get couldNotLoadQuotes => 'quotes లోడ్ చేయడం సాధ్యపడలేదు';
+  String get couldNotLoadQuotes => 'క్వోట్ లోడ్ చేయడం సాధ్యపడలేదు';
 
   @override
-  String get quoteAcceptedMessage => 'Quote ఆమోదించబడింది';
+  String get quoteAcceptedMessage =>
+      'క్వోట్ షార్ట్‌లిస్ట్ అయింది. చాట్‌లో వివరాలు ఖరారు చేయండి.';
 
   @override
-  String get quoteRejectedMessage => 'Quote తిరస్కరించబడింది';
+  String get quoteRejectedMessage => 'క్వోట్ ఎంచుకోబడలేదు';
 
   @override
-  String get failedToAcceptQuote => 'Fai ఆమోదించడానికి దారితీసింది quote';
+  String get failedToAcceptQuote => 'Fai ఆమోదించడానికి దారితీసింది క్వోట్';
 
   @override
-  String get failedToRejectQuote => 'Faiతిరస్కరణకు దారితీసింది quote';
+  String get failedToRejectQuote => 'క్వోట్ నవీకరించలేకపోయాం';
 
   @override
-  String get hiredSuccessMessage => 'నియామకం! మీరు సంభాషణలో chat చేయవచ్చు.';
+  String get hiredSuccessMessage => 'నియామకం! మీరు సంభాషణలో చాట్ చేయవచ్చు.';
 
   @override
   String get failedToHire => 'Fai అద్దెకు తీసుకున్నారు';
 
   @override
-  String get quoterLabel => 'Quoter';
+  String get quoterLabel => 'ప్రో';
 
   @override
-  String get chatAction => 'Chat';
+  String get chatAction => 'చాట్';
 
   @override
-  String get gigNotFound => 'Gig కనుగొనబడలేదు';
+  String get gigNotFound => 'గిగ్ కనుగొనబడలేదు';
 
   @override
   String gigQuoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count quotes',
-      one: '1 quote',
+      other: '$count క్వోట్',
+      one: '1 క్వోట్',
     );
     return '$_temp0';
   }
 
   @override
   String get gigPostedByYou =>
-      'మీరు post దీన్ని gig చేసారు. gig detail నుండి quotesని వీక్షించండి.';
+      'మీరు పోస్ట్ దీన్ని గిగ్ చేసారు. గిగ్ detail నుండి quotesని వీక్షించండి.';
 
   @override
-  String get gigQuotedingClosed => 'దీని కోసం Quoteding మూసివేయబడింది gig.';
+  String get gigQuotedingClosed => 'దీని కోసం క్వోటింగ్ మూసివేయబడింది గిగ్.';
+
+  @override
+  String get quoteAlreadyPlacedNotice =>
+      'మీరు ఇప్పటికే ఈ గిగ్‌కు ఒక క్వోట్ ఇచ్చారు.';
 
   @override
   String quotesLeftToday(int count) {
-    return 'ఈరోజు Quotes మిగిలి ఉంది: $count';
+    return 'ఈరోజు క్వోట్ మిగిలి ఉంది: $count';
   }
 
   @override
   String get noQuotesLeftToday =>
-      'ఈరోజు మీకు quotes ఏదీ లేదు. రేపు again ప్రయత్నించండి.';
+      'ఈరోజు మీకు క్వోట్ ఏదీ లేదు. రేపు again ప్రయత్నించండి.';
 
   @override
   String get quoteAmountLabel => 'మొత్తం (INR)';
@@ -1478,7 +1466,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get quotePitchLabel => 'పిచ్ (ఐచ్ఛికం)';
 
   @override
-  String get submitQuoteAction => 'quote సమర్పించండి';
+  String get submitQuoteAction => 'క్వోట్ సమర్పించండి';
 
   @override
   String get enterValidAmount => 'చెల్లుబాటు అయ్యే మొత్తాన్ని నమోదు చేయండి';
@@ -1487,17 +1475,17 @@ class AppLocalizationsTe extends AppLocalizations {
   String get pitchTooLong => 'పిచ్ చాలా పొడవుగా ఉంది';
 
   @override
-  String get quoteQueuedOffline => 'ఆన్‌లైన్‌లో ఉన్నప్పుడు Quote ఉంచబడుతుంది';
+  String get quoteQueuedOffline => 'ఆన్‌లైన్‌లో ఉన్నప్పుడు క్వోట్ ఉంచబడుతుంది';
 
   @override
-  String get quotePlacedSuccess => 'Quote విజయవంతంగా ఉంచబడింది';
+  String get quotePlacedSuccess => 'క్వోట్ విజయవంతంగా ఉంచబడింది';
 
   @override
   String get quoteSourceUnavailable =>
-      'మూల వీడియో unavailable. ఈ gig ఇకపై quotesని ఆమోదించదు.';
+      'మూల వీడియో unavailable. ఈ గిగ్ ఇకపై quotesని ఆమోదించదు.';
 
   @override
-  String get quotePlaceError => 'Faiస్థానానికి quote దారితీసింది';
+  String get quotePlaceError => 'Faiస్థానానికి క్వోట్ దారితీసింది';
 
   @override
   String get quotesQuotaUnavailable => 'కోటా unavailable';
@@ -1526,15 +1514,15 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get gigLabel => 'Gig';
+  String get gigLabel => 'గిగ్';
 
   @override
   String quoteCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count quotes',
-      one: '1 quote',
+      other: '$count క్వోట్',
+      one: '1 క్వోట్',
     );
     return '$_temp0';
   }
@@ -1554,7 +1542,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get lessLabel => 'తక్కువ';
 
   @override
-  String get editPostLabel => 'సవరించు Post';
+  String get editPostLabel => 'సవరించు పోస్ట్';
 
   @override
   String get deletePostLabel => 'తొలగించు';
@@ -1567,13 +1555,13 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీరు ఖచ్చితంగా ఈ వీడియోను తొలగించాలనుకుంటున్నారా? ఈ చర్యను వెనక్కి తీసుకోలేము.';
 
   @override
-  String get notInterestedInPost => 'దీనిపై ఆసక్తి లేదు post';
+  String get notInterestedInPost => 'దీనిపై ఆసక్తి లేదు పోస్ట్';
 
   @override
   String get reportLabel => 'నివేదించు';
 
   @override
-  String get interestedInPost => 'దీని పట్ల ఆసక్తి ఉంది post';
+  String get interestedInPost => 'దీని పట్ల ఆసక్తి ఉంది పోస్ట్';
 
   @override
   String get notInterestedInVideo => 'నాకు ఈ వీడియోపై ఆసక్తి లేదు';
@@ -1732,7 +1720,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertsFilterAll => 'అన్నీ';
 
   @override
-  String get alertsFilterQuotes => 'Quotes';
+  String get alertsFilterQuotes => 'క్వోట్';
 
   @override
   String get alertsFilterLikes => 'ఇష్టాలు';
@@ -1771,7 +1759,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertTitleAlert => 'హెచ్చరిక';
 
   @override
-  String get alertTitleQuoteAlert => 'Quote హెచ్చరిక';
+  String get alertTitleQuoteAlert => 'క్వోట్ హెచ్చరిక';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'మీకు కొత్త అనుచరుడు ఉన్నారు.';
@@ -1804,13 +1792,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertQuoteSubtitleFallback => 'ఒకరు quoteని పంపారు.';
 
   @override
-  String get alertQuoteOutcomeAccepted => 'మీ quote ఆమోదించబడింది.';
+  String get alertQuoteOutcomeAccepted => 'మీ క్వోట్ ఆమోదించబడింది.';
 
   @override
-  String get alertQuoteOutcomeRejected => 'మీ quote ఎంచుకోబడలేదు.';
+  String get alertQuoteOutcomeRejected => 'మీ క్వోట్ ఎంచుకోబడలేదు.';
 
   @override
-  String get alertQuoteQuotaRefunded => 'మీ quote కోటా రీఫండ్ చేయబడింది.';
+  String get alertQuoteQuotaRefunded => 'మీ క్వోట్ కోటా రీఫండ్ చేయబడింది.';
 
   @override
   String get alertSectionToday => 'ఈ రోజు';
@@ -1869,9 +1857,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertQuoteAccepted => 'అంగీకరించబడింది';
 
   @override
-  String get alertQuoteDenied => 'తిరస్కరించబడింది';
-
-  @override
   String get alertQuoteCompleted => 'పూర్తయింది';
 
   @override
@@ -1881,7 +1866,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertActionDeny => 'తిరస్కరించు';
 
   @override
-  String get alertActionChat => 'Chat';
+  String get alertActionChat => 'చాట్';
 
   @override
   String get alertActionOpen => 'తెరువు';
@@ -1905,7 +1890,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get viewQuoteTitle => 'Quoteని వీక్షించండి';
 
   @override
-  String get viewQuoteQuotedPrice => 'Quoted ధర';
+  String get viewQuoteQuotedPrice => 'క్వోట్ చేసిన ధర';
 
   @override
   String get viewQuoteWithdrawn => 'వెనక్కి తీసుకున్నారు';
@@ -1914,7 +1899,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get chatUnknownUser => 'తెలియని వ్యక్తి';
 
   @override
-  String get chatPeerUnknown => 'Chat';
+  String get chatPeerUnknown => 'చాట్';
 
   @override
   String get chatPeerLoadFailed => 'profile లోడ్ చేయడం సాధ్యపడలేదు';
@@ -1929,7 +1914,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get searchGigsPeopleOrServices =>
-      'gigs, వ్యక్తులు లేదా సేవలను శోధించండి...';
+      'గిగ్, వ్యక్తులు లేదా సేవలను శోధించండి...';
 
   @override
   String get searchHintShort => 'వెతకండి';
@@ -1993,7 +1978,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get locationPermissionNeededMessage =>
-      'సమీపంలోని ఆన్-సైట్ gigs మరియు మెరుగైన స్థానిక సూచనలను అన్‌లాక్ చేయడానికి స్థాన ప్రాప్యతను ఆన్ చేయండి.';
+      'సమీపంలోని ఆన్-సైట్ గిగ్ మరియు మెరుగైన స్థానిక సూచనలను అన్‌లాక్ చేయడానికి స్థాన ప్రాప్యతను ఆన్ చేయండి.';
 
   @override
   String get locationServiceOffTitle => 'స్థాన సేవలను ఆన్ చేయండి';
@@ -2009,7 +1994,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String postsCountLabel(String count) {
-    return '$count posts';
+    return '$count పోస్ట్';
   }
 
   @override
@@ -2039,7 +2024,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'ViHi మీకు ముఖ్యమైన messages, quotes మరియు కార్యాచరణ గురించి మీకు తెలియజేయడానికి నోటిఫికేషన్‌లను ఉపయోగిస్తుంది.';
+      'ViHi మీకు ముఖ్యమైన messages, క్వోట్ మరియు కార్యాచరణ గురించి మీకు తెలియజేయడానికి నోటిఫికేషన్‌లను ఉపయోగిస్తుంది.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -2114,24 +2099,24 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get createPostInProgressMessage =>
-      'దయచేసి ప్రస్తుత post పూర్తి చేయడానికి wait.';
+      'దయచేసి ప్రస్తుత పోస్ట్ పూర్తి చేయడానికి wait.';
 
   @override
-  String get createPostDialogTitle => 'మీరు ఏమి చేయాలనుకుంటున్నారు\npost?';
+  String get createPostDialogTitle => 'మీరు ఏమి చేయాలనుకుంటున్నారు\nపోస్ట్?';
 
   @override
   String get createPostNormalOptionTitle => 'వీడియోను షేర్ చేయండి';
 
   @override
   String get createPostNormalOptionSubtitle =>
-      'అప్‌డేట్, పని నమూనా, చిట్కా లేదా సాధారణ వీడియోను post చేయండి.';
+      'అప్‌డేట్, పని నమూనా, చిట్కా లేదా సాధారణ వీడియోను పోస్ట్ చేయండి.';
 
   @override
-  String get createPostGigOptionTitle => 'task post చేయండి';
+  String get createPostGigOptionTitle => 'గిగ్ పోస్ట్ చేయండి';
 
   @override
   String get createPostGigOptionSubtitle =>
-      'మీకు చేయించుకోవాల్సిన పనిని చూపించండి, దగ్గర్లోని pros ఆఫర్లు పంపగలరు.';
+      'మీకు చేయించుకోవాల్సిన పనిని చూపించండి, దగ్గర్లోని ప్రో క్వోట్ పంపగలరు.';
 
   @override
   String get alertGenericLikedYourVideo => 'మీ వీడియోను ఇష్టపడ్డారు';
@@ -2181,7 +2166,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get chatAlsoReportMessage =>
-      'నివేదికను పంపండి, తద్వారా మా బృందం ఈ ఖాతాను review చేయగలదు.';
+      'నివేదికను పంపండి, తద్వారా మా బృందం ఈ ఖాతాను రివ్యూ చేయగలదు.';
 
   @override
   String chatAlsoBlockLabel(String username) {
@@ -2197,7 +2182,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get chatBlockRestrictedByWorkflow =>
-      'మీ మధ్య యాక్టివ్ హైర్డ్ gig ఉన్నప్పుడు మీరు ఈ వినియోగదారుని బ్లాక్ చేయలేరు.';
+      'మీ మధ్య యాక్టివ్ హైర్డ్ గిగ్ ఉన్నప్పుడు మీరు ఈ వినియోగదారుని బ్లాక్ చేయలేరు.';
 
   @override
   String get seeOriginal => 'అసలు చూడండి';
@@ -2287,7 +2272,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get identityAadhaarLaterSubtitle =>
-      'మీరు పూర్తయిన తర్వాత సురక్షితంగా DigiLocker తనిఖీ చేయండి-gig మైలురాయి.';
+      'మీరు పూర్తయిన తర్వాత సురక్షితంగా DigiLocker తనిఖీ చేయండి-గిగ్ మైలురాయి.';
 
   @override
   String get identityVerifyAadhaar => 'Aadhaarని ధృవీకరించండి';
@@ -2312,7 +2297,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get identityOverviewSelfieMessage =>
-      'మీరు ఇప్పుడు quotesని ఉంచవచ్చు. మీరు పూర్తి చేసిన తర్వాత Aadhaar ధృవీకరణ అవసరం-gig మైలురాయి.';
+      'మీరు ఇప్పుడు quotesని ఉంచవచ్చు. మీరు పూర్తి చేసిన తర్వాత Aadhaar ధృవీకరణ అవసరం-గిగ్ మైలురాయి.';
 
   @override
   String get identityOverviewRequiredMessage =>
@@ -2331,7 +2316,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get identityOverviewAadhaarFailedMessage =>
-      'quoting కొనసాగించడానికి Aadhaar ధృవీకరణ again ప్రయత్నించండి.';
+      'క్వోటింగ్ కొనసాగించడానికి Aadhaar ధృవీకరణ again ప్రయత్నించండి.';
 
   @override
   String get identityOverviewAadhaarRequiredTitle => 'Aadhaar ధృవీకరణ అవసరం';
@@ -2403,7 +2388,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar ఇప్పుడు అవసరం';
 
   @override
-  String get identityAadhaarMilestoneNoGigs => 'ఇంకా gigs ఏదీ పూర్తి కాలేదు';
+  String get identityAadhaarMilestoneNoGigs => 'ఇంకా గిగ్ ఏదీ పూర్తి కాలేదు';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -2416,20 +2401,20 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get identityAadhaarMilestoneRequiredDescription =>
-      'కొనసాగించడానికి Aadhaarని ధృవీకరించండి quoting.';
+      'కొనసాగించడానికి Aadhaarని ధృవీకరించండి క్వోటింగ్.';
 
   @override
   String get identityAadhaarMilestoneOneRemaining =>
-      'Aadhaar కంటే ముందు మరో 1 పూర్తి gig అవసరం.';
+      'Aadhaar కంటే ముందు మరో 1 పూర్తి గిగ్ అవసరం.';
 
   @override
   String identityAadhaarMilestoneDescription(int count) {
-    return '$count gigs పూర్తయిన తర్వాత, quotingని ఉంచడానికి Aadhaar ధృవీకరణ అవసరం.';
+    return '$count గిగ్ పూర్తయిన తర్వాత, quotingని ఉంచడానికి Aadhaar ధృవీకరణ అవసరం.';
   }
 
   @override
   String get selfieHeroSubtitle =>
-      'ఒక చిన్న సెల్ఫీ వీడియో quoting వ్యక్తి నిజమని నిర్ధారిస్తుంది.';
+      'ఒక చిన్న సెల్ఫీ వీడియో క్వోటింగ్ వ్యక్తి నిజమని నిర్ధారిస్తుంది.';
 
   @override
   String get selfieStageCheckingVideo => 'వీడియోను తనిఖీ చేస్తోంది';
@@ -2448,7 +2433,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get selfieStageCheckingFace => 'ముఖాన్ని తనిఖీ చేస్తోంది';
 
   @override
-  String get selfieStageRequiredBeforeQuoting => 'quoting ముందు అవసరం';
+  String get selfieStageRequiredBeforeQuoting => 'క్వోటింగ్ ముందు అవసరం';
 
   @override
   String get selfiePreparingTitle => 'ధృవీకరణను సిద్ధం చేస్తోంది';
@@ -2626,7 +2611,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get selfiePreviewHelper =>
-      'Review సర్వర్ అప్‌లోడ్ ప్రారంభించబడటానికి ముందు రికార్డ్ చేయబడిన క్లిప్ మరియు టెలిమెట్రీ.';
+      'రివ్యూ సర్వర్ అప్‌లోడ్ ప్రారంభించబడటానికి ముందు రికార్డ్ చేయబడిన క్లిప్ మరియు టెలిమెట్రీ.';
 
   @override
   String get selfiePreviewLocalOnly =>
@@ -2655,7 +2640,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get governmentIdHeroSubtitle =>
-      'ప్రభుత్వ ID ధృవీకరణ అన్‌లాక్‌లు gigs పూర్తయిన తర్వాత quoting కొనసాగాయి.';
+      'ప్రభుత్వ ID ధృవీకరణ అన్‌లాక్‌లు గిగ్ పూర్తయిన తర్వాత క్వోటింగ్ కొనసాగాయి.';
 
   @override
   String get aadhaarStartingTitle => 'ధృవీకరణను ప్రారంభిస్తోంది';
@@ -2757,7 +2742,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get quoteAadhaarVerificationRequiredMessage =>
-      'quoting again కంటే ముందు DigiLocker నుండి Aadhaar ధృవీకరణను పూర్తి చేయండి.';
+      'క్వోటింగ్ again కంటే ముందు DigiLocker నుండి Aadhaar ధృవీకరణను పూర్తి చేయండి.';
 
   @override
   String get quoteSelfieVerificationRequiredMessage =>
@@ -2765,7 +2750,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get quoteSelfieVerificationPanelMessage =>
-      'quotes ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.';
+      'క్వోట్ ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.';
 
   @override
   String get identityCouldNotLoadVerificationStatus =>
@@ -2809,10 +2794,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get selfiePreviewLocalCheck => 'స్థానిక తనిఖీ';
 
   @override
-  String get selfieCaptureModeParallel => 'ప్రత్యక్ష తనిఖీ + సర్వర్ review';
+  String get selfieCaptureModeParallel => 'ప్రత్యక్ష తనిఖీ + సర్వర్ రివ్యూ';
 
   @override
-  String get selfieCaptureModeBackendOnly => 'సర్వర్ review';
+  String get selfieCaptureModeBackendOnly => 'సర్వర్ రివ్యూ';
 
   @override
   String get selfieCaptureModeUnsupported => 'మద్దతు లేదు';
@@ -2852,31 +2837,31 @@ class AppLocalizationsTe extends AppLocalizations {
   String get requested => 'అభ్యర్థించారు';
 
   @override
-  String get profileReviewsTitle => 'Reviews';
+  String get profileReviewsTitle => 'రివ్యూ';
 
   @override
   String get profileReviewsLoadError =>
       'ప్రస్తుతం reviewsని లోడ్ చేయడం సాధ్యపడలేదు.';
 
   @override
-  String get profileNoReviewsTitle => 'ఇంకా reviews లేదు';
+  String get profileNoReviewsTitle => 'ఇంకా రివ్యూ లేదు';
 
   @override
   String get profileNoReviewsSubtitle =>
-      'పూర్తయిన gig reviews ఇక్కడ కనిపిస్తుంది.';
+      'పూర్తయిన గిగ్ రివ్యూ ఇక్కడ కనిపిస్తుంది.';
 
   @override
   String get reviewFallbackMedia =>
       'భాగస్వామ్యం చేయబడిన ఫోటో/వీడియో feedతిరిగి.';
 
   @override
-  String get reviewFallbackRatingOnly => 'ఒక rating వదిలి.';
+  String get reviewFallbackRatingOnly => 'ఒక రేటింగ్ వదిలి.';
 
   @override
   String get reviewDeleteTitle => 'reviewని తొలగించాలా?';
 
   @override
-  String get reviewDeletedMessage => 'Review తొలగించబడింది';
+  String get reviewDeletedMessage => 'రివ్యూ తొలగించబడింది';
 
   @override
   String get reviewsLoadError => 'reviewsని లోడ్ చేయడం సాధ్యపడలేదు.';
@@ -2900,7 +2885,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get reviewSubmitFailed => 'Fai సమర్పించడానికి దారితీసింది review';
+  String get reviewSubmitFailed => 'Fai సమర్పించడానికి దారితీసింది రివ్యూ';
 
   @override
   String get reviewRateExperienceTitle => 'మీ అనుభవాన్ని రేట్ చేయండి';
@@ -2915,28 +2900,28 @@ class AppLocalizationsTe extends AppLocalizations {
   String get reviewExperiencePrompt => 'HOW WAS THE EXPERIENCE?';
 
   @override
-  String get reviewSelectRatingSemantic => 'review rating ఎంచుకోండి';
+  String get reviewSelectRatingSemantic => 'రివ్యూ రేటింగ్ ఎంచుకోండి';
 
   @override
-  String get reviewWriteHint => 'review (ఐచ్ఛికం) వ్రాయండి...';
+  String get reviewWriteHint => 'రివ్యూ (ఐచ్ఛికం) వ్రాయండి...';
 
   @override
   String get reviewAddPhotosVideos => 'ఫోటోలు / వీడియోలను జోడించండి';
 
   @override
-  String get reviewSubmitAction => 'review సమర్పించండి';
+  String get reviewSubmitAction => 'రివ్యూ సమర్పించండి';
 
   @override
   String get reviewUpdateAction => 'reviewని నవీకరించండి';
 
   @override
-  String get reviewEditAction => 'సవరించు review';
+  String get reviewEditAction => 'సవరించు రివ్యూ';
 
   @override
   String get reviewDeleteAction => 'reviewని తొలగించండి';
 
   @override
-  String get reviewReportAction => 'నివేదించు review';
+  String get reviewReportAction => 'నివేదించు రివ్యూ';
 
   @override
   String get reviewEditedLabel => 'సవరించబడింది';
@@ -3035,7 +3020,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get deleteAccountAction => 'ఖాతాను తొలగించండి';
 
   @override
-  String get postDeletedMessage => 'Post తొలగించబడింది';
+  String get postDeletedMessage => 'పోస్ట్ తొలగించబడింది';
 
   @override
   String deleteFailedWithError(String error) {
@@ -3053,7 +3038,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get viewQuoteAction => 'Quoteని వీక్షించండి';
 
   @override
-  String get quoteActionsTooltip => 'Quote చర్యలు';
+  String get quoteActionsTooltip => 'క్వోట్ చర్యలు';
 
   @override
   String get chooseCoverTitle => 'కవర్ ఎంచుకోండి';
@@ -3069,7 +3054,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'వాయిస్ రికార్డింగ్ ఫీచర్ త్వరలో వస్తుంది!';
 
   @override
-  String get gigCurrencyUnavailable => 'Gig కరెన్సీ ఇంకా available కాదు.';
+  String get gigCurrencyUnavailable => 'గిగ్ కరెన్సీ ఇంకా available కాదు.';
 
   @override
   String get pleaseAddDescription => 'దయచేసి వివరణను జోడించండి';
@@ -3080,7 +3065,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get postUpdatedMessage => 'Post విజయవంతంగా నవీకరించబడింది';
+  String get postUpdatedMessage => 'పోస్ట్ విజయవంతంగా నవీకరించబడింది';
 
   @override
   String get exportingVideoPleaseWait =>
@@ -3088,7 +3073,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get aiAnalysisRequiredBeforePosting =>
-      'ఈ వీడియోని post చేయడానికి ముందు AI విశ్లేషణ అవసరం.';
+      'ఈ వీడియోని పోస్ట్ చేయడానికి ముందు AI విశ్లేషణ అవసరం.';
 
   @override
   String get preparingCoverTryAgain =>
@@ -3180,7 +3165,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get aiGigSubtitleAnalysing =>
-      'మేము వివరాలను పరిశీలిస్తున్నాము కాబట్టి మీ gig వివరించడం సులభం.';
+      'మేము వివరాలను పరిశీలిస్తున్నాము కాబట్టి మీ గిగ్ వివరించడం సులభం.';
 
   @override
   String get aiGigOverlayUnderstanding => 'మీ విధిని అర్థం చేసుకోవడం...';
@@ -3190,7 +3175,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get aiGigOverlayPreparingDraft =>
-      'స్పష్టమైన gig డ్రాఫ్ట్‌ని సిద్ధం చేస్తోంది...';
+      'స్పష్టమైన గిగ్ డ్రాఫ్ట్‌ని సిద్ధం చేస్తోంది...';
 
   @override
   String get aiGigOverlayCheckingContext =>
@@ -3230,7 +3215,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get aiPostOverlayPickingTags => 'ఉపయోగకరమైన ట్యాగ్‌లను ఎంచుకోవడం...';
 
   @override
-  String get aiPostTipTitle => 'చిట్కా: మెరుగైన సందర్భం, మెరుగైన post.';
+  String get aiPostTipTitle => 'చిట్కా: మెరుగైన సందర్భం, మెరుగైన పోస్ట్.';
 
   @override
   String get aiPostTipBody =>
@@ -3282,7 +3267,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get aiPreparingPostSuggestions =>
-      'AI ఈ post కోసం సూచనలను సిద్ధం చేస్తోంది.';
+      'AI ఈ పోస్ట్ కోసం సూచనలను సిద్ధం చేస్తోంది.';
 
   @override
   String get aiAnalysed => 'AI విశ్లేషించబడింది';
@@ -3299,11 +3284,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get chooseUrgency => 'అత్యవసరాన్ని ఎంచుకోండి';
 
   @override
-  String get postAction => 'Post';
+  String get postAction => 'పోస్ట్';
 
   @override
   String publicPostsCount(int count) {
-    return '$count పబ్లిక్ posts';
+    return '$count పబ్లిక్ పోస్ట్';
   }
 
   @override
@@ -3385,7 +3370,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get apply => 'దరఖాస్తు చేసుకోండి';
 
   @override
-  String get gigOfferReceivedTitle => 'Gig ఆఫర్ స్వీకరించబడింది';
+  String get gigOfferReceivedTitle => 'గిగ్ ఆఫర్ స్వీకరించబడింది';
 
   @override
   String get cancelGigReasonHint =>
@@ -3440,7 +3425,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get noGigContextForRating =>
-      'rating కోసం gig సందర్భం ఏదీ కనుగొనబడలేదు';
+      'రేటింగ్ కోసం గిగ్ సందర్భం ఏదీ కనుగొనబడలేదు';
 
   @override
   String get confirmed => 'నిర్ధారించబడింది!';
@@ -3457,7 +3442,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String failedToPostCommentWithError(String error) {
-    return 'Fai post వ్యాఖ్యకు దారితీసింది: $error';
+    return 'Fai పోస్ట్ వ్యాఖ్యకు దారితీసింది: $error';
   }
 
   @override
@@ -3493,11 +3478,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get addHashtagsLabel => 'హ్యాష్‌ట్యాగ్‌లను జోడించండి';
 
   @override
-  String get allReviews => 'అన్ని reviews';
+  String get allReviews => 'అన్ని రివ్యూ';
 
   @override
   String get deleteAccountCleanupBody =>
-      'మీ profile, posts, reviews, messages మరియు సేవ్ చేయబడిన కార్యాచరణ గ్రేస్ పీరియడ్ తర్వాత తీసివేయబడతాయి.';
+      'మీ profile, పోస్ట్, రివ్యూ, messages మరియు సేవ్ చేయబడిన కార్యాచరణ గ్రేస్ పీరియడ్ తర్వాత తీసివేయబడతాయి.';
 
   @override
   String get deleteAccountCleanupTitle => 'ఏమి తొలగించబడుతుంది';
@@ -3547,7 +3532,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'అభ్యర్థనను సవరించండి';
+  String get editGigPost => 'గిగ్ సవరించండి';
 
   @override
   String get estimatedDurationLabel => 'అంచనా వ్యవధి';
@@ -3556,11 +3541,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get generatedWithAi => 'AIతో రూపొందించబడింది';
 
   @override
-  String get gigCurrencyCodeInvalid => 'ఈ gig కోసం కరెన్సీని ఎంచుకోండి.';
+  String get gigCurrencyCodeInvalid => 'ఈ గిగ్ కోసం కరెన్సీని ఎంచుకోండి.';
 
   @override
   String get gigEstimatedAmountInvalid =>
-      'ఈ gig కోసం చెల్లుబాటు అయ్యే అంచనా మొత్తాన్ని నమోదు చేయండి.';
+      'ఈ గిగ్ కోసం చెల్లుబాటు అయ్యే అంచనా మొత్తాన్ని నమోదు చేయండి.';
 
   @override
   String gigEstimatedDurationMaxLengthError(int maxLength) {
@@ -3568,18 +3553,18 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get gigTitleLabel => 'GIG శీర్షిక';
+  String get gigTitleLabel => 'గిగ్ శీర్షిక';
 
   @override
   String gigTitleMaxLengthError(int maxLength) {
-    return 'gig శీర్షిక తప్పనిసరిగా $maxLength అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.';
+    return 'గిగ్ శీర్షిక తప్పనిసరిగా $maxLength అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.';
   }
 
   @override
-  String get gigTypeLabel => 'gig రకం';
+  String get gigTypeLabel => 'గిగ్ రకం';
 
   @override
-  String get gigTypeRequired => 'gig రకాన్ని ఎంచుకోండి.';
+  String get gigTypeRequired => 'గిగ్ రకాన్ని ఎంచుకోండి.';
 
   @override
   String hashtagMaxCountError(int maxCount) {
@@ -3598,7 +3583,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get hybrid => 'హైబ్రిడ్';
 
   @override
-  String get newGigPost => 'కొత్త అభ్యర్థన';
+  String get newGigPost => 'కొత్త గిగ్';
 
   @override
   String get onsite => 'ఆన్-సైట్';
@@ -3617,25 +3602,25 @@ class AppLocalizationsTe extends AppLocalizations {
   String get phoneEnterMobileNumber => 'మీ మొబైల్ నంబర్‌ను నమోదు చేయండి';
 
   @override
-  String get pleaseAddGigTitle => 'దయచేసి gig శీర్షికను జోడించండి.';
+  String get pleaseAddGigTitle => 'దయచేసి గిగ్ శీర్షికను జోడించండి.';
 
   @override
   String postDurationOverLimit(String duration) {
-    return 'ఈ post వ్యవధి పరిమితి కంటే $duration.';
+    return 'ఈ పోస్ట్ వ్యవధి పరిమితి కంటే $duration.';
   }
 
   @override
   String get profileNoGigsDoneSubtitle => 'పూర్తయిన పని ఇక్కడ కనిపిస్తుంది.';
 
   @override
-  String get profileNoGigsDoneTitle => 'gigs ఇంకా పూర్తి కాలేదు';
+  String get profileNoGigsDoneTitle => 'గిగ్ ఇంకా పూర్తి కాలేదు';
 
   @override
   String get profileNoGigsPostedSubtitle =>
-      'ప్రచురించిన అభ్యర్థనలు ఇక్కడ కనిపిస్తాయి.';
+      'మీరు పోస్ట్ చేసిన గిగ్ ఇక్కడ కనిపిస్తాయి.';
 
   @override
-  String get profileNoGigsPostedTitle => 'ఇంకా అభ్యర్థనలు లేవు';
+  String get profileNoGigsPostedTitle => 'ఇంకా గిగ్ పోస్ట్ లేదు';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3646,14 +3631,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileNoVideosSubtitle =>
-      'ఈ profile నుండి posts ఇక్కడ కనిపిస్తాయి.';
+      'ఈ profile నుండి పోస్ట్ ఇక్కడ కనిపిస్తాయి.';
 
   @override
   String get profileNoVideosTitle => 'ఇంకా వీడియోలు లేవు';
 
   @override
   String get ratingSummaryLoadError =>
-      'rating సారాంశాన్ని లోడ్ చేయడం సాధ్యపడలేదు.';
+      'రేటింగ్ సారాంశాన్ని లోడ్ చేయడం సాధ్యపడలేదు.';
 
   @override
   String get recordOwnNarration => 'మీ స్వంత కథనాన్ని రికార్డ్ చేయండి';
@@ -3666,7 +3651,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'reviewని తొలగించడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
-  String get reviewDeleteMessage => 'ఈ review శాశ్వతంగా తొలగించబడుతుంది.';
+  String get reviewDeleteMessage => 'ఈ రివ్యూ శాశ్వతంగా తొలగించబడుతుంది.';
 
   @override
   String get signOut => 'సైన్ అవుట్ చేయండి';
@@ -3675,10 +3660,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get signingOut => 'సైన్ అవుట్ చేస్తోంది...';
 
   @override
-  String get thisPost => 'ఈ post';
+  String get thisPost => 'ఈ పోస్ట్';
 
   @override
-  String get thisPostUpdate => 'ఈ post నవీకరణ';
+  String get thisPostUpdate => 'ఈ పోస్ట్ నవీకరణ';
 
   @override
   String usingLocation(String label) {
@@ -3734,12 +3719,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String bestQuoteAmount(String amount) {
-    return 'ఉత్తమ quote: $amount';
+    return 'ఉత్తమ క్వోట్: $amount';
   }
 
   @override
   String completedGigsCount(int count) {
-    return '$count gigs పూర్తయింది';
+    return '$count గిగ్ పూర్తయింది';
   }
 
   @override
@@ -3755,14 +3740,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get cancelGigQuestion => 'మీరు ఈ gigని ఎందుకు రద్దు చేస్తున్నారు?';
 
   @override
-  String get keepGig => 'gig ఉంచండి';
+  String get keepGig => 'గిగ్ ఉంచండి';
 
   @override
   String get cancelGigOtherReason => 'ఇతర కారణం';
 
   @override
   String get cancelGigReasonResolved =>
-      'సమస్య పరిష్కరించబడింది / gig ఇక అవసరం లేదు';
+      'సమస్య పరిష్కరించబడింది / గిగ్ ఇక అవసరం లేదు';
 
   @override
   String get cancelGigReasonProviderElsewhere =>
@@ -3787,7 +3772,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String gigOfferReceivedMessage(String gigTitle, String budget) {
-    return 'మీరు \"$gigTitle\" కోసం gig ఆఫర్‌ను స్వీకరించారు.\nబడ్జెట్: $budget\n\nమీరు ఈ ఆఫర్‌ని అంగీకరించాలనుకుంటున్నారా?';
+    return 'మీరు \"$gigTitle\" కోసం గిగ్ ఆఫర్‌ను స్వీకరించారు.\nబడ్జెట్: $budget\n\nమీరు ఈ ఆఫర్‌ని అంగీకరించాలనుకుంటున్నారా?';
   }
 
   @override
@@ -3877,7 +3862,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get messageSendFailed => 'Message పంపడంలో విఫలమైంది';
 
   @override
-  String get gigContextUnavailable => 'gig సందర్భం అందుబాటులో లేదు';
+  String get gigContextUnavailable => 'గిగ్ సందర్భం అందుబాటులో లేదు';
 
   @override
   String get startConversation => 'సంభాషణను ప్రారంభించండి';
@@ -3891,7 +3876,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get quickChatTitle => 'త్వరిత chat';
+  String get quickChatTitle => 'త్వరిత చాట్';
 
   @override
   String get quickChatReachedLocation => 'నేను స్థానానికి చేరుకున్నాను';
@@ -3920,10 +3905,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get scheduleTiming => 'షెడ్యూల్ టైమింగ్';
 
   @override
-  String get gigInProgress => 'gig ప్రోగ్రెస్‌లో ఉంది';
+  String get gigInProgress => 'గిగ్ ప్రోగ్రెస్‌లో ఉంది';
 
   @override
-  String get gigStartPending => 'gig ప్రారంభం పెండింగ్‌లో ఉంది';
+  String get gigStartPending => 'గిగ్ ప్రారంభం పెండింగ్‌లో ఉంది';
 
   @override
   String get chatBannerDetailsUnavailable => 'వివరాలు అందుబాటులో లేవు';
@@ -3933,7 +3918,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get connectionRequestMessage =>
-      'మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లోని ఏ యాక్టివ్ gig ద్వారా కనెక్ట్ కాలేదు.';
+      'మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లోని ఏ యాక్టివ్ గిగ్ ద్వారా కనెక్ట్ కాలేదు.';
 
   @override
   String get allow => 'అనుమతించు';
@@ -3952,7 +3937,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get scheduleDialogSubtitle =>
-      'gig కోసం తగిన సమయం మరియు తేదీని ఎంచుకోండి';
+      'గిగ్ కోసం తగిన సమయం మరియు తేదీని ఎంచుకోండి';
 
   @override
   String get date => 'తేదీ';
@@ -3980,7 +3965,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get gigCreationRetryFailed =>
-      'gig సృష్టిని మళ్లీ ప్రయత్నించడంలో విఫలమైంది.';
+      'గిగ్ సృష్టిని మళ్లీ ప్రయత్నించడంలో విఫలమైంది.';
 
   @override
   String get unableToLoadSharedVideos =>
@@ -4047,15 +4032,15 @@ class AppLocalizationsTe extends AppLocalizations {
   String get close => 'మూసివేయి';
 
   @override
-  String get quoteSentTitle => 'మీ quote పంపబడింది!';
+  String get quoteSentTitle => 'మీ క్వోట్ పంపబడింది!';
 
   @override
   String quoteSentMessage(String amount, String recipientName) {
-    return 'ఈ gig కోసం $amount యొక్క మీ quote $recipientNameకి పంపబడింది.';
+    return 'ఈ గిగ్ కోసం $amount యొక్క మీ క్వోట్ $recipientNameకి పంపబడింది.';
   }
 
   @override
-  String get seePost => 'post చూడండి';
+  String get seePost => 'పోస్ట్ చూడండి';
 
   @override
   String get confirmYourQuote => 'మీ quoteని నిర్ధారించండి';
@@ -4065,13 +4050,13 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీరు ఖచ్చితంగా quoteని సమర్పించాలనుకుంటున్నారా';
 
   @override
-  String get quoteConfirmSuffix => 'దీని కోసం gig?';
+  String get quoteConfirmSuffix => 'దీని కోసం గిగ్?';
 
   @override
   String get whatHappensNext => 'తర్వాత ఏం జరుగుతుంది?';
 
   @override
-  String get reportReviewStep => 'మా బృందం reviews మీ నివేదిక';
+  String get reportReviewStep => 'మా బృందం రివ్యూ మీ నివేదిక';
 
   @override
   String get reportActionStep => 'అవసరమైతే చర్యలు తీసుకుంటారు';
@@ -4080,7 +4065,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get linkNotFound => 'లింక్ కనుగొనబడలేదు';
 
   @override
-  String get reviewSubmittedTitle => 'review సమర్పించారు!';
+  String get reviewSubmittedTitle => 'రివ్యూ సమర్పించారు!';
 
   @override
   String get reviewSubmittedMessage =>
@@ -4120,12 +4105,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String chatWithUser(String userName) {
-    return '$userNameతో Chat';
+    return '$userNameతో చాట్';
   }
 
   @override
   String ratingsReviewsSummary(int totalRatings, int totalReviews) {
-    return '$totalRatings ratings మరియు $totalReviews reviews ఆధారంగా';
+    return '$totalRatings రేటింగ్ మరియు $totalReviews రివ్యూ ఆధారంగా';
   }
 
   @override
@@ -4144,17 +4129,17 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileNotFound => 'Profile కనుగొనబడలేదు';
 
   @override
-  String get quotesReceived => 'Quotes అందుకుంది';
+  String get quotesReceived => 'క్వోట్ అందుకుంది';
 
   @override
-  String get quotesPlaced => 'Quotes ఉంచబడింది';
+  String get quotesPlaced => 'క్వోట్ ఉంచబడింది';
 
   @override
-  String get noReceivedQuotesYet => 'ఇంకా quotes ఏదీ స్వీకరించబడలేదు';
+  String get noReceivedQuotesYet => 'ఇంకా క్వోట్ ఏదీ స్వీకరించబడలేదు';
 
   @override
   String get quotesFromProfessionalsMessage =>
-      'నిపుణులు వచ్చినప్పుడు Quotes ఇక్కడ చూపబడుతుంది.';
+      'నిపుణులు వచ్చినప్పుడు క్వోట్ ఇక్కడ చూపబడుతుంది.';
 
   @override
   String get unableToLoadGig => 'gigని లోడ్ చేయడం సాధ్యపడలేదు';
@@ -4163,7 +4148,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get sortByNewest => 'దీని ద్వారా క్రమబద్ధీకరించు: సరికొత్త';
 
   @override
-  String get noActiveQuotesYet => 'ఇంకా సక్రియ quotes లేదు';
+  String get noActiveQuotesYet => 'ఇంకా సక్రియ క్వోట్ లేదు';
 
   @override
   String get couldNotOpenEditor =>
@@ -4171,11 +4156,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get couldNotOpenPostDetails =>
-      'post వివరాలను తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.';
+      'పోస్ట్ వివరాలను తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
   String reportReviewSubtitle(String reviewerName) {
-    return '$reviewerName యొక్క review గురించి ఏమి తప్పుగా అనిపిస్తుందో మాకు చెప్పండి.';
+    return '$reviewerName యొక్క రివ్యూ గురించి ఏమి తప్పుగా అనిపిస్తుందో మాకు చెప్పండి.';
   }
 
   @override
@@ -4384,21 +4369,21 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get firstUseChoiceSubtitle =>
-      'మీకు చేయించుకోవాల్సిన పనికి చిన్న వీడియోను post చేయండి, లేదా దగ్గర్లో మీరు చేయగల పనిని చూడండి.';
+      'మీకు చేయించుకోవాల్సిన పనికి చిన్న వీడియోను పోస్ట్ చేయండి, లేదా దగ్గర్లో మీరు చేయగల పనిని చూడండి.';
 
   @override
-  String get firstUseGetHelpTitle => 'task post చేయండి';
+  String get firstUseGetHelpTitle => 'గిగ్ పోస్ట్ చేయండి';
 
   @override
   String get firstUseGetHelpBody =>
-      'మీకు చేయించుకోవాల్సిన పనిని చిన్న వీడియోలో చూపించండి. దగ్గర్లోని pros ఆఫర్లు పంపగలరు.';
+      'మీకు చేయించుకోవాల్సిన పనిని చిన్న వీడియోలో చూపించండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు.';
 
   @override
   String get firstUseFindWorkTitle => 'దగ్గర్లో పని కనుగొనండి';
 
   @override
   String get firstUseFindWorkBody =>
-      'దగ్గర్లోని వీడియో tasks చూడండి, quote పంపండి, పని పొందండి.';
+      'దగ్గర్లోని వీడియో tasks చూడండి, క్వోట్ పంపండి, పని పొందండి.';
 
   @override
   String get firstUseServiceAcRepair => 'AC రిపేర్';
@@ -4415,14 +4400,14 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get firstUseClientIntroBody =>
-      'దగ్గర్లోని pros task అర్థం చేసుకుని స్పష్టంగా స్పందించేందుకు చిన్న వీడియోను రికార్డ్ చేయండి లేదా అప్‌లోడ్ చేయండి.';
+      'దగ్గర్లోని ప్రో task అర్థం చేసుకుని స్పష్టంగా స్పందించేందుకు చిన్న వీడియోను రికార్డ్ చేయండి లేదా అప్‌లోడ్ చేయండి.';
 
   @override
   String get firstUseClientInfoTitle => 'తర్వాత ఏమి జరుగుతుంది';
 
   @override
   String get firstUseClientInfoBody =>
-      'post చేసే ముందు స్థానం, అత్యవసరం మరియు బడ్జెట్ వంటి వివరాలు జోడించడంలో మేము సహాయం చేస్తాము.';
+      'పోస్ట్ చేసే ముందు స్థానం, అత్యవసరం మరియు బడ్జెట్ వంటి వివరాలు జోడించడంలో మేము సహాయం చేస్తాము.';
 
   @override
   String get firstUseClientCta => 'యాప్‌ను చూపించండి';
@@ -4432,7 +4417,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get firstUseProIntroBody =>
-      'స్థానిక వీడియో అభ్యర్థనలు చూడండి, స్పష్టమైన Quote పంపండి, సహాయం కావాల్సిన వారితో chat చేయండి.';
+      'స్థానిక వీడియో అభ్యర్థనలు చూడండి, స్పష్టమైన క్వోట్ పంపండి, సహాయం కావాల్సిన వారితో చాట్ చేయండి.';
 
   @override
   String get firstUseProTrustTitle => 'వేగంగా పని పొందేందుకు నమ్మకం పెంచండి';
@@ -4453,7 +4438,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyClientStep1Body =>
-      'పని ప్రారంభించే ముందు pro profile, quote మరియు chat వివరాలను Review చేయండి.';
+      'పని ప్రారంభించే ముందు ప్రో profile, క్వోట్ మరియు చాట్ వివరాలను రివ్యూ చేయండి.';
 
   @override
   String get acceptedChatSafetyClientStep2Title => 'పని పూర్తయ్యాక చెల్లించండి';
@@ -4464,18 +4449,18 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyClientStep3Title =>
-      'మీ OTPని సురక్షితంగా ఉంచండి';
+      'సంతృప్తి చెందితేనే చెల్లించండి';
 
   @override
   String get acceptedChatSafetyClientStep3Body =>
-      'పని పూర్తైన తర్వాత మాత్రమే పూర్తి OTPను పంచుకోండి.';
+      'ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి. పని పూర్తయి చెల్లించిన తర్వాతే మీ కంప్లీషన్ కోడ్ చెప్పండి.';
 
   @override
   String get acceptedChatSafetyProStep1Title => 'పని వివరాలను నిర్ధారించండి';
 
   @override
   String get acceptedChatSafetyProStep1Body =>
-      'ప్రారంభించే ముందు chat లో సమయం, స్థలం, పని పరిధి మరియు ధరను నిర్ధారించండి.';
+      'ప్రారంభించే ముందు చాట్ లో సమయం, స్థలం, పని పరిధి మరియు ధరను నిర్ధారించండి.';
 
   @override
   String get acceptedChatSafetyProStep2Title => 'ముందుగా పనిని పూర్తి చేయండి';
@@ -4489,7 +4474,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyProStep3Body =>
-      'రెండు వైపులా పనిని స్పష్టంగా ట్రాక్ చేయడానికి ViHi chat ఉపయోగించండి.';
+      'రెండు వైపులా పనిని స్పష్టంగా ట్రాక్ చేయడానికి ViHi చాట్ ఉపయోగించండి.';
 
   @override
   String get acceptedChatSafetyGotIt => 'అర్థమైంది';
@@ -4512,11 +4497,11 @@ class AppLocalizationsTe extends AppLocalizations {
       'చిన్న repair tip, పని sample, ముందు-తర్వాత వీడియో, లేదా సాధారణ update.';
 
   @override
-  String get createPostHelpRequestHelpTitle => 'task post చేయండి';
+  String get createPostHelpRequestHelpTitle => 'task పోస్ట్ చేయండి';
 
   @override
   String get createPostHelpRequestHelpBody =>
-      'మీకు పని చేయించుకోవాలనిపించినప్పుడు దీన్ని ఉపయోగించండి. దగ్గర్లోని pros ఆఫర్లు పంపగలరు, మీతో chat చేయగలరు, ఎవరిని నియమించాలో మీరు ఎంచుకోగలరు.';
+      'మీకు పని చేయించుకోవాలనిపించినప్పుడు దీన్ని ఉపయోగించండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు, మీతో చాట్ చేయగలరు, ఎవరిని నియమించాలో మీరు ఎంచుకోగలరు.';
 
   @override
   String get createPostHelpRequestHelpExamples =>
@@ -4527,21 +4512,21 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get firstUseFeedClientNudgeTitle =>
-      'task post చేయడానికి సిద్ధంగా ఉన్నారా?';
+      'task పోస్ట్ చేయడానికి సిద్ధంగా ఉన్నారా?';
 
   @override
   String get firstUseFeedClientNudgeBody =>
-      'చిన్న వీడియో task post చేయడానికి ప్లస్‌ను ట్యాప్ చేయండి. దగ్గర్లోని pros ఆఫర్లు పంపగలరు.';
+      'చిన్న వీడియో task పోస్ట్ చేయడానికి ప్లస్‌ను ట్యాప్ చేయండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు.';
 
   @override
-  String get firstUseFeedClientNudgeCta => 'task post చేయండి';
+  String get firstUseFeedClientNudgeCta => 'task పోస్ట్ చేయండి';
 
   @override
   String get firstUseFeedProNudgeTitle => 'feed నుండి పని కనుగొనండి';
 
   @override
   String get firstUseFeedProNudgeBody =>
-      'అభ్యర్థనలు చూడండి, పని సరిపోతే Quoteపై ట్యాప్ చేయండి, పంపిన Quotesను My Quotes నుండి ట్రాక్ చేయండి.';
+      'అభ్యర్థనలు చూడండి, పని సరిపోతే Quoteపై ట్యాప్ చేయండి, పంపిన Quotesను My క్వోట్ నుండి ట్రాక్ చేయండి.';
 
   @override
   String firstUseCoachStepOf(int current, int total) {
@@ -4552,32 +4537,32 @@ class AppLocalizationsTe extends AppLocalizations {
   String get firstUseCoachGotIt => 'అర్థమైంది';
 
   @override
-  String get firstUseCoachClientPostTitle => 'task post చేయండి';
+  String get firstUseCoachClientPostTitle => 'task పోస్ట్ చేయండి';
 
   @override
   String get firstUseCoachClientPostBody =>
-      'పని చేయించుకోవాలి అనిపించినప్పుడు ప్లస్‌ను ట్యాప్ చేయండి. task post చేయండి ఎంచుకుని దగ్గర్లోని pros కోసం చిన్న వీడియోను షేర్ చేయండి.';
+      'పని చేయించుకోవాలి అనిపించినప్పుడు ప్లస్‌ను ట్యాప్ చేయండి. task పోస్ట్ చేయండి ఎంచుకుని దగ్గర్లోని ప్రో కోసం చిన్న వీడియోను షేర్ చేయండి.';
 
   @override
   String get firstUseCoachClientInboxTitle => 'సమాధానాలను గమనించండి';
 
   @override
   String get firstUseCoachClientInboxBody =>
-      'messages మరియు అంగీకరించిన పనుల chat ఇక్కడ కనిపిస్తాయి.';
+      'messages మరియు అంగీకరించిన పనుల చాట్ ఇక్కడ కనిపిస్తాయి.';
 
   @override
   String get firstUseCoachClientQuotesTitle => 'ఆఫర్‌లను పోల్చండి';
 
   @override
   String get firstUseCoachClientQuotesBody =>
-      'మీ అభ్యర్థనలకు ప్రజలు పంపే ఆఫర్‌లను review చేయడానికి Quotes తెరవండి.';
+      'మీ అభ్యర్థనలకు ప్రజలు పంపే ఆఫర్‌లను రివ్యూ చేయడానికి క్వోట్ తెరవండి.';
 
   @override
-  String get firstUseCoachProQuoteTitle => 'Quote పంపండి';
+  String get firstUseCoachProQuoteTitle => 'క్వోట్ పంపండి';
 
   @override
   String get firstUseCoachProQuoteBody =>
-      'అభ్యర్థన మీ నైపుణ్యాలకు సరిపోతే, మీ ధర మరియు message పంపడానికి Quote ట్యాప్ చేయండి.';
+      'అభ్యర్థన మీ నైపుణ్యాలకు సరిపోతే, మీ ధర మరియు message పంపడానికి క్వోట్ ట్యాప్ చేయండి.';
 
   @override
   String get firstUseCoachProLanguageTitle => 'భాషా సహాయం ఉపయోగించండి';
@@ -4587,18 +4572,18 @@ class AppLocalizationsTe extends AppLocalizations {
       'అభ్యర్థనను స్పష్టంగా అర్థం చేసుకోవడానికి captions లేదా అసలు చూడండి ఉపయోగించండి.';
 
   @override
-  String get firstUseCoachProInboxTitle => 'పోస్టర్‌తో chat చేయండి';
+  String get firstUseCoachProInboxTitle => 'పోస్టర్‌తో చాట్ చేయండి';
 
   @override
   String get firstUseCoachProInboxBody =>
-      'ఎవరైనా సమాధానం ఇస్తే లేదా మీ quote అంగీకరిస్తే, సంభాషణ ఇక్కడ కనిపిస్తుంది.';
+      'ఎవరైనా సమాధానం ఇస్తే లేదా మీ క్వోట్ అంగీకరిస్తే, సంభాషణ ఇక్కడ కనిపిస్తుంది.';
 
   @override
-  String get firstUseCoachProQuotesTitle => 'మీ quotes ట్రాక్ చేయండి';
+  String get firstUseCoachProQuotesTitle => 'మీ క్వోట్ ట్రాక్ చేయండి';
 
   @override
   String get firstUseCoachProQuotesBody =>
-      'పంపిన quotes, అంగీకరించిన పని మరియు follow-up చూడటానికి My Quotes తెరవండి.';
+      'పంపిన క్వోట్, అంగీకరించిన పని మరియు follow-up చూడటానికి My క్వోట్ తెరవండి.';
 
   @override
   String get firstUseMediaPickerNudgeTitle =>
@@ -4609,7 +4594,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'సమస్యను రికార్డ్ చేయండి లేదా చేయాల్సినదాన్ని చూపించే చిన్న వీడియోను ఎంచుకోండి.';
 
   @override
-  String get firstUsePostDetailsNudgeTitle => 'post చేసే ముందు Review చేయండి';
+  String get firstUsePostDetailsNudgeTitle => 'పోస్ట్ చేసే ముందు రివ్యూ చేయండి';
 
   @override
   String get firstUsePostDetailsNudgeBody =>
@@ -4638,4 +4623,368 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get firstUseProfileTrustNudgeCta => 'profile సవరించండి';
+
+  @override
+  String get workflowActionRequestStart => 'పని ప్రారంభించండి';
+
+  @override
+  String get workflowActionApproveStart => 'ప్రారంభాన్ని ఆమోదించండి';
+
+  @override
+  String get workflowActionImFinished => 'పని పూర్తయింది';
+
+  @override
+  String get workflowActionPay => 'చెల్లించండి';
+
+  @override
+  String workflowActionPayAmount(String amount) {
+    return '$amount చెల్లించండి';
+  }
+
+  @override
+  String get workflowActionLeaveReview => 'రివ్యూ రాయండి';
+
+  @override
+  String get workflowActionViewGig => 'గిగ్ చూడండి';
+
+  @override
+  String get workflowActionDeclineQuote => 'క్వోట్ తిరస్కరించండి';
+
+  @override
+  String get workflowActionContinue => 'కొనసాగించండి';
+
+  @override
+  String get workflowHeadlineQuoteAccepted => 'క్వోట్ ఆమోదించబడింది';
+
+  @override
+  String get workflowHeadlineHireConfirmed => 'హైర్ ఖరారైంది';
+
+  @override
+  String get workflowHeadlineStartRequested => 'ప్రారంభ అభ్యర్థన';
+
+  @override
+  String get workflowHeadlineInProgress => 'పని జరుగుతోంది';
+
+  @override
+  String get workflowHeadlineWorkFinished => 'పని పూర్తయింది';
+
+  @override
+  String get workflowHeadlineCompleted => 'గిగ్ పూర్తయింది';
+
+  @override
+  String get workflowHeadlineCancelled => 'గిగ్ రద్దయింది';
+
+  @override
+  String get workflowHeadlineCancellationRequested => 'రద్దు అభ్యర్థన';
+
+  @override
+  String get workflowHeadlineSuperseded => 'మరో ప్రోను హైర్ చేశారు';
+
+  @override
+  String get workflowHeadlineUpdate => 'గిగ్ అప్డేట్';
+
+  @override
+  String workflowBodyAwaitingHireClient(String name) {
+    return 'మీరు $name క్వోట్‌ను షార్ట్‌లిస్ట్ చేశారు. చాట్‌లో వివరాలు ఖరారు చేసి, ఆపై హైర్ చేయండి లేదా తిరస్కరించండి.';
+  }
+
+  @override
+  String workflowBodyAwaitingHirePro(String name) {
+    return '$name మీ క్వోట్‌ను ఆమోదించారు. వారు హైర్ చేసే వరకు వేచి ఉన్నాం.';
+  }
+
+  @override
+  String workflowBodyAwaitingStartPro(String name) {
+    return '$name మిమ్మల్ని హైర్ చేశారు. సిద్ధమైనప్పుడు పని ప్రారంభించండి.';
+  }
+
+  @override
+  String workflowBodyAwaitingStartClient(String name) {
+    return '$name హైర్ అయ్యారు. వారు పని ప్రారంభించే వరకు వేచి ఉన్నాం.';
+  }
+
+  @override
+  String workflowBodyStartApprovalClient(String name) {
+    return '$name ప్రారంభించడానికి సిద్ధం. సిద్ధమైనప్పుడు ప్రారంభాన్ని ఆమోదించండి.';
+  }
+
+  @override
+  String workflowBodyStartApprovalPro(String name) {
+    return 'ప్రారంభ అభ్యర్థన పంపబడింది. $name ఆమోదం కోసం వేచి ఉన్నాం.';
+  }
+
+  @override
+  String workflowBodyInProgressPro(String name) {
+    return '$name ప్రారంభాన్ని ఆమోదించారు. పని తనిఖీకి సిద్ధమైనప్పుడు \'పని పూర్తయింది\' నొక్కండి.';
+  }
+
+  @override
+  String workflowBodyInProgressClient(String name) {
+    return '$name పని ప్రారంభించారు. పూర్తయినప్పుడు వారు మీకు తెలియజేస్తారు.';
+  }
+
+  @override
+  String workflowBodyFinishedClient(String name) {
+    return 'పని పూర్తయిందని $name చెబుతున్నారు. తనిఖీ చేసి, ఆపై చెల్లించి గిగ్‌ను పూర్తి చేయండి.';
+  }
+
+  @override
+  String workflowBodyFinishedClientWithPrice(String name, String price) {
+    return 'పని పూర్తయిందని $name చెబుతున్నారు. తనిఖీ చేసి, ఆపై $price చెల్లించి గిగ్‌ను పూర్తి చేయండి.';
+  }
+
+  @override
+  String workflowBodyFinishedPro(String name) {
+    return '$name పనిని తనిఖీ చేసి గిగ్‌ను పూర్తి చేసే వరకు వేచి ఉన్నాం.';
+  }
+
+  @override
+  String get workflowBodyCompletedReview =>
+      'గిగ్ పూర్తయింది. సిద్ధమైనప్పుడు రివ్యూ రాయండి.';
+
+  @override
+  String get workflowBodyCompleted => 'గిగ్ పూర్తయింది.';
+
+  @override
+  String get workflowBodyCancelled => 'ఈ గిగ్ రద్దు చేయబడింది.';
+
+  @override
+  String get workflowBodyCancellationRequestedSelf =>
+      'రద్దు అభ్యర్థన పంపబడింది. సపోర్ట్ సమీక్ష కోసం వేచి ఉన్నాం.';
+
+  @override
+  String workflowBodyCancellationRequestedPeer(String name) {
+    return '$name ఈ గిగ్‌ను రద్దు చేయమని అభ్యర్థించారు. సపోర్ట్ సమీక్ష కోసం వేచి ఉన్నాం.';
+  }
+
+  @override
+  String workflowBodySuperseded(String name) {
+    return '$name ఈ గిగ్ కోసం మరో ప్రోను హైర్ చేశారు.';
+  }
+
+  @override
+  String get workflowBodyFallback => 'తాజా అప్డేట్ కోసం గిగ్ తెరవండి.';
+
+  @override
+  String workflowPriceQuote(String price) {
+    return 'క్వోట్ ధర: $price';
+  }
+
+  @override
+  String workflowPriceFinal(String price) {
+    return 'తుది ధర: $price';
+  }
+
+  @override
+  String workflowPriceYourQuote(String price) {
+    return 'మీ క్వోట్: $price';
+  }
+
+  @override
+  String workflowPriceThisQuote(String price) {
+    return 'ఈ క్వోట్: $price';
+  }
+
+  @override
+  String workflowPriceGeneric(String price) {
+    return 'ధర: $price';
+  }
+
+  @override
+  String get workflowPeerFallbackName => 'వారు';
+
+  @override
+  String workflowSnackbarHired(String name) {
+    return '$nameను హైర్ చేశారు';
+  }
+
+  @override
+  String get workflowSnackbarQuoteDeclined => 'క్వోట్ తిరస్కరించబడింది';
+
+  @override
+  String get workflowSnackbarStartRequested => 'ప్రారంభ అభ్యర్థన పంపబడింది';
+
+  @override
+  String get workflowSnackbarStarted => 'గిగ్ ప్రారంభమైంది';
+
+  @override
+  String workflowSnackbarFinishRequested(String name) {
+    return 'పని పూర్తయినట్లు గుర్తించబడింది. $name కోసం వేచి ఉన్నాం.';
+  }
+
+  @override
+  String get workflowSnackbarUpdated => 'గిగ్ అప్డేట్ అయింది';
+
+  @override
+  String workflowPayConfirmTitle(String amount) {
+    return '$amount చెల్లించాలా?';
+  }
+
+  @override
+  String workflowPayConfirmBody(String amount, String name) {
+    return '$nameకు నగదుగా $amount ఇవ్వండి. దీంతో గిగ్ పూర్తవుతుంది.';
+  }
+
+  @override
+  String get untitledGig => 'శీర్షిక లేని గిగ్';
+
+  @override
+  String get noDescriptionProvided => 'వివరణ ఇవ్వలేదు.';
+
+  @override
+  String get unableToLoadQuote => 'క్వోట్ లోడ్ కాలేదు';
+
+  @override
+  String quotesReceivedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count క్వోట్‌లు వచ్చాయి',
+      one: '1 క్వోట్ వచ్చింది',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quoteActionShortlist => 'షార్ట్‌లిస్ట్ చేసి చాట్ చేయండి';
+
+  @override
+  String get declineQuoteConfirmTitle => 'ఈ క్వోట్‌ను తిరస్కరించాలా?';
+
+  @override
+  String get declineQuoteConfirmBody => 'దీంతో ఈ క్వోట్ మూసివేయబడుతుంది.';
+
+  @override
+  String get hireConfirmSafetyNote =>
+      'పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి. ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి.';
+
+  @override
+  String quoteRatingLabel(String rating) {
+    return '$rating ★';
+  }
+
+  @override
+  String workflowCompletionCodeLabel(String code) {
+    return 'కంప్లీషన్ కోడ్: $code';
+  }
+
+  @override
+  String workflowCompletionCodeHint(String name) {
+    return 'పని పూర్తయి చెల్లించిన తర్వాతే ఈ కోడ్‌ను $nameకు చెప్పండి.';
+  }
+
+  @override
+  String get workflowActionEnterCode => 'కంప్లీషన్ కోడ్ నమోదు చేయండి';
+
+  @override
+  String workflowEnterCodeHint(String name) {
+    return 'పని తనిఖీ చేసి చెల్లించాక $name నుండి 4-అంకెల కోడ్ అడగండి.';
+  }
+
+  @override
+  String workflowEnterCodeError(String name) {
+    return 'ఈ కోడ్ సరైనది కాదు. $nameతో సరిచూసి మళ్లీ ప్రయత్నించండి.';
+  }
+
+  @override
+  String get workflowEnterCodeLocked =>
+      'చాలాసార్లు తప్పుగా ప్రయత్నించారు. ఈ గిగ్ పూర్తి చేయడానికి సపోర్ట్‌ను సంప్రదించండి.';
+
+  @override
+  String get workflowActionReportNotPaid => 'చెల్లింపు అందలేదని నివేదించండి';
+
+  @override
+  String get workflowNotPaidConfirmTitle => 'చెల్లింపు అందలేదని నివేదించాలా?';
+
+  @override
+  String workflowNotPaidConfirmBody(String name) {
+    return 'పని పూర్తయినా $name చెల్లించకపోతేనే దీన్ని వాడండి. సపోర్ట్ సమీక్షిస్తుంది.';
+  }
+
+  @override
+  String workflowBodyNotPaidPro(String name) {
+    return 'చెల్లింపు అందలేదని మీరు నివేదించారు. సపోర్ట్ సమీక్షిస్తుంది. $name ఇప్పటికీ చెల్లించి కోడ్ చెప్పి పూర్తి చేయవచ్చు.';
+  }
+
+  @override
+  String workflowBodyNotPaidClient(String name) {
+    return 'చెల్లింపు అందలేదని $name నివేదించారు. నగదుగా చెల్లించి మీ కంప్లీషన్ కోడ్ చెప్పండి, లేదా సపోర్ట్‌ను సంప్రదించండి.';
+  }
+
+  @override
+  String get workflowSnackbarNotPaidReported =>
+      'నివేదిక పంపబడింది. సపోర్ట్ సమీక్షిస్తుంది.';
+
+  @override
+  String get gigPostBlockedUnpaid =>
+      'మీరు పోస్ట్ చేసిన ఒక గిగ్‌లో చెల్లింపు అందలేదనే నివేదిక ఉంది. కొత్త గిగ్ పోస్ట్ చేసే ముందు దాన్ని పరిష్కరించండి.';
+
+  @override
+  String get workflowActionProposePrice => 'కొత్త ధరను ప్రతిపాదించండి';
+
+  @override
+  String get workflowActionAcceptPrice => 'కొత్త ధరను అంగీకరించండి';
+
+  @override
+  String get workflowActionDeclinePrice => 'ప్రస్తుత ధరను ఉంచండి';
+
+  @override
+  String get workflowProposePriceTitle => 'కొత్త ధరను ప్రతిపాదించండి';
+
+  @override
+  String workflowProposePriceHint(String name) {
+    return 'ధర మారే ముందు మీరు మరియు $name ఇద్దరూ అంగీకరించాలి.';
+  }
+
+  @override
+  String workflowProposedPriceLabel(String price) {
+    return 'ప్రతిపాదిత ధర: $price';
+  }
+
+  @override
+  String workflowProposedPricePendingYou(String name) {
+    return 'మీ ప్రతిపాదిత ధరపై $name సమాధానం కోసం వేచి ఉన్నాం.';
+  }
+
+  @override
+  String workflowProposedPricePendingPeer(String name) {
+    return '$name ఈ ధరను ప్రతిపాదించారు. అంగీకరించండి లేదా ప్రస్తుత ధరను ఉంచండి.';
+  }
+
+  @override
+  String workflowAcceptPriceConfirmBody(String price) {
+    return 'అంగీకరించిన ధర $price అవుతుంది. పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి.';
+  }
+
+  @override
+  String get workflowSnackbarPriceProposed => 'కొత్త ధర ఆమోదానికి పంపబడింది';
+
+  @override
+  String get workflowSnackbarPriceAccepted => 'ధర అప్డేట్ అయింది';
+
+  @override
+  String get workflowSnackbarPriceDeclined => 'ప్రస్తుత ధర ఉంచబడింది';
+
+  @override
+  String get workflowProofLabel => 'పని ఫోటోలు';
+
+  @override
+  String get chatOffPlatformWarning =>
+      'మీ భద్రత కోసం చాట్ మరియు చెల్లింపులు ViHiలోనే ఉంచండి. పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి — ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి.';
+
+  @override
+  String get reportReviewReasonExtortion =>
+      'రివ్యూను బెదిరింపు లేదా వసూలు కోసం వాడారు';
+
+  @override
+  String workflowProofHint(String name) {
+    return 'పూర్తయిన పని ఫోటోలు 3 వరకు జోడించండి (ఐచ్ఛికం). $name సమస్య నివేదిస్తే ఇవి సపోర్ట్‌కు సహాయపడతాయి.';
+  }
+
+  @override
+  String get workflowProofAddPhotos => 'ఫోటోలు జోడించండి';
+
+  @override
+  String get workflowProofUploadFailed =>
+      'ఫోటోలు అప్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి, లేదా వాటిని తీసేసి ఫోటోలు లేకుండా పూర్తి చేయండి.';
 }

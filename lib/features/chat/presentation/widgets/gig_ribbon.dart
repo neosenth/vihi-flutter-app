@@ -4,13 +4,11 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../feed/domain/feed_content.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/domain/gig_urgency.dart';
 import 'workflow_surface_presentation.dart';
+import 'workflow_thumbnail_resolver.dart';
 
 class GigRibbon extends StatefulWidget {
   const GigRibbon({
@@ -165,6 +163,7 @@ class _RibbonPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final palette = workflowPalette(item.workflowState);
     final hasReviewAction =
         (item.hasPrimaryAction() &&
@@ -179,15 +178,18 @@ class _RibbonPage extends StatelessWidget {
                   .GigWorkflowActionType
                   .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
         );
-    final headline = workflowHeadline(item.workflowState);
+    final headline = workflowHeadline(l10n, item.workflowState);
+    final priceLabel = item.price.toInt() > 0
+        ? workflowPriceLabel(item.price.toInt(), item.currency)
+        : '';
     final subtitle = workflowRibbonSubtitle(
+      l10n: l10n,
       state: item.workflowState,
       viewerRole: item.viewerRole,
       peerFirstName: peerFirstName,
       hasReviewAction: hasReviewAction,
-      fallbackBody: item.description.isNotEmpty
-          ? item.description
-          : item.truncatedDescription,
+      priceLabel: priceLabel,
+      notPaidReported: item.notPaidReportedAt.toInt() > 0,
     );
 
     return VihiPressable(
@@ -217,8 +219,8 @@ class _RibbonPage extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     item.urgency == gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY
-                        ? 'High Priority'
-                        : 'Urgent',
+                        ? context.l10n.highPriority
+                        : context.l10n.gigDetailsUrgent,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -275,23 +277,11 @@ class _RibbonThumb extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final normalizedContentId = item.contentId.trim();
-    final previewAsync = normalizedContentId.isNotEmpty
-        ? ref.watch(singleVideoForShareProvider(normalizedContentId))
-        : const AsyncValue.data(<FeedContent>[]);
-    final previewThumbnail = previewAsync.maybeWhen(
-      data: (videos) {
-        if (videos.isEmpty) return null;
-        final thumbnailUrl = videos.first.thumbnailUrl;
-        if (thumbnailUrl == null || thumbnailUrl.isEmpty) return null;
-        return SafeUrl.sanitizeNetworkUrl(thumbnailUrl);
-      },
-      orElse: () => null,
+    final displayUrl = resolveWorkflowThumbnailUrl(
+      ref,
+      contentId: item.contentId,
+      mediaUrl: item.mediaUrl,
     );
-    final fallbackUrl = item.mediaUrl.trim().isEmpty
-        ? null
-        : SafeUrl.sanitizeNetworkUrl(item.mediaUrl.trim());
-    final displayUrl = previewThumbnail ?? fallbackUrl;
 
     final child = displayUrl != null
         ? VihiImage(

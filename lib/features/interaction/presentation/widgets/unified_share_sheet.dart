@@ -9,6 +9,7 @@ import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/search/v1/search.pb.dart';
 
 import '../../../../app.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -416,56 +417,25 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                       ),
                   ] else
                     const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton(
-                        onPressed:
-                            _selectedRecipientsById.isEmpty ||
-                                _isSendingRecipients
-                            ? null
-                            : _sendToSelectedRecipients,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          disabledBackgroundColor: const Color(0xFF3A3A3A),
-                          foregroundColor: Colors.white,
-                          disabledForegroundColor: Colors.white54,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                        child: _isSendingRecipients
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                _selectedRecipientsById.length <= 1
-                                    ? context.l10n.send
-                                    : 'Send Separately',
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                    ),
-                              ),
-                      ),
+                  // The Send button and the external apps picker are mutually
+                  // exclusive: once recipients are selected the Send button
+                  // replaces the apps row, keeping the sheet compact on small
+                  // devices.
+                  if (_selectedRecipientsById.isNotEmpty)
+                    _SendButton(
+                      recipientCount: _selectedRecipientsById.length,
+                      isSending: _isSendingRecipients,
+                      onSend: _sendToSelectedRecipients,
+                    )
+                  else ...[
+                    const Divider(color: Colors.white12, height: 1),
+                    _ExternalShareTargetsRow(
+                      nativeTargets: _nativeTargets,
+                      onCopyLink: _copyLink,
+                      onMore: _shareMore,
+                      onNativeTargetTap: _shareToTarget,
                     ),
-                  ),
-                  const Divider(color: Colors.white12, height: 1),
-                  _ExternalShareTargetsRow(
-                    nativeTargets: _nativeTargets,
-                    onCopyLink: _copyLink,
-                    onMore: _shareMore,
-                    onNativeTargetTap: _shareToTarget,
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -591,9 +561,10 @@ List<_ShareRecipient> _mergeSearchRecipients(
     merged.add(
       _ShareRecipient(
         userId: user.id.trim(),
-        displayName: user.displayName.trim().isNotEmpty
-            ? user.displayName.trim()
-            : user.username.trim(),
+        displayName: userFullNameOrUsername(
+          displayName: user.displayName,
+          username: user.username,
+        ),
         username: user.username.trim(),
         avatarUrl: user.avatarUrl?.trim(),
       ),
@@ -974,6 +945,65 @@ class _RecipientAvatar extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SendButton extends StatelessWidget {
+  const _SendButton({
+    required this.recipientCount,
+    required this.isSending,
+    required this.onSend,
+  });
+
+  final int recipientCount;
+  final bool isSending;
+  final Future<void> Function() onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        10,
+        16,
+        14 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: FilledButton(
+          onPressed: isSending ? null : () => unawaited(onSend()),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            disabledBackgroundColor: const Color(0xFF3A3A3A),
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white54,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+          child: isSending
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(
+                  recipientCount <= 1
+                      ? context.l10n.send
+                      : 'Send Separately',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+        ),
       ),
     );
   }

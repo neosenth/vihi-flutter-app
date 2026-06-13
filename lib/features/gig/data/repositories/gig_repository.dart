@@ -407,6 +407,9 @@ class GigRepository {
     required int expectedVersion,
     String reason = '',
     bool reopenGig = false,
+    String completionOtp = '',
+    List<String> completionProofUrls = const [],
+    int proposedPrice = 0,
   }) async {
     try {
       final response = await _client.executeWorkflowAction(
@@ -418,6 +421,9 @@ class GigRepository {
           expectedVersion: Int64(expectedVersion),
           reason: reason,
           reopenGig: reopenGig,
+          completionOtp: completionOtp,
+          completionProofUrls: completionProofUrls,
+          proposedPrice: Int64(proposedPrice),
         ),
       );
       return GigResult.success(response);

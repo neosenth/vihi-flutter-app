@@ -41,10 +41,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Start Requested'), findsOneWidget);
+    expect(find.text('Start requested'), findsOneWidget);
     expect(find.text('View'), findsOneWidget);
 
-    await tester.tap(find.text('Start Requested'));
+    await tester.tap(find.text('Start requested'));
     await tester.pump();
 
     expect(opened?.workflowInstanceId, 'wf-1');
@@ -86,12 +86,12 @@ void main() {
       ),
     );
 
-    expect(find.text('Hired'), findsOneWidget);
+    expect(find.text('Hire confirmed'), findsOneWidget);
 
     await tester.fling(find.byType(PageView), const Offset(-1000, 0), 1200);
     await tester.pumpAndSettle();
 
-    expect(find.text('Gig Started'), findsOneWidget);
+    expect(find.text('Work in progress'), findsOneWidget);
     expect(currentIndex, 1);
   });
 

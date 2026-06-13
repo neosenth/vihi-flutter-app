@@ -17,7 +17,7 @@ dependencies:
   vihi_api:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
-      ref: v0.0.171
+      ref: v0.0.175
 
   # State Management (Riverpod 3, no code gen)
   flutter_riverpod: ^3.2.1

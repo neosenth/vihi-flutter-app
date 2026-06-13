@@ -43,6 +43,19 @@ class HlsProxyCache {
     }
   }
 
+  /// Rebinds the proxy's listening socket without clearing the disk cache.
+  /// Used on iOS foreground, where the OS kills the socket during suspension.
+  Future<void> restart() async {
+    try {
+      await HlsLocalProxy.instance.restart();
+      if (kDebugMode) {
+        debugPrint('[HlsProxyCache] restarted (disk cache preserved)');
+      }
+    } catch (_) {
+      // Best effort
+    }
+  }
+
   String debugStats() {
     return HlsLocalProxy.instance.debugStats();
   }

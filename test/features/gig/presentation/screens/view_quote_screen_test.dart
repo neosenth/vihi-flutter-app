@@ -190,7 +190,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Rejected'), findsWidgets);
+    expect(find.text('Not selected'), findsWidgets);
     expect(find.text('Reject'), findsNothing);
     expect(find.text('Accept'), findsNothing);
     expect(find.text('Message'), findsNothing);

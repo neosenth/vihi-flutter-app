@@ -25,7 +25,7 @@ void main() {
               actionType: gigv1
                   .GigWorkflowActionType
                   .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
-              label: 'Leave a Review',
+              label: 'Leave review',
             ),
           ],
         ),
@@ -72,7 +72,7 @@ void main() {
                 actionType: gigv1
                     .GigWorkflowActionType
                     .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
-                label: 'Leave a Review',
+                label: 'Leave review',
               ),
             ),
             detailCard: gigv1.WorkflowCard(

@@ -276,7 +276,7 @@ void main() {
     await _pumpUntilFound(tester, find.text('Switchboard Repair'));
 
     expect(find.text('Quotes received'), findsOneWidget);
-    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('Not selected'), findsOneWidget);
     expect(find.text('Switchboard Repair'), findsOneWidget);
     expect(find.text('View Quotes'), findsNWidgets(2));
     expect(
@@ -316,7 +316,7 @@ void main() {
     expect(find.text('Fan Check'), findsOneWidget);
     expect(find.text('Switchboard Repair'), findsNothing);
 
-    await tester.tap(find.text('Rejected'));
+    await tester.tap(find.text('Not selected'));
     await _pumpUntil(tester, () {
       return repo.lastReceivedFilter ==
               gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_REJECTED &&

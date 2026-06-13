@@ -289,6 +289,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   late final ContentInteractionOverridesNotifier _contentInteractionOverrides;
   late final VideoPlaybackPreloadService _videoPlaybackPreloadService;
   late final CaptionTrackPreloadService _captionTrackPreloadService;
+  // Inputs of the last caption-track preload, so we can skip re-running it on
+  // every rebuild (it must not be a synchronous side effect inside build()).
+  VideoCaptionsState? _lastCaptionPreloadState;
+  int _lastCaptionPreloadIndex = -1;
 
   @override
   void initState() {
@@ -599,12 +603,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           clampedIndex,
           count: 4,
         );
-        _captionTrackPreloadService.preloadRequiredTracks(
-          videos: videos,
-          currentIndex: clampedIndex,
-          captionsState: ref.read(videoCaptionsProvider),
-          appLocale: ref.read(currentLocaleProvider).toLanguageTag(),
-        );
+        // Caption-track preload is handled by the gated path in _buildPageView.
       }
       if (videos.isEmpty) {
         _lastPreloadedIndex = -1;
@@ -1658,12 +1657,27 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       currentIndex: clampedIndex,
       locale: currentLocale,
     );
-    _captionTrackPreloadService.preloadRequiredTracks(
-      videos: videos,
-      currentIndex: clampedIndex,
-      captionsState: captionsState,
-      appLocale: currentLocale,
-    );
+    // Caption-track preload is reactive to caption settings + the visible
+    // window. Run it off the build (post-frame) and only when its inputs
+    // actually change, so the resolution-time rebuild storm on fresh open
+    // doesn't re-fire it on every frame.
+    final captionInputsChanged =
+        !identical(_lastCaptionPreloadState, captionsState) ||
+        clampedIndex != _lastCaptionPreloadIndex ||
+        !_listMatches(previousVideos, videos);
+    if (captionInputsChanged) {
+      _lastCaptionPreloadState = captionsState;
+      _lastCaptionPreloadIndex = clampedIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _captionTrackPreloadService.preloadRequiredTracks(
+          videos: videos,
+          currentIndex: clampedIndex,
+          captionsState: captionsState,
+          appLocale: currentLocale,
+        );
+      });
+    }
 
     final useBuiltIn = widget.onLike == null;
     final interactionCallbacks = useBuiltIn
@@ -1994,7 +2008,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     // still gated to the current page only.
     const showOverlay = true;
 
+    final pageIdentity = _readinessIdentity(video);
     return Stack(
+      key: ValueKey<String>(
+        pageIdentity.isNotEmpty
+            ? 'feed-page-$pageIdentity'
+            : 'feed-page-i$pageIndex',
+      ),
       fit: StackFit.expand,
       children: [
         VideoPlayerPage(

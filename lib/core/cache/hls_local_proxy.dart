@@ -214,6 +214,7 @@ class HlsLocalProxy {
   int _fallbackCount = 0;
   int _generation = 0;
   bool _acceptingRequests = true;
+  Future<void>? _restartInFlight;
 
   static const int _maxCacheSizeBytes = 1024 * 1024 * 1024; // 1GB
 
@@ -269,6 +270,32 @@ class HlsLocalProxy {
     _client = null;
   }
 
+  /// Rebinds a fresh listening socket WITHOUT clearing the disk cache.
+  ///
+  /// iOS closes the proxy's loopback socket while the app is suspended, but the
+  /// [HttpServer] object survives in memory — so [isReady] keeps returning true
+  /// and every playback URL points at a now-dead port. Call this on foreground
+  /// to revive the server. It binds a NEW port, so callers must re-resolve
+  /// playback URLs (see [VideoPlayerPool.rebuildForResume]). Concurrent calls
+  /// are coalesced into a single restart.
+  Future<void> restart() {
+    final inFlight = _restartInFlight;
+    if (inFlight != null) return inFlight;
+    final future = _doRestart();
+    _restartInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_restartInFlight, future)) {
+        _restartInFlight = null;
+      }
+    });
+  }
+
+  Future<void> _doRestart() async {
+    _generation++;
+    await stop();
+    await start();
+  }
+
   /// Returns the proxy URL for the given origin URL, or null if not ready
   /// or origin is not allowlisted.
   String? getProxyUrl(String originUrl) {
@@ -311,7 +338,7 @@ class HlsLocalProxy {
   }
 
   String debugStats() {
-    return 'HlsLocalProxy(proxy=$_proxyUrlCount, cached=$_cachedUrlCount, fallback=$_fallbackCount, ready=$isReady)';
+    return 'HlsLocalProxy(port=$_port, proxy=$_proxyUrlCount, cached=$_cachedUrlCount, fallback=$_fallbackCount, ready=$isReady)';
   }
 
   Future<void> _handleRequest(HttpRequest request) async {

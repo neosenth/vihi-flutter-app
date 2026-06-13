@@ -64,7 +64,7 @@
   "settings": "Settings",
   "gigRadius": "Gig Radius",
   "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
+  "gigRadiusPreferenceSubtitle": "Limits your gig discovery to the immediate local area for faster travel.",
   "gigRadiusValue": "{value} km",
   "@gigRadiusValue": {
     "placeholders": {
@@ -207,7 +207,7 @@
   "developerSettingsSectionTitle": "Developer",
   "restartOnboardingFlow": "Restart onboarding flow",
   "continueToChat": "Continue to chat",
-  "youAreHired": "You are Hired!",
+  "youAreHired": "You're hired!",
   "hiredExclamation": "Hired!",
   "youHaveBeenHiredBy": "You have been hired by {name}!\nTime to get to work.",
   "@youHaveBeenHiredBy": {
@@ -443,15 +443,10 @@
   "linkCopied": "Link copied to clipboard",
   "gigRibbonView": "View",
   "gigDetailsUrgent": "Urgent",
-  "gigDetailsGigCompleted": "Gig Completed",
-  "gigDetailsGigInProgress": "Gig In Progress",
-  "gigDetailsEngineerArriving": "Engineer Arriving",
-  "gigDetailsGigStartPending": "Gig Start Pending",
-  "gigDetailsCancelGig": "Cancel Gig",
-  "gigDetailsReject": "Reject",
-  "gigDetailsStart": "Start",
+  "gigDetailsGigCompleted": "Gig completed",
+  "gigDetailsCancelGig": "Cancel gig",
+  "gigDetailsReject": "Decline",
   "gigDetailsHire": "Hire",
-  "gigDetailsMarkAsDone": "Mark as Done",
   "gigHistoryAll": "All",
   "gigHistoryThisMonth": "This month",
   "gigHistoryCompleted": "Completed",
@@ -459,14 +454,14 @@
   "quoteHistoryAll": "All",
   "quoteHistoryHired": "Hired",
   "quoteHistoryPending": "Pending",
-  "quoteHistoryRejected": "Rejected",
+  "quoteHistoryRejected": "Not selected",
   "notificationsTitle": "Notifications",
   "notificationsPauseAllTitle": "Pause all",
   "notificationsPauseAllSubtitle": "Temporarily pause all notifications",
   "notificationsPushOnlyInfo": "These settings affect push notifications only. In-app alerts and chat banners will still appear.",
   "notificationsSystemAlerts": "System Alerts",
   "notificationsSocialSection": "Social",
-  "notificationsNewGigPostings": "New requests",
+  "notificationsNewGigPostings": "New gigs",
   "notificationsQuoteStatusUpdates": "Quote Status Updates",
   "notificationsLikes": "Likes",
   "notificationsFollows": "Follows",
@@ -531,7 +526,7 @@
   "quotesFilterAll": "All",
   "quotesFilterHired": "Hired",
   "quotesFilterPending": "Pending",
-  "quotesFilterRejected": "Rejected",
+  "quotesFilterRejected": "Not selected",
   "quotesNoQuotes": "No quotes yet.",
   "quotesCancelConfirmTitle": "Cancel this Quote?",
   "quotesCancelConfirmMessage": "Are you sure you want to cancel this quote? This action cannot be undone.",
@@ -542,14 +537,14 @@
   "quotesViewDetails": "View Details",
   "quotesCancelling": "Cancelling...",
   "quotesCancelQuote": "Cancel Quote",
-  "quotesStatusPending": "PENDING",
-  "quotesStatusAccepted": "ACCEPTED",
-  "quotesStatusRejected": "REJECTED",
-  "quotesStatusWithdrawn": "WITHDRAWN",
-  "quotesStatusHired": "HIRED",
-  "quotesStatusUnknown": "UNKNOWN",
-  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
-  "quoteDetailsGigDescription": "GIG DESCRIPTION",
+  "quotesStatusPending": "Pending",
+  "quotesStatusAccepted": "Accepted",
+  "quotesStatusRejected": "Not selected",
+  "quotesStatusWithdrawn": "Withdrawn",
+  "quotesStatusHired": "Hired",
+  "quotesStatusUnknown": "Unknown",
+  "quoteDetailsYourAmount": "Your quote amount",
+  "quoteDetailsGigDescription": "Gig description",
   "quoteDetailsSubmittedAt": "Submitted {time}",
   "@quoteDetailsSubmittedAt": {
     "placeholders": {
@@ -558,19 +553,18 @@
       }
     }
   },
-  "quoteDetailsEmployer": "Employer",
   "quoteDetailsRejectedMessage": "This quote was not selected. Explore other gigs and keep applying.",
-  "quoteDetailsChatWithClient": "Chat with Client",
+  "quoteDetailsChatWithClient": "Chat with client",
   "gigDetailTitle": "Gig",
   "quotesSectionTitle": "Quotes",
   "couldNotLoadQuotes": "Could not load quotes",
-  "quoteAcceptedMessage": "Quote accepted",
-  "quoteRejectedMessage": "Quote rejected",
+  "quoteAcceptedMessage": "Quote shortlisted. Chat to confirm details.",
+  "quoteRejectedMessage": "Quote not selected",
   "failedToAcceptQuote": "Failed to accept quote",
-  "failedToRejectQuote": "Failed to reject quote",
+  "failedToRejectQuote": "Could not decline quote",
   "hiredSuccessMessage": "Hired! You can chat in the conversation.",
   "failedToHire": "Failed to hire",
-  "quoterLabel": "Quoter",
+  "quoterLabel": "Pro",
   "chatAction": "Chat",
   "gigNotFound": "Gig not found",
   "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
@@ -582,7 +576,8 @@
     }
   },
   "gigPostedByYou": "You posted this gig. View quotes from the gig detail.",
-  "gigQuotedingClosed": "Quoteding is closed for this gig.",
+  "gigQuotedingClosed": "Quoting is closed for this gig.",
+  "quoteAlreadyPlacedNotice": "You've already placed a quote on this gig.",
   "quotesLeftToday": "Quotes left today: {count}",
   "@quotesLeftToday": {
     "placeholders": {
@@ -809,7 +804,6 @@
   "alertTailSentAQuote": "sent a quote.",
   "alertTailSharedYourVideo": "shared your video",
   "alertQuoteAccepted": "Accepted",
-  "alertQuoteDenied": "Denied",
   "alertQuoteCompleted": "Completed",
   "alertActionAccept": "Accept",
   "alertActionDeny": "Deny",
@@ -926,8 +920,8 @@
   "createPostDialogTitle": "What would you like to\npost?",
   "createPostNormalOptionTitle": "Share a video",
   "createPostNormalOptionSubtitle": "Post an update, work sample, tip, or regular video.",
-  "createPostGigOptionTitle": "Post a task",
-  "createPostGigOptionSubtitle": "Show work you need done so nearby pros can send offers.",
+  "createPostGigOptionTitle": "Post a gig",
+  "createPostGigOptionSubtitle": "Show work you need done so nearby pros can send quotes.",
   "alertGenericLikedYourVideo": "Your video was liked",
   "alertGenericStartedFollowingYou": "You have a new follower",
   "alertGenericCommented": "New comment:",
@@ -1416,7 +1410,7 @@
   "videoEditorTrimTitle": "Trim",
   "videoEditorYourDeviceTitle": "Your device",
   "apply": "Apply",
-  "gigOfferReceivedTitle": "Gig Offer Received",
+  "gigOfferReceivedTitle": "Gig offer received",
   "cancelGigReasonHint": "Please briefly describe your reason here...",
   "typeMessageHint": "Type a message...",
   "addCaptionHint": "Add a caption...",
@@ -1562,7 +1556,7 @@
       }
     }
   },
-  "editGigPost": "Edit request",
+  "editGigPost": "Edit gig",
   "estimatedDurationLabel": "Estimated duration",
   "generatedWithAi": "Generated with AI",
   "gigCurrencyCodeInvalid": "Choose a currency for this gig.",
@@ -1576,8 +1570,8 @@
       }
     }
   },
-  "gigTitleLabel": "GIG TITLE",
-  "gigTitleMaxLengthError": "gig title must be {maxLength} characters or less.",
+  "gigTitleLabel": "Gig title",
+  "gigTitleMaxLengthError": "Gig title must be {maxLength} characters or less.",
   "@gigTitleMaxLengthError": {
     "placeholders": {
       "maxLength": {
@@ -1586,7 +1580,7 @@
       }
     }
   },
-  "gigTypeLabel": "gig type",
+  "gigTypeLabel": "Gig type",
   "gigTypeRequired": "Choose a gig type.",
   "hashtagMaxCountError": "Add up to {maxCount} hashtags.",
   "@hashtagMaxCountError": {
@@ -1608,7 +1602,7 @@
   },
   "highPriority": "High priority",
   "hybrid": "Hybrid",
-  "newGigPost": "New request",
+  "newGigPost": "New gig",
   "onsite": "On-site",
   "phoneEnterDigitRange": "Enter {minLength}-{maxLength} digits",
   "@phoneEnterDigitRange": {
@@ -1645,8 +1639,8 @@
   },
   "profileNoGigsDoneSubtitle": "Completed work will appear here.",
   "profileNoGigsDoneTitle": "No completed gigs yet",
-  "profileNoGigsPostedSubtitle": "Published requests will appear here.",
-  "profileNoGigsPostedTitle": "No requests yet",
+  "profileNoGigsPostedSubtitle": "Gigs you post will appear here.",
+  "profileNoGigsPostedTitle": "No gigs posted yet",
   "profileNoSavedVideosSubtitle": "Videos you save will appear here.",
   "profileNoSavedVideosTitle": "No saved videos yet",
   "profileNoVideosSubtitle": "Posts from this profile will appear here.",
@@ -2029,7 +2023,7 @@
   "accountSetupUsernameError": "Could not create a username. Please try again.",
   "firstUseChoiceTitle": "ViHi makes everyday help easy",
   "firstUseChoiceSubtitle": "Post a short video of the work you need done, or browse nearby work you can do.",
-  "firstUseGetHelpTitle": "Post a task",
+  "firstUseGetHelpTitle": "Post a gig",
   "firstUseGetHelpBody": "Show the work you need done with a short video. Nearby pros can send offers.",
   "firstUseFindWorkTitle": "Find work nearby",
   "firstUseFindWorkBody": "Browse nearby video tasks, send a quote, and get hired.",
@@ -2051,8 +2045,8 @@
   "acceptedChatSafetyClientStep1Body": "Review the pro profile, quote, and chat details before work starts.",
   "acceptedChatSafetyClientStep2Title": "Pay after the work is done",
   "acceptedChatSafetyClientStep2Body": "Only transfer money once the job is completed and you are satisfied.",
-  "acceptedChatSafetyClientStep3Title": "Keep your OTP safe",
-  "acceptedChatSafetyClientStep3Body": "Share the completion OTP only after the work is finished.",
+  "acceptedChatSafetyClientStep3Title": "Pay only when satisfied",
+  "acceptedChatSafetyClientStep3Body": "Never pay an advance. Share your completion code only after the work is done and you have paid.",
   "acceptedChatSafetyProStep1Title": "Confirm the job details",
   "acceptedChatSafetyProStep1Body": "Use chat to confirm timing, location, scope, and price before you start.",
   "acceptedChatSafetyProStep2Title": "Complete the work first",
@@ -2110,5 +2104,368 @@
   "firstUseQuotesNudgeBody": "Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.",
   "firstUseProfileTrustNudgeTitle": "Build trust faster",
   "firstUseProfileTrustNudgeBody": "Add a photo, profile details, and work videos so people feel confident choosing you.",
-  "firstUseProfileTrustNudgeCta": "Edit profile"
+  "firstUseProfileTrustNudgeCta": "Edit profile",
+  "workflowActionRequestStart": "Start work",
+  "workflowActionApproveStart": "Approve start",
+  "workflowActionImFinished": "I'm finished",
+  "workflowActionPay": "Pay",
+  "workflowActionPayAmount": "Pay {amount}",
+  "@workflowActionPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionLeaveReview": "Leave review",
+  "workflowActionViewGig": "View gig",
+  "workflowActionDeclineQuote": "Decline quote",
+  "workflowActionContinue": "Continue",
+  "workflowHeadlineQuoteAccepted": "Quote accepted",
+  "workflowHeadlineHireConfirmed": "Hire confirmed",
+  "workflowHeadlineStartRequested": "Start requested",
+  "workflowHeadlineInProgress": "Work in progress",
+  "workflowHeadlineWorkFinished": "Work finished",
+  "workflowHeadlineCompleted": "Gig completed",
+  "workflowHeadlineCancelled": "Gig cancelled",
+  "workflowHeadlineCancellationRequested": "Cancellation requested",
+  "workflowHeadlineSuperseded": "Another pro hired",
+  "workflowHeadlineUpdate": "Gig update",
+  "workflowBodyAwaitingHireClient": "You shortlisted {name}'s quote. Chat to confirm details, then hire them or decline.",
+  "@workflowBodyAwaitingHireClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingHirePro": "{name} accepted your quote. Waiting for them to hire you.",
+  "@workflowBodyAwaitingHirePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingStartPro": "{name} hired you. Start the work when you're ready.",
+  "@workflowBodyAwaitingStartPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingStartClient": "{name} is hired. Waiting for them to start the work.",
+  "@workflowBodyAwaitingStartClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyStartApprovalClient": "{name} is ready to start. Approve start when you're ready.",
+  "@workflowBodyStartApprovalClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyStartApprovalPro": "Start requested. Waiting for {name} to approve.",
+  "@workflowBodyStartApprovalPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyInProgressPro": "{name} approved the start. Tap I'm finished when the work is ready to check.",
+  "@workflowBodyInProgressPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyInProgressClient": "{name} started the work. They'll let you know when it's finished.",
+  "@workflowBodyInProgressClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedClient": "{name} says the work is finished. Check it, then pay to complete the gig.",
+  "@workflowBodyFinishedClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedClientWithPrice": "{name} says the work is finished. Check it, then pay {price} to complete the gig.",
+  "@workflowBodyFinishedClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFinishedPro": "Waiting for {name} to check the work and finish the gig.",
+  "@workflowBodyFinishedPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyCompletedReview": "The gig is complete. Leave a review when you're ready.",
+  "workflowBodyCompleted": "The gig is complete.",
+  "workflowBodyCancelled": "This gig was cancelled.",
+  "workflowBodyCancellationRequestedSelf": "Cancellation requested. Waiting for support to review it.",
+  "workflowBodyCancellationRequestedPeer": "{name} requested to cancel this gig. Waiting for support to review it.",
+  "@workflowBodyCancellationRequestedPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodySuperseded": "{name} hired another pro for this gig.",
+  "@workflowBodySuperseded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyFallback": "Open the gig for the latest update.",
+  "workflowPriceQuote": "Quote price: {price}",
+  "@workflowPriceQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceFinal": "Final price: {price}",
+  "@workflowPriceFinal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceYourQuote": "Your quote: {price}",
+  "@workflowPriceYourQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceThisQuote": "This quote: {price}",
+  "@workflowPriceThisQuote": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceGeneric": "Price: {price}",
+  "@workflowPriceGeneric": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPeerFallbackName": "They",
+  "workflowSnackbarHired": "Hired {name}",
+  "@workflowSnackbarHired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarQuoteDeclined": "Quote declined",
+  "workflowSnackbarStartRequested": "Start request sent",
+  "workflowSnackbarStarted": "Gig started",
+  "workflowSnackbarFinishRequested": "Marked as finished. Waiting for {name}.",
+  "@workflowSnackbarFinishRequested": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarUpdated": "Gig updated",
+  "workflowPayConfirmTitle": "Pay {amount}?",
+  "@workflowPayConfirmTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayConfirmBody": "Pay {amount} in cash to {name}. This completes the gig.",
+  "@workflowPayConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "untitledGig": "Untitled gig",
+  "noDescriptionProvided": "No description provided.",
+  "unableToLoadQuote": "Unable to load quote",
+  "quotesReceivedCount": "{count, plural, =1{1 quote received} other{{count} quotes received}}",
+  "@quotesReceivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quoteActionShortlist": "Shortlist & chat",
+  "declineQuoteConfirmTitle": "Decline this quote?",
+  "declineQuoteConfirmBody": "This closes this quote.",
+  "hireConfirmSafetyNote": "Pay only in cash, after the work is done. Never pay an advance.",
+  "quoteRatingLabel": "{rating} ★",
+  "@quoteRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowCompletionCodeLabel": "Completion code: {code}",
+  "@workflowCompletionCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowCompletionCodeHint": "Share this code with {name} only after the work is done and you have paid.",
+  "@workflowCompletionCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionEnterCode": "Enter completion code",
+  "workflowEnterCodeHint": "Ask {name} for the 4-digit code after they check the work and pay.",
+  "@workflowEnterCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowEnterCodeError": "That code is not correct. Check with {name} and try again.",
+  "@workflowEnterCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowEnterCodeLocked": "Too many wrong attempts. Contact support to complete this gig.",
+  "workflowActionReportNotPaid": "Report not paid",
+  "workflowNotPaidConfirmTitle": "Report payment not received?",
+  "workflowNotPaidConfirmBody": "Use this only if the work is done but {name} has not paid. Support will review.",
+  "@workflowNotPaidConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyNotPaidPro": "You reported the payment as not received. Support will review. {name} can still pay and share the code to finish.",
+  "@workflowBodyNotPaidPro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyNotPaidClient": "{name} reported the payment as not received. Pay in cash and share your completion code to finish, or contact support.",
+  "@workflowBodyNotPaidClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarNotPaidReported": "Report sent. Support will review.",
+  "gigPostBlockedUnpaid": "A gig you posted has payment reported as not received. Resolve it before posting a new gig.",
+  "workflowActionProposePrice": "Propose new price",
+  "workflowActionAcceptPrice": "Accept new price",
+  "workflowActionDeclinePrice": "Keep current price",
+  "workflowProposePriceTitle": "Propose a new price",
+  "workflowProposePriceHint": "Both you and {name} must agree before the price changes.",
+  "@workflowProposePriceHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPriceLabel": "Proposed price: {price}",
+  "@workflowProposedPriceLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPricePendingYou": "Waiting for {name} to respond to your proposed price.",
+  "@workflowProposedPricePendingYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProposedPricePendingPeer": "{name} proposed this price. Accept it or keep the current price.",
+  "@workflowProposedPricePendingPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowAcceptPriceConfirmBody": "The agreed price becomes {price}. Pay only in cash, after the work is done.",
+  "@workflowAcceptPriceConfirmBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowSnackbarPriceProposed": "New price sent for approval",
+  "workflowSnackbarPriceAccepted": "Price updated",
+  "workflowSnackbarPriceDeclined": "Current price kept",
+  "workflowProofLabel": "Work photos",
+  "chatOffPlatformWarning": "For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.",
+  "reportReviewReasonExtortion": "Review used as a threat or for extortion",
+  "workflowProofHint": "Add up to 3 photos of the finished work (optional). They help support if {name} reports a problem.",
+  "@workflowProofHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowProofAddPhotos": "Add photos",
+  "workflowProofUploadFailed": "Could not upload the photos. Try again, or remove them and finish without photos."
 }

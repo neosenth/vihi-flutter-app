@@ -14,6 +14,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -22,30 +23,6 @@ import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../quotes/presentation/widgets/quote_filter_pill.dart';
 import '../providers/viewer_profile_provider.dart';
 
-String _firstNameOrUsername(String? displayName, {String? username}) {
-  final primary = (displayName ?? '').trim();
-  if (primary.isNotEmpty) {
-    final parts = primary.split(RegExp(r'\s+'));
-    if (parts.isNotEmpty && parts.first.trim().isNotEmpty) {
-      return parts.first.trim();
-    }
-  }
-
-  final handle = (username ?? '').trim();
-  if (handle.isNotEmpty) {
-    return handle;
-  }
-
-  return 'User';
-}
-
-String _profileUsernameLabel(String? username, {String? displayName}) {
-  final handle = (username ?? '').trim();
-  if (handle.isNotEmpty) {
-    return '@$handle';
-  }
-  return _firstNameOrUsername(displayName, username: username);
-}
 
 class QuoteHistoryScreen extends ConsumerWidget {
   const QuoteHistoryScreen({super.key});
@@ -352,9 +329,9 @@ class _PlacedQuotesTabContentState
   void _openChat(gigv1.Quote quote, gigv1.Gig? gig) {
     final clientAsync = ref.read(viewerProfileProvider(gig?.clientId ?? ''));
     final client = clientAsync.maybeWhen(data: (p) => p, orElse: () => null);
-    final clientName = _firstNameOrUsername(
-      client?.displayName ?? gig?.client.displayName,
-      username: client?.username ?? gig?.client.username,
+    final clientName = userFirstNameOrUsername(
+      displayName: client?.displayName ?? gig?.client.displayName ?? '',
+      username: client?.username ?? gig?.client.username ?? '',
     );
 
     context.push(
@@ -1004,12 +981,12 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
 
     final clientAsync = ref.watch(viewerProfileProvider(gig.clientId));
     final client = clientAsync.maybeWhen(data: (p) => p, orElse: () => null);
-    final clientName = _firstNameOrUsername(
-      client?.displayName ?? gig.client.displayName,
+    final clientName = userFirstNameOrUsername(
+      displayName: client?.displayName ?? gig.client.displayName,
       username: client?.username ?? gig.client.username,
     );
-    final clientLabel = _profileUsernameLabel(
-      client?.username ?? gig.client.username,
+    final clientLabel = userUsernameLabel(
+      username: client?.username ?? gig.client.username,
       displayName: client?.displayName ?? gig.client.displayName,
     );
 
@@ -1367,20 +1344,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  () {
-                                    final desc = gigDescription.trim();
-                                    final title = gigTitle.trim();
-                                    if (desc.startsWith(title) &&
-                                        desc.length > title.length) {
-                                      final cleaned = desc
-                                          .substring(title.length)
-                                          .trim();
-                                      if (cleaned.isNotEmpty) return cleaned;
-                                    }
-                                    return gigDescription.isNotEmpty
-                                        ? gigDescription
-                                        : 'No description provided.';
-                                  }(),
+                                  gigDescription.isNotEmpty
+                                      ? gigDescription
+                                      : 'No description provided.',
                                   style: TextStyle(
                                     fontFamily:
                                         context.appFontScheme.bodyFontFamily,

@@ -217,6 +217,10 @@ class FakeAppUpdatePromptPresenter implements AppUpdatePromptPresenter {
   int requiredStorePromptCount = 0;
   int patchRestartPromptCount = 0;
 
+  UpdateAvailablePromptAction nextOptionalUpdateAction =
+      UpdateAvailablePromptAction.dismissed;
+  int optionalUpdatePromptCount = 0;
+
   @override
   Future<RequiredStorePromptAction> showRequiredStorePrompt(
     dynamic context, {
@@ -224,6 +228,14 @@ class FakeAppUpdatePromptPresenter implements AppUpdatePromptPresenter {
   }) async {
     requiredStorePromptCount += 1;
     return nextRequiredStoreAction;
+  }
+
+  @override
+  Future<UpdateAvailablePromptAction> showOptionalUpdatePrompt(
+    dynamic context,
+  ) async {
+    optionalUpdatePromptCount += 1;
+    return nextOptionalUpdateAction;
   }
 
   @override
@@ -240,15 +252,18 @@ class FakeExternalStoreLauncher implements ExternalStoreLauncher {
   bool didOpen = false;
   bool shouldSucceed = true;
   String? lastPackageName;
+  String? lastStoreUrl;
   TargetPlatform? lastPlatform;
 
   @override
   Future<bool> openStore({
     required TargetPlatform platform,
     required String packageName,
+    String? storeUrl,
   }) async {
     lastPlatform = platform;
     lastPackageName = packageName;
+    lastStoreUrl = storeUrl;
     didOpen = true;
     return shouldSucceed;
   }

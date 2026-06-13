@@ -11,6 +11,7 @@ import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as interactionv1;
 
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
@@ -425,11 +426,11 @@ class ReviewsRepository {
 
   Review _mapReview(gigv1.Rating rating) {
     final rater = rating.rater;
-    final displayName = rater.displayName.trim().isNotEmpty
-        ? rater.displayName.trim()
-        : (rater.username.trim().isNotEmpty
-              ? rater.username.trim()
-              : 'Anonymous');
+    final displayName = userFullNameOrUsername(
+      displayName: rater.displayName,
+      username: rater.username,
+      fallback: 'Anonymous',
+    );
     return Review(
       id: rating.id,
       gigId: rating.gigId,

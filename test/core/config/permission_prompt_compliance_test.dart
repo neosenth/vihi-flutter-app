@@ -436,10 +436,10 @@ void main() {
 
     test('video editor add track button guards narrow labels', () {
       final timeline = File(
-        'lib/features/video_editor/presentation/widgets/video_editor_timeline.dart',
+        'lib/features/video_editor/presentation/widgets/timeline_tracks.dart',
       ).readAsStringSync();
 
-      final buttonStart = timeline.indexOf('class _AddTrackButton');
+      final buttonStart = timeline.indexOf('class TimelineAddTrackButton');
       expect(buttonStart, isNonNegative);
 
       final buttonBody = timeline.substring(buttonStart);

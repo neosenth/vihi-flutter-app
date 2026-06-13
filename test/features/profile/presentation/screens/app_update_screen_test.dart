@@ -41,6 +41,12 @@ void main() {
             nextStatus: UpdateStatus.outdated,
             currentPatchNumber: 7,
           ),
+          // Backend mandates the update (server-authoritative).
+          policySource: FakeAppUpdatePolicySource(
+            currentConfig: const UpdatePolicyConfig.defaults().copyWith(
+              updateDirective: AppUpdateDirective.required,
+            ),
+          ),
           child: const AppUpdateScreen(),
         ),
       );
@@ -245,6 +251,7 @@ Widget _wrapWithProviders({
   TargetPlatform platform = TargetPlatform.android,
   bool supportsDirectPlayStoreChecks = true,
   FakeAppRestartAdapter? restartAdapter,
+  FakeAppUpdatePolicySource? policySource,
 }) {
   return ProviderScope(
     overrides: [
@@ -259,7 +266,7 @@ Widget _wrapWithProviders({
       storeUpdateAdapterProvider.overrideWith((ref) => storeAdapter),
       shorebirdUpdateAdapterProvider.overrideWith((ref) => shorebirdAdapter),
       appUpdatePolicySourceProvider.overrideWith(
-        (ref) => FakeAppUpdatePolicySource(),
+        (ref) => policySource ?? FakeAppUpdatePolicySource(),
       ),
       appRestartAdapterProvider.overrideWith(
         (ref) => restartAdapter ?? FakeAppRestartAdapter(),

@@ -52,7 +52,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   late final AppBackButtonDispatcher _backDispatcher;
   ProviderSubscription<AsyncValue<AuthState>>? _notificationPromptAuthSub;
   ProviderSubscription<AppLifecycleState>? _notificationPromptLifecycleSub;
+  ProviderSubscription<AppLifecycleState>? _updateCheckLifecycleSub;
   Timer? _updateCheckTimer;
+  DateTime? _lastUpdateCheckAt;
   Timer? _notificationPromptTimer;
 
   @override
@@ -131,6 +133,15 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         }
       },
     );
+    // Drive the app-update interval timer from the lifecycle provider with
+    // fireImmediately so it starts on a COLD START too (didChangeAppLifecycleState
+    // is not called for the initial state, so the periodic timer otherwise only
+    // started after the first background→foreground cycle).
+    _updateCheckLifecycleSub = ref.listenManual<AppLifecycleState>(
+      appLifecycleStateProvider,
+      _handleUpdateCheckLifecycle,
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -139,6 +150,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     _cancelNotificationPermissionPrompt();
     _notificationPromptAuthSub?.close();
     _notificationPromptLifecycleSub?.close();
+    _updateCheckLifecycleSub?.close();
     WidgetsBinding.instance.removeObserver(this);
     _backDispatcher.dispose();
     AppShutdownCoordinator.instance.clearExitRequestHandler();
@@ -182,8 +194,23 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       );
     }
 
-    // App update checks: Remote Config policy first, with optional .env override for local testing.
-    if (state == AppLifecycleState.resumed &&
+    // App update checks (interval timer + cold-start check) are managed by
+    // _handleUpdateCheckLifecycle, wired to appLifecycleStateProvider in
+    // initState so they also run on a fresh launch.
+  }
+
+  /// Manages the periodic app-update timer and the fresh-start check.
+  ///
+  /// On resume: (re)start the interval timer. On the FIRST fire (cold start —
+  /// [previous] is null) it also runs an immediate check so we don't wait a
+  /// full interval; subsequent resumes keep the interval-only behaviour.
+  /// On background: cancel the timer.
+  void _handleUpdateCheckLifecycle(
+    AppLifecycleState? previous,
+    AppLifecycleState next,
+  ) {
+    final shutdownCoordinator = AppShutdownCoordinator.instance;
+    if (next == AppLifecycleState.resumed &&
         !shutdownCoordinator.isShuttingDown) {
       _updateCheckTimer?.cancel();
       final minutes = _updateCheckIntervalMinutes();
@@ -191,9 +218,27 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         Duration(minutes: minutes),
         (_) => _runUpdateChecks(),
       );
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.detached) {
+      final isColdStart = previous == null;
+      final lastCheckedAt = _lastUpdateCheckAt;
+      final isStale =
+          lastCheckedAt == null ||
+          DateTime.now().difference(lastCheckedAt) >=
+              Duration(minutes: minutes);
+      if (isColdStart) {
+        // Fresh start: check now (deferred to post-frame so the navigator
+        // context exists for prompting). refresh() coalesces with the splash
+        // startup check via its in-flight guard, so this never double-prompts.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _runUpdateChecks();
+        });
+      } else if (isStale) {
+        // Resumed after the interval already elapsed — check immediately rather
+        // than waiting another full interval for the periodic timer to fire.
+        _runUpdateChecks();
+      }
+    } else if (next == AppLifecycleState.paused ||
+        next == AppLifecycleState.inactive ||
+        next == AppLifecycleState.detached) {
       _updateCheckTimer?.cancel();
       _updateCheckTimer = null;
     }
@@ -215,6 +260,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     if (AppShutdownCoordinator.instance.isShuttingDown) {
       return;
     }
+    _lastUpdateCheckAt = DateTime.now();
     final ctx = ref
         .read(appRouterProvider)
         .routerDelegate

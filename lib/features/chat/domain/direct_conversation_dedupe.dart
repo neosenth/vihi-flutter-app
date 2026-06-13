@@ -1,6 +1,23 @@
+import 'package:flutter/foundation.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
 import 'chat_participant_helpers.dart';
+
+// Phase 6 — conversation canonicalization.
+//
+// chat-service guarantees ONE direct conversation per peer pair: the only
+// insert path (`GetOrCreateConversation`) canonicalizes via a sorted pair plus
+// `ON CONFLICT (type, direct_user_low, direct_user_high) DO NOTHING`, and a
+// unique index has enforced it since the initial schema. This client-side
+// dedupe therefore guards against a state the backend cannot produce.
+//
+// Rather than delete it blind (the inbox is high-visibility and we can't run a
+// full integration test here), we instrument it: [debugDuplicateDirectPairSeen]
+// fires in debug builds if the dedupe ever actually collapses two *distinct*
+// conversations for the same peer — the impossible case. After a release with
+// zero hits, this module and the inbox merge passes can be deleted safely.
+@visibleForTesting
+int debugDuplicateDirectPairCollapses = 0;
 
 class DedupedDirectConversations {
   final List<Conversation> conversations;
@@ -114,6 +131,20 @@ DedupedDirectConversations dedupeDirectConversations({
       canonicalByPeer[peerUserId] = conversation;
       canonicalByConversationId[conversation.id] = conversation.id;
       continue;
+    }
+
+    // Two distinct conversations for the same peer — the case the backend
+    // canonicalization should now make impossible. Instrument for the soak.
+    if (existing.id != conversation.id) {
+      debugDuplicateDirectPairCollapses++;
+      assert(() {
+        debugPrint(
+          '[dedupe] collapsed duplicate direct conversations for a peer '
+          '(${existing.id} + ${conversation.id}) — backend canonicalization '
+          'should prevent this. Investigate before deleting the dedupe layer.',
+        );
+        return true;
+      }());
     }
 
     final preferred = preferredDirectConversation(existing, conversation);

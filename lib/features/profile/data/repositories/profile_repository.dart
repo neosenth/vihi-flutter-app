@@ -17,6 +17,7 @@ import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/l10n/locale_codes.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
@@ -966,11 +967,11 @@ class ProfileRepository {
       final reviews = response.ratings
           .map((rating) {
             final rater = rating.rater;
-            final displayName = rater.displayName.trim().isNotEmpty
-                ? rater.displayName.trim()
-                : (rater.username.trim().isNotEmpty
-                      ? rater.username.trim()
-                      : 'Anonymous');
+            final displayName = userFullNameOrUsername(
+              displayName: rater.displayName,
+              username: rater.username,
+              fallback: 'Anonymous',
+            );
             final media = rating.media
                 .map(
                   (item) => ReviewMediaAttachment(

@@ -467,7 +467,7 @@ class _ReceivedGigCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         summary.gigTitle.trim().isEmpty
-                            ? 'Untitled Gig'
+                            ? context.l10n.untitledGig
                             : summary.gigTitle,
                         maxLines: 2,
                         softWrap: true,
@@ -502,7 +502,7 @@ class _ReceivedGigCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  _quoteCountLabel(summary.activeQuoteCount),
+                  _quoteCountLabel(context, summary.activeQuoteCount),
                   style: context.appTypography.bodyLarge.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
@@ -651,17 +651,10 @@ class _ReceivedStatusUi {
   final Color foreground;
 }
 
-String _quoteCountLabel(int count) {
-  if (count == 1) return '1 quote received';
-  return '$count quotes received';
+String _quoteCountLabel(BuildContext context, int count) {
+  return context.l10n.quotesReceivedCount(count);
 }
 
 String _receivedAcceptedFilterLabel(BuildContext context) {
-  final label = context.l10n.quotesStatusAccepted.trim();
-  if (label.isEmpty) return 'Accepted';
-  if (label == label.toUpperCase()) {
-    final lower = label.toLowerCase();
-    return '${lower[0].toUpperCase()}${lower.substring(1)}';
-  }
-  return label;
+  return context.l10n.quotesStatusAccepted.trim();
 }

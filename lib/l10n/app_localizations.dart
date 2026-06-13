@@ -459,7 +459,7 @@ abstract class AppLocalizations {
   /// No description provided for @gigRadiusPreferenceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Limits your job discovery to the immediate local area for faster travel.'**
+  /// **'Limits your gig discovery to the immediate local area for faster travel.'**
   String get gigRadiusPreferenceSubtitle;
 
   /// No description provided for @gigRadiusValue.
@@ -1233,7 +1233,7 @@ abstract class AppLocalizations {
   /// No description provided for @youAreHired.
   ///
   /// In en, this message translates to:
-  /// **'You are Hired!'**
+  /// **'You\'re hired!'**
   String get youAreHired;
 
   /// No description provided for @hiredExclamation.
@@ -2103,56 +2103,26 @@ abstract class AppLocalizations {
   /// No description provided for @gigDetailsGigCompleted.
   ///
   /// In en, this message translates to:
-  /// **'Gig Completed'**
+  /// **'Gig completed'**
   String get gigDetailsGigCompleted;
-
-  /// No description provided for @gigDetailsGigInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig In Progress'**
-  String get gigDetailsGigInProgress;
-
-  /// No description provided for @gigDetailsEngineerArriving.
-  ///
-  /// In en, this message translates to:
-  /// **'Engineer Arriving'**
-  String get gigDetailsEngineerArriving;
-
-  /// No description provided for @gigDetailsGigStartPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig Start Pending'**
-  String get gigDetailsGigStartPending;
 
   /// No description provided for @gigDetailsCancelGig.
   ///
   /// In en, this message translates to:
-  /// **'Cancel Gig'**
+  /// **'Cancel gig'**
   String get gigDetailsCancelGig;
 
   /// No description provided for @gigDetailsReject.
   ///
   /// In en, this message translates to:
-  /// **'Reject'**
+  /// **'Decline'**
   String get gigDetailsReject;
-
-  /// No description provided for @gigDetailsStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get gigDetailsStart;
 
   /// No description provided for @gigDetailsHire.
   ///
   /// In en, this message translates to:
   /// **'Hire'**
   String get gigDetailsHire;
-
-  /// No description provided for @gigDetailsMarkAsDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as Done'**
-  String get gigDetailsMarkAsDone;
 
   /// No description provided for @gigHistoryAll.
   ///
@@ -2199,7 +2169,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteHistoryRejected.
   ///
   /// In en, this message translates to:
-  /// **'Rejected'**
+  /// **'Not selected'**
   String get quoteHistoryRejected;
 
   /// No description provided for @notificationsTitle.
@@ -2241,7 +2211,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsNewGigPostings.
   ///
   /// In en, this message translates to:
-  /// **'New requests'**
+  /// **'New gigs'**
   String get notificationsNewGigPostings;
 
   /// No description provided for @notificationsQuoteStatusUpdates.
@@ -2559,7 +2529,7 @@ abstract class AppLocalizations {
   /// No description provided for @quotesFilterRejected.
   ///
   /// In en, this message translates to:
-  /// **'Rejected'**
+  /// **'Not selected'**
   String get quotesFilterRejected;
 
   /// No description provided for @quotesNoQuotes.
@@ -2625,49 +2595,49 @@ abstract class AppLocalizations {
   /// No description provided for @quotesStatusPending.
   ///
   /// In en, this message translates to:
-  /// **'PENDING'**
+  /// **'Pending'**
   String get quotesStatusPending;
 
   /// No description provided for @quotesStatusAccepted.
   ///
   /// In en, this message translates to:
-  /// **'ACCEPTED'**
+  /// **'Accepted'**
   String get quotesStatusAccepted;
 
   /// No description provided for @quotesStatusRejected.
   ///
   /// In en, this message translates to:
-  /// **'REJECTED'**
+  /// **'Not selected'**
   String get quotesStatusRejected;
 
   /// No description provided for @quotesStatusWithdrawn.
   ///
   /// In en, this message translates to:
-  /// **'WITHDRAWN'**
+  /// **'Withdrawn'**
   String get quotesStatusWithdrawn;
 
   /// No description provided for @quotesStatusHired.
   ///
   /// In en, this message translates to:
-  /// **'HIRED'**
+  /// **'Hired'**
   String get quotesStatusHired;
 
   /// No description provided for @quotesStatusUnknown.
   ///
   /// In en, this message translates to:
-  /// **'UNKNOWN'**
+  /// **'Unknown'**
   String get quotesStatusUnknown;
 
   /// No description provided for @quoteDetailsYourAmount.
   ///
   /// In en, this message translates to:
-  /// **'YOUR QUOTE AMOUNT'**
+  /// **'Your quote amount'**
   String get quoteDetailsYourAmount;
 
   /// No description provided for @quoteDetailsGigDescription.
   ///
   /// In en, this message translates to:
-  /// **'GIG DESCRIPTION'**
+  /// **'Gig description'**
   String get quoteDetailsGigDescription;
 
   /// No description provided for @quoteDetailsSubmittedAt.
@@ -2675,12 +2645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitted {time}'**
   String quoteDetailsSubmittedAt(String time);
-
-  /// No description provided for @quoteDetailsEmployer.
-  ///
-  /// In en, this message translates to:
-  /// **'Employer'**
-  String get quoteDetailsEmployer;
 
   /// No description provided for @quoteDetailsRejectedMessage.
   ///
@@ -2691,7 +2655,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteDetailsChatWithClient.
   ///
   /// In en, this message translates to:
-  /// **'Chat with Client'**
+  /// **'Chat with client'**
   String get quoteDetailsChatWithClient;
 
   /// No description provided for @gigDetailTitle.
@@ -2715,13 +2679,13 @@ abstract class AppLocalizations {
   /// No description provided for @quoteAcceptedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Quote accepted'**
+  /// **'Quote shortlisted. Chat to confirm details.'**
   String get quoteAcceptedMessage;
 
   /// No description provided for @quoteRejectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Quote rejected'**
+  /// **'Quote not selected'**
   String get quoteRejectedMessage;
 
   /// No description provided for @failedToAcceptQuote.
@@ -2733,7 +2697,7 @@ abstract class AppLocalizations {
   /// No description provided for @failedToRejectQuote.
   ///
   /// In en, this message translates to:
-  /// **'Failed to reject quote'**
+  /// **'Could not decline quote'**
   String get failedToRejectQuote;
 
   /// No description provided for @hiredSuccessMessage.
@@ -2751,7 +2715,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoterLabel.
   ///
   /// In en, this message translates to:
-  /// **'Quoter'**
+  /// **'Pro'**
   String get quoterLabel;
 
   /// No description provided for @chatAction.
@@ -2781,8 +2745,14 @@ abstract class AppLocalizations {
   /// No description provided for @gigQuotedingClosed.
   ///
   /// In en, this message translates to:
-  /// **'Quoteding is closed for this gig.'**
+  /// **'Quoting is closed for this gig.'**
   String get gigQuotedingClosed;
+
+  /// No description provided for @quoteAlreadyPlacedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already placed a quote on this gig.'**
+  String get quoteAlreadyPlacedNotice;
 
   /// No description provided for @quotesLeftToday.
   ///
@@ -3492,12 +3462,6 @@ abstract class AppLocalizations {
   /// **'Accepted'**
   String get alertQuoteAccepted;
 
-  /// No description provided for @alertQuoteDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Denied'**
-  String get alertQuoteDenied;
-
   /// No description provided for @alertQuoteCompleted.
   ///
   /// In en, this message translates to:
@@ -3945,13 +3909,13 @@ abstract class AppLocalizations {
   /// No description provided for @createPostGigOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a task'**
+  /// **'Post a gig'**
   String get createPostGigOptionTitle;
 
   /// No description provided for @createPostGigOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show work you need done so nearby pros can send offers.'**
+  /// **'Show work you need done so nearby pros can send quotes.'**
   String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
@@ -6129,7 +6093,7 @@ abstract class AppLocalizations {
   /// No description provided for @gigOfferReceivedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gig Offer Received'**
+  /// **'Gig offer received'**
   String get gigOfferReceivedTitle;
 
   /// No description provided for @cancelGigReasonHint.
@@ -6381,7 +6345,7 @@ abstract class AppLocalizations {
   /// No description provided for @editGigPost.
   ///
   /// In en, this message translates to:
-  /// **'Edit request'**
+  /// **'Edit gig'**
   String get editGigPost;
 
   /// No description provided for @estimatedDurationLabel.
@@ -6417,19 +6381,19 @@ abstract class AppLocalizations {
   /// No description provided for @gigTitleLabel.
   ///
   /// In en, this message translates to:
-  /// **'GIG TITLE'**
+  /// **'Gig title'**
   String get gigTitleLabel;
 
   /// No description provided for @gigTitleMaxLengthError.
   ///
   /// In en, this message translates to:
-  /// **'gig title must be {maxLength} characters or less.'**
+  /// **'Gig title must be {maxLength} characters or less.'**
   String gigTitleMaxLengthError(int maxLength);
 
   /// No description provided for @gigTypeLabel.
   ///
   /// In en, this message translates to:
-  /// **'gig type'**
+  /// **'Gig type'**
   String get gigTypeLabel;
 
   /// No description provided for @gigTypeRequired.
@@ -6465,7 +6429,7 @@ abstract class AppLocalizations {
   /// No description provided for @newGigPost.
   ///
   /// In en, this message translates to:
-  /// **'New request'**
+  /// **'New gig'**
   String get newGigPost;
 
   /// No description provided for @onsite.
@@ -6519,13 +6483,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileNoGigsPostedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Published requests will appear here.'**
+  /// **'Gigs you post will appear here.'**
   String get profileNoGigsPostedSubtitle;
 
   /// No description provided for @profileNoGigsPostedTitle.
   ///
   /// In en, this message translates to:
-  /// **'No requests yet'**
+  /// **'No gigs posted yet'**
   String get profileNoGigsPostedTitle;
 
   /// No description provided for @profileNoSavedVideosSubtitle.
@@ -7869,7 +7833,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstUseGetHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a task'**
+  /// **'Post a gig'**
   String get firstUseGetHelpTitle;
 
   /// No description provided for @firstUseGetHelpBody.
@@ -8001,13 +7965,13 @@ abstract class AppLocalizations {
   /// No description provided for @acceptedChatSafetyClientStep3Title.
   ///
   /// In en, this message translates to:
-  /// **'Keep your OTP safe'**
+  /// **'Pay only when satisfied'**
   String get acceptedChatSafetyClientStep3Title;
 
   /// No description provided for @acceptedChatSafetyClientStep3Body.
   ///
   /// In en, this message translates to:
-  /// **'Share the completion OTP only after the work is finished.'**
+  /// **'Never pay an advance. Share your completion code only after the work is done and you have paid.'**
   String get acceptedChatSafetyClientStep3Body;
 
   /// No description provided for @acceptedChatSafetyProStep1Title.
@@ -8297,6 +8261,552 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit profile'**
   String get firstUseProfileTrustNudgeCta;
+
+  /// No description provided for @workflowActionRequestStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start work'**
+  String get workflowActionRequestStart;
+
+  /// No description provided for @workflowActionApproveStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve start'**
+  String get workflowActionApproveStart;
+
+  /// No description provided for @workflowActionImFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m finished'**
+  String get workflowActionImFinished;
+
+  /// No description provided for @workflowActionPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get workflowActionPay;
+
+  /// No description provided for @workflowActionPayAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String workflowActionPayAmount(String amount);
+
+  /// No description provided for @workflowActionLeaveReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave review'**
+  String get workflowActionLeaveReview;
+
+  /// No description provided for @workflowActionViewGig.
+  ///
+  /// In en, this message translates to:
+  /// **'View gig'**
+  String get workflowActionViewGig;
+
+  /// No description provided for @workflowActionDeclineQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline quote'**
+  String get workflowActionDeclineQuote;
+
+  /// No description provided for @workflowActionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get workflowActionContinue;
+
+  /// No description provided for @workflowHeadlineQuoteAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote accepted'**
+  String get workflowHeadlineQuoteAccepted;
+
+  /// No description provided for @workflowHeadlineHireConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hire confirmed'**
+  String get workflowHeadlineHireConfirmed;
+
+  /// No description provided for @workflowHeadlineStartRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Start requested'**
+  String get workflowHeadlineStartRequested;
+
+  /// No description provided for @workflowHeadlineInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Work in progress'**
+  String get workflowHeadlineInProgress;
+
+  /// No description provided for @workflowHeadlineWorkFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Work finished'**
+  String get workflowHeadlineWorkFinished;
+
+  /// No description provided for @workflowHeadlineCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig completed'**
+  String get workflowHeadlineCompleted;
+
+  /// No description provided for @workflowHeadlineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig cancelled'**
+  String get workflowHeadlineCancelled;
+
+  /// No description provided for @workflowHeadlineCancellationRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation requested'**
+  String get workflowHeadlineCancellationRequested;
+
+  /// No description provided for @workflowHeadlineSuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'Another pro hired'**
+  String get workflowHeadlineSuperseded;
+
+  /// No description provided for @workflowHeadlineUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig update'**
+  String get workflowHeadlineUpdate;
+
+  /// No description provided for @workflowBodyAwaitingHireClient.
+  ///
+  /// In en, this message translates to:
+  /// **'You shortlisted {name}\'s quote. Chat to confirm details, then hire them or decline.'**
+  String workflowBodyAwaitingHireClient(String name);
+
+  /// No description provided for @workflowBodyAwaitingHirePro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your quote. Waiting for them to hire you.'**
+  String workflowBodyAwaitingHirePro(String name);
+
+  /// No description provided for @workflowBodyAwaitingStartPro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hired you. Start the work when you\'re ready.'**
+  String workflowBodyAwaitingStartPro(String name);
+
+  /// No description provided for @workflowBodyAwaitingStartClient.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is hired. Waiting for them to start the work.'**
+  String workflowBodyAwaitingStartClient(String name);
+
+  /// No description provided for @workflowBodyStartApprovalClient.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is ready to start. Approve start when you\'re ready.'**
+  String workflowBodyStartApprovalClient(String name);
+
+  /// No description provided for @workflowBodyStartApprovalPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Start requested. Waiting for {name} to approve.'**
+  String workflowBodyStartApprovalPro(String name);
+
+  /// No description provided for @workflowBodyInProgressPro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} approved the start. Tap I\'m finished when the work is ready to check.'**
+  String workflowBodyInProgressPro(String name);
+
+  /// No description provided for @workflowBodyInProgressClient.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} started the work. They\'ll let you know when it\'s finished.'**
+  String workflowBodyInProgressClient(String name);
+
+  /// No description provided for @workflowBodyFinishedClient.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} says the work is finished. Check it, then pay to complete the gig.'**
+  String workflowBodyFinishedClient(String name);
+
+  /// No description provided for @workflowBodyFinishedClientWithPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} says the work is finished. Check it, then pay {price} to complete the gig.'**
+  String workflowBodyFinishedClientWithPrice(String name, String price);
+
+  /// No description provided for @workflowBodyFinishedPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to check the work and finish the gig.'**
+  String workflowBodyFinishedPro(String name);
+
+  /// No description provided for @workflowBodyCompletedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The gig is complete. Leave a review when you\'re ready.'**
+  String get workflowBodyCompletedReview;
+
+  /// No description provided for @workflowBodyCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The gig is complete.'**
+  String get workflowBodyCompleted;
+
+  /// No description provided for @workflowBodyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This gig was cancelled.'**
+  String get workflowBodyCancelled;
+
+  /// No description provided for @workflowBodyCancellationRequestedSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation requested. Waiting for support to review it.'**
+  String get workflowBodyCancellationRequestedSelf;
+
+  /// No description provided for @workflowBodyCancellationRequestedPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} requested to cancel this gig. Waiting for support to review it.'**
+  String workflowBodyCancellationRequestedPeer(String name);
+
+  /// No description provided for @workflowBodySuperseded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hired another pro for this gig.'**
+  String workflowBodySuperseded(String name);
+
+  /// No description provided for @workflowBodyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the gig for the latest update.'**
+  String get workflowBodyFallback;
+
+  /// No description provided for @workflowPriceQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote price: {price}'**
+  String workflowPriceQuote(String price);
+
+  /// No description provided for @workflowPriceFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final price: {price}'**
+  String workflowPriceFinal(String price);
+
+  /// No description provided for @workflowPriceYourQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quote: {price}'**
+  String workflowPriceYourQuote(String price);
+
+  /// No description provided for @workflowPriceThisQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote: {price}'**
+  String workflowPriceThisQuote(String price);
+
+  /// No description provided for @workflowPriceGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: {price}'**
+  String workflowPriceGeneric(String price);
+
+  /// No description provided for @workflowPeerFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'They'**
+  String get workflowPeerFallbackName;
+
+  /// No description provided for @workflowSnackbarHired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired {name}'**
+  String workflowSnackbarHired(String name);
+
+  /// No description provided for @workflowSnackbarQuoteDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote declined'**
+  String get workflowSnackbarQuoteDeclined;
+
+  /// No description provided for @workflowSnackbarStartRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Start request sent'**
+  String get workflowSnackbarStartRequested;
+
+  /// No description provided for @workflowSnackbarStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig started'**
+  String get workflowSnackbarStarted;
+
+  /// No description provided for @workflowSnackbarFinishRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as finished. Waiting for {name}.'**
+  String workflowSnackbarFinishRequested(String name);
+
+  /// No description provided for @workflowSnackbarUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig updated'**
+  String get workflowSnackbarUpdated;
+
+  /// No description provided for @workflowPayConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}?'**
+  String workflowPayConfirmTitle(String amount);
+
+  /// No description provided for @workflowPayConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} in cash to {name}. This completes the gig.'**
+  String workflowPayConfirmBody(String amount, String name);
+
+  /// No description provided for @untitledGig.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled gig'**
+  String get untitledGig;
+
+  /// No description provided for @noDescriptionProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No description provided.'**
+  String get noDescriptionProvided;
+
+  /// No description provided for @unableToLoadQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load quote'**
+  String get unableToLoadQuote;
+
+  /// No description provided for @quotesReceivedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 quote received} other{{count} quotes received}}'**
+  String quotesReceivedCount(int count);
+
+  /// No description provided for @quoteActionShortlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortlist & chat'**
+  String get quoteActionShortlist;
+
+  /// No description provided for @declineQuoteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this quote?'**
+  String get declineQuoteConfirmTitle;
+
+  /// No description provided for @declineQuoteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This closes this quote.'**
+  String get declineQuoteConfirmBody;
+
+  /// No description provided for @hireConfirmSafetyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay only in cash, after the work is done. Never pay an advance.'**
+  String get hireConfirmSafetyNote;
+
+  /// No description provided for @quoteRatingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} ★'**
+  String quoteRatingLabel(String rating);
+
+  /// No description provided for @workflowCompletionCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion code: {code}'**
+  String workflowCompletionCodeLabel(String code);
+
+  /// No description provided for @workflowCompletionCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code with {name} only after the work is done and you have paid.'**
+  String workflowCompletionCodeHint(String name);
+
+  /// No description provided for @workflowActionEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter completion code'**
+  String get workflowActionEnterCode;
+
+  /// No description provided for @workflowEnterCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {name} for the 4-digit code after they check the work and pay.'**
+  String workflowEnterCodeHint(String name);
+
+  /// No description provided for @workflowEnterCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not correct. Check with {name} and try again.'**
+  String workflowEnterCodeError(String name);
+
+  /// No description provided for @workflowEnterCodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong attempts. Contact support to complete this gig.'**
+  String get workflowEnterCodeLocked;
+
+  /// No description provided for @workflowActionReportNotPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Report not paid'**
+  String get workflowActionReportNotPaid;
+
+  /// No description provided for @workflowNotPaidConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report payment not received?'**
+  String get workflowNotPaidConfirmTitle;
+
+  /// No description provided for @workflowNotPaidConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this only if the work is done but {name} has not paid. Support will review.'**
+  String workflowNotPaidConfirmBody(String name);
+
+  /// No description provided for @workflowBodyNotPaidPro.
+  ///
+  /// In en, this message translates to:
+  /// **'You reported the payment as not received. Support will review. {name} can still pay and share the code to finish.'**
+  String workflowBodyNotPaidPro(String name);
+
+  /// No description provided for @workflowBodyNotPaidClient.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reported the payment as not received. Pay in cash and share your completion code to finish, or contact support.'**
+  String workflowBodyNotPaidClient(String name);
+
+  /// No description provided for @workflowSnackbarNotPaidReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Support will review.'**
+  String get workflowSnackbarNotPaidReported;
+
+  /// No description provided for @gigPostBlockedUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'A gig you posted has payment reported as not received. Resolve it before posting a new gig.'**
+  String get gigPostBlockedUnpaid;
+
+  /// No description provided for @workflowActionProposePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose new price'**
+  String get workflowActionProposePrice;
+
+  /// No description provided for @workflowActionAcceptPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept new price'**
+  String get workflowActionAcceptPrice;
+
+  /// No description provided for @workflowActionDeclinePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current price'**
+  String get workflowActionDeclinePrice;
+
+  /// No description provided for @workflowProposePriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose a new price'**
+  String get workflowProposePriceTitle;
+
+  /// No description provided for @workflowProposePriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both you and {name} must agree before the price changes.'**
+  String workflowProposePriceHint(String name);
+
+  /// No description provided for @workflowProposedPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed price: {price}'**
+  String workflowProposedPriceLabel(String price);
+
+  /// No description provided for @workflowProposedPricePendingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to respond to your proposed price.'**
+  String workflowProposedPricePendingYou(String name);
+
+  /// No description provided for @workflowProposedPricePendingPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} proposed this price. Accept it or keep the current price.'**
+  String workflowProposedPricePendingPeer(String name);
+
+  /// No description provided for @workflowAcceptPriceConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agreed price becomes {price}. Pay only in cash, after the work is done.'**
+  String workflowAcceptPriceConfirmBody(String price);
+
+  /// No description provided for @workflowSnackbarPriceProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'New price sent for approval'**
+  String get workflowSnackbarPriceProposed;
+
+  /// No description provided for @workflowSnackbarPriceAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Price updated'**
+  String get workflowSnackbarPriceAccepted;
+
+  /// No description provided for @workflowSnackbarPriceDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Current price kept'**
+  String get workflowSnackbarPriceDeclined;
+
+  /// No description provided for @workflowProofLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Work photos'**
+  String get workflowProofLabel;
+
+  /// No description provided for @chatOffPlatformWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.'**
+  String get chatOffPlatformWarning;
+
+  /// No description provided for @reportReviewReasonExtortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Review used as a threat or for extortion'**
+  String get reportReviewReasonExtortion;
+
+  /// No description provided for @workflowProofHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 3 photos of the finished work (optional). They help support if {name} reports a problem.'**
+  String workflowProofHint(String name);
+
+  /// No description provided for @workflowProofAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get workflowProofAddPhotos;
+
+  /// No description provided for @workflowProofUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the photos. Try again, or remove them and finish without photos.'**
+  String get workflowProofUploadFailed;
 }
 
 class _AppLocalizationsDelegate

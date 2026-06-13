@@ -27,6 +27,7 @@ enum AppPatchRelaunchMode { automatic, manual }
 enum AppResolvedUpdateDecision {
   checking,
   storeMandatory,
+  storeOptional,
   storeInProgress,
   storeDownloaded,
   patchAvailable,

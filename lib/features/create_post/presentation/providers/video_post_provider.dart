@@ -19,6 +19,10 @@ import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/video_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
+/// Sentinel stored in [gigFailureMessage] when posting is blocked by an
+/// unresolved not-paid report; the UI maps it to localized copy.
+const gigPostBlockedUnpaidSentinel = '__gig_post_blocked_unpaid__';
+
 class PendingGigRetryRequest {
   const PendingGigRetryRequest({
     required this.contentId,
@@ -635,6 +639,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return false;
     }
 
+    const unpaidBlockSentinel = 'resolve gigs with reported missing payment';
     for (var i = 0; i < _maxRetries; i++) {
       if (i > 0) await Future.delayed(_retryDelays[i]);
       final createResult = await gigRepo.createGig(
@@ -662,6 +667,18 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           gigFailureMessage: null,
         );
         return true;
+      }
+      final rawError = (createResult.error ?? '').toLowerCase();
+      if (rawError.contains(unpaidBlockSentinel)) {
+        // Posting is gated until the reported-not-paid gig is resolved;
+        // retries cannot succeed. Sentinel matches pkg/errutil in gig-service.
+        await gigRepo.releaseGigPostSlot(reservationId);
+        state = state.copyWith(
+          gigCreateFailed: true,
+          pendingGigRetry: null,
+          gigFailureMessage: gigPostBlockedUnpaidSentinel,
+        );
+        return false;
       }
       if (i == _maxRetries - 1) {
         await gigRepo.releaseGigPostSlot(reservationId);

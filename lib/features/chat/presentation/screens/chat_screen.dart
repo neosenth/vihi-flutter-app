@@ -29,6 +29,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
@@ -39,6 +40,7 @@ import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_media_item.dart';
+import '../../domain/off_platform_detection.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../../quotes/data/quotes_cache.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
@@ -47,6 +49,7 @@ import '../widgets/chat_input_widgets.dart';
 import '../widgets/chat_safety_bottom_sheets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/gig_ribbon.dart';
+import '../widgets/finish_gig_sheet.dart';
 import '../widgets/dialogs/gig_offer_dialog.dart';
 import '../widgets/dialogs/workflow_details_dialog.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
@@ -89,6 +92,12 @@ import '../../../reviews/domain/entities/review_models.dart';
 import '../../../reviews/presentation/providers/reviews_providers.dart';
 import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+
+// Workflow card/action and media/attachment logic are extracted into controllers
+// defined in these part files (same library, so they retain private
+// _ChatScreenState access).
+part 'chat_workflow_controller.dart';
+part 'chat_media_controller.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final ChatRouteArgs args;
@@ -243,8 +252,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final Map<String, DateTime> _pendingEntranceMessageKeys =
       <String, DateTime>{};
   final Set<String> _autoRevealedUnreadMessageIds = <String>{};
-  bool _acceptedChatSafetyPrimerShowing = false;
-  final Set<String> _acceptedChatSafetyPrimerCheckedKeys = <String>{};
 
   static const int _kHeaderItems = 1; // top loading/spacer row
   static const int _kFooterItems =
@@ -260,8 +267,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     milliseconds: 280,
   );
   static const Duration _kMessageEntranceAnimationWindow = Duration(seconds: 4);
-  Map<String, String> _latestLoadedWorkflowMessageIds =
-      const <String, String>{};
 
   int? _firstUnreadIndex() => _firstUnreadIndexFor(_msg);
 
@@ -383,7 +388,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return 'User';
   }
 
-  String get _peerFirstName => workflowPeerFirstName(_peerDisplayName);
+  String get _peerFirstName =>
+      workflowPeerFirstName(context.l10n, _peerDisplayName);
 
   bool _showAttributes = false;
   bool _isTyping = false;
@@ -401,9 +407,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   int _sendingMediaCurrent = 0;
   int _sendingMediaTotal = 0;
   final Set<String> _preloadedContentIds = <String>{};
-  final Set<String> _autoShownReviewWorkflowKeys = <String>{};
+  bool _offPlatformNudgeShown = false;
   bool _autoReviewPromptArmed = false;
-  bool _isRatingDialogOpen = false;
+  late final ChatWorkflowController _workflowController =
+      ChatWorkflowController._(this);
+  late final ChatMediaController _mediaController = ChatMediaController._(this);
+
+  /// Lets the extracted controllers drive a rebuild without exposing the
+  /// `@protected` State.setState directly.
+  void applyState(VoidCallback fn) => setState(fn);
 
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
@@ -1057,6 +1069,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
 
+    _maybeShowOffPlatformNudge(text, type);
+
     final isFirstMessageSent = !_msg.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
     final otherUserId = widget.args.otherUserId?.trim();
@@ -1113,7 +1127,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _scheduleAppendAutoScrollToBottom();
 
     if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
-      _showAcceptOfferDialog();
+      _workflowController._showAcceptOfferDialog();
     }
   }
 
@@ -1156,1896 +1170,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  /// Build list of image/video media items from current messages (for gallery).
-  List<ChatMediaItem> _buildMediaItems() {
-    final items = <ChatMediaItem>[];
-    for (final m in _msg) {
-      if (m.type != MessageType.image && m.type != MessageType.video) continue;
-      final path = m.data?['path'] as String?;
-      if (path == null || path.isEmpty) continue;
-      items.add(
-        ChatMediaItem(
-          path: path,
-          isVideo: m.type == MessageType.video,
-          thumbnailPath: m.data?['thumbnail'] as String?,
-        ),
-      );
-    }
-    return items;
-  }
+  chatpb.ConversationWorkflowView? _workflowViewFor(String workflowInstanceId) =>
+      _chatSn.workflowViewFor(workflowInstanceId);
 
-  Future<void> _openFile(ChatMessage msg) async {
-    final data = msg.data;
-    final path = data?['path'];
-    if (path is! String || path.isEmpty) return;
-
-    // Optimistic document (local file) -> open directly.
-    final isUrl = path.startsWith('http://') || path.startsWith('https://');
-    if (!isUrl) {
-      await OpenFilex.open(path);
-      return;
-    }
-
-    // Remote document -> download to chat cache, then open local file.
-    final key = mediaCacheKey(path);
-    try {
-      final file = await AppMediaCacheManager.instance.getSingleFile(
-        path,
-        key: key,
-      );
-      await OpenFilex.open(file.path);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.failedToOpenFileWithError('$e'))),
-      );
-    }
-  }
-
-  // ignore: unused_element
-  void _retrySendMediaMessage(ChatMessage msg) {
-    _retryQueuedMessage(msg);
-  }
-
-  void _retryQueuedMessage(ChatMessage msg) {
-    final localMessageId = msg.data?['localMessageId'] as String?;
-    if (localMessageId == null || localMessageId.isEmpty) return;
-    final outbox = ref.read(chatOutboxServiceProvider);
-    if (outbox == null) return;
-    unawaited(outbox.retryLocalMessage(localMessageId));
-  }
-
-  Future<void> _queueOutgoingMediaMessage({
-    required String filePath,
-    required String uploadFilename,
-    required String caption,
-    required String contentType,
-    required MessageType messageType,
-    required Map<String, String> mediaMetadata,
-    String? localThumbnailPath,
-    bool isHd = false,
-  }) async {
-    final outbox = ref.read(chatOutboxServiceProvider);
-    if (outbox == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
-      }
-      return;
-    }
-    await outbox.queueMessage(
-      type: messageType,
-      conversationId: _effectiveConversationId,
-      otherUserId: widget.args.otherUserId,
-      content: caption,
-      payload: isHd ? <String, dynamic>{'isHd': true} : null,
-      mediaMetadata: mediaMetadata,
-      localFilePath: filePath,
-      localThumbnailPath: localThumbnailPath,
-      uploadFilename: uploadFilename,
-      uploadContentType: contentType,
+  /// One-time, on-device safety nudge when contact/payment details are shared
+  /// before anyone is hired (the highest off-platform-diversion risk window).
+  /// Never blocks the send; the text is only inspected locally.
+  void _maybeShowOffPlatformNudge(String text, MessageType type) {
+    if (_offPlatformNudgeShown || type != MessageType.text) return;
+    final session = ref.read(chatSessionNotifierProvider(_sessionKey));
+    final preHire = session.activeWorkflowViews.any(
+      (view) =>
+          view.hasRibbonItem() &&
+          view.ribbonItem.workflowState ==
+              gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE,
     );
-  }
-
-  void _openMediaPreview(ChatMessage msg) {
-    if (msg.type != MessageType.image && msg.type != MessageType.video) return;
-    final items = _buildMediaItems();
-    if (items.isEmpty) return;
-    int index = 0;
-    for (int i = 0; i < _msg.length; i++) {
-      if (_msg[i] == msg) {
-        int count = 0;
-        for (int j = 0; j <= i; j++) {
-          if (_msg[j].type == MessageType.image ||
-              _msg[j].type == MessageType.video) {
-            count++;
-          }
-        }
-        index = count - 1;
-        break;
-      }
-    }
-    if (index < 0) index = 0;
-    if (index >= items.length) index = items.length - 1;
-    context.push(
-      AppRoutes.chatMediaPreview,
-      extra: {
-        'mediaItems': items.map((e) => e.toJson()).toList(),
-        'initialIndex': index,
-      },
-    );
-  }
-
-  /// Upload result: success with URLs or failure with reason (Phase 3).
-  Future<({String? mediaUrl, String? thumbnailUrl, String? error})>
-  _uploadMediaFile({
-    required String filePath,
-    required String filename,
-    required String contentType,
-    required MessageType messageType,
-    void Function(double progress)? onProgress,
-  }) async {
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
-    }
-    final fileSize = await file.length();
-    final repo = ref.read(chatRepositoryProvider);
-    final initResult = await repo.initiateMediaUpload(
-      filename: filename,
-      fileSize: fileSize,
-      contentType: contentType,
-      messageType: _toProtoMessageType(messageType),
-    );
-    if (!initResult.isSuccess || initResult.data == null) {
-      return (
-        mediaUrl: null,
-        thumbnailUrl: null,
-        error: initResult.error ?? 'Upload not allowed',
-      );
-    }
-    final uploadId = initResult.data!.uploadId;
-    final uploadUrl = initResult.data!.uploadUrl;
-    final headers = initResult.data!.headers;
-    if (uploadUrl.isEmpty) {
-      return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
-    }
-
-    try {
-      final queue = BackgroundMediaQueue.instance;
-      final task = await queue.enqueueUpload(
-        filePath: filePath,
-        uploadUrl: uploadUrl,
-        headers: Map<String, String>.from(headers),
-        fileSize: fileSize,
-        tag: 'chat_media',
-      );
-
-      StreamSubscription<MediaTask>? progressSub;
-      if (onProgress != null) {
-        progressSub = queue.watchTask(task.id).listen((update) {
-          onProgress(update.progress);
-        });
-      }
-
-      try {
-        final completed = await queue.awaitTask(task.id);
-        if (completed.status != MediaTaskStatus.completed) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: completed.error ?? 'Upload failed',
-          );
-        }
-
-        var etag = (completed as UploadTask).etag ?? '';
-        etag = etag.replaceAll('"', '');
-        if (etag.isEmpty) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: 'Upload response invalid',
-          );
-        }
-        final confirmResult = await repo.confirmMediaUpload(
-          uploadId: uploadId,
-          etag: etag,
-        );
-        if (!confirmResult.isSuccess || confirmResult.data == null) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: confirmResult.error ?? 'Confirm failed',
-          );
-        }
-        return (
-          mediaUrl: confirmResult.data!.mediaUrl,
-          thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
-              ? confirmResult.data!.thumbnailUrl
-              : null,
-          error: null,
-        );
-      } finally {
-        await progressSub?.cancel();
-      }
-    } catch (e) {
-      return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
-    }
-  }
-
-  Future<String?> _generateVideoThumbnailJpeg(String videoPath) async {
-    try {
-      final dir = await getTemporaryDirectory();
-      final thumb = await VideoThumbnailService.thumbnailFile(
-        videoPath: videoPath,
-        thumbnailDirectory: dir.path,
-        maxWidth: 480,
-        quality: 75,
-      );
-      if (thumb == null || thumb.isEmpty) return null;
-      final f = File(thumb);
-      if (!f.existsSync()) return null;
-      return thumb;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<File?> _waitForPreviewMediaFile(String path) async {
-    try {
-      await MediaExportTracker.waitFor(path);
-      final file = File(path);
-      if (!await file.exists()) {
-        debugPrint('[ChatScreen] Preview media missing after export: $path');
-        return null;
-      }
-      if (await file.length() <= 0) {
-        debugPrint('[ChatScreen] Preview media empty after export: $path');
-        return null;
-      }
-      return file;
-    } catch (error) {
-      debugPrint('[ChatScreen] Preview media is not ready: $error');
-      return null;
-    }
-  }
-
-  void _showMediaPrepareFailedSnack() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotPrepareMedia)));
-  }
-
-  Future<String?> _generateImageThumbnailJpeg(String imagePath) async {
-    try {
-      final dir = await getTemporaryDirectory();
-      final target =
-          '${dir.path}/thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
-      final out = await ImageCompressionService.compressToJpegFile(
-        imagePath,
-        target,
-        quality: 75,
-        maxWidth: 480,
-        maxHeight: 480,
-        // Do not preserve EXIF (privacy + smaller files).
-      );
-      if (out == null) return null;
-      final f = File(out.path);
-      if (!f.existsSync()) return null;
-      return f.path;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static bool _looksLikeVideoPath(String pathOrName) {
-    final p = pathOrName.toLowerCase();
-    return p.endsWith('.mp4') ||
-        p.endsWith('.mov') ||
-        p.endsWith('.m4v') ||
-        p.endsWith('.webm') ||
-        p.endsWith('.mkv') ||
-        p.endsWith('.avi');
-  }
-
-  static String _contentTypeFromPath(
-    String pathOrName, {
-    required bool isVideo,
-  }) {
-    if (!isVideo) return 'image/jpeg';
-    final p = pathOrName.toLowerCase();
-    if (p.endsWith('.mov')) return 'video/quicktime';
-    if (p.endsWith('.webm')) return 'video/webm';
-    return 'video/mp4';
-  }
-
-  static String _preferredExtensionForContentType(String contentType) {
-    switch (contentType) {
-      case 'image/jpeg':
-        return '.jpg';
-      case 'image/png':
-        return '.png';
-      case 'image/gif':
-        return '.gif';
-      case 'image/webp':
-        return '.webp';
-      case 'image/heic':
-        return '.heic';
-      case 'video/mp4':
-        return '.mp4';
-      case 'video/quicktime':
-        return '.mov';
-      case 'video/webm':
-        return '.webm';
-      default:
-        return '';
-    }
-  }
-
-  static String _normalizeFilenameExtension(String name, String contentType) {
-    final ext = _preferredExtensionForContentType(contentType);
-    if (ext.isEmpty) return name;
-    final lower = name.toLowerCase();
-    if (lower.endsWith(ext)) return name;
-    // Accept .jpeg as equivalent to .jpg for image/jpeg.
-    if (contentType == 'image/jpeg' && lower.endsWith('.jpeg')) return name;
-    final dot = name.lastIndexOf('.');
-    final base = dot > 0 ? name.substring(0, dot) : name;
-    return '$base$ext';
-  }
-
-  static Map<String, String> _buildChatMediaMetadata({
-    required String originalFilename,
-    required String contentType,
-    required int fileSize,
-  }) {
-    return {
-      'original_filename': originalFilename,
-      'content_type': contentType,
-      'file_size': fileSize.toString(),
-    };
-  }
-
-  /// Gallery: open gallery only for photos and videos; add optimistic bubble with loader, then upload.
-  Future<void> _handleGallery() async {
-    debugPrint('[ChatScreen] _handleGallery called');
-    if (_effectiveConversationId == null &&
-        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
-      debugPrint('[ChatScreen] _effectiveConversationId is null');
-      return;
-    }
-
-    List<XFile> assets = [];
-    List<String>? captions;
-    Map<int, String>? videoThumbnails;
-    var isHd = false;
-
-    try {
-      setState(() {
-        _isPickerOpen = true;
-        _showAttributes = false;
-      });
-
-      final result = await MediaPickerBottomSheet.show(
-        context,
-        config: MediaPickerConfig.chat(
-          onNavigateToPreview: (files) async {
-            final r = await context.push(
-              AppRoutes.mediaPreview,
-              extra: {
-                'files': files,
-                'source': MediaPreviewSource.gallery,
-                'mediaFlow': MediaFlow.chat,
-              },
-            );
-            if (r == null || r is! Map) return null;
-            final resultFiles = (r['files'] as List?)?.cast<XFile>() ?? [];
-            final resultCaptions = (r['captions'] as List?)?.cast<String>();
-            final resultThumbs = r['videoThumbnails'] as Map<int, String>?;
-            return MediaPickerPreviewResult(
-              files: resultFiles,
-              captions: resultCaptions,
-              videoThumbnails: resultThumbs,
-            );
-          },
-        ),
-      );
-
-      setState(() => _isPickerOpen = false);
-
-      if (result == null || result.files.isEmpty) {
-        return;
-      }
-
-      assets = result.files;
-      captions = result.captions;
-      videoThumbnails = result.videoThumbnails;
-      isHd = result.isHd;
-    } catch (e, stack) {
-      debugPrint('[ChatScreen] Error showing gallery picker: $e\n$stack');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.failedToOpenGalleryWithError('$e')),
-          ),
-        );
-      }
-      return;
-    }
-
-    for (int i = 0; i < assets.length; i++) {
-      if (!mounted) break;
-      final xFile = assets[i];
-      final path = xFile.path;
-      if (path.isEmpty) continue;
-      final file = await _waitForPreviewMediaFile(path);
-      if (file == null) {
-        _showMediaPrepareFailedSnack();
-        continue;
-      }
-      final sniffed = await ChatFileSniffer.sniff(
-        filePath: path,
-        filename: xFile.name,
-      );
-      if (sniffed.kind != SniffedFileKind.image &&
-          sniffed.kind != SniffedFileKind.video) {
-        continue;
-      }
-      final isVideo = sniffed.kind == SniffedFileKind.video;
-      final mimeType = sniffed.contentType;
-      final fallbackName =
-          '${isVideo ? 'media_video' : 'media_image'}_${DateTime.now().millisecondsSinceEpoch}_$i';
-      final uploadFilename = _normalizeFilenameExtension(
-        xFile.name.isNotEmpty ? xFile.name : fallbackName,
-        mimeType,
-      );
-      final mediaMetadata = _buildChatMediaMetadata(
-        originalFilename: uploadFilename,
-        contentType: mimeType,
-        fileSize: await file.length(),
-      );
-
-      String? localThumb;
-      if (isVideo) {
-        localThumb = await _generateVideoThumbnailJpeg(file.path);
-        // Fallback to the editor's thumbnail if native thumbnail extraction fails.
-        if (localThumb == null && videoThumbnails != null) {
-          localThumb = videoThumbnails[i];
-        }
-      } else {
-        localThumb = await _generateImageThumbnailJpeg(file.path);
-        if (localThumb == null && videoThumbnails != null) {
-          localThumb = videoThumbnails[i];
-        }
-      }
-
-      final itemCaption = captions != null && captions.length > i
-          ? captions[i].trim()
-          : '';
-
-      await _queueOutgoingMediaMessage(
-        filePath: file.path,
-        uploadFilename: uploadFilename,
-        caption: itemCaption,
-        contentType: mimeType,
-        messageType: isVideo ? MessageType.video : MessageType.image,
-        mediaMetadata: mediaMetadata,
-        localThumbnailPath: localThumb,
-        isHd: isHd,
-      );
-      _scheduleAppendAutoScrollToBottom();
-    }
-  }
-
-  // ignore: unused_element
-  void _addOptimisticMediaMessage({
-    required MessageType type,
-    required String localPath,
-    required String text,
-    required String uploadKey,
-    Map<String, String>? mediaMetadata,
-    Map<String, dynamic>? extraData,
-  }) {
-    final sentMessage = ChatMessage(
-      text: text,
-      isMe: true,
-      time: DateTime.now(),
-      type: type,
-      mediaMetadata: mediaMetadata,
-      data: {
-        'path': localPath,
-        'thumbnail': null,
-        'uploading': true,
-        'uploadKey': uploadKey,
-        ...?extraData,
-      },
-    );
-    _chatSn.appendOutgoingMessage(sentMessage);
-  }
-
-  // ignore: unused_element
-  Future<void> _uploadAndUpdateMediaMessage({
-    required String filePath,
-    required String uploadFilename,
-    required String caption,
-    required String contentType,
-    required MessageType messageType,
-    required String uploadKey,
-    required Map<String, String> mediaMetadata,
-    bool isHd = false,
-  }) async {
-    var effectiveMessageType = messageType;
-    var effectiveContentType = contentType;
-
-    // Safety: if something looks like a video, force correct type/contentType.
-    if (effectiveMessageType == MessageType.image &&
-        _looksLikeVideoPath(filePath)) {
-      effectiveMessageType = MessageType.video;
-      effectiveContentType = _contentTypeFromPath(
-        uploadFilename.isNotEmpty ? uploadFilename : filePath,
-        isVideo: true,
-      );
-    }
-
-    try {
-      await BackgroundMediaQueue.instance.acquireServerProcessingHold(
-        phase: 'chat_media',
-      );
-    } catch (e) {
-      debugPrint('[ChatScreen] Failed to acquire hold: $e');
-      if (!mounted) return;
-      final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
-      if (idx >= 0) {
-        final existing = _msg[idx];
-        _chatSn.updateMessageAt(
-          idx,
-          existing.copyWith(
-            type: effectiveMessageType,
-            mediaMetadata: mediaMetadata,
-            data: {
-              'path': filePath,
-              'thumbnail': null,
-              'uploadKey': uploadKey,
-              'uploadFailed': true,
-              'uploadError': context.l10n.chatUploadStartFailed,
-              'uploadFilename': uploadFilename,
-              'uploadContentType': effectiveContentType,
-            },
-          ),
-        );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.chatUploadStartFailed),
-            action: SnackBarAction(
-              label: context.l10n.retry,
-              onPressed: () => _retryUploadMediaMessage(uploadKey),
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
-    try {
-      // Wait for any background export to finish
-      await MediaExportTracker.waitFor(filePath);
-
-      // Compress before upload if applicable
-      String uploadPath = filePath;
-      String uploadContentType = effectiveContentType;
-      final queue = BackgroundMediaQueue.instance;
-
-      if (effectiveMessageType == MessageType.image) {
-        try {
-          String? compressedPath;
-          final task = await queue.enqueueProcessing(
-            tag: 'chat_compress',
-            execute: (onProgress) async {
-              final result = await ImageCompressionService.compressForChat(
-                filePath,
-                isHd: isHd,
-              );
-              compressedPath = result.path;
-              return ProcessingResult(outputPath: result.path);
-            },
-          );
-          final completed = await queue.awaitTask(task.id);
-          if (completed.status == MediaTaskStatus.completed &&
-              compressedPath != null) {
-            uploadPath = compressedPath!;
-          }
-          if (uploadContentType == 'image/heic' ||
-              uploadContentType == 'image/heif') {
-            uploadContentType = 'image/jpeg';
-          }
-        } catch (e) {
-          debugPrint(
-            '[ChatScreen] Image compression failed, using original: $e',
-          );
-        }
-      } else if (effectiveMessageType == MessageType.video &&
-          !MediaExportTracker.wasProcessed(filePath)) {
-        final videoFile = File(filePath);
-        final videoSize = await videoFile.length();
-        const maxSkipSize = 5 * 1024 * 1024; // 5 MB
-        if (isHd || videoSize >= maxSkipSize) {
-          try {
-            String? compressedPath;
-            final task = await queue.enqueueProcessing(
-              tag: 'chat_compress',
-              execute: (onProgress) async {
-                final (
-                  file,
-                  error,
-                ) = await VideoCompressionService.compressForChat(
-                  filePath,
-                  isHd: isHd,
-                  onProgress: onProgress,
-                );
-                if (error != null) {
-                  return ProcessingResult(error: error);
-                }
-                compressedPath = file?.path;
-                return ProcessingResult(outputPath: file?.path);
-              },
-            );
-            final completed = await queue.awaitTask(task.id);
-            if (completed.status == MediaTaskStatus.completed &&
-                compressedPath != null) {
-              uploadPath = compressedPath!;
-            }
-          } catch (e) {
-            debugPrint(
-              '[ChatScreen] Video compression failed, using original: $e',
-            );
-          }
-        }
-      }
-
-      // Generate/upload thumbnails client-side for images & videos.
-      String? localThumbPath;
-      if (effectiveMessageType == MessageType.video ||
-          effectiveMessageType == MessageType.image) {
-        final idx0 = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
-        String? existingThumb;
-        if (idx0 >= 0) {
-          final d = _msg[idx0].data;
-          final t = d != null ? d['thumbnail'] : null;
-          if (t is String) existingThumb = t;
-        }
-        if (existingThumb != null &&
-            existingThumb.isNotEmpty &&
-            !existingThumb.startsWith('http')) {
-          localThumbPath = existingThumb;
-        } else {
-          if (effectiveMessageType == MessageType.video) {
-            await MediaExportTracker.waitFor(filePath);
-          }
-          localThumbPath = effectiveMessageType == MessageType.video
-              ? await _generateVideoThumbnailJpeg(filePath)
-              : await _generateImageThumbnailJpeg(filePath);
-        }
-      }
-
-      final result = await _uploadMediaFile(
-        filePath: uploadPath,
-        filename: uploadFilename,
-        contentType: uploadContentType,
-        messageType: effectiveMessageType,
-        onProgress: (progress) {
-          if (!mounted) return;
-          final i = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
-          if (i < 0) return;
-          final msg = _msg[i];
-          final updatedData = <String, dynamic>{
-            ...?msg.data,
-            'uploadProgress': progress,
-          };
-          _chatSn.updateMessageAt(i, msg.copyWith(data: updatedData));
-        },
-      );
-      if (!mounted) return;
-      final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
-      if (idx < 0) return;
-      if (result.error == null && result.mediaUrl != null) {
-        final normalizedMediaUrl =
-            _normalizeMediaUrl(result.mediaUrl!) ?? result.mediaUrl!;
-        String? uploadedThumbUrl;
-        if (localThumbPath != null &&
-            localThumbPath.isNotEmpty &&
-            File(localThumbPath).existsSync()) {
-          final thumbName =
-              'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
-          final thumbUpload = await _uploadMediaFile(
-            filePath: localThumbPath,
-            filename: thumbName,
-            contentType: 'image/jpeg',
-            messageType: MessageType.image,
-          );
-          if (thumbUpload.error == null && thumbUpload.mediaUrl != null) {
-            uploadedThumbUrl = thumbUpload.mediaUrl;
-          }
-        }
-
-        // Prefer separately uploaded thumbnail; fall back safely.
-        String? normalizedThumbUrl = _normalizeMediaUrl(uploadedThumbUrl);
-        if (normalizedThumbUrl == null || normalizedThumbUrl.isEmpty) {
-          if (effectiveMessageType == MessageType.image) {
-            normalizedThumbUrl = normalizedMediaUrl; // image is safe fallback
-          } else {
-            normalizedThumbUrl = null; // never use mp4 as thumbnail
-          }
-        }
-        final nextData = <String, dynamic>{
-          'path': normalizedMediaUrl,
-          'thumbnail': normalizedThumbUrl,
-        };
-        final existing = _msg[idx];
-        final updated = existing.copyWith(
-          type: effectiveMessageType,
-          data: nextData,
-          mediaMetadata: mediaMetadata,
-        );
-        _chatSn.updateMessageAt(idx, updated);
-        final cid = _effectiveConversationId;
-        if (cid != null) {
-          ref
-              .read(chatRepositoryProvider)
-              .sendMessage(
-                conversationId: cid,
-                content: caption.trim(),
-                messageType: _toProtoMessageType(effectiveMessageType),
-                mediaUrl: normalizedMediaUrl,
-                mediaThumbnailUrl: normalizedThumbUrl,
-                mediaMetadata: mediaMetadata,
-              )
-              .then((sendResult) {
-                if (!mounted) return;
-                if (sendResult.isSuccess &&
-                    sendResult.data != null &&
-                    sendResult.data!.hasMessage()) {
-                  _chatSn.reconcileOutgoingMessageWithServerMessage(
-                    optimistic: updated,
-                    serverMessage: sendResult.data!.message,
-                  );
-                  return;
-                }
-                if (!sendResult.isSuccess && idx < _msg.length) {
-                  final existing = _msg[idx];
-                  final updated = existing.copyWith(
-                    data: {
-                      ...?existing.data,
-                      'path': normalizedMediaUrl,
-                      'thumbnail': normalizedThumbUrl,
-                      'sendFailed': true,
-                    },
-                    mediaMetadata: mediaMetadata,
-                  );
-                  _chatSn.updateMessageAt(idx, updated);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        sendResult.error ?? context.l10n.messageSendFailed,
-                      ),
-                    ),
-                  );
-                }
-              });
-        }
-      } else {
-        // Phase 3: Keep message, mark upload failed, show reason + Retry.
-        final existing = _msg[idx];
-        final updated = existing.copyWith(
-          type: effectiveMessageType,
-          mediaMetadata: mediaMetadata,
-          data: {
-            'path': filePath,
-            'thumbnail': null,
-            'uploadKey': uploadKey,
-            'uploadFailed': true,
-            'uploadError': result.error ?? 'Upload failed',
-            'uploadFilename': uploadFilename,
-            'uploadContentType': effectiveContentType,
-          },
-        );
-        _chatSn.updateMessageAt(idx, updated);
-        final errorReason = result.error ?? context.l10n.uploadFailed;
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.uploadFailedWithError(errorReason)),
-              action: SnackBarAction(
-                label: context.l10n.retry,
-                onPressed: () => _retryUploadMediaMessage(uploadKey),
-              ),
-            ),
-          );
-        }
-      }
-      _scheduleScrollToBottom();
-    } finally {
-      BackgroundMediaQueue.instance.releaseServerProcessingHold();
-    }
-  }
-
-  void _retryUploadMediaMessage(String uploadKey) {
-    final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
-    if (idx < 0) return;
-    _retryQueuedMessage(_msg[idx]);
-  }
-
-  Future<void> _handleCamera() async {
-    if (_effectiveConversationId == null &&
-        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
-      return;
-    }
-    final CameraCaptureResult? result = await context.push<CameraCaptureResult>(
-      AppRoutes.camera,
-      extra: {
-        'mediaFlow': MediaFlow.chat,
-        'pickerRequestType': RequestType.common,
-      },
-    );
-    if (result == null || !mounted) return;
-
-    final files = result.files;
-    if (files.isEmpty) return;
-
-    final captions = result.captions;
-    final videoThumbnails = result.videoThumbnails;
-
-    for (int i = 0; i < files.length; i++) {
-      final file = files[i];
-      if (!mounted) break;
-      final readyFile = await _waitForPreviewMediaFile(file.path);
-      if (readyFile == null) {
-        _showMediaPrepareFailedSnack();
-        continue;
-      }
-      final sniffed = await ChatFileSniffer.sniff(
-        filePath: file.path,
-        filename: file.name,
-      );
-
-      if (sniffed.kind != SniffedFileKind.image &&
-          sniffed.kind != SniffedFileKind.video) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.unsupportedMediaType)),
-          );
-        }
-        continue;
-      }
-
-      final actualIsVideo = sniffed.kind == SniffedFileKind.video;
-      final mimeType = sniffed.contentType;
-      final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
-          ? _preferredExtensionForContentType(mimeType)
-          : (actualIsVideo ? '.mp4' : '.jpg');
-      final rawName = file.name.isNotEmpty
-          ? file.name
-          : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
-      final uploadFilename = _normalizeFilenameExtension(rawName, mimeType);
-      final caption = captions != null && captions.length > i
-          ? captions[i].trim()
-          : '';
-      final mediaMetadata = _buildChatMediaMetadata(
-        originalFilename: uploadFilename,
-        contentType: mimeType,
-        fileSize: await readyFile.length(),
-      );
-      String? localThumb;
-      if (actualIsVideo) {
-        localThumb = await _generateVideoThumbnailJpeg(file.path);
-        if (localThumb == null && videoThumbnails != null) {
-          localThumb = videoThumbnails[i];
-        }
-      } else {
-        localThumb = await _generateImageThumbnailJpeg(file.path);
-      }
-      await _queueOutgoingMediaMessage(
-        filePath: file.path,
-        uploadFilename: uploadFilename,
-        caption: caption,
-        contentType: mimeType,
-        messageType: actualIsVideo ? MessageType.video : MessageType.image,
-        mediaMetadata: mediaMetadata,
-        localThumbnailPath: localThumb,
-      );
-      _scheduleAppendAutoScrollToBottom();
-    }
-  }
-
-  static String _geoUrl(double lat, double lng, {String? label}) {
-    final q = (label == null || label.trim().isEmpty)
-        ? ''
-        : '?q=${Uri.encodeComponent(label.trim())}';
-    return 'geo:$lat,$lng$q';
-  }
-
-  static ({double? lat, double? lng, String? label}) _parseGeoUrl(String? geo) {
-    if (geo == null || geo.isEmpty) return (lat: null, lng: null, label: null);
-    if (!geo.startsWith('geo:')) return (lat: null, lng: null, label: null);
-    final noScheme = geo.substring('geo:'.length);
-    final parts = noScheme.split('?');
-    final coords = parts.first.split(',');
-    if (coords.length < 2) return (lat: null, lng: null, label: null);
-    final lat = double.tryParse(coords[0]);
-    final lng = double.tryParse(coords[1]);
-    String? label;
-    if (parts.length > 1) {
-      final qp = Uri.splitQueryString(parts.sublist(1).join('?'));
-      label = qp['q'];
-    }
-    return (lat: lat, lng: lng, label: label);
-  }
-
-  Future<void> _sendPickedLocation(SharedLocationPickerResult picked) async {
-    final lat = picked.latitude;
-    final lng = picked.longitude;
-    final address = picked.preciseDisplayLabel.trim();
-    final name = address.isNotEmpty ? address : picked.displayLabel.trim();
-    final placeId = picked.placeId;
-    final thumbPath = picked.snapshotPath;
-
-    final label = address.isNotEmpty ? address : name;
-    final geo = _geoUrl(lat, lng, label: label);
-
-    await _sendMessage(
-      address.isNotEmpty ? address : label,
-      type: MessageType.location,
-      data: {
-        'lat': lat,
-        'lon': lng,
-        'name': name,
-        'address': address.isNotEmpty ? address : label,
-        'placeId': placeId,
-        'geo': geo,
-        'thumbnail': thumbPath,
-      },
-      mediaUrl: geo,
-    );
-  }
-
-  Future<void> _handleLocation() async {
-    if (!mounted) return;
-    final picked = await context.push<SharedLocationPickerResult>(
-      AppRoutes.chatLocationPicker,
-    );
-    if (!mounted || picked == null) return;
-    await _sendPickedLocation(picked);
-  }
-
-  Future<void> _handleFile() async {
-    if (_effectiveConversationId == null &&
-        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
-      return;
-    }
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF2F5F8),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                context.l10n.chooseDocument,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A1A1A),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  children: [
-                    _buildDocumentOption(
-                      title: context.l10n.chooseFromFiles,
-                      icon: Iconsax.document_copy,
-                      onTap: () {
-                        Navigator.pop(context);
-                        _pickAndSendFiles();
-                      },
-                    ),
-                    Divider(
-                      height: 1,
-                      indent: 20,
-                      endIndent: 20,
-                      color: Colors.grey.withValues(alpha: 0.1),
-                    ),
-                    _buildDocumentOption(
-                      title: context.l10n.choosePhotoOrVideo,
-                      icon: Iconsax.gallery_copy,
-                      onTap: () {
-                        Navigator.pop(context);
-                        _handleGallery();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDocumentOption({
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return VihiPressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF1A1A1A),
-              ),
-            ),
-          ),
-          Icon(icon, color: const Color(0xFF262A30), size: 28),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickAndSendFiles() async {
-    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
-    if (result == null || result.files.isEmpty) return;
-    const kMaxBatch = 10;
-    final allFiles = result.files
-        .where((f) => f.path != null && f.path!.isNotEmpty)
-        .take(kMaxBatch)
-        .toList();
-
-    if (allFiles.isEmpty) return;
-
-    // Separate media files that can be previewed from other documents
-    final List<XFile> previewableMedia = [];
-    final List<PlatformFile> otherDocuments = [];
-
-    for (final f in allFiles) {
-      final path = f.path!.toLowerCase();
-      final isMedia =
-          path.endsWith('.jpg') ||
-          path.endsWith('.jpeg') ||
-          path.endsWith('.png') ||
-          path.endsWith('.webp') ||
-          path.endsWith('.heic') ||
-          path.endsWith('.mp4') ||
-          path.endsWith('.mov') ||
-          path.endsWith('.avi');
-
-      if (isMedia) {
-        previewableMedia.add(XFile(f.path!));
-      } else {
-        otherDocuments.add(f);
-      }
-    }
-
-    // Handle previewable media
-    if (previewableMedia.isNotEmpty) {
-      if (!mounted) return;
-      final previewResult = await context.push(
-        AppRoutes.mediaPreview,
-        extra: {
-          'files': previewableMedia,
-          'isDocument': true,
-          'source': MediaPreviewSource.document,
-          'mediaFlow': MediaFlow.chat,
-        },
-      );
-
-      if (previewResult != null && mounted && previewResult is Map) {
-        final files = (previewResult['files'] as List).cast<XFile>();
-        final captions = (previewResult['captions'] as List?)?.cast<String>();
-        final videoThumbnails =
-            previewResult['videoThumbnails'] as Map<int, String>?;
-        final source = previewResult['source'] as MediaPreviewSource?;
-        final isDocSource = source == MediaPreviewSource.document;
-
-        // Send these as media messages but with file treatment if needed?
-        // Actually, user said "select the document should also show media preview".
-        // Usually, in WhatsApp, sending as document sends as document even if it's an image.
-        // But for UI preview, we go to preview screen.
-        for (int i = 0; i < files.length; i++) {
-          final file = files[i];
-          final caption = captions != null && captions.length > i
-              ? captions[i].trim()
-              : '';
-          final readyFile = await _waitForPreviewMediaFile(file.path);
-          if (readyFile == null) {
-            _showMediaPrepareFailedSnack();
-            continue;
-          }
-
-          final sniffed = await ChatFileSniffer.sniff(
-            filePath: file.path,
-            filename: file.name,
-          );
-
-          final isVideo = sniffed.kind == SniffedFileKind.video;
-          final uploadFilename = _normalizeFilenameExtension(
-            file.name,
-            sniffed.contentType,
-          );
-          final mediaMetadata = _buildChatMediaMetadata(
-            originalFilename: uploadFilename,
-            contentType: sniffed.contentType,
-            fileSize: await readyFile.length(),
-          );
-          String? localThumb;
-          if (isVideo) {
-            localThumb = await _generateVideoThumbnailJpeg(file.path);
-            if (localThumb == null && videoThumbnails != null) {
-              localThumb = videoThumbnails[i];
-            }
-          } else {
-            localThumb = await _generateImageThumbnailJpeg(file.path);
-          }
-
-          await _queueOutgoingMediaMessage(
-            filePath: file.path,
-            uploadFilename: uploadFilename,
-            caption: caption,
-            contentType: sniffed.contentType,
-            messageType: isDocSource
-                ? MessageType.file
-                : (isVideo ? MessageType.video : MessageType.image),
-            mediaMetadata: mediaMetadata,
-            localThumbnailPath: localThumb,
-          );
-        }
-      }
-    }
-
-    // Handle other documents (send directly)
-    if (otherDocuments.isNotEmpty) {
-      if (!mounted) return;
-      setState(() {
-        _isSendingMedia = true;
-        _sendingMediaTotal = otherDocuments.length;
-        _sendingMediaCurrent = 0;
-      });
-
-      for (int i = 0; i < otherDocuments.length; i++) {
-        if (!mounted) break;
-        setState(() => _sendingMediaCurrent = i + 1);
-        final file = otherDocuments[i];
-        final path = file.path!;
-        final sniffed = await ChatFileSniffer.sniff(
-          filePath: path,
-          filename: file.name,
-          forceMessageType: MessageType.file,
-        );
-        final contentType = sniffed.contentType;
-        if (!ChatFileSniffer.allowedContentTypes.contains(contentType)) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  context.l10n.unsupportedFileTypeWithName(file.name),
-                ),
-              ),
-            );
-          }
-          continue;
-        }
-        final mediaMetadata = _buildChatMediaMetadata(
-          originalFilename: file.name,
-          contentType: contentType,
-          fileSize: file.size,
-        );
-        await _queueOutgoingMediaMessage(
-          filePath: path,
-          uploadFilename: file.name,
-          caption: '',
-          contentType: contentType,
-          messageType: MessageType.file,
-          mediaMetadata: mediaMetadata,
-        );
-        _scheduleAppendAutoScrollToBottom();
-      }
-      if (mounted) setState(() => _isSendingMedia = false);
-    }
-  }
-
-  chatpb.ConversationWorkflowView? _workflowViewFor(
-    String workflowInstanceId,
-  ) => _chatSn.workflowViewFor(workflowInstanceId);
-
-  bool _isWorkflowActionLocked(String workflowInstanceId) {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return false;
-    return ref
-        .read(workflowActionLocksProvider(_sessionKey))
-        .contains(workflowId);
-  }
-
-  Map<String, String> _computeLatestLoadedWorkflowMessageIds(
-    Iterable<ChatMessage> messages,
-  ) {
-    final latest = <String, String>{};
-    for (final message in messages) {
-      if (message.type != MessageType.workflowEvent) continue;
-      final workflowId = message.workflowInstanceId?.trim() ?? '';
-      final messageId = message.id?.trim() ?? '';
-      if (workflowId.isEmpty || messageId.isEmpty) continue;
-      latest[workflowId] = messageId;
-    }
-    return latest;
-  }
-
-  bool _isLatestLoadedWorkflowCard(ChatMessage message) {
-    if (message.type != MessageType.workflowEvent) return false;
-    final workflowId = message.workflowInstanceId?.trim() ?? '';
-    final messageId = message.id?.trim() ?? '';
-    if (workflowId.isEmpty || messageId.isEmpty) return false;
-    return _latestLoadedWorkflowMessageIds[workflowId] == messageId;
-  }
-
-  void _setWorkflowActionLocked(String workflowInstanceId, bool locked) {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return;
-    _chatSn.setWorkflowActionLocked(workflowId, locked);
-  }
-
-  gigv1.WorkflowRibbonItem _fallbackRibbonItemFromCard(
-    gigv1.WorkflowCard card,
-  ) {
-    final actions = card.actions.toList(growable: false);
-    final primaryAction = actions.isNotEmpty ? actions.first : null;
-    final secondaryActions = actions.length > 1
-        ? actions.sublist(1)
-        : const <gigv1.WorkflowAction>[];
-    return gigv1.WorkflowRibbonItem(
-      workflowInstanceId: card.workflowInstanceId,
-      gigId: card.gigId,
-      quoteId: card.quoteId,
-      conversationId: card.conversationId,
-      viewerRole: card.viewerRole,
-      workflowState: card.workflowState,
-      version: card.version,
-      title: card.gigTitle.isNotEmpty ? card.gigTitle : card.title,
-      description: card.body,
-      truncatedDescription: card.body,
-      stateLabel: card.stateLabel,
-      price: card.price,
-      currency: card.currency,
-      mediaUrl: card.mediaUrl,
-      contentId: card.contentId,
-      primaryAction: primaryAction,
-      secondaryActions: secondaryActions,
-      requiresAttention: card.requiresAttention,
-      isTerminal: card.isTerminal,
-    );
-  }
-
-  Future<void> _showGigDetailsDialog([
-    gigv1.WorkflowRibbonItem? ribbonItem,
-  ]) async {
-    final item = ribbonItem;
-    if (item == null) return;
-    final workflowId = item.workflowInstanceId.trim();
-    if (workflowId.isEmpty) return;
-    unawaited(
-      _refreshWorkflowViewFromSnapshot(
-        workflowId,
-        fallbackGigId: item.gigId,
-        invalidateGigProviders: false,
-      ),
-    );
-    await showDialog(
-      context: context,
-      builder: (_) => WorkflowDetailsDialog(
-        sessionKey: _sessionKey,
-        workflowInstanceId: workflowId,
-        fallbackItem: item,
-        peerFirstName: _peerFirstName,
-        onActionPressed: (currentItem, action) {
-          _handleWorkflowRibbonAction(currentItem, action);
-        },
-        onOpenGig: item.gigId.trim().isEmpty
-            ? null
-            : (currentItem) {
-                final gigId = currentItem.gigId.trim().isNotEmpty
-                    ? currentItem.gigId
-                    : item.gigId;
-                if (gigId.trim().isNotEmpty) {
-                  context.push(AppRoutes.gigDetailWith(gigId));
-                }
-              },
-      ),
-    );
-  }
-
-  void _showGigDetailsDialogForCard(gigv1.WorkflowCard card) {
-    final view = _workflowViewFor(card.workflowInstanceId);
-    final item = view?.hasRibbonItem() == true
-        ? view!.ribbonItem
-        : _fallbackRibbonItemFromCard(card);
-    unawaited(_showGigDetailsDialog(item));
-  }
-
-  Future<void> _handleWorkflowRibbonAction(
-    gigv1.WorkflowRibbonItem item,
-    gigv1.WorkflowAction action,
-  ) async {
-    await _executeWorkflowAction(
-      workflowInstanceId: item.workflowInstanceId,
-      gigId: item.gigId,
-      quoteId: item.quoteId,
-      expectedVersion: item.version.toInt(),
-      action: action,
-    );
-  }
-
-  Future<void> _handleWorkflowCardAction(
-    gigv1.WorkflowCard card,
-    gigv1.WorkflowAction action,
-  ) async {
-    await _executeWorkflowAction(
-      workflowInstanceId: card.workflowInstanceId,
-      gigId: card.gigId,
-      quoteId: card.quoteId,
-      expectedVersion: card.version.toInt(),
-      action: action,
-    );
-  }
-
-  Future<void> _executeWorkflowAction({
-    required String workflowInstanceId,
-    required String gigId,
-    required String quoteId,
-    required int expectedVersion,
-    required gigv1.WorkflowAction action,
-  }) async {
-    if (workflowInstanceId.trim().isEmpty || gigId.trim().isEmpty) {
-      if (mounted) {
-        AppSnackbar.show(context, message: context.l10n.gigContextUnavailable);
-      }
-      return;
-    }
-    if (_isWorkflowActionLocked(workflowInstanceId)) {
-      return;
-    }
-
-    switch (action.actionType) {
-      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW:
-        await _showRatingDialog(gigId);
-        return;
-      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_OPEN_GIG:
-        if (mounted) {
-          context.push(AppRoutes.gigDetailWith(gigId));
-        }
-        return;
-      default:
-        break;
-    }
-
-    if (action.requiresConfirmation) {
-      final confirmed = await _confirmWorkflowAction(action);
-      if (confirmed != true) return;
-    }
-
-    final response = await _submitWorkflowActionRequest(
-      workflowInstanceId: workflowInstanceId,
-      gigId: gigId,
-      quoteId: quoteId,
-      expectedVersion: expectedVersion,
-      actionType: action.actionType,
-    );
-    if (!mounted || response == null) return;
-
-    final successMessage = switch (action.actionType) {
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE =>
-        '$_peerFirstName hired',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REJECT =>
-        'Quote rejected',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REQUEST_START =>
-        'Start request sent',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_APPROVE_START =>
-        'Gig started',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION =>
-        'Completion requested',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION =>
-        'Gig completed',
-      _ => action.label.trim().isEmpty ? 'Gig updated' : action.label,
-    };
-    AppSnackbar.show(context, message: successMessage);
-  }
-
-  Future<bool?> _confirmWorkflowAction(gigv1.WorkflowAction action) {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          action.confirmationTitle.trim().isEmpty
-              ? action.label
-              : action.confirmationTitle,
-        ),
-        content: Text(
-          action.confirmationBody.trim().isEmpty
-              ? context.l10n.confirmContinueMessage
-              : action.confirmationBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(context.l10n.notNow),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(context.l10n.continueButton),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _applyWorkflowActionSuccess({
-    required String workflowInstanceId,
-    required gigv1.ExecuteWorkflowActionResponse response,
-  }) async {
-    final resolvedGigId = response.gig.id.trim().isNotEmpty
-        ? response.gig.id
-        : (response.snapshot.hasRibbonItem()
-              ? response.snapshot.ribbonItem.gigId
-              : '');
-    final resolvedQuoteId = response.quote.id.trim().isNotEmpty
-        ? response.quote.id
-        : (response.snapshot.hasRibbonItem()
-              ? response.snapshot.ribbonItem.quoteId
-              : '');
-    if (resolvedGigId.isNotEmpty) {
-      await _invalidateWorkflowViews(
-        resolvedGigId,
-        response.gig.id.trim().isNotEmpty ? response.gig : null,
-      );
-    }
-    _chatSn.mergeWorkflowViewFromSnapshot(
-      workflowInstanceId: workflowInstanceId,
-      snapshot: response.snapshot,
-      conversationId: response.conversationId,
-      gigId: resolvedGigId,
-      quoteId: resolvedQuoteId,
-    );
-  }
-
-  Future<void> _refreshWorkflowViewFromSnapshot(
-    String workflowInstanceId, {
-    String? fallbackGigId,
-    bool invalidateGigProviders = true,
-  }) async {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return;
-
-    final result = await ref
-        .read(gigRepositoryProvider)
-        .getWorkflowSnapshot(workflowId);
-    if (!mounted) return;
-    if (!result.isSuccess || result.data == null) {
-      await _chatSn.refreshWorkflowViews();
-      return;
-    }
-
-    final response = result.data!;
-    final resolvedGigId = response.gig.id.trim().isNotEmpty
-        ? response.gig.id
-        : (response.snapshot.hasRibbonItem()
-              ? response.snapshot.ribbonItem.gigId
-              : (fallbackGigId ?? ''));
-    final resolvedQuoteId = response.quote.id.trim().isNotEmpty
-        ? response.quote.id
-        : (response.snapshot.hasRibbonItem()
-              ? response.snapshot.ribbonItem.quoteId
-              : '');
-    _chatSn.mergeWorkflowViewFromSnapshot(
-      workflowInstanceId: workflowId,
-      snapshot: response.snapshot,
-      conversationId: response.conversationId,
-      gigId: resolvedGigId,
-      quoteId: resolvedQuoteId,
-    );
-    if (invalidateGigProviders && resolvedGigId.isNotEmpty) {
-      await _invalidateWorkflowViews(
-        resolvedGigId,
-        response.gig.id.trim().isNotEmpty ? response.gig : null,
-      );
-    }
-  }
-
-  Future<gigv1.ExecuteWorkflowActionResponse?> _submitWorkflowActionRequest({
-    required String workflowInstanceId,
-    required String gigId,
-    required String quoteId,
-    required int expectedVersion,
-    required gigv1.GigWorkflowActionType actionType,
-  }) async {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty || gigId.trim().isEmpty) {
-      return null;
-    }
-    if (_isWorkflowActionLocked(workflowId)) {
-      return null;
-    }
-
-    _setWorkflowActionLocked(workflowId, true);
-    try {
-      final result = await ref
-          .read(gigRepositoryProvider)
-          .executeWorkflowAction(
-            workflowInstanceId: workflowId,
-            gigId: gigId,
-            quoteId: quoteId.trim().isEmpty ? null : quoteId,
-            actionType: actionType,
-            expectedVersion: expectedVersion,
-            reason: '',
-            reopenGig: false,
-          );
-      if (!mounted) return null;
-
-      if (!result.isSuccess || result.data == null) {
-        final errorMessage = result.error ?? 'Failed to update gig';
-        if (_shouldRefreshWorkflowContext(errorMessage)) {
-          await _refreshWorkflowViewFromSnapshot(
-            workflowId,
-            fallbackGigId: gigId,
-          );
-        }
-        if (mounted) {
-          AppSnackbar.show(context, message: errorMessage);
-        }
-        return null;
-      }
-
-      final response = result.data!;
-      await _applyWorkflowActionSuccess(
-        workflowInstanceId: workflowId,
-        response: response,
-      );
-      final convergence = await _chatSn.waitForWorkflowViewConvergence(
-        workflowInstanceId: workflowId,
-        previousVersion: expectedVersion,
-      );
-      if (!mounted) return response;
-      if (!convergence.converged) {
-        await _refreshWorkflowViewFromSnapshot(
-          workflowId,
-          fallbackGigId: gigId,
-          invalidateGigProviders: false,
-        );
-      }
-      return response;
-    } finally {
-      if (mounted) {
-        _setWorkflowActionLocked(workflowId, false);
-      }
-    }
-  }
-
-  Future<void> _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) async {
-    await invalidateQuotesCacheForCurrentViewer(ref, gigId: gigId);
-    ref.invalidate(gigDetailProvider(gigId));
-    ref.invalidate(gigQuotesProvider(gigId));
-    ref.invalidate(myQuotesProvider);
-    ref.invalidate(quoteQuotaProvider);
-
-    final updatedGig = gig;
-    if (updatedGig != null) {
-      if (updatedGig.clientId.isNotEmpty) {
-        ref.invalidate(userGigPostedVideosListProvider(updatedGig.clientId));
-      }
-      if (updatedGig.hiredUserId.isNotEmpty) {
-        ref.invalidate(userGigDoneVideosListProvider(updatedGig.hiredUserId));
-      }
-    }
-  }
-
-  bool _shouldRefreshWorkflowContext(String errorMessage) {
-    final normalized = errorMessage.toLowerCase();
-    return normalized.contains('workflow state changed') ||
-        normalized.contains('invalid workflow transition') ||
-        normalized.contains('not found');
-  }
-
-  void _maybeAutoPromptForCompletedReview(
-    ChatSessionState previous,
-    ChatSessionState next,
-  ) {
-    if (_isRatingDialogOpen ||
-        next.messages.length <= previous.messages.length) {
-      return;
-    }
-
-    final appendedMessages = next.messages.skip(previous.messages.length);
-    for (final message in appendedMessages) {
-      final candidate = reviewAutoPromptCandidateForMessage(
-        message: message,
-        workflowViews: next.workflowViews,
-      );
-      if (candidate == null ||
-          _autoShownReviewWorkflowKeys.contains(candidate.workflowKey)) {
-        continue;
-      }
-
-      _autoShownReviewWorkflowKeys.add(candidate.workflowKey);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        unawaited(_showRatingDialog(candidate.gigId));
-      });
-      return;
-    }
-  }
-
-  void _maybeAutoPromptForUnreadCompletedReview(ChatSessionState session) {
-    if (_isRatingDialogOpen) {
-      return;
-    }
-
-    final candidate = reviewAutoPromptCandidateForUnreadMessages(
-      messages: session.messages,
-      workflowViews: session.workflowViews,
-    );
-    if (candidate == null ||
-        _autoShownReviewWorkflowKeys.contains(candidate.workflowKey)) {
-      return;
-    }
-
-    _autoShownReviewWorkflowKeys.add(candidate.workflowKey);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      unawaited(_showRatingDialog(candidate.gigId));
-    });
-  }
-
-  void _maybeShowAcceptedJobSafetyPrimer(ChatSessionState session) {
-    if (_acceptedChatSafetyPrimerShowing || !session.workflowViewsLoaded) {
-      return;
-    }
-    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-      return;
-    }
-
-    chatpb.ConversationWorkflowView? candidate;
-    for (final view in session.activeWorkflowViews) {
-      if (_isAcceptedJobPrimerEligible(view)) {
-        candidate = view;
-        break;
-      }
-    }
-    if (candidate == null) return;
-
-    final role = _viewerRoleForSafetyPrimer(candidate);
-    if (role == null) return;
-
-    final viewerUserId = _viewerUserId;
-    final workflowKey = candidate.workflowInstanceId.trim().isEmpty
-        ? candidate.gigId.trim()
-        : candidate.workflowInstanceId.trim();
-    final checkedKey = '$viewerUserId:${role.value}:$workflowKey';
-    if (!_acceptedChatSafetyPrimerCheckedKeys.add(checkedKey)) {
-      return;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        _showAcceptedJobSafetyPrimerIfNeeded(
-          viewerUserId: viewerUserId,
-          role: role,
-        ),
-      );
-    });
-  }
-
-  bool _isAcceptedJobPrimerEligible(chatpb.ConversationWorkflowView view) {
-    if (!view.hasRibbonItem()) return false;
-    return switch (view.ribbonItem.workflowState) {
-      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE ||
-      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START ||
-      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL ||
-      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS ||
-      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED => true,
-      _ => false,
-    };
-  }
-
-  gigv1.GigWorkflowViewerRole? _viewerRoleForSafetyPrimer(
-    chatpb.ConversationWorkflowView view,
-  ) {
-    final ribbonRole = view.hasRibbonItem()
-        ? view.ribbonItem.viewerRole
-        : gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED;
-    final detailRole = view.hasDetailCard()
-        ? view.detailCard.viewerRole
-        : gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED;
-    final role =
-        ribbonRole !=
-            gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_UNSPECIFIED
-        ? ribbonRole
-        : detailRole;
-    return switch (role) {
-      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT ||
-      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO => role,
-      _ => null,
-    };
-  }
-
-  Future<void> _showAcceptedJobSafetyPrimerIfNeeded({
-    required String viewerUserId,
-    required gigv1.GigWorkflowViewerRole role,
-  }) async {
-    if (_acceptedChatSafetyPrimerShowing || !mounted) return;
-
-    final store = ref.read(acceptedChatSafetyPrimerStoreProvider);
-    final bool hasSeen;
-    try {
-      hasSeen = await store.hasSeen(viewerUserId: viewerUserId, role: role);
-    } catch (_) {
-      return;
-    }
-    if (!mounted || hasSeen) return;
-
-    _acceptedChatSafetyPrimerShowing = true;
-    try {
-      await showAcceptedChatSafetyPrimerSheet(
-        context,
-        isClient:
-            role == gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
-      );
-      try {
-        await store.markSeen(viewerUserId: viewerUserId, role: role);
-      } catch (_) {
-        // Best-effort local education should never disrupt an active chat.
-      }
-    } finally {
-      _acceptedChatSafetyPrimerShowing = false;
-    }
-  }
-
-  Future<void> _showRatingDialog([String? gigId]) async {
-    if (_isRatingDialogOpen) {
-      return;
-    }
-    _isRatingDialogOpen = true;
-    try {
-      final jid = gigId ?? widget.args.gigId;
-      if (jid == null || jid.isEmpty) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.noGigContextForRating)),
-          );
-        }
-        return;
-      }
-
-      final existingReviewResult = await ref
-          .read(reviewsRepositoryProvider)
-          .getMyReviewForGig(jid);
-      if (!mounted) {
-        return;
-      }
-      final existingReview = existingReviewResult.isSuccess
-          ? existingReviewResult.data
-          : null;
-      if (!existingReviewResult.isSuccess) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              existingReviewResult.error ??
-                  'Could not load your previous review. You can still submit a new one.',
-            ),
-          ),
-        );
-      }
-      final submittedReview = await showDialog<Review>(
-        context: context,
-        builder: (context) => ReviewComposerDialog(
-          engineerName: _peerTitleName,
-          gigId: jid,
-          ratedUserId: existingReview?.ratedUserId.trim().isNotEmpty == true
-              ? existingReview!.ratedUserId
-              : _peerUserId,
-          existingReview: existingReview,
-        ),
-      );
-      if (submittedReview == null || !mounted) {
-        return;
-      }
-
-      final ratedUserId = submittedReview.ratedUserId.trim().isNotEmpty
-          ? submittedReview.ratedUserId.trim()
-          : _peerUserId.trim();
-      await invalidateReviewData(ref, ratedUserId: ratedUserId, gigId: jid);
-      await _invalidateWorkflowViews(jid);
-      await _chatSn.refreshWorkflowViews();
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            existingReview == null
-                ? 'Thanks for your feedback!'
-                : 'Review updated successfully',
-          ),
-        ),
-      );
-    } finally {
-      _isRatingDialogOpen = false;
-    }
-  }
-
-  void _showScheduleDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => ScheduleDialog(
-        onScheduleSet: (date, time) {
-          final dateStr = DateFormat('MMM d').format(date);
-          final timeStr = time.format(context);
-          _sendMessage(
-            'Schedule Request',
-            type: MessageType.schedule,
-            data: {'date': dateStr, 'time': timeStr},
-          );
-        },
-      ),
-    );
-  }
-
-  void _showAcceptOfferDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => GigOfferDialog(
-        gigTitle: 'Sink Repair Gig',
-        budget: '₹1000',
-        onAccept: () async {
-          Navigator.pop(context); // Close offer dialog
-
-          final confirmed = await context.push<bool>(
-            AppRoutes.confirmHiring,
-            extra: {'engineerName': _peerFirstName, 'isGigSeeker': true},
-          );
-
-          if (confirmed == true && mounted) {
-            _scheduleScrollToBottom();
-          }
-        },
-        onDecline: () {
-          Navigator.pop(context);
-        },
-      ),
-    );
+    if (!preHire) return;
+    if (!looksLikeContactExchange(text)) return;
+    _offPlatformNudgeShown = true;
+    AppSnackbar.show(context, message: context.l10n.chatOffPlatformWarning);
   }
 
   Future<void> _loadOlderMessages() async {
@@ -3373,9 +1516,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
 
     final session = ref.watch(chatSessionNotifierProvider(_sessionKey));
-    _latestLoadedWorkflowMessageIds = _computeLatestLoadedWorkflowMessageIds(
-      session.messages,
-    );
     final activeWorkflowViews = session.activeWorkflowViews;
 
     ref.listen<ChatSessionState>(chatSessionNotifierProvider(_sessionKey), (
@@ -3451,15 +1591,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (_ribbonIndex > maxRibbonIndex) {
         setState(() => _ribbonIndex = maxRibbonIndex);
       }
-      _maybeShowAcceptedJobSafetyPrimer(next);
+      _workflowController._maybeShowAcceptedJobSafetyPrimer(next);
       if (prev != null && wasAutoReviewPromptArmed && messagesAppendedAtTail) {
-        _maybeAutoPromptForCompletedReview(prev, next);
+        _workflowController._maybeAutoPromptForCompletedReview(prev, next);
       }
       if (!wasAutoReviewPromptArmed &&
           next.loadedFromApi &&
           !next.isLoadingMessagesInBackground) {
         _autoReviewPromptArmed = true;
-        _maybeAutoPromptForUnreadCompletedReview(next);
+        _workflowController._maybeAutoPromptForUnreadCompletedReview(next);
       }
     });
 
@@ -3620,7 +1760,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     currentIndex: ribbonIndex,
                     peerFirstName: _peerFirstName,
                     onIndexChanged: (i) => setState(() => _ribbonIndex = i),
-                    onViewDetails: (item) => _showGigDetailsDialog(item),
+                    onViewDetails: (item) => _workflowController._showGigDetailsDialog(item),
                   );
                 },
               ),
@@ -3997,10 +2137,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         },
                         child: _showAttributes && !_isConversationBlocked
                             ? AttachmentMenu(
-                                onGalleryTap: _handleGallery,
-                                onCameraTap: _handleCamera,
-                                onLocationTap: _handleLocation,
-                                onFileTap: _handleFile,
+                                onGalleryTap: _mediaController._handleGallery,
+                                onCameraTap: _mediaController._handleCamera,
+                                onLocationTap: _mediaController._handleLocation,
+                                onFileTap: _mediaController._handleFile,
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -4097,7 +2237,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           //   ActionChipsSection(
                           //     isGigSeeker: _isGigSeeker,
                           //     onSendMessage: (text) => _sendMessage(text),
-                          //     onSendLocation: _handleLocation,
+                          //     onSendLocation: _mediaController._handleLocation,
                           //     onScheduleTiming: _showScheduleDialog,
                           //   ),
                           //   const SizedBox(height: AppSpacing.md),
@@ -4127,7 +2267,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               onToggleAttachments: () => setState(
                                 () => _showAttributes = !_showAttributes,
                               ),
-                              onCameraTap: _handleCamera,
+                              onCameraTap: _mediaController._handleCamera,
                               isTyping: _isTyping,
                               showAttachments: _showAttributes,
                               onTap: () {
@@ -4263,24 +2403,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       case MessageType.image:
         return ImageMessageBubble(
           message: msg,
-          onTap: () => _openMediaPreview(msg),
+          onTap: () => _mediaController._openMediaPreview(msg),
           onRetry:
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? () => _retryQueuedMessage(msg)
+              ? () => _mediaController._retryQueuedMessage(msg)
               : null,
         );
       case MessageType.video:
         _preloadHlsForMessage(msg);
         return VideoMessageBubble(
           message: msg,
-          onTap: () => _openMediaPreview(msg),
+          onTap: () => _mediaController._openMediaPreview(msg),
           onRetry:
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? () => _retryQueuedMessage(msg)
+              ? () => _mediaController._retryQueuedMessage(msg)
               : null,
         );
       case MessageType.contentShare:
@@ -4297,7 +2437,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           onTap: () async {
             final data = msg.data;
             final geo = data?['geo'] as String? ?? data?['path'] as String?;
-            final parsed = _parseGeoUrl(geo);
+            final parsed = ChatMediaController._parseGeoUrl(geo);
             final lat = (data?['lat'] as num?)?.toDouble() ?? parsed.lat;
             final lon = (data?['lon'] as num?)?.toDouble() ?? parsed.lng;
             if (lat == null || lon == null) return;
@@ -4312,12 +2452,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       case MessageType.file:
         return FileMessageBubble(
           message: msg,
-          onTap: () => _openFile(msg),
+          onTap: () => _mediaController._openFile(msg),
           onRetry:
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? () => _retryQueuedMessage(msg)
+              ? () => _mediaController._retryQueuedMessage(msg)
               : null,
         );
       case MessageType.schedule:
@@ -4326,7 +2466,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           onConfirm: () => ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(context.l10n.confirmed))),
-          onChangeTime: _showScheduleDialog,
+          onChangeTime: _workflowController._showScheduleDialog,
         );
       case MessageType.workflowEvent:
         return SmartMessageRenderer(
@@ -4334,15 +2474,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           activeView: msg.workflowInstanceId == null
               ? null
               : _workflowViewFor(msg.workflowInstanceId!),
-          isLatestWorkflowCard: _isLatestLoadedWorkflowCard(msg),
           actionsLocked:
               msg.workflowInstanceId != null &&
-              _isWorkflowActionLocked(msg.workflowInstanceId!),
+              _workflowController._isWorkflowActionLocked(msg.workflowInstanceId!),
           peerFirstName: _peerFirstName,
           onWorkflowActionPressed: (card, action) {
-            _handleWorkflowCardAction(card, action);
+            _workflowController._handleWorkflowCardAction(card, action);
           },
-          onGigTitlePressed: _showGigDetailsDialogForCard,
+          onGigTitlePressed: _workflowController._showGigDetailsDialogForCard,
         );
       default:
         return const SizedBox.shrink();

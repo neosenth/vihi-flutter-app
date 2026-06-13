@@ -324,7 +324,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     final caption = video.captionFor(showOriginal: showOriginal).trim();
     String combinedText = caption;
 
-    if (title.isNotEmpty && !caption.startsWith(title)) {
+    if (title.isNotEmpty) {
       combinedText = '$title\n$caption';
     }
 
@@ -379,23 +379,6 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       final spans = <InlineSpan>[];
       _appendHashtagAwareText(spans, caption);
       if (caption.length > 55 || _captionExpanded) {
-        spans.add(toggleSpan);
-      }
-      return TextSpan(children: spans);
-    }
-
-    if (caption.startsWith(title)) {
-      final spans = <InlineSpan>[
-        TextSpan(
-          text: title,
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
-      ];
-      final remainingCaption = caption.substring(title.length).trim();
-      if (remainingCaption.isNotEmpty) {
-        _appendHashtagAwareText(spans, '\n$remainingCaption');
-      }
-      if (combinedText.length > 55 || _captionExpanded) {
         spans.add(toggleSpan);
       }
       return TextSpan(children: spans);

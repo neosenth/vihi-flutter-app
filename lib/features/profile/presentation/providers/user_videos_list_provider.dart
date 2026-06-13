@@ -70,7 +70,23 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   String _sessionSignature = '';
   StreamSubscription<void>? _connectivityRestoredSub;
 
+  /// Last state we emitted. [build] returns this (instead of a fresh loading
+  /// state) so a benign rebuild — e.g. [authStateProvider] re-emitting while
+  /// viewing your OWN profile — does not wipe already-loaded videos back to the
+  /// skeleton. It is only reset to loading when the session signature actually
+  /// changes (which also re-schedules [_bootstrap]).
+  UserVideosListState _retained = const UserVideosListState(isLoading: true);
+
   bool get _canUseRef => !_disposed && ref.mounted;
+
+  /// Updates both the retained snapshot and the live Riverpod state.
+  void _emit(UserVideosListState next) {
+    _retained = next;
+    if (_canUseRef) {
+      state = next;
+    }
+  }
+
   String get _viewerId {
     final authState = ref.read(authStateProvider).value;
     if (authState?.status != AuthStatus.authenticated) {
@@ -104,11 +120,14 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       _bootstrapped = false;
       _connectivityRestoredSub?.cancel();
       _connectivityRestoredSub = null;
+      // New session/viewer/profile: re-show the skeleton and re-bootstrap (SWR).
+      _retained = const UserVideosListState(isLoading: true);
     }
     if (userId.isEmpty ||
         isSessionTeardownInProgress ||
         currentViewerId.isEmpty) {
-      return const UserVideosListState();
+      _retained = const UserVideosListState();
+      return _retained;
     }
     _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = ref
@@ -123,7 +142,9 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       _bootstrapped = true;
       unawaited(_bootstrap(generation: _generation, viewerId: currentViewerId));
     }
-    return const UserVideosListState(isLoading: true);
+    // Return the retained snapshot so rebuilds triggered by watched providers
+    // (e.g. authStateProvider re-emitting) don't reset loaded videos to loading.
+    return _retained;
   }
 
   bool _isSessionCurrent({required int generation, required String viewerId}) {
@@ -153,12 +174,14 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     }
     final hydrated = cached.isNotEmpty;
     if (hydrated) {
-      state = state.copyWith(
-        videos: cached,
-        page: 2,
-        hasMore: true,
-        isLoading: false,
-        error: null,
+      _emit(
+        _retained.copyWith(
+          videos: cached,
+          page: 2,
+          hasMore: true,
+          isLoading: false,
+          error: null,
+        ),
       );
     }
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
@@ -190,12 +213,14 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       final list = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
-      state = UserVideosListState(
-        videos: list,
-        page: 2,
-        hasMore: hasNext,
-        isLoading: false,
-        totalItems: pagination.totalItems.toInt(),
+      _emit(
+        UserVideosListState(
+          videos: list,
+          page: 2,
+          hasMore: hasNext,
+          isLoading: false,
+          totalItems: pagination.totalItems.toInt(),
+        ),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
@@ -207,9 +232,14 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         videos: list,
       );
     } else {
-      state = UserVideosListState(
-        isLoading: false,
-        error: result.error ?? 'Failed to load videos',
+      // SWR: only surface the error when we have nothing cached to show.
+      _emit(
+        _retained.videos.isEmpty
+            ? UserVideosListState(
+                isLoading: false,
+                error: result.error ?? 'Failed to load videos',
+              )
+            : _retained.copyWith(isLoading: false),
       );
     }
   }
@@ -217,9 +247,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   /// Loads the first page. Called automatically in [build] when [userId] is set.
   Future<void> loadInitial() async {
     if (userId.isEmpty) {
-      if (_canUseRef) {
-        state = const UserVideosListState();
-      }
+      _emit(const UserVideosListState());
       return;
     }
     final generation = _generation;
@@ -227,7 +255,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
+    _emit(_retained.copyWith(isLoading: _retained.videos.isEmpty, error: null));
     await _loadInitialInternal(
       userId,
       generation: generation,
@@ -242,14 +270,16 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    if (userId.isEmpty || state.isLoadingMore || !state.hasMore) return;
+    if (userId.isEmpty || _retained.isLoadingMore || !_retained.hasMore) {
+      return;
+    }
 
-    state = state.copyWith(isLoadingMore: true, error: null);
+    _emit(_retained.copyWith(isLoadingMore: true, error: null));
 
     final repository = ref.read(feedRepositoryProvider);
     final result = await repository.getCreatorFeed(
       creatorId: userId,
-      page: state.page,
+      page: _retained.page,
       pageSize: kUserVideosPageSize,
     );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
@@ -260,13 +290,15 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       final newVideos = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
-      final merged = _appendWithDedupe(state.videos, newVideos);
-      state = state.copyWith(
-        videos: merged,
-        page: state.page + 1,
-        hasMore: hasNext,
-        isLoadingMore: false,
-        totalItems: pagination.totalItems.toInt(),
+      final merged = _appendWithDedupe(_retained.videos, newVideos);
+      _emit(
+        _retained.copyWith(
+          videos: merged,
+          page: _retained.page + 1,
+          hasMore: hasNext,
+          isLoadingMore: false,
+          totalItems: pagination.totalItems.toInt(),
+        ),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
@@ -278,9 +310,11 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         videos: merged,
       );
     } else {
-      state = state.copyWith(
-        isLoadingMore: false,
-        error: result.error ?? 'Failed to load more',
+      _emit(
+        _retained.copyWith(
+          isLoadingMore: false,
+          error: result.error ?? 'Failed to load more',
+        ),
       );
     }
   }

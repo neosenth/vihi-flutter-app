@@ -7,6 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
@@ -351,9 +352,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     if (userId.isEmpty) {
       return;
     }
-    final displayName = user.displayName.trim().isNotEmpty
-        ? user.displayName.trim()
-        : user.username.trim();
+    final displayName = userFullNameOrUsername(
+      displayName: user.displayName,
+      username: user.username,
+    );
     context.push(
       AppRoutes.chat,
       extra: {'otherUserId': userId, 'userName': displayName},

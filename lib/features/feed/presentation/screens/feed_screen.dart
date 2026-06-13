@@ -55,11 +55,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
     final latest = ref.read(videoPostProvider);
     final messenger = ScaffoldMessenger.of(context);
+    final failureMessage = latest.gigFailureMessage == gigPostBlockedUnpaidSentinel
+        ? context.l10n.gigPostBlockedUnpaid
+        : latest.gigFailureMessage;
     final message = ok
         ? context.l10n.gigCreatedSuccessfully
-        : (latest.gigFailureMessage ??
-              latest.error ??
-              context.l10n.gigCreationRetryFailed);
+        : (failureMessage ?? latest.error ?? context.l10n.gigCreationRetryFailed);
     messenger.showSnackBar(
       SnackBar(
         content: Text(message),
@@ -269,7 +270,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               next.gigFailureMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(next.gigFailureMessage!),
+                content: Text(
+                  next.gigFailureMessage == gigPostBlockedUnpaidSentinel
+                      ? context.l10n.gigPostBlockedUnpaid
+                      : next.gigFailureMessage!,
+                ),
                 backgroundColor: Colors.orange,
                 action: next.pendingGigRetry != null
                     ? SnackBarAction(

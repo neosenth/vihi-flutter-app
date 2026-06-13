@@ -200,6 +200,53 @@ class VideoPlayerPool extends ChangeNotifier {
     await _disposeControllers(controllerEntries);
   }
 
+  /// iOS foreground recovery. After the local HLS proxy is restarted on a new
+  /// port (the OS kills its socket while the app is suspended), every existing
+  /// controller points at the dead old port and cannot self-recover — and the
+  /// reuse path keys on video id, so a plain re-assign would keep the stale
+  /// controllers. Dispose the window's controllers and re-open them against
+  /// freshly-resolved (new-port) URLs, retaining the video list, current index,
+  /// and owner registry.
+  Future<void> rebuildForResume({String? ownerId}) async {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
+    if (_videos.isEmpty) {
+      return;
+    }
+    if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
+      return;
+    }
+
+    _assignGeneration++;
+    _cancelPendingWarmups();
+    _resetFailedOpen();
+    _resetStartupMeasurement();
+
+    final controllerEntries = <VideoPlayerController>[];
+    for (var i = 0; i < _entries.length; i++) {
+      final controller = _entries[i].controller;
+      if (controller != null) {
+        controllerEntries.add(controller);
+      }
+      _entries[i] = const _PoolEntry.empty();
+      _positionToEntryIndex[i] = i;
+    }
+    _unbindCurrentController();
+    _windowStart = 0;
+    currentPosition.value = Duration.zero;
+    currentDuration.value = Duration.zero;
+    _notifyListeners();
+
+    await _disposeControllers(controllerEntries);
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
+
+    // Re-open the current window; sources now resolve to the new proxy port.
+    assign(_videos, _currentIndex, ownerId: ownerId);
+  }
+
   Future<void> seekTo(Duration position, {String? ownerId}) async {
     if (_shutdownPrepared || _disposed) {
       return;

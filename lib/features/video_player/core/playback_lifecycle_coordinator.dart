@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../core/cache/hls_proxy_cache.dart';
 import '../../../core/services/app_shutdown_coordinator.dart';
 import '../../../core/services/video_playback_tracker.dart';
 import '../presentation/controllers/video_player_pool.dart';
@@ -52,8 +57,38 @@ class PlaybackLifecycleCoordinator {
         resumeOnForeground &&
         isOwnerVisible &&
         !isCommentSheetOpen) {
-      _runPoolMutation(() => pool.playCurrent(ownerId: ownerId));
+      if (Platform.isIOS) {
+        // iOS kills the local HLS proxy socket while the app is suspended, so a
+        // plain playCurrent() resumes a controller pointing at a dead port.
+        // Revive the proxy and rebuild the window first.
+        _runPoolMutation(() {
+          unawaited(_recoverPlaybackAfterIosResume(pool, ownerId));
+        });
+      } else {
+        _runPoolMutation(() => pool.playCurrent(ownerId: ownerId));
+      }
     }
+  }
+
+  /// Restarts the local HLS proxy (new port, disk cache preserved) and rebuilds
+  /// the pool's controllers so playback recovers after an iOS background→
+  /// foreground cycle. See [VideoPlayerPool.rebuildForResume].
+  Future<void> _recoverPlaybackAfterIosResume(
+    VideoPlayerPool pool,
+    String ownerId,
+  ) async {
+    final before = kDebugMode ? HlsProxyCache.instance.debugStats() : '';
+    await HlsProxyCache.instance.restart();
+    if (kDebugMode) {
+      debugPrint(
+        '[PlaybackLifecycle] iOS resume proxy restart '
+        'before=$before after=${HlsProxyCache.instance.debugStats()}',
+      );
+    }
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
+    await pool.rebuildForResume(ownerId: ownerId);
   }
 
   /// Handles owner surface visibility changes (e.g. tab visibility).

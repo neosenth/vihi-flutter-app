@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
-import 'package:vihi_api/verification/v1/verification.pb.dart'
-    as verificationv1;
 
 import '../../../../app.dart';
 
@@ -18,7 +16,6 @@ import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../quotes/data/quotes_cache.dart';
-import '../../../verification/presentation/providers/identity_verification_provider.dart';
 import '../../../localized_content/domain/localized_text_for_mode.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
 import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
@@ -222,7 +219,7 @@ class _PlaceQuoteSheetContentState
     if (successArguments != null) {
       return QuoteSentSheetBody(
         arguments: successArguments,
-        primaryButtonLabel: 'Close',
+        primaryButtonLabel: context.l10n.close,
         showHandle: false,
         darkSurface: true,
         onPrimaryPressed: () =>
@@ -242,11 +239,6 @@ class _PlaceQuoteSheetContentState
     final gigAsync = ref.watch(gigDetailProvider(widget.gigId));
     final quotaAsync = ref.watch(quoteQuotaProvider);
     final auth = ref.watch(authStateProvider).value;
-    final verificationState = ref.watch(identityVerificationProvider);
-    final verificationGate = _QuoteVerificationGate.fromState(
-      context,
-      verificationState,
-    );
     final localizedContentMode = ref.watch(
       localizedContentDisplayModeValueProvider,
     );
@@ -275,6 +267,12 @@ class _PlaceQuoteSheetContentState
           final gigTypeStyle = gigTypeVisualStyle(gig.gigType);
           final isClient = auth?.user?.id == gig.clientId;
           final isOpen = gig.status == gigv1.GigStatus.GIG_STATUS_OPEN;
+          // Verification gate is server-authoritative (GetGigResponse.quote_block_reason)
+          // so the client no longer re-derives the selfie/Aadhaar policy. Falls back to
+          // the quote form when the server didn't signal a verification block (older
+          // server, or eligible pro).
+          final blockReason = response.quoteBlockReason;
+          final verificationKind = _verificationKindFromReason(blockReason);
           final remaining =
               quotaAsync.hasValue &&
                   quotaAsync.value!.isSuccess &&
@@ -298,12 +296,7 @@ class _PlaceQuoteSheetContentState
                   gigDescription.trim() != gigTitle.trim()) ...[
                 const SizedBox(height: 8),
                 Text(
-                  gigDescription.trim().startsWith(gigTitle.trim())
-                      ? gigDescription
-                            .trim()
-                            .substring(gigTitle.trim().length)
-                            .trim()
-                      : gigDescription,
+                  gigDescription,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
@@ -336,13 +329,22 @@ class _PlaceQuoteSheetContentState
                   context.l10n.gigQuotedingClosed,
                   style: Theme.of(context).textTheme.bodyMedium,
                 )
-              else if (verificationGate != null)
+              else if (blockReason ==
+                  gigv1
+                      .QuoteBlockReason
+                      .QUOTE_BLOCK_REASON_ALREADY_QUOTED)
+                Text(
+                  context.l10n.quoteAlreadyPlacedNotice,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else if (verificationKind != null)
                 _QuoteVerificationRequiredPanel(
-                  gate: verificationGate,
+                  kind: verificationKind,
                   onVerify: () {
                     final router = GoRouter.of(context);
                     Navigator.of(context, rootNavigator: true).pop();
-                    router.push(verificationGate.route);
+                    ref.invalidate(gigDetailProvider(widget.gigId));
+                    router.push(_verificationRouteFor(verificationKind));
                   },
                 )
               else ...[
@@ -517,10 +519,12 @@ class _PlaceQuoteSheetContentState
     }
 
     final err = res.error ?? 'Failed to place quote';
-    if (res.isVerificationRequired || _isVerificationRequiredError(err)) {
+    if (res.isVerificationRequired) {
+      // Server tells us which verification is needed (x-vihi-required-verification);
+      // default to selfie if the type is unrecognised.
       await _showVerificationRequiredDialog(
-        requiredVerification: res.requiredVerification,
-        message: err,
+        _verificationKindFromRequired(res.requiredVerification) ??
+            _QuoteVerificationKind.selfie,
       );
       if (!mounted) return;
       setState(() => _isSubmitting = false);
@@ -556,27 +560,12 @@ class _PlaceQuoteSheetContentState
     );
   }
 
-  bool _isVerificationRequiredError(String message) {
-    final normalized = message.toLowerCase();
-    return normalized.contains('verification') &&
-        (normalized.contains('selfie') ||
-            normalized.contains('government id') ||
-            normalized.contains('aadhaar'));
-  }
-
-  Future<void> _showVerificationRequiredDialog({
-    required String message,
-    String? requiredVerification,
-  }) {
-    final normalized = message.toLowerCase();
-    final isGovernmentIdRequired =
-        requiredVerification == 'government_id' ||
-        normalized.contains('government id') ||
-        normalized.contains('aadhaar');
-    final title = isGovernmentIdRequired
+  Future<void> _showVerificationRequiredDialog(_QuoteVerificationKind kind) {
+    final isGovernmentId = kind == _QuoteVerificationKind.governmentId;
+    final title = isGovernmentId
         ? context.l10n.quoteAadhaarVerificationRequiredTitle
         : context.l10n.quoteSelfieVerificationRequiredTitle;
-    final body = isGovernmentIdRequired
+    final body = isGovernmentId
         ? context.l10n.quoteAadhaarVerificationRequiredMessage
         : context.l10n.quoteSelfieVerificationRequiredMessage;
 
@@ -596,11 +585,8 @@ class _PlaceQuoteSheetContentState
               final router = GoRouter.of(context);
               Navigator.of(dialogContext).pop();
               Navigator.of(context, rootNavigator: true).pop();
-              router.push(
-                isGovernmentIdRequired
-                    ? AppRoutes.governmentIdVerification
-                    : AppRoutes.selfieVerification,
-              );
+              ref.invalidate(gigDetailProvider(widget.gigId));
+              router.push(_verificationRouteFor(kind));
             },
             child: Text(context.l10n.verifyNow),
           ),
@@ -676,63 +662,62 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _QuoteVerificationGate {
-  const _QuoteVerificationGate({
-    required this.title,
-    required this.message,
-    required this.route,
-    required this.icon,
-  });
+/// Which identity verification the server says a pro must complete before
+/// quoting. The verification *policy* lives server-side (GetGigResponse and the
+/// PlaceQuote error metadata); the client only maps the signal to copy + route.
+enum _QuoteVerificationKind { selfie, governmentId }
 
-  final String title;
-  final String message;
-  final String route;
-  final IconData icon;
-
-  static _QuoteVerificationGate? fromState(
-    BuildContext context,
-    IdentityVerificationState state,
-  ) {
-    final l10n = context.l10n;
-    final summary = state.summary;
-    if (summary == null) return null;
-    final selfieVerified =
-        summary.selfieStatus ==
-        verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED;
-    if (!selfieVerified) {
-      return _QuoteVerificationGate(
-        title: l10n.quoteSelfieVerificationRequiredTitle,
-        message: l10n.quoteSelfieVerificationPanelMessage,
-        route: AppRoutes.selfieVerification,
-        icon: Icons.face_retouching_natural_outlined,
-      );
-    }
-    final governmentIdVerified =
-        summary.governmentIdStatus ==
-        verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED;
-    if (summary.governmentIdRequired && !governmentIdVerified) {
-      return _QuoteVerificationGate(
-        title: l10n.quoteAadhaarVerificationRequiredTitle,
-        message: l10n.quoteAadhaarVerificationRequiredMessage,
-        route: AppRoutes.governmentIdVerification,
-        icon: Icons.badge_outlined,
-      );
-    }
-    return null;
+_QuoteVerificationKind? _verificationKindFromReason(gigv1.QuoteBlockReason reason) {
+  switch (reason) {
+    case gigv1.QuoteBlockReason.QUOTE_BLOCK_REASON_SELFIE_VERIFICATION_REQUIRED:
+      return _QuoteVerificationKind.selfie;
+    case gigv1
+        .QuoteBlockReason
+        .QUOTE_BLOCK_REASON_GOVERNMENT_ID_VERIFICATION_REQUIRED:
+      return _QuoteVerificationKind.governmentId;
+    default:
+      return null;
   }
 }
 
+_QuoteVerificationKind? _verificationKindFromRequired(String? requiredVerification) {
+  switch (requiredVerification) {
+    case 'government_id':
+      return _QuoteVerificationKind.governmentId;
+    case 'selfie_liveness':
+      return _QuoteVerificationKind.selfie;
+    default:
+      return null;
+  }
+}
+
+String _verificationRouteFor(_QuoteVerificationKind kind) =>
+    kind == _QuoteVerificationKind.governmentId
+    ? AppRoutes.governmentIdVerification
+    : AppRoutes.selfieVerification;
+
 class _QuoteVerificationRequiredPanel extends StatelessWidget {
   const _QuoteVerificationRequiredPanel({
-    required this.gate,
+    required this.kind,
     required this.onVerify,
   });
 
-  final _QuoteVerificationGate gate;
+  final _QuoteVerificationKind kind;
   final VoidCallback onVerify;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isGovernmentId = kind == _QuoteVerificationKind.governmentId;
+    final title = isGovernmentId
+        ? l10n.quoteAadhaarVerificationRequiredTitle
+        : l10n.quoteSelfieVerificationRequiredTitle;
+    final message = isGovernmentId
+        ? l10n.quoteAadhaarVerificationRequiredMessage
+        : l10n.quoteSelfieVerificationPanelMessage;
+    final icon = isGovernmentId
+        ? Icons.badge_outlined
+        : Icons.face_retouching_natural_outlined;
     final color = Theme.of(context).colorScheme.primary;
     return Container(
       width: double.infinity,
@@ -747,11 +732,11 @@ class _QuoteVerificationRequiredPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(gate.icon, color: color),
+              Icon(icon, color: color),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  gate.title,
+                  title,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -760,7 +745,7 @@ class _QuoteVerificationRequiredPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(gate.message, style: Theme.of(context).textTheme.bodyMedium),
+          Text(message, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,

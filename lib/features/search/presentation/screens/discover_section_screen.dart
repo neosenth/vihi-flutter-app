@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/skeletons.dart';
@@ -120,9 +121,10 @@ class DiscoverSectionScreen extends ConsumerWidget {
                           AppRoutes.chat,
                           extra: {
                             'otherUserId': user.id,
-                            'userName': user.displayName.trim().isNotEmpty
-                                ? user.displayName.trim()
-                                : user.username.trim(),
+                            'userName': userFullNameOrUsername(
+                              displayName: user.displayName,
+                              username: user.username,
+                            ),
                           },
                         ),
                         onFollowToggle: () =>

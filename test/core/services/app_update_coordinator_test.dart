@@ -14,7 +14,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'Play Store update available wins over Shorebird patch availability',
+    'Backend REQUIRED directive forces a mandatory store update over a patch',
     () async {
       final storeAdapter = FakeStoreUpdateAdapter(
         nextCheckResult: const StoreUpdateCheckResult(
@@ -33,6 +33,11 @@ void main() {
       final container = _createContainer(
         storeAdapter: storeAdapter,
         shorebirdAdapter: shorebirdAdapter,
+        policySource: FakeAppUpdatePolicySource(
+          currentConfig: const UpdatePolicyConfig.defaults().copyWith(
+            updateDirective: AppUpdateDirective.required,
+          ),
+        ),
       );
       addTearDown(container.dispose);
       addTearDown(storeAdapter.dispose);
@@ -150,10 +155,12 @@ void main() {
         nextPatchNumber: 10,
         nextStatus: UpdateStatus.restartRequired,
       );
+      final policySource = FakeAppUpdatePolicySource();
 
       final container = _createContainer(
         storeAdapter: storeAdapter,
         shorebirdAdapter: shorebirdAdapter,
+        policySource: policySource,
       );
       addTearDown(container.dispose);
       addTearDown(storeAdapter.dispose);
@@ -174,6 +181,10 @@ void main() {
         installStatus: InstallStatus.unknown,
         packageName: 'com.neosenth.vihi',
       );
+      // Backend now mandates the newer store build; it supersedes the patch.
+      policySource.currentConfig = const UpdatePolicyConfig.defaults().copyWith(
+        updateDirective: AppUpdateDirective.required,
+      );
       await notifier.refresh(source: UpdateCheckSource.backgroundPrompt);
 
       state = container.read(appUpdateCoordinatorProvider);
@@ -184,21 +195,45 @@ void main() {
   );
 
   test(
-    'Remote Config refresh failure falls back to baked defaults and keeps store-first policy',
+    'Backend OPTIONAL directive surfaces a soft (storeOptional) update',
     () async {
-      final storeAdapter = FakeStoreUpdateAdapter(
-        nextCheckResult: const StoreUpdateCheckResult(
-          updateAvailability: UpdateAvailability.updateAvailable,
-          immediateUpdateAllowed: true,
-          flexibleUpdateAllowed: false,
-          installStatus: InstallStatus.unknown,
-          packageName: 'com.neosenth.vihi',
+      final storeAdapter = FakeStoreUpdateAdapter();
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter();
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+        policySource: FakeAppUpdatePolicySource(
+          currentConfig: const UpdatePolicyConfig.defaults().copyWith(
+            updateDirective: AppUpdateDirective.optional,
+            storeUrl: 'https://apps.apple.com/app/id123456789',
+          ),
         ),
       );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      final state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeOptional);
+      expect(state.policy.storeUrl, 'https://apps.apple.com/app/id123456789');
+    },
+  );
+
+  test(
+    'Policy refresh failure falls back to the current directive (sticky/cached)',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter();
       final shorebirdAdapter = FakeShorebirdUpdateAdapter(
         nextStatus: UpdateStatus.outdated,
       );
-      final policySource = FakeAppUpdatePolicySource(throwOnRefresh: true);
+      final policySource = FakeAppUpdatePolicySource(
+        throwOnRefresh: true,
+        currentConfig: const UpdatePolicyConfig.defaults().copyWith(
+          updateDirective: AppUpdateDirective.required,
+        ),
+      );
 
       final container = _createContainer(
         storeAdapter: storeAdapter,
@@ -212,13 +247,8 @@ void main() {
       await notifier.refresh(source: UpdateCheckSource.manualScreen);
 
       final state = container.read(appUpdateCoordinatorProvider);
-      expect(state.policy.androidStoreUpdateRequired, isTrue);
-      expect(
-        state.policy.androidBlockShorebirdWhenStoreUpdateAvailable,
-        isTrue,
-      );
+      expect(state.policy.updateDirective, AppUpdateDirective.required);
       expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
-      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
     },
   );
 }

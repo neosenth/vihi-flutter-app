@@ -18,26 +18,19 @@ const _locales = <String>[
   'ml',
 ];
 
+// Terms that must stay byte-for-byte English in every locale: brand/proper
+// nouns, acronyms, and store names. Business/app-domain nouns (gig, quote,
+// post, chat, review, rating, code, …) are intentionally transliterated to each
+// locale's native script per the glossary ("business terms in native script,
+// never romanized"), so they are deliberately NOT locked here.
 const _lockedGlossaryTerms = <String>[
   'ViHi',
-  'gig',
-  'gigs',
-  'quote',
-  'quotes',
-  'code',
   'OTP',
-  'post',
-  'posts',
   'profile',
   'feed',
   'Discover',
-  'chat',
   'message',
   'messages',
-  'review',
-  'reviews',
-  'rating',
-  'ratings',
   'Aadhaar',
   'DigiLocker',
   'AI',

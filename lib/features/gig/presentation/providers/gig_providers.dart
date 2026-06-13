@@ -414,3 +414,15 @@ Future<String> _viewerIdFromRef(Ref ref) async {
   }
   return authState?.user?.id.trim() ?? '';
 }
+
+/// Invalidates every cache/provider affected by a gig mutation (accept,
+/// decline, hire, …) for [gigId]. Single source of truth so new providers
+/// can't be missed at one call site. Touches only `ref`, never `context`, so
+/// it is safe to call without a mounted check.
+Future<void> invalidateGigMutationCaches(WidgetRef ref, String gigId) async {
+  await invalidateQuotesCacheForCurrentViewer(ref, gigId: gigId);
+  ref.invalidate(gigDetailProvider(gigId));
+  ref.invalidate(gigQuotesProvider(gigId));
+  ref.invalidate(myQuotesProvider);
+  ref.invalidate(quoteQuotaProvider);
+}

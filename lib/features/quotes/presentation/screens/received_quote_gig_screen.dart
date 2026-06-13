@@ -12,6 +12,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -69,7 +70,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
           final gig = data.gig;
           final quotes = data.quotes;
           final gigTitle = _localizedGigTitle(gig);
-          final description = _cleanGigDescription(gig);
+          final description = _gigDescriptionOrFallback(context, gig);
           final canOpenOriginal = gig.contentId.trim().isNotEmpty;
 
           return Stack(
@@ -84,7 +85,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            gigTitle.trim().isEmpty ? 'Untitled Gig' : gigTitle,
+                            gigTitle.trim().isEmpty ? context.l10n.untitledGig : gigTitle,
                             style: context.appTypography.h4.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
@@ -292,11 +293,11 @@ class _ReceivedQuoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quoter = quote.hasQuoter() ? quote.quoter : gigv1.UserSummary();
-    final name = quoter.displayName.trim().isNotEmpty
-        ? quoter.displayName
-        : (quoter.username.trim().isNotEmpty
-              ? quoter.username
-              : 'Professional');
+    final name = userFullNameOrUsername(
+      displayName: quoter.displayName,
+      username: quoter.username,
+      fallback: context.l10n.reviewProfessionalFallback,
+    );
     final amountLabel = formatMinorCurrencyAmount(
       quote.amount.toInt(),
       quote.currency,
@@ -583,23 +584,13 @@ bool _showsUrgencyBadge(gigv1.GigUrgency urgency) {
       urgency == gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY;
 }
 
-String _cleanGigDescription(gigv1.Gig gig) {
-  final title = _localizedGigTitle(gig).trim();
+String _gigDescriptionOrFallback(BuildContext context, gigv1.Gig gig) {
   final description = gig.hasDescription()
       ? localizedDisplayText(gig.description).trim()
       : '';
-  if (title.isNotEmpty &&
-      description.startsWith(title) &&
-      description.length > title.length) {
-    final cleaned = description.substring(title.length).trim();
-    if (cleaned.isNotEmpty) {
-      return cleaned;
-    }
-  }
-  if (description.isNotEmpty) {
-    return description;
-  }
-  return 'No description provided.';
+  return description.isNotEmpty
+      ? description
+      : context.l10n.noDescriptionProvided;
 }
 
 String _localizedGigTitle(gigv1.Gig gig) {

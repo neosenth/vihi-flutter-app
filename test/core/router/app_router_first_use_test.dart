@@ -46,7 +46,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-      expect(find.text('Post a task'), findsOneWidget);
+      expect(find.text('Post a gig'), findsOneWidget);
       expect(find.text('Find work nearby'), findsOneWidget);
     },
   );
@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-    expect(find.text('Post a task'), findsOneWidget);
+    expect(find.text('Post a gig'), findsOneWidget);
     expect(find.text('Find work nearby'), findsOneWidget);
   });
 
@@ -190,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ViHi makes everyday help easy'), findsOneWidget);
-    expect(find.text('Post a task'), findsOneWidget);
+    expect(find.text('Post a gig'), findsOneWidget);
     expect(find.text('Find work nearby'), findsOneWidget);
   });
 }

@@ -188,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gigRadiusPreferenceSubtitle =>
-      'Limits your job discovery to the immediate local area for faster travel.';
+      'Limits your gig discovery to the immediate local area for faster travel.';
 
   @override
   String gigRadiusValue(int value) {
@@ -588,7 +588,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueToChat => 'Continue to chat';
 
   @override
-  String get youAreHired => 'You are Hired!';
+  String get youAreHired => 'You\'re hired!';
 
   @override
   String get hiredExclamation => 'Hired!';
@@ -1087,31 +1087,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gigDetailsUrgent => 'Urgent';
 
   @override
-  String get gigDetailsGigCompleted => 'Gig Completed';
+  String get gigDetailsGigCompleted => 'Gig completed';
 
   @override
-  String get gigDetailsGigInProgress => 'Gig In Progress';
+  String get gigDetailsCancelGig => 'Cancel gig';
 
   @override
-  String get gigDetailsEngineerArriving => 'Engineer Arriving';
-
-  @override
-  String get gigDetailsGigStartPending => 'Gig Start Pending';
-
-  @override
-  String get gigDetailsCancelGig => 'Cancel Gig';
-
-  @override
-  String get gigDetailsReject => 'Reject';
-
-  @override
-  String get gigDetailsStart => 'Start';
+  String get gigDetailsReject => 'Decline';
 
   @override
   String get gigDetailsHire => 'Hire';
-
-  @override
-  String get gigDetailsMarkAsDone => 'Mark as Done';
 
   @override
   String get gigHistoryAll => 'All';
@@ -1135,7 +1120,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quoteHistoryPending => 'Pending';
 
   @override
-  String get quoteHistoryRejected => 'Rejected';
+  String get quoteHistoryRejected => 'Not selected';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -1158,7 +1143,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSocialSection => 'Social';
 
   @override
-  String get notificationsNewGigPostings => 'New requests';
+  String get notificationsNewGigPostings => 'New gigs';
 
   @override
   String get notificationsQuoteStatusUpdates => 'Quote Status Updates';
@@ -1326,7 +1311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotesFilterPending => 'Pending';
 
   @override
-  String get quotesFilterRejected => 'Rejected';
+  String get quotesFilterRejected => 'Not selected';
 
   @override
   String get quotesNoQuotes => 'No quotes yet.';
@@ -1360,28 +1345,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotesCancelQuote => 'Cancel Quote';
 
   @override
-  String get quotesStatusPending => 'PENDING';
+  String get quotesStatusPending => 'Pending';
 
   @override
-  String get quotesStatusAccepted => 'ACCEPTED';
+  String get quotesStatusAccepted => 'Accepted';
 
   @override
-  String get quotesStatusRejected => 'REJECTED';
+  String get quotesStatusRejected => 'Not selected';
 
   @override
-  String get quotesStatusWithdrawn => 'WITHDRAWN';
+  String get quotesStatusWithdrawn => 'Withdrawn';
 
   @override
-  String get quotesStatusHired => 'HIRED';
+  String get quotesStatusHired => 'Hired';
 
   @override
-  String get quotesStatusUnknown => 'UNKNOWN';
+  String get quotesStatusUnknown => 'Unknown';
 
   @override
-  String get quoteDetailsYourAmount => 'YOUR QUOTE AMOUNT';
+  String get quoteDetailsYourAmount => 'Your quote amount';
 
   @override
-  String get quoteDetailsGigDescription => 'GIG DESCRIPTION';
+  String get quoteDetailsGigDescription => 'Gig description';
 
   @override
   String quoteDetailsSubmittedAt(String time) {
@@ -1389,14 +1374,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quoteDetailsEmployer => 'Employer';
-
-  @override
   String get quoteDetailsRejectedMessage =>
       'This quote was not selected. Explore other gigs and keep applying.';
 
   @override
-  String get quoteDetailsChatWithClient => 'Chat with Client';
+  String get quoteDetailsChatWithClient => 'Chat with client';
 
   @override
   String get gigDetailTitle => 'Gig';
@@ -1408,16 +1390,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadQuotes => 'Could not load quotes';
 
   @override
-  String get quoteAcceptedMessage => 'Quote accepted';
+  String get quoteAcceptedMessage =>
+      'Quote shortlisted. Chat to confirm details.';
 
   @override
-  String get quoteRejectedMessage => 'Quote rejected';
+  String get quoteRejectedMessage => 'Quote not selected';
 
   @override
   String get failedToAcceptQuote => 'Failed to accept quote';
 
   @override
-  String get failedToRejectQuote => 'Failed to reject quote';
+  String get failedToRejectQuote => 'Could not decline quote';
 
   @override
   String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
@@ -1426,7 +1409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToHire => 'Failed to hire';
 
   @override
-  String get quoterLabel => 'Quoter';
+  String get quoterLabel => 'Pro';
 
   @override
   String get chatAction => 'Chat';
@@ -1450,7 +1433,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'You posted this gig. View quotes from the gig detail.';
 
   @override
-  String get gigQuotedingClosed => 'Quoteding is closed for this gig.';
+  String get gigQuotedingClosed => 'Quoting is closed for this gig.';
+
+  @override
+  String get quoteAlreadyPlacedNotice =>
+      'You\'ve already placed a quote on this gig.';
 
   @override
   String quotesLeftToday(int count) {
@@ -1854,9 +1841,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertQuoteAccepted => 'Accepted';
 
   @override
-  String get alertQuoteDenied => 'Denied';
-
-  @override
   String get alertQuoteCompleted => 'Completed';
 
   @override
@@ -2110,11 +2094,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Post an update, work sample, tip, or regular video.';
 
   @override
-  String get createPostGigOptionTitle => 'Post a task';
+  String get createPostGigOptionTitle => 'Post a gig';
 
   @override
   String get createPostGigOptionSubtitle =>
-      'Show work you need done so nearby pros can send offers.';
+      'Show work you need done so nearby pros can send quotes.';
 
   @override
   String get alertGenericLikedYourVideo => 'Your video was liked';
@@ -3357,7 +3341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apply => 'Apply';
 
   @override
-  String get gigOfferReceivedTitle => 'Gig Offer Received';
+  String get gigOfferReceivedTitle => 'Gig offer received';
 
   @override
   String get cancelGigReasonHint =>
@@ -3518,7 +3502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'Edit request';
+  String get editGigPost => 'Edit gig';
 
   @override
   String get estimatedDurationLabel => 'Estimated duration';
@@ -3539,15 +3523,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gigTitleLabel => 'GIG TITLE';
+  String get gigTitleLabel => 'Gig title';
 
   @override
   String gigTitleMaxLengthError(int maxLength) {
-    return 'gig title must be $maxLength characters or less.';
+    return 'Gig title must be $maxLength characters or less.';
   }
 
   @override
-  String get gigTypeLabel => 'gig type';
+  String get gigTypeLabel => 'Gig type';
 
   @override
   String get gigTypeRequired => 'Choose a gig type.';
@@ -3569,7 +3553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hybrid => 'Hybrid';
 
   @override
-  String get newGigPost => 'New request';
+  String get newGigPost => 'New gig';
 
   @override
   String get onsite => 'On-site';
@@ -3602,11 +3586,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNoGigsDoneTitle => 'No completed gigs yet';
 
   @override
-  String get profileNoGigsPostedSubtitle =>
-      'Published requests will appear here.';
+  String get profileNoGigsPostedSubtitle => 'Gigs you post will appear here.';
 
   @override
-  String get profileNoGigsPostedTitle => 'No requests yet';
+  String get profileNoGigsPostedTitle => 'No gigs posted yet';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -4345,7 +4328,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Post a short video of the work you need done, or browse nearby work you can do.';
 
   @override
-  String get firstUseGetHelpTitle => 'Post a task';
+  String get firstUseGetHelpTitle => 'Post a gig';
 
   @override
   String get firstUseGetHelpBody =>
@@ -4420,11 +4403,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only transfer money once the job is completed and you are satisfied.';
 
   @override
-  String get acceptedChatSafetyClientStep3Title => 'Keep your OTP safe';
+  String get acceptedChatSafetyClientStep3Title => 'Pay only when satisfied';
 
   @override
   String get acceptedChatSafetyClientStep3Body =>
-      'Share the completion OTP only after the work is finished.';
+      'Never pay an advance. Share your completion code only after the work is done and you have paid.';
 
   @override
   String get acceptedChatSafetyProStep1Title => 'Confirm the job details';
@@ -4592,4 +4575,368 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstUseProfileTrustNudgeCta => 'Edit profile';
+
+  @override
+  String get workflowActionRequestStart => 'Start work';
+
+  @override
+  String get workflowActionApproveStart => 'Approve start';
+
+  @override
+  String get workflowActionImFinished => 'I\'m finished';
+
+  @override
+  String get workflowActionPay => 'Pay';
+
+  @override
+  String workflowActionPayAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get workflowActionLeaveReview => 'Leave review';
+
+  @override
+  String get workflowActionViewGig => 'View gig';
+
+  @override
+  String get workflowActionDeclineQuote => 'Decline quote';
+
+  @override
+  String get workflowActionContinue => 'Continue';
+
+  @override
+  String get workflowHeadlineQuoteAccepted => 'Quote accepted';
+
+  @override
+  String get workflowHeadlineHireConfirmed => 'Hire confirmed';
+
+  @override
+  String get workflowHeadlineStartRequested => 'Start requested';
+
+  @override
+  String get workflowHeadlineInProgress => 'Work in progress';
+
+  @override
+  String get workflowHeadlineWorkFinished => 'Work finished';
+
+  @override
+  String get workflowHeadlineCompleted => 'Gig completed';
+
+  @override
+  String get workflowHeadlineCancelled => 'Gig cancelled';
+
+  @override
+  String get workflowHeadlineCancellationRequested => 'Cancellation requested';
+
+  @override
+  String get workflowHeadlineSuperseded => 'Another pro hired';
+
+  @override
+  String get workflowHeadlineUpdate => 'Gig update';
+
+  @override
+  String workflowBodyAwaitingHireClient(String name) {
+    return 'You shortlisted $name\'s quote. Chat to confirm details, then hire them or decline.';
+  }
+
+  @override
+  String workflowBodyAwaitingHirePro(String name) {
+    return '$name accepted your quote. Waiting for them to hire you.';
+  }
+
+  @override
+  String workflowBodyAwaitingStartPro(String name) {
+    return '$name hired you. Start the work when you\'re ready.';
+  }
+
+  @override
+  String workflowBodyAwaitingStartClient(String name) {
+    return '$name is hired. Waiting for them to start the work.';
+  }
+
+  @override
+  String workflowBodyStartApprovalClient(String name) {
+    return '$name is ready to start. Approve start when you\'re ready.';
+  }
+
+  @override
+  String workflowBodyStartApprovalPro(String name) {
+    return 'Start requested. Waiting for $name to approve.';
+  }
+
+  @override
+  String workflowBodyInProgressPro(String name) {
+    return '$name approved the start. Tap I\'m finished when the work is ready to check.';
+  }
+
+  @override
+  String workflowBodyInProgressClient(String name) {
+    return '$name started the work. They\'ll let you know when it\'s finished.';
+  }
+
+  @override
+  String workflowBodyFinishedClient(String name) {
+    return '$name says the work is finished. Check it, then pay to complete the gig.';
+  }
+
+  @override
+  String workflowBodyFinishedClientWithPrice(String name, String price) {
+    return '$name says the work is finished. Check it, then pay $price to complete the gig.';
+  }
+
+  @override
+  String workflowBodyFinishedPro(String name) {
+    return 'Waiting for $name to check the work and finish the gig.';
+  }
+
+  @override
+  String get workflowBodyCompletedReview =>
+      'The gig is complete. Leave a review when you\'re ready.';
+
+  @override
+  String get workflowBodyCompleted => 'The gig is complete.';
+
+  @override
+  String get workflowBodyCancelled => 'This gig was cancelled.';
+
+  @override
+  String get workflowBodyCancellationRequestedSelf =>
+      'Cancellation requested. Waiting for support to review it.';
+
+  @override
+  String workflowBodyCancellationRequestedPeer(String name) {
+    return '$name requested to cancel this gig. Waiting for support to review it.';
+  }
+
+  @override
+  String workflowBodySuperseded(String name) {
+    return '$name hired another pro for this gig.';
+  }
+
+  @override
+  String get workflowBodyFallback => 'Open the gig for the latest update.';
+
+  @override
+  String workflowPriceQuote(String price) {
+    return 'Quote price: $price';
+  }
+
+  @override
+  String workflowPriceFinal(String price) {
+    return 'Final price: $price';
+  }
+
+  @override
+  String workflowPriceYourQuote(String price) {
+    return 'Your quote: $price';
+  }
+
+  @override
+  String workflowPriceThisQuote(String price) {
+    return 'This quote: $price';
+  }
+
+  @override
+  String workflowPriceGeneric(String price) {
+    return 'Price: $price';
+  }
+
+  @override
+  String get workflowPeerFallbackName => 'They';
+
+  @override
+  String workflowSnackbarHired(String name) {
+    return 'Hired $name';
+  }
+
+  @override
+  String get workflowSnackbarQuoteDeclined => 'Quote declined';
+
+  @override
+  String get workflowSnackbarStartRequested => 'Start request sent';
+
+  @override
+  String get workflowSnackbarStarted => 'Gig started';
+
+  @override
+  String workflowSnackbarFinishRequested(String name) {
+    return 'Marked as finished. Waiting for $name.';
+  }
+
+  @override
+  String get workflowSnackbarUpdated => 'Gig updated';
+
+  @override
+  String workflowPayConfirmTitle(String amount) {
+    return 'Pay $amount?';
+  }
+
+  @override
+  String workflowPayConfirmBody(String amount, String name) {
+    return 'Pay $amount in cash to $name. This completes the gig.';
+  }
+
+  @override
+  String get untitledGig => 'Untitled gig';
+
+  @override
+  String get noDescriptionProvided => 'No description provided.';
+
+  @override
+  String get unableToLoadQuote => 'Unable to load quote';
+
+  @override
+  String quotesReceivedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quotes received',
+      one: '1 quote received',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quoteActionShortlist => 'Shortlist & chat';
+
+  @override
+  String get declineQuoteConfirmTitle => 'Decline this quote?';
+
+  @override
+  String get declineQuoteConfirmBody => 'This closes this quote.';
+
+  @override
+  String get hireConfirmSafetyNote =>
+      'Pay only in cash, after the work is done. Never pay an advance.';
+
+  @override
+  String quoteRatingLabel(String rating) {
+    return '$rating ★';
+  }
+
+  @override
+  String workflowCompletionCodeLabel(String code) {
+    return 'Completion code: $code';
+  }
+
+  @override
+  String workflowCompletionCodeHint(String name) {
+    return 'Share this code with $name only after the work is done and you have paid.';
+  }
+
+  @override
+  String get workflowActionEnterCode => 'Enter completion code';
+
+  @override
+  String workflowEnterCodeHint(String name) {
+    return 'Ask $name for the 4-digit code after they check the work and pay.';
+  }
+
+  @override
+  String workflowEnterCodeError(String name) {
+    return 'That code is not correct. Check with $name and try again.';
+  }
+
+  @override
+  String get workflowEnterCodeLocked =>
+      'Too many wrong attempts. Contact support to complete this gig.';
+
+  @override
+  String get workflowActionReportNotPaid => 'Report not paid';
+
+  @override
+  String get workflowNotPaidConfirmTitle => 'Report payment not received?';
+
+  @override
+  String workflowNotPaidConfirmBody(String name) {
+    return 'Use this only if the work is done but $name has not paid. Support will review.';
+  }
+
+  @override
+  String workflowBodyNotPaidPro(String name) {
+    return 'You reported the payment as not received. Support will review. $name can still pay and share the code to finish.';
+  }
+
+  @override
+  String workflowBodyNotPaidClient(String name) {
+    return '$name reported the payment as not received. Pay in cash and share your completion code to finish, or contact support.';
+  }
+
+  @override
+  String get workflowSnackbarNotPaidReported =>
+      'Report sent. Support will review.';
+
+  @override
+  String get gigPostBlockedUnpaid =>
+      'A gig you posted has payment reported as not received. Resolve it before posting a new gig.';
+
+  @override
+  String get workflowActionProposePrice => 'Propose new price';
+
+  @override
+  String get workflowActionAcceptPrice => 'Accept new price';
+
+  @override
+  String get workflowActionDeclinePrice => 'Keep current price';
+
+  @override
+  String get workflowProposePriceTitle => 'Propose a new price';
+
+  @override
+  String workflowProposePriceHint(String name) {
+    return 'Both you and $name must agree before the price changes.';
+  }
+
+  @override
+  String workflowProposedPriceLabel(String price) {
+    return 'Proposed price: $price';
+  }
+
+  @override
+  String workflowProposedPricePendingYou(String name) {
+    return 'Waiting for $name to respond to your proposed price.';
+  }
+
+  @override
+  String workflowProposedPricePendingPeer(String name) {
+    return '$name proposed this price. Accept it or keep the current price.';
+  }
+
+  @override
+  String workflowAcceptPriceConfirmBody(String price) {
+    return 'The agreed price becomes $price. Pay only in cash, after the work is done.';
+  }
+
+  @override
+  String get workflowSnackbarPriceProposed => 'New price sent for approval';
+
+  @override
+  String get workflowSnackbarPriceAccepted => 'Price updated';
+
+  @override
+  String get workflowSnackbarPriceDeclined => 'Current price kept';
+
+  @override
+  String get workflowProofLabel => 'Work photos';
+
+  @override
+  String get chatOffPlatformWarning =>
+      'For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.';
+
+  @override
+  String get reportReviewReasonExtortion =>
+      'Review used as a threat or for extortion';
+
+  @override
+  String workflowProofHint(String name) {
+    return 'Add up to 3 photos of the finished work (optional). They help support if $name reports a problem.';
+  }
+
+  @override
+  String get workflowProofAddPhotos => 'Add photos';
+
+  @override
+  String get workflowProofUploadFailed =>
+      'Could not upload the photos. Try again, or remove them and finish without photos.';
 }

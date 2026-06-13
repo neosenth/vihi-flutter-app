@@ -17,6 +17,12 @@ class ReportReviewBottomSheet {
     final l10n = context.l10n;
     final options = [
       ReportOption(
+        label: l10n.reportReviewReasonExtortion,
+        value: interactionv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_REVIEW_EXTORTION,
+      ),
+      ReportOption(
         label: l10n.reportVideoReasonFake,
         value: interactionv1
             .ContentReportReason

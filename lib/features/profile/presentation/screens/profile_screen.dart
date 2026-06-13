@@ -11,6 +11,7 @@ import '../../../../app.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
@@ -352,11 +353,11 @@ class _OwnProfileContent extends ConsumerWidget {
         user.id,
       ).select((state) => state.bestKnownTotalItems),
     );
-    final displayName = [
-      user.firstName,
-      user.lastName,
-    ].where((s) => s.isNotEmpty).join(' ').trim();
-    final name = displayName.isNotEmpty ? displayName : user.username;
+    final name = userFullNameOrUsername(
+      firstName: user.firstName,
+      lastName: user.lastName,
+      username: user.username,
+    );
     final bio = user.bio.isNotEmpty ? user.bio : null;
     final avatarUrl = SafeUrl.sanitizeNetworkUrl(
       user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
