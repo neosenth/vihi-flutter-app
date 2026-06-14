@@ -10,6 +10,7 @@ import 'package:vihi/features/search/data/repositories/search_repository.dart';
 import 'package:vihi/features/search/data/search_cache.dart';
 import 'package:vihi/features/search/domain/entities/discover_home_data.dart';
 import 'package:vihi/features/search/domain/entities/discover_result_item.dart';
+import 'package:vihi/features/search/domain/entities/content_search_result.dart';
 import 'package:vihi/features/search/domain/entities/hashtag_search_result.dart';
 import 'package:vihi/features/search/domain/entities/user_search_result.dart';
 import 'package:vihi/features/search/presentation/providers/search_overlay_provider.dart';
@@ -214,6 +215,80 @@ class _PartialSummarySearchRepository extends SearchRepository {
   }
 }
 
+/// Returns both accounts (USERS) and videos (CONTENT) so the blended For You
+/// composition + accounts-while-typing can be exercised. Records the
+/// (type, skipAnalytics) of every call so analytics hygiene can be asserted.
+class _ForYouSearchRepository extends SearchRepository {
+  _ForYouSearchRepository() : super(_NoopTransport());
+
+  final List<(SearchType, bool)> calls = [];
+
+  static const _summary = SearchPageSummary(
+    totalUsers: 12,
+    totalContents: 200,
+    totalHashtags: 30,
+    totalResults: 242,
+  );
+
+  @override
+  Future<SearchResult<SearchPage<List<DiscoverResultItem>>>> searchPage({
+    required String query,
+    int page = 1,
+    int pageSize = 20,
+    List<SearchType> types = const [],
+    bool includeAllTypeSummary = false,
+    bool skipAnalytics = false,
+  }) async {
+    final type = types.isEmpty ? SearchType.SEARCH_TYPE_CONTENT : types.first;
+    calls.add((type, skipAnalytics));
+
+    return switch (type) {
+      SearchType.SEARCH_TYPE_USERS => SearchResult.success(
+        const SearchPage<List<DiscoverResultItem>>(
+          items: [
+            DiscoverResultUser(
+              UserSearchResult(
+                id: 'user-1',
+                username: 'rohit_plumber',
+                displayName: 'Rohit',
+              ),
+            ),
+          ],
+          summary: _summary,
+          page: 1,
+          hasNext: false,
+        ),
+      ),
+      _ => SearchResult.success(
+        const SearchPage<List<DiscoverResultItem>>(
+          items: [
+            DiscoverResultVideo(
+              ContentSearchResult(
+                id: 'content-1',
+                userId: 'user-2',
+                contentType: 'gig_post',
+                distanceKm: 2.5,
+                gigType: 'onsite',
+              ),
+            ),
+          ],
+          summary: _summary,
+          page: 1,
+          hasNext: false,
+        ),
+      ),
+    };
+  }
+
+  @override
+  Future<SearchResult<List<String>>> searchAutocomplete({
+    required String query,
+    int limit = 10,
+  }) async {
+    return SearchResult.success(const []);
+  }
+}
+
 class _FakeAuthStateNotifier extends AuthStateNotifier {
   @override
   Future<AuthState> build() async {
@@ -246,19 +321,19 @@ void main() {
 
       await container.read(authStateProvider.future);
       final notifier = container.read(searchOverlayProvider.notifier);
-      await notifier.submitSearch(query: 'savinay', tab: DiscoverTab.people);
+      await notifier.submitSearch(query: 'savinay', tab: SearchResultsTab.people);
 
       var state = container.read(searchOverlayProvider);
       expect(state.mode, DiscoverSearchMode.results);
-      expect(state.activeTab, DiscoverTab.people);
+      expect(state.activeTab, SearchResultsTab.people);
       expect(state.tabCount(DiscoverTab.videos), 1200);
       expect(state.tabCount(DiscoverTab.people), 34);
       expect(state.tabCount(DiscoverTab.topics), 156);
 
-      await notifier.setActiveTab(DiscoverTab.topics);
+      await notifier.setActiveTab(SearchResultsTab.topics);
 
       state = container.read(searchOverlayProvider);
-      expect(state.activeTab, DiscoverTab.topics);
+      expect(state.activeTab, SearchResultsTab.topics);
       expect(state.tabCount(DiscoverTab.videos), 1200);
       expect(state.tabCount(DiscoverTab.people), 34);
       expect(state.tabCount(DiscoverTab.topics), 156);
@@ -316,7 +391,7 @@ void main() {
       final notifier = container.read(searchOverlayProvider.notifier);
       final future = notifier.submitSearch(
         query: 'savinay',
-        tab: DiscoverTab.people,
+        tab: SearchResultsTab.people,
       );
 
       await Future<void>.delayed(Duration.zero);
@@ -390,9 +465,9 @@ void main() {
       final warmNotifier = warmContainer.read(searchOverlayProvider.notifier);
       await warmNotifier.submitSearch(
         query: 'savinay',
-        tab: DiscoverTab.people,
+        tab: SearchResultsTab.people,
       );
-      await warmNotifier.setActiveTab(DiscoverTab.topics);
+      await warmNotifier.setActiveTab(SearchResultsTab.topics);
 
       final delayedRepo = _DelayedSearchRepository();
       final coldContainer = ProviderContainer(
@@ -409,7 +484,7 @@ void main() {
       final coldNotifier = coldContainer.read(searchOverlayProvider.notifier);
       final future = coldNotifier.submitSearch(
         query: 'savinay',
-        tab: DiscoverTab.topics,
+        tab: SearchResultsTab.topics,
       );
 
       await Future<void>.delayed(Duration.zero);
@@ -446,4 +521,79 @@ void main() {
       await future;
     },
   );
+
+  test(
+    'For You is the default tab and blends accounts + videos with no hydration',
+    () async {
+      final repo = _ForYouSearchRepository();
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          searchRepositoryProvider.overrideWithValue(repo),
+          authStateProvider.overrideWith(_FakeAuthStateNotifier.new),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      await container.read(authStateProvider.future);
+      final notifier = container.read(searchOverlayProvider.notifier);
+      // No explicit tab → must land on For You.
+      await notifier.submitSearch(query: 'plumber');
+
+      final state = container.read(searchOverlayProvider);
+      expect(state.activeTab, SearchResultsTab.forYou);
+      expect(state.forYouAccounts, isNotEmpty);
+
+      final videos = state.forYouVideos.items;
+      expect(videos, isNotEmpty);
+      // distance_km + gig arrive directly on the result — no GetFeedItem fan-out
+      // (the search N+1 is gone; feedRepository is never even read here).
+      final video = (videos.first as DiscoverResultVideo).video;
+      expect(video.distanceKm, 2.5);
+      expect(video.gigType, 'onsite');
+
+      // For You issues exactly one content + one users call (parallel), and the
+      // content call drives analytics while the accounts fan-out skips it.
+      expect(
+        repo.calls.where((c) => c.$1 == SearchType.SEARCH_TYPE_CONTENT).length,
+        1,
+      );
+      final userCalls =
+          repo.calls.where((c) => c.$1 == SearchType.SEARCH_TYPE_USERS).toList();
+      expect(userCalls.length, 1);
+      expect(userCalls.single.$2, isTrue, reason: 'accounts call skips analytics');
+    },
+  );
+
+  test('accounts-while-typing populates user suggestions without analytics',
+      () async {
+    final repo = _ForYouSearchRepository();
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        searchRepositoryProvider.overrideWithValue(repo),
+        authStateProvider.overrideWith(_FakeAuthStateNotifier.new),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await database.close();
+    });
+
+    await container.read(authStateProvider.future);
+    final notifier = container.read(searchOverlayProvider.notifier);
+    await notifier.fetchUserSuggestions('plu');
+
+    final state = container.read(searchOverlayProvider);
+    expect(state.userSuggestions, isNotEmpty);
+    expect(state.userSuggestionsLoading, isFalse);
+    // Typeahead must never pollute popular-search analytics.
+    expect(repo.calls.single.$1, SearchType.SEARCH_TYPE_USERS);
+    expect(repo.calls.single.$2, isTrue);
+  });
 }

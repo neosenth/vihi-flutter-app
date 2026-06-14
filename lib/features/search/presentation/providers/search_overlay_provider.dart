@@ -5,13 +5,16 @@ import 'package:vihi_api/search/v1/search.pbenum.dart';
 
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
-import '../../../feed/data/repositories/feed_repository.dart';
-import '../../../video_player/domain/feed_content_mappers.dart';
 import '../../data/search_cache.dart';
 import '../../data/repositories/search_repository.dart';
-import '../../domain/entities/content_search_result.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/discover_result_item.dart';
+
+/// Results-only tab model for the search overlay. Deliberately separate from the
+/// shared [DiscoverTab] (videos/people/topics) used by the Discover home screen:
+/// "For You" is a composed view, not a content type. videos/people/topics map
+/// 1:1 onto [DiscoverTab]/[SearchType]; [forYou] blends accounts + videos.
+enum SearchResultsTab { forYou, videos, people, topics }
 
 class SearchOverlayTabState {
   const SearchOverlayTabState({
@@ -58,10 +61,14 @@ class SearchOverlayState {
     this.query = '',
     this.submittedQuery = '',
     this.mode = DiscoverSearchMode.suggestions,
-    this.activeTab = DiscoverTab.videos,
+    this.activeTab = SearchResultsTab.forYou,
     this.recentSearches = const [],
     this.autocompleteSuggestions = const [],
     this.autocompleteLoading = false,
+    this.userSuggestions = const [],
+    this.userSuggestionsLoading = false,
+    this.forYouAccounts = const [],
+    this.forYouAccountsLoading = false,
     required this.tabCounts,
     required this.tabs,
   });
@@ -69,10 +76,21 @@ class SearchOverlayState {
   final String query;
   final String submittedQuery;
   final DiscoverSearchMode mode;
-  final DiscoverTab activeTab;
+  final SearchResultsTab activeTab;
   final List<String> recentSearches;
   final List<String> autocompleteSuggestions;
   final bool autocompleteLoading;
+
+  /// Matching accounts shown under autocomplete/recents while typing.
+  final List<DiscoverResultUser> userSuggestions;
+  final bool userSuggestionsLoading;
+
+  /// Accounts strip shown at the top of the "For You" results tab.
+  final List<DiscoverResultUser> forYouAccounts;
+  final bool forYouAccountsLoading;
+
+  /// Per-type tab data + counts, keyed by the shared [DiscoverTab]. "For You"
+  /// reuses the [DiscoverTab.videos] state for its videos portion.
   final Map<DiscoverTab, int> tabCounts;
   final Map<DiscoverTab, SearchOverlayTabState> tabs;
 
@@ -88,14 +106,21 @@ class SearchOverlayState {
 
   int tabCount(DiscoverTab tab) => tabCounts[tab] ?? 0;
 
+  /// The videos portion of the "For You" tab is the content tab's state.
+  SearchOverlayTabState get forYouVideos => tabState(DiscoverTab.videos);
+
   SearchOverlayState copyWith({
     String? query,
     String? submittedQuery,
     DiscoverSearchMode? mode,
-    DiscoverTab? activeTab,
+    SearchResultsTab? activeTab,
     List<String>? recentSearches,
     List<String>? autocompleteSuggestions,
     bool? autocompleteLoading,
+    List<DiscoverResultUser>? userSuggestions,
+    bool? userSuggestionsLoading,
+    List<DiscoverResultUser>? forYouAccounts,
+    bool? forYouAccountsLoading,
     Map<DiscoverTab, int>? tabCounts,
     Map<DiscoverTab, SearchOverlayTabState>? tabs,
   }) {
@@ -108,6 +133,12 @@ class SearchOverlayState {
       autocompleteSuggestions:
           autocompleteSuggestions ?? this.autocompleteSuggestions,
       autocompleteLoading: autocompleteLoading ?? this.autocompleteLoading,
+      userSuggestions: userSuggestions ?? this.userSuggestions,
+      userSuggestionsLoading:
+          userSuggestionsLoading ?? this.userSuggestionsLoading,
+      forYouAccounts: forYouAccounts ?? this.forYouAccounts,
+      forYouAccountsLoading:
+          forYouAccountsLoading ?? this.forYouAccountsLoading,
       tabCounts: tabCounts ?? this.tabCounts,
       tabs: tabs ?? this.tabs,
     );
@@ -143,9 +174,15 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
   static const _maxRecentEntries = 10;
   static const _pageSize = 20;
 
+  /// Accounts shown in the For You strip and under typeahead.
+  static const _accountsPageSize = 6;
+
   int _generation = 0;
   String _sessionSignature = '';
-  final Map<String, ContentSearchResult> _videoHydrationCache = {};
+  // Per-session in-memory cache of typeahead account results, keyed by lowercased
+  // query. Personalized account state is viewer-scoped, so this is cleared on any
+  // session/viewer change (never persisted across viewers — see §5/§6 of the plan).
+  final Map<String, List<DiscoverResultUser>> _userSuggestionCache = {};
   bool _hasBuilt = false;
 
   @override
@@ -167,7 +204,7 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
     if (_sessionSignature != sessionSignature) {
       _sessionSignature = sessionSignature;
       _generation++;
-      _videoHydrationCache.clear();
+      _userSuggestionCache.clear();
       unawaited(
         _loadRecentSearches(generation: _generation, viewerId: viewerId),
       );
@@ -186,6 +223,8 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       nextState = nextState.copyWith(
         autocompleteSuggestions: const [],
         autocompleteLoading: false,
+        userSuggestions: const [],
+        userSuggestionsLoading: false,
       );
     }
     state = nextState;
@@ -257,7 +296,65 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
     );
   }
 
-  Future<void> submitSearch({String? query, DiscoverTab? tab}) async {
+  /// Fetches a few matching accounts for the typeahead view. Uses
+  /// `skipAnalytics: true` so typing never pollutes popular-search analytics.
+  Future<void> fetchUserSuggestions(String rawQuery) async {
+    final query = rawQuery.trim();
+    if (query.length < 2) {
+      state = state.copyWith(
+        userSuggestions: const [],
+        userSuggestionsLoading: false,
+      );
+      return;
+    }
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+
+    final cacheKey = query.toLowerCase();
+    final cached = _userSuggestionCache[cacheKey];
+    if (cached != null) {
+      state = state.copyWith(
+        userSuggestions: cached,
+        userSuggestionsLoading: true,
+      );
+    } else {
+      state = state.copyWith(userSuggestionsLoading: true);
+    }
+
+    final result = await ref
+        .read(searchRepositoryProvider)
+        .search(
+          query: query,
+          page: 1,
+          pageSize: _accountsPageSize,
+          types: const [SearchType.SEARCH_TYPE_USERS],
+          skipAnalytics: true,
+        );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    if (!result.isSuccess || result.data == null) {
+      state = state.copyWith(
+        userSuggestions: cached ?? const [],
+        userSuggestionsLoading: false,
+      );
+      return;
+    }
+
+    final users = result.data!.whereType<DiscoverResultUser>().toList(
+      growable: false,
+    );
+    _userSuggestionCache[cacheKey] = users;
+    state = state.copyWith(
+      userSuggestions: users,
+      userSuggestionsLoading: false,
+    );
+  }
+
+  Future<void> submitSearch({String? query, SearchResultsTab? tab}) async {
     final normalized = (query ?? state.query).trim();
     if (normalized.isEmpty) {
       state = state.copyWith(
@@ -265,12 +362,16 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
         submittedQuery: '',
         mode: DiscoverSearchMode.suggestions,
         autocompleteSuggestions: const [],
+        userSuggestions: const [],
+        userSuggestionsLoading: false,
+        forYouAccounts: const [],
+        forYouAccountsLoading: false,
         tabCounts: SearchOverlayState._initialTabCounts(),
         tabs: SearchOverlayState._initialTabStates(),
       );
       return;
     }
-    final targetTab = tab ?? state.activeTab;
+    final targetTab = tab ?? SearchResultsTab.forYou;
     final shouldResetTabs = normalized != state.submittedQuery;
     final nextState = state.copyWith(
       query: normalized,
@@ -279,6 +380,9 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       mode: DiscoverSearchMode.results,
       autocompleteSuggestions: const [],
       autocompleteLoading: false,
+      userSuggestions: const [],
+      userSuggestionsLoading: false,
+      forYouAccounts: shouldResetTabs ? const [] : state.forYouAccounts,
       tabCounts: shouldResetTabs
           ? SearchOverlayState._initialTabCounts()
           : state.tabCounts,
@@ -288,33 +392,48 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
     );
     state = nextState;
     await _saveRecentSearch(normalized);
-    await _loadTabPage(
-      tab: targetTab,
-      page: 1,
-      replace: true,
-      includeAllTypeSummary: true,
-    );
+    await _loadActiveTab(replace: true, includeAllTypeSummary: true);
   }
 
-  Future<void> setActiveTab(DiscoverTab tab) async {
+  Future<void> setActiveTab(SearchResultsTab tab) async {
     state = state.copyWith(activeTab: tab);
     if (state.mode != DiscoverSearchMode.results ||
         state.submittedQuery.trim().isEmpty) {
       return;
     }
-    final currentTab = state.tabState(tab);
+    if (tab == SearchResultsTab.forYou) {
+      // Videos + accounts are typically already loaded from submit; only fetch
+      // what's missing so re-selecting For You is cheap.
+      final videos = state.tabState(DiscoverTab.videos);
+      final needsVideos =
+          videos.query != state.submittedQuery || videos.items.isEmpty;
+      final needsAccounts =
+          state.forYouAccounts.isEmpty && !state.forYouAccountsLoading;
+      if (needsVideos || needsAccounts) {
+        await _loadActiveTab(replace: true);
+      }
+      return;
+    }
+    final discoverTab = _discoverTabFor(tab);
+    if (discoverTab == null) {
+      return;
+    }
+    final currentTab = state.tabState(discoverTab);
     if (currentTab.query == state.submittedQuery &&
         currentTab.items.isNotEmpty) {
       return;
     }
-    await _loadTabPage(tab: tab, page: 1, replace: true);
+    await _loadTabPage(tab: discoverTab, page: 1, replace: true);
   }
 
   Future<void> loadMoreActiveTab() async {
     if (state.mode != DiscoverSearchMode.results) {
       return;
     }
-    final currentTab = state.tabState(state.activeTab);
+    // For You paginates its videos portion (DiscoverTab.videos).
+    final discoverTab =
+        _discoverTabFor(state.activeTab) ?? DiscoverTab.videos;
+    final currentTab = state.tabState(discoverTab);
     if (currentTab.isLoading ||
         currentTab.isLoadingMore ||
         !currentTab.hasMore ||
@@ -322,7 +441,7 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       return;
     }
     await _loadTabPage(
-      tab: state.activeTab,
+      tab: discoverTab,
       page: currentTab.page + 1,
       replace: false,
     );
@@ -335,6 +454,75 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
         .toList(growable: false);
     state = state.copyWith(recentSearches: updated);
     await _persistRecentSearches(updated);
+  }
+
+  /// Loads the currently active results tab. For You loads its videos page and
+  /// the accounts strip concurrently (§6 parallelism).
+  Future<void> _loadActiveTab({
+    required bool replace,
+    bool includeAllTypeSummary = false,
+  }) async {
+    if (state.activeTab == SearchResultsTab.forYou) {
+      final generation = _generation;
+      final viewerId = _viewerId;
+      await Future.wait<void>([
+        _loadTabPage(
+          tab: DiscoverTab.videos,
+          page: 1,
+          replace: replace,
+          includeAllTypeSummary: includeAllTypeSummary,
+        ),
+        _fetchForYouAccounts(generation: generation, viewerId: viewerId),
+      ]);
+      return;
+    }
+    final discoverTab = _discoverTabFor(state.activeTab);
+    if (discoverTab == null) {
+      return;
+    }
+    await _loadTabPage(
+      tab: discoverTab,
+      page: 1,
+      replace: replace,
+      includeAllTypeSummary: includeAllTypeSummary,
+    );
+  }
+
+  Future<void> _fetchForYouAccounts({
+    required int generation,
+    required String viewerId,
+  }) async {
+    final query = state.submittedQuery.trim();
+    if (query.isEmpty ||
+        !_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    state = state.copyWith(forYouAccountsLoading: true);
+    final result = await ref
+        .read(searchRepositoryProvider)
+        .search(
+          query: query,
+          page: 1,
+          pageSize: _accountsPageSize,
+          types: const [SearchType.SEARCH_TYPE_USERS],
+          // Content submit already records analytics for this query; avoid
+          // double-counting from the parallel accounts fan-out.
+          skipAnalytics: true,
+        );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    if (!result.isSuccess || result.data == null) {
+      state = state.copyWith(forYouAccountsLoading: false);
+      return;
+    }
+    final users = result.data!.whereType<DiscoverResultUser>().toList(
+      growable: false,
+    );
+    state = state.copyWith(
+      forYouAccounts: users,
+      forYouAccountsLoading: false,
+    );
   }
 
   Future<void> _loadTabPage({
@@ -352,7 +540,6 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
     }
 
     final cacheStore = ref.read(searchCacheStoreProvider);
-    SearchResultsCacheSnapshot? cachedSnapshot;
     if (replace && page == 1) {
       final cached = await cacheStore.getOverlayResults(
         viewerId: viewerId,
@@ -362,7 +549,7 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
       }
-      cachedSnapshot = cached?.value;
+      final cachedSnapshot = cached?.value;
       if (cachedSnapshot != null) {
         final snapshot = cachedSnapshot;
         state = state
@@ -432,40 +619,15 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       return;
     }
 
-    var items = result.data!.items;
-    if (tab == DiscoverTab.videos) {
-      items = await _hydrateVideoItems(
-        items,
-        generation: generation,
-        viewerId: viewerId,
-      );
-      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
-        return;
-      }
-    }
-    final current = state.tabState(tab);
-    final mergedItems = replace ? items : [...current.items, ...items];
-    var nextState = state.copyWithTab(
-      tab,
-      (_) => SearchOverlayTabState(
-        query: submittedQuery,
-        items: mergedItems,
-        page: result.data!.page,
-        hasMore: result.data!.hasNext,
-        isLoading: false,
-        isLoadingMore: false,
-        error: null,
-      ),
-    );
-    if (includeAllTypeSummary) {
-      nextState = nextState.copyWith(
-        tabCounts: {
-          DiscoverTab.videos: result.data!.summary.totalContents,
-          DiscoverTab.people: result.data!.summary.totalUsers,
-          DiscoverTab.topics: result.data!.summary.totalHashtags,
-        },
-      );
-    }
+    // distance_km + gig now arrive fully populated on each ContentResult — no
+    // per-item GetFeedItem hydration (the search N+1 is gone).
+    final items = result.data!.items;
+    final resultPage = result.data!.page;
+    final resultHasNext = result.data!.hasNext;
+    final mergedItems = replace
+        ? items
+        : [...state.tabState(tab).items, ...items];
+
     if (replace && page == 1) {
       final summaryForCache = includeAllTypeSummary
           ? result.data!.summary
@@ -485,118 +647,39 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
         snapshot: SearchResultsCacheSnapshot(
           items: mergedItems,
           summary: summaryForCache,
-          page: result.data!.page,
-          hasMore: result.data!.hasNext,
+          page: resultPage,
+          hasMore: resultHasNext,
         ),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
       }
     }
-    state = nextState;
-  }
 
-  Future<List<DiscoverResultItem>> _hydrateVideoItems(
-    List<DiscoverResultItem> items, {
-    required int generation,
-    required String viewerId,
-  }) async {
-    final missingIds = <String>[];
-    for (final item in items) {
-      if (item case DiscoverResultVideo(:final video)) {
-        final contentId = video.id.trim();
-        if (contentId.isNotEmpty &&
-            !_videoHydrationCache.containsKey(contentId)) {
-          missingIds.add(contentId);
-        }
-      }
-    }
-
-    if (missingIds.isNotEmpty) {
-      final uniqueIds = missingIds.toSet().toList(growable: false);
-      final responses = await Future.wait(
-        uniqueIds.map((contentId) {
-          return ref.read(feedRepositoryProvider).getFeedItem(contentId);
-        }),
+    // Commit from the freshest state (no awaits after this point) so concurrent
+    // For You account updates are never clobbered.
+    var nextState = state.copyWithTab(
+      tab,
+      (_) => SearchOverlayTabState(
+        query: submittedQuery,
+        items: mergedItems,
+        page: resultPage,
+        hasMore: resultHasNext,
+        isLoading: false,
+        isLoadingMore: false,
+        error: null,
+      ),
+    );
+    if (includeAllTypeSummary) {
+      nextState = nextState.copyWith(
+        tabCounts: {
+          DiscoverTab.videos: result.data!.summary.totalContents,
+          DiscoverTab.people: result.data!.summary.totalUsers,
+          DiscoverTab.topics: result.data!.summary.totalHashtags,
+        },
       );
-      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
-        return items;
-      }
-      for (var i = 0; i < uniqueIds.length; i++) {
-        final response = responses[i];
-        if (!response.isSuccess || response.data == null) {
-          continue;
-        }
-        final feedItem = feedProtoToDomain(response.data!.item);
-        _videoHydrationCache[uniqueIds[i]] = ContentSearchResult(
-          id: feedItem.contentId,
-          heroMediaAssetId: feedItem.heroMediaAssetId,
-          userId: feedItem.creatorId,
-          caption: feedItem.caption,
-          thumbnailUrl: feedItem.thumbnailUrl,
-          viewCount: feedItem.viewCount,
-          likeCount: feedItem.likeCount,
-          creatorUsername: feedItem.username,
-          creatorAvatarUrl: feedItem.creatorAvatarUrl,
-          publishedAtMs: 0,
-          contentType: feedItem.contentType,
-          visibilityState: feedItem.visibility ?? '',
-          distanceKm: feedItem.distanceKm,
-          gigType: feedItem.gigSummary?.gigType ?? '',
-          commentCount: feedItem.commentCount,
-          shareCount: feedItem.shareCount,
-          bookmarkCount: feedItem.saveCount,
-          isLiked: feedItem.isLiked ?? false,
-          isBookmarked: feedItem.isBookmarked ?? false,
-        );
-      }
     }
-
-    return items
-        .map((item) {
-          if (item case DiscoverResultVideo(:final video)) {
-            final enriched = _videoHydrationCache[video.id.trim()];
-            if (enriched == null) {
-              return item;
-            }
-            return DiscoverResultVideo(
-              video.copyWith(
-                caption: enriched.caption.isNotEmpty
-                    ? enriched.caption
-                    : video.caption,
-                thumbnailUrl: enriched.thumbnailUrl ?? video.thumbnailUrl,
-                creatorUsername: enriched.creatorUsername.isNotEmpty
-                    ? enriched.creatorUsername
-                    : video.creatorUsername,
-                creatorAvatarUrl:
-                    enriched.creatorAvatarUrl ?? video.creatorAvatarUrl,
-                contentType: enriched.contentType.isNotEmpty
-                    ? enriched.contentType
-                    : video.contentType,
-                visibilityState: enriched.visibilityState.isNotEmpty
-                    ? enriched.visibilityState
-                    : video.visibilityState,
-                distanceKm: enriched.distanceKm,
-                gigType: enriched.gigType.isNotEmpty
-                    ? enriched.gigType
-                    : video.gigType,
-                commentCount: enriched.commentCount > 0
-                    ? enriched.commentCount
-                    : video.commentCount,
-                shareCount: enriched.shareCount > 0
-                    ? enriched.shareCount
-                    : video.shareCount,
-                bookmarkCount: enriched.bookmarkCount > 0
-                    ? enriched.bookmarkCount
-                    : video.bookmarkCount,
-                isLiked: enriched.isLiked,
-                isBookmarked: enriched.isBookmarked,
-              ),
-            );
-          }
-          return item;
-        })
-        .toList(growable: false);
+    state = nextState;
   }
 
   Future<void> _loadRecentSearches({
@@ -649,6 +732,19 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
     return query.trim().toLowerCase();
   }
 
+  DiscoverTab? _discoverTabFor(SearchResultsTab tab) {
+    switch (tab) {
+      case SearchResultsTab.forYou:
+        return null;
+      case SearchResultsTab.videos:
+        return DiscoverTab.videos;
+      case SearchResultsTab.people:
+        return DiscoverTab.people;
+      case SearchResultsTab.topics:
+        return DiscoverTab.topics;
+    }
+  }
+
   SearchType _searchTypeForTab(DiscoverTab tab) {
     switch (tab) {
       case DiscoverTab.videos:
@@ -669,6 +765,9 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
   }
 
   bool _isSessionCurrent({required int generation, required String viewerId}) {
+    // Guard against using a disposed Ref when async work outlives the provider
+    // (e.g. session teardown rebuilds it mid-flight).
+    if (!ref.mounted) return false;
     if (generation != _generation) return false;
     if (viewerId.isEmpty) return false;
     if (ref.read(sessionTeardownInProgressProvider)) return false;

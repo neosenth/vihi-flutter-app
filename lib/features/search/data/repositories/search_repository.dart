@@ -8,6 +8,7 @@ import 'package:vihi_api/search/v1/search.connect.client.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../gig/domain/gig_type.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
@@ -135,6 +136,15 @@ class SearchRepository {
           );
         } else if (r.hasContent()) {
           final v = r.content;
+          // distance_km + gig now arrive directly on the search ContentResult
+          // (feed-service SearchContent already computes them; privacy gating
+          // happens server-side). Mirror the feed mapper: distance is only
+          // surfaced for gig posts, and only when exposable (> 0). When absent
+          // (older backend during rollout), gig is unset and distance is null,
+          // so the tile degrades gracefully without any per-item re-fetch.
+          final hasGig = v.hasGig();
+          final gigType = hasGig ? gigTypeKey(v.gig.gigType) : '';
+          final distanceKm = hasGig && v.distanceKm > 0 ? v.distanceKm : null;
           items.add(
             DiscoverResultVideo(
               ContentSearchResult(
@@ -152,6 +162,8 @@ class SearchRepository {
                 publishedAtMs: v.publishedAt.toInt(),
                 contentType: v.contentType,
                 visibilityState: v.visibilityState,
+                distanceKm: distanceKm,
+                gigType: gigType,
                 commentCount: v.commentCount.toInt(),
                 shareCount: v.shareCount.toInt(),
                 bookmarkCount: v.bookmarkCount.toInt(),

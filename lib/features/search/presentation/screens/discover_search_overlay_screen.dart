@@ -53,14 +53,10 @@ class _DiscoverSearchOverlayScreenState
       _focusNode.requestFocus();
       final notifier = ref.read(searchOverlayProvider.notifier);
       await notifier.updateQuery(initialQuery);
-      if (widget.args.initialTab != DiscoverTab.videos) {
-        await notifier.setActiveTab(widget.args.initialTab);
-      }
       if (widget.args.submitOnOpen && initialQuery.isNotEmpty) {
-        await notifier.submitSearch(
-          query: initialQuery,
-          tab: widget.args.initialTab,
-        );
+        // The overlay always lands on the blended "For You" tab; callers that
+        // want a specific type can still switch tabs after results render.
+        await notifier.submitSearch(query: initialQuery);
       }
     });
   }
@@ -112,6 +108,8 @@ class _DiscoverSearchOverlayScreenState
                       state: state,
                       onTabChanged: notifier.setActiveTab,
                       onLoadMore: notifier.loadMoreActiveTab,
+                      onSeeAllAccounts: () =>
+                          notifier.setActiveTab(SearchResultsTab.people),
                       onOpenUser: _openUserResult,
                       onOpenVideo: _openVideoResult,
                       onOpenTopic: _openTopicResult,
@@ -121,6 +119,9 @@ class _DiscoverSearchOverlayScreenState
                       recentSearches: filteredRecents,
                       autocompleteSuggestions: state.autocompleteSuggestions,
                       isAutocompleteLoading: state.autocompleteLoading,
+                      userSuggestions: state.userSuggestions,
+                      isUserSuggestionsLoading: state.userSuggestionsLoading,
+                      onOpenUser: _openUserResult,
                       onTapRecent: (query) async {
                         _controller.text = query;
                         await notifier.updateQuery(query);
@@ -147,7 +148,10 @@ class _DiscoverSearchOverlayScreenState
       return;
     }
     _autocompleteTimer = Timer(_autocompleteDebounce, () {
-      ref.read(searchOverlayProvider.notifier).fetchAutocomplete(value);
+      final notifier = ref.read(searchOverlayProvider.notifier);
+      // Autocomplete suggestions + matching accounts share the same debounce.
+      notifier.fetchAutocomplete(value);
+      notifier.fetchUserSuggestions(value);
     });
   }
 
@@ -162,7 +166,7 @@ class _DiscoverSearchOverlayScreenState
     _controller.text = query;
     final notifier = ref.read(searchOverlayProvider.notifier);
     await notifier.updateQuery(query);
-    await notifier.submitSearch(query: query, tab: DiscoverTab.videos);
+    await notifier.submitSearch(query: query, tab: SearchResultsTab.videos);
   }
 
   void _openUserResult(String rawUserId) {
@@ -224,6 +228,9 @@ class _SearchSuggestionsView extends StatelessWidget {
     required this.recentSearches,
     required this.autocompleteSuggestions,
     required this.isAutocompleteLoading,
+    required this.userSuggestions,
+    required this.isUserSuggestionsLoading,
+    required this.onOpenUser,
     required this.onTapRecent,
     required this.onRemoveRecent,
     required this.onTapSuggestion,
@@ -233,6 +240,9 @@ class _SearchSuggestionsView extends StatelessWidget {
   final List<String> recentSearches;
   final List<String> autocompleteSuggestions;
   final bool isAutocompleteLoading;
+  final List<DiscoverResultUser> userSuggestions;
+  final bool isUserSuggestionsLoading;
+  final ValueChanged<String> onOpenUser;
   final ValueChanged<String> onTapRecent;
   final ValueChanged<String> onRemoveRecent;
   final ValueChanged<String> onTapSuggestion;
@@ -265,6 +275,25 @@ class _SearchSuggestionsView extends StatelessWidget {
         ],
         if (isAutocompleteLoading && autocompleteSuggestions.isEmpty)
           const _SearchSuggestionSkeletonList(),
+        if (showSuggestions && userSuggestions.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              context.l10n.peopleTabLabel,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ...userSuggestions.map(
+            (item) => DiscoverUserTile(
+              user: item.user,
+              onTap: () => onOpenUser(item.user.id),
+            ),
+          ),
+        ],
         if (recentSearches.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -321,26 +350,64 @@ class _SearchSuggestionsView extends StatelessWidget {
   }
 }
 
+/// Maps the results-only [SearchResultsTab] onto the shared [DiscoverTab] used
+/// for per-type tab data. Returns null for the composed "For You" tab.
+DiscoverTab? _discoverTabForResultsTab(SearchResultsTab tab) {
+  switch (tab) {
+    case SearchResultsTab.forYou:
+      return null;
+    case SearchResultsTab.videos:
+      return DiscoverTab.videos;
+    case SearchResultsTab.people:
+      return DiscoverTab.people;
+    case SearchResultsTab.topics:
+      return DiscoverTab.topics;
+  }
+}
+
+Widget _buildResultTile(
+  DiscoverResultItem item, {
+  required ValueChanged<String> onOpenUser,
+  required ValueChanged<String> onOpenVideo,
+  required ValueChanged<String> onOpenTopic,
+}) {
+  return switch (item) {
+    DiscoverResultVideo(:final video) => DiscoverSearchVideoTile(
+      video: video,
+      onTap: () => onOpenVideo(video.id),
+    ),
+    DiscoverResultUser(:final user) => DiscoverUserTile(
+      user: user,
+      onTap: () => onOpenUser(user.id),
+    ),
+    DiscoverResultHashtag(:final hashtag) => DiscoverHashtagTile(
+      hashtag: hashtag,
+      onTap: () => onOpenTopic(hashtag.name),
+    ),
+  };
+}
+
 class _SearchResultsView extends StatelessWidget {
   const _SearchResultsView({
     required this.state,
     required this.onTabChanged,
     required this.onLoadMore,
+    required this.onSeeAllAccounts,
     required this.onOpenUser,
     required this.onOpenVideo,
     required this.onOpenTopic,
   });
 
   final SearchOverlayState state;
-  final ValueChanged<DiscoverTab> onTabChanged;
+  final ValueChanged<SearchResultsTab> onTabChanged;
   final Future<void> Function() onLoadMore;
+  final VoidCallback onSeeAllAccounts;
   final ValueChanged<String> onOpenUser;
   final ValueChanged<String> onOpenVideo;
   final ValueChanged<String> onOpenTopic;
 
   @override
   Widget build(BuildContext context) {
-    final tabState = state.tabState(state.activeTab);
     return Column(
       children: [
         Padding(
@@ -353,74 +420,273 @@ class _SearchResultsView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Expanded(
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification.metrics.pixels >=
-                      notification.metrics.maxScrollExtent - 200 &&
-                  tabState.hasMore &&
-                  !tabState.isLoading &&
-                  !tabState.isLoadingMore) {
-                unawaited(onLoadMore());
+          child: state.activeTab == SearchResultsTab.forYou
+              ? _ForYouResultsBody(
+                  state: state,
+                  onLoadMore: onLoadMore,
+                  onSeeAllAccounts: onSeeAllAccounts,
+                  onOpenUser: onOpenUser,
+                  onOpenVideo: onOpenVideo,
+                  onOpenTopic: onOpenTopic,
+                )
+              : _TypeTabResultsBody(
+                  state: state,
+                  tab: state.activeTab,
+                  onLoadMore: onLoadMore,
+                  onOpenUser: onOpenUser,
+                  onOpenVideo: onOpenVideo,
+                  onOpenTopic: onOpenTopic,
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Single-type results list (videos/people/topics) — unchanged behaviour, now
+/// driven by [SearchResultsTab] mapped onto the shared [DiscoverTab].
+class _TypeTabResultsBody extends StatelessWidget {
+  const _TypeTabResultsBody({
+    required this.state,
+    required this.tab,
+    required this.onLoadMore,
+    required this.onOpenUser,
+    required this.onOpenVideo,
+    required this.onOpenTopic,
+  });
+
+  final SearchOverlayState state;
+  final SearchResultsTab tab;
+  final Future<void> Function() onLoadMore;
+  final ValueChanged<String> onOpenUser;
+  final ValueChanged<String> onOpenVideo;
+  final ValueChanged<String> onOpenTopic;
+
+  @override
+  Widget build(BuildContext context) {
+    final discoverTab = _discoverTabForResultsTab(tab) ?? DiscoverTab.videos;
+    final tabState = state.tabState(discoverTab);
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 200 &&
+            tabState.hasMore &&
+            !tabState.isLoading &&
+            !tabState.isLoadingMore) {
+          unawaited(onLoadMore());
+        }
+        return false;
+      },
+      child: Builder(
+        builder: (context) {
+          if (tabState.isLoading && tabState.items.isEmpty) {
+            return _SearchResultsSkeleton(tab: discoverTab);
+          }
+          if (tabState.error != null && tabState.items.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  tabState.error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+            );
+          }
+          if (tabState.items.isEmpty) {
+            return Center(
+              child: VihiEmptyState(
+                title: context.l10n.noResultsFoundLabel,
+                message: context.l10n.searchOverlayEmptyMessage,
+                icon: Iconsax.search_normal_copy,
+              ),
+            );
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.only(top: 4, bottom: 24),
+            itemCount:
+                tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index >= tabState.items.length) {
+                return _SearchResultsTailSkeleton(tab: discoverTab);
               }
-              return false;
+              return _buildResultTile(
+                tabState.items[index],
+                onOpenUser: onOpenUser,
+                onOpenVideo: onOpenVideo,
+                onOpenTopic: onOpenTopic,
+              );
             },
-            child: Builder(
-              builder: (context) {
-                if (tabState.isLoading && tabState.items.isEmpty) {
-                  return _SearchResultsSkeleton(tab: state.activeTab);
-                }
-                if (tabState.error != null && tabState.items.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        tabState.error!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ),
-                  );
-                }
-                if (tabState.items.isEmpty) {
-                  return Center(
-                    child: VihiEmptyState(
-                      title: context.l10n.noResultsFoundLabel,
-                      message: context.l10n.searchOverlayEmptyMessage,
-                      icon: Iconsax.search_normal_copy,
-                    ),
-                  );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 24),
-                  itemCount:
-                      tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= tabState.items.length) {
-                      return _SearchResultsTailSkeleton(tab: state.activeTab);
-                    }
-                    final item = tabState.items[index];
-                    return switch (item) {
-                      DiscoverResultVideo(:final video) =>
-                        DiscoverSearchVideoTile(
-                          video: video,
-                          onTap: () => onOpenVideo(video.id),
-                        ),
-                      DiscoverResultUser(:final user) => DiscoverUserTile(
-                        user: user,
-                        onTap: () => onOpenUser(user.id),
-                      ),
-                      DiscoverResultHashtag(:final hashtag) =>
-                        DiscoverHashtagTile(
-                          hashtag: hashtag,
-                          onTap: () => onOpenTopic(hashtag.name),
-                        ),
-                    };
-                  },
-                );
-              },
-            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Blended "For You" body: a compact Accounts section, then matching videos.
+/// Pagination/load-more applies to the videos portion only.
+class _ForYouResultsBody extends StatelessWidget {
+  const _ForYouResultsBody({
+    required this.state,
+    required this.onLoadMore,
+    required this.onSeeAllAccounts,
+    required this.onOpenUser,
+    required this.onOpenVideo,
+    required this.onOpenTopic,
+  });
+
+  static const _accountsPreview = 3;
+
+  final SearchOverlayState state;
+  final Future<void> Function() onLoadMore;
+  final VoidCallback onSeeAllAccounts;
+  final ValueChanged<String> onOpenUser;
+  final ValueChanged<String> onOpenVideo;
+  final ValueChanged<String> onOpenTopic;
+
+  @override
+  Widget build(BuildContext context) {
+    final videos = state.forYouVideos;
+    final accounts = state.forYouAccounts;
+    final accountsLoading = state.forYouAccountsLoading;
+    final showAccounts = accounts.isNotEmpty || accountsLoading;
+    final videosLoading = videos.isLoading && videos.items.isEmpty;
+
+    // Fully empty + done loading on both strips → single empty state.
+    if (!showAccounts &&
+        videos.items.isEmpty &&
+        !videos.isLoading &&
+        videos.error == null) {
+      return Center(
+        child: VihiEmptyState(
+          title: context.l10n.noResultsFoundLabel,
+          message: context.l10n.searchOverlayEmptyMessage,
+          icon: Iconsax.search_normal_copy,
+        ),
+      );
+    }
+    if (!showAccounts && videos.error != null && videos.items.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            videos.error!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
         ),
+      );
+    }
+
+    final children = <Widget>[];
+    if (showAccounts) {
+      children.add(_buildAccountsSection(context, accounts, accountsLoading));
+    }
+    if (videos.items.isNotEmpty) {
+      children.add(_sectionHeader(context, context.l10n.videosTabLabel));
+      children.addAll(
+        videos.items.map(
+          (item) => _buildResultTile(
+            item,
+            onOpenUser: onOpenUser,
+            onOpenVideo: onOpenVideo,
+            onOpenTopic: onOpenTopic,
+          ),
+        ),
+      );
+      if (videos.isLoadingMore) {
+        children.add(const _SearchResultsTailSkeleton(tab: DiscoverTab.videos));
+      }
+    } else if (videosLoading) {
+      children.add(_sectionHeader(context, context.l10n.videosTabLabel));
+      children.add(const _SearchResultsSkeleton(tab: DiscoverTab.videos));
+    }
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.pixels >=
+                notification.metrics.maxScrollExtent - 200 &&
+            videos.hasMore &&
+            !videos.isLoading &&
+            !videos.isLoadingMore) {
+          unawaited(onLoadMore());
+        }
+        return false;
+      },
+      child: ListView(
+        padding: const EdgeInsets.only(top: 4, bottom: 24),
+        children: children,
+      ),
+    );
+  }
+
+  Widget _sectionHeader(BuildContext context, String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAccountsSection(
+    BuildContext context,
+    List<DiscoverResultUser> accounts,
+    bool loading,
+  ) {
+    final preview = accounts.take(_accountsPreview).toList(growable: false);
+    final hasMore =
+        state.tabCount(DiscoverTab.people) > preview.length ||
+        accounts.length > preview.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.peopleTabLabel,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              if (hasMore)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onSeeAllAccounts,
+                  child: Text(
+                    context.l10n.seeAllLabel,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (preview.isEmpty && loading)
+          const _SearchSuggestionSkeletonList()
+        else
+          ...preview.map(
+            (item) => DiscoverUserTile(
+              user: item.user,
+              onTap: () => onOpenUser(item.user.id),
+            ),
+          ),
       ],
     );
   }
@@ -535,9 +801,9 @@ class _SearchResultsTabs extends StatelessWidget {
     required this.onChanged,
   });
 
-  final DiscoverTab activeTab;
+  final SearchResultsTab activeTab;
   final Map<DiscoverTab, int> tabCounts;
-  final ValueChanged<DiscoverTab> onChanged;
+  final ValueChanged<SearchResultsTab> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -545,26 +811,33 @@ class _SearchResultsTabs extends StatelessWidget {
       children: [
         Expanded(
           child: _SearchResultTabButton(
+            label: context.l10n.feedForYou,
+            isSelected: activeTab == SearchResultsTab.forYou,
+            onTap: () => onChanged(SearchResultsTab.forYou),
+          ),
+        ),
+        Expanded(
+          child: _SearchResultTabButton(
             label: context.l10n.videosTabLabel,
             badgeCount: tabCounts[DiscoverTab.videos] ?? 0,
-            isSelected: activeTab == DiscoverTab.videos,
-            onTap: () => onChanged(DiscoverTab.videos),
+            isSelected: activeTab == SearchResultsTab.videos,
+            onTap: () => onChanged(SearchResultsTab.videos),
           ),
         ),
         Expanded(
           child: _SearchResultTabButton(
             label: context.l10n.peopleTabLabel,
             badgeCount: tabCounts[DiscoverTab.people] ?? 0,
-            isSelected: activeTab == DiscoverTab.people,
-            onTap: () => onChanged(DiscoverTab.people),
+            isSelected: activeTab == SearchResultsTab.people,
+            onTap: () => onChanged(SearchResultsTab.people),
           ),
         ),
         Expanded(
           child: _SearchResultTabButton(
             label: context.l10n.topicsTabLabel,
             badgeCount: tabCounts[DiscoverTab.topics] ?? 0,
-            isSelected: activeTab == DiscoverTab.topics,
-            onTap: () => onChanged(DiscoverTab.topics),
+            isSelected: activeTab == SearchResultsTab.topics,
+            onTap: () => onChanged(SearchResultsTab.topics),
           ),
         ),
       ],
