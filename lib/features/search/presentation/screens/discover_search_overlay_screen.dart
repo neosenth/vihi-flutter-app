@@ -717,7 +717,10 @@ class _CompactUserTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      dense: true,
+      visualDensity: const VisualDensity(vertical: -2),
+      minVerticalPadding: 4,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       horizontalTitleGap: 12,
       leading: SizedBox(
         width: 40,
