@@ -45,8 +45,8 @@ final storeUpdateAdapterProvider = Provider<StoreUpdateAdapter>((ref) {
   final platform = ref.read(appUpdatePlatformProvider);
   return switch (platform) {
     TargetPlatform.android => const AndroidPlayStoreUpdateAdapter(),
-    TargetPlatform.iOS => const IosStoreUpdateAdapterStub(),
-    _ => const IosStoreUpdateAdapterStub(),
+    TargetPlatform.iOS => IosAppStoreUpdateAdapter(),
+    _ => IosAppStoreUpdateAdapter(),
   };
 });
 
@@ -410,6 +410,17 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       shorebird: shorebird,
     );
 
+    if (kDebugMode) {
+      debugPrint(
+        '[AppUpdate] check via $source → directive=${policy.updateDirective.name} '
+        'store=${playStore.status.name} '
+        '(availableVersionCode=${playStore.availableVersionCode}, '
+        'storeUrl=${(playStore.storeUrl ?? '').isNotEmpty}, '
+        'directChecks=$_supportsDirectPlayStoreChecks) '
+        'shorebird=${shorebird.status.name} → decision=${decision.name}',
+      );
+    }
+
     state = state.copyWith(
       policy: policy,
       playStore: playStore,
@@ -419,9 +430,13 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     );
 
     // Seamless patches: silently download an available Shorebird patch so it
-    // applies on the next cold start (no "restart now" nag).
+    // applies on the next cold start (no "restart now" nag). This keys off the
+    // Shorebird check itself — not the resolved store decision and not backend
+    // reachability — so patches keep flowing even when GetAppConfig is down or a
+    // soft store nudge is showing. The only thing that holds a patch back is a
+    // full store update taking precedence (actionsBlockedByPlayStore).
     if (!_suppressAutomaticPrompts &&
-        decision == AppResolvedUpdateDecision.patchAvailable &&
+        shorebird.status == ShorebirdChannelStatus.outdated &&
         !shorebird.actionsBlockedByPlayStore &&
         state.activeOperation == AppUpdateOperation.none) {
       unawaited(downloadShorebirdPatch());
@@ -445,11 +460,21 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     if (source != UpdateCheckSource.backgroundPrompt ||
         _suppressAutomaticPrompts ||
         state.isUpdatePageVisible) {
+      if (kDebugMode) {
+        debugPrint(
+          '[AppUpdate] prompt skipped: source=$source '
+          'suppressed=$_suppressAutomaticPrompts '
+          'updatePageVisible=${state.isUpdatePageVisible}',
+        );
+      }
       return;
     }
 
     final context = AppUpdateService.resolveContext(promptContext);
     if (context == null) {
+      if (kDebugMode) {
+        debugPrint('[AppUpdate] prompt skipped: no navigator context available');
+      }
       return;
     }
 
@@ -478,6 +503,12 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
           AppUpdatePreferences.keyOptionalUpdateDismissedAt,
         );
         if (!canPrompt) {
+          if (kDebugMode) {
+            debugPrint(
+              '[AppUpdate] optional store prompt suppressed by dismissal '
+              'cooldown (last dismissed < 5 min ago)',
+            );
+          }
           return;
         }
         // ignore: use_build_context_synchronously
@@ -500,6 +531,15 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
         // remains available on the App Update settings screen.
         return;
       default:
+        // upToDate / unsupportedBuild / iosStoreManaged / checking / error — no
+        // automatic prompt. unsupportedBuild on Android means Play couldn't run a
+        // direct in-app-update check (debug build or sideloaded/non-Play install),
+        // so the store availability is unknown — not "no update".
+        if (kDebugMode) {
+          debugPrint(
+            '[AppUpdate] no automatic prompt for decision=${decision.name}',
+          );
+        }
         return;
     }
   }
@@ -563,6 +603,9 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
   Future<PlayStoreUpdateState> _fetchStoreState({
     required UpdatePolicyConfig policy,
   }) async {
+    if (_platform == TargetPlatform.iOS) {
+      return _fetchIosStoreState(policy: policy);
+    }
     if (_platform != TargetPlatform.android) {
       return const PlayStoreUpdateState(
         status: PlayStoreChannelStatus.unsupported,
@@ -626,6 +669,43 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
         status: PlayStoreChannelStatus.error,
         packageName: packageName,
         errorMessage: error.toString(),
+      );
+    }
+  }
+
+  /// iOS App Store check via the iTunes lookup adapter. Independent of our
+  /// backend, so it surfaces a store-detected update even when `GetAppConfig`
+  /// is unreachable. Fails open (no nag) if the lookup itself fails.
+  Future<PlayStoreUpdateState> _fetchIosStoreState({
+    required UpdatePolicyConfig policy,
+  }) async {
+    final packageName = _resolvedPackageName();
+    try {
+      final result = await _storeUpdateAdapter.checkForUpdate();
+      final available =
+          result.updateAvailability == UpdateAvailability.updateAvailable;
+      final status = available
+          ? PlayStoreChannelStatus.updateAvailable
+          : PlayStoreChannelStatus.upToDate;
+      return PlayStoreUpdateState(
+        status: status,
+        updateAvailability: result.updateAvailability,
+        packageName: result.packageName.isNotEmpty
+            ? result.packageName
+            : packageName,
+        storeUrl: result.storeUrl.isNotEmpty ? result.storeUrl : null,
+        blocksShorebirdActions: _storeBlocksShorebird(status, policy: policy),
+      );
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'check_app_store_update_failed',
+      );
+      // Fail open: a failed lookup must not strand the user or block patches.
+      return PlayStoreUpdateState(
+        status: PlayStoreChannelStatus.upToDate,
+        packageName: packageName,
       );
     }
   }
@@ -757,10 +837,32 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     if (shorebird.status == ShorebirdChannelStatus.error) {
       return AppResolvedUpdateDecision.error;
     }
+    // Native store fallback: the backend gave no actionable directive (e.g. it
+    // is unreachable and the cached directive is NONE), but the store itself
+    // reports a newer build. Surface it so users aren't stranded on a stale
+    // version — works on Android (Play) and iOS (App Store lookup) alike.
+    if (playStore.status == PlayStoreChannelStatus.updateAvailable) {
+      return _nativeStoreFallbackDecision(playStore);
+    }
     if (platform == TargetPlatform.iOS) {
       return AppResolvedUpdateDecision.iosStoreManaged;
     }
     return AppResolvedUpdateDecision.upToDate;
+  }
+
+  /// Maps a store-detected (not backend-driven) available update to a decision.
+  /// A long-stale client or a high Play Console priority escalates to a blocking
+  /// update; otherwise it's a soft, dismissible nudge. The iOS lookup carries
+  /// neither signal, so it always nudges.
+  AppResolvedUpdateDecision _nativeStoreFallbackDecision(
+    PlayStoreUpdateState playStore,
+  ) {
+    final priority = playStore.updatePriority ?? 0;
+    final stalenessDays = playStore.clientVersionStalenessDays ?? 0;
+    if (priority >= 4 || stalenessDays >= 60) {
+      return AppResolvedUpdateDecision.storeMandatory;
+    }
+    return AppResolvedUpdateDecision.storeOptional;
   }
 
   Future<UpdateTrack> _resolveShorebirdTrack(UpdatePolicyConfig policy) async {
@@ -773,7 +875,14 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
   }
 
   Future<void> _openStoreListing({required String packageName}) async {
-    final storeUrl = state.policy.storeUrl.trim();
+    // Prefer the backend-provided URL; fall back to the one the store check
+    // discovered (the iOS App Store lookup) so iOS works even when the backend
+    // never supplied a store_url.
+    final policyStoreUrl = state.policy.storeUrl.trim();
+    final discoveredStoreUrl = (state.playStore.storeUrl ?? '').trim();
+    final storeUrl = policyStoreUrl.isNotEmpty
+        ? policyStoreUrl
+        : discoveredStoreUrl;
     if (packageName.trim().isEmpty && storeUrl.isEmpty) {
       return;
     }

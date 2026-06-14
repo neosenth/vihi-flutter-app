@@ -72,6 +72,7 @@ class PlayStoreUpdateState {
     this.updatePriority,
     this.errorMessage,
     this.packageName,
+    this.storeUrl,
     this.blocksShorebirdActions = false,
     this.requiresStoreOwnership = false,
   });
@@ -93,6 +94,10 @@ class PlayStoreUpdateState {
   final int? updatePriority;
   final String? errorMessage;
   final String? packageName;
+
+  /// Store listing URL discovered by the store check (iOS App Store lookup).
+  /// Used as a fallback target when the backend policy carries no `storeUrl`.
+  final String? storeUrl;
   final bool blocksShorebirdActions;
   final bool requiresStoreOwnership;
 
@@ -107,6 +112,7 @@ class PlayStoreUpdateState {
     Object? updatePriority = _unset,
     Object? errorMessage = _unset,
     Object? packageName = _unset,
+    Object? storeUrl = _unset,
     bool? blocksShorebirdActions,
     bool? requiresStoreOwnership,
   }) {
@@ -137,6 +143,7 @@ class PlayStoreUpdateState {
       packageName: packageName == _unset
           ? this.packageName
           : packageName as String?,
+      storeUrl: storeUrl == _unset ? this.storeUrl : storeUrl as String?,
       blocksShorebirdActions:
           blocksShorebirdActions ?? this.blocksShorebirdActions,
       requiresStoreOwnership:

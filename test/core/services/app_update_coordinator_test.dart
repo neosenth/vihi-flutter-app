@@ -251,6 +251,140 @@ void main() {
       expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
     },
   );
+
+  test(
+    'Native Play Store update is surfaced as a soft nudge when the backend '
+    'directive is NONE (server-down fallback)',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateAvailable,
+          immediateUpdateAllowed: true,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        nextStatus: UpdateStatus.outdated,
+        currentPatchNumber: 3,
+      );
+      // Backend unreachable → directive falls back to the NONE default.
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+        policySource: FakeAppUpdatePolicySource(throwOnRefresh: true),
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      final state = container.read(appUpdateCoordinatorProvider);
+      expect(state.policy.updateDirective, AppUpdateDirective.none);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeOptional);
+    },
+  );
+
+  test('High Play Store priority escalates the native fallback to mandatory', () async {
+    final storeAdapter = FakeStoreUpdateAdapter(
+      nextCheckResult: const StoreUpdateCheckResult(
+        updateAvailability: UpdateAvailability.updateAvailable,
+        immediateUpdateAllowed: true,
+        flexibleUpdateAllowed: false,
+        installStatus: InstallStatus.unknown,
+        packageName: 'com.neosenth.vihi',
+        updatePriority: 5,
+      ),
+    );
+    final shorebirdAdapter = FakeShorebirdUpdateAdapter();
+    final container = _createContainer(
+      storeAdapter: storeAdapter,
+      shorebirdAdapter: shorebirdAdapter,
+      policySource: FakeAppUpdatePolicySource(throwOnRefresh: true),
+    );
+    addTearDown(container.dispose);
+    addTearDown(storeAdapter.dispose);
+
+    final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+    await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+    final state = container.read(appUpdateCoordinatorProvider);
+    expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
+  });
+
+  test(
+    'Seamless patch still downloads while a soft store nudge is showing',
+    () async {
+      // OPTIONAL directive resolves to storeOptional (a soft nudge), but a
+      // Shorebird patch is available and not blocked — it must still download.
+      final storeAdapter = FakeStoreUpdateAdapter();
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        nextStatus: UpdateStatus.outdated,
+        currentPatchNumber: 4,
+      );
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+        suppressAutomaticPrompts: false,
+        policySource: FakeAppUpdatePolicySource(
+          currentConfig: const UpdatePolicyConfig.defaults().copyWith(
+            updateDirective: AppUpdateDirective.optional,
+            blockShorebirdWhenStoreUpdate: false,
+          ),
+        ),
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      final state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeOptional);
+      expect(state.shorebird.actionsBlockedByPlayStore, isFalse);
+      expect(shorebirdAdapter.downloadCount, 1);
+    },
+  );
+
+  test(
+    'iOS App Store lookup drives a soft nudge and opens the discovered URL',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateAvailable,
+          immediateUpdateAllowed: false,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+          storeUrl: 'https://apps.apple.com/app/id6450000000',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter();
+      final launcher = FakeExternalStoreLauncher();
+      // iOS + backend that never supplied a store_url (default config).
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+        storeLauncher: launcher,
+        platform: TargetPlatform.iOS,
+        policySource: FakeAppUpdatePolicySource(throwOnRefresh: true),
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      var state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeOptional);
+      expect(state.playStore.storeUrl, 'https://apps.apple.com/app/id6450000000');
+
+      await notifier.openStoreListing();
+      expect(launcher.lastStoreUrl, 'https://apps.apple.com/app/id6450000000');
+    },
+  );
 }
 
 ProviderContainer _createContainer({
@@ -258,15 +392,20 @@ ProviderContainer _createContainer({
   required FakeShorebirdUpdateAdapter shorebirdAdapter,
   FakeAppUpdatePolicySource? policySource,
   FakeAppRestartAdapter? restartAdapter,
+  FakeExternalStoreLauncher? storeLauncher,
+  TargetPlatform platform = TargetPlatform.android,
+  bool suppressAutomaticPrompts = true,
 }) {
   return ProviderContainer(
     overrides: [
       appUpdateClockProvider.overrideWith((ref) => DateTime.now),
-      appUpdatePlatformProvider.overrideWith((ref) => TargetPlatform.android),
+      appUpdatePlatformProvider.overrideWith((ref) => platform),
       appUpdateSupportsDirectPlayStoreChecksProvider.overrideWith(
-        (ref) => true,
+        (ref) => platform == TargetPlatform.android,
       ),
-      appUpdateSuppressAutomaticPromptsProvider.overrideWith((ref) => true),
+      appUpdateSuppressAutomaticPromptsProvider.overrideWith(
+        (ref) => suppressAutomaticPrompts,
+      ),
       appPackageInfoAdapterProvider.overrideWith(
         (ref) => FakePackageInfoAdapter(),
       ),
@@ -278,6 +417,8 @@ ProviderContainer _createContainer({
       appRestartAdapterProvider.overrideWith(
         (ref) => restartAdapter ?? FakeAppRestartAdapter(),
       ),
+      if (storeLauncher != null)
+        externalStoreLauncherProvider.overrideWith((ref) => storeLauncher),
     ],
   );
 }
