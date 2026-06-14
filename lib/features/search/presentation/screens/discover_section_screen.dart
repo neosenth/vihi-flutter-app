@@ -44,8 +44,6 @@ class DiscoverSectionScreen extends ConsumerWidget {
             return _DiscoverSectionSkeleton(sectionType: args.sectionType);
           }
 
-          final effectiveNotice = _effectiveNotice(sectionState.notice);
-
           if (sectionState.error != null && sectionState.section == null) {
             return _SectionErrorState(
               message: sectionState.error!,
@@ -58,13 +56,6 @@ class DiscoverSectionScreen extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                if (effectiveNotice != null) ...[
-                  DiscoverNoticeCard(
-                    title: effectiveNotice.title,
-                    message: effectiveNotice.message,
-                  ),
-                  const SizedBox(height: 24),
-                ],
                 _SectionEmptyState(message: context.l10n.noResultsFoundLabel),
               ],
             );
@@ -90,15 +81,6 @@ class DiscoverSectionScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.only(top: 8, bottom: 24),
                 children: [
-                  if (effectiveNotice != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: DiscoverNoticeCard(
-                        title: effectiveNotice.title,
-                        message: effectiveNotice.message,
-                      ),
-                    ),
-                  if (effectiveNotice != null) const SizedBox(height: 16),
                   if (section.feedItems.isNotEmpty)
                     ...section.feedItems.map(
                       (video) => DiscoverFeedVideoTile(
@@ -193,9 +175,6 @@ class DiscoverSectionScreen extends ConsumerWidget {
       ),
     );
   }
-
-  DiscoverNoticeData? _effectiveNotice(DiscoverNoticeData? serverNotice) =>
-      serverNotice;
 }
 
 class _DiscoverSectionSkeleton extends StatelessWidget {

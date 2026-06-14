@@ -15,6 +15,7 @@ import '../../../../core/services/permission_service.dart';
 import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -34,8 +35,22 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   DiscoverTab _activeTab = DiscoverTab.videos;
 
+  // One-shot guard so we attempt the silent location resolve at most once per
+  // location-notice episode (reset when the notice clears).
+  bool _autoLocationResolveAttempted = false;
+
   @override
   Widget build(BuildContext context) {
+    // When the backend asks for a better location (coarse/missing notice) and
+    // the OS permission is ALREADY granted, silently resolve+sync precise
+    // location once and refresh — so the banner self-heals instead of nagging a
+    // user who already granted permission. This lives on the active UI surface
+    // (not the passive feed/discover data providers, which must never init GPS).
+    ref.listen<AsyncValue<DiscoverHomeData>>(
+      discoverHomeProvider,
+      (_, next) => _maybeAutoResolveLocation(next),
+    );
+
     final homeAsync = ref.watch(discoverHomeProvider);
 
     return Scaffold(
@@ -47,9 +62,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         shadowColor: Colors.transparent,
         automaticallyImplyLeading: false,
         titleSpacing: AppSpacing.pagePaddingHorizontal,
-        toolbarHeight: 78,
+        toolbarHeight: 76,
         title: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(top: 14, bottom: 2),
           child: _DiscoverSearchTrigger(
             hintText: context.l10n.searchGigsPeopleOrServices,
             onTap: _openSearchOverlay,
@@ -96,7 +111,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               recommendedSection.feedItems.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                 child: _RecommendedRail(
                   title: recommendedSection.title.isNotEmpty
                       ? recommendedSection.title
@@ -116,11 +131,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           SliverPersistentHeader(
             pinned: true,
             delegate: _DiscoverTabsHeaderDelegate(
-              minExtent: 70,
-              maxExtent: 70,
+              minExtent: 52,
+              maxExtent: 52,
               child: Container(
                 color: AppColors.background,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
                 child: _DiscoverTabs(
                   activeTab: _activeTab,
                   onChanged: (tab) => setState(() => _activeTab = tab),
@@ -169,7 +184,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
     return [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        padding: const EdgeInsets.fromLTRB(2, 4, 2, 24),
         sliver: SliverGrid(
           delegate: SliverChildBuilderDelegate((context, index) {
             final video = items[index];
@@ -180,8 +195,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           }, childCount: items.length),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
+            mainAxisSpacing: kDiscoverGridSpacing,
+            crossAxisSpacing: kDiscoverGridSpacing,
             childAspectRatio: 3 / 4,
           ),
         ),
@@ -300,6 +315,41 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return false;
   }
 
+  void _maybeAutoResolveLocation(AsyncValue<DiscoverHomeData> value) {
+    final notice = value.value?.notice;
+    if (notice == null || !_isLocationActionableNotice(notice)) {
+      // No location banner showing → allow a fresh attempt next time one appears.
+      _autoLocationResolveAttempted = false;
+      return;
+    }
+    if (_autoLocationResolveAttempted) {
+      return;
+    }
+    _autoLocationResolveAttempted = true;
+    unawaited(_autoResolveLocationIfGranted());
+  }
+
+  /// Silently syncs precise location and refreshes discover, but only when the
+  /// OS permission is already granted (never prompts). If permission is not
+  /// granted — or anything fails — the actionable banner remains for a manual tap.
+  Future<void> _autoResolveLocationIfGranted() async {
+    try {
+      if (PermissionService.isRequestInFlight) return;
+      final status = await PermissionService.getStatus(
+        AppPermissionKind.location,
+      );
+      if (!mounted || !status.hasAccess) return;
+
+      await ref
+          .read(viewerLocationCoordinatorProvider)
+          .ensureFreshLocationForFeed(maxWait: const Duration(seconds: 2));
+      if (!mounted) return;
+      await ref.read(discoverHomeProvider.notifier).refresh();
+    } catch (_) {
+      // Best-effort: leave the banner actionable so the user can resolve it.
+    }
+  }
+
   Future<void> _handleLocationNoticeTap() async {
     if (PermissionService.isRequestInFlight) return;
 
@@ -387,6 +437,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 }
 
+const double _kRailGap = 12;
+
+// Horizontal "Recommended" rail. Finite and manually scrolled: the cards are
+// shown in order and capped by a single "See more" card at the end. Card size
+// scales with the available width so the layout stays balanced from small
+// phones to tablets.
 class _RecommendedRail extends StatelessWidget {
   const _RecommendedRail({
     required this.title,
@@ -398,6 +454,10 @@ class _RecommendedRail extends StatelessWidget {
   final List<FeedContent> items;
   final VoidCallback onSeeAll;
 
+  // Keep the card's portrait proportions constant while the width flexes.
+  static const double _cardAspect =
+      DiscoverRailCard.cardWidth / DiscoverRailCard.cardHeight;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -405,22 +465,114 @@ class _RecommendedRail extends StatelessWidget {
       children: [
         DiscoverSectionHeader(title: title, onSeeAll: onSeeAll),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 232,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final video = items[index];
-              return DiscoverRailCard(
-                video: video,
-                onTap: () => _openVideo(context, video),
-              );
-            },
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final metrics = _railMetrics(constraints.maxWidth);
+            return SizedBox(
+              height: metrics.cardHeight,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                // Real cards plus one trailing "See more" card.
+                itemCount: items.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(width: _kRailGap),
+                itemBuilder: (context, index) {
+                  if (index == items.length) {
+                    return _RailSeeMoreCard(
+                      width: metrics.cardWidth,
+                      height: metrics.cardHeight,
+                      onTap: onSeeAll,
+                    );
+                  }
+                  final video = items[index];
+                  return DiscoverRailCard(
+                    video: video,
+                    width: metrics.cardWidth,
+                    height: metrics.cardHeight,
+                    onTap: () => _openVideo(context, video),
+                  );
+                },
+              ),
+            );
+          },
         ),
       ],
+    );
+  }
+
+  // Aim for ~1.8 cards across so one large card shows with the next peeking,
+  // then clamp so cards never get cramped on small screens or oversized on
+  // tablets.
+  _RailMetrics _railMetrics(double availableWidth) {
+    final raw = (availableWidth - _kRailGap) / 1.8;
+    final cardWidth = raw.clamp(190.0, 250.0);
+    final cardHeight = cardWidth / _cardAspect;
+    return _RailMetrics(cardWidth: cardWidth, cardHeight: cardHeight);
+  }
+}
+
+class _RailMetrics {
+  const _RailMetrics({required this.cardWidth, required this.cardHeight});
+
+  final double cardWidth;
+  final double cardHeight;
+}
+
+// Terminal card for the rail: tapping it opens the full "Recommended" section.
+class _RailSeeMoreCard extends StatelessWidget {
+  const _RailSeeMoreCard({
+    required this.width,
+    required this.height,
+    required this.onTap,
+  });
+
+  final double width;
+  final double height;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: VihiPressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.backgroundSecondary,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: AppColors.background,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Iconsax.arrow_right_3_copy,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                context.l10n.seeAllLabel,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -672,11 +824,11 @@ class _DiscoverHomeSkeleton extends StatelessWidget {
           SliverPersistentHeader(
             pinned: true,
             delegate: _DiscoverTabsHeaderDelegate(
-              minExtent: 70,
-              maxExtent: 70,
+              minExtent: 52,
+              maxExtent: 52,
               child: Container(
                 color: AppColors.background,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
                 child: const _DiscoverTabsSkeleton(),
               ),
             ),
@@ -690,7 +842,7 @@ class _DiscoverHomeSkeleton extends StatelessWidget {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              padding: const EdgeInsets.fromLTRB(2, 4, 2, 24),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) => const VihiSkeletonVideoTile(),
@@ -698,8 +850,8 @@ class _DiscoverHomeSkeleton extends StatelessWidget {
                 ),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                  mainAxisSpacing: kDiscoverGridSpacing,
+                  crossAxisSpacing: kDiscoverGridSpacing,
                   childAspectRatio: 3 / 4,
                 ),
               ),
@@ -719,21 +871,21 @@ class _DiscoverTabsSkeleton extends StatelessWidget {
       children: const [
         Expanded(
           child: VihiSkeleton(
-            height: 54,
+            height: 36,
             borderRadius: BorderRadius.all(Radius.circular(999)),
           ),
         ),
         SizedBox(width: 8),
         Expanded(
           child: VihiSkeleton(
-            height: 54,
+            height: 36,
             borderRadius: BorderRadius.all(Radius.circular(999)),
           ),
         ),
         SizedBox(width: 8),
         Expanded(
           child: VihiSkeleton(
-            height: 54,
+            height: 36,
             borderRadius: BorderRadius.all(Radius.circular(999)),
           ),
         ),

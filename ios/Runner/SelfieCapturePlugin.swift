@@ -311,9 +311,7 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
         // ML Kit receives the raw camera buffer and uses VisionImage.orientation
         // below to interpret it. Physically rotating/mirroring this output here
         // can double-apply orientation and make face detection fail on iOS.
-        if connection.isVideoMirroringSupported {
-          connection.isVideoMirrored = false
-        }
+        Self.setVideoMirrored(connection, false)
       }
     } else if includeAnalysis && detectorProvider == .iosAVMetadataFace {
       metadataOutput.setMetadataObjectsDelegate(self, queue: analysisQueue)
@@ -328,12 +326,8 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       }
       metadataOutput.metadataObjectTypes = [.face]
       if let connection = metadataOutput.connection(with: .metadata) {
-        if connection.isVideoOrientationSupported {
-          connection.videoOrientation = .portrait
-        }
-        if connection.isVideoMirroringSupported {
-          connection.isVideoMirrored = true
-        }
+        Self.setVideoOrientationPortrait(connection)
+        Self.setVideoMirrored(connection, true)
       }
     } else if includeAnalysis {
       session.commitConfiguration()
@@ -351,8 +345,8 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
       }
       session.addOutput(movieOutput)
       if let connection = movieOutput.connection(with: .video) {
-        connection.videoOrientation = .portrait
-        connection.isVideoMirrored = true
+        Self.setVideoOrientationPortrait(connection)
+        Self.setVideoMirrored(connection, true)
       }
     }
 
@@ -366,12 +360,49 @@ private final class SelfieCapturePlatformView: NSObject, FlutterPlatformView, AV
             let connection = self.container.previewLayer.connection else {
         return
       }
-      if connection.isVideoOrientationSupported {
-        connection.videoOrientation = .portrait
+      Self.setVideoOrientationPortrait(connection)
+      Self.setVideoMirrored(connection, true)
+    }
+  }
+
+  /// Sets mirroring on a capture connection without crashing.
+  ///
+  /// `isVideoMirrored` may only be assigned once `automaticallyAdjustsVideoMirroring`
+  /// is `false`; assigning it while auto-adjust is still `true` (the default for the
+  /// preview-layer and movie-output connections on the front camera) raises an
+  /// uncaught `NSInvalidArgumentException` that aborts the process. We clear the
+  /// auto-adjust flag first and route the whole assignment through the Obj-C
+  /// exception catcher as defense-in-depth.
+  private static func setVideoMirrored(_ connection: AVCaptureConnection, _ mirrored: Bool) {
+    guard connection.isVideoMirroringSupported else { return }
+    runCatching("setVideoMirrored") {
+      if connection.automaticallyAdjustsVideoMirroring {
+        connection.automaticallyAdjustsVideoMirroring = false
       }
-      if connection.isVideoMirroringSupported {
-        connection.isVideoMirrored = true
-      }
+      connection.isVideoMirrored = mirrored
+    }
+  }
+
+  /// Sets portrait orientation on a capture connection without crashing.
+  /// `videoOrientation` throws if the connection doesn't support it.
+  private static func setVideoOrientationPortrait(_ connection: AVCaptureConnection) {
+    guard connection.isVideoOrientationSupported else { return }
+    runCatching("setVideoOrientation") {
+      connection.videoOrientation = .portrait
+    }
+  }
+
+  /// Runs an AVFoundation configuration block, swallowing any Obj-C `NSException`
+  /// (which Swift cannot otherwise catch) so a precondition violation degrades
+  /// gracefully instead of terminating the app.
+  @discardableResult
+  private static func runCatching(_ label: String, _ block: () -> Void) -> Bool {
+    do {
+      try VihiExceptionCatcher.run(block)
+      return true
+    } catch {
+      NSLog("[SelfieCapture] %@ raised: %@", label, error.localizedDescription)
+      return false
     }
   }
 

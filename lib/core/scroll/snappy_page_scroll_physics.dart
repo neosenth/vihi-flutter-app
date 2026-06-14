@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-const double kSnappyPageVelocityThresholdFactor = 0.35;
+const double kSnappyPageVelocityThresholdFactor = 0.18;
 
 double computeSnappyTargetPage({
   required double page,
@@ -30,16 +30,19 @@ class SnappyPageScrollPhysics extends PageScrollPhysics {
   }
 
   @override
-  double get minFlingDistance => 8.0;
+  double get minFlingDistance => 6.0;
 
   @override
-  double get minFlingVelocity => 35.0;
+  double get minFlingVelocity => 20.0;
 
+  // Snappier than a near-critical settle: a slightly underdamped, stiffer
+  // spring lets the page commit fast with a crisp finish (no slow ease-in),
+  // which is what makes a light flick feel light and immediate.
   @override
   SpringDescription get spring => SpringDescription.withDampingRatio(
-    mass: 0.45,
-    stiffness: 360,
-    ratio: 0.95,
+    mass: 0.32,
+    stiffness: 520,
+    ratio: 0.86,
   );
 
   double _getPage(ScrollMetrics position) {

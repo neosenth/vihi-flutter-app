@@ -577,20 +577,30 @@ class DiscoverFeedVideoTile extends StatelessWidget {
 }
 
 class DiscoverRailCard extends StatelessWidget {
-  const DiscoverRailCard({super.key, required this.video, required this.onTap});
+  const DiscoverRailCard({
+    super.key,
+    required this.video,
+    required this.onTap,
+    this.width = cardWidth,
+    this.height = cardHeight,
+  });
 
-  static const double _cardWidth = 174;
-  static const double _cardHeight = 232;
+  // Default/reference size; also defines the card's aspect ratio. Rails may
+  // pass responsive [width]/[height] so cards scale across screen sizes.
+  static const double cardWidth = 174;
+  static const double cardHeight = 232;
 
   final FeedContent video;
   final VoidCallback onTap;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final badgeText = discoverDistanceLabelForFeedContent(context, video);
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return SizedBox(
-      width: _cardWidth,
+      width: width,
       child: VihiPressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
@@ -601,13 +611,13 @@ class DiscoverRailCard extends StatelessWidget {
               child: thumbUrl != null
                   ? VihiImage(
                       url: thumbUrl,
-                      height: _cardHeight,
-                      width: _cardWidth,
+                      height: height,
+                      width: width,
                       fit: BoxFit.cover,
                     )
                   : Container(
-                      height: _cardHeight,
-                      width: _cardWidth,
+                      height: height,
+                      width: width,
                       color: AppColors.backgroundSecondary,
                     ),
             ),
@@ -626,46 +636,146 @@ class DiscoverRailCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (badgeText != null)
-              Positioned(
-                top: 10,
-                left: 10,
-                child: _BadgePill(
-                  label: badgeText,
-                  icon: badgeText == AppLocalizations.of(context)!.remoteLabel
-                      ? Iconsax.global_copy
-                      : Iconsax.location_copy,
-                ),
-              ),
             if (video.isGigPost)
-              const Positioned.fill(
+              Positioned.fill(
                 child: VihiGigPillOverlay(
-                  thumbnailWidth: _cardWidth,
-                  thumbnailHeight: _cardHeight,
+                  thumbnailWidth: width,
+                  thumbnailHeight: height,
                 ),
               ),
+            // Distance badge sits with the title at the bottom-left so it can
+            // never collide with the top-right "Gig" pill, regardless of how
+            // long the distance label is or how narrow the card gets.
             Positioned(
               left: 12,
               right: 12,
               bottom: 12,
-              child: Text(
-                video.gigSummary?.title.trim().isNotEmpty == true
-                    ? video.gigSummary!.title
-                    : (video.caption.trim().isNotEmpty
-                          ? video.caption
-                          : video.username),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (badgeText != null) ...[
+                    _BadgePill(
+                      label: badgeText,
+                      icon:
+                          badgeText ==
+                              AppLocalizations.of(context)!.remoteLabel
+                          ? Iconsax.global_copy
+                          : Iconsax.location_copy,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Text(
+                    video.gigSummary?.title.trim().isNotEmpty == true
+                        ? video.gigSummary!.title
+                        : (video.caption.trim().isNotEmpty
+                              ? video.caption
+                              : video.username),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Outer corner rounding used by the tight video grid (Discover + search).
+/// Kept small so the grid reads as a dense thumbnail wall.
+const double kDiscoverGridTileRadius = 6;
+
+/// Inter-thumbnail gap for the tight video grid.
+const double kDiscoverGridSpacing = 2;
+
+/// Shared grid thumbnail look: cover image + bottom gradient, optional gig pill
+/// and distance badge, with the view count pinned bottom-left. Low corner
+/// rounding for a dense grid. Backs both [DiscoverGridVideoTile] (Discover home)
+/// and [DiscoverSearchGridVideoTile] (search results) so the look stays in sync.
+class _DiscoverVideoThumb extends StatelessWidget {
+  const _DiscoverVideoThumb({
+    required this.thumbnailUrl,
+    required this.viewCount,
+    this.isGigPost = false,
+    this.distanceLabel,
+  });
+
+  final String? thumbnailUrl;
+  final int viewCount;
+  final bool isGigPost;
+  final String? distanceLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final thumbUrl = SafeUrl.sanitizeNetworkUrl(thumbnailUrl);
+    final radius = BorderRadius.circular(kDiscoverGridTileRadius);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ClipRRect(
+            borderRadius: radius,
+            child: thumbUrl != null
+                ? VihiImage(url: thumbUrl, fit: BoxFit.cover)
+                : Container(color: AppColors.backgroundSecondary),
+          ),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.0),
+                  Colors.black.withValues(alpha: 0.55),
+                ],
+                stops: const [0.5, 1.0],
+              ),
+            ),
+          ),
+        ),
+        if (isGigPost) const Positioned.fill(child: VihiGigPillOverlay()),
+        if (distanceLabel != null)
+          Positioned(
+            top: 6,
+            left: 6,
+            child: _BadgePill(
+              label: distanceLabel!,
+              icon: distanceLabel == AppLocalizations.of(context)!.remoteLabel
+                  ? Iconsax.global_copy
+                  : Iconsax.location_copy,
+            ),
+          ),
+        Positioned(
+          left: 7,
+          bottom: 6,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Iconsax.play, size: 12, color: Colors.white),
+              const SizedBox(width: 3),
+              Text(
+                discoverCompactCount(viewCount),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -684,52 +794,43 @@ class DiscoverGridVideoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
-    final badgeText = showDistanceBadge
-        ? discoverDistanceLabelForFeedContent(context, video)
-        : null;
     return VihiPressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: thumbUrl != null
-                  ? VihiImage(url: thumbUrl, fit: BoxFit.cover)
-                  : Container(color: AppColors.backgroundSecondary),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.05),
-                    Colors.black.withValues(alpha: 0.6),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (video.isGigPost)
-            const Positioned.fill(child: VihiGigPillOverlay()),
-          if (badgeText != null)
-            Positioned(
-              top: 10,
-              left: 10,
-              child: _BadgePill(
-                label: badgeText,
-                icon: badgeText == AppLocalizations.of(context)!.remoteLabel
-                    ? Iconsax.global_copy
-                    : Iconsax.location_copy,
-              ),
-            ),
-        ],
+      borderRadius: BorderRadius.circular(kDiscoverGridTileRadius),
+      child: _DiscoverVideoThumb(
+        thumbnailUrl: video.thumbnailUrl,
+        viewCount: video.viewCount,
+        isGigPost: video.isGigPost,
+        distanceLabel: showDistanceBadge
+            ? discoverDistanceLabelForFeedContent(context, video)
+            : null,
+      ),
+    );
+  }
+}
+
+/// Search-results variant of [DiscoverGridVideoTile] (backed by
+/// [ContentSearchResult]). Same dense thumbnail look as the Discover grid.
+class DiscoverSearchGridVideoTile extends StatelessWidget {
+  const DiscoverSearchGridVideoTile({
+    super.key,
+    required this.video,
+    required this.onTap,
+  });
+
+  final ContentSearchResult video;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(kDiscoverGridTileRadius),
+      child: _DiscoverVideoThumb(
+        thumbnailUrl: video.thumbnailUrl,
+        viewCount: video.viewCount,
+        isGigPost: _isGigContentType(video.contentType),
+        distanceLabel: discoverDistanceLabelForSearchResult(context, video),
       ),
     );
   }
