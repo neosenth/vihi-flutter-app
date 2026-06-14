@@ -738,27 +738,34 @@ class _CompactUserTile extends StatelessWidget {
               : VihiImage(url: safeAvatar, fit: BoxFit.cover),
         ),
       ),
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-      ),
-      subtitle: handle.isEmpty
-          ? null
-          : Text(
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+              height: 1.1,
+            ),
+          ),
+          if (handle.isNotEmpty)
+            Text(
               '@${handle.replaceFirst(RegExp(r'^@'), '')}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
+                height: 1.1,
               ),
             ),
+        ],
+      ),
     );
   }
 }
