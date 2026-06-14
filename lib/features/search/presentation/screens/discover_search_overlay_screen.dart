@@ -17,6 +17,7 @@ import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/discover_result_item.dart';
+import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../discover_route_args.dart';
 import '../providers/search_overlay_provider.dart';
@@ -379,11 +380,11 @@ Widget _buildResultTile(
       video: video,
       onTap: () => onOpenVideo(video.id),
     ),
-    DiscoverResultUser(:final user) => DiscoverUserTile(
+    DiscoverResultUser(:final user) => _CompactUserTile(
       user: user,
       onTap: () => onOpenUser(user.id),
     ),
-    DiscoverResultHashtag(:final hashtag) => DiscoverHashtagTile(
+    DiscoverResultHashtag(:final hashtag) => _CompactHashtagTile(
       hashtag: hashtag,
       onTap: () => onOpenTopic(hashtag.name),
     ),
@@ -764,6 +765,62 @@ class _CompactUserTile extends StatelessWidget {
                 height: 1.1,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Flat, compact topic row matching [_CompactUserTile] — hashtag glyph, #name,
+/// and a subtle post count. No card border/shadow.
+class _CompactHashtagTile extends StatelessWidget {
+  const _CompactHashtagTile({required this.hashtag, required this.onTap});
+
+  final HashtagSearchResult hashtag;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onTap,
+      visualDensity: const VisualDensity(vertical: -1),
+      minVerticalPadding: 7,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      horizontalTitleGap: 12,
+      leading: const SizedBox(
+        width: 40,
+        height: 40,
+        child: CircleAvatar(
+          backgroundColor: Color(0xFF67737D),
+          child: Icon(Iconsax.hashtag_copy, color: Colors.white, size: 20),
+        ),
+      ),
+      title: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '#${hashtag.name}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            context.l10n.postsCountLabel(discoverCompactCount(hashtag.useCount)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+              height: 1.1,
+            ),
+          ),
         ],
       ),
     );
