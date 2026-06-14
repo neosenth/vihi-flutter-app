@@ -723,8 +723,8 @@ class _CompactUserTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       horizontalTitleGap: 12,
       leading: SizedBox(
-        width: 40,
-        height: 40,
+        width: 46,
+        height: 46,
         child: ClipOval(
           child: safeAvatar == null
               ? Container(
@@ -788,8 +788,8 @@ class _CompactHashtagTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       horizontalTitleGap: 12,
       leading: const SizedBox(
-        width: 40,
-        height: 40,
+        width: 46,
+        height: 46,
         child: CircleAvatar(
           backgroundColor: Color(0xFF67737D),
           child: Icon(Iconsax.hashtag_copy, color: Colors.white, size: 20),
