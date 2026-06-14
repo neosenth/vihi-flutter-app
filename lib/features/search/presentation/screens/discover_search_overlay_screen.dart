@@ -747,11 +747,12 @@ class _CompactUserTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
               height: 1.1,
             ),
           ),
+          if (handle.isNotEmpty) const SizedBox(height: 2),
           if (handle.isNotEmpty)
             Text(
               '@${handle.replaceFirst(RegExp(r'^@'), '')}',
