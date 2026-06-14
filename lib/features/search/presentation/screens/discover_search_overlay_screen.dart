@@ -8,13 +8,16 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/discover_result_item.dart';
+import '../../domain/entities/user_search_result.dart';
 import '../discover_route_args.dart';
 import '../providers/search_overlay_provider.dart';
 import '../widgets/discover_common_widgets.dart';
@@ -288,7 +291,7 @@ class _SearchSuggestionsView extends StatelessWidget {
             ),
           ),
           ...userSuggestions.map(
-            (item) => DiscoverUserTile(
+            (item) => _CompactUserTile(
               user: item.user,
               onTap: () => onOpenUser(item.user.id),
             ),
@@ -682,12 +685,77 @@ class _ForYouResultsBody extends StatelessWidget {
           const _SearchSuggestionSkeletonList()
         else
           ...preview.map(
-            (item) => DiscoverUserTile(
+            (item) => _CompactUserTile(
               user: item.user,
               onTap: () => onOpenUser(item.user.id),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Flat, compact account row for the typeahead + For You accounts sections —
+/// avatar + name + @handle, no card border/shadow (unlike DiscoverUserTile).
+class _CompactUserTile extends StatelessWidget {
+  const _CompactUserTile({required this.user, required this.onTap});
+
+  final UserSearchResult user;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fullName = user.displayName.trim().isNotEmpty
+        ? user.displayName.trim()
+        : [
+            user.firstName,
+            user.lastName,
+          ].where((value) => value.trim().isNotEmpty).join(' ');
+    final title = fullName.isNotEmpty ? fullName : user.username;
+    final handle = user.username.trim();
+    final safeAvatar = SafeUrl.sanitizeNetworkUrl(user.avatarUrl);
+
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      horizontalTitleGap: 12,
+      leading: SizedBox(
+        width: 40,
+        height: 40,
+        child: ClipOval(
+          child: safeAvatar == null
+              ? Container(
+                  color: AppColors.backgroundSecondary,
+                  child: const Icon(
+                    Iconsax.user_copy,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              : VihiImage(url: safeAvatar, fit: BoxFit.cover),
+        ),
+      ),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: handle.isEmpty
+          ? null
+          : Text(
+              '@${handle.replaceFirst(RegExp(r'^@'), '')}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
     );
   }
 }
