@@ -431,7 +431,6 @@ class _SearchResultsView extends StatelessWidget {
                   onSeeAllAccounts: onSeeAllAccounts,
                   onOpenUser: onOpenUser,
                   onOpenVideo: onOpenVideo,
-                  onOpenTopic: onOpenTopic,
                 )
               : _TypeTabResultsBody(
                   state: state,
@@ -507,6 +506,14 @@ class _TypeTabResultsBody extends StatelessWidget {
               ),
             );
           }
+          if (discoverTab == DiscoverTab.videos) {
+            return _SearchVideoGrid(
+              videos: tabState.items.whereType<DiscoverResultVideo>().toList(
+                growable: false,
+              ),
+              onOpenVideo: onOpenVideo,
+            );
+          }
           return ListView.builder(
             padding: const EdgeInsets.only(top: 4, bottom: 24),
             itemCount:
@@ -529,6 +536,45 @@ class _TypeTabResultsBody extends StatelessWidget {
   }
 }
 
+/// Tight 3-column video grid (matches the Discover home grid). Used by the
+/// Videos tab (scrollable) and embedded inside For You (non-scrollable).
+class _SearchVideoGrid extends StatelessWidget {
+  const _SearchVideoGrid({
+    required this.videos,
+    required this.onOpenVideo,
+    this.scrollable = true,
+    this.padding = const EdgeInsets.fromLTRB(2, 4, 2, 24),
+  });
+
+  final List<DiscoverResultVideo> videos;
+  final ValueChanged<String> onOpenVideo;
+  final bool scrollable;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: padding,
+      shrinkWrap: !scrollable,
+      physics: scrollable ? null : const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: kDiscoverGridSpacing,
+        crossAxisSpacing: kDiscoverGridSpacing,
+        childAspectRatio: 3 / 4,
+      ),
+      itemCount: videos.length,
+      itemBuilder: (context, index) {
+        final video = videos[index].video;
+        return DiscoverSearchGridVideoTile(
+          video: video,
+          onTap: () => onOpenVideo(video.id),
+        );
+      },
+    );
+  }
+}
+
 /// Blended "For You" body: a compact Accounts section, then matching videos.
 /// Pagination/load-more applies to the videos portion only.
 class _ForYouResultsBody extends StatelessWidget {
@@ -538,7 +584,6 @@ class _ForYouResultsBody extends StatelessWidget {
     required this.onSeeAllAccounts,
     required this.onOpenUser,
     required this.onOpenVideo,
-    required this.onOpenTopic,
   });
 
   static const _accountsPreview = 3;
@@ -548,7 +593,6 @@ class _ForYouResultsBody extends StatelessWidget {
   final VoidCallback onSeeAllAccounts;
   final ValueChanged<String> onOpenUser;
   final ValueChanged<String> onOpenVideo;
-  final ValueChanged<String> onOpenTopic;
 
   @override
   Widget build(BuildContext context) {
@@ -590,14 +634,14 @@ class _ForYouResultsBody extends StatelessWidget {
     }
     if (videos.items.isNotEmpty) {
       children.add(_sectionHeader(context, context.l10n.videosTabLabel));
-      children.addAll(
-        videos.items.map(
-          (item) => _buildResultTile(
-            item,
-            onOpenUser: onOpenUser,
-            onOpenVideo: onOpenVideo,
-            onOpenTopic: onOpenTopic,
+      children.add(
+        _SearchVideoGrid(
+          videos: videos.items.whereType<DiscoverResultVideo>().toList(
+            growable: false,
           ),
+          onOpenVideo: onOpenVideo,
+          scrollable: false,
+          padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
         ),
       );
       if (videos.isLoadingMore) {
