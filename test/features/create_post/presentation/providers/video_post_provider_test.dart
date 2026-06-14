@@ -120,6 +120,7 @@ class _FakeContentRepository extends ContentRepository {
     bool audioSpeechPresent = false,
     bool audioIsMixedLanguage = false,
     List<String>? audioLocaleAlternatives,
+    String? clientRequestId,
   }) async {
     lastAiAnalysisJobId = aiAnalysisJobId;
     lastAudioLocaleHint = audioLocaleHint;
