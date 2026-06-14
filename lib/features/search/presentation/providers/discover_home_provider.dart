@@ -41,7 +41,10 @@ class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
     if (!_isSessionCurrent(generation: _generation, viewerId: viewerId)) {
       return;
     }
-    state = const AsyncLoading();
+    // Stale-while-revalidate: keep the current data on screen while the new page
+    // loads instead of dropping to a valueless AsyncLoading (which blanks the
+    // page to the skeleton for a frame). The pull-to-refresh indicator already
+    // signals progress; guard swaps in the fresh data (or error) when it lands.
     state = await AsyncValue.guard(
       () => _load(generation: _generation, viewerId: viewerId),
     );
