@@ -415,7 +415,7 @@ class _SearchResultsView extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: _SearchResultsTabs(
             activeTab: state.activeTab,
             tabCounts: state.tabCounts,
