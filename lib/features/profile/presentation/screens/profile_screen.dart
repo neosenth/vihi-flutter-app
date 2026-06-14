@@ -1996,7 +1996,7 @@ class _StripReviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   reviewBody,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: 12.5,
