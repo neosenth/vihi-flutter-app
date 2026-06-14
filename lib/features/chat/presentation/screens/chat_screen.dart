@@ -91,7 +91,7 @@ import '../../../reviews/data/repositories/reviews_repository.dart';
 import '../../../reviews/domain/entities/review_models.dart';
 import '../../../reviews/presentation/providers/reviews_providers.dart';
 import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 
 // Workflow card/action and media/attachment logic are extracted into controllers
 // defined in these part files (same library, so they retain private
@@ -1655,25 +1655,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             },
             child: Row(
               children: [
-                _peerAvatarUrl != null && _peerAvatarUrl!.isNotEmpty
-                    ? CircleAvatar(
-                        radius: 24,
-                        backgroundImage: VihiImage.provider(_peerAvatarUrl!),
-                      )
-                    : CircleAvatar(
-                        backgroundColor: AppColors.divider,
-                        radius: 24,
-                        child: Text(
-                          _peerTitleName.isNotEmpty
-                              ? _peerTitleName[0].toUpperCase()
-                              : '?',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
+                VihiAvatar(
+                  radius: 24,
+                  url: _peerAvatarUrl,
+                  backgroundColor: AppColors.divider,
+                  fallback: Text(
+                    _peerTitleName.isNotEmpty
+                        ? _peerTitleName[0].toUpperCase()
+                        : '?',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -2005,37 +2001,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                 children: [
                                                   if (!msg.isMe &&
                                                       !isSystemMessage) ...[
-                                                    _peerAvatarUrl != null &&
-                                                            _peerAvatarUrl!
-                                                                .isNotEmpty
-                                                        ? CircleAvatar(
-                                                            radius: 16,
-                                                            backgroundImage:
-                                                                VihiImage.provider(
-                                                                  _peerAvatarUrl!,
-                                                                ),
-                                                          )
-                                                        : CircleAvatar(
-                                                            backgroundColor:
-                                                                AppColors
-                                                                    .divider,
-                                                            radius: 16,
-                                                            child: Text(
-                                                              _peerFirstName
-                                                                      .isNotEmpty
-                                                                  ? _peerFirstName[0]
-                                                                        .toUpperCase()
-                                                                  : '?',
-                                                              style: TextStyle(
-                                                                fontSize: 10,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                color: AppColors
-                                                                    .textPrimary,
-                                                              ),
-                                                            ),
-                                                          ),
+                                                    VihiAvatar(
+                                                      radius: 16,
+                                                      url: _peerAvatarUrl,
+                                                      backgroundColor:
+                                                          AppColors.divider,
+                                                      fallback: Text(
+                                                        _peerFirstName.isNotEmpty
+                                                            ? _peerFirstName[0]
+                                                                  .toUpperCase()
+                                                            : '?',
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: AppColors
+                                                              .textPrimary,
+                                                        ),
+                                                      ),
+                                                    ),
                                                     const SizedBox(width: 8),
                                                   ],
                                                   Flexible(

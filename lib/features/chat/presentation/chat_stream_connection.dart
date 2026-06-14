@@ -351,6 +351,13 @@ class ChatStreamConnection {
           clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
         ),
       ),
+      // Keep quiet streams alive past the edge proxy's per-stream idle timeout.
+      heartbeatInterval: const Duration(minutes: 4),
+      buildHeartbeatRequest: () => chatv1.ChatEvent(
+        ping: chatv1.Ping(
+          clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+        ),
+      ),
       onAttemptStarted: (isReconnect) {
         _setState(
           isReconnect

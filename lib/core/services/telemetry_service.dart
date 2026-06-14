@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'app_shutdown_coordinator.dart';
 import 'camera_cleanup_error_classifier.dart';
+import 'network_error_classifier.dart';
 
 class TelemetryService {
   TelemetryService._();
@@ -108,9 +109,22 @@ class TelemetryService {
         return;
       }
       FlutterError.presentError(details);
-      if (_collectionEnabled) {
-        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      if (!_collectionEnabled) {
+        return;
       }
+      // Transient network failures (DNS blips, dropped sockets, failed image
+      // downloads) are not crashes -- record them as non-fatal so they keep
+      // their Crashlytics visibility without polluting the crash-free metric.
+      if (isTransientNetworkError(details.exception)) {
+        FirebaseCrashlytics.instance.recordError(
+          details.exception,
+          details.stack,
+          reason: 'transient-network',
+          fatal: false,
+        );
+        return;
+      }
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
@@ -119,6 +133,15 @@ class TelemetryService {
       }
       if (!_collectionEnabled) {
         return false;
+      }
+      if (isTransientNetworkError(error)) {
+        FirebaseCrashlytics.instance.recordError(
+          error,
+          stack,
+          reason: 'transient-network',
+          fatal: false,
+        );
+        return true;
       }
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
@@ -133,6 +156,11 @@ class TelemetryService {
   @visibleForTesting
   bool shouldSuppressExpectedGlobalErrorForTest(Object error) {
     return _shouldSuppressExpectedGlobalError(error);
+  }
+
+  @visibleForTesting
+  bool isTransientNetworkErrorForTest(Object error) {
+    return isTransientNetworkError(error);
   }
 
   bool _shouldSuppressExpectedGlobalError(Object error) {

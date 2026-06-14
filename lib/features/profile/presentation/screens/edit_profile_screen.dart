@@ -310,6 +310,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               ? DecorationImage(
                                   image: VihiImage.provider(avatarUrl),
                                   fit: BoxFit.cover,
+                                  // Swallow transient load failures (DNS/network
+                                  // blips) so they don't reach the global error
+                                  // handler; the circle just shows its bg color.
+                                  onError: (exception, stackTrace) {},
                                 )
                               : null,
                         ),

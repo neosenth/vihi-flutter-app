@@ -155,6 +155,14 @@ class GlobalPresenceConnection {
               clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
             ),
           ),
+          // Keep quiet streams alive past the edge proxy's per-stream idle
+          // timeout (Envoy default 5 min); HTTP/2 PINGs don't reset stream idle.
+          heartbeatInterval: const Duration(minutes: 4),
+          buildHeartbeatRequest: () => userv1.PresenceCommand(
+            ping: userv1.Ping(
+              clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+            ),
+          ),
           onAttemptStarted: (isReconnect) {
             _setState(
               isReconnect

@@ -9,7 +9,7 @@ import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../../feed/domain/content_comment.dart';
@@ -591,28 +591,20 @@ class _ContentCommentsBottomSheetState
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
+                  VihiAvatar(
                     radius: 18,
+                    url: c.authorAvatarUrl,
                     backgroundColor: Colors.white24,
-                    backgroundImage:
-                        (c.authorAvatarUrl != null &&
-                            c.authorAvatarUrl!.isNotEmpty)
-                        ? VihiImage.provider(c.authorAvatarUrl!)
-                        : null,
-                    child:
-                        (c.authorAvatarUrl == null ||
-                            c.authorAvatarUrl!.isEmpty)
-                        ? Text(
-                            c.authorUsername.isNotEmpty
-                                ? c.authorUsername[0].toUpperCase()
-                                : '?',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          )
-                        : null,
+                    fallback: Text(
+                      c.authorUsername.isNotEmpty
+                          ? c.authorUsername[0].toUpperCase()
+                          : '?',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1096,31 +1088,22 @@ class _ContentCommentsBottomSheetState
                                       );
                                     }
                                   },
-                                  child: CircleAvatar(
+                                  child: VihiAvatar(
                                     radius: c.parentId != null ? 14 : 20,
+                                    url: c.authorAvatarUrl,
                                     backgroundColor: Colors.white24,
-                                    backgroundImage:
-                                        (c.authorAvatarUrl != null &&
-                                            c.authorAvatarUrl!.isNotEmpty)
-                                        ? VihiImage.provider(c.authorAvatarUrl!)
-                                        : null,
-                                    child:
-                                        (c.authorAvatarUrl == null ||
-                                            c.authorAvatarUrl!.isEmpty)
-                                        ? Text(
-                                            c.authorUsername.isNotEmpty
-                                                ? c.authorUsername[0]
-                                                      .toUpperCase()
-                                                : '?',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                          )
-                                        : null,
+                                    fallback: Text(
+                                      c.authorUsername.isNotEmpty
+                                          ? c.authorUsername[0].toUpperCase()
+                                          : '?',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
                                   ),
                                 ),
                                 // Gap: 20px
@@ -1377,31 +1360,23 @@ class _ContentCommentsBottomSheetState
                     Row(
                       children: [
                         // Avatar — 44x44px (current user's profile photo)
-                        CircleAvatar(
+                        VihiAvatar(
                           radius: 22,
+                          url: widget.currentUserAvatarUrl,
                           backgroundColor: Colors.white24,
-                          backgroundImage:
-                              (widget.currentUserAvatarUrl != null &&
-                                  widget.currentUserAvatarUrl!.isNotEmpty)
-                              ? VihiImage.provider(widget.currentUserAvatarUrl!)
-                              : null,
-                          child:
-                              (widget.currentUserAvatarUrl == null ||
-                                  widget.currentUserAvatarUrl!.isEmpty)
-                              ? Text(
-                                  (widget.currentUsername?.isNotEmpty == true)
-                                      ? widget.currentUsername![0].toUpperCase()
-                                      : '?',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium?.fontFamily,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                )
-                              : null,
+                          fallback: Text(
+                            (widget.currentUsername?.isNotEmpty == true)
+                                ? widget.currentUsername![0].toUpperCase()
+                                : '?',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                         // Gap: 6px
                         const SizedBox(width: 6),

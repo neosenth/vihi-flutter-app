@@ -235,6 +235,66 @@ void main() {
     },
   );
 
+  test('sends periodic heartbeats while connected and stops on pause', () async {
+    final unhandledErrors = <Object>[];
+
+    await runZonedGuarded(
+      () async {
+        final received = <String>[];
+
+        final session = RealtimeBidiSession<String, String>(
+          debugLabel: '[TestRealtime]',
+          buildInitialRequest: () => 'ping',
+          heartbeatInterval: const Duration(milliseconds: 20),
+          buildHeartbeatRequest: () => 'hb',
+          baseBackoffMs: 10,
+          maxBackoffMs: 10,
+          openStream: (input, {signal}) {
+            final controller = StreamController<String>.broadcast(sync: true);
+            input.listen((request) {
+              received.add(request);
+              // Respond to the initial ping so the session marks itself
+              // connected, which starts the heartbeat timer.
+              if (request == 'ping' && !controller.isClosed) {
+                controller.add('pong');
+              }
+            });
+            return controller.stream;
+          },
+          onEvent: (_) {},
+          onAttemptStarted: (_) {},
+          onConnected: (_) {},
+          onReconnectScheduled: () {},
+          onDisconnected: () {},
+          onError: (_, _) {},
+        );
+
+        addTearDown(session.dispose);
+
+        session.start();
+        await _pumpAsync();
+        await Future<void>.delayed(const Duration(milliseconds: 90));
+        await _pumpAsync();
+
+        final heartbeats = received.where((r) => r == 'hb').length;
+        expect(heartbeats, greaterThanOrEqualTo(2));
+
+        session.pause();
+        await _pumpAsync();
+        final countAfterPause = received.length;
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        await _pumpAsync();
+        // No further heartbeats once paused.
+        expect(received.length, countAfterPause);
+      },
+      (error, _) {
+        unhandledErrors.add(error);
+      },
+    );
+
+    expect(unhandledErrors, isEmpty);
+  });
+
   test(
     'restart cancels the active rpc without surfacing errors and starts over',
     () async {

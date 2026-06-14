@@ -15,7 +15,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../chat/data/repositories/chat_repository.dart';
 import '../../../chat/domain/chat_participant_helpers.dart';
 import '../../../chat/domain/chat_user_display.dart';
@@ -925,23 +925,19 @@ class _RecipientAvatar extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          CircleAvatar(
+          VihiAvatar(
             radius: radius,
+            url: safeUrl,
             backgroundColor: const Color(0xFF343A40),
-            backgroundImage: safeUrl != null
-                ? VihiImage.provider(safeUrl)
-                : null,
-            child: safeUrl == null
-                ? Text(
-                    recipient.displayName.isNotEmpty
-                        ? recipient.displayName.characters.first.toUpperCase()
-                        : '?',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  )
-                : null,
+            fallback: Text(
+              recipient.displayName.isNotEmpty
+                  ? recipient.displayName.characters.first.toUpperCase()
+                  : '?',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: Colors.white70,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           if (isSelected)
             Positioned(

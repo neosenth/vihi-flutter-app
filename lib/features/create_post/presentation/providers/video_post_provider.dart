@@ -2,6 +2,7 @@ import 'dart:io' as io;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/video/v1/video.pbenum.dart';
 
@@ -51,6 +52,23 @@ class PendingGigRetryRequest {
   final double longitude;
 }
 
+/// Captured when media upload + server processing succeeded but the final
+/// [ContentRepository.publishContent] call failed (e.g. a connection drop). Lets
+/// the user resume publishing without re-uploading the video.
+class PendingPublishRetryRequest {
+  const PendingPublishRetryRequest({
+    required this.contentId,
+    required this.isGig,
+    this.hlsUrl,
+    this.thumbnailUrl,
+  });
+
+  final String contentId;
+  final bool isGig;
+  final String? hlsUrl;
+  final String? thumbnailUrl;
+}
+
 class VideoPostState {
   static const _unset = Object();
 
@@ -74,6 +92,12 @@ class VideoPostState {
   final String? gigFailureMessage;
   final PendingGigRetryRequest? pendingGigRetry;
 
+  /// When true, upload + processing succeeded but the final publish failed and
+  /// can be resumed via [pendingPublishRetry] (no re-upload needed).
+  final bool publishFailed;
+  final String? publishFailureMessage;
+  final PendingPublishRetryRequest? pendingPublishRetry;
+
   bool get isPostInProgress => isUploading || isProcessing;
 
   const VideoPostState({
@@ -91,6 +115,9 @@ class VideoPostState {
     this.gigCreateFailed = false,
     this.gigFailureMessage,
     this.pendingGigRetry,
+    this.publishFailed = false,
+    this.publishFailureMessage,
+    this.pendingPublishRetry,
   });
 
   VideoPostState copyWith({
@@ -108,6 +135,9 @@ class VideoPostState {
     bool? gigCreateFailed,
     Object? gigFailureMessage = _unset,
     Object? pendingGigRetry = _unset,
+    bool? publishFailed,
+    Object? publishFailureMessage = _unset,
+    Object? pendingPublishRetry = _unset,
   }) {
     return VideoPostState(
       isUploading: isUploading ?? this.isUploading,
@@ -128,6 +158,13 @@ class VideoPostState {
       pendingGigRetry: pendingGigRetry == _unset
           ? this.pendingGigRetry
           : pendingGigRetry as PendingGigRetryRequest?,
+      publishFailed: publishFailed ?? this.publishFailed,
+      publishFailureMessage: publishFailureMessage == _unset
+          ? this.publishFailureMessage
+          : publishFailureMessage as String?,
+      pendingPublishRetry: pendingPublishRetry == _unset
+          ? this.pendingPublishRetry
+          : pendingPublishRetry as PendingPublishRetryRequest?,
     );
   }
 }
@@ -179,6 +216,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       gigCreateFailed: false,
       gigFailureMessage: null,
       pendingGigRetry: null,
+      publishFailed: false,
+      publishFailureMessage: null,
+      pendingPublishRetry: null,
     );
 
     try {
@@ -344,11 +384,16 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     }
 
     final contentCaption = description;
+    // Stable idempotency key for this post attempt so the createDraft retry (and
+    // any client-side retry of the same attempt) dedups server-side instead of
+    // creating a duplicate draft.
+    final clientRequestId = const Uuid().v4();
     final draftResult = await contentRepository.createDraft(
       contentType: isGig
           ? contentv1.ContentType.CONTENT_TYPE_GIG_POST
           : contentv1.ContentType.CONTENT_TYPE_VIDEO_POST,
       caption: contentCaption,
+      clientRequestId: clientRequestId,
       hashtags: hashtags,
       mentions: mentions,
       locationName: locationName,
@@ -440,54 +485,38 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           );
           return false;
         }
-        if (playbackResolution.hlsUrl != null &&
-            playbackResolution.hlsUrl!.isNotEmpty) {
+        final hls = playbackResolution.hlsUrl;
+        if (hls != null && hls.isNotEmpty) {
           final publishResult = await contentRepository.publishContent(
             contentId,
           );
           if (!publishResult.isSuccess) {
+            // Media uploaded and processed; only the final publish failed (e.g.
+            // a connection drop). Preserve everything and offer a resume so the
+            // user never has to re-upload. See [retryPendingPublish].
             state = state.copyWith(
               isProcessing: false,
-              error: _safePublishFailureMessage(publishResult.error),
+              publishFailed: true,
+              publishFailureMessage: _safePublishFailureMessage(
+                publishResult.error,
+              ),
+              pendingPublishRetry: PendingPublishRetryRequest(
+                contentId: contentId,
+                isGig: isGig,
+                hlsUrl: hls,
+                thumbnailUrl: playbackResolution.thumbnailUrl,
+              ),
             );
             return false;
           }
-          state = state.copyWith(
-            hlsUrl: playbackResolution.hlsUrl,
-            thumbnailUrl:
-                (playbackResolution.thumbnailUrl != null &&
-                    playbackResolution.thumbnailUrl!.isNotEmpty)
-                ? playbackResolution.thumbnailUrl
-                : state.thumbnailUrl,
-          );
         }
 
-        final currentUserId =
-            (ref.read(authStateProvider).value?.user?.id ?? '').trim();
-        if (isGig && currentUserId.isNotEmpty) {
-          state = state.copyWith(processingMessage: 'Syncing your gig...');
-          await _awaitGigProjectionVisibility(
-            creatorId: currentUserId,
-            contentId: contentId,
-          );
-        }
-        if (currentUserId.isNotEmpty) {
-          ref.invalidate(userVideosListProvider(currentUserId));
-        }
-
-        // Final state: preserve partial-failure message if gig creation failed.
-        final bool gigFailed = state.gigCreateFailed;
-        state = state.copyWith(
-          isProcessing: false,
-          isSuccess: true,
-          processingMessage: gigFailed
-              ? state.gigFailureMessage
-              : (playbackResolution.hlsUrl != null &&
-                        playbackResolution.hlsUrl!.isNotEmpty
-                    ? 'Video is live!'
-                    : 'Video uploaded and processing...'),
+        return await _finalizePublishedPost(
+          contentId: contentId,
+          isGig: isGig,
+          hlsUrl: hls,
+          thumbnailUrl: playbackResolution.thumbnailUrl,
         );
-        return true;
       } finally {
         holdLease?.release();
       }
@@ -565,6 +594,94 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return true;
     }
     return false;
+  }
+
+  /// Resume a post whose media uploaded and processed but whose final publish
+  /// failed. Re-runs the idempotent publish (no re-upload) and finalizes.
+  Future<bool> retryPendingPublish() async {
+    final pending = state.pendingPublishRetry;
+    if (pending == null) {
+      state = state.copyWith(error: 'No post is waiting to be published.');
+      return false;
+    }
+
+    final contentRepository = ref.read(contentRepositoryProvider);
+    state = state.copyWith(
+      error: null,
+      publishFailed: false,
+      publishFailureMessage: null,
+      processingMessage: 'Publishing your post...',
+    );
+
+    final publishResult = await contentRepository.publishContent(
+      pending.contentId,
+    );
+    if (!publishResult.isSuccess) {
+      state = state.copyWith(
+        publishFailed: true,
+        publishFailureMessage: _safePublishFailureMessage(publishResult.error),
+      );
+      return false;
+    }
+
+    final ok = await _finalizePublishedPost(
+      contentId: pending.contentId,
+      isGig: pending.isGig,
+      hlsUrl: pending.hlsUrl,
+      thumbnailUrl: pending.thumbnailUrl,
+    );
+    if (ok) {
+      state = state.copyWith(
+        publishFailed: false,
+        pendingPublishRetry: null,
+      );
+    }
+    return ok;
+  }
+
+  /// Shared post-publish finalize: persist playback URLs, sync gig projection,
+  /// refresh the user's lists and mark the post successful. Used by both the
+  /// initial flow and [retryPendingPublish] so they cannot diverge.
+  Future<bool> _finalizePublishedPost({
+    required String contentId,
+    required bool isGig,
+    String? hlsUrl,
+    String? thumbnailUrl,
+  }) async {
+    if (hlsUrl != null && hlsUrl.isNotEmpty) {
+      state = state.copyWith(
+        hlsUrl: hlsUrl,
+        thumbnailUrl: (thumbnailUrl != null && thumbnailUrl.isNotEmpty)
+            ? thumbnailUrl
+            : state.thumbnailUrl,
+      );
+    }
+
+    final currentUserId =
+        (ref.read(authStateProvider).value?.user?.id ?? '').trim();
+    if (isGig && currentUserId.isNotEmpty) {
+      state = state.copyWith(processingMessage: 'Syncing your gig...');
+      await _awaitGigProjectionVisibility(
+        creatorId: currentUserId,
+        contentId: contentId,
+      );
+    }
+    if (currentUserId.isNotEmpty) {
+      ref.invalidate(userVideosListProvider(currentUserId));
+    }
+
+    // Final state: preserve partial-failure message if gig creation failed.
+    final bool gigFailed = state.gigCreateFailed;
+    state = state.copyWith(
+      isProcessing: false,
+      isSuccess: true,
+      processingMessage: gigFailed
+          ? state.gigFailureMessage
+          : (hlsUrl != null && hlsUrl.isNotEmpty
+                ? 'Video is live!'
+                : 'Video uploaded and processing...'),
+    );
+    return true;
   }
 
   static const _maxRetries = 3;

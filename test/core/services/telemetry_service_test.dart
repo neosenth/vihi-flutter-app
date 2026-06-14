@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:connectrpc/connect.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -76,6 +78,30 @@ void main() {
           code: 'IllegalStateException',
           message: 'camera device failed during capture',
         ),
+      ),
+      isFalse,
+    );
+  });
+
+  test('classifies transient network errors for non-fatal downgrade', () {
+    // The avatar crash: a failed host lookup must be treated as transient so it
+    // is recorded non-fatal instead of as a Flutter fatal error.
+    expect(
+      telemetry.isTransientNetworkErrorForTest(
+        const SocketException('Failed host lookup: media.vihi.neosenth.com'),
+      ),
+      isTrue,
+    );
+    expect(
+      telemetry.isTransientNetworkErrorForTest(
+        ConnectException(Code.unavailable, 'stream closed'),
+      ),
+      isTrue,
+    );
+    // A genuine programming error must stay fatal.
+    expect(
+      telemetry.isTransientNetworkErrorForTest(
+        StateError('Null check operator used on a null value'),
       ),
       isFalse,
     );

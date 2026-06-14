@@ -13,6 +13,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../localized_content/domain/localized_text_for_mode.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
@@ -517,26 +518,19 @@ class _QuoteTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
+                VihiAvatar(
                   radius: 20,
+                  url: quote.hasQuoter()
+                      ? SafeUrl.sanitizeNetworkUrl(quote.quoter.avatarUrl)
+                      : null,
                   backgroundColor: Theme.of(
                     context,
                   ).colorScheme.surfaceContainerHighest,
-                  backgroundImage:
-                      quote.hasQuoter() && quote.quoter.avatarUrl.isNotEmpty
-                      ? VihiImage.provider(
-                          SafeUrl.sanitizeNetworkUrl(quote.quoter.avatarUrl) ??
-                              '',
-                        )
-                      : null,
-                  child:
-                      !(quote.hasQuoter() && quote.quoter.avatarUrl.isNotEmpty)
-                      ? const Icon(
-                          Iconsax.user_copy,
-                          color: Color(0xFF9CA3AF),
-                          size: 20,
-                        )
-                      : null,
+                  fallback: const Icon(
+                    Iconsax.user_copy,
+                    color: Color(0xFF9CA3AF),
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../feed/domain/feed_content.dart';
@@ -208,22 +208,18 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             VihiPressable(
               borderRadius: BorderRadius.circular(24),
               onTap: () => _handleProfileTap(creatorId),
-              child: CircleAvatar(
+              child: VihiAvatar(
                 radius: 16,
+                url: avatarUrl,
                 backgroundColor: Colors.white24,
-                backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
-                    ? VihiImage.provider(avatarUrl)
-                    : null,
-                child: (avatarUrl == null || avatarUrl.isEmpty)
-                    ? Text(
-                        video.username.isNotEmpty
-                            ? video.username[0].toUpperCase()
-                            : '?',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleMedium?.copyWith(color: Colors.white),
-                      )
-                    : null,
+                fallback: Text(
+                  video.username.isNotEmpty
+                      ? video.username[0].toUpperCase()
+                      : '?',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: Colors.white),
+                ),
               ),
             ),
             const SizedBox(width: 12),

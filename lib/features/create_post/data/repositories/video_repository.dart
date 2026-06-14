@@ -7,6 +7,7 @@ import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import 'package:vihi_api/video/v1/video.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/transient_retry.dart';
 import '../../../../core/services/background_media_queue.dart';
 
 /// Result wrapper for video operations
@@ -188,7 +189,11 @@ class VideoRepository {
         confirmReq.etag = overallEtag;
       }
 
-      final confirmResp = await _videoClient.confirmVideoUpload(confirmReq);
+      // confirmVideoUpload is idempotent (same videoId + ETags), so retry it on
+      // a transient connection drop instead of discarding the uploaded video.
+      final confirmResp = await retryTransient(
+        () => _videoClient.confirmVideoUpload(confirmReq),
+      );
 
       return VideoResult.success(confirmResp);
     } on TimeoutException catch (e) {
@@ -248,7 +253,10 @@ class VideoRepository {
         videoId: videoId,
         etag: etag,
       );
-      final confirmResp = await _videoClient.confirmThumbnailUpload(confirmReq);
+      // Idempotent (same videoId + ETag) -- safe to retry on a transient drop.
+      final confirmResp = await retryTransient(
+        () => _videoClient.confirmThumbnailUpload(confirmReq),
+      );
       return VideoResult.success(confirmResp);
     } on connect.ConnectException catch (e) {
       return VideoResult.failure(e.message);

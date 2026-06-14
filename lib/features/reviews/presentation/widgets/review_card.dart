@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/domain/entities/chat_media_item.dart';
 import '../../../chat/presentation/screens/chat_media_preview_screen.dart';
@@ -53,6 +56,14 @@ class _ReviewCardState extends State<ReviewCard> {
       _expanded = false;
       _feedbackBusy = false;
     }
+  }
+
+  void _openReviewerProfile() {
+    final userId = widget.review.reviewerUserId.trim();
+    if (userId.isEmpty) {
+      return;
+    }
+    context.push(AppRoutes.viewProfileWithUser(userId));
   }
 
   Future<void> _openMediaGallery(int initialIndex) async {
@@ -151,6 +162,7 @@ class _ReviewCardState extends State<ReviewCard> {
   @override
   Widget build(BuildContext context) {
     final review = widget.review;
+    final canOpenReviewerProfile = review.reviewerUserId.trim().isNotEmpty;
     final canManage =
         review.permissions.canEdit || review.permissions.canDelete;
     final canReport = review.permissions.canReport;
@@ -180,7 +192,13 @@ class _ReviewCardState extends State<ReviewCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _ReviewerAvatar(review: review, radius: widget.compact ? 20 : 22),
+              GestureDetector(
+                onTap: canOpenReviewerProfile ? _openReviewerProfile : null,
+                child: _ReviewerAvatar(
+                  review: review,
+                  radius: widget.compact ? 20 : 22,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -190,17 +208,22 @@ class _ReviewCardState extends State<ReviewCard> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
-                          child: Text(
-                            review.reviewerName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: widget.compact ? 17 : 18,
-                              fontFamily: Theme.of(
-                                context,
-                              ).textTheme.titleLarge?.fontFamily,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                          child: GestureDetector(
+                            onTap: canOpenReviewerProfile
+                                ? _openReviewerProfile
+                                : null,
+                            child: Text(
+                              review.reviewerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: widget.compact ? 17 : 18,
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.titleLarge?.fontFamily,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -530,23 +553,19 @@ class _ReviewerAvatar extends StatelessWidget {
     final fallbackInitial = trimmedName.isEmpty
         ? '?'
         : trimmedName.substring(0, 1).toUpperCase();
-    return CircleAvatar(
+    return VihiAvatar(
       radius: radius,
+      url: safeAvatar,
       backgroundColor: const Color(0xFFDDEAFE),
-      backgroundImage: safeAvatar != null
-          ? VihiImage.provider(safeAvatar)
-          : null,
-      child: safeAvatar == null
-          ? Text(
-              fallbackInitial,
-              style: TextStyle(
-                fontSize: radius * 0.72,
-                fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
-              ),
-            )
-          : null,
+      fallback: Text(
+        fallbackInitial,
+        style: TextStyle(
+          fontSize: radius * 0.72,
+          fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF1F2937),
+        ),
+      ),
     );
   }
 }

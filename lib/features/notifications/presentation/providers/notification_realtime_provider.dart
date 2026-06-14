@@ -7,6 +7,7 @@ import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
+import '../../../../core/services/network_error_classifier.dart';
 import '../../../../core/services/realtime_bidi_session.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/notification_repository.dart';
@@ -43,6 +44,13 @@ class NotificationsRealtimeState {
 class NotificationsRealtimeSessionNotifier
     extends Notifier<NotificationsRealtimeState> {
   static const Duration _connectAttemptTimeout = Duration(seconds: 20);
+
+  /// A self-healing stream reconnects on its own, so transient drops are not
+  /// surfaced to the user until this many consecutive attempts have failed.
+  static const int _maxSilentStreamErrors = 3;
+
+  /// Count of consecutive failed attempts; reset on any successful connect/event.
+  int _consecutiveStreamErrors = 0;
 
   final StreamController<notification.NotificationStreamEvent>
   _eventController =
@@ -153,12 +161,21 @@ class NotificationsRealtimeSessionNotifier
               clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
             ),
           ),
+          // Keep quiet streams alive past the edge proxy's per-stream idle
+          // timeout (Envoy default 5 min); HTTP/2 PINGs don't reset stream idle.
+          heartbeatInterval: const Duration(minutes: 4),
+          buildHeartbeatRequest: () => notification.NotificationStreamCommand(
+            ping: notification.Ping(
+              clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+            ),
+          ),
           onAttemptStarted: (_) {
             _setStateIfActive(
               state.copyWith(streamConnected: false, clearError: true),
             );
           },
           onConnected: (_) {
+            _consecutiveStreamErrors = 0;
             _setStateIfActive(
               state.copyWith(
                 streamConnected: true,
@@ -176,10 +193,15 @@ class NotificationsRealtimeSessionNotifier
             }
           },
           onConnectTimeout: () {
+            // A connect timeout is transient -- the session retries with
+            // backoff. Stay silent until repeated attempts have failed.
+            _consecutiveStreamErrors++;
+            final surface = _consecutiveStreamErrors >= _maxSilentStreamErrors;
             _setStateIfActive(
               state.copyWith(
                 streamConnected: false,
-                error: 'Notification stream timed out',
+                error: surface ? 'Notification stream timed out' : null,
+                clearError: !surface,
               ),
             );
           },
@@ -187,11 +209,22 @@ class NotificationsRealtimeSessionNotifier
             if (kDebugMode) {
               debugPrint('[NotificationsRealtime] stream error: $error');
             }
+            // Transient network drops auto-recover; only surface a user-facing
+            // error for a non-transient failure or after repeated failures.
+            _consecutiveStreamErrors++;
+            final surface =
+                !isTransientNetworkError(error) ||
+                _consecutiveStreamErrors >= _maxSilentStreamErrors;
             _setStateIfActive(
-              state.copyWith(streamConnected: false, error: error.toString()),
+              state.copyWith(
+                streamConnected: false,
+                error: surface ? error.toString() : null,
+                clearError: !surface,
+              ),
             );
           },
           onEvent: (streamItem) {
+            _consecutiveStreamErrors = 0;
             _setStateIfActive(
               state.copyWith(
                 streamConnected: true,

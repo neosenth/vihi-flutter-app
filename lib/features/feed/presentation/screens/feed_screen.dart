@@ -83,6 +83,39 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     }
   }
 
+  Future<void> _retryPendingPublish({required FeedMode mode}) async {
+    final ok = await ref.read(videoPostProvider.notifier).retryPendingPublish();
+    if (!mounted) return;
+
+    final latest = ref.read(videoPostProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final message = ok
+        ? context.l10n.gigCreatedSuccessfully
+        : (latest.publishFailureMessage ??
+              latest.error ??
+              context.l10n.gigCreationRetryFailed);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: ok ? Colors.green : Colors.orange,
+        action: !ok && latest.pendingPublishRetry != null
+            ? SnackBarAction(
+                label: context.l10n.retry,
+                onPressed: () {
+                  unawaited(_retryPendingPublish(mode: mode));
+                },
+              )
+            : null,
+      ),
+    );
+
+    if (ok) {
+      await ref.read(feedFeedNotifierProvider(mode).notifier).refresh();
+      if (!mounted) return;
+      ref.read(videoPostProvider.notifier).reset();
+    }
+  }
+
   static const SystemUiOverlayStyle _feedOverlayStyle =
       VihiSystemUiStyles.darkFullscreen;
 
@@ -296,6 +329,26 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             unawaited(_openReadyOverlayIfPossible(mode: mode, postState: next));
           } else {
             ref.read(videoPostProvider.notifier).reset();
+          }
+        } else if (next.publishFailed && next.pendingPublishRetry != null) {
+          // Upload + processing succeeded; only the final publish failed. Offer a
+          // resume (no re-upload) and keep state so the retry can run.
+          if (isFeedTabVisible) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  next.publishFailureMessage ??
+                      'We could not finish publishing your post.',
+                ),
+                backgroundColor: Colors.orange,
+                action: SnackBarAction(
+                  label: context.l10n.retry,
+                  onPressed: () {
+                    unawaited(_retryPendingPublish(mode: mode));
+                  },
+                ),
+              ),
+            );
           }
         } else if (next.error != null) {
           if (isFeedTabVisible) {

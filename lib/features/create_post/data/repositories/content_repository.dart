@@ -6,6 +6,7 @@ import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/transient_retry.dart';
 
 class ContentResult<T> {
   final T? data;
@@ -46,12 +47,14 @@ class ContentRepository {
     bool audioSpeechPresent = false,
     bool audioIsMixedLanguage = false,
     List<String>? audioLocaleAlternatives,
+    String? clientRequestId,
   }) async {
     try {
       final request = contentv1.CreateContentDraftRequest(
         contentType: contentType,
         visibility: contentv1.ContentVisibility.CONTENT_VISIBILITY_PUBLIC,
         bodyText: caption,
+        clientRequestId: (clientRequestId ?? '').trim(),
         sourceLocale: _sourceLocale,
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
@@ -73,7 +76,11 @@ class ContentRepository {
           placeId: placeId ?? '',
         );
       }
-      final response = await _client.createContentDraft(request);
+      // With clientRequestId set, the server dedups so this retry is safe: a
+      // dropped response no longer leaves an orphaned draft / forces a restart.
+      final response = await retryTransient(
+        () => _client.createContentDraft(request),
+      );
       return ContentResult.success(response);
     } on connect.ConnectException catch (e) {
       return ContentResult.failure(e.message);
@@ -151,8 +158,12 @@ class ContentRepository {
     String contentId,
   ) async {
     try {
-      final response = await _client.publishContent(
-        contentv1.PublishContentRequest(contentId: contentId),
+      // Publishing an already-published content is idempotent, so retry on a
+      // transient connection drop rather than failing the whole post.
+      final response = await retryTransient(
+        () => _client.publishContent(
+          contentv1.PublishContentRequest(contentId: contentId),
+        ),
       );
       return ContentResult.success(response);
     } on connect.ConnectException catch (e) {

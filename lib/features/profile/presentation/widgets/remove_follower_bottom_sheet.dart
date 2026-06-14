@@ -123,6 +123,9 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                               ? DecorationImage(
                                   image: VihiImage.provider(url),
                                   fit: BoxFit.cover,
+                                  // Swallow transient load failures so they don't
+                                  // reach the global error handler.
+                                  onError: (exception, stackTrace) {},
                                 )
                               : null;
                         }(),

@@ -24,6 +24,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/permission/subtle_permission_banner.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/notification_permission_provider.dart';
@@ -869,13 +870,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
     final sanitized = SafeUrl.sanitizeNetworkUrl(actor?.avatarUrl ?? '');
     final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
-    return CircleAvatar(
+    return VihiAvatar(
       radius: radius,
+      url: resolved,
       backgroundColor: AppColors.border,
-      backgroundImage: resolved == null ? null : VihiImage.provider(resolved),
-      child: resolved == null
-          ? Icon(Icons.person_outline, color: Colors.white, size: radius)
-          : null,
+      fallback: Icon(Icons.person_outline, color: Colors.white, size: radius),
     );
   }
 

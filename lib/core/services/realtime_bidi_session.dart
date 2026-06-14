@@ -29,6 +29,8 @@ class RealtimeBidiSession<Req, Res> {
     this.maxBackoffMs = 30000,
     this.backoffJitterFraction = 0.2,
     this.stableConnectionDelay = Duration.zero,
+    this.heartbeatInterval = Duration.zero,
+    this.buildHeartbeatRequest,
   }) : _openStream = openStream,
        _onEvent = onEvent,
        _onAttemptStarted = onAttemptStarted,
@@ -55,11 +57,21 @@ class RealtimeBidiSession<Req, Res> {
   final double backoffJitterFraction;
   final Duration stableConnectionDelay;
 
+  /// When > [Duration.zero] and [buildHeartbeatRequest] is set, a heartbeat
+  /// request is sent on this interval while connected. This produces periodic
+  /// stream data frames so an idle stream is not closed by an edge proxy's
+  /// per-stream idle timeout (Envoy's default is 5 minutes) during quiet
+  /// periods. HTTP/2 PING frames reset connection idle but NOT stream idle, so
+  /// this app-level heartbeat is what keeps quiet streams alive.
+  final Duration heartbeatInterval;
+  final Req? Function()? buildHeartbeatRequest;
+
   StreamSubscription<Res>? _subscription;
   StreamController<Req>? _requestController;
   Completer<void>? _attemptDoneCompleter;
   Timer? _connectAttemptTimer;
   Timer? _stableConnectionTimer;
+  Timer? _heartbeatTimer;
   Future<void>? _runTask;
   _ActiveRealtimeAttempt? _activeAttempt;
   bool _active = false;
@@ -153,6 +165,8 @@ class RealtimeBidiSession<Req, Res> {
     _connectAttemptTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
     _cancelSubscription(_subscription);
     _subscription = null;
     final controller = _requestController;
@@ -227,6 +241,20 @@ class RealtimeBidiSession<Req, Res> {
     send(request);
   }
 
+  void _startHeartbeat(int generation) {
+    _heartbeatTimer?.cancel();
+    final builder = buildHeartbeatRequest;
+    if (heartbeatInterval <= Duration.zero || builder == null) {
+      _heartbeatTimer = null;
+      return;
+    }
+    _heartbeatTimer = Timer.periodic(heartbeatInterval, (_) {
+      if (!_active || !_isCurrentGeneration(generation)) return;
+      final request = builder();
+      if (request != null) send(request);
+    });
+  }
+
   Future<bool> _waitForDelayOrConnectivityRestored(int delayMs) async {
     final stream = onConnectivityRestored;
     if (stream == null) {
@@ -293,6 +321,7 @@ class RealtimeBidiSession<Req, Res> {
               _connectAttemptTimer = null;
               _hasConnectedOnce = true;
               _onConnected(attemptWasReconnect);
+              _startHeartbeat(generation);
               if (stableConnectionDelay == Duration.zero) {
                 _backoffMs = baseBackoffMs;
               } else {

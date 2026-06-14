@@ -97,7 +97,18 @@ class VihiImage extends StatelessWidget {
       height: height,
       fit: fit,
       placeholder: placeholder,
-      errorWidget: errorWidget,
+      // Fall back to a neutral box on load failure so a transient network error
+      // never leaves a raw broken/blank image (and so callers that omit an
+      // errorWidget still degrade gracefully).
+      errorWidget: errorWidget ?? _defaultErrorWidget,
+    );
+  }
+
+  Widget _defaultErrorWidget(BuildContext context, String url, Object error) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: const ColoredBox(color: Color(0x11000000)),
     );
   }
 }

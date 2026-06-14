@@ -17,7 +17,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
@@ -586,38 +586,30 @@ class _SelfFollowerRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CircleAvatar(
+          VihiAvatar(
             radius: 24,
+            url: SafeUrl.sanitizeNetworkUrl(
+              user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+            ),
             backgroundColor: const Color(0xFFE0E0E0),
-            backgroundImage: () {
-              final url = SafeUrl.sanitizeNetworkUrl(
-                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
-              );
-              return url != null ? VihiImage.provider(url) : null;
-            }(),
-            child: () {
-              final url = SafeUrl.sanitizeNetworkUrl(
-                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
-              );
-              if (url != null) return null;
-              final name = [
-                user.firstName,
-                user.lastName,
-              ].where((s) => s.isNotEmpty).join(' ').trim();
-              final initial = name.isNotEmpty
-                  ? name[0].toUpperCase()
-                  : (user.username.isNotEmpty
-                        ? user.username[0].toUpperCase()
-                        : '?');
-              return Text(
-                initial,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
-                ),
-              );
-            }(),
+            fallback: Text(
+              () {
+                final name = [
+                  user.firstName,
+                  user.lastName,
+                ].where((s) => s.isNotEmpty).join(' ').trim();
+                return name.isNotEmpty
+                    ? name[0].toUpperCase()
+                    : (user.username.isNotEmpty
+                          ? user.username[0].toUpperCase()
+                          : '?');
+              }(),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -693,25 +685,18 @@ class _FollowerRow extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CircleAvatar(
+          VihiAvatar(
             radius: 24,
+            url: SafeUrl.sanitizeNetworkUrl(item.avatarUrl),
             backgroundColor: const Color(0xFFE0E0E0),
-            backgroundImage: () {
-              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
-              return url != null ? VihiImage.provider(url) : null;
-            }(),
-            child: () {
-              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
-              if (url != null) return null;
-              return Text(
-                item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey,
-                ),
-              );
-            }(),
+            fallback: Text(
+              item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(

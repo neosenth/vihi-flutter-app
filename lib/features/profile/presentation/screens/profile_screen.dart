@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
 
 import '../../../../app.dart';
@@ -18,6 +20,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -1324,15 +1327,11 @@ class _PinnedProfileAvatar extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        CircleAvatar(
+        VihiAvatar(
           radius: 40,
+          url: avatarUrl,
           backgroundColor: const Color(0xFFE0E0E0),
-          backgroundImage: avatarUrl != null
-              ? VihiImage.provider(avatarUrl!)
-              : null,
-          child: avatarUrl == null
-              ? const Icon(Iconsax.user_copy, size: 40, color: Colors.white)
-              : null,
+          fallback: const Icon(Iconsax.user_copy, size: 40, color: Colors.white),
         ),
         if (showOnlineDot)
           Positioned(
@@ -1373,16 +1372,68 @@ double _reviewStripHeight(BuildContext context) {
   return _kReviewStripBaseHeight;
 }
 
-class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
-  late final PageController _pageController = PageController(
-    viewportFraction: 0.86,
-  );
+// Autoscroll carousel tuning.
+const Duration _kReviewAutoplayInterval = Duration(milliseconds: 4500);
+const Duration _kReviewAutoplayTransition = Duration(milliseconds: 520);
+// Delay before autoplay resumes after the user stops interacting.
+const Duration _kReviewAutoplayResumeDelay = Duration(milliseconds: 3500);
+// Large multiple so the infinite PageView can scroll far in both directions
+// while keeping the initial logical page at 0 (base % count == 0).
+const int _kReviewLoopMultiplier = 1000;
+
+class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip>
+    with WidgetsBindingObserver {
+  PageController? _pageController;
+  int _loopCount = 0;
   int _currentPage = 0;
+
+  Timer? _autoplayTimer;
+  Timer? _resumeTimer;
+
+  bool _isInteracting = false;
+  bool _isVisible = false;
+  bool _appResumed = true;
+  // Whether autoplay is allowed by content + accessibility settings. Recomputed
+  // in build() because it depends on MediaQuery.
+  bool _autoplayAllowed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _autoplayTimer?.cancel();
+    _resumeTimer?.cancel();
+    _pageController?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appResumed = state == AppLifecycleState.resumed;
+    _syncAutoplay();
+  }
+
+  // Build (or rebuild) the controller for the current review count. The
+  // initial page is a high multiple of the count so logical page 0 is shown
+  // first while leaving room to swipe backwards.
+  PageController _ensureController(int count) {
+    if (_pageController != null && _loopCount == count) {
+      return _pageController!;
+    }
+    _pageController?.dispose();
+    _loopCount = count;
+    final initialPage = count * _kReviewLoopMultiplier;
+    _currentPage = initialPage;
+    _pageController = PageController(
+      viewportFraction: 0.84,
+      initialPage: initialPage,
+    );
+    return _pageController!;
   }
 
   void _openAllReviews() {
@@ -1400,25 +1451,67 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     ref.invalidate(profileReviewStripProvider(widget.userId));
   }
 
-  void _ensureCurrentPageInRange(int reviewCount) {
-    if (reviewCount <= 0 || _currentPage < reviewCount) {
+  // Starts autoplay only when every condition is favourable; otherwise stops
+  // it. This is the single funnel all pause/resume triggers flow through.
+  void _syncAutoplay() {
+    final canPlay =
+        _autoplayAllowed &&
+        _isVisible &&
+        _appResumed &&
+        !_isInteracting &&
+        _loopCount > 1 &&
+        (_pageController?.hasClients ?? false);
+    if (canPlay) {
+      _autoplayTimer ??= Timer.periodic(
+        _kReviewAutoplayInterval,
+        (_) => _advance(),
+      );
+    } else {
+      _autoplayTimer?.cancel();
+      _autoplayTimer = null;
+    }
+  }
+
+  void _advance() {
+    final controller = _pageController;
+    if (controller == null || !controller.hasClients || _loopCount <= 1) {
       return;
     }
-    final targetPage = reviewCount - 1;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_currentPage != targetPage) {
-        setState(() => _currentPage = targetPage);
-      }
-      if (_pageController.hasClients) {
-        _pageController.jumpToPage(targetPage);
-      }
+    controller.nextPage(
+      duration: _kReviewAutoplayTransition,
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _onInteractionStart() {
+    _isInteracting = true;
+    _resumeTimer?.cancel();
+    _resumeTimer = null;
+    _syncAutoplay();
+  }
+
+  void _onInteractionEnd() {
+    _resumeTimer?.cancel();
+    _resumeTimer = Timer(_kReviewAutoplayResumeDelay, () {
+      _isInteracting = false;
+      _syncAutoplay();
     });
+  }
+
+  void _onVisibilityChanged(double visibleFraction) {
+    final nextVisible = visibleFraction > 0.4;
+    if (nextVisible == _isVisible) return;
+    _isVisible = nextVisible;
+    _syncAutoplay();
   }
 
   @override
   Widget build(BuildContext context) {
     final reviewsAsync = ref.watch(profileReviewStripProvider(widget.userId));
+    // Respect the OS "reduce motion" / screen-reader navigation settings.
+    final mediaQuery = MediaQuery.of(context);
+    final reduceMotion =
+        mediaQuery.disableAnimations || mediaQuery.accessibleNavigation;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1468,65 +1561,170 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
             if (reviews.isEmpty) {
               return const _EmptyReviewStrip();
             }
-
-            _ensureCurrentPageInRange(reviews.length);
-            final activePage = _currentPage.clamp(0, reviews.length - 1);
-            final stripHeight = _reviewStripHeight(context);
-            return Column(
-              children: [
-                SizedBox(
-                  height: stripHeight,
-                  child: PageView.builder(
-                    controller: _pageController,
-                    clipBehavior: Clip.none,
-                    itemCount: reviews.length,
-                    padEnds: false,
-                    onPageChanged: (index) {
-                      setState(() => _currentPage = index);
-                    },
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          left: index == 0 ? 20 : 8,
-                          right: index == reviews.length - 1 ? 20 : 8,
-                        ),
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _openAllReviews,
-                          child: _StripReviewCard(review: reviews[index]),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                if (reviews.length > 1) ...[
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(reviews.length, (index) {
-                      final isActive = index == activePage;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? const Color(0xFFF16D34)
-                              : const Color(0xFFDADDE2),
-                          shape: BoxShape.circle,
-                        ),
-                      );
-                    }),
-                  ),
-                ],
-              ],
-            );
+            return _buildCarousel(reviews, reduceMotion: reduceMotion);
           },
           loading: () => const _ReviewStripLoadingState(),
           error: (_, _) => _ReviewStripError(onRetry: _retry),
         ),
       ],
+    );
+  }
+
+  Widget _buildCarousel(
+    List<ProfileReview> reviews, {
+    required bool reduceMotion,
+  }) {
+    final stripHeight = _reviewStripHeight(context);
+
+    // A single review needs no carousel, loop, autoplay, or indicator.
+    if (reviews.length == 1) {
+      _autoplayAllowed = false;
+      _autoplayTimer?.cancel();
+      _autoplayTimer = null;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: SizedBox(
+          height: stripHeight,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _openAllReviews,
+            child: _StripReviewCard(review: reviews.first),
+          ),
+        ),
+      );
+    }
+
+    final controller = _ensureController(reviews.length);
+    _autoplayAllowed = !reduceMotion;
+    // Re-evaluate autoplay after this frame is laid out (controller may not
+    // have clients yet on first build).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncAutoplay();
+    });
+
+    return VisibilityDetector(
+      key: ValueKey('profile-reviews-strip-${widget.userId}'),
+      onVisibilityChanged: (info) => _onVisibilityChanged(info.visibleFraction),
+      child: Column(
+        children: [
+          SizedBox(
+            height: stripHeight,
+            child: Listener(
+              onPointerDown: (_) => _onInteractionStart(),
+              onPointerUp: (_) => _onInteractionEnd(),
+              onPointerCancel: (_) => _onInteractionEnd(),
+              child: PageView.builder(
+                controller: controller,
+                clipBehavior: Clip.none,
+                onPageChanged: (index) {
+                  setState(() => _currentPage = index);
+                },
+                itemBuilder: (context, index) {
+                  final review = reviews[index % reviews.length];
+                  return _CarouselItem(
+                    controller: controller,
+                    index: index,
+                    fallbackPage: _currentPage,
+                    reduceMotion: reduceMotion,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _openAllReviews,
+                      child: _StripReviewCard(review: review),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _CarouselDots(
+            count: reviews.length,
+            activeIndex: _currentPage % reviews.length,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Applies a depth effect (scale + opacity falloff from the centered page) so
+// the active review stands out and neighbours recede.
+class _CarouselItem extends StatelessWidget {
+  const _CarouselItem({
+    required this.controller,
+    required this.index,
+    required this.fallbackPage,
+    required this.reduceMotion,
+    required this.child,
+  });
+
+  final PageController controller;
+  final int index;
+  final int fallbackPage;
+  final bool reduceMotion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        double page;
+        if (controller.hasClients && controller.position.haveDimensions) {
+          page = controller.page ?? fallbackPage.toDouble();
+        } else {
+          page = fallbackPage.toDouble();
+        }
+        final distance = (page - index).abs();
+        // Neighbours shrink to 0.9 and fade to 0.55; the centered card is full.
+        final scale = reduceMotion
+            ? 1.0
+            : (1 - (distance * 0.1)).clamp(0.9, 1.0).toDouble();
+        final opacity = reduceMotion
+            ? 1.0
+            : (1 - (distance * 0.45)).clamp(0.55, 1.0).toDouble();
+        // Transform.scale scales around the centre without affecting layout, so
+        // neighbours recede visually while the page slot stays full height.
+        return Transform.scale(
+          scale: scale,
+          child: Opacity(opacity: opacity, child: child),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: child,
+      ),
+    );
+  }
+}
+
+// Expanding "pill" page indicator: the active dot stretches into a rounded bar.
+class _CarouselDots extends StatelessWidget {
+  const _CarouselDots({required this.count, required this.activeIndex});
+
+  final int count;
+  final int activeIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(count, (index) {
+        final isActive = index == activeIndex;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          width: isActive ? 18 : 6,
+          height: 6,
+          decoration: BoxDecoration(
+            color: isActive
+                ? const Color(0xFFF16D34)
+                : const Color(0xFFDADDE2),
+            borderRadius: BorderRadius.circular(999),
+          ),
+        );
+      }),
     );
   }
 }
@@ -1709,6 +1907,15 @@ class _StripReviewCard extends StatelessWidget {
               : context.l10n.reviewFallbackRatingOnly);
     final media = review.primaryMedia;
     final theme = Theme.of(context);
+    final reviewerUserId = review.reviewerUserId.trim();
+    final canOpenReviewerProfile = reviewerUserId.isNotEmpty;
+    void openReviewerProfile() {
+      if (!canOpenReviewerProfile) {
+        return;
+      }
+      context.push(AppRoutes.viewProfileWithUser(reviewerUserId));
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1730,7 +1937,10 @@ class _StripReviewCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _StripReviewAvatar(review: review),
+              GestureDetector(
+                onTap: canOpenReviewerProfile ? openReviewerProfile : null,
+                child: _StripReviewAvatar(review: review),
+              ),
               const SizedBox(width: 9),
               Expanded(
                 child: Column(
@@ -1741,14 +1951,19 @@ class _StripReviewCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
-                          child: Text(
-                            review.reviewerName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                          child: GestureDetector(
+                            onTap: canOpenReviewerProfile
+                                ? openReviewerProfile
+                                : null,
+                            child: Text(
+                              review.reviewerName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
                         ),

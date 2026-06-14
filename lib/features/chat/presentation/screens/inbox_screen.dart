@@ -21,7 +21,7 @@ import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart'
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../domain/inbox_workflow_summary_logic.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
@@ -632,23 +632,19 @@ Widget _buildInboxMessageItem(
                   // Avatar with Online Status
                   Stack(
                     children: [
-                      avatarUrl.isNotEmpty
-                          ? CircleAvatar(
-                              radius: 28,
-                              backgroundImage: VihiImage.provider(avatarUrl),
-                            )
-                          : CircleAvatar(
-                              radius: 28,
-                              backgroundColor: AppColors.divider,
-                              child: Text(
-                                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
+                      VihiAvatar(
+                        radius: 28,
+                        url: avatarUrl,
+                        backgroundColor: AppColors.divider,
+                        fallback: Text(
+                          name.isNotEmpty ? name[0].toUpperCase() : '?',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
                       if (isOnline)
                         Positioned(
                           right: 2,

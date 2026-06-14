@@ -13,6 +13,7 @@ import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/skeletons.dart';
+import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
@@ -568,13 +569,11 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
   Widget _quoterAvatar(String rawUrl) {
     final sanitized = SafeUrl.sanitizeNetworkUrl(rawUrl);
     final resolved = sanitized == null ? null : _resolveMediaUrl(sanitized);
-    return CircleAvatar(
+    return VihiAvatar(
       radius: 26,
+      url: resolved,
       backgroundColor: AppColors.border,
-      backgroundImage: resolved == null ? null : VihiImage.provider(resolved),
-      child: resolved == null
-          ? const Icon(Icons.person_outline, color: Colors.white)
-          : null,
+      fallback: const Icon(Icons.person_outline, color: Colors.white),
     );
   }
 
