@@ -4854,8 +4854,135 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String workflowPayConfirmBody(String amount, String name) {
-    return '$name-কে নগদে $amount দিন। এতে গিগ সম্পূর্ণ হবে।';
+    return 'এতে এসক্রো থেকে $amount $name-কে ছেড়ে দেওয়া হবে এবং বুকিং সম্পূর্ণ হবে।';
   }
+
+  @override
+  String get escrowBookingTitle => 'এই বুকিং সুরক্ষিত করুন';
+
+  @override
+  String escrowBookingSubtitle(String name) {
+    return '$name-কে নিশ্চিত করতে এখনই অগ্রিম পরিশোধ করুন। এটি এসক্রোতে নিরাপদে রাখা হয়।';
+  }
+
+  @override
+  String get escrowBookingServiceRow => 'সেবার মূল্য';
+
+  @override
+  String get escrowBookingFeeRow => 'প্ল্যাটফর্ম ফি';
+
+  @override
+  String get escrowBookingTotalRow => 'এখন পরিশোধযোগ্য মোট';
+
+  @override
+  String escrowBookingProtection(String name) {
+    return 'আপনার টাকা ViHi-তে রাখা থাকে এবং কাজ শেষ হওয়ার পরেই $name-কে ছেড়ে দেওয়া হয়।';
+  }
+
+  @override
+  String escrowBookingPayCta(String amount) {
+    return 'নিরাপদে $amount পরিশোধ করুন';
+  }
+
+  @override
+  String get mockCheckoutTitle => 'নিরাপদ চেকআউট';
+
+  @override
+  String get mockCheckoutTestModeBanner =>
+      'টেস্ট মোড — কোনো প্রকৃত টাকা লেনদেন হয় না';
+
+  @override
+  String get mockCheckoutAmountCaption => 'পরিশোধযোগ্য পরিমাণ';
+
+  @override
+  String mockCheckoutPayCta(String amount) {
+    return '$amount পরিশোধ করুন';
+  }
+
+  @override
+  String get mockCheckoutCancel => 'পেমেন্ট বাতিল করুন';
+
+  @override
+  String get escrowCheckoutCancelled =>
+      'পেমেন্ট বাতিল হয়েছে — আপনার বুকিং এখনও নিশ্চিত হয়নি।';
+
+  @override
+  String escrowAdvancePaid(String name) {
+    return 'অগ্রিম পরিশোধ হয়েছে — $name এখন কাজ শুরু করতে পারেন।';
+  }
+
+  @override
+  String get workflowActionPayAdvance => 'অগ্রিম পরিশোধ করুন';
+
+  @override
+  String workflowActionPayAdvanceAmount(String amount) {
+    return 'অগ্রিম $amount পরিশোধ করুন';
+  }
+
+  @override
+  String get workflowActionRaiseDispute => 'একটি সমস্যা জানান';
+
+  @override
+  String get workflowSnackbarDisputeRaised =>
+      'জানানো হয়েছে — আমাদের টিম এটি পর্যালোচনা করবে।';
+
+  @override
+  String get workflowDisputeTitle => 'একটি সমস্যা জানান';
+
+  @override
+  String workflowDisputeHint(String name) {
+    return '$name-এর সঙ্গে কী ভুল হয়েছে আমাদের জানান। আমরা বিষয়টি খতিয়ে দেখার সময় আপনার পেমেন্ট এসক্রোতে নিরাপদ থাকে।';
+  }
+
+  @override
+  String get workflowDisputeFieldHint => 'সমস্যাটি বর্ণনা করুন';
+
+  @override
+  String get workflowDisputeSubmit => 'রিপোর্ট জমা দিন';
+
+  @override
+  String get workflowHeadlineAwaitingAdvance => 'নিশ্চিত করতে পরিশোধ করুন';
+
+  @override
+  String get workflowHeadlineDisputeRaised => 'পর্যালোচনাধীন';
+
+  @override
+  String workflowBodyAwaitingAdvanceClient(String name) {
+    return '$name-কে নিশ্চিত করতে এবং বুকিং পাকা করতে অগ্রিম পরিশোধ করুন।';
+  }
+
+  @override
+  String workflowBodyAwaitingAdvanceClientWithPrice(String name, String price) {
+    return '$name-কে নিশ্চিত করতে এবং বুকিং পাকা করতে $price পরিশোধ করুন।';
+  }
+
+  @override
+  String workflowBodyAwaitingAdvancePro(String name) {
+    return '$name অগ্রিম পরিশোধ করে বুকিং নিশ্চিত করার অপেক্ষায়।';
+  }
+
+  @override
+  String workflowBodyDisputeRaised(String name) {
+    return 'আমাদের টিম $name-এর সঙ্গে এই বুকিংটি পর্যালোচনা করছে। সমাধান না হওয়া পর্যন্ত আপনার পেমেন্ট এসক্রোতে থাকে।';
+  }
+
+  @override
+  String get escrowChipPending => 'অগ্রিম বাকি';
+
+  @override
+  String get escrowChipHeld => 'এসক্রোতে';
+
+  @override
+  String get escrowChipReleasing => 'ছাড়া হচ্ছে';
+
+  @override
+  String get escrowChipPaidOut => 'পরিশোধিত';
+
+  @override
+  String get escrowChipRefunded => 'ফেরত দেওয়া হয়েছে';
+
+  @override
+  String get escrowChipFailed => 'পেমেন্ট ব্যর্থ';
 
   @override
   String get untitledGig => 'শিরোনামহীন গিগ';

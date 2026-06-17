@@ -2335,7 +2335,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "Pay {amount} in cash to {name}. This completes the gig.",
+  "workflowPayConfirmBody": "This releases {amount} from escrow to {name} and completes the booking.",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2346,6 +2346,120 @@
       }
     }
   },
+  "escrowBookingTitle": "Secure this booking",
+  "escrowBookingSubtitle": "Pay the advance now to confirm {name}. It's held safely in escrow.",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "Service price",
+  "escrowBookingFeeRow": "Platform fee",
+  "escrowBookingTotalRow": "Total to pay now",
+  "escrowBookingProtection": "Your money is held by ViHi and released to {name} only after the work is done.",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "Pay {amount} securely",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "Secure checkout",
+  "mockCheckoutTestModeBanner": "Test mode — no real money moves",
+  "mockCheckoutAmountCaption": "Amount to pay",
+  "mockCheckoutPayCta": "Pay {amount}",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "Cancel payment",
+  "escrowCheckoutCancelled": "Payment cancelled — your booking isn't confirmed yet.",
+  "escrowAdvancePaid": "Advance paid — {name} can now start the work.",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "Pay advance",
+  "workflowActionPayAdvanceAmount": "Pay advance {amount}",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "Report a problem",
+  "workflowSnackbarDisputeRaised": "Reported — our team will review it.",
+  "workflowDisputeTitle": "Report a problem",
+  "workflowDisputeHint": "Tell us what went wrong with {name}. Your payment stays safe in escrow while we look into it.",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "Describe the issue",
+  "workflowDisputeSubmit": "Submit report",
+  "workflowHeadlineAwaitingAdvance": "Pay to confirm",
+  "workflowHeadlineDisputeRaised": "Under review",
+  "workflowBodyAwaitingAdvanceClient": "Pay the advance to confirm {name} and lock in the booking.",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "Pay {price} to confirm {name} and lock in the booking.",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "Waiting for {name} to pay the advance and confirm the booking.",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "Our team is reviewing this booking with {name}. Your payment stays in escrow until it's resolved.",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "Advance pending",
+  "escrowChipHeld": "In escrow",
+  "escrowChipReleasing": "Releasing",
+  "escrowChipPaidOut": "Paid out",
+  "escrowChipRefunded": "Refunded",
+  "escrowChipFailed": "Payment failed",
   "untitledGig": "Untitled gig",
   "noDescriptionProvided": "No description provided.",
   "unableToLoadQuote": "Unable to load quote",

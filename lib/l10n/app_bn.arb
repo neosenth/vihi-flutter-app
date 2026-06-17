@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name}-কে নগদে {amount} দিন। এতে গিগ সম্পূর্ণ হবে।",
+  "workflowPayConfirmBody": "এতে এসক্রো থেকে {amount} {name}-কে ছেড়ে দেওয়া হবে এবং বুকিং সম্পূর্ণ হবে।",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "এই বুকিং সুরক্ষিত করুন",
+  "escrowBookingSubtitle": "{name}-কে নিশ্চিত করতে এখনই অগ্রিম পরিশোধ করুন। এটি এসক্রোতে নিরাপদে রাখা হয়।",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "সেবার মূল্য",
+  "escrowBookingFeeRow": "প্ল্যাটফর্ম ফি",
+  "escrowBookingTotalRow": "এখন পরিশোধযোগ্য মোট",
+  "escrowBookingProtection": "আপনার টাকা ViHi-তে রাখা থাকে এবং কাজ শেষ হওয়ার পরেই {name}-কে ছেড়ে দেওয়া হয়।",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "নিরাপদে {amount} পরিশোধ করুন",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "নিরাপদ চেকআউট",
+  "mockCheckoutTestModeBanner": "টেস্ট মোড — কোনো প্রকৃত টাকা লেনদেন হয় না",
+  "mockCheckoutAmountCaption": "পরিশোধযোগ্য পরিমাণ",
+  "mockCheckoutPayCta": "{amount} পরিশোধ করুন",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "পেমেন্ট বাতিল করুন",
+  "escrowCheckoutCancelled": "পেমেন্ট বাতিল হয়েছে — আপনার বুকিং এখনও নিশ্চিত হয়নি।",
+  "escrowAdvancePaid": "অগ্রিম পরিশোধ হয়েছে — {name} এখন কাজ শুরু করতে পারেন।",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "অগ্রিম পরিশোধ করুন",
+  "workflowActionPayAdvanceAmount": "অগ্রিম {amount} পরিশোধ করুন",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "একটি সমস্যা জানান",
+  "workflowSnackbarDisputeRaised": "জানানো হয়েছে — আমাদের টিম এটি পর্যালোচনা করবে।",
+  "workflowDisputeTitle": "একটি সমস্যা জানান",
+  "workflowDisputeHint": "{name}-এর সঙ্গে কী ভুল হয়েছে আমাদের জানান। আমরা বিষয়টি খতিয়ে দেখার সময় আপনার পেমেন্ট এসক্রোতে নিরাপদ থাকে।",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "সমস্যাটি বর্ণনা করুন",
+  "workflowDisputeSubmit": "রিপোর্ট জমা দিন",
+  "workflowHeadlineAwaitingAdvance": "নিশ্চিত করতে পরিশোধ করুন",
+  "workflowHeadlineDisputeRaised": "পর্যালোচনাধীন",
+  "workflowBodyAwaitingAdvanceClient": "{name}-কে নিশ্চিত করতে এবং বুকিং পাকা করতে অগ্রিম পরিশোধ করুন।",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name}-কে নিশ্চিত করতে এবং বুকিং পাকা করতে {price} পরিশোধ করুন।",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} অগ্রিম পরিশোধ করে বুকিং নিশ্চিত করার অপেক্ষায়।",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "আমাদের টিম {name}-এর সঙ্গে এই বুকিংটি পর্যালোচনা করছে। সমাধান না হওয়া পর্যন্ত আপনার পেমেন্ট এসক্রোতে থাকে।",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "অগ্রিম বাকি",
+  "escrowChipHeld": "এসক্রোতে",
+  "escrowChipReleasing": "ছাড়া হচ্ছে",
+  "escrowChipPaidOut": "পরিশোধিত",
+  "escrowChipRefunded": "ফেরত দেওয়া হয়েছে",
+  "escrowChipFailed": "পেমেন্ট ব্যর্থ",
   "untitledGig": "শিরোনামহীন গিগ",
   "noDescriptionProvided": "কোনো বিবরণ দেওয়া হয়নি।",
   "unableToLoadQuote": "কোট লোড করা যায়নি",

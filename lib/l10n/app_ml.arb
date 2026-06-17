@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name}ന് പണമായി {amount} നൽകുക. ഇതോടെ ഗിഗ് പൂർത്തിയാകും.",
+  "workflowPayConfirmBody": "ഇത് {amount} എസ്ക്രോയിൽ നിന്ന് {name}ന് കൈമാറുകയും ബുക്കിംഗ് പൂർത്തിയാക്കുകയും ചെയ്യും.",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "ഈ ബുക്കിംഗ് ഉറപ്പിക്കുക",
+  "escrowBookingSubtitle": "{name}-നെ സ്ഥിരീകരിക്കാൻ ഇപ്പോൾ അഡ്വാൻസ് അടയ്ക്കുക. ഇത് എസ്ക്രോയിൽ സുരക്ഷിതമായി സൂക്ഷിക്കും.",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "സേവന വില",
+  "escrowBookingFeeRow": "പ്ലാറ്റ്ഫോം ഫീസ്",
+  "escrowBookingTotalRow": "ഇപ്പോൾ അടയ്ക്കേണ്ട ആകെ തുക",
+  "escrowBookingProtection": "നിങ്ങളുടെ പണം ViHi സൂക്ഷിക്കുകയും ജോലി പൂർത്തിയായതിന് ശേഷം മാത്രം {name}-ന് കൈമാറുകയും ചെയ്യും.",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "{amount} സുരക്ഷിതമായി അടയ്ക്കുക",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "സുരക്ഷിത ചെക്ക്ഔട്ട്",
+  "mockCheckoutTestModeBanner": "ടെസ്റ്റ് മോഡ് — യഥാർത്ഥ പണം നീങ്ങില്ല",
+  "mockCheckoutAmountCaption": "അടയ്ക്കേണ്ട തുക",
+  "mockCheckoutPayCta": "{amount} അടയ്ക്കുക",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "പേയ്‌മെന്റ് റദ്ദാക്കുക",
+  "escrowCheckoutCancelled": "പേയ്‌മെന്റ് റദ്ദാക്കി — നിങ്ങളുടെ ബുക്കിംഗ് ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.",
+  "escrowAdvancePaid": "അഡ്വാൻസ് അടച്ചു — {name}-ന് ഇപ്പോൾ ജോലി ആരംഭിക്കാം.",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "അഡ്വാൻസ് അടയ്ക്കുക",
+  "workflowActionPayAdvanceAmount": "അഡ്വാൻസ് {amount} അടയ്ക്കുക",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "ഒരു പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക",
+  "workflowSnackbarDisputeRaised": "റിപ്പോർട്ട് ചെയ്തു — ഞങ്ങളുടെ ടീം ഇത് റിവ്യൂ ചെയ്യും.",
+  "workflowDisputeTitle": "ഒരു പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക",
+  "workflowDisputeHint": "{name}-മായി എന്താണ് തെറ്റിയതെന്ന് ഞങ്ങളോട് പറയുക. ഞങ്ങൾ ഇത് പരിശോധിക്കുമ്പോൾ നിങ്ങളുടെ പേയ്‌മെന്റ് എസ്ക്രോയിൽ സുരക്ഷിതമായി തുടരും.",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "പ്രശ്നം വിവരിക്കുക",
+  "workflowDisputeSubmit": "റിപ്പോർട്ട് സമർപ്പിക്കുക",
+  "workflowHeadlineAwaitingAdvance": "സ്ഥിരീകരിക്കാൻ അടയ്ക്കുക",
+  "workflowHeadlineDisputeRaised": "റിവ്യൂവിലാണ്",
+  "workflowBodyAwaitingAdvanceClient": "{name}-നെ സ്ഥിരീകരിച്ച് ബുക്കിംഗ് ഉറപ്പിക്കാൻ അഡ്വാൻസ് അടയ്ക്കുക.",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name}-നെ സ്ഥിരീകരിച്ച് ബുക്കിംഗ് ഉറപ്പിക്കാൻ {price} അടയ്ക്കുക.",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} അഡ്വാൻസ് അടച്ച് ബുക്കിംഗ് സ്ഥിരീകരിക്കുന്നതിനായി കാത്തിരിക്കുന്നു.",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "ഞങ്ങളുടെ ടീം {name}-മായുള്ള ഈ ബുക്കിംഗ് റിവ്യൂ ചെയ്യുന്നു. പ്രശ്നം പരിഹരിക്കുന്നതുവരെ നിങ്ങളുടെ പേയ്‌മെന്റ് എസ്ക്രോയിൽ തുടരും.",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "അഡ്വാൻസ് ബാക്കിയുണ്ട്",
+  "escrowChipHeld": "എസ്ക്രോയിൽ",
+  "escrowChipReleasing": "കൈമാറുന്നു",
+  "escrowChipPaidOut": "നൽകി",
+  "escrowChipRefunded": "റീഫണ്ട് ചെയ്തു",
+  "escrowChipFailed": "പേയ്‌മെന്റ് പരാജയപ്പെട്ടു",
   "untitledGig": "തലക്കെട്ടില്ലാത്ത ഗിഗ്",
   "noDescriptionProvided": "വിവരണം നൽകിയിട്ടില്ല.",
   "unableToLoadQuote": "ക്വോട്ട് ലോഡ് ചെയ്യാനായില്ല",

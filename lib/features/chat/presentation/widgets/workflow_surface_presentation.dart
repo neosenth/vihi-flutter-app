@@ -56,6 +56,12 @@ String workflowActionLabel(
       return l10n.workflowActionDeclinePrice;
     case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE:
       return l10n.workflowActionCancelPrice;
+    case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE:
+      return amountLabel == null || amountLabel.trim().isEmpty
+          ? l10n.workflowActionPayAdvance
+          : l10n.workflowActionPayAdvanceAmount(amountLabel.trim());
+    case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RAISE_DISPUTE:
+      return l10n.workflowActionRaiseDispute;
     default:
       return action.label.trim().isEmpty
           ? l10n.workflowActionContinue
@@ -150,6 +156,10 @@ String workflowHeadline(AppLocalizations l10n, gigv1.GigWorkflowState state) {
   switch (state) {
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE:
       return l10n.workflowHeadlineQuoteAccepted;
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_ADVANCE_PAYMENT:
+      return l10n.workflowHeadlineAwaitingAdvance;
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_DISPUTE_RAISED:
+      return l10n.workflowHeadlineDisputeRaised;
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START:
       return l10n.workflowHeadlineHireConfirmed;
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL:
@@ -196,6 +206,17 @@ String workflowBody({
       return isClient
           ? l10n.workflowBodyAwaitingHireClient(peerFirstName)
           : l10n.workflowBodyAwaitingHirePro(peerFirstName);
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_ADVANCE_PAYMENT:
+      return isClient
+          ? (trimmedPrice.isEmpty
+                ? l10n.workflowBodyAwaitingAdvanceClient(peerFirstName)
+                : l10n.workflowBodyAwaitingAdvanceClientWithPrice(
+                    peerFirstName,
+                    trimmedPrice,
+                  ))
+          : l10n.workflowBodyAwaitingAdvancePro(peerFirstName);
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_DISPUTE_RAISED:
+      return l10n.workflowBodyDisputeRaised(peerFirstName);
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START:
       return isPro
           ? l10n.workflowBodyAwaitingStartPro(peerFirstName)
@@ -273,6 +294,10 @@ String workflowRibbonSubtitle({
 
 IconData workflowIllustrationIcon(gigv1.GigWorkflowState state) {
   switch (state) {
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_ADVANCE_PAYMENT:
+      return Icons.lock_rounded;
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_DISPUTE_RAISED:
+      return Icons.gavel_rounded;
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE:
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START:
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL:
@@ -436,6 +461,10 @@ WorkflowStagePalette workflowPalette(
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START:
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL:
       return _paletteFromHue(_hueWarm, brightness);
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_ADVANCE_PAYMENT:
+      return _paletteFromHue(_hueWarm, brightness);
+    case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_DISPUTE_RAISED:
+      return _paletteFromHue(_hueRed, brightness);
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS:
     case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED:
       return _paletteFromHue(_hueBlue, brightness);
@@ -462,6 +491,106 @@ String workflowPriceLabel(int amount, String currency) {
     return '—';
   }
   return formatMinorCurrencyAmountWithCatalog(amount, currency);
+}
+
+/// A compact escrow-status descriptor for the ribbon/dialog chip, or null when
+/// there is no money state worth surfacing (unspecified / none). Tracks the
+/// advance through escrow: pending → held → paid out (plus refund/fail).
+({String label, Color color, IconData icon})? workflowEscrowChip(
+  AppLocalizations l10n,
+  gigv1.PaymentStatus status,
+) {
+  switch (status) {
+    case gigv1.PaymentStatus.PAYMENT_STATUS_ADVANCE_PENDING:
+      return (
+        label: l10n.escrowChipPending,
+        color: AppColors.warning,
+        icon: Icons.hourglass_top_rounded,
+      );
+    case gigv1.PaymentStatus.PAYMENT_STATUS_ADVANCE_PAID:
+    case gigv1.PaymentStatus.PAYMENT_STATUS_ESCROW_HELD:
+      return (
+        label: l10n.escrowChipHeld,
+        color: AppColors.primary,
+        icon: Icons.lock_rounded,
+      );
+    case gigv1.PaymentStatus.PAYMENT_STATUS_PAYOUT_PENDING:
+      return (
+        label: l10n.escrowChipReleasing,
+        color: AppColors.primary,
+        icon: Icons.sync_rounded,
+      );
+    case gigv1.PaymentStatus.PAYMENT_STATUS_PAID_OUT:
+      return (
+        label: l10n.escrowChipPaidOut,
+        color: AppColors.success,
+        icon: Icons.verified_rounded,
+      );
+    case gigv1.PaymentStatus.PAYMENT_STATUS_REFUNDED:
+      return (
+        label: l10n.escrowChipRefunded,
+        color: AppColors.textSecondary,
+        icon: Icons.undo_rounded,
+      );
+    case gigv1.PaymentStatus.PAYMENT_STATUS_FAILED:
+      return (
+        label: l10n.escrowChipFailed,
+        color: AppColors.error,
+        icon: Icons.error_outline_rounded,
+      );
+    default:
+      return null;
+  }
+}
+
+/// A small pill rendering a [workflowEscrowChip] descriptor. Renders nothing
+/// when [status] has no surfaceable money state.
+class WorkflowEscrowChip extends StatelessWidget {
+  const WorkflowEscrowChip({
+    super.key,
+    required this.status,
+    this.onColoredSurface = false,
+  });
+
+  final gigv1.PaymentStatus status;
+
+  /// When true, render a white pill (for the colored ribbon background) instead
+  /// of the translucent-tinted pill used on light surfaces (dialog/card).
+  final bool onColoredSurface;
+
+  @override
+  Widget build(BuildContext context) {
+    final chip = workflowEscrowChip(
+      AppLocalizations.of(context)!,
+      status,
+    );
+    if (chip == null) return const SizedBox.shrink();
+    final background = onColoredSurface
+        ? Colors.white.withValues(alpha: 0.92)
+        : chip.color.withValues(alpha: 0.12);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(WorkflowRadii.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(chip.icon, size: 13, color: chip.color),
+          const SizedBox(width: 4),
+          Text(
+            chip.label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: chip.color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String workflowStagePriceLabel({

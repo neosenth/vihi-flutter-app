@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name}కు నగదుగా {amount} ఇవ్వండి. దీంతో గిగ్ పూర్తవుతుంది.",
+  "workflowPayConfirmBody": "దీంతో {amount} ఎస్క్రో నుండి {name}కు విడుదల అవుతుంది మరియు బుకింగ్ పూర్తవుతుంది.",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "ఈ బుకింగ్‌ను సురక్షితం చేయండి",
+  "escrowBookingSubtitle": "{name}ను నిర్ధారించడానికి ఇప్పుడే అడ్వాన్స్ చెల్లించండి. అది ఎస్క్రోలో సురక్షితంగా భద్రపరచబడుతుంది.",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "సర్వీస్ ధర",
+  "escrowBookingFeeRow": "ప్లాట్‌ఫారమ్ ఫీజు",
+  "escrowBookingTotalRow": "ఇప్పుడు చెల్లించాల్సిన మొత్తం",
+  "escrowBookingProtection": "మీ డబ్బును ViHi సురక్షితంగా ఉంచుతుంది మరియు పని పూర్తయిన తర్వాతే {name}కు విడుదల చేస్తుంది.",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "{amount} సురక్షితంగా చెల్లించండి",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "సురక్షిత చెక్అవుట్",
+  "mockCheckoutTestModeBanner": "టెస్ట్ మోడ్ — నిజమైన డబ్బు బదిలీ కాదు",
+  "mockCheckoutAmountCaption": "చెల్లించాల్సిన మొత్తం",
+  "mockCheckoutPayCta": "{amount} చెల్లించండి",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "చెల్లింపును రద్దు చేయండి",
+  "escrowCheckoutCancelled": "చెల్లింపు రద్దు చేయబడింది — మీ బుకింగ్ ఇంకా నిర్ధారించబడలేదు.",
+  "escrowAdvancePaid": "అడ్వాన్స్ చెల్లించబడింది — {name} ఇప్పుడు పని ప్రారంభించవచ్చు.",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "అడ్వాన్స్ చెల్లించండి",
+  "workflowActionPayAdvanceAmount": "అడ్వాన్స్ {amount} చెల్లించండి",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "సమస్యను నివేదించండి",
+  "workflowSnackbarDisputeRaised": "నివేదించబడింది — మా బృందం దాన్ని సమీక్షిస్తుంది.",
+  "workflowDisputeTitle": "సమస్యను నివేదించండి",
+  "workflowDisputeHint": "{name}తో ఏం తప్పు జరిగిందో మాకు చెప్పండి. మేము పరిశీలిస్తున్నప్పుడు మీ చెల్లింపు ఎస్క్రోలో సురక్షితంగా ఉంటుంది.",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "సమస్యను వివరించండి",
+  "workflowDisputeSubmit": "నివేదికను సమర్పించండి",
+  "workflowHeadlineAwaitingAdvance": "నిర్ధారించడానికి చెల్లించండి",
+  "workflowHeadlineDisputeRaised": "సమీక్షలో ఉంది",
+  "workflowBodyAwaitingAdvanceClient": "{name}ను నిర్ధారించి బుకింగ్‌ను ఖరారు చేయడానికి అడ్వాన్స్ చెల్లించండి.",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name}ను నిర్ధారించి బుకింగ్‌ను ఖరారు చేయడానికి {price} చెల్లించండి.",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} అడ్వాన్స్ చెల్లించి బుకింగ్‌ను నిర్ధారించడం కోసం వేచి ఉంది.",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "మా బృందం {name}తో ఈ బుకింగ్‌ను సమీక్షిస్తోంది. పరిష్కారం అయ్యే వరకు మీ చెల్లింపు ఎస్క్రోలో ఉంటుంది.",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "అడ్వాన్స్ పెండింగ్",
+  "escrowChipHeld": "ఎస్క్రోలో ఉంది",
+  "escrowChipReleasing": "విడుదల అవుతోంది",
+  "escrowChipPaidOut": "చెల్లించబడింది",
+  "escrowChipRefunded": "రీఫండ్ చేయబడింది",
+  "escrowChipFailed": "చెల్లింపు విఫలమైంది",
   "untitledGig": "శీర్షిక లేని గిగ్",
   "noDescriptionProvided": "వివరణ ఇవ్వలేదు.",
   "unableToLoadQuote": "క్వోట్ లోడ్ కాలేదు",

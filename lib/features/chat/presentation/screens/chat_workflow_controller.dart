@@ -131,6 +131,19 @@ class ChatWorkflowController {
     gigv1.WorkflowRibbonItem item,
     gigv1.WorkflowAction action,
   ) async {
+    if (action.actionType ==
+        gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE) {
+      await _handlePayAdvanceRoundTrip(
+        workflowInstanceId: item.workflowInstanceId,
+        gigId: item.gigId,
+        quoteId: item.quoteId,
+        expectedVersion: item.version.toInt(),
+        priceMinor: item.price.toInt(),
+        advanceMinor: item.advanceAmount.toInt(),
+        currency: item.currency,
+      );
+      return;
+    }
     final isPriceDecision =
         action.actionType ==
         gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE;
@@ -154,6 +167,19 @@ class ChatWorkflowController {
     gigv1.WorkflowCard card,
     gigv1.WorkflowAction action,
   ) async {
+    if (action.actionType ==
+        gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE) {
+      await _handlePayAdvanceRoundTrip(
+        workflowInstanceId: card.workflowInstanceId,
+        gigId: card.gigId,
+        quoteId: card.quoteId,
+        expectedVersion: card.version.toInt(),
+        priceMinor: card.price.toInt(),
+        advanceMinor: card.advanceAmount.toInt(),
+        currency: card.currency,
+      );
+      return;
+    }
     final isPriceDecision =
         action.actionType ==
         gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ACCEPT_PRICE;
@@ -195,7 +221,7 @@ class ChatWorkflowController {
     var completionOtp = '';
     var proposedPrice = 0;
     var completionProofUrls = const <String>[];
-    var paymentMethod = gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED;
+    var disputeReason = '';
     switch (action.actionType) {
       case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW:
         await _showRatingDialog(gigId);
@@ -223,18 +249,16 @@ class ChatWorkflowController {
         completionOtp = result.completionCode;
         completionProofUrls = result.proofUrls;
         break;
-      case gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION:
-        // The client records how they paid; submitting completes the gig.
-        final method = await showPaymentMethodSheet(
-          context,
-          amountLabel: amountLabel,
-          peerFirstName: _peerFirstName,
-        );
-        if (method == null || !_s.mounted) return;
-        paymentMethod = method;
+      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RAISE_DISPUTE:
+        // Either participant flags a problem; the reason is carried as evidence
+        // for staff resolution. Escrow stays held until staff decides.
+        final reason = await _promptDisputeReason();
+        if (reason == null || reason.trim().isEmpty || !_s.mounted) return;
+        disputeReason = reason.trim();
         break;
+      // ACCEPT_COMPLETION no longer records an online/cash method: completing the
+      // gig releases the held escrow to the pro server-side. It falls through to
+      // the requiresConfirmation pay-confirm below.
       default:
         break;
     }
@@ -253,10 +277,10 @@ class ChatWorkflowController {
       quoteId: quoteId,
       expectedVersion: expectedVersion,
       actionType: action.actionType,
+      reason: disputeReason,
       completionOtp: completionOtp,
       completionProofUrls: completionProofUrls,
       proposedPrice: proposedPrice,
-      paymentMethod: paymentMethod,
     );
     if (!_s.mounted || response == null) return;
 
@@ -284,6 +308,8 @@ class ChatWorkflowController {
         l10n.workflowSnackbarPriceDeclined,
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE =>
         l10n.workflowSnackbarPriceCancelled,
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RAISE_DISPUTE =>
+        l10n.workflowSnackbarDisputeRaised,
       _ =>
         action.label.trim().isEmpty
             ? l10n.workflowSnackbarUpdated
@@ -424,21 +450,28 @@ class ChatWorkflowController {
     required String quoteId,
     required int expectedVersion,
     required gigv1.GigWorkflowActionType actionType,
+    String reason = '',
     String completionOtp = '',
     List<String> completionProofUrls = const [],
     int proposedPrice = 0,
-    gigv1.PaymentMethod paymentMethod =
-        gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED,
+    String idempotencyKey = '',
+    String paymentIntentId = '',
+    String checkoutReturnToken = '',
+    // When false, the caller owns the per-workflow action lock across a
+    // multi-leg flow (e.g. the PAY_ADVANCE create→checkout→confirm round-trip)
+    // and this method must not acquire/release it.
+    bool manageLock = true,
   }) async {
     final workflowId = workflowInstanceId.trim();
     if (workflowId.isEmpty || gigId.trim().isEmpty) {
       return null;
     }
-    if (_isWorkflowActionLocked(workflowId)) {
-      return null;
+    if (manageLock) {
+      if (_isWorkflowActionLocked(workflowId)) {
+        return null;
+      }
+      _setWorkflowActionLocked(workflowId, true);
     }
-
-    _setWorkflowActionLocked(workflowId, true);
     try {
       final result = await ref
           .read(gigRepositoryProvider)
@@ -448,12 +481,14 @@ class ChatWorkflowController {
             quoteId: quoteId.trim().isEmpty ? null : quoteId,
             actionType: actionType,
             expectedVersion: expectedVersion,
-            reason: '',
+            reason: reason,
             reopenGig: false,
             completionOtp: completionOtp,
             completionProofUrls: completionProofUrls,
             proposedPrice: proposedPrice,
-            paymentMethod: paymentMethod,
+            idempotencyKey: idempotencyKey,
+            paymentIntentId: paymentIntentId,
+            checkoutReturnToken: checkoutReturnToken,
           );
       if (!_s.mounted) return null;
 
@@ -494,9 +529,166 @@ class ChatWorkflowController {
       }
       return response;
     } finally {
+      if (manageLock && _s.mounted) {
+        _setWorkflowActionLocked(workflowId, false);
+      }
+    }
+  }
+
+  /// PAY_ADVANCE round-trip (client-only): review the escrow breakdown, then run
+  /// the two-leg flow with the workflow lock held throughout —
+  ///   1. create the advance intent (returns the hosted-checkout handle),
+  ///   2. open the simulated hosted checkout,
+  ///   3. confirm with the returned token (captures the hold).
+  /// The workflow transitions to awaiting_pro_start only when EscrowHeld arrives
+  /// via the server saga — neither leg transitions synchronously.
+  Future<void> _handlePayAdvanceRoundTrip({
+    required String workflowInstanceId,
+    required String gigId,
+    required String quoteId,
+    required int expectedVersion,
+    required int priceMinor,
+    required int advanceMinor,
+    required String currency,
+  }) async {
+    final workflowId = workflowInstanceId.trim();
+    if (workflowId.isEmpty || gigId.trim().isEmpty) {
+      if (_s.mounted) {
+        AppSnackbar.show(context, message: context.l10n.gigContextUnavailable);
+      }
+      return;
+    }
+    if (_isWorkflowActionLocked(workflowId)) return;
+
+    final l10n = context.l10n;
+    final totalMinor = advanceMinor > 0 ? advanceMinor : priceMinor;
+    final feeMinor = (advanceMinor > priceMinor && priceMinor > 0)
+        ? advanceMinor - priceMinor
+        : 0;
+    final serviceLabel = priceMinor > 0
+        ? workflowPriceLabel(priceMinor, currency)
+        : '';
+    final totalLabel = totalMinor > 0
+        ? workflowPriceLabel(totalMinor, currency)
+        : '';
+
+    final proceed = await showEscrowBookingSheet(
+      context,
+      serviceLabel: serviceLabel,
+      feeLabel: feeMinor > 0 ? workflowPriceLabel(feeMinor, currency) : '',
+      totalLabel: totalLabel,
+      peerFirstName: _peerFirstName,
+    );
+    if (proceed != true || !_s.mounted) return;
+
+    _setWorkflowActionLocked(workflowId, true);
+    try {
+      // Leg 1: create the advance intent. Idempotency key is stable per workflow
+      // so a retried create returns the same hosted-checkout handle.
+      final create = await _submitWorkflowActionRequest(
+        workflowInstanceId: workflowId,
+        gigId: gigId,
+        quoteId: quoteId,
+        expectedVersion: expectedVersion,
+        actionType:
+            gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE,
+        idempotencyKey: '$workflowId:pay-advance:create',
+        manageLock: false,
+      );
+      if (create == null || !_s.mounted) return;
+
+      final checkoutHandle = create.checkoutHandle;
+      final paymentIntentId = create.paymentIntentId;
+      final nextVersion = create.snapshot.hasRibbonItem()
+          ? create.snapshot.ribbonItem.version.toInt()
+          : expectedVersion + 1;
+
+      // Leg 2: simulated hosted checkout (no card/UPI fields touch the app).
+      final returnToken = await showMockHostedCheckoutSheet(
+        _s.context,
+        totalLabel: totalLabel,
+        checkoutHandle: checkoutHandle,
+        peerFirstName: _peerFirstName,
+      );
+      if (returnToken == null || returnToken.isEmpty || !_s.mounted) {
+        // Checkout abandoned — the advance stays unpaid; the client can retry.
+        if (_s.mounted) {
+          AppSnackbar.show(_s.context, message: l10n.escrowCheckoutCancelled);
+        }
+        return;
+      }
+
+      // Leg 3: confirm the advance (captures the hold). EscrowHeld ->
+      // awaiting_pro_start arrives via the server saga.
+      final confirm = await _submitWorkflowActionRequest(
+        workflowInstanceId: workflowId,
+        gigId: gigId,
+        quoteId: quoteId,
+        expectedVersion: nextVersion,
+        actionType:
+            gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PAY_ADVANCE,
+        paymentIntentId: paymentIntentId,
+        checkoutReturnToken: returnToken,
+        idempotencyKey: '$workflowId:pay-advance:confirm',
+        manageLock: false,
+      );
+      if (confirm == null || !_s.mounted) return;
+      AppSnackbar.show(
+        _s.context,
+        message: l10n.escrowAdvancePaid(_peerFirstName),
+      );
+    } finally {
       if (_s.mounted) {
         _setWorkflowActionLocked(workflowId, false);
       }
+    }
+  }
+
+  /// Prompts the disputing participant for a short reason (carried as evidence).
+  Future<String?> _promptDisputeReason() async {
+    final l10n = context.l10n;
+    final controller = TextEditingController();
+    try {
+      return await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.workflowDisputeTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.workflowDisputeHint(_peerFirstName),
+                style: Theme.of(dialogContext).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: l10n.workflowDisputeFieldHint,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.notNow),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(l10n.workflowDisputeSubmit),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      controller.dispose();
     }
   }
 

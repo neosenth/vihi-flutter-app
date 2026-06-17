@@ -175,6 +175,11 @@ class WorkflowDetailsDialog extends ConsumerWidget {
                             accent: palette.iconTint,
                             labelColor: palette.headline,
                           ),
+                          if (workflowEscrowChip(l10n, item.paymentStatus) !=
+                              null) ...[
+                            const SizedBox(height: 10),
+                            WorkflowEscrowChip(status: item.paymentStatus),
+                          ],
                           if (body.trim().isNotEmpty) ...[
                             const SizedBox(height: 10),
                             Text(

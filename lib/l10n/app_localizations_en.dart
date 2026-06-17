@@ -4832,8 +4832,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String workflowPayConfirmBody(String amount, String name) {
-    return 'Pay $amount in cash to $name. This completes the gig.';
+    return 'This releases $amount from escrow to $name and completes the booking.';
   }
+
+  @override
+  String get escrowBookingTitle => 'Secure this booking';
+
+  @override
+  String escrowBookingSubtitle(String name) {
+    return 'Pay the advance now to confirm $name. It\'s held safely in escrow.';
+  }
+
+  @override
+  String get escrowBookingServiceRow => 'Service price';
+
+  @override
+  String get escrowBookingFeeRow => 'Platform fee';
+
+  @override
+  String get escrowBookingTotalRow => 'Total to pay now';
+
+  @override
+  String escrowBookingProtection(String name) {
+    return 'Your money is held by ViHi and released to $name only after the work is done.';
+  }
+
+  @override
+  String escrowBookingPayCta(String amount) {
+    return 'Pay $amount securely';
+  }
+
+  @override
+  String get mockCheckoutTitle => 'Secure checkout';
+
+  @override
+  String get mockCheckoutTestModeBanner => 'Test mode — no real money moves';
+
+  @override
+  String get mockCheckoutAmountCaption => 'Amount to pay';
+
+  @override
+  String mockCheckoutPayCta(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get mockCheckoutCancel => 'Cancel payment';
+
+  @override
+  String get escrowCheckoutCancelled =>
+      'Payment cancelled — your booking isn\'t confirmed yet.';
+
+  @override
+  String escrowAdvancePaid(String name) {
+    return 'Advance paid — $name can now start the work.';
+  }
+
+  @override
+  String get workflowActionPayAdvance => 'Pay advance';
+
+  @override
+  String workflowActionPayAdvanceAmount(String amount) {
+    return 'Pay advance $amount';
+  }
+
+  @override
+  String get workflowActionRaiseDispute => 'Report a problem';
+
+  @override
+  String get workflowSnackbarDisputeRaised =>
+      'Reported — our team will review it.';
+
+  @override
+  String get workflowDisputeTitle => 'Report a problem';
+
+  @override
+  String workflowDisputeHint(String name) {
+    return 'Tell us what went wrong with $name. Your payment stays safe in escrow while we look into it.';
+  }
+
+  @override
+  String get workflowDisputeFieldHint => 'Describe the issue';
+
+  @override
+  String get workflowDisputeSubmit => 'Submit report';
+
+  @override
+  String get workflowHeadlineAwaitingAdvance => 'Pay to confirm';
+
+  @override
+  String get workflowHeadlineDisputeRaised => 'Under review';
+
+  @override
+  String workflowBodyAwaitingAdvanceClient(String name) {
+    return 'Pay the advance to confirm $name and lock in the booking.';
+  }
+
+  @override
+  String workflowBodyAwaitingAdvanceClientWithPrice(String name, String price) {
+    return 'Pay $price to confirm $name and lock in the booking.';
+  }
+
+  @override
+  String workflowBodyAwaitingAdvancePro(String name) {
+    return 'Waiting for $name to pay the advance and confirm the booking.';
+  }
+
+  @override
+  String workflowBodyDisputeRaised(String name) {
+    return 'Our team is reviewing this booking with $name. Your payment stays in escrow until it\'s resolved.';
+  }
+
+  @override
+  String get escrowChipPending => 'Advance pending';
+
+  @override
+  String get escrowChipHeld => 'In escrow';
+
+  @override
+  String get escrowChipReleasing => 'Releasing';
+
+  @override
+  String get escrowChipPaidOut => 'Paid out';
+
+  @override
+  String get escrowChipRefunded => 'Refunded';
+
+  @override
+  String get escrowChipFailed => 'Payment failed';
 
   @override
   String get untitledGig => 'Untitled gig';

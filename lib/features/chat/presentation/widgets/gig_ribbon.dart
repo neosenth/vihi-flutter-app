@@ -254,7 +254,13 @@ class _RibbonPage extends StatelessWidget {
                   ],
                 ),
               ),
-              if (gigUrgencyHasPriorityBadge(item.urgency)) ...[
+              if (workflowEscrowChip(l10n, item.paymentStatus) != null) ...[
+                const SizedBox(width: 8),
+                WorkflowEscrowChip(
+                  status: item.paymentStatus,
+                  onColoredSurface: true,
+                ),
+              ] else if (gigUrgencyHasPriorityBadge(item.urgency)) ...[
                 const SizedBox(width: 10),
                 _RibbonUrgencyBadge(urgency: item.urgency),
               ],

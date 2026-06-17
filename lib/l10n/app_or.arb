@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name}ଙ୍କୁ ନଗଦରେ {amount} ଦିଅନ୍ତୁ। ଏହାଦ୍ୱାରା ଗିଗ୍ ସମ୍ପୂର୍ଣ୍ଣ ହେବ।",
+  "workflowPayConfirmBody": "ଏହାଦ୍ୱାରା ଏସ୍କ୍ରୋରୁ {amount} {name}ଙ୍କୁ ମିଳିବ ଏବଂ ବୁକିଂ ସମ୍ପୂର୍ଣ୍ଣ ହେବ।",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "ଏହି ବୁକିଂକୁ ସୁରକ୍ଷିତ କରନ୍ତୁ",
+  "escrowBookingSubtitle": "{name}ଙ୍କୁ ନିଶ୍ଚିତ କରିବାକୁ ବର୍ତ୍ତମାନ ଆଗତୁରା ଦିଅନ୍ତୁ। ଏହା ଏସ୍କ୍ରୋରେ ସୁରକ୍ଷିତ ଭାବରେ ରଖାଯାଏ।",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "ସେବା ମୂଲ୍ୟ",
+  "escrowBookingFeeRow": "ପ୍ଲାଟଫର୍ମ ଶୁଳ୍କ",
+  "escrowBookingTotalRow": "ବର୍ତ୍ତମାନ ଦେୟ ମୋଟ",
+  "escrowBookingProtection": "ଆପଣଙ୍କ ପଇସା ViHi ଦ୍ୱାରା ରଖାଯାଏ ଏବଂ କାମ ସରିବା ପରେ ହିଁ {name}ଙ୍କୁ ଦିଆଯାଏ।",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "{amount} ସୁରକ୍ଷିତ ଭାବରେ ଦିଅନ୍ତୁ",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "ସୁରକ୍ଷିତ ଚେକଆଉଟ୍",
+  "mockCheckoutTestModeBanner": "ଟେଷ୍ଟ ମୋଡ୍ — କୌଣସି ପ୍ରକୃତ ପଇସା ଯିବ ନାହିଁ",
+  "mockCheckoutAmountCaption": "ଦେୟ ରାଶି",
+  "mockCheckoutPayCta": "{amount} ଦିଅନ୍ତୁ",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "ଦେୟ ବାତିଲ୍ କରନ୍ତୁ",
+  "escrowCheckoutCancelled": "ଦେୟ ବାତିଲ୍ ହେଲା — ଆପଣଙ୍କ ବୁକିଂ ଏ ପର୍ଯ୍ୟନ୍ତ ନିଶ୍ଚିତ ହୋଇନାହିଁ।",
+  "escrowAdvancePaid": "ଆଗତୁରା ଦିଆଗଲା — {name} ବର୍ତ୍ତମାନ କାମ ଆରମ୍ଭ କରିପାରିବେ।",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "ଆଗତୁରା ଦିଅନ୍ତୁ",
+  "workflowActionPayAdvanceAmount": "ଆଗତୁରା {amount} ଦିଅନ୍ତୁ",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "ଏକ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
+  "workflowSnackbarDisputeRaised": "ରିପୋର୍ଟ ହେଲା — ଆମ ଦଳ ଏହାକୁ ସମୀକ୍ଷା କରିବ।",
+  "workflowDisputeTitle": "ଏକ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
+  "workflowDisputeHint": "{name}ଙ୍କ ସହିତ କଣ ଭୁଲ ହେଲା ଆମକୁ କୁହନ୍ତୁ। ଆମେ ଏହାକୁ ଦେଖିବା ସମୟରେ ଆପଣଙ୍କ ଦେୟ ଏସ୍କ୍ରୋରେ ସୁରକ୍ଷିତ ରହିବ।",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "ସମସ୍ୟାଟି ବର୍ଣ୍ଣନା କରନ୍ତୁ",
+  "workflowDisputeSubmit": "ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ",
+  "workflowHeadlineAwaitingAdvance": "ନିଶ୍ଚିତ କରିବାକୁ ଦିଅନ୍ତୁ",
+  "workflowHeadlineDisputeRaised": "ସମୀକ୍ଷା ଅଧୀନରେ",
+  "workflowBodyAwaitingAdvanceClient": "{name}ଙ୍କୁ ନିଶ୍ଚିତ କରିବାକୁ ଏବଂ ବୁକିଂ ଲକ୍ କରିବାକୁ ଆଗତୁରା ଦିଅନ୍ତୁ।",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name}ଙ୍କୁ ନିଶ୍ଚିତ କରିବାକୁ ଏବଂ ବୁକିଂ ଲକ୍ କରିବାକୁ {price} ଦିଅନ୍ତୁ।",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} ଆଗତୁରା ଦେଇ ବୁକିଂ ନିଶ୍ଚିତ କରିବାକୁ ଅପେକ୍ଷା କରୁଛି।",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "ଆମ ଦଳ {name}ଙ୍କ ସହିତ ଏହି ବୁକିଂକୁ ସମୀକ୍ଷା କରୁଛି। ଏହା ସମାଧାନ ନ ହେବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ଦେୟ ଏସ୍କ୍ରୋରେ ରହିବ।",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "ଆଗତୁରା ବାକି",
+  "escrowChipHeld": "ଏସ୍କ୍ରୋରେ",
+  "escrowChipReleasing": "ଦେଉଛି",
+  "escrowChipPaidOut": "ଦିଆଗଲା",
+  "escrowChipRefunded": "ଫେରସ୍ତ ହେଲା",
+  "escrowChipFailed": "ଦେୟ ବିଫଳ ହେଲା",
   "untitledGig": "ଶୀର୍ଷକହୀନ ଗିଗ୍",
   "noDescriptionProvided": "କୌଣସି ବିବରଣୀ ଦିଆଯାଇନାହିଁ।",
   "unableToLoadQuote": "କ୍ୱୋଟ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",

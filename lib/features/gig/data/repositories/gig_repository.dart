@@ -446,6 +446,10 @@ class GigRepository {
     int proposedPrice = 0,
     gigv1.PaymentMethod paymentMethod =
         gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED,
+    String idempotencyKey = '',
+    String paymentIntentId = '',
+    int advanceAmount = 0,
+    String checkoutReturnToken = '',
   }) async {
     try {
       final response = await _client.executeWorkflowAction(
@@ -461,6 +465,10 @@ class GigRepository {
           completionProofUrls: completionProofUrls,
           proposedPrice: Int64(proposedPrice),
           paymentMethod: paymentMethod,
+          idempotencyKey: idempotencyKey,
+          paymentIntentId: paymentIntentId,
+          advanceAmount: Int64(advanceAmount),
+          checkoutReturnToken: checkoutReturnToken,
         ),
       );
       return GigResult.success(response);

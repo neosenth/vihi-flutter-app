@@ -8679,8 +8679,212 @@ abstract class AppLocalizations {
   /// No description provided for @workflowPayConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Pay {amount} in cash to {name}. This completes the gig.'**
+  /// **'This releases {amount} from escrow to {name} and completes the booking.'**
   String workflowPayConfirmBody(String amount, String name);
+
+  /// No description provided for @escrowBookingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure this booking'**
+  String get escrowBookingTitle;
+
+  /// No description provided for @escrowBookingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the advance now to confirm {name}. It\'s held safely in escrow.'**
+  String escrowBookingSubtitle(String name);
+
+  /// No description provided for @escrowBookingServiceRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Service price'**
+  String get escrowBookingServiceRow;
+
+  /// No description provided for @escrowBookingFeeRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform fee'**
+  String get escrowBookingFeeRow;
+
+  /// No description provided for @escrowBookingTotalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay now'**
+  String get escrowBookingTotalRow;
+
+  /// No description provided for @escrowBookingProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money is held by ViHi and released to {name} only after the work is done.'**
+  String escrowBookingProtection(String name);
+
+  /// No description provided for @escrowBookingPayCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} securely'**
+  String escrowBookingPayCta(String amount);
+
+  /// No description provided for @mockCheckoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure checkout'**
+  String get mockCheckoutTitle;
+
+  /// No description provided for @mockCheckoutTestModeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode — no real money moves'**
+  String get mockCheckoutTestModeBanner;
+
+  /// No description provided for @mockCheckoutAmountCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to pay'**
+  String get mockCheckoutAmountCaption;
+
+  /// No description provided for @mockCheckoutPayCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String mockCheckoutPayCta(String amount);
+
+  /// No description provided for @mockCheckoutCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel payment'**
+  String get mockCheckoutCancel;
+
+  /// No description provided for @escrowCheckoutCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled — your booking isn\'t confirmed yet.'**
+  String get escrowCheckoutCancelled;
+
+  /// No description provided for @escrowAdvancePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance paid — {name} can now start the work.'**
+  String escrowAdvancePaid(String name);
+
+  /// No description provided for @workflowActionPayAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay advance'**
+  String get workflowActionPayAdvance;
+
+  /// No description provided for @workflowActionPayAdvanceAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay advance {amount}'**
+  String workflowActionPayAdvanceAmount(String amount);
+
+  /// No description provided for @workflowActionRaiseDispute.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get workflowActionRaiseDispute;
+
+  /// No description provided for @workflowSnackbarDisputeRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported — our team will review it.'**
+  String get workflowSnackbarDisputeRaised;
+
+  /// No description provided for @workflowDisputeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get workflowDisputeTitle;
+
+  /// No description provided for @workflowDisputeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what went wrong with {name}. Your payment stays safe in escrow while we look into it.'**
+  String workflowDisputeHint(String name);
+
+  /// No description provided for @workflowDisputeFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the issue'**
+  String get workflowDisputeFieldHint;
+
+  /// No description provided for @workflowDisputeSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get workflowDisputeSubmit;
+
+  /// No description provided for @workflowHeadlineAwaitingAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay to confirm'**
+  String get workflowHeadlineAwaitingAdvance;
+
+  /// No description provided for @workflowHeadlineDisputeRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get workflowHeadlineDisputeRaised;
+
+  /// No description provided for @workflowBodyAwaitingAdvanceClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the advance to confirm {name} and lock in the booking.'**
+  String workflowBodyAwaitingAdvanceClient(String name);
+
+  /// No description provided for @workflowBodyAwaitingAdvanceClientWithPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price} to confirm {name} and lock in the booking.'**
+  String workflowBodyAwaitingAdvanceClientWithPrice(String name, String price);
+
+  /// No description provided for @workflowBodyAwaitingAdvancePro.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to pay the advance and confirm the booking.'**
+  String workflowBodyAwaitingAdvancePro(String name);
+
+  /// No description provided for @workflowBodyDisputeRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team is reviewing this booking with {name}. Your payment stays in escrow until it\'s resolved.'**
+  String workflowBodyDisputeRaised(String name);
+
+  /// No description provided for @escrowChipPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance pending'**
+  String get escrowChipPending;
+
+  /// No description provided for @escrowChipHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'In escrow'**
+  String get escrowChipHeld;
+
+  /// No description provided for @escrowChipReleasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Releasing'**
+  String get escrowChipReleasing;
+
+  /// No description provided for @escrowChipPaidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get escrowChipPaidOut;
+
+  /// No description provided for @escrowChipRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get escrowChipRefunded;
+
+  /// No description provided for @escrowChipFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get escrowChipFailed;
 
   /// No description provided for @untitledGig.
   ///

@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name} यांना रोखीने {amount} द्या. यामुळे गिग पूर्ण होईल.",
+  "workflowPayConfirmBody": "यामुळे {amount} सुरक्षित-राखणीतून {name} यांना दिले जाते आणि बुकिंग पूर्ण होते.",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "ही बुकिंग सुरक्षित करा",
+  "escrowBookingSubtitle": "{name} यांची पुष्टी करण्यासाठी आता ॲडव्हान्स भरा. ते सुरक्षित-राखणीत (एस्क्रो) जपून ठेवले जाते.",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "सेवेची किंमत",
+  "escrowBookingFeeRow": "प्लॅटफॉर्म शुल्क",
+  "escrowBookingTotalRow": "आता भरायची एकूण रक्कम",
+  "escrowBookingProtection": "तुमचे पैसे ViHi कडे सुरक्षितपणे राखून ठेवले जातात आणि काम पूर्ण झाल्यावरच {name} यांना दिले जातात.",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "{amount} सुरक्षितपणे भरा",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "सुरक्षित चेकआउट",
+  "mockCheckoutTestModeBanner": "चाचणी मोड — खरे पैसे जात नाहीत",
+  "mockCheckoutAmountCaption": "भरायची रक्कम",
+  "mockCheckoutPayCta": "{amount} भरा",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "पेमेंट रद्द करा",
+  "escrowCheckoutCancelled": "पेमेंट रद्द केले — तुमची बुकिंग अद्याप पुष्टी झालेली नाही.",
+  "escrowAdvancePaid": "ॲडव्हान्स भरला — {name} आता काम सुरू करू शकतात.",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "ॲडव्हान्स भरा",
+  "workflowActionPayAdvanceAmount": "{amount} ॲडव्हान्स भरा",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "समस्येची तक्रार करा",
+  "workflowSnackbarDisputeRaised": "तक्रार नोंदवली — आमची टीम तिचे पुनरावलोकन करेल.",
+  "workflowDisputeTitle": "समस्येची तक्रार करा",
+  "workflowDisputeHint": "{name} यांच्याबाबत काय चुकले ते आम्हाला सांगा. आम्ही याकडे लक्ष देत असताना तुमचे पेमेंट सुरक्षित-राखणीत (एस्क्रो) सुरक्षित राहते.",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "समस्येचे वर्णन करा",
+  "workflowDisputeSubmit": "तक्रार सबमिट करा",
+  "workflowHeadlineAwaitingAdvance": "पुष्टी करण्यासाठी भरा",
+  "workflowHeadlineDisputeRaised": "पुनरावलोकनाधीन",
+  "workflowBodyAwaitingAdvanceClient": "{name} यांची पुष्टी करण्यासाठी आणि बुकिंग निश्चित करण्यासाठी ॲडव्हान्स भरा.",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name} यांची पुष्टी करण्यासाठी आणि बुकिंग निश्चित करण्यासाठी {price} भरा.",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} यांनी ॲडव्हान्स भरून बुकिंगची पुष्टी करण्याची वाट पाहत आहोत.",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "आमची टीम {name} यांच्यासह या बुकिंगचे पुनरावलोकन करत आहे. प्रकरण निकाली होईपर्यंत तुमचे पेमेंट सुरक्षित-राखणीत (एस्क्रो) राहते.",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "ॲडव्हान्स प्रलंबित",
+  "escrowChipHeld": "सुरक्षित-राखणीत",
+  "escrowChipReleasing": "देत आहे",
+  "escrowChipPaidOut": "देय दिले",
+  "escrowChipRefunded": "परतावा दिला",
+  "escrowChipFailed": "पेमेंट अयशस्वी",
   "untitledGig": "शीर्षक नसलेले गिग",
   "noDescriptionProvided": "वर्णन दिलेले नाही.",
   "unableToLoadQuote": "क्वोट लोड करता आले नाही",

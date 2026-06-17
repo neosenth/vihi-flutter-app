@@ -2321,7 +2321,7 @@
       }
     }
   },
-  "workflowPayConfirmBody": "{name} ಅವರಿಗೆ ನಗದು {amount} ನೀಡಿ. ಇದರಿಂದ ಗಿಗ್ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.",
+  "workflowPayConfirmBody": "ಇದರಿಂದ ಎಸ್ಕ್ರೋದಿಂದ {amount} ಮೊತ್ತವನ್ನು {name} ಅವರಿಗೆ ಬಿಡುಗಡೆ ಮಾಡಲಾಗುತ್ತದೆ ಮತ್ತು ಬುಕ್ಕಿಂಗ್ ಪೂರ್ಣಗೊಳ್ಳುತ್ತದೆ.",
   "@workflowPayConfirmBody": {
     "placeholders": {
       "amount": {
@@ -2332,6 +2332,120 @@
       }
     }
   },
+  "escrowBookingTitle": "ಈ ಬುಕ್ಕಿಂಗ್ ಅನ್ನು ಸುರಕ್ಷಿತಗೊಳಿಸಿ",
+  "escrowBookingSubtitle": "{name} ಅವರನ್ನು ದೃಢೀಕರಿಸಲು ಈಗ ಮುಂಗಡ ಪಾವತಿಸಿ. ಅದನ್ನು ಎಸ್ಕ್ರೋದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಲಾಗುತ್ತದೆ.",
+  "@escrowBookingSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingServiceRow": "ಸೇವೆಯ ಬೆಲೆ",
+  "escrowBookingFeeRow": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಶುಲ್ಕ",
+  "escrowBookingTotalRow": "ಈಗ ಪಾವತಿಸಬೇಕಾದ ಒಟ್ಟು",
+  "escrowBookingProtection": "ನಿಮ್ಮ ಹಣವನ್ನು ViHi ಇರಿಸಿಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಕೆಲಸ ಮುಗಿದ ನಂತರವೇ {name} ಅವರಿಗೆ ಬಿಡುಗಡೆ ಮಾಡಲಾಗುತ್ತದೆ.",
+  "@escrowBookingProtection": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowBookingPayCta": "{amount} ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ",
+  "@escrowBookingPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutTitle": "ಸುರಕ್ಷಿತ ಚೆಕ್‌ಔಟ್",
+  "mockCheckoutTestModeBanner": "ಟೆಸ್ಟ್ ಮೋಡ್ — ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ",
+  "mockCheckoutAmountCaption": "ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
+  "mockCheckoutPayCta": "{amount} ಪಾವತಿಸಿ",
+  "@mockCheckoutPayCta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mockCheckoutCancel": "ಪಾವತಿ ರದ್ದುಮಾಡಿ",
+  "escrowCheckoutCancelled": "ಪಾವತಿ ರದ್ದಾಗಿದೆ — ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ.",
+  "escrowAdvancePaid": "ಮುಂಗಡ ಪಾವತಿಸಲಾಗಿದೆ — {name} ಈಗ ಕೆಲಸ ಪ್ರಾರಂಭಿಸಬಹುದು.",
+  "@escrowAdvancePaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionPayAdvance": "ಮುಂಗಡ ಪಾವತಿಸಿ",
+  "workflowActionPayAdvanceAmount": "ಮುಂಗಡ {amount} ಪಾವತಿಸಿ",
+  "@workflowActionPayAdvanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowActionRaiseDispute": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
+  "workflowSnackbarDisputeRaised": "ವರದಿ ಮಾಡಲಾಗಿದೆ — ನಮ್ಮ ತಂಡ ಇದನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತದೆ.",
+  "workflowDisputeTitle": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
+  "workflowDisputeHint": "{name} ಅವರೊಂದಿಗೆ ಏನು ತಪ್ಪಾಯಿತು ಎಂದು ನಮಗೆ ತಿಳಿಸಿ. ನಾವು ಪರಿಶೀಲಿಸುವವರೆಗೆ ನಿಮ್ಮ ಪಾವತಿ ಎಸ್ಕ್ರೋದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
+  "@workflowDisputeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowDisputeFieldHint": "ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ",
+  "workflowDisputeSubmit": "ವರದಿ ಸಲ್ಲಿಸಿ",
+  "workflowHeadlineAwaitingAdvance": "ದೃಢೀಕರಿಸಲು ಪಾವತಿಸಿ",
+  "workflowHeadlineDisputeRaised": "ರಿವ್ಯೂದಲ್ಲಿದೆ",
+  "workflowBodyAwaitingAdvanceClient": "{name} ಅವರನ್ನು ದೃಢೀಕರಿಸಿ ಬುಕ್ಕಿಂಗ್ ಖಚಿತಪಡಿಸಲು ಮುಂಗಡ ಪಾವತಿಸಿ.",
+  "@workflowBodyAwaitingAdvanceClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvanceClientWithPrice": "{name} ಅವರನ್ನು ದೃಢೀಕರಿಸಿ ಬುಕ್ಕಿಂಗ್ ಖಚಿತಪಡಿಸಲು {price} ಪಾವತಿಸಿ.",
+  "@workflowBodyAwaitingAdvanceClientWithPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyAwaitingAdvancePro": "{name} ಮುಂಗಡ ಪಾವತಿಸಿ ಬುಕ್ಕಿಂಗ್ ದೃಢೀಕರಿಸಲು ಕಾಯಲಾಗುತ್ತಿದೆ.",
+  "@workflowBodyAwaitingAdvancePro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowBodyDisputeRaised": "ನಮ್ಮ ತಂಡವು {name} ಅವರೊಂದಿಗಿನ ಈ ಬುಕ್ಕಿಂಗ್ ಅನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತಿದೆ. ಇದು ಬಗೆಹರಿಯುವವರೆಗೆ ನಿಮ್ಮ ಪಾವತಿ ಎಸ್ಕ್ರೋದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.",
+  "@workflowBodyDisputeRaised": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowChipPending": "ಮುಂಗಡ ಬಾಕಿ ಇದೆ",
+  "escrowChipHeld": "ಎಸ್ಕ್ರೋದಲ್ಲಿದೆ",
+  "escrowChipReleasing": "ಬಿಡುಗಡೆಯಾಗುತ್ತಿದೆ",
+  "escrowChipPaidOut": "ಪಾವತಿಸಲಾಗಿದೆ",
+  "escrowChipRefunded": "ಮರುಪಾವತಿಸಲಾಗಿದೆ",
+  "escrowChipFailed": "ಪಾವತಿ ವಿಫಲವಾಗಿದೆ",
   "untitledGig": "ಶೀರ್ಷಿಕೆ ಇಲ್ಲದ ಗಿಗ್",
   "noDescriptionProvided": "ಯಾವುದೇ ವಿವರಣೆ ನೀಡಿಲ್ಲ.",
   "unableToLoadQuote": "ಕ್ವೋಟ್ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ",
