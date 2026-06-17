@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "ଫଟୋ ଯୋଡ଼ନ୍ତୁ",
-  "workflowProofUploadFailed": "ଫଟୋ ଅପଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ସେଗୁଡ଼ିକ ହଟାଇ ଫଟୋ ବିନା ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ।"
+  "workflowProofUploadFailed": "ଫଟୋ ଅପଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ସେଗୁଡ଼ିକ ହଟାଇ ଫଟୋ ବିନା ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ।",
+  "eventCategoryLabel": "ବର୍ଗ",
+  "eventCategoryMakeup": "ମେକଅପ୍",
+  "eventCategoryDecor": "ସଜ୍ଜା",
+  "eventCategoryRequired": "ଆପଣଙ୍କ ଇଭେଣ୍ଟ ପାଇଁ ଗୋଟିଏ ବର୍ଗ ବାଛନ୍ତୁ।",
+  "eventTypeLabel": "ଇଭେଣ୍ଟ ପ୍ରକାର",
+  "eventTypeHint": "ଯେମିତି ବିବାହ, ଜନ୍ମଦିନ, ସ୍ୱାଗତ ସମାରୋହ",
+  "eventDateLabel": "ଇଭେଣ୍ଟ ତାରିଖ",
+  "eventDateHint": "ଗୋଟିଏ ତାରିଖ ବାଛନ୍ତୁ",
+  "eventDateRequired": "ଆପଣଙ୍କ ଇଭେଣ୍ଟର ତାରିଖ ବାଛନ୍ତୁ।",
+  "budgetRangeLabel": "ବଜେଟ୍ ସୀମା",
+  "budgetMinHint": "ସର୍ବନିମ୍ନ",
+  "budgetMaxHint": "ସର୍ବାଧିକ",
+  "budgetMinInvalid": "0 ଠାରୁ ଅଧିକ ଗୋଟିଏ ବୈଧ ସର୍ବନିମ୍ନ ବଜେଟ୍ ଦିଅନ୍ତୁ।",
+  "budgetMaxInvalid": "ସର୍ବାଧିକ ବଜେଟ୍ ସର୍ବନିମ୍ନ ଠାରୁ ସମାନ କିମ୍ବା ଅଧିକ ହେବା ଆବଶ୍ୟକ।",
+  "categoryMakeup": "ମେକଅପ୍",
+  "categoryDecor": "ସଜ୍ଜା",
+  "becomeProviderTitle": "ପ୍ରଦାନକାରୀ ହୁଅନ୍ତୁ",
+  "becomeProviderSubtitle": "ଇଭେଣ୍ଟ ବୁକିଂ ଗ୍ରହଣ କରିବା ଆରମ୍ଭ କରିବାକୁ ଆପଣଙ୍କ ପ୍ରଦାନକାରୀ ପ୍ରୋଫାଇଲ୍ ସେଟ୍ କରନ୍ତୁ। ଆପଣ ପରେ ସବୁକିଛି ସମ୍ପାଦନ କରିପାରିବେ।",
+  "becomeProviderCategoriesLabel": "ଆପଣ କଣ ଅଫର୍ କରନ୍ତି?",
+  "becomeProviderHeadlineLabel": "ଆପଣଙ୍କ ହେଡଲାଇନ୍",
+  "becomeProviderHeadlineHint": "ଯେମିତି ବ୍ରାଇଡାଲ୍ ମେକଅପ୍ ଆର୍ଟିଷ୍ଟ · 8 ବର୍ଷ",
+  "becomeProviderServiceAreaNote": "ଆପଣ {city}ରେ ବୁକିଂ ଗ୍ରହଣ କରିବେ।",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "ଆପଣଙ୍କ ViHi ଯାଞ୍ଚ ଆଗକୁ ବହନ ହୁଏ — କୌଣସି ଅତିରିକ୍ତ କାଗଜପତ୍ର ନାହିଁ।",
+  "becomeProviderCta": "ଲାଇଭ୍ ଯାଆନ୍ତୁ",
+  "becomeProviderError": "ଆପଣଙ୍କ ପ୍ରଦାନକାରୀ ପ୍ରୋଫାଇଲ୍ ସେଟ୍ କରାଯାଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "becomeProviderSuccess": "ଆପଣ ଲାଇଭ୍ ଅଛନ୍ତି! କ୍ଲାଏଣ୍ଟମାନେ ବର୍ତ୍ତମାନ ଆପଣଙ୍କୁ ଖୋଜି ବୁକ୍ କରିପାରିବେ।",
+  "modeSwitchSectionTitle": "ଭାବରେ କାମ କରୁଛନ୍ତି",
+  "modeSwitchSubtitle": "ସେବା ବୁକ୍ କରିବା ଓ ସେବା ପ୍ରଦାନ କରିବା ମଧ୍ୟରେ ସ୍ୱିଚ୍ କରନ୍ତୁ।",
+  "modeClient": "କ୍ଲାଏଣ୍ଟ",
+  "modeProvider": "ପ୍ରଦାନକାରୀ",
+  "modeSwitchToClient": "କ୍ଲାଏଣ୍ଟ ଭ୍ୟୁ",
+  "providerStatusLive": "ଲାଇଭ୍",
+  "providerStatusOnboarding": "ସେଟ୍ ହେଉଛି",
+  "providerDashboardTitle": "ଡ୍ୟାସବୋର୍ଡ",
+  "providerDashboardGreeting": "ନମସ୍କାର {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "ପୁଣି ସ୍ୱାଗତ 👋",
+  "providerDashboardCompletedBookings": "ସମ୍ପୂର୍ଣ୍ଣ ବୁକିଂ",
+  "providerDashboardCategories": "ସେବା ବର୍ଗ",
+  "providerDashboardYourWork": "ଆପଣଙ୍କ କାମ",
+  "providerDashboardBrowseRequests": "ଖୋଲା ଅନୁରୋଧ",
+  "providerDashboardBrowseRequestsHint": "କ୍ୱୋଟ୍ କରିବାକୁ ନୂଆ ଇଭେଣ୍ଟ ଖୋଜନ୍ତୁ",
+  "providerDashboardMyQuotes": "ମୋର କ୍ୱୋଟ୍",
+  "providerDashboardMyQuotesHint": "ଆପଣ ପଠାଇଥିବା କ୍ୱୋଟ୍",
+  "providerDashboardMyJobs": "ମୋର କାମ",
+  "providerDashboardMyJobsHint": "ସକ୍ରିୟ ଓ ସମ୍ପୂର୍ଣ୍ଣ ବୁକିଂ",
+  "providerDashboardEditProfile": "ମୋର ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ",
+  "providerDashboardEditProfileHint": "ହେଡଲାଇନ୍, ଫଟୋ ଓ ବିବରଣୀ",
+  "providerDashboardMyStorefront": "ମୋର ଷ୍ଟୋରଫ୍ରଣ୍ଟ",
+  "providerDashboardMyStorefrontHint": "ଆପଣଙ୍କ ସାର୍ବଜନୀନ ପୃଷ୍ଠାର ପୂର୍ବାବଲୋକନ ଓ ସେୟାର୍ କରନ୍ତୁ",
+  "storefrontLoadError": "ଏହି ଷ୍ଟୋରଫ୍ରଣ୍ଟ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "storefrontNotProvider": "ଏହି ଉପଭୋକ୍ତା ଏ ପର୍ଯ୍ୟନ୍ତ ସେବା ଅଫର୍ କରୁନାହାନ୍ତି।",
+  "storefrontReviewCount": "{count, plural, =1{1 ସମୀକ୍ଷା} other{{count} ସମୀକ୍ଷା}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "ପୋର୍ଟଫୋଲିଓ",
+  "storefrontBookCta": "ଏହି ପ୍ରଦାନକାରୀଙ୍କୁ ବୁକ୍ କରନ୍ତୁ",
+  "categoryBrowseTitle": "ପ୍ରଦାନକାରୀ ବ୍ରାଉଜ୍ କରନ୍ତୁ",
+  "categoryBrowseSubtitle": "ଆପଣଙ୍କ ଉତ୍ସବ ପାଇଁ ବିଶ୍ୱସ୍ତ ପ୍ରଦାନକାରୀ ଖୋଜନ୍ତୁ।",
+  "clientAccountTitle": "ଖାତା",
+  "clientAccountSubtitle": "ଆପଣଙ୍କ ବୁକିଂ ଓ ସେଭ୍ କରାଯାଇଥିବା ପ୍ରଦାନକାରୀ",
+  "clientAccountBookings": "ମୋର ବୁକିଂ",
+  "clientAccountSavedProviders": "ସେଭ୍ କରାଯାଇଥିବା ପ୍ରଦାନକାରୀ",
+  "clientAccountMyReviews": "ମୁଁ ଦେଇଥିବା ସମୀକ୍ଷା",
+  "clientAccountEditProfile": "ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ",
+  "clientAccountMyStorefront": "ମୋର ଷ୍ଟୋରଫ୍ରଣ୍ଟ",
+  "savedProvidersError": "ସେଭ୍ କରାଯାଇଥିବା ପ୍ରଦାନକାରୀ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "savedProvidersEmpty": "ଆପଣ ଏ ପର୍ଯ୍ୟନ୍ତ କୌଣସି ପ୍ରଦାନକାରୀ ସେଭ୍ କରିନାହାନ୍ତି। ଗୋଟିଏ ଷ୍ଟୋରଫ୍ରଣ୍ଟରେ ହୃଦୟ ଚିହ୍ନ ଟ୍ୟାପ୍ କରି ଏଠାରେ ସେଭ୍ କରନ୍ତୁ।",
+  "workflowActionCancelPrice": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ କରନ୍ତୁ",
+  "workflowSnackbarPriceCancelled": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ ହେଲା",
+  "workflowPriceEventProposedTitle": "ନୂଆ ମୂଲ୍ୟ ପ୍ରସ୍ତାବିତ",
+  "workflowPriceEventAcceptedTitle": "ମୂଲ୍ୟ ଅଦ୍ୟତନ ହେଲା",
+  "workflowPriceEventDeclinedTitle": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ପ୍ରତ୍ୟାଖ୍ୟାନ ହେଲା",
+  "workflowPriceEventCancelledTitle": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ ହେଲା",
+  "workflowPriceEventProposedBody": "{name} ଏହି ଗିଗ୍ ପାଇଁ {price} ପ୍ରସ୍ତାବ ଦେଲେ।",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} ଏହି ଗିଗ୍ ପାଇଁ ନୂଆ ମୂଲ୍ୟ ପ୍ରସ୍ତାବ ଦେଲେ।",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "ସମ୍ମତ ମୂଲ୍ୟ ବର୍ତ୍ତମାନ {price}।",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "ନୂଆ ମୂଲ୍ୟ ଗ୍ରହଣ କରାଗଲା।",
+  "workflowPriceEventDeclinedBody": "ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ସେମିତି ରହିଲା।",
+  "workflowPriceEventCancelledBody": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ ହେଲା — ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ସେମିତି ରହିଲା।",
+  "workflowFinishCodeHint": "{name}ଙ୍କ ଚାଟ୍ ରେ ଦେଖାଯାଇଥିବା ସମ୍ପୂର୍ଣ୍ଣତା କୋଡ୍ ମାଗନ୍ତୁ, ତାପରେ ସମାପ୍ତ କରିବାକୁ ଏହାକୁ ଦିଅନ୍ତୁ।",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "ବହୁତ ଭୁଲ କୋଡ୍। ଟିକିଏ ଅପେକ୍ଷା କରନ୍ତୁ, ତାପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "workflowFinishCodeError": "ସେହି କୋଡ୍ ମେଳ ଖାଉନାହିଁ। {name}ଙ୍କ ସହ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "ପେମେଣ୍ଟ ରେକର୍ଡ କରନ୍ତୁ",
+  "workflowPaySheetTitleAmount": "{amount} ଦିଅନ୍ତୁ",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "ଆପଣ {name}ଙ୍କୁ କିପରି ପେମେଣ୍ଟ କଲେ? ଏହା ଗିଗ୍ ସମ୍ପୂର୍ଣ୍ଣ କରେ।",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ଅନଲାଇନ୍ ମାଧ୍ୟମରେ ଦିଅନ୍ତୁ",
+  "workflowPayOnlineHint": "UPI, କାର୍ଡ, କିମ୍ବା ୱାଲେଟ୍ ଦ୍ୱାରା ଦିଆଗଲା",
+  "workflowPayCash": "ନଗଦ ଦିଅନ୍ତୁ",
+  "workflowPayCashHint": "ବ୍ୟକ୍ତିଗତ ଭାବେ ନଗଦରେ ଦିଆଗଲା"
 }

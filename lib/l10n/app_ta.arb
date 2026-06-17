@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "புகைப்படங்களைச் சேர்",
-  "workflowProofUploadFailed": "புகைப்படங்களை பதிவேற்ற முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது அவற்றை நீக்கி புகைப்படங்கள் இன்றி முடியுங்கள்."
+  "workflowProofUploadFailed": "புகைப்படங்களை பதிவேற்ற முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது அவற்றை நீக்கி புகைப்படங்கள் இன்றி முடியுங்கள்.",
+  "eventCategoryLabel": "வகை",
+  "eventCategoryMakeup": "மேக்கப்",
+  "eventCategoryDecor": "டெகர்",
+  "eventCategoryRequired": "உங்கள் நிகழ்விற்கு ஒரு வகையைத் தேர்ந்தெடுக்கவும்.",
+  "eventTypeLabel": "நிகழ்வு வகை",
+  "eventTypeHint": "எ.கா. திருமணம், பிறந்தநாள், வரவேற்பு",
+  "eventDateLabel": "நிகழ்வுத் தேதி",
+  "eventDateHint": "ஒரு தேதியைத் தேர்ந்தெடுக்கவும்",
+  "eventDateRequired": "உங்கள் நிகழ்வின் தேதியைத் தேர்ந்தெடுக்கவும்.",
+  "budgetRangeLabel": "பட்ஜெட் வரம்பு",
+  "budgetMinHint": "குறைந்தபட்சம்",
+  "budgetMaxHint": "அதிகபட்சம்",
+  "budgetMinInvalid": "0-ஐ விட அதிகமான சரியான குறைந்தபட்ச பட்ஜெட்டை உள்ளிடவும்.",
+  "budgetMaxInvalid": "அதிகபட்ச பட்ஜெட் குறைந்தபட்சத்திற்கு சமமாகவோ அதிகமாகவோ இருக்க வேண்டும்.",
+  "categoryMakeup": "மேக்கப்",
+  "categoryDecor": "டெகர்",
+  "becomeProviderTitle": "வழங்குநராகுங்கள்",
+  "becomeProviderSubtitle": "நிகழ்வு புக்கிங்குகளைப் பெறத் தொடங்க உங்கள் வழங்குநர் profile-ஐ அமைக்கவும். பிறகு எல்லாவற்றையும் திருத்தலாம்.",
+  "becomeProviderCategoriesLabel": "நீங்கள் என்ன வழங்குகிறீர்கள்?",
+  "becomeProviderHeadlineLabel": "உங்கள் தலைப்பு",
+  "becomeProviderHeadlineHint": "எ.கா. பிரைடல் மேக்கப் ஆர்ட்டிஸ்ட் · 8 ஆண்டுகள்",
+  "becomeProviderServiceAreaNote": "{city}-இல் நீங்கள் புக்கிங்குகளைப் பெறுவீர்கள்.",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "உங்கள் ViHi சரிபார்ப்பு தொடர்ந்து செல்லும் — கூடுதல் ஆவணம் தேவையில்லை.",
+  "becomeProviderCta": "லைவ் ஆகுங்கள்",
+  "becomeProviderError": "உங்கள் வழங்குநர் profile-ஐ அமைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "becomeProviderSuccess": "நீங்கள் இப்போது லைவ்! கிளையண்டுகள் இப்போது உங்களைக் கண்டுபிடித்து புக் செய்யலாம்.",
+  "modeSwitchSectionTitle": "இவராக வேலை செய்கிறீர்கள்",
+  "modeSwitchSubtitle": "சேவைகளைப் புக் செய்வதற்கும் அவற்றை வழங்குவதற்கும் இடையே மாறவும்.",
+  "modeClient": "கிளையண்ட்",
+  "modeProvider": "வழங்குநர்",
+  "modeSwitchToClient": "கிளையண்ட் காட்சி",
+  "providerStatusLive": "லைவ்",
+  "providerStatusOnboarding": "அமைக்கிறது",
+  "providerDashboardTitle": "டாஷ்போர்டு",
+  "providerDashboardGreeting": "வணக்கம் {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "மீண்டும் வரவேற்கிறோம் 👋",
+  "providerDashboardCompletedBookings": "முடிந்த புக்கிங்குகள்",
+  "providerDashboardCategories": "சேவை வகைகள்",
+  "providerDashboardYourWork": "உங்கள் வேலை",
+  "providerDashboardBrowseRequests": "திறந்த கோரிக்கைகள்",
+  "providerDashboardBrowseRequestsHint": "குவோட் அனுப்ப புதிய நிகழ்வுகளைக் கண்டறியுங்கள்",
+  "providerDashboardMyQuotes": "எனது குவோட்கள்",
+  "providerDashboardMyQuotesHint": "நீங்கள் அனுப்பிய குவோட்கள்",
+  "providerDashboardMyJobs": "எனது வேலைகள்",
+  "providerDashboardMyJobsHint": "செயலில் உள்ள மற்றும் முடிந்த புக்கிங்குகள்",
+  "providerDashboardEditProfile": "எனது profile-ஐ திருத்து",
+  "providerDashboardEditProfileHint": "தலைப்பு, புகைப்படம் மற்றும் விவரங்கள்",
+  "providerDashboardMyStorefront": "எனது ஸ்டோர்ஃபிரண்ட்",
+  "providerDashboardMyStorefrontHint": "உங்கள் பொது பக்கத்தை முன்னோட்டமிட்டு பகிரவும்",
+  "storefrontLoadError": "இந்த ஸ்டோர்ஃபிரண்ட்டை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "storefrontNotProvider": "இந்தப் பயனர் இன்னும் சேவைகளை வழங்கவில்லை.",
+  "storefrontReviewCount": "{count, plural, =1{1 ரிவ்யூ} other{{count} ரிவ்யூ}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "போர்ட்ஃபோலியோ",
+  "storefrontBookCta": "இந்த வழங்குநரை புக் செய்யுங்கள்",
+  "categoryBrowseTitle": "வழங்குநர்களை உலாவுங்கள்",
+  "categoryBrowseSubtitle": "உங்கள் கொண்டாட்டத்திற்கு நம்பகமான வழங்குநர்களைக் கண்டறியுங்கள்.",
+  "clientAccountTitle": "கணக்கு",
+  "clientAccountSubtitle": "உங்கள் புக்கிங்குகள் மற்றும் சேமித்த வழங்குநர்கள்",
+  "clientAccountBookings": "எனது புக்கிங்குகள்",
+  "clientAccountSavedProviders": "சேமித்த வழங்குநர்கள்",
+  "clientAccountMyReviews": "நான் எழுதிய ரிவ்யூகள்",
+  "clientAccountEditProfile": "Profile-ஐ திருத்து",
+  "clientAccountMyStorefront": "எனது ஸ்டோர்ஃபிரண்ட்",
+  "savedProvidersError": "சேமித்த வழங்குநர்களை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "savedProvidersEmpty": "நீங்கள் இன்னும் எந்த வழங்குநரையும் சேமிக்கவில்லை. ஒரு ஸ்டோர்ஃபிரண்ட்டில் உள்ள இதயத்தைத் தட்டி இங்கே சேமிக்கவும்.",
+  "workflowActionCancelPrice": "விலை மாற்றத்தை ரத்துசெய்",
+  "workflowSnackbarPriceCancelled": "விலை மாற்றம் ரத்துசெய்யப்பட்டது",
+  "workflowPriceEventProposedTitle": "புதிய விலை முன்மொழியப்பட்டது",
+  "workflowPriceEventAcceptedTitle": "விலை புதுப்பிக்கப்பட்டது",
+  "workflowPriceEventDeclinedTitle": "விலை மாற்றம் நிராகரிக்கப்பட்டது",
+  "workflowPriceEventCancelledTitle": "விலை மாற்றம் ரத்துசெய்யப்பட்டது",
+  "workflowPriceEventProposedBody": "{name} இந்த கிக்கிற்கு {price} முன்மொழிந்தார்.",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} இந்த கிக்கிற்கு புதிய விலையை முன்மொழிந்தார்.",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "ஒப்புக்கொண்ட விலை இப்போது {price}.",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "புதிய விலை ஏற்றுக்கொள்ளப்பட்டது.",
+  "workflowPriceEventDeclinedBody": "தற்போதைய விலை அப்படியே இருக்கும்.",
+  "workflowPriceEventCancelledBody": "விலை மாற்றம் ரத்துசெய்யப்பட்டது — தற்போதைய விலை அப்படியே இருக்கும்.",
+  "workflowFinishCodeHint": "{name}-இன் சாட்டில் காட்டப்படும் நிறைவுக் குறியீட்டைக் கேட்டு, பிறகு அதை உள்ளிட்டு முடியுங்கள்.",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "தவறான குறியீடுகள் அதிகம். சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
+  "workflowFinishCodeError": "அந்தக் குறியீடு பொருந்தவில்லை. {name}-உடன் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "பணம் செலுத்தியதைப் பதிவு செய்",
+  "workflowPaySheetTitleAmount": "{amount} செலுத்து",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "{name}க்கு எப்படிப் பணம் செலுத்தினீர்கள்? இது கிக்கை முடிக்கிறது.",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ஆன்லைன் மூலம் செலுத்து",
+  "workflowPayOnlineHint": "UPI, கார்டு அல்லது வாலெட் மூலம் செலுத்தப்பட்டது",
+  "workflowPayCash": "ரொக்கமாக செலுத்து",
+  "workflowPayCashHint": "நேரில் ரொக்கமாக செலுத்தப்பட்டது"
 }

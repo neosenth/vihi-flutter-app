@@ -2604,5 +2604,151 @@
     }
   },
   "workflowProofAddPhotos": "तस्वीरें जोड़ें",
-  "workflowProofUploadFailed": "तस्वीरें अपलोड नहीं हो सकीं। फिर कोशिश करें, या उन्हें हटाकर बिना तस्वीरों के पूर्ण करें।"
+  "workflowProofUploadFailed": "तस्वीरें अपलोड नहीं हो सकीं। फिर कोशिश करें, या उन्हें हटाकर बिना तस्वीरों के पूर्ण करें।",
+  "categoryMakeup": "मेकअप",
+  "categoryDecor": "डेकोर",
+  "becomeProviderTitle": "प्रोवाइडर बनें",
+  "becomeProviderSubtitle": "इवेंट बुकिंग पाना शुरू करने के लिए अपनी प्रोवाइडर प्रोफ़ाइल सेट करें। आप बाद में सब कुछ बदल सकते हैं।",
+  "becomeProviderCategoriesLabel": "आप क्या सेवा देते हैं?",
+  "becomeProviderHeadlineLabel": "आपकी हेडलाइन",
+  "becomeProviderHeadlineHint": "जैसे ब्राइडल मेकअप आर्टिस्ट · 8 साल",
+  "becomeProviderServiceAreaNote": "आपको {city} में बुकिंग मिलेंगी।",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "आपका ViHi सत्यापन यहाँ भी मान्य है — कोई अतिरिक्त कागज़ी कार्रवाई नहीं।",
+  "becomeProviderCta": "लाइव हो जाएँ",
+  "becomeProviderError": "आपकी प्रोवाइडर प्रोफ़ाइल सेट नहीं हो सकी। कृपया फिर कोशिश करें।",
+  "becomeProviderSuccess": "आप लाइव हैं! अब क्लाइंट आपको ढूँढ और बुक कर सकते हैं।",
+  "modeSwitchSectionTitle": "काम कर रहे हैं",
+  "modeSwitchSubtitle": "सेवाएँ बुक करने और उन्हें देने के बीच स्विच करें।",
+  "modeClient": "क्लाइंट",
+  "modeProvider": "प्रोवाइडर",
+  "modeSwitchToClient": "क्लाइंट व्यू",
+  "providerStatusLive": "लाइव",
+  "providerStatusOnboarding": "सेट हो रहा है",
+  "providerDashboardTitle": "डैशबोर्ड",
+  "providerDashboardGreeting": "नमस्ते {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "वापसी पर स्वागत है 👋",
+  "providerDashboardCompletedBookings": "पूर्ण बुकिंग",
+  "providerDashboardCategories": "सेवा श्रेणियाँ",
+  "providerDashboardYourWork": "आपका काम",
+  "providerDashboardBrowseRequests": "खुले अनुरोध",
+  "providerDashboardBrowseRequestsHint": "क्वोट देने के लिए नए इवेंट ढूँढें",
+  "providerDashboardMyQuotes": "मेरे क्वोट",
+  "providerDashboardMyQuotesHint": "आपके भेजे गए क्वोट",
+  "providerDashboardMyJobs": "मेरे काम",
+  "providerDashboardMyJobsHint": "सक्रिय और पूर्ण बुकिंग",
+  "providerDashboardEditProfile": "मेरी प्रोफ़ाइल संपादित करें",
+  "providerDashboardEditProfileHint": "हेडलाइन, फ़ोटो और विवरण",
+  "providerDashboardMyStorefront": "मेरा स्टोरफ्रंट",
+  "providerDashboardMyStorefrontHint": "अपना सार्वजनिक पेज देखें और शेयर करें",
+  "storefrontLoadError": "यह स्टोरफ्रंट लोड नहीं हो सका। कृपया फिर कोशिश करें।",
+  "storefrontNotProvider": "यह उपयोगकर्ता अभी सेवाएँ नहीं दे रहा है।",
+  "storefrontReviewCount": "{count, plural, =1{1 रिव्यू} other{{count} रिव्यू}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "पोर्टफोलियो",
+  "storefrontBookCta": "इस प्रोवाइडर को बुक करें",
+  "categoryBrowseTitle": "प्रोवाइडर ब्राउज़ करें",
+  "categoryBrowseSubtitle": "अपने जश्न के लिए भरोसेमंद प्रोवाइडर ढूँढें।",
+  "clientAccountTitle": "अकाउंट",
+  "clientAccountSubtitle": "आपकी बुकिंग और सहेजे गए प्रोवाइडर",
+  "clientAccountBookings": "मेरी बुकिंग",
+  "clientAccountSavedProviders": "सहेजे गए प्रोवाइडर",
+  "clientAccountMyReviews": "मेरे दिए गए रिव्यू",
+  "clientAccountEditProfile": "प्रोफ़ाइल संपादित करें",
+  "clientAccountMyStorefront": "मेरा स्टोरफ्रंट",
+  "savedProvidersError": "सहेजे गए प्रोवाइडर लोड नहीं हो सके। कृपया फिर कोशिश करें।",
+  "savedProvidersEmpty": "आपने अभी तक कोई प्रोवाइडर नहीं सहेजा है। किसी स्टोरफ्रंट पर दिल पर टैप करके उसे यहाँ सहेजें।",
+  "workflowActionCancelPrice": "कीमत बदलाव रद्द करें",
+  "workflowSnackbarPriceCancelled": "कीमत बदलाव रद्द किया गया",
+  "workflowPriceEventProposedTitle": "नई कीमत प्रस्तावित",
+  "workflowPriceEventAcceptedTitle": "कीमत अपडेट हुई",
+  "workflowPriceEventDeclinedTitle": "कीमत बदलाव अस्वीकार किया गया",
+  "workflowPriceEventCancelledTitle": "कीमत बदलाव रद्द किया गया",
+  "workflowPriceEventProposedBody": "{name} ने इस गिग के लिए {price} प्रस्तावित किया।",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} ने इस गिग के लिए नई कीमत प्रस्तावित की।",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "तय कीमत अब {price} है।",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "नई कीमत स्वीकार कर ली गई।",
+  "workflowPriceEventDeclinedBody": "मौजूदा कीमत बनी रहती है।",
+  "workflowPriceEventCancelledBody": "कीमत बदलाव रद्द कर दिया गया — मौजूदा कीमत बनी रहती है।",
+  "workflowFinishCodeHint": "{name} से उनके चैट में दिखाया गया पूर्णता कोड माँगें, फिर पूरा करने के लिए उसे दर्ज करें।",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "बहुत बार ग़लत कोड। थोड़ा रुकें, फिर कोशिश करें।",
+  "workflowFinishCodeError": "यह कोड मेल नहीं खाता। {name} से जाँचें और फिर कोशिश करें।",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "भुगतान दर्ज करें",
+  "workflowPaySheetTitleAmount": "{amount} भुगतान करें",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "आपने {name} को कैसे भुगतान किया? इससे गिग पूरा हो जाता है।",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ऑनलाइन से भुगतान करें",
+  "workflowPayOnlineHint": "UPI, कार्ड या वॉलेट से भुगतान किया",
+  "workflowPayCash": "नकद भुगतान",
+  "workflowPayCashHint": "व्यक्तिगत रूप से नकद भुगतान किया"
 }

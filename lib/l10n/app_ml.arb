@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "ഫോട്ടോകൾ ചേർക്കുക",
-  "workflowProofUploadFailed": "ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ അവ നീക്കി ഫോട്ടോ ഇല്ലാതെ പൂർത്തിയാക്കുക."
+  "workflowProofUploadFailed": "ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ അവ നീക്കി ഫോട്ടോ ഇല്ലാതെ പൂർത്തിയാക്കുക.",
+  "eventCategoryLabel": "വിഭാഗം",
+  "eventCategoryMakeup": "മേക്കപ്പ്",
+  "eventCategoryDecor": "അലങ്കാരം",
+  "eventCategoryRequired": "നിങ്ങളുടെ ഇവന്റിനായി ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.",
+  "eventTypeLabel": "ഇവന്റ് തരം",
+  "eventTypeHint": "ഉദാ. വിവാഹം, പിറന്നാൾ, റിസപ്ഷൻ",
+  "eventDateLabel": "ഇവന്റ് തീയതി",
+  "eventDateHint": "ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
+  "eventDateRequired": "നിങ്ങളുടെ ഇവന്റിന്റെ തീയതി തിരഞ്ഞെടുക്കുക.",
+  "budgetRangeLabel": "ബജറ്റ് പരിധി",
+  "budgetMinHint": "കുറഞ്ഞത്",
+  "budgetMaxHint": "കൂടിയത്",
+  "budgetMinInvalid": "0-ൽ കൂടുതലുള്ള സാധുവായ കുറഞ്ഞ ബജറ്റ് നൽകുക.",
+  "budgetMaxInvalid": "കൂടിയ ബജറ്റ് കുറഞ്ഞ ബജറ്റിന് തുല്യമോ അതിലധികമോ ആയിരിക്കണം.",
+  "categoryMakeup": "മേക്കപ്പ്",
+  "categoryDecor": "അലങ്കാരം",
+  "becomeProviderTitle": "ഒരു പ്രൊവൈഡർ ആകൂ",
+  "becomeProviderSubtitle": "ഇവന്റ് ബുക്കിംഗുകൾ ലഭിച്ചുതുടങ്ങാൻ നിങ്ങളുടെ പ്രൊവൈഡർ പ്രൊഫൈൽ സജ്ജമാക്കുക. എല്ലാം പിന്നീട് എഡിറ്റ് ചെയ്യാം.",
+  "becomeProviderCategoriesLabel": "നിങ്ങൾ എന്താണ് വാഗ്ദാനം ചെയ്യുന്നത്?",
+  "becomeProviderHeadlineLabel": "നിങ്ങളുടെ തലക്കെട്ട്",
+  "becomeProviderHeadlineHint": "ഉദാ. ബ്രൈഡൽ മേക്കപ്പ് ആർട്ടിസ്റ്റ് · 8 വർഷം",
+  "becomeProviderServiceAreaNote": "{city}-ൽ നിങ്ങൾക്ക് ബുക്കിംഗുകൾ ലഭിക്കും.",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "നിങ്ങളുടെ ViHi പരിശോധന അതേപടി തുടരും — അധിക രേഖകൾ വേണ്ട.",
+  "becomeProviderCta": "ലൈവ് ആകൂ",
+  "becomeProviderError": "നിങ്ങളുടെ പ്രൊവൈഡർ പ്രൊഫൈൽ സജ്ജമാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "becomeProviderSuccess": "നിങ്ങൾ ഇപ്പോൾ ലൈവ് ആണ്! ക്ലയന്റുകൾക്ക് ഇനി നിങ്ങളെ കണ്ടെത്താനും ബുക്ക് ചെയ്യാനും കഴിയും.",
+  "modeSwitchSectionTitle": "ജോലി ചെയ്യുന്നത്",
+  "modeSwitchSubtitle": "സേവനങ്ങൾ ബുക്ക് ചെയ്യുന്നതിനും അവ നൽകുന്നതിനും ഇടയിൽ മാറുക.",
+  "modeClient": "ക്ലയന്റ്",
+  "modeProvider": "പ്രൊവൈഡർ",
+  "modeSwitchToClient": "ക്ലയന്റ് കാഴ്ച",
+  "providerStatusLive": "ലൈവ്",
+  "providerStatusOnboarding": "സജ്ജമാക്കുന്നു",
+  "providerDashboardTitle": "ഡാഷ്ബോർഡ്",
+  "providerDashboardGreeting": "ഹായ് {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "വീണ്ടും സ്വാഗതം 👋",
+  "providerDashboardCompletedBookings": "പൂർത്തിയായ ബുക്കിംഗുകൾ",
+  "providerDashboardCategories": "സേവന വിഭാഗങ്ങൾ",
+  "providerDashboardYourWork": "നിങ്ങളുടെ ജോലി",
+  "providerDashboardBrowseRequests": "തുറന്ന അഭ്യർത്ഥനകൾ",
+  "providerDashboardBrowseRequestsHint": "ക്വോട്ട് നൽകാൻ പുതിയ ഇവന്റുകൾ കണ്ടെത്തുക",
+  "providerDashboardMyQuotes": "എന്റെ ക്വോട്ടുകൾ",
+  "providerDashboardMyQuotesHint": "നിങ്ങൾ അയച്ച ക്വോട്ടുകൾ",
+  "providerDashboardMyJobs": "എന്റെ ജോലികൾ",
+  "providerDashboardMyJobsHint": "സജീവവും പൂർത്തിയായതുമായ ബുക്കിംഗുകൾ",
+  "providerDashboardEditProfile": "എന്റെ പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക",
+  "providerDashboardEditProfileHint": "തലക്കെട്ട്, ഫോട്ടോ, വിശദാംശങ്ങൾ",
+  "providerDashboardMyStorefront": "എന്റെ സ്റ്റോർഫ്രണ്ട്",
+  "providerDashboardMyStorefrontHint": "നിങ്ങളുടെ പൊതു പേജ് കണ്ട് പങ്കിടുക",
+  "storefrontLoadError": "ഈ സ്റ്റോർഫ്രണ്ട് ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "storefrontNotProvider": "ഈ ഉപയോക്താവ് ഇതുവരെ സേവനങ്ങൾ വാഗ്ദാനം ചെയ്യുന്നില്ല.",
+  "storefrontReviewCount": "{count, plural, =1{1 റിവ്യൂ} other{{count} റിവ്യൂ}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "പോർട്ട്ഫോളിയോ",
+  "storefrontBookCta": "ഈ പ്രൊവൈഡറെ ബുക്ക് ചെയ്യുക",
+  "categoryBrowseTitle": "പ്രൊവൈഡർമാരെ ബ്രൗസ് ചെയ്യുക",
+  "categoryBrowseSubtitle": "നിങ്ങളുടെ ആഘോഷത്തിനായി വിശ്വസ്തരായ പ്രൊവൈഡർമാരെ കണ്ടെത്തുക.",
+  "clientAccountTitle": "അക്കൗണ്ട്",
+  "clientAccountSubtitle": "നിങ്ങളുടെ ബുക്കിംഗുകളും സേവ് ചെയ്ത പ്രൊവൈഡർമാരും",
+  "clientAccountBookings": "എന്റെ ബുക്കിംഗുകൾ",
+  "clientAccountSavedProviders": "സേവ് ചെയ്ത പ്രൊവൈഡർമാർ",
+  "clientAccountMyReviews": "ഞാൻ നൽകിയ റിവ്യൂകൾ",
+  "clientAccountEditProfile": "പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക",
+  "clientAccountMyStorefront": "എന്റെ സ്റ്റോർഫ്രണ്ട്",
+  "savedProvidersError": "സേവ് ചെയ്ത പ്രൊവൈഡർമാരെ ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "savedProvidersEmpty": "നിങ്ങൾ ഇതുവരെ ഒരു പ്രൊവൈഡറെയും സേവ് ചെയ്തിട്ടില്ല. ഇവിടെ സേവ് ചെയ്യാൻ ഒരു സ്റ്റോർഫ്രണ്ടിലെ ഹൃദയത്തിൽ ടാപ്പ് ചെയ്യുക.",
+  "workflowActionCancelPrice": "വില മാറ്റം റദ്ദാക്കുക",
+  "workflowSnackbarPriceCancelled": "വില മാറ്റം റദ്ദാക്കി",
+  "workflowPriceEventProposedTitle": "പുതിയ വില നിർദ്ദേശിച്ചു",
+  "workflowPriceEventAcceptedTitle": "വില അപ്ഡേറ്റ് ചെയ്തു",
+  "workflowPriceEventDeclinedTitle": "വില മാറ്റം നിരസിച്ചു",
+  "workflowPriceEventCancelledTitle": "വില മാറ്റം റദ്ദാക്കി",
+  "workflowPriceEventProposedBody": "{name} ഈ ഗിഗിന് {price} നിർദ്ദേശിച്ചു.",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} ഈ ഗിഗിന് ഒരു പുതിയ വില നിർദ്ദേശിച്ചു.",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "സമ്മതിച്ച വില ഇപ്പോൾ {price} ആണ്.",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "പുതിയ വില സ്വീകരിച്ചു.",
+  "workflowPriceEventDeclinedBody": "നിലവിലെ വില അതേപടി തുടരും.",
+  "workflowPriceEventCancelledBody": "വില മാറ്റം റദ്ദാക്കി — നിലവിലെ വില അതേപടി തുടരും.",
+  "workflowFinishCodeHint": "{name}-ന്റെ ചാറ്റിൽ കാണിക്കുന്ന പൂർത്തീകരണ കോഡ് ചോദിക്കുക, തുടർന്ന് പൂർത്തിയാക്കാൻ അത് നൽകുക.",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "വളരെയധികം തെറ്റായ കോഡുകൾ. അൽപ്പം കാത്തിരുന്ന ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+  "workflowFinishCodeError": "ആ കോഡ് യോജിക്കുന്നില്ല. {name}-മായി പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "പേയ്മെന്റ് രേഖപ്പെടുത്തുക",
+  "workflowPaySheetTitleAmount": "{amount} അടയ്ക്കുക",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "നിങ്ങൾ {name}-ന് എങ്ങനെയാണ് പണം നൽകിയത്? ഇത് ഗിഗ് പൂർത്തിയാക്കുന്നു.",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ഓൺലൈൻ വഴി അടയ്ക്കുക",
+  "workflowPayOnlineHint": "UPI, കാർഡ് അല്ലെങ്കിൽ വാലറ്റ് വഴി അടച്ചു",
+  "workflowPayCash": "പണമായി അടയ്ക്കുക",
+  "workflowPayCashHint": "നേരിട്ട് പണമായി അടച്ചു"
 }

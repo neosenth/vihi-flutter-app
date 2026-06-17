@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "ছবি যোগ করুন",
-  "workflowProofUploadFailed": "ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন, বা সেগুলো সরিয়ে ছবি ছাড়াই শেষ করুন।"
+  "workflowProofUploadFailed": "ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন, বা সেগুলো সরিয়ে ছবি ছাড়াই শেষ করুন।",
+  "eventCategoryLabel": "বিভাগ",
+  "eventCategoryMakeup": "মেকআপ",
+  "eventCategoryDecor": "ডেকর",
+  "eventCategoryRequired": "আপনার ইভেন্টের জন্য একটি বিভাগ বেছে নিন।",
+  "eventTypeLabel": "ইভেন্টের ধরন",
+  "eventTypeHint": "যেমন বিয়ে, জন্মদিন, রিসেপশন",
+  "eventDateLabel": "ইভেন্টের তারিখ",
+  "eventDateHint": "একটি তারিখ বেছে নিন",
+  "eventDateRequired": "আপনার ইভেন্টের তারিখ বেছে নিন।",
+  "budgetRangeLabel": "বাজেটের পরিসর",
+  "budgetMinHint": "সর্বনিম্ন",
+  "budgetMaxHint": "সর্বোচ্চ",
+  "budgetMinInvalid": "০ এর বেশি একটি বৈধ সর্বনিম্ন বাজেট লিখুন।",
+  "budgetMaxInvalid": "সর্বোচ্চ বাজেট সর্বনিম্নের সমান বা তার বেশি হতে হবে।",
+  "categoryMakeup": "মেকআপ",
+  "categoryDecor": "ডেকর",
+  "becomeProviderTitle": "প্রোভাইডার হন",
+  "becomeProviderSubtitle": "ইভেন্ট বুকিং পাওয়া শুরু করতে আপনার প্রোভাইডার প্রোফাইল সেট আপ করুন। আপনি পরে সবকিছু সম্পাদনা করতে পারবেন।",
+  "becomeProviderCategoriesLabel": "আপনি কী অফার করেন?",
+  "becomeProviderHeadlineLabel": "আপনার হেডলাইন",
+  "becomeProviderHeadlineHint": "যেমন ব্রাইডাল মেকআপ আর্টিস্ট · ৮ বছর",
+  "becomeProviderServiceAreaNote": "আপনি {city}-এ বুকিং পাবেন।",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "আপনার ViHi যাচাইকরণ এখানেও প্রযোজ্য — অতিরিক্ত কোনো কাগজপত্র লাগবে না।",
+  "becomeProviderCta": "লাইভ হন",
+  "becomeProviderError": "আপনার প্রোভাইডার প্রোফাইল সেট আপ করা যায়নি। আবার চেষ্টা করুন।",
+  "becomeProviderSuccess": "আপনি এখন লাইভ! ক্লায়েন্টরা এখন আপনাকে খুঁজে পেয়ে বুক করতে পারবেন।",
+  "modeSwitchSectionTitle": "যে হিসেবে কাজ করছেন",
+  "modeSwitchSubtitle": "সার্ভিস বুক করা এবং সার্ভিস প্রদানের মধ্যে স্যুইচ করুন।",
+  "modeClient": "ক্লায়েন্ট",
+  "modeProvider": "প্রোভাইডার",
+  "modeSwitchToClient": "ক্লায়েন্ট ভিউ",
+  "providerStatusLive": "লাইভ",
+  "providerStatusOnboarding": "সেট আপ হচ্ছে",
+  "providerDashboardTitle": "ড্যাশবোর্ড",
+  "providerDashboardGreeting": "হাই {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "আবার স্বাগতম 👋",
+  "providerDashboardCompletedBookings": "সম্পন্ন বুকিং",
+  "providerDashboardCategories": "সার্ভিস বিভাগ",
+  "providerDashboardYourWork": "আপনার কাজ",
+  "providerDashboardBrowseRequests": "খোলা অনুরোধ",
+  "providerDashboardBrowseRequestsHint": "কোট দেওয়ার জন্য নতুন ইভেন্ট খুঁজুন",
+  "providerDashboardMyQuotes": "আমার কোট",
+  "providerDashboardMyQuotesHint": "আপনার পাঠানো কোট",
+  "providerDashboardMyJobs": "আমার কাজ",
+  "providerDashboardMyJobsHint": "চলমান ও সম্পন্ন বুকিং",
+  "providerDashboardEditProfile": "আমার প্রোফাইল সম্পাদনা করুন",
+  "providerDashboardEditProfileHint": "হেডলাইন, ছবি ও বিবরণ",
+  "providerDashboardMyStorefront": "আমার স্টোরফ্রন্ট",
+  "providerDashboardMyStorefrontHint": "আপনার পাবলিক পেজ প্রিভিউ ও শেয়ার করুন",
+  "storefrontLoadError": "এই স্টোরফ্রন্ট লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "storefrontNotProvider": "এই ব্যবহারকারী এখনো কোনো সার্ভিস অফার করছেন না।",
+  "storefrontReviewCount": "{count, plural, =1{১টি রিভিউ} other{{count}টি রিভিউ}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "পোর্টফোলিও",
+  "storefrontBookCta": "এই প্রোভাইডারকে বুক করুন",
+  "categoryBrowseTitle": "প্রোভাইডার ব্রাউজ করুন",
+  "categoryBrowseSubtitle": "আপনার উদযাপনের জন্য বিশ্বস্ত প্রোভাইডার খুঁজুন।",
+  "clientAccountTitle": "অ্যাকাউন্ট",
+  "clientAccountSubtitle": "আপনার বুকিং ও সংরক্ষিত প্রোভাইডার",
+  "clientAccountBookings": "আমার বুকিং",
+  "clientAccountSavedProviders": "সংরক্ষিত প্রোভাইডার",
+  "clientAccountMyReviews": "আমার দেওয়া রিভিউ",
+  "clientAccountEditProfile": "প্রোফাইল সম্পাদনা করুন",
+  "clientAccountMyStorefront": "আমার স্টোরফ্রন্ট",
+  "savedProvidersError": "সংরক্ষিত প্রোভাইডার লোড করা যায়নি। আবার চেষ্টা করুন।",
+  "savedProvidersEmpty": "আপনি এখনো কোনো প্রোভাইডার সংরক্ষণ করেননি। এখানে সংরক্ষণ করতে কোনো স্টোরফ্রন্টে হার্ট আইকনে ট্যাপ করুন।",
+  "workflowActionCancelPrice": "দাম পরিবর্তন বাতিল করুন",
+  "workflowSnackbarPriceCancelled": "দাম পরিবর্তন বাতিল করা হয়েছে",
+  "workflowPriceEventProposedTitle": "নতুন দাম প্রস্তাব করা হয়েছে",
+  "workflowPriceEventAcceptedTitle": "দাম আপডেট হয়েছে",
+  "workflowPriceEventDeclinedTitle": "দাম পরিবর্তন প্রত্যাখ্যাত",
+  "workflowPriceEventCancelledTitle": "দাম পরিবর্তন বাতিল",
+  "workflowPriceEventProposedBody": "{name} এই গিগের জন্য {price} প্রস্তাব করেছেন।",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} এই গিগের জন্য একটি নতুন দাম প্রস্তাব করেছেন।",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "সম্মত দাম এখন {price}।",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "নতুন দাম গ্রহণ করা হয়েছে।",
+  "workflowPriceEventDeclinedBody": "বর্তমান দাম বহাল থাকবে।",
+  "workflowPriceEventCancelledBody": "দাম পরিবর্তন বাতিল করা হয়েছে — বর্তমান দাম বহাল থাকবে।",
+  "workflowFinishCodeHint": "{name}-এর চ্যাটে দেখানো সম্পূর্ণকরণ কোডটি চেয়ে নিন, তারপর শেষ করতে এটি লিখুন।",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "অনেকবার ভুল কোড দেওয়া হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।",
+  "workflowFinishCodeError": "এই কোডটি মিলছে না। {name}-এর সঙ্গে যাচাই করে আবার চেষ্টা করুন।",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "পেমেন্ট রেকর্ড করুন",
+  "workflowPaySheetTitleAmount": "{amount} পরিশোধ করুন",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "আপনি {name}-কে কীভাবে পরিশোধ করেছেন? এটি গিগটি সম্পূর্ণ করবে।",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / অনলাইনে পরিশোধ",
+  "workflowPayOnlineHint": "UPI, কার্ড বা ওয়ালেটে পরিশোধিত",
+  "workflowPayCash": "নগদে পরিশোধ",
+  "workflowPayCashHint": "সরাসরি নগদে পরিশোধিত"
 }

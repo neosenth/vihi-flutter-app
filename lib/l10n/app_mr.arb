@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "फोटो जोडा",
-  "workflowProofUploadFailed": "फोटो अपलोड होऊ शकले नाहीत. पुन्हा प्रयत्न करा, किंवा ते काढून फोटोशिवाय पूर्ण करा."
+  "workflowProofUploadFailed": "फोटो अपलोड होऊ शकले नाहीत. पुन्हा प्रयत्न करा, किंवा ते काढून फोटोशिवाय पूर्ण करा.",
+  "eventCategoryLabel": "श्रेणी",
+  "eventCategoryMakeup": "मेकअप",
+  "eventCategoryDecor": "सजावट",
+  "eventCategoryRequired": "तुमच्या इव्हेंटसाठी एक श्रेणी निवडा.",
+  "eventTypeLabel": "इव्हेंट प्रकार",
+  "eventTypeHint": "उदा. लग्न, वाढदिवस, स्वागत समारंभ",
+  "eventDateLabel": "इव्हेंटची तारीख",
+  "eventDateHint": "एक तारीख निवडा",
+  "eventDateRequired": "तुमच्या इव्हेंटची तारीख निवडा.",
+  "budgetRangeLabel": "बजेट श्रेणी",
+  "budgetMinHint": "किमान",
+  "budgetMaxHint": "कमाल",
+  "budgetMinInvalid": "0 पेक्षा जास्त वैध किमान बजेट प्रविष्ट करा.",
+  "budgetMaxInvalid": "कमाल बजेट किमानपेक्षा जास्त किंवा समान असणे आवश्यक आहे.",
+  "categoryMakeup": "मेकअप",
+  "categoryDecor": "सजावट",
+  "becomeProviderTitle": "प्रोव्हायडर बना",
+  "becomeProviderSubtitle": "इव्हेंट बुकिंग मिळवण्यासाठी तुमची प्रोव्हायडर प्रोफाइल सेट करा. तुम्ही नंतर सर्वकाही संपादित करू शकता.",
+  "becomeProviderCategoriesLabel": "तुम्ही काय ऑफर करता?",
+  "becomeProviderHeadlineLabel": "तुमचे हेडलाइन",
+  "becomeProviderHeadlineHint": "उदा. ब्रायडल मेकअप आर्टिस्ट · 8 वर्षे",
+  "becomeProviderServiceAreaNote": "तुम्हाला {city} मध्ये बुकिंग मिळतील.",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "तुमचे ViHi पडताळणी पुढे चालू राहते — कोणतेही अतिरिक्त कागदपत्र नाही.",
+  "becomeProviderCta": "लाइव्ह व्हा",
+  "becomeProviderError": "तुमची प्रोव्हायडर प्रोफाइल सेट करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+  "becomeProviderSuccess": "तुम्ही लाइव्ह आहात! क्लायंट आता तुम्हाला शोधू आणि बुक करू शकतात.",
+  "modeSwitchSectionTitle": "यांच्या रूपात काम करत आहात",
+  "modeSwitchSubtitle": "सेवा बुक करणे आणि सेवा देणे यांच्यात स्विच करा.",
+  "modeClient": "क्लायंट",
+  "modeProvider": "प्रोव्हायडर",
+  "modeSwitchToClient": "क्लायंट दृश्य",
+  "providerStatusLive": "लाइव्ह",
+  "providerStatusOnboarding": "सेट करत आहे",
+  "providerDashboardTitle": "डॅशबोर्ड",
+  "providerDashboardGreeting": "नमस्कार {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "पुन्हा स्वागत आहे 👋",
+  "providerDashboardCompletedBookings": "पूर्ण झालेल्या बुकिंग",
+  "providerDashboardCategories": "सेवा श्रेणी",
+  "providerDashboardYourWork": "तुमचे काम",
+  "providerDashboardBrowseRequests": "खुल्या विनंत्या",
+  "providerDashboardBrowseRequestsHint": "क्वोट देण्यासाठी नवीन इव्हेंट शोधा",
+  "providerDashboardMyQuotes": "माझे क्वोट",
+  "providerDashboardMyQuotesHint": "तुम्ही पाठवलेले क्वोट",
+  "providerDashboardMyJobs": "माझी कामे",
+  "providerDashboardMyJobsHint": "सक्रिय आणि पूर्ण झालेल्या बुकिंग",
+  "providerDashboardEditProfile": "माझी प्रोफाइल संपादित करा",
+  "providerDashboardEditProfileHint": "हेडलाइन, फोटो आणि तपशील",
+  "providerDashboardMyStorefront": "माझे स्टोअरफ्रंट",
+  "providerDashboardMyStorefrontHint": "तुमचे सार्वजनिक पेज पाहा आणि शेअर करा",
+  "storefrontLoadError": "हे स्टोअरफ्रंट लोड करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+  "storefrontNotProvider": "हा वापरकर्ता अद्याप सेवा देत नाही.",
+  "storefrontReviewCount": "{count, plural, =1{1 रिव्ह्यू} other{{count} रिव्ह्यू}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "पोर्टफोलिओ",
+  "storefrontBookCta": "या प्रोव्हायडरला बुक करा",
+  "categoryBrowseTitle": "प्रोव्हायडर ब्राउझ करा",
+  "categoryBrowseSubtitle": "तुमच्या समारंभासाठी विश्वासू प्रोव्हायडर शोधा.",
+  "clientAccountTitle": "खाते",
+  "clientAccountSubtitle": "तुमच्या बुकिंग आणि जतन केलेले प्रोव्हायडर",
+  "clientAccountBookings": "माझ्या बुकिंग",
+  "clientAccountSavedProviders": "जतन केलेले प्रोव्हायडर",
+  "clientAccountMyReviews": "मी दिलेले रिव्ह्यू",
+  "clientAccountEditProfile": "प्रोफाइल संपादित करा",
+  "clientAccountMyStorefront": "माझे स्टोअरफ्रंट",
+  "savedProvidersError": "जतन केलेले प्रोव्हायडर लोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  "savedProvidersEmpty": "तुम्ही अद्याप कोणताही प्रोव्हायडर जतन केलेला नाही. येथे जतन करण्यासाठी स्टोअरफ्रंटवरील हृदयावर टॅप करा.",
+  "workflowActionCancelPrice": "किंमत बदल रद्द करा",
+  "workflowSnackbarPriceCancelled": "किंमत बदल रद्द केला",
+  "workflowPriceEventProposedTitle": "नवीन किंमत प्रस्तावित",
+  "workflowPriceEventAcceptedTitle": "किंमत अद्यतनित",
+  "workflowPriceEventDeclinedTitle": "किंमत बदल नाकारला",
+  "workflowPriceEventCancelledTitle": "किंमत बदल रद्द केला",
+  "workflowPriceEventProposedBody": "{name} ने या गिगसाठी {price} प्रस्तावित केले.",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} ने या गिगसाठी नवीन किंमत प्रस्तावित केली.",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "मान्य केलेली किंमत आता {price} आहे.",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "नवीन किंमत स्वीकारली गेली.",
+  "workflowPriceEventDeclinedBody": "सध्याची किंमत कायम राहते.",
+  "workflowPriceEventCancelledBody": "किंमत बदल रद्द करण्यात आला — सध्याची किंमत कायम राहते.",
+  "workflowFinishCodeHint": "{name} च्या चॅटमध्ये दाखवलेला पूर्णता कोड त्यांना विचारा, नंतर पूर्ण करण्यासाठी तो प्रविष्ट करा.",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "खूप वेळा चुकीचे कोड. थोडा वेळ थांबा, नंतर पुन्हा प्रयत्न करा.",
+  "workflowFinishCodeError": "तो कोड जुळत नाही. {name} सोबत तपासा आणि पुन्हा प्रयत्न करा.",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "पेमेंट नोंदवा",
+  "workflowPaySheetTitleAmount": "{amount} द्या",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "तुम्ही {name} ला कसे पैसे दिले? यामुळे गिग पूर्ण होते.",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ऑनलाइनद्वारे पैसे द्या",
+  "workflowPayOnlineHint": "UPI, कार्ड किंवा वॉलेटद्वारे दिले",
+  "workflowPayCash": "रोख पैसे द्या",
+  "workflowPayCashHint": "प्रत्यक्ष भेटून रोखीने दिले"
 }

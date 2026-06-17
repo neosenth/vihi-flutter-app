@@ -3587,47 +3587,49 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gigTypeRequired => 'ಗಿಗ್ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
-  String get eventCategoryLabel => 'Category';
+  String get eventCategoryLabel => 'ವರ್ಗ';
 
   @override
-  String get eventCategoryMakeup => 'Makeup';
+  String get eventCategoryMakeup => 'ಮೇಕಪ್';
 
   @override
-  String get eventCategoryDecor => 'Décor';
+  String get eventCategoryDecor => 'ಅಲಂಕಾರ';
 
   @override
-  String get eventCategoryRequired => 'Choose a category for your event.';
+  String get eventCategoryRequired =>
+      'ನಿಮ್ಮ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಒಂದು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
-  String get eventTypeLabel => 'Event type';
+  String get eventTypeLabel => 'ಕಾರ್ಯಕ್ರಮದ ಬಗೆ';
 
   @override
-  String get eventTypeHint => 'e.g. Wedding, Birthday, Reception';
+  String get eventTypeHint => 'ಉದಾ. ಮದುವೆ, ಹುಟ್ಟುಹಬ್ಬ, ಸ್ವಾಗತ ಸಮಾರಂಭ';
 
   @override
-  String get eventDateLabel => 'Event date';
+  String get eventDateLabel => 'ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕ';
 
   @override
-  String get eventDateHint => 'Pick a date';
+  String get eventDateHint => 'ಒಂದು ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ';
 
   @override
-  String get eventDateRequired => 'Choose the date of your event.';
+  String get eventDateRequired => 'ನಿಮ್ಮ ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.';
 
   @override
-  String get budgetRangeLabel => 'Budget range';
+  String get budgetRangeLabel => 'ಬಜೆಟ್ ಶ್ರೇಣಿ';
 
   @override
-  String get budgetMinHint => 'Min';
+  String get budgetMinHint => 'ಕನಿಷ್ಠ';
 
   @override
-  String get budgetMaxHint => 'Max';
+  String get budgetMaxHint => 'ಗರಿಷ್ಠ';
 
   @override
-  String get budgetMinInvalid => 'Enter a valid minimum budget greater than 0.';
+  String get budgetMinInvalid =>
+      '0 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಮಾನ್ಯ ಕನಿಷ್ಠ ಬಜೆಟ್ ಅನ್ನು ನಮೂದಿಸಿ.';
 
   @override
   String get budgetMaxInvalid =>
-      'Maximum budget must be greater than or equal to the minimum.';
+      'ಗರಿಷ್ಠ ಬಜೆಟ್ ಕನಿಷ್ಠಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಥವಾ ಸಮ ಆಗಿರಬೇಕು.';
 
   @override
   String hashtagMaxCountError(int maxCount) {
@@ -5030,181 +5032,184 @@ class AppLocalizationsKn extends AppLocalizations {
   String get escrowChipFailed => 'ಪಾವತಿ ವಿಫಲವಾಗಿದೆ';
 
   @override
-  String get categoryMakeup => 'Makeup';
+  String get categoryMakeup => 'ಮೇಕಪ್';
 
   @override
-  String get categoryDecor => 'Décor';
+  String get categoryDecor => 'ಅಲಂಕಾರ';
 
   @override
-  String get becomeProviderTitle => 'Become a provider';
+  String get becomeProviderTitle => 'ಸೇವಾದಾತರಾಗಿ';
 
   @override
   String get becomeProviderSubtitle =>
-      'Set up your provider profile to start receiving event bookings. You can edit everything later.';
+      'ಕಾರ್ಯಕ್ರಮ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಹೊಂದಿಸಿ. ಎಲ್ಲವನ್ನೂ ನೀವು ನಂತರ ಸಂಪಾದಿಸಬಹುದು.';
 
   @override
-  String get becomeProviderCategoriesLabel => 'What do you offer?';
+  String get becomeProviderCategoriesLabel => 'ನೀವು ಏನು ನೀಡುತ್ತೀರಿ?';
 
   @override
-  String get becomeProviderHeadlineLabel => 'Your headline';
+  String get becomeProviderHeadlineLabel => 'ನಿಮ್ಮ ಶೀರ್ಷಿಕೆ';
 
   @override
   String get becomeProviderHeadlineHint =>
-      'e.g. Bridal makeup artist · 8 years';
+      'ಉದಾ. ವಧುವಿನ ಮೇಕಪ್ ಕಲಾವಿದೆ · 8 ವರ್ಷಗಳು';
 
   @override
   String becomeProviderServiceAreaNote(String city) {
-    return 'You\'ll receive bookings in $city.';
+    return 'ನೀವು $city ನಲ್ಲಿ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತೀರಿ.';
   }
 
   @override
   String get becomeProviderKycNote =>
-      'Your ViHi verification carries over — no extra paperwork.';
+      'ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ — ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.';
 
   @override
-  String get becomeProviderCta => 'Go live';
+  String get becomeProviderCta => 'ಲೈವ್ ಆಗಿ';
 
   @override
   String get becomeProviderError =>
-      'Couldn\'t set up your provider profile. Please try again.';
+      'ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get becomeProviderSuccess =>
-      'You\'re live! Clients can now find and book you.';
+      'ನೀವು ಲೈವ್ ಆಗಿದ್ದೀರಿ! ಗ್ರಾಹಕರು ಈಗ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ ಬುಕ್ ಮಾಡಬಹುದು.';
 
   @override
-  String get modeSwitchSectionTitle => 'Working as';
+  String get modeSwitchSectionTitle => 'ಕೆಲಸ ಮಾಡುತ್ತಿರುವುದು';
 
   @override
   String get modeSwitchSubtitle =>
-      'Switch between booking services and providing them.';
+      'ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡುವುದು ಮತ್ತು ಅವುಗಳನ್ನು ಒದಗಿಸುವುದರ ನಡುವೆ ಬದಲಾಯಿಸಿ.';
 
   @override
-  String get modeClient => 'Client';
+  String get modeClient => 'ಗ್ರಾಹಕ';
 
   @override
-  String get modeProvider => 'Provider';
+  String get modeProvider => 'ಸೇವಾದಾತ';
 
   @override
-  String get modeSwitchToClient => 'Client view';
+  String get modeSwitchToClient => 'ಗ್ರಾಹಕ ವೀಕ್ಷಣೆ';
 
   @override
-  String get providerStatusLive => 'Live';
+  String get providerStatusLive => 'ಲೈವ್';
 
   @override
-  String get providerStatusOnboarding => 'Setting up';
+  String get providerStatusOnboarding => 'ಹೊಂದಿಸುತ್ತಿದೆ';
 
   @override
-  String get providerDashboardTitle => 'Dashboard';
+  String get providerDashboardTitle => 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್';
 
   @override
   String providerDashboardGreeting(String name) {
-    return 'Hi $name 👋';
+    return 'ನಮಸ್ಕಾರ $name 👋';
   }
 
   @override
-  String get providerDashboardGreetingPlain => 'Welcome back 👋';
+  String get providerDashboardGreetingPlain => 'ಮರಳಿ ಸ್ವಾಗತ 👋';
 
   @override
-  String get providerDashboardCompletedBookings => 'Completed bookings';
+  String get providerDashboardCompletedBookings => 'ಪೂರ್ಣಗೊಂಡ ಬುಕಿಂಗ್‌ಗಳು';
 
   @override
-  String get providerDashboardCategories => 'Service categories';
+  String get providerDashboardCategories => 'ಸೇವಾ ವರ್ಗಗಳು';
 
   @override
-  String get providerDashboardYourWork => 'Your work';
+  String get providerDashboardYourWork => 'ನಿಮ್ಮ ಕೆಲಸ';
 
   @override
-  String get providerDashboardBrowseRequests => 'Open requests';
+  String get providerDashboardBrowseRequests => 'ತೆರೆದ ವಿನಂತಿಗಳು';
 
   @override
   String get providerDashboardBrowseRequestsHint =>
-      'Find new events to quote on';
+      'ಕೋಟ್ ನೀಡಲು ಹೊಸ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಹುಡುಕಿ';
 
   @override
-  String get providerDashboardMyQuotes => 'My quotes';
+  String get providerDashboardMyQuotes => 'ನನ್ನ ಕೋಟ್‌ಗಳು';
 
   @override
-  String get providerDashboardMyQuotesHint => 'Quotes you\'ve sent';
+  String get providerDashboardMyQuotesHint => 'ನೀವು ಕಳುಹಿಸಿದ ಕೋಟ್‌ಗಳು';
 
   @override
-  String get providerDashboardMyJobs => 'My jobs';
+  String get providerDashboardMyJobs => 'ನನ್ನ ಕೆಲಸಗಳು';
 
   @override
-  String get providerDashboardMyJobsHint => 'Active and completed bookings';
+  String get providerDashboardMyJobsHint =>
+      'ಸಕ್ರಿಯ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಬುಕಿಂಗ್‌ಗಳು';
 
   @override
-  String get providerDashboardEditProfile => 'Edit my profile';
+  String get providerDashboardEditProfile => 'ನನ್ನ ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ';
 
   @override
-  String get providerDashboardEditProfileHint => 'Headline, photo and details';
+  String get providerDashboardEditProfileHint => 'ಶೀರ್ಷಿಕೆ, ಫೋಟೋ ಮತ್ತು ವಿವರಗಳು';
 
   @override
-  String get providerDashboardMyStorefront => 'My storefront';
+  String get providerDashboardMyStorefront => 'ನನ್ನ ಸ್ಟೋರ್‌ಫ್ರಂಟ್';
 
   @override
   String get providerDashboardMyStorefrontHint =>
-      'Preview and share your public page';
+      'ನಿಮ್ಮ ಸಾರ್ವಜನಿಕ ಪುಟವನ್ನು ಮುನ್ನೋಟ ಮಾಡಿ ಮತ್ತು ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
   String get storefrontLoadError =>
-      'Couldn\'t load this storefront. Please try again.';
+      'ಈ ಸ್ಟೋರ್‌ಫ್ರಂಟ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get storefrontNotProvider => 'This user isn\'t offering services yet.';
+  String get storefrontNotProvider =>
+      'ಈ ಬಳಕೆದಾರರು ಇನ್ನೂ ಸೇವೆಗಳನ್ನು ನೀಡುತ್ತಿಲ್ಲ.';
 
   @override
   String storefrontReviewCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
+      other: '$count ವಿಮರ್ಶೆಗಳು',
+      one: '1 ವಿಮರ್ಶೆ',
     );
     return '$_temp0';
   }
 
   @override
-  String get storefrontPortfolio => 'Portfolio';
+  String get storefrontPortfolio => 'ಪೋರ್ಟ್‌ಫೋಲಿಯೋ';
 
   @override
-  String get storefrontBookCta => 'Book this provider';
+  String get storefrontBookCta => 'ಈ ಸೇವಾದಾತರನ್ನು ಬುಕ್ ಮಾಡಿ';
 
   @override
-  String get categoryBrowseTitle => 'Browse providers';
+  String get categoryBrowseTitle => 'ಸೇವಾದಾತರನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ';
 
   @override
   String get categoryBrowseSubtitle =>
-      'Find trusted providers for your celebration.';
+      'ನಿಮ್ಮ ಸಂಭ್ರಮಕ್ಕೆ ವಿಶ್ವಾಸಾರ್ಹ ಸೇವಾದಾತರನ್ನು ಹುಡುಕಿ.';
 
   @override
-  String get clientAccountTitle => 'Account';
+  String get clientAccountTitle => 'ಖಾತೆ';
 
   @override
-  String get clientAccountSubtitle => 'Your bookings and saved providers';
+  String get clientAccountSubtitle =>
+      'ನಿಮ್ಮ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ಉಳಿಸಿದ ಸೇವಾದಾತರು';
 
   @override
-  String get clientAccountBookings => 'My bookings';
+  String get clientAccountBookings => 'ನನ್ನ ಬುಕಿಂಗ್‌ಗಳು';
 
   @override
-  String get clientAccountSavedProviders => 'Saved providers';
+  String get clientAccountSavedProviders => 'ಉಳಿಸಿದ ಸೇವಾದಾತರು';
 
   @override
-  String get clientAccountMyReviews => 'Reviews I\'ve left';
+  String get clientAccountMyReviews => 'ನಾನು ಬಿಟ್ಟ ವಿಮರ್ಶೆಗಳು';
 
   @override
-  String get clientAccountEditProfile => 'Edit profile';
+  String get clientAccountEditProfile => 'ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ';
 
   @override
-  String get clientAccountMyStorefront => 'My storefront';
+  String get clientAccountMyStorefront => 'ನನ್ನ ಸ್ಟೋರ್‌ಫ್ರಂಟ್';
 
   @override
   String get savedProvidersError =>
-      'Couldn\'t load saved providers. Please try again.';
+      'ಉಳಿಸಿದ ಸೇವಾದಾತರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get savedProvidersEmpty =>
-      'You haven\'t saved any providers yet. Tap the heart on a storefront to save it here.';
+      'ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಸೇವಾದಾತರನ್ನು ಉಳಿಸಿಲ್ಲ. ಇಲ್ಲಿ ಉಳಿಸಲು ಸ್ಟೋರ್‌ಫ್ರಂಟ್‌ನಲ್ಲಿ ಹೃದಯ ಗುರುತನ್ನು ಒತ್ತಿ.';
 
   @override
   String get untitledGig => 'ಶೀರ್ಷಿಕೆ ಇಲ್ಲದ ಗಿಗ್';
@@ -5360,88 +5365,89 @@ class AppLocalizationsKn extends AppLocalizations {
   String get workflowSnackbarPriceDeclined => 'ಈಗಿನ ಬೆಲೆ ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ';
 
   @override
-  String get workflowActionCancelPrice => 'Cancel price change';
+  String get workflowActionCancelPrice => 'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದುಮಾಡಿ';
 
   @override
-  String get workflowSnackbarPriceCancelled => 'Price change cancelled';
+  String get workflowSnackbarPriceCancelled => 'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ';
 
   @override
-  String get workflowPriceEventProposedTitle => 'New price proposed';
+  String get workflowPriceEventProposedTitle => 'ಹೊಸ ಬೆಲೆ ಪ್ರಸ್ತಾಪಿಸಲಾಗಿದೆ';
 
   @override
-  String get workflowPriceEventAcceptedTitle => 'Price updated';
+  String get workflowPriceEventAcceptedTitle => 'ಬೆಲೆ ನವೀಕರಿಸಲಾಗಿದೆ';
 
   @override
-  String get workflowPriceEventDeclinedTitle => 'Price change declined';
+  String get workflowPriceEventDeclinedTitle => 'ಬೆಲೆ ಬದಲಾವಣೆ ನಿರಾಕರಿಸಲಾಗಿದೆ';
 
   @override
-  String get workflowPriceEventCancelledTitle => 'Price change cancelled';
+  String get workflowPriceEventCancelledTitle => 'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ';
 
   @override
   String workflowPriceEventProposedBody(String name, String price) {
-    return '$name proposed $price for this gig.';
+    return '$name ಈ ಗಿಗ್‌ಗಾಗಿ $price ಪ್ರಸ್ತಾಪಿಸಿದ್ದಾರೆ.';
   }
 
   @override
   String workflowPriceEventProposedBodyPlain(String name) {
-    return '$name proposed a new price for this gig.';
+    return '$name ಈ ಗಿಗ್‌ಗಾಗಿ ಹೊಸ ಬೆಲೆಯನ್ನು ಪ್ರಸ್ತಾಪಿಸಿದ್ದಾರೆ.';
   }
 
   @override
   String workflowPriceEventAcceptedBody(String price) {
-    return 'The agreed price is now $price.';
+    return 'ಒಪ್ಪಿತ ಬೆಲೆ ಈಗ $price ಆಗಿದೆ.';
   }
 
   @override
   String get workflowPriceEventAcceptedBodyPlain =>
-      'The new price was accepted.';
+      'ಹೊಸ ಬೆಲೆಯನ್ನು ಸ್ವೀಕರಿಸಲಾಯಿತು.';
 
   @override
   String get workflowPriceEventDeclinedBody =>
-      'The current price stays in place.';
+      'ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.';
 
   @override
   String get workflowPriceEventCancelledBody =>
-      'The price change was cancelled — the current price stays in place.';
+      'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ — ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.';
 
   @override
   String workflowFinishCodeHint(String name) {
-    return 'Ask $name for the completion code shown in their chat, then enter it to finish.';
+    return '$name ಅವರ ಚಾಟ್‌ನಲ್ಲಿ ತೋರಿಸಲಾದ ಪೂರ್ಣಗೊಳಿಸುವ ಕೋಡ್‌ಗಾಗಿ ಕೇಳಿ, ನಂತರ ಮುಗಿಸಲು ಅದನ್ನು ನಮೂದಿಸಿ.';
   }
 
   @override
   String get workflowFinishCodeCooldown =>
-      'Too many wrong codes. Wait a moment, then try again.';
+      'ತುಂಬಾ ತಪ್ಪು ಕೋಡ್‌ಗಳು. ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String workflowFinishCodeError(String name) {
-    return 'That code doesn\'t match. Check it with $name and try again.';
+    return 'ಆ ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. $name ಅವರೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
   }
 
   @override
-  String get workflowPaySheetTitle => 'Record payment';
+  String get workflowPaySheetTitle => 'ಪಾವತಿ ದಾಖಲಿಸಿ';
 
   @override
   String workflowPaySheetTitleAmount(String amount) {
-    return 'Pay $amount';
+    return '$amount ಪಾವತಿಸಿ';
   }
 
   @override
   String workflowPaySheetSubtitle(String name) {
-    return 'How did you pay $name? This completes the gig.';
+    return 'ನೀವು $name ಅವರಿಗೆ ಹೇಗೆ ಪಾವತಿಸಿದ್ದೀರಿ? ಇದು ಗಿಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸುತ್ತದೆ.';
   }
 
   @override
-  String get workflowPayOnline => 'Pay via UPI / online';
+  String get workflowPayOnline => 'UPI / ಆನ್‌ಲೈನ್ ಮೂಲಕ ಪಾವತಿಸಿ';
 
   @override
-  String get workflowPayOnlineHint => 'Paid by UPI, card, or wallet';
+  String get workflowPayOnlineHint =>
+      'UPI, ಕಾರ್ಡ್ ಅಥವಾ ವಾಲೆಟ್ ಮೂಲಕ ಪಾವತಿಸಲಾಗಿದೆ';
 
   @override
-  String get workflowPayCash => 'Pay cash';
+  String get workflowPayCash => 'ನಗದು ಪಾವತಿಸಿ';
 
   @override
-  String get workflowPayCashHint => 'Paid in person with cash';
+  String get workflowPayCashHint => 'ನೇರವಾಗಿ ನಗದಿನಲ್ಲಿ ಪಾವತಿಸಲಾಗಿದೆ';
 
   @override
   String get workflowProofLabel => 'ಕೆಲಸದ ಫೋಟೋಗಳು';

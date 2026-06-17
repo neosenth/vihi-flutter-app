@@ -2590,5 +2590,165 @@
     }
   },
   "workflowProofAddPhotos": "ಫೋಟೋ ಸೇರಿಸಿ",
-  "workflowProofUploadFailed": "ಫೋಟೋ ಅಪ್ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅವನ್ನು ತೆಗೆದು ಫೋಟೋ ಇಲ್ಲದೆ ಮುಗಿಸಿ."
+  "workflowProofUploadFailed": "ಫೋಟೋ ಅಪ್ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅವನ್ನು ತೆಗೆದು ಫೋಟೋ ಇಲ್ಲದೆ ಮುಗಿಸಿ.",
+  "eventCategoryLabel": "ವರ್ಗ",
+  "eventCategoryMakeup": "ಮೇಕಪ್",
+  "eventCategoryDecor": "ಅಲಂಕಾರ",
+  "eventCategoryRequired": "ನಿಮ್ಮ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಒಂದು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "eventTypeLabel": "ಕಾರ್ಯಕ್ರಮದ ಬಗೆ",
+  "eventTypeHint": "ಉದಾ. ಮದುವೆ, ಹುಟ್ಟುಹಬ್ಬ, ಸ್ವಾಗತ ಸಮಾರಂಭ",
+  "eventDateLabel": "ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕ",
+  "eventDateHint": "ಒಂದು ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ",
+  "eventDateRequired": "ನಿಮ್ಮ ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "budgetRangeLabel": "ಬಜೆಟ್ ಶ್ರೇಣಿ",
+  "budgetMinHint": "ಕನಿಷ್ಠ",
+  "budgetMaxHint": "ಗರಿಷ್ಠ",
+  "budgetMinInvalid": "0 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಮಾನ್ಯ ಕನಿಷ್ಠ ಬಜೆಟ್ ಅನ್ನು ನಮೂದಿಸಿ.",
+  "budgetMaxInvalid": "ಗರಿಷ್ಠ ಬಜೆಟ್ ಕನಿಷ್ಠಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಥವಾ ಸಮ ಆಗಿರಬೇಕು.",
+  "categoryMakeup": "ಮೇಕಪ್",
+  "categoryDecor": "ಅಲಂಕಾರ",
+  "becomeProviderTitle": "ಸೇವಾದಾತರಾಗಿ",
+  "becomeProviderSubtitle": "ಕಾರ್ಯಕ್ರಮ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಹೊಂದಿಸಿ. ಎಲ್ಲವನ್ನೂ ನೀವು ನಂತರ ಸಂಪಾದಿಸಬಹುದು.",
+  "becomeProviderCategoriesLabel": "ನೀವು ಏನು ನೀಡುತ್ತೀರಿ?",
+  "becomeProviderHeadlineLabel": "ನಿಮ್ಮ ಶೀರ್ಷಿಕೆ",
+  "becomeProviderHeadlineHint": "ಉದಾ. ವಧುವಿನ ಮೇಕಪ್ ಕಲಾವಿದೆ · 8 ವರ್ಷಗಳು",
+  "becomeProviderServiceAreaNote": "ನೀವು {city} ನಲ್ಲಿ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತೀರಿ.",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ — ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.",
+  "becomeProviderCta": "ಲೈವ್ ಆಗಿ",
+  "becomeProviderError": "ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "becomeProviderSuccess": "ನೀವು ಲೈವ್ ಆಗಿದ್ದೀರಿ! ಗ್ರಾಹಕರು ಈಗ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ ಬುಕ್ ಮಾಡಬಹುದು.",
+  "modeSwitchSectionTitle": "ಕೆಲಸ ಮಾಡುತ್ತಿರುವುದು",
+  "modeSwitchSubtitle": "ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡುವುದು ಮತ್ತು ಅವುಗಳನ್ನು ಒದಗಿಸುವುದರ ನಡುವೆ ಬದಲಾಯಿಸಿ.",
+  "modeClient": "ಗ್ರಾಹಕ",
+  "modeProvider": "ಸೇವಾದಾತ",
+  "modeSwitchToClient": "ಗ್ರಾಹಕ ವೀಕ್ಷಣೆ",
+  "providerStatusLive": "ಲೈವ್",
+  "providerStatusOnboarding": "ಹೊಂದಿಸುತ್ತಿದೆ",
+  "providerDashboardTitle": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "providerDashboardGreeting": "ನಮಸ್ಕಾರ {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "ಮರಳಿ ಸ್ವಾಗತ 👋",
+  "providerDashboardCompletedBookings": "ಪೂರ್ಣಗೊಂಡ ಬುಕಿಂಗ್‌ಗಳು",
+  "providerDashboardCategories": "ಸೇವಾ ವರ್ಗಗಳು",
+  "providerDashboardYourWork": "ನಿಮ್ಮ ಕೆಲಸ",
+  "providerDashboardBrowseRequests": "ತೆರೆದ ವಿನಂತಿಗಳು",
+  "providerDashboardBrowseRequestsHint": "ಕೋಟ್ ನೀಡಲು ಹೊಸ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಹುಡುಕಿ",
+  "providerDashboardMyQuotes": "ನನ್ನ ಕೋಟ್‌ಗಳು",
+  "providerDashboardMyQuotesHint": "ನೀವು ಕಳುಹಿಸಿದ ಕೋಟ್‌ಗಳು",
+  "providerDashboardMyJobs": "ನನ್ನ ಕೆಲಸಗಳು",
+  "providerDashboardMyJobsHint": "ಸಕ್ರಿಯ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಬುಕಿಂಗ್‌ಗಳು",
+  "providerDashboardEditProfile": "ನನ್ನ ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ",
+  "providerDashboardEditProfileHint": "ಶೀರ್ಷಿಕೆ, ಫೋಟೋ ಮತ್ತು ವಿವರಗಳು",
+  "providerDashboardMyStorefront": "ನನ್ನ ಸ್ಟೋರ್‌ಫ್ರಂಟ್",
+  "providerDashboardMyStorefrontHint": "ನಿಮ್ಮ ಸಾರ್ವಜನಿಕ ಪುಟವನ್ನು ಮುನ್ನೋಟ ಮಾಡಿ ಮತ್ತು ಹಂಚಿಕೊಳ್ಳಿ",
+  "storefrontLoadError": "ಈ ಸ್ಟೋರ್‌ಫ್ರಂಟ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "storefrontNotProvider": "ಈ ಬಳಕೆದಾರರು ಇನ್ನೂ ಸೇವೆಗಳನ್ನು ನೀಡುತ್ತಿಲ್ಲ.",
+  "storefrontReviewCount": "{count, plural, =1{1 ವಿಮರ್ಶೆ} other{{count} ವಿಮರ್ಶೆಗಳು}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "ಪೋರ್ಟ್‌ಫೋಲಿಯೋ",
+  "storefrontBookCta": "ಈ ಸೇವಾದಾತರನ್ನು ಬುಕ್ ಮಾಡಿ",
+  "categoryBrowseTitle": "ಸೇವಾದಾತರನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ",
+  "categoryBrowseSubtitle": "ನಿಮ್ಮ ಸಂಭ್ರಮಕ್ಕೆ ವಿಶ್ವಾಸಾರ್ಹ ಸೇವಾದಾತರನ್ನು ಹುಡುಕಿ.",
+  "clientAccountTitle": "ಖಾತೆ",
+  "clientAccountSubtitle": "ನಿಮ್ಮ ಬುಕಿಂಗ್‌ಗಳು ಮತ್ತು ಉಳಿಸಿದ ಸೇವಾದಾತರು",
+  "clientAccountBookings": "ನನ್ನ ಬುಕಿಂಗ್‌ಗಳು",
+  "clientAccountSavedProviders": "ಉಳಿಸಿದ ಸೇವಾದಾತರು",
+  "clientAccountMyReviews": "ನಾನು ಬಿಟ್ಟ ವಿಮರ್ಶೆಗಳು",
+  "clientAccountEditProfile": "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ",
+  "clientAccountMyStorefront": "ನನ್ನ ಸ್ಟೋರ್‌ಫ್ರಂಟ್",
+  "savedProvidersError": "ಉಳಿಸಿದ ಸೇವಾದಾತರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "savedProvidersEmpty": "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಸೇವಾದಾತರನ್ನು ಉಳಿಸಿಲ್ಲ. ಇಲ್ಲಿ ಉಳಿಸಲು ಸ್ಟೋರ್‌ಫ್ರಂಟ್‌ನಲ್ಲಿ ಹೃದಯ ಗುರುತನ್ನು ಒತ್ತಿ.",
+  "workflowActionCancelPrice": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದುಮಾಡಿ",
+  "workflowSnackbarPriceCancelled": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ",
+  "workflowPriceEventProposedTitle": "ಹೊಸ ಬೆಲೆ ಪ್ರಸ್ತಾಪಿಸಲಾಗಿದೆ",
+  "workflowPriceEventAcceptedTitle": "ಬೆಲೆ ನವೀಕರಿಸಲಾಗಿದೆ",
+  "workflowPriceEventDeclinedTitle": "ಬೆಲೆ ಬದಲಾವಣೆ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "workflowPriceEventCancelledTitle": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ",
+  "workflowPriceEventProposedBody": "{name} ಈ ಗಿಗ್‌ಗಾಗಿ {price} ಪ್ರಸ್ತಾಪಿಸಿದ್ದಾರೆ.",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} ಈ ಗಿಗ್‌ಗಾಗಿ ಹೊಸ ಬೆಲೆಯನ್ನು ಪ್ರಸ್ತಾಪಿಸಿದ್ದಾರೆ.",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "ಒಪ್ಪಿತ ಬೆಲೆ ಈಗ {price} ಆಗಿದೆ.",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "ಹೊಸ ಬೆಲೆಯನ್ನು ಸ್ವೀಕರಿಸಲಾಯಿತು.",
+  "workflowPriceEventDeclinedBody": "ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.",
+  "workflowPriceEventCancelledBody": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ — ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.",
+  "workflowFinishCodeHint": "{name} ಅವರ ಚಾಟ್‌ನಲ್ಲಿ ತೋರಿಸಲಾದ ಪೂರ್ಣಗೊಳಿಸುವ ಕೋಡ್‌ಗಾಗಿ ಕೇಳಿ, ನಂತರ ಮುಗಿಸಲು ಅದನ್ನು ನಮೂದಿಸಿ.",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "ತುಂಬಾ ತಪ್ಪು ಕೋಡ್‌ಗಳು. ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "workflowFinishCodeError": "ಆ ಕೋಡ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. {name} ಅವರೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "ಪಾವತಿ ದಾಖಲಿಸಿ",
+  "workflowPaySheetTitleAmount": "{amount} ಪಾವತಿಸಿ",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "ನೀವು {name} ಅವರಿಗೆ ಹೇಗೆ ಪಾವತಿಸಿದ್ದೀರಿ? ಇದು ಗಿಗ್ ಅನ್ನು ಪೂರ್ಣಗೊಳಿಸುತ್ತದೆ.",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "UPI / ಆನ್‌ಲೈನ್ ಮೂಲಕ ಪಾವತಿಸಿ",
+  "workflowPayOnlineHint": "UPI, ಕಾರ್ಡ್ ಅಥವಾ ವಾಲೆಟ್ ಮೂಲಕ ಪಾವತಿಸಲಾಗಿದೆ",
+  "workflowPayCash": "ನಗದು ಪಾವತಿಸಿ",
+  "workflowPayCashHint": "ನೇರವಾಗಿ ನಗದಿನಲ್ಲಿ ಪಾವತಿಸಲಾಗಿದೆ"
 }
