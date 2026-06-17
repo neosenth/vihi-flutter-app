@@ -60,6 +60,8 @@ import '../../features/provider_account/presentation/screens/become_provider_scr
 import '../../features/provider_account/presentation/screens/provider_dashboard_screen.dart';
 import '../../features/provider_account/presentation/screens/provider_storefront_screen.dart';
 import '../../features/browse/presentation/screens/category_browse_screen.dart';
+import '../../features/client_account/presentation/screens/client_account_screen.dart';
+import '../../features/client_account/presentation/screens/saved_providers_screen.dart';
 import '../../shared/providers/app_mode_provider.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
 import '../../features/profile/presentation/screens/account_deletion_pending_screen.dart';
@@ -695,7 +697,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileScreen(),
+                builder: (context, state) => const ClientAccountScreen(),
               ),
             ],
           ),
@@ -823,6 +825,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const CategoryBrowseScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.savedProviders,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const SavedProvidersScreen(),
         ),
       ),
       GoRoute(

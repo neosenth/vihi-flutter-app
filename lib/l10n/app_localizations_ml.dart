@@ -5192,6 +5192,35 @@ class AppLocalizationsMl extends AppLocalizations {
       'Find trusted providers for your celebration.';
 
   @override
+  String get clientAccountTitle => 'Account';
+
+  @override
+  String get clientAccountSubtitle => 'Your bookings and saved providers';
+
+  @override
+  String get clientAccountBookings => 'My bookings';
+
+  @override
+  String get clientAccountSavedProviders => 'Saved providers';
+
+  @override
+  String get clientAccountMyReviews => 'Reviews I\'ve left';
+
+  @override
+  String get clientAccountEditProfile => 'Edit profile';
+
+  @override
+  String get clientAccountMyStorefront => 'My storefront';
+
+  @override
+  String get savedProvidersError =>
+      'Couldn\'t load saved providers. Please try again.';
+
+  @override
+  String get savedProvidersEmpty =>
+      'You haven\'t saved any providers yet. Tap the heart on a storefront to save it here.';
+
+  @override
   String get untitledGig => 'തലക്കെട്ടില്ലാത്ത ഗിഗ്';
 
   @override

@@ -9138,6 +9138,60 @@ abstract class AppLocalizations {
   /// **'Find trusted providers for your celebration.'**
   String get categoryBrowseSubtitle;
 
+  /// No description provided for @clientAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get clientAccountTitle;
+
+  /// No description provided for @clientAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bookings and saved providers'**
+  String get clientAccountSubtitle;
+
+  /// No description provided for @clientAccountBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get clientAccountBookings;
+
+  /// No description provided for @clientAccountSavedProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved providers'**
+  String get clientAccountSavedProviders;
+
+  /// No description provided for @clientAccountMyReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews I\'ve left'**
+  String get clientAccountMyReviews;
+
+  /// No description provided for @clientAccountEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get clientAccountEditProfile;
+
+  /// No description provided for @clientAccountMyStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'My storefront'**
+  String get clientAccountMyStorefront;
+
+  /// No description provided for @savedProvidersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load saved providers. Please try again.'**
+  String get savedProvidersError;
+
+  /// No description provided for @savedProvidersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t saved any providers yet. Tap the heart on a storefront to save it here.'**
+  String get savedProvidersEmpty;
+
   /// No description provided for @untitledGig.
   ///
   /// In en, this message translates to:
