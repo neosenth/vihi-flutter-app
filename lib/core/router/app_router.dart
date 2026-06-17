@@ -56,6 +56,9 @@ import '../../features/verification/presentation/screens/government_id_verificat
 import '../../features/verification/presentation/screens/identity_verification_screen.dart';
 import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/provider_account/presentation/screens/become_provider_screen.dart';
+import '../../features/provider_account/presentation/screens/provider_dashboard_screen.dart';
+import '../../shared/providers/app_mode_provider.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
 import '../../features/profile/presentation/screens/account_deletion_pending_screen.dart';
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
@@ -278,6 +281,21 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
       return path.substring(0, path.length - 1);
     }
     return path;
+  }
+}
+
+/// The home (branch 0) content, role-aware: a live provider in provider mode
+/// sees the dashboard; everyone else (default) sees the client video feed. The
+/// effective mode auto-reverts to client for non-live providers (§5A.3).
+class _RoleAwareHome extends ConsumerWidget {
+  const _RoleAwareHome();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(effectiveAppModeProvider);
+    return mode == AppMode.provider
+        ? const ProviderDashboardScreen()
+        : const FeedScreen();
   }
 }
 
@@ -650,7 +668,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
-                builder: (context, state) => const FeedScreen(),
+                builder: (context, state) => const _RoleAwareHome(),
               ),
             ],
           ),
@@ -773,6 +791,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.becomeProvider,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BecomeProviderScreen(),
         ),
       ),
       GoRoute(

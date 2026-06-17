@@ -2460,6 +2460,53 @@
   "escrowChipPaidOut": "Paid out",
   "escrowChipRefunded": "Refunded",
   "escrowChipFailed": "Payment failed",
+  "categoryMakeup": "Makeup",
+  "categoryDecor": "Décor",
+  "becomeProviderTitle": "Become a provider",
+  "becomeProviderSubtitle": "Set up your provider profile to start receiving event bookings. You can edit everything later.",
+  "becomeProviderCategoriesLabel": "What do you offer?",
+  "becomeProviderHeadlineLabel": "Your headline",
+  "becomeProviderHeadlineHint": "e.g. Bridal makeup artist · 8 years",
+  "becomeProviderServiceAreaNote": "You'll receive bookings in {city}.",
+  "@becomeProviderServiceAreaNote": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "becomeProviderKycNote": "Your ViHi verification carries over — no extra paperwork.",
+  "becomeProviderCta": "Go live",
+  "becomeProviderError": "Couldn't set up your provider profile. Please try again.",
+  "becomeProviderSuccess": "You're live! Clients can now find and book you.",
+  "modeSwitchSectionTitle": "Working as",
+  "modeSwitchSubtitle": "Switch between booking services and providing them.",
+  "modeClient": "Client",
+  "modeProvider": "Provider",
+  "modeSwitchToClient": "Client view",
+  "providerStatusLive": "Live",
+  "providerStatusOnboarding": "Setting up",
+  "providerDashboardTitle": "Dashboard",
+  "providerDashboardGreeting": "Hi {name} 👋",
+  "@providerDashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDashboardGreetingPlain": "Welcome back 👋",
+  "providerDashboardCompletedBookings": "Completed bookings",
+  "providerDashboardCategories": "Service categories",
+  "providerDashboardYourWork": "Your work",
+  "providerDashboardBrowseRequests": "Open requests",
+  "providerDashboardBrowseRequestsHint": "Find new events to quote on",
+  "providerDashboardMyQuotes": "My quotes",
+  "providerDashboardMyQuotesHint": "Quotes you've sent",
+  "providerDashboardMyJobs": "My jobs",
+  "providerDashboardMyJobsHint": "Active and completed bookings",
+  "providerDashboardEditProfile": "Edit my profile",
+  "providerDashboardEditProfileHint": "Headline, photo and details",
   "untitledGig": "Untitled gig",
   "noDescriptionProvided": "No description provided.",
   "unableToLoadQuote": "Unable to load quote",

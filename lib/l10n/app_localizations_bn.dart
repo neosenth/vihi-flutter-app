@@ -4985,6 +4985,116 @@ class AppLocalizationsBn extends AppLocalizations {
   String get escrowChipFailed => 'পেমেন্ট ব্যর্থ';
 
   @override
+  String get categoryMakeup => 'Makeup';
+
+  @override
+  String get categoryDecor => 'Décor';
+
+  @override
+  String get becomeProviderTitle => 'Become a provider';
+
+  @override
+  String get becomeProviderSubtitle =>
+      'Set up your provider profile to start receiving event bookings. You can edit everything later.';
+
+  @override
+  String get becomeProviderCategoriesLabel => 'What do you offer?';
+
+  @override
+  String get becomeProviderHeadlineLabel => 'Your headline';
+
+  @override
+  String get becomeProviderHeadlineHint =>
+      'e.g. Bridal makeup artist · 8 years';
+
+  @override
+  String becomeProviderServiceAreaNote(String city) {
+    return 'You\'ll receive bookings in $city.';
+  }
+
+  @override
+  String get becomeProviderKycNote =>
+      'Your ViHi verification carries over — no extra paperwork.';
+
+  @override
+  String get becomeProviderCta => 'Go live';
+
+  @override
+  String get becomeProviderError =>
+      'Couldn\'t set up your provider profile. Please try again.';
+
+  @override
+  String get becomeProviderSuccess =>
+      'You\'re live! Clients can now find and book you.';
+
+  @override
+  String get modeSwitchSectionTitle => 'Working as';
+
+  @override
+  String get modeSwitchSubtitle =>
+      'Switch between booking services and providing them.';
+
+  @override
+  String get modeClient => 'Client';
+
+  @override
+  String get modeProvider => 'Provider';
+
+  @override
+  String get modeSwitchToClient => 'Client view';
+
+  @override
+  String get providerStatusLive => 'Live';
+
+  @override
+  String get providerStatusOnboarding => 'Setting up';
+
+  @override
+  String get providerDashboardTitle => 'Dashboard';
+
+  @override
+  String providerDashboardGreeting(String name) {
+    return 'Hi $name 👋';
+  }
+
+  @override
+  String get providerDashboardGreetingPlain => 'Welcome back 👋';
+
+  @override
+  String get providerDashboardCompletedBookings => 'Completed bookings';
+
+  @override
+  String get providerDashboardCategories => 'Service categories';
+
+  @override
+  String get providerDashboardYourWork => 'Your work';
+
+  @override
+  String get providerDashboardBrowseRequests => 'Open requests';
+
+  @override
+  String get providerDashboardBrowseRequestsHint =>
+      'Find new events to quote on';
+
+  @override
+  String get providerDashboardMyQuotes => 'My quotes';
+
+  @override
+  String get providerDashboardMyQuotesHint => 'Quotes you\'ve sent';
+
+  @override
+  String get providerDashboardMyJobs => 'My jobs';
+
+  @override
+  String get providerDashboardMyJobsHint => 'Active and completed bookings';
+
+  @override
+  String get providerDashboardEditProfile => 'Edit my profile';
+
+  @override
+  String get providerDashboardEditProfileHint => 'Headline, photo and details';
+
+  @override
   String get untitledGig => 'শিরোনামহীন গিগ';
 
   @override

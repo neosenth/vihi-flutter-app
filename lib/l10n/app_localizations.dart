@@ -8886,6 +8886,204 @@ abstract class AppLocalizations {
   /// **'Payment failed'**
   String get escrowChipFailed;
 
+  /// No description provided for @categoryMakeup.
+  ///
+  /// In en, this message translates to:
+  /// **'Makeup'**
+  String get categoryMakeup;
+
+  /// No description provided for @categoryDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Décor'**
+  String get categoryDecor;
+
+  /// No description provided for @becomeProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a provider'**
+  String get becomeProviderTitle;
+
+  /// No description provided for @becomeProviderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your provider profile to start receiving event bookings. You can edit everything later.'**
+  String get becomeProviderSubtitle;
+
+  /// No description provided for @becomeProviderCategoriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you offer?'**
+  String get becomeProviderCategoriesLabel;
+
+  /// No description provided for @becomeProviderHeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your headline'**
+  String get becomeProviderHeadlineLabel;
+
+  /// No description provided for @becomeProviderHeadlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bridal makeup artist · 8 years'**
+  String get becomeProviderHeadlineHint;
+
+  /// No description provided for @becomeProviderServiceAreaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll receive bookings in {city}.'**
+  String becomeProviderServiceAreaNote(String city);
+
+  /// No description provided for @becomeProviderKycNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ViHi verification carries over — no extra paperwork.'**
+  String get becomeProviderKycNote;
+
+  /// No description provided for @becomeProviderCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go live'**
+  String get becomeProviderCta;
+
+  /// No description provided for @becomeProviderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t set up your provider profile. Please try again.'**
+  String get becomeProviderError;
+
+  /// No description provided for @becomeProviderSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re live! Clients can now find and book you.'**
+  String get becomeProviderSuccess;
+
+  /// No description provided for @modeSwitchSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Working as'**
+  String get modeSwitchSectionTitle;
+
+  /// No description provided for @modeSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between booking services and providing them.'**
+  String get modeSwitchSubtitle;
+
+  /// No description provided for @modeClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get modeClient;
+
+  /// No description provided for @modeProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get modeProvider;
+
+  /// No description provided for @modeSwitchToClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client view'**
+  String get modeSwitchToClient;
+
+  /// No description provided for @providerStatusLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get providerStatusLive;
+
+  /// No description provided for @providerStatusOnboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up'**
+  String get providerStatusOnboarding;
+
+  /// No description provided for @providerDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get providerDashboardTitle;
+
+  /// No description provided for @providerDashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name} 👋'**
+  String providerDashboardGreeting(String name);
+
+  /// No description provided for @providerDashboardGreetingPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back 👋'**
+  String get providerDashboardGreetingPlain;
+
+  /// No description provided for @providerDashboardCompletedBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed bookings'**
+  String get providerDashboardCompletedBookings;
+
+  /// No description provided for @providerDashboardCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Service categories'**
+  String get providerDashboardCategories;
+
+  /// No description provided for @providerDashboardYourWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Your work'**
+  String get providerDashboardYourWork;
+
+  /// No description provided for @providerDashboardBrowseRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Open requests'**
+  String get providerDashboardBrowseRequests;
+
+  /// No description provided for @providerDashboardBrowseRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find new events to quote on'**
+  String get providerDashboardBrowseRequestsHint;
+
+  /// No description provided for @providerDashboardMyQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'My quotes'**
+  String get providerDashboardMyQuotes;
+
+  /// No description provided for @providerDashboardMyQuotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes you\'ve sent'**
+  String get providerDashboardMyQuotesHint;
+
+  /// No description provided for @providerDashboardMyJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'My jobs'**
+  String get providerDashboardMyJobs;
+
+  /// No description provided for @providerDashboardMyJobsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active and completed bookings'**
+  String get providerDashboardMyJobsHint;
+
+  /// No description provided for @providerDashboardEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit my profile'**
+  String get providerDashboardEditProfile;
+
+  /// No description provided for @providerDashboardEditProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Headline, photo and details'**
+  String get providerDashboardEditProfileHint;
+
   /// No description provided for @untitledGig.
   ///
   /// In en, this message translates to:

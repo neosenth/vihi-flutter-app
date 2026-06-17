@@ -10,6 +10,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/providers/app_mode_provider.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -65,6 +66,8 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const _ModeSwitchCard(),
+              SizedBox(height: AppSpacing.xl),
               _FeedDiscoverySettingsCard(
                 state: feedDiscoverySettingsState,
                 isAuthenticated: canEditFeedDiscoverySettings,
@@ -229,6 +232,154 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   );
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Working as" — the deliberate, visible client ⇆ provider mode switch (§5A.3).
+/// Live providers get a segmented toggle; everyone else gets a become-a-provider
+/// entry. Switching mode returns to the (now role-aware) home.
+class _ModeSwitchCard extends ConsumerWidget {
+  const _ModeSwitchCard();
+
+  Future<void> _switch(
+    BuildContext context,
+    WidgetRef ref,
+    AppMode mode,
+  ) async {
+    await ref.read(appModeProvider.notifier).setMode(mode);
+    if (!context.mounted) return;
+    context.go(AppRoutes.feed);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final isLiveProvider = ref.watch(isLiveProviderProvider);
+
+    if (!isLiveProvider) {
+      return _SettingsCard(
+        children: [
+          _SettingsRow(
+            icon: Iconsax.briefcase_copy,
+            label: l10n.becomeProviderTitle,
+            onTap: () => context.push(AppRoutes.becomeProvider),
+          ),
+        ],
+      );
+    }
+
+    final mode = ref.watch(effectiveAppModeProvider);
+    return _SettingsCard(
+      children: [
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.modeSwitchSectionTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.modeSwitchSubtitle,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+              SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ModeSegment(
+                      icon: Iconsax.user_copy,
+                      label: l10n.modeClient,
+                      selected: mode == AppMode.client,
+                      onTap: mode == AppMode.client
+                          ? null
+                          : () => _switch(context, ref, AppMode.client),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ModeSegment(
+                      icon: Iconsax.briefcase_copy,
+                      label: l10n.modeProvider,
+                      selected: mode == AppMode.provider,
+                      onTap: mode == AppMode.provider
+                          ? null
+                          : () => _switch(context, ref, AppMode.provider),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModeSegment extends StatelessWidget {
+  const _ModeSegment({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected
+          ? AppColors.primary.withValues(alpha: 0.12)
+          : AppColors.backgroundSecondary,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.primary : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? AppColors.primary : AppColors.textPrimary,
+                ),
               ),
             ],
           ),

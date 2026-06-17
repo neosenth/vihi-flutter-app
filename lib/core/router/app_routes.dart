@@ -39,6 +39,7 @@ class AppRoutes {
   static const String viewProfilePath = '/viewProfile/:userId';
   static String viewProfileWithUser(String userId) => '/viewProfile/$userId';
   static const String editProfile = '/editProfile';
+  static const String becomeProvider = '/become-provider';
   static const String updateUsername = '/profile/updateUsername';
   static const String gigHistory = '/gigHistory';
   static const String quoteHistory = '/quoteHistory';

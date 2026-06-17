@@ -1,0 +1,330 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
+
+import '../../../../app.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/user_display_name.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/providers/app_mode_provider.dart';
+import '../../../profile/presentation/providers/current_user_profile_provider.dart';
+
+/// Provider-mode home (§5A.3). A dashboard surfacing the pro's status and the
+/// entry points into their work — open requests to quote on, their sent quotes,
+/// and their job history — plus a clear way back to client mode. Portfolio /
+/// package management lives in the storefront (B5).
+class ProviderDashboardScreen extends ConsumerWidget {
+  const ProviderDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final user = ref.watch(currentUserProfileProvider).asData?.value;
+    final profile = user?.isProvider == true ? user!.providerProfile : null;
+    final firstName = user == null
+        ? ''
+        : userFirstNameOrUsername(
+            firstName: user.firstName,
+            lastName: user.lastName,
+            username: user.username,
+            userId: user.id,
+          );
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        title: Text(l10n.providerDashboardTitle),
+        actions: [
+          TextButton.icon(
+            onPressed: () => _switchToClient(context, ref),
+            icon: const Icon(Iconsax.arrow_swap_horizontal_copy, size: 18),
+            label: Text(l10n.modeSwitchToClient),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _GreetingCard(firstName: firstName, profile: profile, l10n: l10n),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: _StatTile(
+                    icon: Iconsax.tick_circle_copy,
+                    value: '${profile?.completedBookingsCount.toInt() ?? 0}',
+                    label: l10n.providerDashboardCompletedBookings,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatTile(
+                    icon: Iconsax.category_copy,
+                    value: '${profile?.categoryIds.length ?? 0}',
+                    label: l10n.providerDashboardCategories,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.providerDashboardYourWork,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _ActionCard(
+              icon: Iconsax.discover_1_copy,
+              title: l10n.providerDashboardBrowseRequests,
+              subtitle: l10n.providerDashboardBrowseRequestsHint,
+              onTap: () => context.go(AppRoutes.discover),
+            ),
+            const SizedBox(height: 10),
+            _ActionCard(
+              icon: Iconsax.document_text_copy,
+              title: l10n.providerDashboardMyQuotes,
+              subtitle: l10n.providerDashboardMyQuotesHint,
+              onTap: () => context.push(AppRoutes.quotesHub),
+            ),
+            const SizedBox(height: 10),
+            _ActionCard(
+              icon: Iconsax.briefcase_copy,
+              title: l10n.providerDashboardMyJobs,
+              subtitle: l10n.providerDashboardMyJobsHint,
+              onTap: () => context.push(AppRoutes.gigHistory),
+            ),
+            const SizedBox(height: 10),
+            _ActionCard(
+              icon: Iconsax.edit_copy,
+              title: l10n.providerDashboardEditProfile,
+              subtitle: l10n.providerDashboardEditProfileHint,
+              onTap: () => context.push(AppRoutes.editProfile),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _switchToClient(BuildContext context, WidgetRef ref) async {
+    await ref.read(appModeProvider.notifier).setMode(AppMode.client);
+    if (!context.mounted) return;
+    context.go(AppRoutes.feed);
+  }
+}
+
+class _GreetingCard extends StatelessWidget {
+  const _GreetingCard({
+    required this.firstName,
+    required this.profile,
+    required this.l10n,
+  });
+
+  final String firstName;
+  final userv1.ProviderProfile? profile;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final headline = profile?.headline.trim() ?? '';
+    final isLive =
+        profile?.status == userv1.ProviderStatus.PROVIDER_STATUS_LIVE;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            firstName.isEmpty
+                ? l10n.providerDashboardGreetingPlain
+                : l10n.providerDashboardGreeting(firstName),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          if (headline.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              headline,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.92),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isLive
+                      ? Icons.circle
+                      : Icons.hourglass_top_rounded,
+                  size: 10,
+                  color: isLive ? AppColors.success : AppColors.warning,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  isLive
+                      ? l10n.providerStatusLive
+                      : l10n.providerStatusOnboarding,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundSecondary,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: AppColors.primary),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.backgroundSecondary,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

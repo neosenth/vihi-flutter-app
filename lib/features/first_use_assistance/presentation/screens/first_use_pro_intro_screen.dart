@@ -24,7 +24,9 @@ class FirstUseProIntroScreen extends ConsumerWidget {
   Future<void> _continue(BuildContext context, WidgetRef ref) async {
     await ref.read(firstUseAssistanceProvider.notifier).markProIntroSeen();
     if (!context.mounted) return;
-    context.go(AppRoutes.feed);
+    // The "find work" path leads straight into become-a-provider onboarding;
+    // "Not now" there lands on the home feed.
+    context.go(AppRoutes.becomeProvider);
   }
 
   Future<void> _goBack(BuildContext context, WidgetRef ref) async {
