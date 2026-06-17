@@ -13,6 +13,7 @@ import '../../../video_player/presentation/providers/video_playback_preload_prov
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
 import '../providers/user_gig_posted_videos_list_provider.dart';
+import 'paginated_grid.dart';
 import 'profile_videos_grid.dart';
 
 /// Grid of gigs posted by [creatorId]. For own and viewer profiles.
@@ -74,18 +75,13 @@ class ProfileGigsPostedGrid extends ConsumerWidget {
       );
     }
 
-    return GridView.builder(
-      physics: const ClampingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 130 / 201,
-      ),
+    return PaginatedGridView(
       itemCount: videos.length,
+      hasMore: listState.hasMore,
+      isLoadingMore: listState.isLoadingMore,
+      onLoadMore: () => ref
+          .read(userGigPostedVideosListProvider(creatorId).notifier)
+          .loadMore(),
       itemBuilder: (context, index) {
         final video = videos[index];
         final thumbnailUrl = video.thumbnailUrl;

@@ -268,8 +268,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uploadState = ref.watch(videoPostProvider);
-    final draft = ref.watch(createPostDraftProvider);
+    // Only the on/off of the banner should rebuild the whole feed. The
+    // high-frequency upload *progress* is watched inside _FeedUploadHeader so
+    // it repaints just the banner, not the FullScreenVideoPlayer below.
+    final showUploadBanner = ref.watch(
+      videoPostProvider.select((s) => s.isUploading || s.isProcessing),
+    );
     final authState = ref.watch(authStateProvider).value;
     final mode = ref.watch(feedModeProvider);
     final feedState = ref.watch(feedFeedNotifierProvider(mode));
@@ -463,9 +467,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               top: 0,
               left: 0,
               right: 0,
-              height: uploadState.isUploading || uploadState.isProcessing
-                  ? 220
-                  : 180,
+              height: showUploadBanner ? 220 : 180,
               child: IgnorePointer(
                 child: Container(
                   decoration: BoxDecoration(
@@ -487,22 +489,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               top: 0,
               left: 0,
               right: 0,
-              child: FeedHeaderOverlay(
-                showStatusBanner:
-                    uploadState.isUploading || uploadState.isProcessing,
-                isUploading: uploadState.isUploading,
-                isProcessing: uploadState.isProcessing,
+              child: _FeedUploadHeader(
                 username: authState?.username,
-                stage: uploadState.uploadStage ?? uploadState.processingMessage,
-                progress: uploadState.uploadProgress,
-                thumbnailUrl: uploadState.thumbnailUrl,
-                thumbnailFilePath:
-                    draft.selectedThumbnailFile?.path ??
-                    draft.previewThumbnailFile?.path ??
-                    (draft.compositionThumbnails != null &&
-                            draft.compositionThumbnails!.isNotEmpty
-                        ? draft.compositionThumbnails!.first.path
-                        : null),
                 quotesCoachKey: coachTargetKeys.feedQuotes,
                 inboxCoachKey: coachTargetKeys.feedInbox,
               ),
@@ -510,6 +498,45 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Feed top header + background-upload status banner. Watches the upload
+/// provider itself so high-frequency upload-progress updates repaint only this
+/// small banner — not the whole FeedScreen / FullScreenVideoPlayer.
+class _FeedUploadHeader extends ConsumerWidget {
+  const _FeedUploadHeader({
+    required this.username,
+    this.quotesCoachKey,
+    this.inboxCoachKey,
+  });
+
+  final String? username;
+  final GlobalKey? quotesCoachKey;
+  final GlobalKey? inboxCoachKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uploadState = ref.watch(videoPostProvider);
+    final draft = ref.watch(createPostDraftProvider);
+    return FeedHeaderOverlay(
+      showStatusBanner: uploadState.isUploading || uploadState.isProcessing,
+      isUploading: uploadState.isUploading,
+      isProcessing: uploadState.isProcessing,
+      username: username,
+      stage: uploadState.uploadStage ?? uploadState.processingMessage,
+      progress: uploadState.uploadProgress,
+      thumbnailUrl: uploadState.thumbnailUrl,
+      thumbnailFilePath:
+          draft.selectedThumbnailFile?.path ??
+          draft.previewThumbnailFile?.path ??
+          (draft.compositionThumbnails != null &&
+                  draft.compositionThumbnails!.isNotEmpty
+              ? draft.compositionThumbnails!.first.path
+              : null),
+      quotesCoachKey: quotesCoachKey,
+      inboxCoachKey: inboxCoachKey,
     );
   }
 }

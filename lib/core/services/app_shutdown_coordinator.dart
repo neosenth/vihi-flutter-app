@@ -70,6 +70,19 @@ class AppShutdownCoordinator extends ChangeNotifier {
   void onAppLifecycleStateChanged(AppLifecycleState state) {
     if (state == AppLifecycleState.detached) {
       markDetached();
+      return;
+    }
+    // `detached` is otherwise a permanent latch (only reset in tests). iOS can
+    // emit `detached` without actually terminating; if the app then resumes,
+    // leaving the state stuck disables controller disposal forever
+    // (disposeVideoController early-returns on isDetached), leaking native
+    // AVPlayers until the decoder pool is exhausted and video blacks out until
+    // an app restart. A genuine foreground resume means we are running again —
+    // unless a real exit is in flight.
+    if (state == AppLifecycleState.resumed &&
+        _state == AppShutdownState.detached &&
+        _exitFuture == null) {
+      _setState(AppShutdownState.running);
     }
   }
 

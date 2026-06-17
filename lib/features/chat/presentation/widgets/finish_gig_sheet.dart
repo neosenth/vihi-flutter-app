@@ -11,18 +11,28 @@ import '../../../reviews/data/services/review_attachment_processing.dart';
 import '../../../reviews/domain/entities/review_models.dart';
 
 const _maxProofPhotos = 3;
+const _completionCodeLength = 4;
 
-/// Bottom sheet shown when the pro taps "I'm finished": confirms the action
-/// and lets them attach up to [_maxProofPhotos] photos of the finished work
-/// (dispute evidence, uploaded via the review-media presign flow).
+/// Result of the finish sheet: the completion code the pro entered (read out by
+/// the client) plus any uploaded work-proof photo URLs.
+class FinishGigResult {
+  const FinishGigResult({required this.completionCode, required this.proofUrls});
+
+  final String completionCode;
+  final List<String> proofUrls;
+}
+
+/// Bottom sheet shown when the pro taps "I'm finished": the pro must enter the
+/// client's completion code (proof they're on-site with the client) and may
+/// attach up to [_maxProofPhotos] photos of the finished work (dispute evidence,
+/// uploaded via the review-media presign flow).
 ///
-/// Returns `null` when dismissed, otherwise the uploaded proof URLs (possibly
-/// empty — photos are optional and never block finishing).
-Future<List<String>?> showFinishGigSheet(
+/// Returns `null` when dismissed, otherwise the entered code + proof URLs.
+Future<FinishGigResult?> showFinishGigSheet(
   BuildContext context, {
   required String peerFirstName,
 }) {
-  return showModalBottomSheet<List<String>>(
+  return showModalBottomSheet<FinishGigResult>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
@@ -46,7 +56,17 @@ class _FinishGigSheet extends ConsumerStatefulWidget {
 
 class _FinishGigSheetState extends ConsumerState<_FinishGigSheet> {
   final List<ReviewDraftAttachment> _attachments = [];
+  final TextEditingController _codeController = TextEditingController();
   bool _isSubmitting = false;
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  bool get _codeComplete =>
+      _codeController.text.trim().length == _completionCodeLength;
 
   Future<void> _pickPhotos() async {
     if (_isSubmitting || _attachments.length >= _maxProofPhotos) return;
@@ -79,7 +99,7 @@ class _FinishGigSheetState extends ConsumerState<_FinishGigSheet> {
   }
 
   Future<void> _submit() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || !_codeComplete) return;
     setState(() => _isSubmitting = true);
     final repo = ref.read(reviewsRepositoryProvider);
     final urls = <String>[];
@@ -99,7 +119,12 @@ class _FinishGigSheetState extends ConsumerState<_FinishGigSheet> {
       urls.add(sourceUrl);
     }
     if (!mounted) return;
-    Navigator.of(context).pop(urls);
+    Navigator.of(context).pop(
+      FinishGigResult(
+        completionCode: _codeController.text.trim(),
+        proofUrls: urls,
+      ),
+    );
   }
 
   @override
@@ -119,7 +144,28 @@ class _FinishGigSheetState extends ConsumerState<_FinishGigSheet> {
                 fontWeight: FontWeight.w800,
               ),
             ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.workflowFinishCodeHint(widget.peerFirstName),
+              style: theme.textTheme.bodySmall,
+            ),
             const SizedBox(height: 8),
+            TextField(
+              controller: _codeController,
+              autofocus: true,
+              enabled: !_isSubmitting,
+              keyboardType: TextInputType.number,
+              maxLength: _completionCodeLength,
+              textAlign: TextAlign.center,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 8,
+              ),
+              decoration: const InputDecoration(counterText: ''),
+            ),
+            const SizedBox(height: 14),
             Text(
               l10n.workflowProofHint(widget.peerFirstName),
               style: theme.textTheme.bodySmall,
@@ -158,7 +204,9 @@ class _FinishGigSheetState extends ConsumerState<_FinishGigSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton(
-                    onPressed: _isSubmitting ? null : _submit,
+                    onPressed: (_isSubmitting || !_codeComplete)
+                        ? null
+                        : _submit,
                     child: _isSubmitting
                         ? const SizedBox(
                             width: 18,

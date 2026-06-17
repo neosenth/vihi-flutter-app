@@ -50,6 +50,7 @@ import '../widgets/chat_safety_bottom_sheets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/gig_ribbon.dart';
 import '../widgets/finish_gig_sheet.dart';
+import '../widgets/payment_method_sheet.dart';
 import '../widgets/dialogs/gig_offer_dialog.dart';
 import '../widgets/dialogs/workflow_details_dialog.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
@@ -1757,6 +1758,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     peerFirstName: _peerFirstName,
                     onIndexChanged: (i) => setState(() => _ribbonIndex = i),
                     onViewDetails: (item) => _workflowController._showGigDetailsDialog(item),
+                    onActionPressed: (item, action) => _workflowController
+                        ._handleWorkflowRibbonAction(item, action),
                   );
                 },
               ),

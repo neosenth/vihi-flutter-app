@@ -17,6 +17,10 @@ import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
+import '../../../localized_content/domain/localized_content_display_mode.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../../../quotes/data/quotes_cache.dart';
 import '../../../quotes/presentation/providers/quotes_hub_providers.dart';
 import '../providers/gig_providers.dart';
@@ -58,6 +62,9 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
     return FutureBuilder<_QuoteViewData>(
       future: _future,
       builder: (context, snapshot) {
@@ -119,6 +126,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
               }
 
               return Stack(
+                clipBehavior: Clip.none,
                 children: [
                   SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
@@ -135,11 +143,13 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                view.gigTitle,
-                                style: context.appTypography.h4.copyWith(
-                                  fontWeight: FontWeight.w700,
+                                _viewGigTitle(view, localizedContentMode),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.appTypography.h5.copyWith(
+                                  fontWeight: FontWeight.w800,
                                   color: AppColors.textPrimary,
-                                  height: 1.15,
+                                  height: 1.2,
                                 ),
                               ),
                             ),
@@ -148,7 +158,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                           ],
                         ),
                         const SizedBox(height: 20),
-                        _descriptionCard(context, view),
+                        _descriptionCard(context, view, localizedContentMode),
                         const SizedBox(height: 16),
                         Row(
                           children: [
@@ -178,6 +188,12 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                       ],
                     ),
                   ),
+                  if (_viewHasTranslated(view))
+                    const Positioned(
+                      top: 80,
+                      right: 0,
+                      child: LocalizedTranslationEdgeTag(visible: true),
+                    ),
                 ],
               );
             },
@@ -187,7 +203,11 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     );
   }
 
-  Widget _descriptionCard(BuildContext context, gigv1.QuoteDetailView view) {
+  Widget _descriptionCard(
+    BuildContext context,
+    gigv1.QuoteDetailView view,
+    LocalizedContentDisplayMode mode,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: _cardDecoration(),
@@ -209,7 +229,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
             children: [
               Expanded(
                 child: Text(
-                  view.gigDescription,
+                  _viewGigDescription(view, mode),
                   style: context.appTypography.bodyLarge.copyWith(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,
@@ -280,8 +300,6 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Container(height: 1, color: AppColors.divider),
-          const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -301,8 +319,10 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                 children: [
                   Text(
                     _priceLabel(view.quote.amount.toInt(), view.quote.currency),
-                    style: context.appTypography.h4.copyWith(
-                      fontWeight: FontWeight.w700,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.appTypography.h5.copyWith(
+                      fontWeight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
                   ),
@@ -695,18 +715,51 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFEEEEEE)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.06),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
+          color: Colors.black.withValues(alpha: 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 3),
         ),
       ],
     );
   }
 
   String? _resolveMediaUrl(String url) => url;
+}
+
+String _viewGigTitle(
+  gigv1.QuoteDetailView view,
+  LocalizedContentDisplayMode mode,
+) {
+  if (view.hasGigTitleLocalized()) {
+    final localized = localizedTextForMode(view.gigTitleLocalized, mode).trim();
+    if (localized.isNotEmpty) return localized;
+  }
+  return view.gigTitle;
+}
+
+String _viewGigDescription(
+  gigv1.QuoteDetailView view,
+  LocalizedContentDisplayMode mode,
+) {
+  if (view.hasGigDescriptionLocalized()) {
+    final localized = localizedTextForMode(
+      view.gigDescriptionLocalized,
+      mode,
+    ).trim();
+    if (localized.isNotEmpty) return localized;
+  }
+  return view.gigDescription;
+}
+
+bool _viewHasTranslated(gigv1.QuoteDetailView view) {
+  return (view.hasGigTitleLocalized() &&
+          localizedHasTranslatedText(view.gigTitleLocalized)) ||
+      (view.hasGigDescriptionLocalized() &&
+          localizedHasTranslatedText(view.gigDescriptionLocalized));
 }
 
 class _QuoteViewData {

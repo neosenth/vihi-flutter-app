@@ -9,7 +9,6 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
@@ -20,9 +19,11 @@ import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../../../quotes/presentation/widgets/quote_filter_pill.dart';
 import '../providers/viewer_profile_provider.dart';
-
 
 class QuoteHistoryScreen extends ConsumerWidget {
   const QuoteHistoryScreen({super.key});
@@ -537,8 +538,11 @@ class _QuoteCard extends ConsumerWidget {
       quote.currency.isNotEmpty ? quote.currency : (gig?.currency ?? ''),
     );
     final contentId = (gig?.contentId ?? '').trim();
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
     final gigTitle = gig != null && gig.hasTitle()
-        ? localizedDisplayText(gig.title)
+        ? localizedTextForMode(gig.title, localizedContentMode)
         : '';
     final title = gigTitle.trim().isNotEmpty ? gigTitle : 'Gig';
     final thumbAsync = contentId.isEmpty
@@ -560,235 +564,203 @@ class _QuoteCard extends ConsumerWidget {
         thumbnailUrl == null &&
         (thumbAsync?.isLoading ?? false);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(27),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GestureDetector(
-                onTap: contentId.isEmpty
-                    ? null
-                    : () => context.push(
-                        AppRoutes.chatSharedVideoFeedWith(contentId),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: gig == null ? null : () => onViewDetails?.call(gig),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFEEEEEE)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: contentId.isEmpty
+                      ? null
+                      : () => context.push(
+                          AppRoutes.chatSharedVideoFeedWith(contentId),
+                        ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      height: 112,
+                      width: 92,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8F9FA),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    height: 85,
-                    width: 61,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FA),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (isGigLoading || isThumbnailLoading)
-                          _QuoteCardThumbnailSkeleton(
-                            key: ValueKey(
-                              'placed-quote-card-skeleton-thumb-${quote.id}',
-                            ),
-                          )
-                        else ...[
-                          if (thumbnailUrl != null)
-                            VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
-                          else
-                            Container(color: const Color(0xFFE9ECEF)),
-                          Center(
-                            child: Container(
-                              height: 22,
-                              width: 22,
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                shape: BoxShape.circle,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (isGigLoading || isThumbnailLoading)
+                            _QuoteCardThumbnailSkeleton(
+                              key: ValueKey(
+                                'placed-quote-card-skeleton-thumb-${quote.id}',
                               ),
-                              child: Icon(
-                                Iconsax.play,
-                                color: Colors.white,
-                                size: 14,
+                            )
+                          else ...[
+                            if (thumbnailUrl != null)
+                              VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
+                            else
+                              Container(color: const Color(0xFFE9ECEF)),
+                            Center(
+                              child: Container(
+                                height: 30,
+                                width: 30,
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.55),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
+                          Positioned(
+                            top: 6,
+                            left: 6,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: statusUi.background,
+                                borderRadius: BorderRadius.circular(999),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.18),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                statusUi.label,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: statusUi.foreground,
+                                  letterSpacing: 0.2,
+                                ),
                               ),
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: isGigLoading
-                              ? _QuoteCardTextSkeleton(
-                                  key: ValueKey(
-                                    'placed-quote-card-skeleton-title-${quote.id}',
-                                  ),
-                                )
-                              : Text(
-                                  title,
-                                  maxLines: 2,
-                                  softWrap: true,
-                                  style: TextStyle(
-                                    fontFamily:
-                                        context.appFontScheme.headingFontFamily,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF1A1A1A),
-                                    height: 1.35,
-                                    letterSpacing: 0.18,
-                                  ),
-                                ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9.22,
-                            vertical: 2.51,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusUi.background,
-                            borderRadius: BorderRadius.circular(10.06),
-                          ),
-                          child: Text(
-                            statusUi.label.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              color: statusUi.foreground,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          amountText,
-                          style: TextStyle(
-                            fontFamily: context.appFontScheme.headingFontFamily,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                            height: 1.5,
-                            letterSpacing: 0.2, // 1% of 20px
-                          ),
-                        ),
-                        Text(
-                          relative,
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                            fontFamily: context.appFontScheme.bodyFontFamily,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w300,
-                            color: Color(0xFF9E9E9E),
-                            height: 1.4,
-                            letterSpacing: 0.6, // 5% of 12px
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          Divider(
-            height: 1,
-            color: const Color(0xFFE0E0E0).withValues(alpha: 0.6),
-          ),
-          const SizedBox(height: 7),
-          Row(
-            children: [
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minimumSize: const Size(0, 32),
-                ),
-                onPressed: gig == null ? null : () => onViewDetails?.call(gig),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.l10n.quotesViewDetails,
-                      style: TextStyle(
-                        fontFamily: context.appFontScheme.bodyFontFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.5,
-                        letterSpacing: 0.42, // 3% of 14px
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.open_in_new_rounded, size: 16),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              if (canCancel)
-                TextButton(
-                  onPressed: isCancelling ? null : onCancel,
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFE53935),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    minimumSize: const Size(0, 32),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      isCancelling
-                          ? const SizedBox(
-                              height: 12,
-                              width: 12,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFFE53935),
+                      isGigLoading
+                          ? _QuoteCardTextSkeleton(
+                              key: ValueKey(
+                                'placed-quote-card-skeleton-title-${quote.id}',
                               ),
                             )
-                          : const Icon(Iconsax.close_circle_copy, size: 14),
-                      const SizedBox(width: 4),
+                          : Text(
+                              title,
+                              maxLines: 2,
+                              softWrap: true,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily:
+                                    context.appFontScheme.headingFontFamily,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF1A1A1A),
+                                height: 1.3,
+                                letterSpacing: 0.1,
+                              ),
+                            ),
+                      const SizedBox(height: 6),
                       Text(
-                        isCancelling
-                            ? context.l10n.quotesCancelling
-                            : context.l10n.quotesCancelQuote,
+                        amountText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.headingFontFamily,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          height: 1.4,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        relative,
                         style: TextStyle(
                           fontFamily: context.appFontScheme.bodyFontFamily,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          height: 1.5,
-                          letterSpacing: 0.42, // 3% of 14px
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF9E9E9E),
+                          height: 1.4,
+                          letterSpacing: 0.4,
                         ),
                       ),
                     ],
                   ),
                 ),
+              ],
+            ),
+            if (canCancel) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: isCancelling ? null : onCancel,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE53935),
+                    side: const BorderSide(color: Color(0xFFF1B0AE)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: context.appTypography.buttonMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  icon: isCancelling
+                      ? const SizedBox(
+                          height: 14,
+                          width: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Color(0xFFE53935),
+                          ),
+                        )
+                      : const Icon(Iconsax.close_circle_copy, size: 16),
+                  label: Text(
+                    isCancelling
+                        ? context.l10n.quotesCancelling
+                        : context.l10n.quotesCancelQuote,
+                  ),
+                ),
+              ),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1006,10 +978,18 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
       },
       orElse: () => null,
     );
-    final gigTitle = gig.hasTitle() ? localizedDisplayText(gig.title) : '';
-    final gigDescription = gig.hasDescription()
-        ? localizedDisplayText(gig.description)
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
+    final gigTitle = gig.hasTitle()
+        ? localizedTextForMode(gig.title, localizedContentMode)
         : '';
+    final gigDescription = gig.hasDescription()
+        ? localizedTextForMode(gig.description, localizedContentMode)
+        : '';
+    final hasTranslatedGigText =
+        (gig.hasTitle() && localizedHasTranslatedText(gig.title)) ||
+        (gig.hasDescription() && localizedHasTranslatedText(gig.description));
 
     return Container(
       constraints: BoxConstraints(
@@ -1021,13 +1001,14 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
@@ -1041,13 +1022,15 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                     Expanded(
                       child: Text(
                         gigTitle.isNotEmpty ? gigTitle : 'Gig',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF1A1A1A),
-                          height: 1.5,
-                          letterSpacing: 0.18,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF1A1A1A),
+                          height: 1.3,
+                          letterSpacing: 0.1,
                         ),
                       ),
                     ),
@@ -1065,9 +1048,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                         statusUi.label.toUpperCase(),
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w800,
                           color: statusUi.foreground,
-                          letterSpacing: 0.5,
+                          letterSpacing: 0.4,
                         ),
                       ),
                     ),
@@ -1105,26 +1088,30 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                           children: [
                             Text(
                               clientName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontFamily:
                                     context.appFontScheme.bodyFontFamily,
                                 fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF000000),
-                                height: 1.6,
-                                letterSpacing: 0.96, // 6% of 16px
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF000000),
+                                height: 1.3,
+                                letterSpacing: 0.1,
                               ),
                             ),
                             Text(
                               clientLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontFamily:
                                     context.appFontScheme.bodyFontFamily,
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF000000),
-                                height: 1.6,
-                                letterSpacing: 0.32, // 2% of 16px
+                                color: const Color(0xFF6C757D),
+                                height: 1.3,
+                                letterSpacing: 0.2,
                               ),
                             ),
                           ],
@@ -1199,13 +1186,15 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                           quote.amount.toInt(),
                           quote.currency,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: context.appFontScheme.headingFontFamily,
-                          fontSize: 39.33,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.primary,
-                          height: 1.5,
-                          letterSpacing: 0.39, // 1% of 39.33px
+                          height: 1.3,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ],
@@ -1445,6 +1434,12 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
               ),
             ),
           ),
+          if (hasTranslatedGigText)
+            const Positioned(
+              top: 12,
+              left: 0,
+              child: LocalizedTranslationEdgeTag(visible: true),
+            ),
         ],
       ),
     );

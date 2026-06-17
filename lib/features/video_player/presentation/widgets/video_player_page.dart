@@ -63,15 +63,11 @@ class VideoPlayerPage extends StatefulWidget {
 }
 
 class _VideoPlayerPageState extends State<VideoPlayerPage> {
-  bool _showTapIndicator = false;
-  bool _isPlaying = true;
   bool _showHeartOverlay = false;
-  Timer? _indicatorTimer;
   Timer? _heartTimer;
 
   @override
   void dispose() {
-    _indicatorTimer?.cancel();
     _heartTimer?.cancel();
     super.dispose();
   }
@@ -107,17 +103,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     HapticFeedback.lightImpact();
     widget.pool.togglePlayPauseCurrent(ownerId: widget.poolOwnerId);
     widget.onPlayPauseToggled?.call(wasPlaying);
-
-    _indicatorTimer?.cancel();
-    setState(() {
-      _showTapIndicator = true;
-      _isPlaying = !wasPlaying;
-    });
-    _indicatorTimer = Timer(const Duration(milliseconds: 400), () {
-      if (mounted) {
-        setState(() => _showTapIndicator = false);
-      }
-    });
+    // The play indicator now tracks the controller's real play/pause state
+    // (see the ValueListenableBuilder below), so no transient timer is needed.
   }
 
   @override
@@ -152,6 +139,13 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   valueListenable: controller,
                   builder: (context, value, _) {
                     final canRender = shouldShowVideoSurface(value);
+                    // The play indicator persists whenever the current,
+                    // initialized video is paused (from tap, scroll, or
+                    // lifecycle) and hides while it is playing.
+                    final isCurrent =
+                        widget.pool.currentIndex == widget.pageIndex;
+                    final showPlayIcon =
+                        isCurrent && value.isInitialized && !value.isPlaying;
                     return Stack(
                       fit: StackFit.expand,
                       children: [
@@ -177,24 +171,17 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                               ),
                             ),
                           ),
+                        Center(
+                          child: IgnorePointer(
+                            child: _PlayPauseIndicator(visible: showPlayIcon),
+                          ),
+                        ),
                       ],
                     );
                   },
                 )
               else
                 widget.child,
-              if (_showTapIndicator)
-                Center(
-                  child: AnimatedOpacity(
-                    opacity: _showTapIndicator ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 150),
-                    child: Icon(
-                      _isPlaying ? Iconsax.pause_circle : Iconsax.play_circle,
-                      color: Colors.white,
-                      size: 56,
-                    ),
-                  ),
-                ),
               if (_showHeartOverlay) Center(child: _HeartOverlay()),
             ],
           );
@@ -225,6 +212,85 @@ class _VideoCover extends StatelessWidget {
             child: VideoPlayer(controller),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Center play glyph that persists while the current video is paused, with a
+/// subtle scale + fade on entry and exit. Driven by [visible].
+class _PlayPauseIndicator extends StatefulWidget {
+  const _PlayPauseIndicator({required this.visible});
+
+  final bool visible;
+
+  @override
+  State<_PlayPauseIndicator> createState() => _PlayPauseIndicatorState();
+}
+
+class _PlayPauseIndicatorState extends State<_PlayPauseIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacity;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 180),
+      vsync: this,
+      value: widget.visible ? 1.0 : 0.0,
+    );
+    _opacity = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _scale = Tween<double>(begin: 0.7, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_PlayPauseIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible != oldWidget.visible) {
+      if (widget.visible) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // While paused show the play glyph; the moment playback resumes (visible
+    // turns false) swap to pause so the exit animation reads as "now playing".
+    final icon = widget.visible
+        ? Icons.play_arrow_rounded
+        : Icons.pause_rounded;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        if (_controller.isDismissed) {
+          return const SizedBox.shrink();
+        }
+        return Opacity(
+          opacity: _opacity.value,
+          child: Transform.scale(scale: _scale.value, child: child),
+        );
+      },
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.black26,
+          shape: BoxShape.circle,
+        ),
+        padding: const EdgeInsets.all(8),
+        child: Icon(icon, color: Colors.white, size: 52),
       ),
     );
   }

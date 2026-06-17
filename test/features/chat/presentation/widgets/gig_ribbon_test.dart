@@ -37,12 +37,12 @@ void main() {
             ),
           ],
           onViewDetails: (item) => opened = item,
+          onActionPressed: (_, _) {},
         ),
       ),
     );
 
     expect(find.text('Start requested'), findsOneWidget);
-    expect(find.text('View'), findsOneWidget);
 
     await tester.tap(find.text('Start requested'));
     await tester.pump();
@@ -80,6 +80,7 @@ void main() {
               currentIndex: currentIndex,
               onIndexChanged: (index) => setState(() => currentIndex = index),
               onViewDetails: (_) {},
+              onActionPressed: (_, _) {},
             ),
           );
         },
@@ -119,6 +120,7 @@ void main() {
                 ),
               ],
               onViewDetails: (_) {},
+              onActionPressed: (_, _) {},
             ),
           ),
         ),
@@ -126,7 +128,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('View'), findsOneWidget);
+    expect(find.byType(GigRibbon), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

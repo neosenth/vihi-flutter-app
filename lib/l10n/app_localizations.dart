@@ -2175,7 +2175,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteHistoryRejected.
   ///
   /// In en, this message translates to:
-  /// **'Not selected'**
+  /// **'Declined'**
   String get quoteHistoryRejected;
 
   /// No description provided for @notificationsTitle.
@@ -2535,7 +2535,7 @@ abstract class AppLocalizations {
   /// No description provided for @quotesFilterRejected.
   ///
   /// In en, this message translates to:
-  /// **'Not selected'**
+  /// **'Declined'**
   String get quotesFilterRejected;
 
   /// No description provided for @quotesNoQuotes.
@@ -2613,7 +2613,7 @@ abstract class AppLocalizations {
   /// No description provided for @quotesStatusRejected.
   ///
   /// In en, this message translates to:
-  /// **'Not selected'**
+  /// **'Declined'**
   String get quotesStatusRejected;
 
   /// No description provided for @quotesStatusWithdrawn.
@@ -2655,7 +2655,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteDetailsRejectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'This quote was not selected. Explore other gigs and keep applying.'**
+  /// **'This quote was declined. Explore other gigs and keep applying.'**
   String get quoteDetailsRejectedMessage;
 
   /// No description provided for @quoteDetailsChatWithClient.
@@ -2691,7 +2691,7 @@ abstract class AppLocalizations {
   /// No description provided for @quoteRejectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Quote not selected'**
+  /// **'Quote declined'**
   String get quoteRejectedMessage;
 
   /// No description provided for @failedToAcceptQuote.
@@ -3357,7 +3357,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertQuoteOutcomeRejected.
   ///
   /// In en, this message translates to:
-  /// **'Your quote was not selected.'**
+  /// **'Your quote was declined.'**
   String get alertQuoteOutcomeRejected;
 
   /// No description provided for @alertQuoteQuotaRefunded.
@@ -6660,6 +6660,12 @@ abstract class AppLocalizations {
   /// **'Best quote: {amount}'**
   String bestQuoteAmount(String amount);
 
+  /// No description provided for @bestQuoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Best quote'**
+  String get bestQuoteLabel;
+
   /// No description provided for @completedGigsCount.
   ///
   /// In en, this message translates to:
@@ -7421,6 +7427,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort by: Newest'**
   String get sortByNewest;
+
+  /// No description provided for @sortByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortByLabel;
+
+  /// No description provided for @quoteSortLowestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get quoteSortLowestPrice;
+
+  /// No description provided for @quoteSortHighestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest price'**
+  String get quoteSortHighestPrice;
 
   /// No description provided for @noActiveQuotesYet.
   ///
@@ -8598,6 +8622,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 quote received} other{{count} quotes received}}'**
   String quotesReceivedCount(int count);
 
+  /// No description provided for @quotesCountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
+  String quotesCountShort(int count);
+
   /// No description provided for @quoteActionShortlist.
   ///
   /// In en, this message translates to:
@@ -8637,7 +8667,7 @@ abstract class AppLocalizations {
   /// No description provided for @workflowCompletionCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'Share this code with {name} only after the work is done and you have paid.'**
+  /// **'Give this code to {name} once the work is done so they can mark it finished. You\'ll pay after that.'**
   String workflowCompletionCodeHint(String name);
 
   /// No description provided for @workflowActionEnterCode.
@@ -8777,6 +8807,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current price kept'**
   String get workflowSnackbarPriceDeclined;
+
+  /// No description provided for @workflowActionCancelPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel price change'**
+  String get workflowActionCancelPrice;
+
+  /// No description provided for @workflowSnackbarPriceCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Price change cancelled'**
+  String get workflowSnackbarPriceCancelled;
+
+  /// No description provided for @workflowPriceEventProposedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New price proposed'**
+  String get workflowPriceEventProposedTitle;
+
+  /// No description provided for @workflowPriceEventAcceptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price updated'**
+  String get workflowPriceEventAcceptedTitle;
+
+  /// No description provided for @workflowPriceEventDeclinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price change declined'**
+  String get workflowPriceEventDeclinedTitle;
+
+  /// No description provided for @workflowPriceEventCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price change cancelled'**
+  String get workflowPriceEventCancelledTitle;
+
+  /// No description provided for @workflowPriceEventProposedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} proposed {price} for this gig.'**
+  String workflowPriceEventProposedBody(String name, String price);
+
+  /// No description provided for @workflowPriceEventProposedBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} proposed a new price for this gig.'**
+  String workflowPriceEventProposedBodyPlain(String name);
+
+  /// No description provided for @workflowPriceEventAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agreed price is now {price}.'**
+  String workflowPriceEventAcceptedBody(String price);
+
+  /// No description provided for @workflowPriceEventAcceptedBodyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'The new price was accepted.'**
+  String get workflowPriceEventAcceptedBodyPlain;
+
+  /// No description provided for @workflowPriceEventDeclinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current price stays in place.'**
+  String get workflowPriceEventDeclinedBody;
+
+  /// No description provided for @workflowPriceEventCancelledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The price change was cancelled — the current price stays in place.'**
+  String get workflowPriceEventCancelledBody;
+
+  /// No description provided for @workflowFinishCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {name} for the completion code shown in their chat, then enter it to finish.'**
+  String workflowFinishCodeHint(String name);
+
+  /// No description provided for @workflowFinishCodeCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Wait a moment, then try again.'**
+  String get workflowFinishCodeCooldown;
+
+  /// No description provided for @workflowFinishCodeError.
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t match. Check it with {name} and try again.'**
+  String workflowFinishCodeError(String name);
+
+  /// No description provided for @workflowPaySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get workflowPaySheetTitle;
+
+  /// No description provided for @workflowPaySheetTitleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String workflowPaySheetTitleAmount(String amount);
+
+  /// No description provided for @workflowPaySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you pay {name}? This completes the gig.'**
+  String workflowPaySheetSubtitle(String name);
+
+  /// No description provided for @workflowPayOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay via UPI / online'**
+  String get workflowPayOnline;
+
+  /// No description provided for @workflowPayOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by UPI, card, or wallet'**
+  String get workflowPayOnlineHint;
+
+  /// No description provided for @workflowPayCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay cash'**
+  String get workflowPayCash;
+
+  /// No description provided for @workflowPayCashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in person with cash'**
+  String get workflowPayCashHint;
 
   /// No description provided for @workflowProofLabel.
   ///

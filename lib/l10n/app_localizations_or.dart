@@ -1130,7 +1130,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get quoteHistoryPending => 'ବାକି';
 
   @override
-  String get quoteHistoryRejected => 'ଚୟନ ହୋଇନାହିଁ';
+  String get quoteHistoryRejected => 'ପ୍ରତ୍ୟାଖ୍ୟାନ';
 
   @override
   String get notificationsTitle => 'ନୋଟିଫିକେସନ୍';
@@ -1324,7 +1324,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get quotesFilterPending => 'ବାକି';
 
   @override
-  String get quotesFilterRejected => 'ଚୟନ ହୋଇନାହିଁ';
+  String get quotesFilterRejected => 'ପ୍ରତ୍ୟାଖ୍ୟାନ';
 
   @override
   String get quotesNoQuotes => 'ଏପର୍ଯ୍ୟନ୍ତ କ୍ୱୋଟ୍ ନାହିଁ |';
@@ -1364,7 +1364,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get quotesStatusAccepted => 'ଗ୍ରହଣ ହୋଇଛି';
 
   @override
-  String get quotesStatusRejected => 'ଚୟନ ହୋଇନାହିଁ';
+  String get quotesStatusRejected => 'ପ୍ରତ୍ୟାଖ୍ୟାନ';
 
   @override
   String get quotesStatusWithdrawn => 'ପଛେଇ ନିଆଯାଇଛି';
@@ -1388,7 +1388,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get quoteDetailsRejectedMessage =>
-      'ଏହି କ୍ୱୋଟ୍ ଚୟନ ହୋଇନାହିଁ | ଅନ୍ୟ ଗିଗ୍ ଏକ୍ସପ୍ଲୋର୍ କରନ୍ତୁ ଏବଂ ପ୍ରୟୋଗ ଜାରି ରଖନ୍ତୁ |';
+      'ଏହି କ୍ୱୋଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି | ଅନ୍ୟ ଗିଗ୍ ଏକ୍ସପ୍ଲୋର୍ କରନ୍ତୁ ଏବଂ ପ୍ରୟୋଗ ଜାରି ରଖନ୍ତୁ |';
 
   @override
   String get quoteDetailsChatWithClient => 'ଚାଟ୍ କ୍ଲାଏଣ୍ଟ ସହିତ |';
@@ -1407,7 +1407,7 @@ class AppLocalizationsOr extends AppLocalizations {
       'କ୍ୱୋଟ୍ ସର୍ଟଲିଷ୍ଟ ହେଲା। ଚାଟ୍‌ରେ ବିବରଣୀ ନିଶ୍ଚିତ କରନ୍ତୁ।';
 
   @override
-  String get quoteRejectedMessage => 'କ୍ୱୋଟ୍ ଚୟନ ହୋଇନାହିଁ';
+  String get quoteRejectedMessage => 'କ୍ୱୋଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି';
 
   @override
   String get failedToAcceptQuote => 'Fai କ୍ୱୋଟ୍ ଗ୍ରହଣ କରିବାକୁ';
@@ -1798,7 +1798,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get alertQuoteOutcomeAccepted => 'ତୁମର କ୍ୱୋଟ୍ ଗ୍ରହଣ କରାଯାଇଥିଲା |';
 
   @override
-  String get alertQuoteOutcomeRejected => 'ଆପଣଙ୍କର କ୍ୱୋଟ୍ ଚୟନ ହୋଇନାହିଁ |';
+  String get alertQuoteOutcomeRejected => 'ଆପଣଙ୍କର କ୍ୱୋଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି |';
 
   @override
   String get alertQuoteQuotaRefunded => 'ଆପଣଙ୍କର କ୍ୱୋଟ୍ କୋଟା ଫେରସ୍ତ କରାଯାଇଛି |';
@@ -3714,6 +3714,9 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
+  String get bestQuoteLabel => 'ସର୍ବୋତ୍ତମ କ୍ୱୋଟ୍';
+
+  @override
   String completedGigsCount(int count) {
     return '$count ଗିଗ୍ ସମାପ୍ତ ହୋଇଛି |';
   }
@@ -4138,6 +4141,15 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get sortByNewest => 'ଦ୍ by ାରା ସର୍ଟ କରନ୍ତୁ: ନୂତନ';
+
+  @override
+  String get sortByLabel => 'ସଜାନ୍ତୁ';
+
+  @override
+  String get quoteSortLowestPrice => 'ସର୍ବନିମ୍ନ ମୂଲ୍ୟ';
+
+  @override
+  String get quoteSortHighestPrice => 'ସର୍ବାଧିକ ମୂଲ୍ୟ';
 
   @override
   String get noActiveQuotesYet =>
@@ -4840,6 +4852,17 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
+  String quotesCountShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countଟି କ୍ୱୋଟ୍',
+      one: '1ଟି କ୍ୱୋଟ୍',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get quoteActionShortlist => 'ସର୍ଟଲିଷ୍ଟ କରନ୍ତୁ ଓ ଚାଟ୍ କରନ୍ତୁ';
 
   @override
@@ -4958,6 +4981,90 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get workflowSnackbarPriceDeclined => 'ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ରଖାଗଲା';
+
+  @override
+  String get workflowActionCancelPrice => 'Cancel price change';
+
+  @override
+  String get workflowSnackbarPriceCancelled => 'Price change cancelled';
+
+  @override
+  String get workflowPriceEventProposedTitle => 'New price proposed';
+
+  @override
+  String get workflowPriceEventAcceptedTitle => 'Price updated';
+
+  @override
+  String get workflowPriceEventDeclinedTitle => 'Price change declined';
+
+  @override
+  String get workflowPriceEventCancelledTitle => 'Price change cancelled';
+
+  @override
+  String workflowPriceEventProposedBody(String name, String price) {
+    return '$name proposed $price for this gig.';
+  }
+
+  @override
+  String workflowPriceEventProposedBodyPlain(String name) {
+    return '$name proposed a new price for this gig.';
+  }
+
+  @override
+  String workflowPriceEventAcceptedBody(String price) {
+    return 'The agreed price is now $price.';
+  }
+
+  @override
+  String get workflowPriceEventAcceptedBodyPlain =>
+      'The new price was accepted.';
+
+  @override
+  String get workflowPriceEventDeclinedBody =>
+      'The current price stays in place.';
+
+  @override
+  String get workflowPriceEventCancelledBody =>
+      'The price change was cancelled — the current price stays in place.';
+
+  @override
+  String workflowFinishCodeHint(String name) {
+    return 'Ask $name for the completion code shown in their chat, then enter it to finish.';
+  }
+
+  @override
+  String get workflowFinishCodeCooldown =>
+      'Too many wrong codes. Wait a moment, then try again.';
+
+  @override
+  String workflowFinishCodeError(String name) {
+    return 'That code doesn\'t match. Check it with $name and try again.';
+  }
+
+  @override
+  String get workflowPaySheetTitle => 'Record payment';
+
+  @override
+  String workflowPaySheetTitleAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String workflowPaySheetSubtitle(String name) {
+    return 'How did you pay $name? This completes the gig.';
+  }
+
+  @override
+  String get workflowPayOnline => 'Pay via UPI / online';
+
+  @override
+  String get workflowPayOnlineHint => 'Paid by UPI, card, or wallet';
+
+  @override
+  String get workflowPayCash => 'Pay cash';
+
+  @override
+  String get workflowPayCashHint => 'Paid in person with cash';
 
   @override
   String get workflowProofLabel => 'କାମର ଫଟୋ';

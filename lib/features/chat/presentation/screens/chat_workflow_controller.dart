@@ -195,6 +195,7 @@ class ChatWorkflowController {
     var completionOtp = '';
     var proposedPrice = 0;
     var completionProofUrls = const <String>[];
+    var paymentMethod = gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED;
     switch (action.actionType) {
       case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW:
         await _showRatingDialog(gigId);
@@ -204,13 +205,6 @@ class ChatWorkflowController {
           context.push(AppRoutes.gigDetailWith(gigId));
         }
         return;
-      case gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP:
-        final code = await _promptCompletionCode();
-        if (code == null || code.isEmpty || !_s.mounted) return;
-        completionOtp = code;
-        break;
       case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE:
         final minorUnits = await _promptProposedPrice(currency);
         if (minorUnits == null || minorUnits <= 0 || !_s.mounted) return;
@@ -219,12 +213,27 @@ class ChatWorkflowController {
       case gigv1
           .GigWorkflowActionType
           .GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION:
-        final proofs = await showFinishGigSheet(
+        // The pro enters the client's completion code (proof of on-site
+        // presence) and optionally attaches work-proof photos.
+        final result = await showFinishGigSheet(
           context,
           peerFirstName: _peerFirstName,
         );
-        if (proofs == null || !_s.mounted) return;
-        completionProofUrls = proofs;
+        if (result == null || !_s.mounted) return;
+        completionOtp = result.completionCode;
+        completionProofUrls = result.proofUrls;
+        break;
+      case gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION:
+        // The client records how they paid; submitting completes the gig.
+        final method = await showPaymentMethodSheet(
+          context,
+          amountLabel: amountLabel,
+          peerFirstName: _peerFirstName,
+        );
+        if (method == null || !_s.mounted) return;
+        paymentMethod = method;
         break;
       default:
         break;
@@ -247,6 +256,7 @@ class ChatWorkflowController {
       completionOtp: completionOtp,
       completionProofUrls: completionProofUrls,
       proposedPrice: proposedPrice,
+      paymentMethod: paymentMethod,
     );
     if (!_s.mounted || response == null) return;
 
@@ -264,10 +274,6 @@ class ChatWorkflowController {
         l10n.workflowSnackbarFinishRequested(_peerFirstName),
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION =>
         l10n.workflowHeadlineCompleted,
-      gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP =>
-        l10n.workflowHeadlineCompleted,
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REPORT_NOT_PAID =>
         l10n.workflowSnackbarNotPaidReported,
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_PROPOSE_PRICE =>
@@ -276,6 +282,8 @@ class ChatWorkflowController {
         l10n.workflowSnackbarPriceAccepted,
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE =>
         l10n.workflowSnackbarPriceDeclined,
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE =>
+        l10n.workflowSnackbarPriceCancelled,
       _ =>
         action.label.trim().isEmpty
             ? l10n.workflowSnackbarUpdated
@@ -419,6 +427,8 @@ class ChatWorkflowController {
     String completionOtp = '',
     List<String> completionProofUrls = const [],
     int proposedPrice = 0,
+    gigv1.PaymentMethod paymentMethod =
+        gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED,
   }) async {
     final workflowId = workflowInstanceId.trim();
     if (workflowId.isEmpty || gigId.trim().isEmpty) {
@@ -443,6 +453,7 @@ class ChatWorkflowController {
             completionOtp: completionOtp,
             completionProofUrls: completionProofUrls,
             proposedPrice: proposedPrice,
+            paymentMethod: paymentMethod,
           );
       if (!_s.mounted) return null;
 
@@ -507,57 +518,6 @@ class ChatWorkflowController {
     }
   }
 
-  /// Prompts the pro for the client's 4-digit completion code.
-  Future<String?> _promptCompletionCode() async {
-    final l10n = _s.context.l10n;
-    final controller = TextEditingController();
-    try {
-      return await showDialog<String>(
-        context: _s.context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.workflowActionEnterCode),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.workflowEnterCodeHint(_peerFirstName),
-                style: Theme.of(dialogContext).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                maxLength: 4,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 8,
-                ),
-                decoration: const InputDecoration(counterText: ''),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.notNow),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(controller.text.trim()),
-              child: Text(l10n.ok),
-            ),
-          ],
-        ),
-      );
-    } finally {
-      controller.dispose();
-    }
-  }
-
   /// Prompts for a new price in whole currency units; returns minor units.
   Future<int?> _promptProposedPrice(String currency) async {
     final l10n = _s.context.l10n;
@@ -619,14 +579,16 @@ class ChatWorkflowController {
     if (actionType ==
         gigv1
             .GigWorkflowActionType
-            .GIG_WORKFLOW_ACTION_TYPE_CONFIRM_COMPLETION_OTP) {
+            .GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION) {
       final lower = raw.toLowerCase();
-      if (lower.contains('completion code locked') ||
-          lower.contains('too many attempts')) {
-        return context.l10n.workflowEnterCodeLocked;
+      if (lower.contains('try again') ||
+          lower.contains('too many') ||
+          lower.contains('cooldown')) {
+        return context.l10n.workflowFinishCodeCooldown;
       }
-      if (lower.contains('completion code')) {
-        return context.l10n.workflowEnterCodeError(_peerFirstName);
+      if (lower.contains('completion code') ||
+          lower.contains('code is incorrect')) {
+        return context.l10n.workflowFinishCodeError(_peerFirstName);
       }
     }
     return raw.isEmpty ? context.l10n.chatSafetyActionError : raw;

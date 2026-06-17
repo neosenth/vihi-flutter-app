@@ -573,24 +573,7 @@ class _DialogActionLayout extends StatelessWidget {
       );
     }
 
-    if (actions.length == 2) {
-      return Row(
-        children: [
-          for (var i = 0; i < actions.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(
-              child: _DialogActionButton(
-                action: actions[i],
-                accent: accent,
-                amountLabel: amountLabel,
-                onPressed: actionsLocked ? null : () => onPressed(actions[i]),
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
+    // Actions stack vertically (top-down) to match the smart cards.
     return Column(
       children: [
         for (var i = 0; i < actions.length; i++) ...[

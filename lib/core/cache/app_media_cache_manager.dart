@@ -15,7 +15,23 @@ import 'app_media_cache_config.dart';
 /// [currentToken]. Set it during app initialisation.
 class MediaTokenAccessor {
   MediaTokenAccessor._();
-  static String? currentToken;
+
+  static String? _currentToken;
+
+  static String? get currentToken => _currentToken;
+
+  /// Setting the token also notifies [onTokenChanged] so out-of-process
+  /// consumers (e.g. an isolate-hosted HLS proxy) can be kept in sync. Existing
+  /// `MediaTokenAccessor.currentToken = x` assignments keep working.
+  static set currentToken(String? value) {
+    if (_currentToken == value) return;
+    _currentToken = value;
+    onTokenChanged?.call(value);
+  }
+
+  /// Fired whenever [currentToken] changes. Used to push the token to consumers
+  /// that don't share this isolate's memory.
+  static void Function(String? token)? onTokenChanged;
 
   /// Called by [AuthenticatedFileService] when a CDN request returns 403.
   /// The implementation should fetch a fresh token (e.g. via GetMe), persist

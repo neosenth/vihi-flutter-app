@@ -406,13 +406,16 @@ class BackgroundMediaQueue {
             final p = length > 0 ? bytesSent / length : 0.0;
             task.progress = p.clamp(0.0, 1.0);
 
+            // Emit at most once per whole percent. The raw byte stream fires
+            // this handler per network chunk; emitting every chunk floods the
+            // status stream and rebuilds UI listeners hundreds of times a
+            // second, saturating the UI thread (dropped feed gestures).
             final intProgress = (task.progress * 100).toInt();
             if (intProgress != lastReportedProgress) {
               lastReportedProgress = intProgress;
               _updateProgress('uploading', task.progress);
+              _emit(task);
             }
-
-            _emit(task);
           },
         ),
       );
@@ -494,9 +497,8 @@ class BackgroundMediaQueue {
         if (intProgress != lastReportedProgress && intProgress % 2 == 0) {
           lastReportedProgress = intProgress;
           _updateProgress('compressing', task.progress);
+          _emit(task);
         }
-
-        _emit(task);
       });
       if (!_isTaskRunCurrent(task, generation)) {
         return;

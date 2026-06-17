@@ -54,10 +54,95 @@ String workflowActionLabel(
       return l10n.workflowActionAcceptPrice;
     case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_DECLINE_PRICE:
       return l10n.workflowActionDeclinePrice;
+    case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_PRICE:
+      return l10n.workflowActionCancelPrice;
     default:
       return action.label.trim().isEmpty
           ? l10n.workflowActionContinue
           : action.label.trim();
+  }
+}
+
+/// Whether [eventType] is a price-negotiation milestone that renders as its own
+/// dedicated card instead of a generic workflow-state card.
+bool isWorkflowPriceEvent(String? eventType) {
+  switch (eventType) {
+    case 'workflow.price_proposed':
+    case 'workflow.price_accepted':
+    case 'workflow.price_declined':
+    case 'workflow.price_cancelled':
+      return true;
+    default:
+      return false;
+  }
+}
+
+String workflowPriceEventHeadline(AppLocalizations l10n, String eventType) {
+  switch (eventType) {
+    case 'workflow.price_proposed':
+      return l10n.workflowPriceEventProposedTitle;
+    case 'workflow.price_accepted':
+      return l10n.workflowPriceEventAcceptedTitle;
+    case 'workflow.price_declined':
+      return l10n.workflowPriceEventDeclinedTitle;
+    case 'workflow.price_cancelled':
+      return l10n.workflowPriceEventCancelledTitle;
+    default:
+      return l10n.workflowHeadlineUpdate;
+  }
+}
+
+String workflowPriceEventBody(
+  AppLocalizations l10n,
+  String eventType, {
+  required String peerFirstName,
+  String amountLabel = '',
+}) {
+  final amount = amountLabel.trim();
+  switch (eventType) {
+    case 'workflow.price_proposed':
+      return amount.isEmpty
+          ? l10n.workflowPriceEventProposedBodyPlain(peerFirstName)
+          : l10n.workflowPriceEventProposedBody(peerFirstName, amount);
+    case 'workflow.price_accepted':
+      return amount.isEmpty
+          ? l10n.workflowPriceEventAcceptedBodyPlain
+          : l10n.workflowPriceEventAcceptedBody(amount);
+    case 'workflow.price_declined':
+      return l10n.workflowPriceEventDeclinedBody;
+    case 'workflow.price_cancelled':
+      return l10n.workflowPriceEventCancelledBody;
+    default:
+      return l10n.workflowBodyFallback;
+  }
+}
+
+IconData workflowPriceEventIcon(String eventType) {
+  switch (eventType) {
+    case 'workflow.price_accepted':
+      return Icons.price_check_rounded;
+    case 'workflow.price_declined':
+    case 'workflow.price_cancelled':
+      return Icons.money_off_rounded;
+    default:
+      return Icons.sell_rounded;
+  }
+}
+
+/// Reuses an existing stage palette to tint a price-event card: accepted reads
+/// green, declined/cancelled red, proposed keeps the current stage hue.
+gigv1.GigWorkflowState workflowPriceEventPaletteState(
+  String eventType,
+  gigv1.GigWorkflowState fallback,
+) {
+  switch (eventType) {
+    case 'workflow.price_accepted':
+      return gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED;
+    case 'workflow.price_declined':
+    case 'workflow.price_cancelled':
+      return gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_PRO;
+    default:
+      return fallback;
   }
 }
 

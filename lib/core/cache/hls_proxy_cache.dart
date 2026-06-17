@@ -1,33 +1,36 @@
 import 'package:flutter/foundation.dart';
 
-import 'hls_local_proxy.dart';
+import 'app_media_cache_manager.dart';
+import 'hls_proxy_isolate.dart';
 
-/// Process-wide HLS proxy cache. Persists manifests/segments to disk.
+/// Process-wide HLS proxy cache. Persists manifests/segments to disk and serves
+/// them to the video players from a background isolate (see [IsolateHlsProxy]),
+/// keeping all segment I/O off the UI thread.
 ///
-/// Delegates to [HlsLocalProxy] (custom implementation). Call [ensureInitialized]
-/// at app startup. Call [clearHlsCache] on logout.
+/// Call [ensureInitialized] at app startup. Call [clear] on logout.
 class HlsProxyCache {
   HlsProxyCache._();
   static final HlsProxyCache instance = HlsProxyCache._();
 
-  bool get isReady => HlsLocalProxy.instance.isReady;
+  IsolateHlsProxy get _proxy => IsolateHlsProxy.instance;
+
+  bool get isReady => _proxy.isReady;
 
   Future<void> ensureInitialized() async {
-    await HlsLocalProxy.instance.start();
+    // Keep the proxy isolate's token in sync with the root isolate.
+    MediaTokenAccessor.onTokenChanged = _proxy.setToken;
+    _proxy.setToken(MediaTokenAccessor.currentToken);
+    await _proxy.start();
   }
 
-  String? proxyUrl(String rawUrl) {
-    return HlsLocalProxy.instance.getProxyUrl(rawUrl);
-  }
+  String? proxyUrl(String rawUrl) => _proxy.getProxyUrl(rawUrl);
 
   /// Returns true if the origin URL is cached.
-  bool isCached(String originUrl) {
-    return HlsLocalProxy.instance.isCached(originUrl);
-  }
+  bool isCached(String originUrl) => _proxy.isCached(originUrl);
 
   Future<void> clear() async {
     try {
-      await HlsLocalProxy.instance.clear();
+      await _proxy.clear();
       if (kDebugMode) debugPrint('[HlsProxyCache] cleared cache');
     } catch (_) {
       // Best effort
@@ -36,7 +39,7 @@ class HlsProxyCache {
 
   Future<void> reset({bool restart = true}) async {
     try {
-      await HlsLocalProxy.instance.reset(restart: restart);
+      await _proxy.reset(restart: restart);
       if (kDebugMode) debugPrint('[HlsProxyCache] reset restart=$restart');
     } catch (_) {
       // Best effort
@@ -47,7 +50,7 @@ class HlsProxyCache {
   /// Used on iOS foreground, where the OS kills the socket during suspension.
   Future<void> restart() async {
     try {
-      await HlsLocalProxy.instance.restart();
+      await _proxy.restart();
       if (kDebugMode) {
         debugPrint('[HlsProxyCache] restarted (disk cache preserved)');
       }
@@ -56,7 +59,5 @@ class HlsProxyCache {
     }
   }
 
-  String debugStats() {
-    return HlsLocalProxy.instance.debugStats();
-  }
+  String debugStats() => _proxy.debugStats();
 }

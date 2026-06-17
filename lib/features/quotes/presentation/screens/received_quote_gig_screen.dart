@@ -7,7 +7,6 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
@@ -18,16 +17,44 @@ import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
+import '../../../localized_content/domain/localized_content_display_mode.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../providers/quotes_hub_providers.dart';
 
-class ReceivedQuoteGigScreen extends ConsumerWidget {
-  const ReceivedQuoteGigScreen({super.key, required this.gigId});
+enum _QuoteSort { newest, oldest, priceLowToHigh, priceHighToLow }
+
+class ReceivedQuoteGigScreen extends ConsumerStatefulWidget {
+  const ReceivedQuoteGigScreen({
+    super.key,
+    required this.gigId,
+    this.gigMediaUrl,
+  });
 
   final String gigId;
 
+  /// Optional thumbnail URL passed from the hub card so the media preview
+  /// renders immediately without waiting on the content/video lookup.
+  final String? gigMediaUrl;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReceivedQuoteGigScreen> createState() =>
+      _ReceivedQuoteGigScreenState();
+}
+
+class _ReceivedQuoteGigScreenState
+    extends ConsumerState<ReceivedQuoteGigScreen> {
+  _QuoteSort _sort = _QuoteSort.newest;
+
+  @override
+  Widget build(BuildContext context) {
+    final gigId = widget.gigId;
+    final gigMediaUrl = widget.gigMediaUrl;
     final viewAsync = ref.watch(receivedQuoteGigViewProvider(gigId));
+    final localizedContentMode = ref.watch(
+      localizedContentDisplayModeValueProvider,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -68,12 +95,21 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
 
           final data = result.data!;
           final gig = data.gig;
-          final quotes = data.quotes;
-          final gigTitle = _localizedGigTitle(gig);
-          final description = _gigDescriptionOrFallback(context, gig);
+          final quotes = _sortedQuotes(data.quotes);
+          final gigTitle = _localizedGigTitle(gig, localizedContentMode);
+          final description = _gigDescriptionOrFallback(
+            context,
+            gig,
+            localizedContentMode,
+          );
           final canOpenOriginal = gig.contentId.trim().isNotEmpty;
+          final hasTranslatedGigText =
+              (gig.hasTitle() && localizedHasTranslatedText(gig.title)) ||
+              (gig.hasDescription() &&
+                  localizedHasTranslatedText(gig.description));
 
           return Stack(
+            clipBehavior: Clip.none,
             children: [
               SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
@@ -85,11 +121,15 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            gigTitle.trim().isEmpty ? context.l10n.untitledGig : gigTitle,
-                            style: context.appTypography.h4.copyWith(
+                            gigTitle.trim().isEmpty
+                                ? context.l10n.untitledGig
+                                : gigTitle,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.appTypography.h5.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
-                              height: 1.12,
+                              height: 1.2,
                             ),
                           ),
                         ),
@@ -146,13 +186,14 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                                         ),
                                       )
                                     : null,
-                                child: _GigMediaThumb(contentId: gig.contentId),
+                                child: _GigMediaThumb(
+                                  contentId: gig.contentId,
+                                  preferredUrl: gigMediaUrl,
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 18),
-                          Container(height: 1, color: AppColors.divider),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
                           Row(
                             children: [
                               _QuoteAvatarsStack(quotes: quotes),
@@ -160,8 +201,11 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   _professionalsLabel(quotes.length),
-                                  style: context.appTypography.bodyLarge
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.appTypography.bodyMedium
                                       .copyWith(
+                                        fontSize: 15,
                                         color: const Color(0xFF0B57D0),
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -176,6 +220,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
+                          flex: 3,
                           child: _InfoChip(
                             icon: Iconsax.location_copy,
                             label: gig.locationName.trim().isEmpty
@@ -185,6 +230,7 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
+                          flex: 2,
                           child: _InfoChip(
                             icon: Iconsax.clock_copy,
                             label: _formatGigCreatedAt(
@@ -198,25 +244,58 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                     const SizedBox(height: 28),
                     Row(
                       children: [
-                        Text(
-                          context.l10n.quotesReceived,
-                          style: context.appTypography.h5.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            context.l10n.quotesReceived,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.appTypography.h6.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
-                        const Spacer(),
-                        Text(
-                          context.l10n.sortByNewest,
-                          style: context.appTypography.bodyLarge.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w500,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: InkWell(
+                            onTap: _showSortSheet,
+                            borderRadius: BorderRadius.circular(999),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.swap_vert_rounded,
+                                    color: AppColors.primary,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Flexible(
+                                    child: Text(
+                                      _sortLabel(context, _sort),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.appTypography.bodySmall
+                                          .copyWith(
+                                            fontSize: 13.5,
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: AppColors.primary,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.primary,
                         ),
                       ],
                     ),
@@ -244,11 +323,110 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (hasTranslatedGigText)
+                const Positioned(
+                  top: 80,
+                  right: 0,
+                  child: LocalizedTranslationEdgeTag(visible: true),
+                ),
             ],
           );
         },
       ),
     );
+  }
+
+  List<gigv1.Quote> _sortedQuotes(List<gigv1.Quote> quotes) {
+    final list = List<gigv1.Quote>.from(quotes);
+    switch (_sort) {
+      case _QuoteSort.newest:
+        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      case _QuoteSort.oldest:
+        list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      case _QuoteSort.priceLowToHigh:
+        list.sort((a, b) => a.amount.compareTo(b.amount));
+      case _QuoteSort.priceHighToLow:
+        list.sort((a, b) => b.amount.compareTo(a.amount));
+    }
+    return list;
+  }
+
+  String _sortLabel(BuildContext context, _QuoteSort sort) {
+    switch (sort) {
+      case _QuoteSort.newest:
+        return context.l10n.reviewsSortNewest;
+      case _QuoteSort.oldest:
+        return context.l10n.reviewsSortOldest;
+      case _QuoteSort.priceLowToHigh:
+        return context.l10n.quoteSortLowestPrice;
+      case _QuoteSort.priceHighToLow:
+        return context.l10n.quoteSortHighestPrice;
+    }
+  }
+
+  Future<void> _showSortSheet() async {
+    final selected = await showModalBottomSheet<_QuoteSort>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0E0E0),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    sheetContext.l10n.sortByLabel,
+                    style: sheetContext.appTypography.h6.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              for (final option in _QuoteSort.values)
+                ListTile(
+                  onTap: () => Navigator.of(sheetContext).pop(option),
+                  title: Text(
+                    _sortLabel(sheetContext, option),
+                    style: sheetContext.appTypography.bodyMedium.copyWith(
+                      fontSize: 15,
+                      color: AppColors.textPrimary,
+                      fontWeight: option == _sort
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                  trailing: option == _sort
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: AppColors.primary,
+                        )
+                      : null,
+                ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected != null && selected != _sort) {
+      setState(() => _sort = selected);
+    }
   }
 }
 
@@ -298,88 +476,162 @@ class _ReceivedQuoteRow extends StatelessWidget {
       username: quoter.username,
       fallback: context.l10n.reviewProfessionalFallback,
     );
+    final hasUsername = quoter.username.trim().isNotEmpty;
+    final usernameLabel = userUsernameLabel(username: quoter.username);
     final amountLabel = formatMinorCurrencyAmount(
       quote.amount.toInt(),
       quote.currency,
     );
+    final hasRating = quoter.hasAvgRating() && quoter.avgRating > 0;
+    final hasGigs = quoter.hasCompletedGigs() && quoter.completedGigs > 0;
+    final pitch = quote.pitch.trim();
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.all(14),
       decoration: _cardDecoration(),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Avatar(url: quoter.avatarUrl, size: 50),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Avatar(url: quoter.avatarUrl, size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: context.appTypography.h6.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
                     Text(
-                      amountLabel,
-                      style: context.appTypography.h5.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTypography.bodyLarge.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    if (quoter.hasAvgRating() && quoter.avgRating > 0) ...[
-                      const Icon(
-                        Icons.star_rounded,
-                        color: Color(0xFFF4B400),
-                        size: 18,
-                      ),
+                    if (hasUsername) ...[
+                      const SizedBox(height: 1),
                       Text(
-                        quoter.avgRating.toStringAsFixed(1),
-                        style: context.appTypography.bodyMedium.copyWith(
-                          color: const Color(0xFF5F6368),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (quoter.hasCompletedGigs() && quoter.completedGigs > 0)
-                      Text(
-                        context.l10n.completedGigsCount(quoter.completedGigs),
-                        style: context.appTypography.bodyMedium.copyWith(
-                          color: const Color(0xFF5F6368),
+                        usernameLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTypography.bodySmall.copyWith(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                    ],
+                    if (hasRating || hasGigs) ...[
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          if (hasRating) ...[
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Color(0xFFF4B400),
+                              size: 15,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              quoter.avgRating.toStringAsFixed(1),
+                              style: context.appTypography.bodySmall.copyWith(
+                                fontSize: 12.5,
+                                color: const Color(0xFF5F6368),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (hasRating && hasGigs)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              child: Text(
+                                '·',
+                                style: context.appTypography.bodySmall.copyWith(
+                                  color: const Color(0xFF9CA3AF),
+                                ),
+                              ),
+                            ),
+                          if (hasGigs)
+                            Flexible(
+                              child: Text(
+                                context.l10n.completedGigsCount(
+                                  quoter.completedGigs,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.appTypography.bodySmall.copyWith(
+                                  fontSize: 12.5,
+                                  color: const Color(0xFF5F6368),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                amountLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.appTypography.h6.copyWith(
+                  fontSize: 17,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          FilledButton(
-            onPressed: () => context.push(AppRoutes.viewQuoteWith(quote.id)),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(118, 42),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
+          if (pitch.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8F9FA),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                pitch,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: context.appTypography.bodySmall.copyWith(
+                  fontSize: 13.5,
+                  fontStyle: FontStyle.italic,
+                  height: 1.4,
+                  color: const Color(0xFF424242),
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
-            child: Text(context.l10n.viewQuoteAction),
+          ],
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              onPressed: () => context.push(AppRoutes.viewQuoteWith(quote.id)),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                textStyle: context.appTypography.buttonMedium,
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              child: Text(context.l10n.viewQuoteAction),
+            ),
           ),
         ],
       ),
@@ -410,16 +662,17 @@ class _InfoChip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF202124)),
-          const SizedBox(width: 10),
+          Icon(icon, size: 16, color: const Color(0xFF202124)),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.appTypography.bodyMedium.copyWith(
+              style: context.appTypography.bodySmall.copyWith(
+                fontSize: 13.5,
                 color: const Color(0xFF202124),
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -430,22 +683,28 @@ class _InfoChip extends StatelessWidget {
 }
 
 class _GigMediaThumb extends ConsumerWidget {
-  const _GigMediaThumb({required this.contentId});
+  const _GigMediaThumb({required this.contentId, this.preferredUrl});
 
   final String contentId;
+  final String? preferredUrl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final thumbAsync = contentId.trim().isEmpty
+    final preferred = SafeUrl.sanitizeNetworkUrl(preferredUrl ?? '');
+    // Use the thumbnail handed in from the hub card when present; only fall
+    // back to the (slower, sometimes-empty) content lookup otherwise.
+    final thumbAsync = (preferred != null || contentId.trim().isEmpty)
         ? null
         : ref.watch(singleVideoForShareProvider(contentId));
-    final safeUrl = thumbAsync?.maybeWhen(
-      data: (videos) {
-        if (videos.isEmpty) return null;
-        return SafeUrl.sanitizeNetworkUrl(videos.first.thumbnailUrl);
-      },
-      orElse: () => null,
-    );
+    final safeUrl =
+        preferred ??
+        thumbAsync?.maybeWhen(
+          data: (videos) {
+            if (videos.isEmpty) return null;
+            return SafeUrl.sanitizeNetworkUrl(videos.first.thumbnailUrl);
+          },
+          orElse: () => null,
+        );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
@@ -568,12 +827,13 @@ class _Avatar extends StatelessWidget {
 BoxDecoration _cardDecoration() {
   return BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(28),
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: const Color(0xFFEEEEEE)),
     boxShadow: [
       BoxShadow(
         color: Colors.black.withValues(alpha: 0.05),
-        blurRadius: 16,
-        offset: const Offset(0, 4),
+        blurRadius: 12,
+        offset: const Offset(0, 3),
       ),
     ],
   );
@@ -584,17 +844,21 @@ bool _showsUrgencyBadge(gigv1.GigUrgency urgency) {
       urgency == gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY;
 }
 
-String _gigDescriptionOrFallback(BuildContext context, gigv1.Gig gig) {
+String _gigDescriptionOrFallback(
+  BuildContext context,
+  gigv1.Gig gig,
+  LocalizedContentDisplayMode mode,
+) {
   final description = gig.hasDescription()
-      ? localizedDisplayText(gig.description).trim()
+      ? localizedTextForMode(gig.description, mode).trim()
       : '';
   return description.isNotEmpty
       ? description
       : context.l10n.noDescriptionProvided;
 }
 
-String _localizedGigTitle(gigv1.Gig gig) {
-  return gig.hasTitle() ? localizedDisplayText(gig.title) : '';
+String _localizedGigTitle(gigv1.Gig gig, LocalizedContentDisplayMode mode) {
+  return gig.hasTitle() ? localizedTextForMode(gig.title, mode) : '';
 }
 
 String _professionalsLabel(int count) {

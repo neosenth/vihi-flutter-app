@@ -16,6 +16,7 @@ import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
+import 'paginated_grid.dart';
 
 /// Shared grid of user videos for profile (own and viewer). Tapping a cell
 /// opens the full-screen profile video player at that index.
@@ -98,18 +99,12 @@ class ProfileVideosGrid extends ConsumerWidget {
       );
     }
 
-    return GridView.builder(
-      physics: const ClampingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 130 / 201,
-      ),
+    return PaginatedGridView(
       itemCount: videos.length,
+      hasMore: listState.hasMore,
+      isLoadingMore: listState.isLoadingMore,
+      onLoadMore: () =>
+          ref.read(userVideosListProvider(userId).notifier).loadMore(),
       itemBuilder: (context, index) {
         final video = videos[index];
         final thumbnailUrl = video.thumbnailUrl;

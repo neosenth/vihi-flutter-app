@@ -19,6 +19,11 @@ class VideoPlayerPool extends ChangeNotifier {
   static const int _halfWindow = 2;
   static const int _windowSize = 5; // _halfWindow * 2 + 1
   static const Duration _warmupStepDelay = Duration(milliseconds: 120);
+  // A warmed/freshly-initialized controller already sits at ~0; only rewind one
+  // that genuinely advanced past this. Seeking an at-zero controller to zero
+  // forces ExoPlayer to flush the decoder and re-decode from the keyframe — the
+  // visible stutter when switching videos.
+  static const Duration _restartSeekThreshold = Duration(milliseconds: 250);
   static const Duration _platformDisposeDetachDelay = Duration(
     milliseconds: 50,
   );
@@ -59,6 +64,17 @@ class VideoPlayerPool extends ChangeNotifier {
   _SlotAssignment? _failedOpenTarget;
   String? _failedOpenOwnerId;
   int? _failedOpenOwnerEpoch;
+
+  // Self-heal state. Recovery restarts the local HLS proxy on a fresh port and
+  // rebuilds the controller window — used both on iOS resume and whenever the
+  // current controller is observed wedged (dead proxy port) during foreground.
+  Future<void>? _recoveryInFlight;
+  final Stopwatch _sinceLastAutoHeal = Stopwatch();
+  bool _proxyMayBeStale = false;
+  int _consecutiveAutoHeals = 0;
+  String? _autoHealVideoId;
+  static const Duration _autoHealMinInterval = Duration(seconds: 8);
+  static const int _maxConsecutiveAutoHeals = 3;
 
   List<FeedContent> _videos = const <FeedContent>[];
   int _currentIndex = 0;
@@ -247,6 +263,88 @@ class VideoPlayerPool extends ChangeNotifier {
     assign(_videos, _currentIndex, ownerId: ownerId);
   }
 
+  bool get proxyMaybeStale => _proxyMayBeStale;
+
+  /// Marks the local HLS proxy as possibly dead — e.g. after an iOS background
+  /// cycle, where the OS kills the loopback socket. The next time the owning
+  /// surface becomes active, callers should [recoverPlayback] before playing so
+  /// controllers don't resume against a now-dead port.
+  void markProxyMaybeStale() {
+    _proxyMayBeStale = true;
+  }
+
+  /// Lifecycle-independent self-heal for wedged playback. Restarts the local
+  /// HLS proxy on a fresh port, then rebuilds the controller window against
+  /// freshly-resolved URLs. Unlike the old resume-only path, this can run any
+  /// time the current controller is observed unusable (dead port) during normal
+  /// foreground use. Concurrent calls are coalesced into one restart.
+  Future<void> recoverPlayback({String? ownerId}) {
+    final existing = _recoveryInFlight;
+    if (existing != null) return existing;
+    if (_shutdownPrepared || _disposed || isAppShuttingDown) {
+      return Future<void>.value();
+    }
+    if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
+      return Future<void>.value();
+    }
+    final future = _runRecoverPlayback(ownerId);
+    _recoveryInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_recoveryInFlight, future)) {
+        _recoveryInFlight = null;
+      }
+    });
+  }
+
+  Future<void> _runRecoverPlayback(String? ownerId) async {
+    _sinceLastAutoHeal
+      ..reset()
+      ..start();
+    if (kDebugMode) {
+      debugPrint(
+        '[VideoPlayerPool] recoverPlayback: restarting HLS proxy + '
+        'rebuilding window',
+      );
+    }
+    await HlsProxyCache.instance.restart();
+    if (_shutdownPrepared || _disposed) return;
+    await rebuildForResume(ownerId: ownerId);
+    _proxyMayBeStale = false;
+  }
+
+  /// Auto-heal when the bound current controller reports an error (the dominant
+  /// symptom of a dead proxy port: the AVPlayer item fails to load). Debounced
+  /// via [_recoveryInFlight] and rate-limited via [_autoHealMinInterval] so a
+  /// genuinely-unreachable origin can't spin the proxy in a restart loop.
+  void _maybeAutoHealCurrent(VideoPlayerController controller) {
+    if (_shutdownPrepared || _disposed || isAppShuttingDown) return;
+    if (!controller.value.hasError) return;
+    // Reset the per-video heal budget when the current video changes (the user
+    // scrolled to a different one), so a fresh video always gets healed.
+    final currentVideoId = _currentVideo?.id;
+    if (currentVideoId != _autoHealVideoId) {
+      _autoHealVideoId = currentVideoId;
+      _consecutiveAutoHeals = 0;
+    }
+    // A genuinely-broken single video (deleted/403) re-errors after every
+    // rebuild. Cap heals per video so it can't spin the proxy in a loop; the
+    // budget resets on navigation or a successful first frame.
+    if (_consecutiveAutoHeals >= _maxConsecutiveAutoHeals) return;
+    if (_recoveryInFlight != null) return;
+    if (_sinceLastAutoHeal.isRunning &&
+        _sinceLastAutoHeal.elapsed < _autoHealMinInterval) {
+      return;
+    }
+    _consecutiveAutoHeals++;
+    if (kDebugMode) {
+      debugPrint(
+        '[VideoPlayerPool] current controller error '
+        '(${controller.value.errorDescription}) — self-healing',
+      );
+    }
+    unawaited(recoverPlayback(ownerId: _ownerRegistry.activeOwnerId));
+  }
+
   Future<void> seekTo(Duration position, {String? ownerId}) async {
     if (_shutdownPrepared || _disposed) {
       return;
@@ -356,6 +454,24 @@ class VideoPlayerPool extends ChangeNotifier {
         continue;
       }
 
+      // Preserve a warmup that is already initializing this same video for a
+      // neighbor slot: tearing it down and re-opening (the default path below)
+      // throws away in-flight initialization, so during rapid scrolling
+      // neighbors never finish warming. Keep the in-flight entry in place and
+      // let its open complete. (The current slot still re-opens with autoplay.)
+      if (slot != _currentSlot) {
+        final inFlightEntryIndex = _findInFlightEntryIndex(
+          playbackKey: target.playbackKey,
+          videoId: target.video.id,
+          assignedEntryIndexes: assignedEntryIndexes,
+        );
+        if (inFlightEntryIndex != null) {
+          _positionToEntryIndex[slot] = inFlightEntryIndex;
+          assignedEntryIndexes.add(inFlightEntryIndex);
+          continue;
+        }
+      }
+
       final entryIndex = _selectEntryIndex(
         assignedEntryIndexes: assignedEntryIndexes,
         windowPlaybackKeys: windowPlaybackKeys,
@@ -411,7 +527,8 @@ class VideoPlayerPool extends ChangeNotifier {
             source: currentSource,
             ownerId: ownerIdSnapshot,
           );
-          if (seekFromStart) {
+          if (seekFromStart &&
+              currentController.value.position > _restartSeekThreshold) {
             currentController.seekTo(Duration.zero).then((_) {
               playCurrent(ownerId: ownerIdSnapshot);
             });
@@ -586,6 +703,27 @@ class VideoPlayerPool extends ChangeNotifier {
     return null;
   }
 
+  /// Like [_findReusableEntryIndex] but for an entry whose warmup has STARTED
+  /// (controller built) yet not COMPLETED. Used to keep an in-flight neighbor
+  /// warmup alive across re-assigns instead of disposing and restarting it.
+  int? _findInFlightEntryIndex({
+    required String playbackKey,
+    required String videoId,
+    required Set<int> assignedEntryIndexes,
+  }) {
+    for (var i = 0; i < _entries.length; i++) {
+      final entry = _entries[i];
+      if (assignedEntryIndexes.contains(i)) continue;
+      if (entry.videoId != videoId) continue;
+      if (entry.playbackKey != playbackKey) continue;
+      // Completed entries are handled by reuse; here we want one still opening.
+      if (entry.completedKey == playbackKey) continue;
+      if (entry.controller == null) continue;
+      return i;
+    }
+    return null;
+  }
+
   int _selectEntryIndex({
     required Set<int> assignedEntryIndexes,
     required Set<String> windowPlaybackKeys,
@@ -681,7 +819,11 @@ class VideoPlayerPool extends ChangeNotifier {
       _resetFailedOpen();
 
       if (autoplay) {
-        await controller.seekTo(Duration.zero);
+        // Freshly initialized → already at 0. Skip the redundant seek that
+        // would flush the decoder before the first frame even renders.
+        if (controller.value.position > _restartSeekThreshold) {
+          await controller.seekTo(Duration.zero);
+        }
         if (_ownerRegistry.canMutate(ownerId) &&
             !_ownerRegistry.isSuspended &&
             _ownerRegistry.epoch == ownerEpoch) {
@@ -953,6 +1095,7 @@ class VideoPlayerPool extends ChangeNotifier {
       if (!identical(controller, _boundCurrentController)) return;
       _updateCurrentValues(controller);
       _maybeLogFirstFrame(controller);
+      _maybeAutoHealCurrent(controller);
     }
 
     _currentControllerListener = listener;
@@ -1049,6 +1192,9 @@ class VideoPlayerPool extends ChangeNotifier {
     final value = controller.value;
     if (!value.isInitialized || value.isBuffering || !value.isPlaying) return;
     _didLogFirstFrame = true;
+    // Playback genuinely started — clear the self-heal budget so a later,
+    // unrelated failure on this video can heal again.
+    _consecutiveAutoHeals = 0;
     final elapsedMs = _startupStopwatch!.elapsedMilliseconds;
     _startupStopwatch?.stop();
     unawaited(

@@ -18,6 +18,9 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_tab_count_badge.dart';
 import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
+import '../../../localized_content/domain/localized_text_for_mode.dart';
+import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
+import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../../../profile/presentation/screens/quote_history_screen.dart';
 import '../providers/quotes_hub_providers.dart';
 import '../widgets/quote_filter_pill.dart';
@@ -217,6 +220,11 @@ class _QuotesReceivedTabState extends ConsumerState<_QuotesReceivedTab> {
   Widget build(BuildContext context) {
     final state = ref.watch(receivedQuoteGigsProvider);
     final notifier = ref.read(receivedQuoteGigsProvider.notifier);
+    final hasTranslatableContent = state.gigs.any(
+      (gig) =>
+          gig.hasGigTitleLocalized() &&
+          localizedHasTranslatedText(gig.gigTitleLocalized),
+    );
 
     return RefreshIndicator(
       color: AppColors.primary,
@@ -224,49 +232,67 @@ class _QuotesReceivedTabState extends ConsumerState<_QuotesReceivedTab> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pagePaddingHorizontal,
-              vertical: AppSpacing.md,
+            padding: const EdgeInsets.only(
+              left: AppSpacing.pagePaddingHorizontal,
+              top: AppSpacing.md,
+              bottom: AppSpacing.md,
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  QuoteFilterPill(
-                    label: context.l10n.quoteHistoryAll,
-                    isSelected:
-                        state.selectedFilter == QuotesHubReceivedFilter.all,
-                    onTap: () =>
-                        notifier.switchFilter(QuotesHubReceivedFilter.all),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        QuoteFilterPill(
+                          label: context.l10n.quoteHistoryAll,
+                          isSelected:
+                              state.selectedFilter ==
+                              QuotesHubReceivedFilter.all,
+                          onTap: () => notifier.switchFilter(
+                            QuotesHubReceivedFilter.all,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        QuoteFilterPill(
+                          label: context.l10n.quoteHistoryPending,
+                          isSelected:
+                              state.selectedFilter ==
+                              QuotesHubReceivedFilter.pending,
+                          onTap: () => notifier.switchFilter(
+                            QuotesHubReceivedFilter.pending,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        QuoteFilterPill(
+                          label: _receivedAcceptedFilterLabel(context),
+                          isSelected:
+                              state.selectedFilter ==
+                              QuotesHubReceivedFilter.accepted,
+                          onTap: () => notifier.switchFilter(
+                            QuotesHubReceivedFilter.accepted,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        QuoteFilterPill(
+                          label: context.l10n.quotesFilterRejected,
+                          isSelected:
+                              state.selectedFilter ==
+                              QuotesHubReceivedFilter.rejected,
+                          onTap: () => notifier.switchFilter(
+                            QuotesHubReceivedFilter.rejected,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+                if (hasTranslatableContent) ...[
                   const SizedBox(width: 8),
-                  QuoteFilterPill(
-                    label: context.l10n.quoteHistoryPending,
-                    isSelected:
-                        state.selectedFilter == QuotesHubReceivedFilter.pending,
-                    onTap: () =>
-                        notifier.switchFilter(QuotesHubReceivedFilter.pending),
-                  ),
-                  const SizedBox(width: 8),
-                  QuoteFilterPill(
-                    label: _receivedAcceptedFilterLabel(context),
-                    isSelected:
-                        state.selectedFilter ==
-                        QuotesHubReceivedFilter.accepted,
-                    onTap: () =>
-                        notifier.switchFilter(QuotesHubReceivedFilter.accepted),
-                  ),
-                  const SizedBox(width: 8),
-                  QuoteFilterPill(
-                    label: context.l10n.quotesFilterRejected,
-                    isSelected:
-                        state.selectedFilter ==
-                        QuotesHubReceivedFilter.rejected,
-                    onTap: () =>
-                        notifier.switchFilter(QuotesHubReceivedFilter.rejected),
-                  ),
-                ],
-              ),
+                  const LocalizedTranslationEdgeTag(visible: true),
+                ] else
+                  const SizedBox(width: AppSpacing.pagePaddingHorizontal),
+              ],
             ),
           ),
           Expanded(
@@ -391,13 +417,20 @@ class _ReceivedQuotesTailSkeleton extends StatelessWidget {
   }
 }
 
-class _ReceivedGigCard extends StatelessWidget {
+class _ReceivedGigCard extends ConsumerWidget {
   const _ReceivedGigCard({required this.summary});
 
   final gigv1.ReceivedQuoteGigSummary summary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(localizedContentDisplayModeValueProvider);
+    final localizedTitle = summary.hasGigTitleLocalized()
+        ? localizedTextForMode(summary.gigTitleLocalized, mode).trim()
+        : '';
+    final resolvedTitle = localizedTitle.isNotEmpty
+        ? localizedTitle
+        : summary.gigTitle;
     final statusUi = _receivedStatusUi(context, summary.state);
     final amountLabel = formatMinorCurrencyAmount(
       summary.bestQuoteAmount.toInt(),
@@ -409,142 +442,178 @@ class _ReceivedGigCard extends StatelessWidget {
     );
     final imageUrl = SafeUrl.sanitizeNetworkUrl(summary.gigMediaUrl);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(
+        AppRoutes.receivedQuoteGigWith(summary.gigId),
+        extra: summary.gigMediaUrl,
       ),
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: SizedBox(
-              width: 100,
-              height: 124,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (imageUrl != null)
-                    VihiImage(url: imageUrl, fit: BoxFit.cover)
-                  else
-                    Container(color: const Color(0xFFE9ECEF)),
-                  Center(
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
+      child: Container(
+        decoration: _quoteCardDecoration(),
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        summary.gigTitle.trim().isEmpty
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: 92,
+                    height: 112,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (imageUrl != null)
+                          VihiImage(url: imageUrl, fit: BoxFit.cover)
+                        else
+                          Container(color: const Color(0xFFE9ECEF)),
+                        Center(
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusUi.background,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.18),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              statusUi.label,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                                color: statusUi.foreground,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        resolvedTitle.trim().isEmpty
                             ? context.l10n.untitledGig
-                            : summary.gigTitle,
+                            : resolvedTitle,
                         maxLines: 2,
                         softWrap: true,
-                        style: context.appTypography.h5.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTypography.h6.copyWith(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
                           height: 1.3,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                      const SizedBox(height: 8),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${context.l10n.bestQuoteLabel}  ',
+                              style: context.appTypography.caption.copyWith(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            TextSpan(
+                              text: amountLabel,
+                              style: context.appTypography.bodySmall.copyWith(
+                                fontSize: 14.5,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      decoration: BoxDecoration(
-                        color: statusUi.background,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        statusUi.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: statusUi.foreground,
+                      const SizedBox(height: 6),
+                      Text(
+                        relative,
+                        style: context.appTypography.caption.copyWith(
+                          fontSize: 12.5,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _quoteCountLabel(context, summary.activeQuoteCount),
-                  style: context.appTypography.bodyLarge.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  context.l10n.bestQuoteAmount(amountLabel),
-                  style: context.appTypography.bodyLarge.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  relative,
-                  style: context.appTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton(
-                    onPressed: () => context.push(
-                      AppRoutes.receivedQuoteGigWith(summary.gigId),
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(132, 46),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    child: Text(context.l10n.viewQuotesAction),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    context.l10n.quotesCountShort(summary.activeQuoteCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.appTypography.bodySmall.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                FilledButton(
+                  onPressed: () => context.push(
+                    AppRoutes.receivedQuoteGigWith(summary.gigId),
+                    extra: summary.gigMediaUrl,
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    textStyle: context.appTypography.buttonMedium,
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  child: Text(context.l10n.viewQuotesAction),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -651,8 +720,19 @@ class _ReceivedStatusUi {
   final Color foreground;
 }
 
-String _quoteCountLabel(BuildContext context, int count) {
-  return context.l10n.quotesReceivedCount(count);
+BoxDecoration _quoteCardDecoration() {
+  return BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: const Color(0xFFEEEEEE)),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 12,
+        offset: const Offset(0, 3),
+      ),
+    ],
+  );
 }
 
 String _receivedAcceptedFilterLabel(BuildContext context) {

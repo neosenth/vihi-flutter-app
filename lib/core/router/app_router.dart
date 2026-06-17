@@ -818,10 +818,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final gigId = state.pathParameters['gigId'] ?? '';
+          final mediaUrl = state.extra is String ? state.extra as String : null;
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ReceivedQuoteGigScreen(gigId: gigId),
+            child: ReceivedQuoteGigScreen(gigId: gigId, gigMediaUrl: mediaUrl),
           );
         },
       ),

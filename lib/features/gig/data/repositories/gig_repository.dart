@@ -73,7 +73,10 @@ class GigRepository {
   ) async {
     try {
       final response = await _client.getQuoteDetailView(
-        gigv1.GetQuoteDetailViewRequest(quoteId: quoteId),
+        gigv1.GetQuoteDetailViewRequest(
+          quoteId: quoteId,
+          localeContext: _localeContext,
+        ),
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
@@ -216,6 +219,7 @@ class GigRepository {
     try {
       final request = gigv1.ListMyReceivedQuoteGigsRequest(
         pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
+        localeContext: _localeContext,
       );
       if (stateFilter != null &&
           stateFilter !=
@@ -410,6 +414,8 @@ class GigRepository {
     String completionOtp = '',
     List<String> completionProofUrls = const [],
     int proposedPrice = 0,
+    gigv1.PaymentMethod paymentMethod =
+        gigv1.PaymentMethod.PAYMENT_METHOD_UNSPECIFIED,
   }) async {
     try {
       final response = await _client.executeWorkflowAction(
@@ -424,6 +430,7 @@ class GigRepository {
           completionOtp: completionOtp,
           completionProofUrls: completionProofUrls,
           proposedPrice: Int64(proposedPrice),
+          paymentMethod: paymentMethod,
         ),
       );
       return GigResult.success(response);

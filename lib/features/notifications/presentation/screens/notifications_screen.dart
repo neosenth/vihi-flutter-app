@@ -366,8 +366,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                         height: 34,
                         child: FilledButton(
                           style: _compactFilledButtonStyle(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            // Once the quote has been opened the button reads as
+                            // already-viewed: muted grey fill + secondary text.
+                            backgroundColor: item.isRead
+                                ? AppColors.border
+                                : AppColors.primary,
+                            foregroundColor: item.isRead
+                                ? AppColors.textSecondary
+                                : Colors.white,
                             height: 34,
                             padding: EdgeInsets.zero,
                           ),
@@ -377,7 +383,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.appTypography.buttonMedium.copyWith(
-                              color: Colors.white,
+                              color: item.isRead
+                                  ? AppColors.textSecondary
+                                  : Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
                             ),

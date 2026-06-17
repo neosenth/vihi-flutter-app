@@ -40,6 +40,25 @@ class SmartMessageRenderer extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    // Price-negotiation milestones (proposed/accepted/declined/cancelled) render
+    // as their own informational card keyed off the event type — not the generic
+    // workflow-state card. The accept/decline/cancel actions live on the ribbon
+    // and the details popup, so this card carries no inline actions and renders
+    // straight from its snapshot (no live-card merge that would overwrite it).
+    final priceEventType = isWorkflowPriceEvent(message.workflowEventType)
+        ? message.workflowEventType
+        : null;
+    if (priceEventType != null) {
+      return _WorkflowCardRenderer(
+        card: snapshot,
+        peerFirstName: peerFirstName,
+        showInlineActions: false,
+        priceEventType: priceEventType,
+        onActionPressed: onWorkflowActionPressed,
+        onGigTitlePressed: onGigTitlePressed,
+      );
+    }
+
     // A card is the current one for its workflow when its version matches the
     // workflow's live version. ConversationWorkflowView (activeView) is the
     // server-authoritative, real-time source of that version, so no client-side
@@ -57,6 +76,7 @@ class SmartMessageRenderer extends StatelessWidget {
       card: renderedCard,
       peerFirstName: peerFirstName,
       showInlineActions: canShowInlineActions,
+      priceEventType: null,
       onActionPressed: onWorkflowActionPressed,
       onGigTitlePressed: onGigTitlePressed,
     );
@@ -103,6 +123,7 @@ class _WorkflowCardRenderer extends StatelessWidget {
     required this.card,
     required this.peerFirstName,
     required this.showInlineActions,
+    this.priceEventType,
     this.onActionPressed,
     this.onGigTitlePressed,
   });
@@ -110,6 +131,10 @@ class _WorkflowCardRenderer extends StatelessWidget {
   final gigv1.WorkflowCard card;
   final String peerFirstName;
   final bool showInlineActions;
+
+  /// Non-null when this card represents a price-negotiation milestone; selects
+  /// event-specific copy/icon/tint instead of the workflow-state defaults.
+  final String? priceEventType;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onActionPressed;
   final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
@@ -117,14 +142,16 @@ class _WorkflowCardRenderer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isPriceEvent = priceEventType != null;
     final palette = workflowPalette(
-      card.workflowState,
+      isPriceEvent
+          ? workflowPriceEventPaletteState(priceEventType!, card.workflowState)
+          : card.workflowState,
       brightness: Theme.of(context).brightness,
     );
     final gigTitle = card.gigTitle.trim().isNotEmpty
         ? card.gigTitle.trim()
         : card.title.trim();
-    final headline = workflowHeadline(l10n, card.workflowState);
     final hasReviewAction = card.actions.any(
       (action) =>
           action.actionType ==
@@ -133,15 +160,25 @@ class _WorkflowCardRenderer extends StatelessWidget {
     final rawPriceLabel = card.price.toInt() > 0
         ? workflowPriceLabel(card.price.toInt(), card.currency)
         : '';
-    final body = workflowBody(
-      l10n: l10n,
-      state: card.workflowState,
-      viewerRole: card.viewerRole,
-      peerFirstName: peerFirstName,
-      hasReviewAction: hasReviewAction,
-      priceLabel: rawPriceLabel,
-      notPaidReported: card.notPaidReportedAt.toInt() > 0,
-    );
+    final headline = isPriceEvent
+        ? workflowPriceEventHeadline(l10n, priceEventType!)
+        : workflowHeadline(l10n, card.workflowState);
+    final body = isPriceEvent
+        ? workflowPriceEventBody(
+            l10n,
+            priceEventType!,
+            peerFirstName: peerFirstName,
+            amountLabel: rawPriceLabel,
+          )
+        : workflowBody(
+            l10n: l10n,
+            state: card.workflowState,
+            viewerRole: card.viewerRole,
+            peerFirstName: peerFirstName,
+            hasReviewAction: hasReviewAction,
+            priceLabel: rawPriceLabel,
+            notPaidReported: card.notPaidReportedAt.toInt() > 0,
+          );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -186,7 +223,9 @@ class _WorkflowCardRenderer extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     _StageIllustration(
-                      icon: workflowIllustrationIcon(card.workflowState),
+                      icon: isPriceEvent
+                          ? workflowPriceEventIcon(priceEventType!)
+                          : workflowIllustrationIcon(card.workflowState),
                       tint: palette.iconTint,
                       surface: palette.surface,
                     ),
@@ -201,7 +240,7 @@ class _WorkflowCardRenderer extends StatelessWidget {
                         height: 1.15,
                       ),
                     ),
-                    if (card.price.toInt() > 0) ...[
+                    if (!isPriceEvent && card.price.toInt() > 0) ...[
                       const SizedBox(height: 12),
                       _PricePill(
                         label: workflowStagePriceLabel(
@@ -601,26 +640,8 @@ class _WorkflowActionLayout extends StatelessWidget {
       );
     }
 
-    if (actions.length == 2) {
-      return Row(
-        children: [
-          for (var i = 0; i < actions.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: _WorkflowActionButton(
-                action: actions[i],
-                accent: accent,
-                amountLabel: amountLabel,
-                onPressed: onPressed == null
-                    ? null
-                    : () => onPressed!(actions[i]),
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
+    // All multi-action layouts stack vertically (top-down) rather than sitting
+    // side-by-side, so longer labels never get cramped.
     return Column(
       children: [
         for (var i = 0; i < actions.length; i++) ...[

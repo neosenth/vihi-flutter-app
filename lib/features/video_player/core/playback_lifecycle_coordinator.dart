@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../core/cache/hls_proxy_cache.dart';
 import '../../../core/services/app_shutdown_coordinator.dart';
 import '../../../core/services/video_playback_tracker.dart';
 import '../presentation/controllers/video_player_pool.dart';
@@ -50,6 +48,13 @@ class PlaybackLifecycleCoordinator {
       return;
     }
     if (isVideoBackgroundLifecycleState(state)) {
+      if (Platform.isIOS) {
+        // iOS kills the local HLS proxy socket while suspended. Flag it so the
+        // next time this surface becomes active we revive the proxy first —
+        // even if the app is resumed on a different screen (where the resume
+        // branch below never fires).
+        pool.markProxyMaybeStale();
+      }
       _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
       return;
     }
@@ -58,37 +63,16 @@ class PlaybackLifecycleCoordinator {
         isOwnerVisible &&
         !isCommentSheetOpen) {
       if (Platform.isIOS) {
-        // iOS kills the local HLS proxy socket while the app is suspended, so a
-        // plain playCurrent() resumes a controller pointing at a dead port.
-        // Revive the proxy and rebuild the window first.
+        // Resuming straight onto the owning surface: revive the proxy and
+        // rebuild the window before playing (a plain playCurrent() would resume
+        // a controller pointing at the now-dead port).
         _runPoolMutation(() {
-          unawaited(_recoverPlaybackAfterIosResume(pool, ownerId));
+          unawaited(pool.recoverPlayback(ownerId: ownerId));
         });
       } else {
         _runPoolMutation(() => pool.playCurrent(ownerId: ownerId));
       }
     }
-  }
-
-  /// Restarts the local HLS proxy (new port, disk cache preserved) and rebuilds
-  /// the pool's controllers so playback recovers after an iOS background→
-  /// foreground cycle. See [VideoPlayerPool.rebuildForResume].
-  Future<void> _recoverPlaybackAfterIosResume(
-    VideoPlayerPool pool,
-    String ownerId,
-  ) async {
-    final before = kDebugMode ? HlsProxyCache.instance.debugStats() : '';
-    await HlsProxyCache.instance.restart();
-    if (kDebugMode) {
-      debugPrint(
-        '[PlaybackLifecycle] iOS resume proxy restart '
-        'before=$before after=${HlsProxyCache.instance.debugStats()}',
-      );
-    }
-    if (AppShutdownCoordinator.instance.isShuttingDown) {
-      return;
-    }
-    await pool.rebuildForResume(ownerId: ownerId);
   }
 
   /// Handles owner surface visibility changes (e.g. tab visibility).
@@ -110,6 +94,13 @@ class PlaybackLifecycleCoordinator {
     }
     if (!wasVisible && isVisible && !isCommentSheetOpen) {
       _runPoolMutation(() {
+        // Closes the "backgrounded while another surface was visible" gap: the
+        // proxy was flagged stale on background but never revived (the resume
+        // branch only fires for the visible owner). Revive it now.
+        if (Platform.isIOS && pool.proxyMaybeStale) {
+          unawaited(pool.recoverPlayback(ownerId: ownerId));
+          return;
+        }
         if (seekToStartOnResume) {
           pool.seekTo(Duration.zero, ownerId: ownerId);
         }
@@ -141,6 +132,10 @@ class PlaybackLifecycleCoordinator {
         previousPath != ownerPath &&
         !isCommentSheetOpen) {
       _runPoolMutation(() {
+        if (Platform.isIOS && pool.proxyMaybeStale) {
+          unawaited(pool.recoverPlayback(ownerId: ownerId));
+          return;
+        }
         if (seekToStartOnOwnerResume) {
           pool.seekTo(Duration.zero, ownerId: ownerId);
         }

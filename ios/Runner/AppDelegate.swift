@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 import GoogleMaps
@@ -30,7 +31,71 @@ import UserNotifications
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
 
+    configureAudioSession()
+
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Configures the shared audio session and recovers it after interruptions
+  /// (phone calls, other audio apps, Siri) and route changes (Bluetooth /
+  /// headphones). Without this, an interruption can deactivate the session and
+  /// leave AVPlayer (video_player) unable to render — a black screen that only
+  /// an app restart clears. `.mixWithOthers` matches the Dart-side
+  /// VideoPlayerOptions(mixWithOthers: true).
+  private func configureAudioSession() {
+    let session = AVAudioSession.sharedInstance()
+    do {
+      try session.setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
+    } catch {
+      NSLog("[AppDelegate] AVAudioSession setCategory failed: \(error)")
+    }
+
+    let center = NotificationCenter.default
+    center.addObserver(
+      self,
+      selector: #selector(handleAudioSessionInterruption(_:)),
+      name: AVAudioSession.interruptionNotification,
+      object: session
+    )
+    center.addObserver(
+      self,
+      selector: #selector(handleAudioRouteChange(_:)),
+      name: AVAudioSession.routeChangeNotification,
+      object: session
+    )
+  }
+
+  @objc private func handleAudioSessionInterruption(_ notification: Notification) {
+    guard
+      let info = notification.userInfo,
+      let rawType = info[AVAudioSessionInterruptionTypeKey] as? UInt,
+      let type = AVAudioSession.InterruptionType(rawValue: rawType)
+    else { return }
+
+    if type == .ended {
+      // Reactivate so AVPlayer pipelines can render again. Dart resumes the
+      // actual playback when the surface is visible.
+      do {
+        try AVAudioSession.sharedInstance().setActive(true)
+      } catch {
+        NSLog("[AppDelegate] AVAudioSession reactivate failed: \(error)")
+      }
+    }
+  }
+
+  @objc private func handleAudioRouteChange(_ notification: Notification) {
+    guard
+      let info = notification.userInfo,
+      let rawReason = info[AVAudioSessionRouteChangeReasonKey] as? UInt,
+      let reason = AVAudioSession.RouteChangeReason(rawValue: rawReason)
+    else { return }
+
+    switch reason {
+    case .newDeviceAvailable, .oldDeviceUnavailable, .override:
+      try? AVAudioSession.sharedInstance().setActive(true)
+    default:
+      break
+    }
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {

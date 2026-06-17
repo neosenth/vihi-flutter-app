@@ -455,7 +455,7 @@
   "quoteHistoryAll": "All",
   "quoteHistoryHired": "Hired",
   "quoteHistoryPending": "Pending",
-  "quoteHistoryRejected": "Not selected",
+  "quoteHistoryRejected": "Declined",
   "notificationsTitle": "Notifications",
   "notificationsPauseAllTitle": "Pause all",
   "notificationsPauseAllSubtitle": "Temporarily pause all notifications",
@@ -527,7 +527,7 @@
   "quotesFilterAll": "All",
   "quotesFilterHired": "Hired",
   "quotesFilterPending": "Pending",
-  "quotesFilterRejected": "Not selected",
+  "quotesFilterRejected": "Declined",
   "quotesNoQuotes": "No quotes yet.",
   "quotesCancelConfirmTitle": "Cancel this Quote?",
   "quotesCancelConfirmMessage": "Are you sure you want to cancel this quote? This action cannot be undone.",
@@ -540,7 +540,7 @@
   "quotesCancelQuote": "Cancel Quote",
   "quotesStatusPending": "Pending",
   "quotesStatusAccepted": "Accepted",
-  "quotesStatusRejected": "Not selected",
+  "quotesStatusRejected": "Declined",
   "quotesStatusWithdrawn": "Withdrawn",
   "quotesStatusHired": "Hired",
   "quotesStatusUnknown": "Unknown",
@@ -554,13 +554,13 @@
       }
     }
   },
-  "quoteDetailsRejectedMessage": "This quote was not selected. Explore other gigs and keep applying.",
+  "quoteDetailsRejectedMessage": "This quote was declined. Explore other gigs and keep applying.",
   "quoteDetailsChatWithClient": "Chat with client",
   "gigDetailTitle": "Gig",
   "quotesSectionTitle": "Quotes",
   "couldNotLoadQuotes": "Could not load quotes",
   "quoteAcceptedMessage": "Quote shortlisted. Chat to confirm details.",
-  "quoteRejectedMessage": "Quote not selected",
+  "quoteRejectedMessage": "Quote declined",
   "failedToAcceptQuote": "Failed to accept quote",
   "failedToRejectQuote": "Could not decline quote",
   "hiredSuccessMessage": "Hired! You can chat in the conversation.",
@@ -779,7 +779,7 @@
   },
   "alertQuoteSubtitleFallback": "Someone sent a quote.",
   "alertQuoteOutcomeAccepted": "Your quote was accepted.",
-  "alertQuoteOutcomeRejected": "Your quote was not selected.",
+  "alertQuoteOutcomeRejected": "Your quote was declined.",
   "alertQuoteQuotaRefunded": "Your quote quota has been refunded.",
   "alertSectionToday": "Today",
   "alertSectionYesterday": "Yesterday",
@@ -1717,6 +1717,8 @@
       }
     }
   },
+  "bestQuoteLabel": "Best quote",
+  "@bestQuoteLabel": {},
   "completedGigsCount": "{count} gigs completed",
   "@completedGigsCount": {
     "placeholders": {
@@ -1937,6 +1939,12 @@
   "quotesFromProfessionalsMessage": "Quotes from professionals will show up here when they come in.",
   "unableToLoadGig": "Unable to load gig",
   "sortByNewest": "Sort by: Newest",
+  "sortByLabel": "Sort by",
+  "@sortByLabel": {},
+  "quoteSortLowestPrice": "Lowest price",
+  "@quoteSortLowestPrice": {},
+  "quoteSortHighestPrice": "Highest price",
+  "@quoteSortHighestPrice": {},
   "noActiveQuotesYet": "No active quotes yet",
   "couldNotOpenEditor": "Could not open editor. Please choose a video again.",
   "couldNotOpenPostDetails": "Could not open post details. Please try again.",
@@ -2335,6 +2343,14 @@
       }
     }
   },
+  "quotesCountShort": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "@quotesCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "quoteActionShortlist": "Shortlist & chat",
   "declineQuoteConfirmTitle": "Decline this quote?",
   "declineQuoteConfirmBody": "This closes this quote.",
@@ -2355,7 +2371,7 @@
       }
     }
   },
-  "workflowCompletionCodeHint": "Share this code with {name} only after the work is done and you have paid.",
+  "workflowCompletionCodeHint": "Give this code to {name} once the work is done so they can mark it finished. You'll pay after that.",
   "@workflowCompletionCodeHint": {
     "placeholders": {
       "name": {
@@ -2456,6 +2472,80 @@
   "workflowSnackbarPriceProposed": "New price sent for approval",
   "workflowSnackbarPriceAccepted": "Price updated",
   "workflowSnackbarPriceDeclined": "Current price kept",
+  "workflowActionCancelPrice": "Cancel price change",
+  "workflowSnackbarPriceCancelled": "Price change cancelled",
+  "workflowPriceEventProposedTitle": "New price proposed",
+  "workflowPriceEventAcceptedTitle": "Price updated",
+  "workflowPriceEventDeclinedTitle": "Price change declined",
+  "workflowPriceEventCancelledTitle": "Price change cancelled",
+  "workflowPriceEventProposedBody": "{name} proposed {price} for this gig.",
+  "@workflowPriceEventProposedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventProposedBodyPlain": "{name} proposed a new price for this gig.",
+  "@workflowPriceEventProposedBodyPlain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBody": "The agreed price is now {price}.",
+  "@workflowPriceEventAcceptedBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPriceEventAcceptedBodyPlain": "The new price was accepted.",
+  "workflowPriceEventDeclinedBody": "The current price stays in place.",
+  "workflowPriceEventCancelledBody": "The price change was cancelled — the current price stays in place.",
+  "workflowFinishCodeHint": "Ask {name} for the completion code shown in their chat, then enter it to finish.",
+  "@workflowFinishCodeHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowFinishCodeCooldown": "Too many wrong codes. Wait a moment, then try again.",
+  "workflowFinishCodeError": "That code doesn't match. Check it with {name} and try again.",
+  "@workflowFinishCodeError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetTitle": "Record payment",
+  "workflowPaySheetTitleAmount": "Pay {amount}",
+  "@workflowPaySheetTitleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPaySheetSubtitle": "How did you pay {name}? This completes the gig.",
+  "@workflowPaySheetSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPayOnline": "Pay via UPI / online",
+  "workflowPayOnlineHint": "Paid by UPI, card, or wallet",
+  "workflowPayCash": "Pay cash",
+  "workflowPayCashHint": "Paid in person with cash",
   "workflowProofLabel": "Work photos",
   "chatOffPlatformWarning": "For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.",
   "reportReviewReasonExtortion": "Review used as a threat or for extortion",
