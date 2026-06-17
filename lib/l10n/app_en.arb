@@ -2507,6 +2507,22 @@
   "providerDashboardMyJobsHint": "Active and completed bookings",
   "providerDashboardEditProfile": "Edit my profile",
   "providerDashboardEditProfileHint": "Headline, photo and details",
+  "providerDashboardMyStorefront": "My storefront",
+  "providerDashboardMyStorefrontHint": "Preview and share your public page",
+  "storefrontLoadError": "Couldn't load this storefront. Please try again.",
+  "storefrontNotProvider": "This user isn't offering services yet.",
+  "storefrontReviewCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@storefrontReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storefrontPortfolio": "Portfolio",
+  "storefrontBookCta": "Book this provider",
+  "categoryBrowseTitle": "Browse providers",
+  "categoryBrowseSubtitle": "Find trusted providers for your celebration.",
   "untitledGig": "Untitled gig",
   "noDescriptionProvided": "No description provided.",
   "unableToLoadQuote": "Unable to load quote",

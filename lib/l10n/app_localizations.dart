@@ -9084,6 +9084,60 @@ abstract class AppLocalizations {
   /// **'Headline, photo and details'**
   String get providerDashboardEditProfileHint;
 
+  /// No description provided for @providerDashboardMyStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'My storefront'**
+  String get providerDashboardMyStorefront;
+
+  /// No description provided for @providerDashboardMyStorefrontHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview and share your public page'**
+  String get providerDashboardMyStorefrontHint;
+
+  /// No description provided for @storefrontLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this storefront. Please try again.'**
+  String get storefrontLoadError;
+
+  /// No description provided for @storefrontNotProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'This user isn\'t offering services yet.'**
+  String get storefrontNotProvider;
+
+  /// No description provided for @storefrontReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String storefrontReviewCount(int count);
+
+  /// No description provided for @storefrontPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get storefrontPortfolio;
+
+  /// No description provided for @storefrontBookCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Book this provider'**
+  String get storefrontBookCta;
+
+  /// No description provided for @categoryBrowseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse providers'**
+  String get categoryBrowseTitle;
+
+  /// No description provided for @categoryBrowseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find trusted providers for your celebration.'**
+  String get categoryBrowseSubtitle;
+
   /// No description provided for @untitledGig.
   ///
   /// In en, this message translates to:

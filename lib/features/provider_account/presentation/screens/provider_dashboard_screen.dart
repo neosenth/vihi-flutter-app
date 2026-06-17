@@ -104,6 +104,15 @@ class ProviderDashboardScreen extends ConsumerWidget {
               onTap: () => context.push(AppRoutes.gigHistory),
             ),
             const SizedBox(height: 10),
+            if (user != null)
+              _ActionCard(
+                icon: Iconsax.shop_copy,
+                title: l10n.providerDashboardMyStorefront,
+                subtitle: l10n.providerDashboardMyStorefrontHint,
+                onTap: () =>
+                    context.push(AppRoutes.providerStorefrontWith(user.id)),
+              ),
+            if (user != null) const SizedBox(height: 10),
             _ActionCard(
               icon: Iconsax.edit_copy,
               title: l10n.providerDashboardEditProfile,

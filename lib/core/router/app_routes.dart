@@ -40,6 +40,9 @@ class AppRoutes {
   static String viewProfileWithUser(String userId) => '/viewProfile/$userId';
   static const String editProfile = '/editProfile';
   static const String becomeProvider = '/become-provider';
+  static const String providerStorefrontPath = '/provider/:userId';
+  static String providerStorefrontWith(String userId) => '/provider/$userId';
+  static const String categoryBrowse = '/browse';
   static const String updateUsername = '/profile/updateUsername';
   static const String gigHistory = '/gigHistory';
   static const String quoteHistory = '/quoteHistory';

@@ -84,6 +84,27 @@ class ProviderAccountRepository {
     }
   }
 
+  /// Fetches another user as a public storefront (PublicUser carries the
+  /// provider facet). Returns null if the user has no live provider facet, so
+  /// callers can show a "not a provider" state.
+  Future<ProviderAccountResult<userv1.PublicUser?>> getProviderStorefront(
+    String userId,
+  ) async {
+    try {
+      final response = await _userService.getUser(
+        userv1.GetUserRequest(id: userId),
+      );
+      final user = response.hasUser() ? response.user : null;
+      return ProviderAccountResult.success(
+        (user != null && user.isProvider) ? user : null,
+      );
+    } on ConnectException catch (e) {
+      return ProviderAccountResult.failure(e.message);
+    } catch (e) {
+      return ProviderAccountResult.failure(e.toString());
+    }
+  }
+
   /// Updates the provider profile (headline, bio, categories, service area).
   Future<ProviderAccountResult<userv1.ProviderProfile>> upsertProviderProfile(
     userv1.ProviderProfile profile,

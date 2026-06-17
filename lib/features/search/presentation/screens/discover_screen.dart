@@ -70,6 +70,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             onTap: _openSearchOverlay,
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(top: 12, right: 4),
+            child: IconButton(
+              tooltip: context.l10n.categoryBrowseTitle,
+              icon: const Icon(
+                Iconsax.category_copy,
+                color: AppColors.iconPrimary,
+              ),
+              onPressed: () => context.push(AppRoutes.categoryBrowse),
+            ),
+          ),
+        ],
       ),
       body: homeAsync.when(
         data: _buildLoadedBody,

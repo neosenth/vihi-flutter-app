@@ -5094,6 +5094,44 @@ class AppLocalizationsMr extends AppLocalizations {
   String get providerDashboardEditProfileHint => 'Headline, photo and details';
 
   @override
+  String get providerDashboardMyStorefront => 'My storefront';
+
+  @override
+  String get providerDashboardMyStorefrontHint =>
+      'Preview and share your public page';
+
+  @override
+  String get storefrontLoadError =>
+      'Couldn\'t load this storefront. Please try again.';
+
+  @override
+  String get storefrontNotProvider => 'This user isn\'t offering services yet.';
+
+  @override
+  String storefrontReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storefrontPortfolio => 'Portfolio';
+
+  @override
+  String get storefrontBookCta => 'Book this provider';
+
+  @override
+  String get categoryBrowseTitle => 'Browse providers';
+
+  @override
+  String get categoryBrowseSubtitle =>
+      'Find trusted providers for your celebration.';
+
+  @override
   String get untitledGig => 'शीर्षक नसलेले गिग';
 
   @override

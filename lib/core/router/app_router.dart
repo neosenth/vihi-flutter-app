@@ -58,6 +58,8 @@ import '../../features/verification/presentation/screens/selfie_verification_scr
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/provider_account/presentation/screens/become_provider_screen.dart';
 import '../../features/provider_account/presentation/screens/provider_dashboard_screen.dart';
+import '../../features/provider_account/presentation/screens/provider_storefront_screen.dart';
+import '../../features/browse/presentation/screens/category_browse_screen.dart';
 import '../../shared/providers/app_mode_provider.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
 import '../../features/profile/presentation/screens/account_deletion_pending_screen.dart';
@@ -466,7 +468,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       final isPublicShareRoute =
           currentPath.startsWith('/v/') ||
           currentPath.startsWith('/u/') ||
-          currentPath.startsWith('/s/');
+          currentPath.startsWith('/s/') ||
+          currentPath.startsWith('/provider/');
 
       if (status == AuthStatus.deletionPending) {
         if (currentPath != AppRoutes.accountDeletionPending) {
@@ -800,6 +803,26 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const BecomeProviderScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.providerStorefrontPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: ProviderStorefrontScreen(
+            userId: state.pathParameters['userId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryBrowse,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const CategoryBrowseScreen(),
         ),
       ),
       GoRoute(
