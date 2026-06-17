@@ -128,7 +128,7 @@ void main() {
     await tester.pumpWidget(
       _harness(
         QuickChatSection(
-          isGigSeeker: true,
+          isProvider: true,
           onSendMessage: (value) => sentMessage = value,
         ),
       ),

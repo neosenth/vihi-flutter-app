@@ -394,7 +394,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   bool _showAttributes = false;
   bool _isTyping = false;
-  final bool _isGigSeeker = false;
+  final bool _isProvider = false;
   bool _isPickerOpen = false;
   UserBlockStatus? _blockStatus;
   String _blockStatusPeerId = '';
@@ -1127,7 +1127,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (!mounted) return;
     _scheduleAppendAutoScrollToBottom();
 
-    if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
+    if (conversationId == null && isFirstMessageSent && _isProvider) {
       _workflowController._showAcceptOfferDialog();
     }
   }
@@ -2222,7 +2222,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           // Ribbon & Quick Chat temporarily disabled:
                           // if (_isHired && !_isTyping) ...[
                           //   ActionChipsSection(
-                          //     isGigSeeker: _isGigSeeker,
+                          //     isProvider: _isProvider,
                           //     onSendMessage: (text) => _sendMessage(text),
                           //     onSendLocation: _mediaController._handleLocation,
                           //     onScheduleTiming: _showScheduleDialog,
@@ -2230,7 +2230,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           //   const SizedBox(height: AppSpacing.md),
                           // ] else if (!hasMessages && !_isHired) ...[
                           //   QuickChatSection(
-                          //     isGigSeeker: _isGigSeeker,
+                          //     isProvider: _isProvider,
                           //     onSendMessage: (text) => _sendMessage(text),
                           //   ),
                           //   const SizedBox(height: AppSpacing.md),

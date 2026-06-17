@@ -71,6 +71,13 @@ class _TrackingGigRepository extends GigRepository {
     String? locationName,
     String? estimatedDuration,
     String? reservationId,
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
+    int? budgetMin,
+    int? budgetMax,
   }) async {
     lastCreateGigTitle = title;
     lastCreateGigDescription = description;
@@ -480,9 +487,10 @@ void main() {
             description: 'Need help with sink repair',
             latitude: 12.9,
             longitude: 77.6,
-            estimatedAmount: '0',
+            budgetMin: 0,
+            budgetMax: 0,
             currency: 'USD',
-            gigType: 'onsite',
+            categoryId: 'makeup',
             aiAnalysisJobId: _analysisJobId,
             isGig: true,
           );
@@ -495,7 +503,7 @@ void main() {
       expect(state.gigCreateFailed, isTrue);
       expect(
         state.gigFailureMessage,
-        contains('Estimated amount is required and must be greater than 0'),
+        contains('A minimum budget is required and must be greater than 0'),
       );
     },
   );
@@ -532,9 +540,10 @@ void main() {
             description: 'Need help with sink repair',
             latitude: 12.9,
             longitude: 77.6,
-            estimatedAmount: '1200',
+            budgetMin: 1200,
+            budgetMax: 1500,
             currency: 'USD',
-            gigType: 'onsite',
+            categoryId: 'makeup',
             aiAnalysisJobId: _analysisJobId,
             isGig: true,
           );
@@ -580,9 +589,10 @@ void main() {
           description: 'Need help with sink repair',
           latitude: 12.9,
           longitude: 77.6,
-          estimatedAmount: '1200',
+          budgetMin: 1200,
+          budgetMax: 1500,
           currency: 'USD',
-          gigType: 'onsite',
+          categoryId: 'makeup',
           aiAnalysisJobId: _analysisJobId,
           isGig: true,
         );
@@ -633,9 +643,10 @@ void main() {
           description: 'Need help with sink repair',
           latitude: 12.9,
           longitude: 77.6,
-          estimatedAmount: '1200',
+          budgetMin: 1200,
+          budgetMax: 1500,
           currency: 'USD',
-          gigType: 'onsite',
+          categoryId: 'makeup',
           isGig: true,
         );
 
@@ -648,7 +659,7 @@ void main() {
     );
   });
 
-  test('gig post rejects invalid urgency instead of coercing it', () async {
+  test('event request rejects a budget max below the minimum', () async {
     final gigRepository = _TrackingGigRepository();
     final container = ProviderContainer(
       overrides: [
@@ -672,22 +683,29 @@ void main() {
         .read(videoPostProvider.notifier)
         .createPost(
           file: io.File('/tmp/fake.mp4'),
-          title: 'MacBook Repair',
+          title: 'Bridal makeup',
           description: 'Body only description',
           latitude: 12.9,
           longitude: 77.6,
-          estimatedAmount: '1200',
+          budgetMin: 1500,
+          budgetMax: 1200,
           currency: 'USD',
-          gigType: 'onsite',
-          urgency: 'not-a-priority',
+          categoryId: 'makeup',
+          aiAnalysisJobId: _analysisJobId,
           isGig: true,
         );
 
-    expect(ok, isFalse);
+    // Budget validation happens after upload, so the create call is reached
+    // but the gig is never persisted and the reservation is released.
+    expect(ok, isTrue);
     expect(gigRepository.lastCreateGigTitle, isNull);
+    final state = container.read(videoPostProvider);
+    expect(state.gigCreateFailed, isTrue);
     expect(
-      container.read(videoPostProvider).error,
-      contains('Gig urgency must be regular, high_priority, or urgent.'),
+      state.gigFailureMessage,
+      contains(
+        'Maximum budget must be greater than or equal to the minimum',
+      ),
     );
   });
 }

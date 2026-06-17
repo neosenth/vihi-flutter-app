@@ -310,6 +310,14 @@ class GigRepository {
     String? locationName,
     String? estimatedDuration,
     String? reservationId,
+    // Event-request (celebrations pivot) fields.
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
+    int? budgetMin,
+    int? budgetMax,
   }) async {
     try {
       if (locationLat < -90 ||
@@ -338,6 +346,13 @@ class GigRepository {
         reservationId: reservationId ?? '',
         sourceLocale: _locale,
       );
+      if (categoryId != null) request.categoryId = categoryId;
+      if (subcategoryId != null) request.subcategoryId = subcategoryId;
+      if (eventType != null) request.eventType = eventType;
+      if (eventStart != null) request.eventStart = Int64(eventStart);
+      if (eventEnd != null) request.eventEnd = Int64(eventEnd);
+      if (budgetMin != null) request.budgetMin = Int64(budgetMin);
+      if (budgetMax != null) request.budgetMax = Int64(budgetMax);
       final response = await _client.createGig(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
@@ -359,6 +374,14 @@ class GigRepository {
     double? locationLng,
     String? locationName,
     String? estimatedDuration,
+    // Event-request (celebrations pivot) fields.
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
+    int? budgetMin,
+    int? budgetMax,
   }) async {
     try {
       final request = gigv1.UpdateGigRequest(gigId: gigId);
@@ -377,6 +400,13 @@ class GigRepository {
       if (estimatedDuration != null) {
         request.estimatedDuration = estimatedDuration;
       }
+      if (categoryId != null) request.categoryId = categoryId;
+      if (subcategoryId != null) request.subcategoryId = subcategoryId;
+      if (eventType != null) request.eventType = eventType;
+      if (eventStart != null) request.eventStart = Int64(eventStart);
+      if (eventEnd != null) request.eventEnd = Int64(eventEnd);
+      if (budgetMin != null) request.budgetMin = Int64(budgetMin);
+      if (budgetMax != null) request.budgetMax = Int64(budgetMax);
       final response = await _client.updateGig(request);
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {

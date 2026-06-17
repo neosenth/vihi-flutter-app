@@ -269,7 +269,7 @@ void main() {
       name: '08b_review_composer',
       child: sheetHost(
         const ReviewComposerDialog(
-          engineerName: 'Ravi Plumbing Co.',
+          proName: 'Ravi Plumbing Co.',
           gigId: 'g1',
           ratedUserId: 'pro1',
         ),

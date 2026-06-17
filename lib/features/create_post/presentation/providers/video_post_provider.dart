@@ -12,8 +12,6 @@ import '../../../../core/util/server_convergence.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
-import '../../../gig/domain/gig_type.dart';
-import '../../../gig/domain/gig_urgency.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../data/repositories/content_repository.dart';
@@ -29,12 +27,16 @@ class PendingGigRetryRequest {
     required this.contentId,
     required this.title,
     required this.description,
-    required this.estimatedAmount,
+    required this.budgetMin,
+    required this.budgetMax,
     required this.currency,
-    required this.urgency,
-    required this.gigType,
     required this.latitude,
     required this.longitude,
+    this.categoryId,
+    this.subcategoryId,
+    this.eventType,
+    this.eventStart,
+    this.eventEnd,
     this.estimatedDuration,
     this.locationName,
   });
@@ -42,10 +44,21 @@ class PendingGigRetryRequest {
   final String contentId;
   final String title;
   final String description;
-  final String estimatedAmount;
+
+  /// Event-request budget range, in whole currency units.
+  final int budgetMin;
+  final int budgetMax;
   final String currency;
-  final String urgency;
-  final String gigType;
+
+  /// Event-request intake fields (celebrations pivot).
+  final String? categoryId;
+  final String? subcategoryId;
+  final String? eventType;
+
+  /// Event start/end as epoch milliseconds.
+  final int? eventStart;
+  final int? eventEnd;
+
   final String? estimatedDuration;
   final String? locationName;
   final double latitude;
@@ -189,10 +202,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? placeId,
     List<String>? hashtags,
     List<String>? mentions,
-    String? estimatedAmount,
+    int? budgetMin,
+    int? budgetMax,
     String? currency,
-    String? urgency,
-    String? gigType,
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
     String? estimatedDuration,
     String? aiAnalysisJobId,
     String? audioLocaleHint,
@@ -233,10 +250,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         placeId: placeId,
         hashtags: hashtags,
         mentions: mentions,
-        estimatedAmount: estimatedAmount,
+        budgetMin: budgetMin,
+        budgetMax: budgetMax,
         currency: currency,
-        urgency: urgency,
-        gigType: gigType,
+        categoryId: categoryId,
+        subcategoryId: subcategoryId,
+        eventType: eventType,
+        eventStart: eventStart,
+        eventEnd: eventEnd,
         estimatedDuration: estimatedDuration,
         aiAnalysisJobId: aiAnalysisJobId,
         audioLocaleHint: audioLocaleHint,
@@ -267,10 +288,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? placeId,
     List<String>? hashtags,
     List<String>? mentions,
-    String? estimatedAmount,
+    int? budgetMin,
+    int? budgetMax,
     String? currency,
-    String? urgency,
-    String? gigType,
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
     String? estimatedDuration,
     String? aiAnalysisJobId,
     String? audioLocaleHint,
@@ -282,36 +307,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }) async {
     final normalizedAiAnalysisJobId = (aiAnalysisJobId ?? '').trim();
     final normalizedGigTitle = (title ?? '').trim();
-    final normalizedGigUrgency = isGig
-        ? _mapUrgencyForGig(
-            (urgency == null || urgency.trim().isEmpty)
-                ? gigUrgencyRegularKey
-                : urgency,
-          )
-        : null;
-    final normalizedGigType = isGig ? _mapGigTypeForGig(gigType) : null;
 
     if (isGig && normalizedGigTitle.isEmpty) {
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
         error: 'A request title is required before posting.',
-      );
-      return false;
-    }
-    if (isGig && normalizedGigUrgency == null) {
-      state = state.copyWith(
-        isUploading: false,
-        isProcessing: false,
-        error: 'Gig urgency must be regular, high_priority, or urgent.',
-      );
-      return false;
-    }
-    if (isGig && normalizedGigType == null) {
-      state = state.copyWith(
-        isUploading: false,
-        isProcessing: false,
-        error: 'Choose whether this request is on-site or remote.',
       );
       return false;
     }
@@ -459,10 +460,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           title: normalizedGigTitle,
           description: description,
           hashtags: hashtags,
-          estimatedAmount: estimatedAmount,
+          budgetMin: budgetMin,
+          budgetMax: budgetMax,
           currency: currency,
-          urgency: normalizedGigUrgency,
-          gigType: normalizedGigType,
+          categoryId: categoryId,
+          subcategoryId: subcategoryId,
+          eventType: eventType,
+          eventStart: eventStart,
+          eventEnd: eventEnd,
           estimatedDuration: estimatedDuration,
           locationName: locationName,
           latitude: latitude,
@@ -575,10 +580,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       reservationId: reserveResp.reservationId,
       title: pending.title,
       description: pending.description,
-      estimatedAmount: pending.estimatedAmount,
+      budgetMin: pending.budgetMin,
+      budgetMax: pending.budgetMax,
       currency: pending.currency,
-      urgency: pending.urgency,
-      gigType: pending.gigType,
+      categoryId: pending.categoryId,
+      subcategoryId: pending.subcategoryId,
+      eventType: pending.eventType,
+      eventStart: pending.eventStart,
+      eventEnd: pending.eventEnd,
       estimatedDuration: pending.estimatedDuration,
       locationName: pending.locationName,
       latitude: pending.latitude,
@@ -698,10 +707,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     required String title,
     required String description,
     List<String>? hashtags,
-    String? estimatedAmount,
+    int? budgetMin,
+    int? budgetMax,
     String? currency,
-    String? urgency,
-    String? gigType,
+    String? categoryId,
+    String? subcategoryId,
+    String? eventType,
+    int? eventStart,
+    int? eventEnd,
     String? estimatedDuration,
     String? locationName,
     required double latitude,
@@ -709,16 +722,24 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }) async {
     final gigRepo = ref.read(gigRepositoryProvider);
 
-    final estimatedPriceWholeUnits = _parseEstimatedPriceWholeUnits(
-      estimatedAmount,
-    );
+    final budgetMinWholeUnits = budgetMin ?? 0;
+    final budgetMaxWholeUnits = budgetMax ?? 0;
     final normalizedCurrency = canonicalCurrencyCode(currency);
-    if (estimatedPriceWholeUnits <= 0) {
+    if (budgetMinWholeUnits <= 0) {
       await gigRepo.releaseGigPostSlot(reservationId);
       state = state.copyWith(
         gigCreateFailed: true,
         gigFailureMessage:
-            'Estimated amount is required and must be greater than 0.',
+            'A minimum budget is required and must be greater than 0.',
+      );
+      return false;
+    }
+    if (budgetMaxWholeUnits < budgetMinWholeUnits) {
+      await gigRepo.releaseGigPostSlot(reservationId);
+      state = state.copyWith(
+        gigCreateFailed: true,
+        gigFailureMessage:
+            'Maximum budget must be greater than or equal to the minimum.',
       );
       return false;
     }
@@ -730,28 +751,20 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       );
       return false;
     }
-    final estimatedPriceMinorUnits = normalizedCurrency.isEmpty
-        ? 0
-        : wholeUnitsToMinorUnits(
-            estimatedPriceWholeUnits,
-            currency: normalizedCurrency,
-          );
-    if (estimatedPriceMinorUnits <= 0) {
+    final budgetMinMinorUnits = wholeUnitsToMinorUnits(
+      budgetMinWholeUnits,
+      currency: normalizedCurrency,
+    );
+    final budgetMaxMinorUnits = wholeUnitsToMinorUnits(
+      budgetMaxWholeUnits,
+      currency: normalizedCurrency,
+    );
+    if (budgetMinMinorUnits <= 0) {
       await gigRepo.releaseGigPostSlot(reservationId);
       state = state.copyWith(
         gigCreateFailed: true,
         gigFailureMessage:
-            'Estimated amount is required and must be greater than 0.',
-      );
-      return false;
-    }
-    final gigUrgency = _mapUrgencyForGig(urgency);
-    final mappedGigType = _mapGigTypeForGig(gigType);
-    if (mappedGigType == null) {
-      await gigRepo.releaseGigPostSlot(reservationId);
-      state = state.copyWith(
-        gigCreateFailed: true,
-        gigFailureMessage: 'Choose whether this request is on-site or remote.',
+            'A minimum budget is required and must be greater than 0.',
       );
       return false;
     }
@@ -764,10 +777,17 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         reservationId: reservationId,
         title: title.trim(),
         description: description,
-        estimatedPrice: estimatedPriceMinorUnits,
+        // Keep Gig.estimated_price populated (= budget min) so existing
+        // single-price math holds for back-compat during the pivot.
+        estimatedPrice: budgetMinMinorUnits,
         currency: normalizedCurrency,
-        urgency: gigUrgency,
-        gigType: mappedGigType,
+        categoryId: categoryId,
+        subcategoryId: subcategoryId,
+        eventType: eventType,
+        eventStart: eventStart,
+        eventEnd: eventEnd,
+        budgetMin: budgetMinMinorUnits,
+        budgetMax: budgetMaxMinorUnits,
         locationLat: latitude,
         locationLng: longitude,
         locationName: locationName ?? '',
@@ -805,10 +825,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
             contentId: contentId,
             title: title.trim(),
             description: description,
-            estimatedAmount: estimatedAmount?.trim() ?? '',
+            budgetMin: budgetMinWholeUnits,
+            budgetMax: budgetMaxWholeUnits,
             currency: normalizedCurrency,
-            urgency: gigUrgency ?? gigUrgencyRegularKey,
-            gigType: mappedGigType,
+            categoryId: categoryId,
+            subcategoryId: subcategoryId,
+            eventType: eventType,
+            eventStart: eventStart,
+            eventEnd: eventEnd,
             estimatedDuration: estimatedDuration,
             locationName: locationName,
             latitude: latitude,
@@ -820,28 +844,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       }
     }
     return false;
-  }
-
-  static int _parseEstimatedPriceWholeUnits(String? estimatedAmount) {
-    if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
-      return 0;
-    }
-    return int.tryParse(
-          estimatedAmount.trim().replaceAll(RegExp(r'[^\d]'), ''),
-        ) ??
-        0;
-  }
-
-  /// Map UI urgency to gig service enum string.
-  static String? _mapUrgencyForGig(String? urgency) {
-    if (urgency == null || urgency.isEmpty) return null;
-    final normalized = gigUrgencyKey(gigUrgencyFromKey(urgency));
-    return normalized.isEmpty ? null : normalized;
-  }
-
-  static String? _mapGigTypeForGig(String? gigType) {
-    final normalized = gigTypeKey(gigTypeFromKey(gigType));
-    return normalized.isEmpty ? null : normalized;
   }
 
   Future<_PlaybackReadyResolution> _waitForReadyPlayback({

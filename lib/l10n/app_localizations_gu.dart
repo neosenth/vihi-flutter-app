@@ -3553,6 +3553,49 @@ class AppLocalizationsGu extends AppLocalizations {
   String get gigTypeRequired => 'ગિગ પ્રકાર પસંદ કરો.';
 
   @override
+  String get eventCategoryLabel => 'Category';
+
+  @override
+  String get eventCategoryMakeup => 'Makeup';
+
+  @override
+  String get eventCategoryDecor => 'Décor';
+
+  @override
+  String get eventCategoryRequired => 'Choose a category for your event.';
+
+  @override
+  String get eventTypeLabel => 'Event type';
+
+  @override
+  String get eventTypeHint => 'e.g. Wedding, Birthday, Reception';
+
+  @override
+  String get eventDateLabel => 'Event date';
+
+  @override
+  String get eventDateHint => 'Pick a date';
+
+  @override
+  String get eventDateRequired => 'Choose the date of your event.';
+
+  @override
+  String get budgetRangeLabel => 'Budget range';
+
+  @override
+  String get budgetMinHint => 'Min';
+
+  @override
+  String get budgetMaxHint => 'Max';
+
+  @override
+  String get budgetMinInvalid => 'Enter a valid minimum budget greater than 0.';
+
+  @override
+  String get budgetMaxInvalid =>
+      'Maximum budget must be greater than or equal to the minimum.';
+
+  @override
   String hashtagMaxCountError(int maxCount) {
     return '$maxCount હેશટેગ્સ સુધી ઉમેરો.';
   }

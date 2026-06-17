@@ -1218,14 +1218,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
-          final engineerName = extra['engineerName'] as String? ?? '';
-          final isGigSeeker = extra['isGigSeeker'] as bool? ?? false;
+          final proName = extra['proName'] as String? ?? '';
+          final isProvider = extra['isProvider'] as bool? ?? false;
           return buildSlideTransition(
             context: context,
             state: state,
             child: ConfirmHiringScreen(
-              engineerName: engineerName,
-              isGigSeeker: isGigSeeker,
+              proName: proName,
+              isProvider: isProvider,
             ),
           );
         },

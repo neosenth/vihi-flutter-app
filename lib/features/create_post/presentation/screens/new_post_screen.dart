@@ -41,10 +41,6 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
-import '../../../gig/domain/gig_type.dart';
-import '../../../gig/domain/gig_urgency.dart';
-import '../../../gig/presentation/widgets/gig_type_visuals.dart';
-import '../../../gig/presentation/widgets/gig_urgency_visuals.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -68,6 +64,23 @@ import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../../search/data/repositories/search_repository.dart';
 import '../../../search/domain/entities/hashtag_search_result.dart';
 import '../../../search/domain/entities/discover_result_item.dart';
+
+/// A selectable service category for the event-request intake. Client-side
+/// constants for now (lead categories Makeup + Décor); the canonical taxonomy
+/// will move server-side later in the pivot.
+class EventRequestCategory {
+  const EventRequestCategory({required this.id, required this.color});
+
+  final String id;
+  final Color color;
+}
+
+/// Lead categories for the celebrations pivot. [id] doubles as the
+/// `category_id` sent to the gig service and the AI-analysis category token.
+const List<EventRequestCategory> kEventRequestCategories = [
+  EventRequestCategory(id: 'makeup', color: Color(0xFFD81B60)),
+  EventRequestCategory(id: 'decor', color: Color(0xFF6A1B9A)),
+];
 
 class NewPostScreen extends ConsumerStatefulWidget {
   const NewPostScreen({super.key, required this.args});
@@ -224,7 +237,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       currency: currency,
       gigType: gigType,
       locationName: _selectedLocation?.displayLabel,
-      urgency: gigUrgencyFromKey(_selectedUrgency),
     );
   }
 
@@ -293,22 +305,35 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .clearOverride(contentId);
   }
 
-  static String? _mapUrgencyForGig(String? urgency) {
-    final normalized = gigUrgencyKey(gigUrgencyFromKey(urgency));
-    return normalized.isEmpty ? null : normalized;
+  /// Normalize an AI-suggested category token to one of the supported
+  /// [kEventRequestCategories] ids, or null if it does not match.
+  static String? _normalizeCategoryId(String? category) {
+    final trimmed = (category ?? '').trim().toLowerCase();
+    if (trimmed.isEmpty) return null;
+    for (final cat in kEventRequestCategories) {
+      if (cat.id == trimmed) return cat.id;
+    }
+    return null;
   }
 
-  static String? _mapGigTypeForGig(String? gigType) {
-    final normalized = gigTypeKey(gigTypeFromKey(gigType));
-    return normalized.isEmpty ? null : normalized;
+  String _eventCategoryLabel(AppLocalizations l10n, String id) {
+    switch (id) {
+      case 'makeup':
+        return l10n.eventCategoryMakeup;
+      case 'decor':
+        return l10n.eventCategoryDecor;
+      default:
+        return id;
+    }
   }
 
   late final MentionTextEditingController _descriptionController;
   late final ScrollController _descriptionScrollController;
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _estimatedAmountController =
-      TextEditingController();
+  final TextEditingController _budgetMinController = TextEditingController();
+  final TextEditingController _budgetMaxController = TextEditingController();
+  final TextEditingController _eventTypeController = TextEditingController();
   final TextEditingController _currencyController = TextEditingController(
     text: 'INR',
   );
@@ -329,9 +354,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   PostLocation? _selectedLocation;
 
-  // Gig post fields
-  String _selectedUrgency = gigUrgencyRegularKey;
-  String _selectedGigType = gigTypeOnsiteKey;
+  // Event-request fields (celebrations pivot).
+  String? _selectedCategoryId;
+  DateTime? _selectedEventDate;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
   bool _isExitingScreen = false;
@@ -435,9 +460,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (mounted) setState(() {});
     });
     _titleController.addListener(() => _markEdited('title'));
-    _estimatedAmountController.addListener(
-      () => _markEdited('estimatedAmount'),
-    );
+    _budgetMinController.addListener(() => _markEdited('budgetMin'));
+    _budgetMaxController.addListener(() => _markEdited('budgetMax'));
+    _eventTypeController.addListener(() => _markEdited('eventType'));
     _currencyController.addListener(() => _markEdited('currency'));
     _estimatedDurationController.addListener(() => _markEdited('duration'));
 
@@ -473,9 +498,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                 ? localizedDisplayText(v.gig.title)
                 : '';
           }
-          if (_estimatedAmountController.text.isEmpty &&
-              v.gig.estimatedPrice > 0) {
-            _estimatedAmountController.text = minorUnitsToWholeUnitsString(
+          // Seed the budget range from the legacy single price for back-compat;
+          // the full-gig hydration below refines it with budget_min/budget_max.
+          if (_budgetMinController.text.isEmpty && v.gig.estimatedPrice > 0) {
+            _budgetMinController.text = minorUnitsToWholeUnitsString(
               v.gig.estimatedPrice.toInt(),
               currency: v.gig.currency,
             );
@@ -483,12 +509,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           if (v.gig.currency.isNotEmpty &&
               !_editedFields.contains('currency')) {
             _currencyController.text = v.gig.currency;
-          }
-          if (_selectedUrgency == gigUrgencyRegularKey) {
-            final urgencyKey = gigUrgencyKey(v.gig.urgency);
-            if (urgencyKey.isNotEmpty) {
-              _selectedUrgency = urgencyKey;
-            }
           }
           unawaited(_hydrateGigDraftFromFullGig(v.gig.gigId));
         }
@@ -531,7 +551,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _descriptionScrollController.dispose();
     _titleController.dispose();
     _locationController.dispose();
-    _estimatedAmountController.dispose();
+    _budgetMinController.dispose();
+    _budgetMaxController.dispose();
+    _eventTypeController.dispose();
     _currencyController.dispose();
     _tagsController.dispose();
     _estimatedDurationController.dispose();
@@ -624,11 +646,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     await applyField('title', data.title, _titleController);
     await applyField('description', data.description, _descriptionController);
-    await applyField(
-      'estimatedAmount',
-      data.estimatedAmount,
-      _estimatedAmountController,
-    );
+    // The AI suggests a single estimate; seed both ends of the budget range
+    // from it so the user can widen/narrow it.
+    await applyField('budgetMin', data.estimatedAmount, _budgetMinController);
+    await applyField('budgetMax', data.estimatedAmount, _budgetMaxController);
     await applyField('currency', data.currency, _currencyController);
     await applyField(
       'duration',
@@ -636,22 +657,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       _estimatedDurationController,
     );
 
-    if (!_editedFields.contains('urgency')) {
-      final normalized = _normalizeUrgency(data.urgency);
-      if (normalized.isNotEmpty) {
+    if (!_editedFields.contains('category')) {
+      final normalized = _normalizeCategoryId(data.category);
+      if (normalized != null) {
         setState(() {
-          _selectedUrgency = normalized;
+          _selectedCategoryId = normalized;
         });
         await Future.delayed(const Duration(milliseconds: 180));
-      }
-    }
-
-    if (!_editedFields.contains('gigType')) {
-      final normalized = canonicalAiGigTypeKey(data.gigType);
-      if (normalized.isNotEmpty) {
-        setState(() {
-          _selectedGigType = normalized;
-        });
       }
     }
 
@@ -677,8 +689,41 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _markEdited('currency');
   }
 
-  String _normalizeUrgency(String urgency) {
-    return canonicalAiUrgencyKey(urgency);
+  Future<void> _pickEventDate() async {
+    final now = DateTime.now();
+    final initial = _selectedEventDate ?? now.add(const Duration(days: 7));
+    final firstDate = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(firstDate) ? firstDate : initial,
+      firstDate: firstDate,
+      lastDate: firstDate.add(const Duration(days: 365 * 2)),
+    );
+    if (!mounted || picked == null) {
+      return;
+    }
+    setState(() {
+      _selectedEventDate = picked;
+    });
+    _markEdited('eventDate');
+  }
+
+  String _formatEventDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   Future<void> _hydrateGigDraftFromFullGig(String gigId) async {
@@ -700,11 +745,27 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             ? localizedDisplayText(gig.title)
             : '';
       }
-      if (!_editedFields.contains('estimatedAmount') &&
-          _estimatedAmountController.text.trim().isEmpty &&
-          gig.estimatedPrice.toInt() > 0) {
-        _estimatedAmountController.text = minorUnitsToWholeUnitsString(
-          gig.estimatedPrice.toInt(),
+      // Budget range: prefer the explicit budget_min/budget_max, falling back
+      // to the legacy single estimated_price for back-compat.
+      final budgetMinMinor = gig.budgetMin.toInt() > 0
+          ? gig.budgetMin.toInt()
+          : gig.estimatedPrice.toInt();
+      if (!_editedFields.contains('budgetMin') &&
+          _budgetMinController.text.trim().isEmpty &&
+          budgetMinMinor > 0) {
+        _budgetMinController.text = minorUnitsToWholeUnitsString(
+          budgetMinMinor,
+          currency: gig.currency,
+        );
+      }
+      final budgetMaxMinor = gig.budgetMax.toInt() > 0
+          ? gig.budgetMax.toInt()
+          : budgetMinMinor;
+      if (!_editedFields.contains('budgetMax') &&
+          _budgetMaxController.text.trim().isEmpty &&
+          budgetMaxMinor > 0) {
+        _budgetMaxController.text = minorUnitsToWholeUnitsString(
+          budgetMaxMinor,
           currency: gig.currency,
         );
       }
@@ -712,17 +773,21 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           gig.currency.trim().isNotEmpty) {
         _currencyController.text = gig.currency.trim();
       }
-      if (!_editedFields.contains('urgency')) {
-        final urgencyKey = gigUrgencyKey(gig.urgency);
-        if (urgencyKey.isNotEmpty) {
-          _selectedUrgency = urgencyKey;
+      if (_selectedCategoryId == null) {
+        final categoryId = _normalizeCategoryId(gig.categoryId);
+        if (categoryId != null) {
+          _selectedCategoryId = categoryId;
         }
       }
-      if (!_editedFields.contains('gigType')) {
-        final gigTypeKeyValue = gigTypeKey(gig.gigType);
-        if (gigTypeKeyValue.isNotEmpty) {
-          _selectedGigType = gigTypeKeyValue;
-        }
+      if (!_editedFields.contains('eventType') &&
+          _eventTypeController.text.trim().isEmpty &&
+          gig.eventType.trim().isNotEmpty) {
+        _eventTypeController.text = gig.eventType.trim();
+      }
+      if (_selectedEventDate == null && gig.eventStart.toInt() > 0) {
+        _selectedEventDate = DateTime.fromMillisecondsSinceEpoch(
+          gig.eventStart.toInt(),
+        );
       }
       if (!_editedFields.contains('duration') &&
           _estimatedDurationController.text.trim().isEmpty &&
@@ -1105,20 +1170,30 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       );
     }
 
-    final estimatedAmount = _parseEstimatedPriceWholeUnits(
-      _estimatedAmountController.text.trim(),
+    if (_selectedCategoryId == null) {
+      return l10n.eventCategoryRequired;
+    }
+
+    if (_selectedEventDate == null) {
+      return l10n.eventDateRequired;
+    }
+
+    final budgetMin = _parseEstimatedPriceWholeUnits(
+      _budgetMinController.text.trim(),
     );
-    if (estimatedAmount <= 0) {
-      return l10n.gigEstimatedAmountInvalid;
+    if (budgetMin <= 0) {
+      return l10n.budgetMinInvalid;
+    }
+    final budgetMax = _parseEstimatedPriceWholeUnits(
+      _budgetMaxController.text.trim(),
+    );
+    if (budgetMax < budgetMin) {
+      return l10n.budgetMaxInvalid;
     }
 
     final currencyCode = canonicalCurrencyCode(_currencyController.text.trim());
     if (currencyCode.isEmpty) {
       return l10n.gigCurrencyCodeInvalid;
-    }
-
-    if (_mapGigTypeForGig(_selectedGigType) == null) {
-      return l10n.gigTypeRequired;
     }
 
     final estimatedDuration = _estimatedDurationController.text.trim();
@@ -1955,7 +2030,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 24),
 
-                    // Estimated Amount (Only for Gig Posts)
+                    // Budget range (Only for event requests)
                     if (widget.isTask) ...[
                       Row(
                         children: [
@@ -1966,76 +2041,67 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              l10n.estimatedAmountLabel,
+                              l10n.budgetRangeLabel,
                               style: const TextStyle(
                                 fontSize: 16,
                                 color: Colors.black87,
                               ),
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.06),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                GestureDetector(
-                                  onTap: _pickCurrency,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: _CurrencySelectorValue(
-                                    entry: _selectedCurrencyEntry,
-                                    fallbackLabel: currencyPickerLabel(
-                                      _currencyController.text,
-                                    ),
+                          GestureDetector(
+                            onTap: _pickCurrency,
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.06),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
                                   ),
+                                ],
+                              ),
+                              child: _CurrencySelectorValue(
+                                entry: _selectedCurrencyEntry,
+                                fallbackLabel: currencyPickerLabel(
+                                  _currencyController.text,
                                 ),
-                                const SizedBox(width: 10),
-                                Container(
-                                  width: 1,
-                                  height: 22,
-                                  color: Colors.grey.withValues(alpha: 0.2),
-                                ),
-                                const SizedBox(width: 10),
-                                SizedBox(
-                                  width: 72,
-                                  child: TextField(
-                                    controller: _estimatedAmountController,
-                                    enabled: !isUploading,
-                                    keyboardType: TextInputType.number,
-                                    textAlign: TextAlign.center,
-                                    decoration: const InputDecoration(
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      disabledBorder: InputBorder.none,
-                                      errorBorder: InputBorder.none,
-                                      focusedErrorBorder: InputBorder.none,
-                                      filled: false,
-                                      isDense: true,
-                                      isCollapsed: true,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF2D3135),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _BudgetAmountField(
+                              controller: _budgetMinController,
+                              hintText: l10n.budgetMinHint,
+                              enabled: !isUploading,
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              '—',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: _BudgetAmountField(
+                              controller: _budgetMaxController,
+                              hintText: l10n.budgetMaxHint,
+                              enabled: !isUploading,
                             ),
                           ),
                         ],
@@ -2047,26 +2113,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           alignment: Alignment.centerRight,
                           child: GestureDetector(
                             onTap: () {
-                              if (aiState.data!.estimatedAmount.isNotEmpty) {
-                                setState(() {
-                                  _estimatedAmountController.text =
-                                      aiState.data!.estimatedAmount;
-                                  if (aiState.data!.currency.isNotEmpty) {
-                                    _currencyController.text =
-                                        aiState.data!.currency;
-                                  }
-                                });
-                                _markEdited('estimatedAmount');
-                                _markEdited('currency');
-                              }
-
-                              final normalized = _normalizeUrgency(
-                                aiState.data!.urgency,
-                              );
-                              if (normalized.isNotEmpty) {
-                                setState(() => _selectedUrgency = normalized);
-                                _markEdited('urgency');
-                              }
+                              setState(() {
+                                _budgetMinController.text =
+                                    aiState.data!.estimatedAmount;
+                                _budgetMaxController.text =
+                                    aiState.data!.estimatedAmount;
+                                if (aiState.data!.currency.isNotEmpty) {
+                                  _currencyController.text =
+                                      aiState.data!.currency;
+                                }
+                              });
+                              _markEdited('budgetMin');
+                              _markEdited('budgetMax');
+                              _markEdited('currency');
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -2202,11 +2261,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Choose Urgency
+                      // Event category (Makeup / Décor)
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          l10n.chooseUrgency,
+                          l10n.eventCategoryLabel,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -2214,68 +2273,70 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
-                      // Urgency Buttons
                       Row(
                         children: [
-                          UrgencyButton(
-                            label: l10n.gigDetailsUrgent,
-                            icon: gigUrgencySelectionIcon(gigUrgencyUrgentKey),
-                            value: gigUrgencyUrgentKey,
-                            baseColor: const Color(0xFFFF4444),
-                            isSelected: _selectedUrgency == gigUrgencyUrgentKey,
-                            onTap: () {
-                              _markEdited('urgency');
-                              setState(
-                                () => _selectedUrgency = gigUrgencyUrgentKey,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 12),
-                          UrgencyButton(
-                            label: l10n.highPriority,
-                            icon: gigUrgencySelectionIcon(
-                              gigUrgencyHighPriorityKey,
+                          for (
+                            var i = 0;
+                            i < kEventRequestCategories.length;
+                            i++
+                          ) ...[
+                            if (i > 0) const SizedBox(width: 12),
+                            UrgencyButton(
+                              label: _eventCategoryLabel(
+                                l10n,
+                                kEventRequestCategories[i].id,
+                              ),
+                              value: kEventRequestCategories[i].id,
+                              baseColor: kEventRequestCategories[i].color,
+                              isSelected:
+                                  _selectedCategoryId ==
+                                  kEventRequestCategories[i].id,
+                              onTap: () {
+                                _markEdited('category');
+                                setState(
+                                  () => _selectedCategoryId =
+                                      kEventRequestCategories[i].id,
+                                );
+                              },
                             ),
-                            value: gigUrgencyHighPriorityKey,
-                            baseColor: const Color(0xFFF16D34),
-                            isSelected:
-                                _selectedUrgency == gigUrgencyHighPriorityKey,
-                            onTap: () {
-                              _markEdited('urgency');
-                              setState(
-                                () => _selectedUrgency =
-                                    gigUrgencyHighPriorityKey,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 12),
-                          UrgencyButton(
-                            label: l10n.regular,
-                            icon: gigUrgencySelectionIcon(
-                              gigUrgencyRegularKey,
-                              showRegular: true,
-                            ),
-                            value: gigUrgencyRegularKey,
-                            baseColor: const Color(0xFF2196F3),
-                            isSelected:
-                                _selectedUrgency == gigUrgencyRegularKey,
-                            onTap: () {
-                              _markEdited('urgency');
-                              setState(
-                                () => _selectedUrgency = gigUrgencyRegularKey,
-                              );
-                            },
-                          ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 24),
+
+                      // Event type (free text, e.g. "Wedding", "Birthday")
+                      VihiLabeledField(
+                        label: l10n.eventTypeLabel,
+                        leftInset: 0,
+                        labelStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                          letterSpacing: 0.5,
+                        ),
+                        field: VihiTextField(
+                          controller: _eventTypeController,
+                          enabled: !isUploading,
+                          decoration: InputDecoration(
+                            hintText: l10n.eventTypeHint,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Event date
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          l10n.gigTypeLabel,
+                          l10n.eventDateLabel,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -2284,59 +2345,47 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          UrgencyButton(
-                            label: l10n.onsite,
-                            icon: gigTypeSelectionStyle(
-                              gigTypeOnsiteKey,
-                              showFallback: true,
-                            )?.icon,
-                            value: gigTypeOnsiteKey,
-                            baseColor: const Color(0xFF2E7D32),
-                            isSelected: _selectedGigType == gigTypeOnsiteKey,
-                            onTap: () {
-                              _markEdited('gigType');
-                              setState(
-                                () => _selectedGigType = gigTypeOnsiteKey,
-                              );
-                            },
+                      GestureDetector(
+                        onTap: isUploading ? null : _pickEventDate,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
                           ),
-                          const SizedBox(width: 12),
-                          UrgencyButton(
-                            label: l10n.remoteLabel,
-                            icon: gigTypeSelectionStyle(
-                              gigTypeRemoteKey,
-                              showFallback: true,
-                            )?.icon,
-                            value: gigTypeRemoteKey,
-                            baseColor: const Color(0xFF1565C0),
-                            isSelected: _selectedGigType == gigTypeRemoteKey,
-                            onTap: () {
-                              _markEdited('gigType');
-                              setState(
-                                () => _selectedGigType = gigTypeRemoteKey,
-                              );
-                            },
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.border),
                           ),
-                          const SizedBox(width: 12),
-                          UrgencyButton(
-                            label: l10n.hybrid,
-                            icon: gigTypeSelectionStyle(
-                              gigTypeHybridKey,
-                              showFallback: true,
-                            )?.icon,
-                            value: gigTypeHybridKey,
-                            baseColor: const Color(0xFF7B1FA2),
-                            isSelected: _selectedGigType == gigTypeHybridKey,
-                            onTap: () {
-                              _markEdited('gigType');
-                              setState(
-                                () => _selectedGigType = gigTypeHybridKey,
-                              );
-                            },
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Iconsax.calendar_copy,
+                                color: Colors.black87,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _selectedEventDate == null
+                                      ? l10n.eventDateHint
+                                      : _formatEventDate(_selectedEventDate!),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: _selectedEventDate == null
+                                        ? Colors.black54
+                                        : Colors.black87,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right,
+                                color: Colors.grey,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
 
@@ -2503,15 +2552,27 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
     final selectedCurrency = canonicalCurrencyCode(_currencyController.text);
-    final selectedGigType = _mapGigTypeForGig(_selectedGigType);
-    final estimatedPriceMinorUnits = widget.isTask
+    final budgetMinWholeUnits = _parseEstimatedPriceWholeUnits(
+      _budgetMinController.text.trim(),
+    );
+    final budgetMaxWholeUnits = _parseEstimatedPriceWholeUnits(
+      _budgetMaxController.text.trim(),
+    );
+    final budgetMinMinorUnits = widget.isTask
         ? wholeUnitsToMinorUnits(
-            _parseEstimatedPriceWholeUnits(
-              _estimatedAmountController.text.trim(),
-            ),
+            budgetMinWholeUnits,
             currency: selectedCurrency,
           )
         : 0;
+    final budgetMaxMinorUnits = widget.isTask
+        ? wholeUnitsToMinorUnits(
+            budgetMaxWholeUnits,
+            currency: selectedCurrency,
+          )
+        : 0;
+    // Keep estimated_price populated (= budget min) for back-compat.
+    final estimatedPriceMinorUnits = budgetMinMinorUnits;
+    final eventStartMillis = _selectedEventDate?.millisecondsSinceEpoch;
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
@@ -2556,10 +2617,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           gigId: widget.content!.gig.gigId,
           title: title,
           description: description,
-          gigType: selectedGigType,
           estimatedPrice: estimatedPriceMinorUnits,
           currency: selectedCurrency,
-          urgency: _mapUrgencyForGig(_selectedUrgency),
+          categoryId: _selectedCategoryId,
+          eventType: _eventTypeController.text.trim().isEmpty
+              ? null
+              : _eventTypeController.text.trim(),
+          eventStart: eventStartMillis,
+          budgetMin: budgetMinMinorUnits,
+          budgetMax: budgetMaxMinorUnits,
           locationLat: _selectedLocation?.latitude,
           locationLng: _selectedLocation?.longitude,
           locationName: _selectedLocation?.displayLabel,
@@ -2590,7 +2656,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           gigTitle: title.isEmpty ? null : title,
           estimatedPrice: estimatedPriceMinorUnits,
           currency: selectedCurrency,
-          gigType: selectedGigType,
+          gigType: null,
         );
         final container = ProviderScope.containerOf(context, listen: false);
         container
@@ -2708,12 +2774,14 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           placeId: placeId,
           hashtags: allTags,
           mentions: resolvedMentionIds,
-          estimatedAmount: widget.isTask
-              ? _estimatedAmountController.text.trim()
-              : null,
+          budgetMin: widget.isTask ? budgetMinWholeUnits : null,
+          budgetMax: widget.isTask ? budgetMaxWholeUnits : null,
           currency: widget.isTask ? selectedCurrency : null,
-          urgency: widget.isTask ? _selectedUrgency : null,
-          gigType: widget.isTask ? selectedGigType : null,
+          categoryId: widget.isTask ? _selectedCategoryId : null,
+          eventType: widget.isTask && _eventTypeController.text.trim().isNotEmpty
+              ? _eventTypeController.text.trim()
+              : null,
+          eventStart: widget.isTask ? eventStartMillis : null,
           estimatedDuration: widget.isTask
               ? _estimatedDurationController.text.trim()
               : null,
@@ -2861,6 +2929,65 @@ class _CurrencySelectorValue extends StatelessWidget {
           color: Colors.black54,
         ),
       ],
+    );
+  }
+}
+
+/// A single rounded amount field used for the event-request budget range
+/// (one for the minimum, one for the maximum). Both share the currency picker
+/// rendered alongside the [budgetRangeLabel] above.
+class _BudgetAmountField extends StatelessWidget {
+  const _BudgetAmountField({
+    required this.controller,
+    required this.hintText,
+    required this.enabled,
+  });
+
+  final TextEditingController controller;
+  final String hintText;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.black38,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          filled: false,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        ),
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF2D3135),
+        ),
+      ),
     );
   }
 }

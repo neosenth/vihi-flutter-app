@@ -120,7 +120,7 @@ void main() {
                   showDialog<void>(
                     context: context,
                     builder: (_) => const ReviewComposerDialog(
-                      engineerName: 'Alex',
+                      proName: 'Alex',
                       gigId: 'gig-1',
                       ratedUserId: 'rated-1',
                     ),
@@ -192,7 +192,7 @@ void main() {
           ],
           home: Scaffold(
             body: ReviewComposerDialog(
-              engineerName: 'Alex',
+              proName: 'Alex',
               gigId: 'gig-1',
               ratedUserId: 'rated-1',
               existingReview: existingReview,

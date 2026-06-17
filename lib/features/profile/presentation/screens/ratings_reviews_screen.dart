@@ -91,7 +91,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     final updated = await showDialog<Review>(
       context: context,
       builder: (context) => ReviewComposerDialog(
-        engineerName: reviewedUserName,
+        proName: reviewedUserName,
         gigId: review.gigId,
         ratedUserId: review.ratedUserId,
         existingReview: review,

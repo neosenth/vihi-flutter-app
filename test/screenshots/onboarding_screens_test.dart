@@ -40,8 +40,8 @@ void main() {
       tester,
       name: '07_hire_confirm',
       child: const ConfirmHiringScreen(
-        engineerName: 'Aarav Sharma',
-        isGigSeeker: true,
+        proName: 'Aarav Sharma',
+        isProvider: true,
       ),
     );
   });

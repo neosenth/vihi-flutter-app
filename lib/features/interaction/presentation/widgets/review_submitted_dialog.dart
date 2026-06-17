@@ -5,20 +5,20 @@ import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 
 class ReviewSubmittedDialog extends StatelessWidget {
-  final String engineerName;
+  final String proName;
   final String? avatarUrl;
   final double rating;
 
   const ReviewSubmittedDialog({
     super.key,
-    required this.engineerName,
+    required this.proName,
     this.avatarUrl,
     required this.rating,
   });
 
   static Future<void> show(
     BuildContext context, {
-    required String engineerName,
+    required String proName,
     String? avatarUrl,
     required double rating,
   }) {
@@ -26,7 +26,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (context) => ReviewSubmittedDialog(
-        engineerName: engineerName,
+        proName: proName,
         avatarUrl: avatarUrl,
         rating: rating,
       ),
@@ -148,7 +148,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          engineerName,
+                          proName,
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,

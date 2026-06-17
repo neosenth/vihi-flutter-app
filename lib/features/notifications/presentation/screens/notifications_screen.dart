@@ -680,6 +680,32 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         return;
       case notification
           .AlertRouteTargetType
+          .ALERT_ROUTE_TARGET_TYPE_PAYMENT_DETAIL:
+        // No dedicated payment screen exists yet. Route to the booking
+        // context the payment belongs to: the in-chat workflow ribbon (where
+        // advance/escrow/payout/refund state surfaces) is the closest
+        // payment surface. Fall back to the related quote detail, then the
+        // payer/payee profile, so the alert is never a dead tap.
+        // (target.paymentId is carried for the future PaymentDetail screen.)
+        if (target.conversationId.trim().isNotEmpty ||
+            target.userId.trim().isNotEmpty) {
+          await _openChat(
+            conversationId: target.conversationId.trim(),
+            otherUserId: target.userId.trim(),
+            item: item,
+          );
+          return;
+        }
+        if (_quoteId(item).isNotEmpty) {
+          await _openQuoteDetail(item);
+          return;
+        }
+        if (target.userId.trim().isNotEmpty) {
+          context.push(AppRoutes.viewProfileWithUser(target.userId.trim()));
+        }
+        return;
+      case notification
+          .AlertRouteTargetType
           .ALERT_ROUTE_TARGET_TYPE_UNSPECIFIED:
         return;
     }

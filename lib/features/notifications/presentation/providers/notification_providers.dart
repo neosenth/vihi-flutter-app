@@ -1344,7 +1344,27 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         thread.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED ||
+        _isPaymentKind(thread.kind);
+  }
+
+  static bool _isPaymentKind(notification.NotificationKind kind) {
+    switch (kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_PAYMENT_ADVANCE_PAID:
+      case notification.NotificationKind.NOTIFICATION_KIND_PAYMENT_ESCROW_HELD:
+      case notification
+          .NotificationKind
+          .NOTIFICATION_KIND_PAYMENT_PAYOUT_COMPLETED:
+      case notification
+          .NotificationKind
+          .NOTIFICATION_KIND_PAYMENT_REFUND_COMPLETED:
+      case notification
+          .NotificationKind
+          .NOTIFICATION_KIND_PAYMENT_DISPUTE_RAISED:
+        return true;
+      default:
+        return false;
+    }
   }
 
   static Iterable<notification.NotificationThread> _mergeById(
@@ -1405,7 +1425,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED:
         return true;
       default:
-        return false;
+        return _isPaymentKind(kind);
     }
   }
 

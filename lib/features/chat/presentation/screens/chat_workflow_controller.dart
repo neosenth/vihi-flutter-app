@@ -798,7 +798,7 @@ class ChatWorkflowController {
       final submittedReview = await showDialog<Review>(
         context: _s.context,
         builder: (context) => ReviewComposerDialog(
-          engineerName: _peerTitleName,
+          proName: _peerTitleName,
           gigId: jid,
           ratedUserId: existingReview?.ratedUserId.trim().isNotEmpty == true
               ? existingReview!.ratedUserId
@@ -861,7 +861,7 @@ class ChatWorkflowController {
 
           final confirmed = await context.push<bool>(
             AppRoutes.confirmHiring,
-            extra: {'engineerName': _peerFirstName, 'isGigSeeker': true},
+            extra: {'proName': _peerFirstName, 'isProvider': true},
           );
 
           if (confirmed == true && _s.mounted) {

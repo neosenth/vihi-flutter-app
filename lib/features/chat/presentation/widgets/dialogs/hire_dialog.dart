@@ -6,12 +6,12 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_router.dart';
 
 class HireDialog extends StatelessWidget {
-  final String engineerName;
+  final String proName;
   final Function(bool) onHiringConfirmed;
 
   const HireDialog({
     super.key,
-    required this.engineerName,
+    required this.proName,
     required this.onHiringConfirmed,
   });
 
@@ -49,7 +49,7 @@ class HireDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              context.l10n.areYouSureWantToHire(engineerName),
+              context.l10n.areYouSureWantToHire(proName),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,
@@ -65,7 +65,7 @@ class HireDialog extends StatelessWidget {
                   Navigator.pop(context); // Close confirm dialog
                   final result = await context.push<bool>(
                     AppRoutes.confirmHiring,
-                    extra: {'engineerName': engineerName, 'isGigSeeker': false},
+                    extra: {'proName': proName, 'isProvider': false},
                   );
 
                   if (result == true) {

@@ -3915,13 +3915,13 @@ abstract class AppLocalizations {
   /// No description provided for @createPostGigOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a gig'**
+  /// **'Post your event request'**
   String get createPostGigOptionTitle;
 
   /// No description provided for @createPostGigOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show work you need done so nearby pros can send quotes.'**
+  /// **'Tell us about your event so nearby pros can send quotes.'**
   String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
@@ -6408,6 +6408,90 @@ abstract class AppLocalizations {
   /// **'Choose a gig type.'**
   String get gigTypeRequired;
 
+  /// No description provided for @eventCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get eventCategoryLabel;
+
+  /// No description provided for @eventCategoryMakeup.
+  ///
+  /// In en, this message translates to:
+  /// **'Makeup'**
+  String get eventCategoryMakeup;
+
+  /// No description provided for @eventCategoryDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Décor'**
+  String get eventCategoryDecor;
+
+  /// No description provided for @eventCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category for your event.'**
+  String get eventCategoryRequired;
+
+  /// No description provided for @eventTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event type'**
+  String get eventTypeLabel;
+
+  /// No description provided for @eventTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Wedding, Birthday, Reception'**
+  String get eventTypeHint;
+
+  /// No description provided for @eventDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Event date'**
+  String get eventDateLabel;
+
+  /// No description provided for @eventDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get eventDateHint;
+
+  /// No description provided for @eventDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the date of your event.'**
+  String get eventDateRequired;
+
+  /// No description provided for @budgetRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget range'**
+  String get budgetRangeLabel;
+
+  /// No description provided for @budgetMinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get budgetMinHint;
+
+  /// No description provided for @budgetMaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get budgetMaxHint;
+
+  /// No description provided for @budgetMinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid minimum budget greater than 0.'**
+  String get budgetMinInvalid;
+
+  /// No description provided for @budgetMaxInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum budget must be greater than or equal to the minimum.'**
+  String get budgetMaxInvalid;
+
   /// No description provided for @hashtagMaxCountError.
   ///
   /// In en, this message translates to:
@@ -8079,19 +8163,19 @@ abstract class AppLocalizations {
   /// No description provided for @createPostHelpRequestHelpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post a task'**
+  /// **'Post your event request'**
   String get createPostHelpRequestHelpTitle;
 
   /// No description provided for @createPostHelpRequestHelpBody.
   ///
   /// In en, this message translates to:
-  /// **'Use this when you want work done. Nearby pros can send offers, chat with you, and you can choose who to hire.'**
+  /// **'Use this when you\'re planning an event. Nearby pros can send quotes, chat with you, and you can choose who to book.'**
   String get createPostHelpRequestHelpBody;
 
   /// No description provided for @createPostHelpRequestHelpExamples.
   ///
   /// In en, this message translates to:
-  /// **'AC not cooling, a leaking tap, room cleaning, furniture assembly, or any work you want done.'**
+  /// **'Bridal makeup for a wedding, stage décor for a birthday, mehndi setup, or any celebration you\'re planning.'**
   String get createPostHelpRequestHelpExamples;
 
   /// No description provided for @createPostHelpExamplesLabel.

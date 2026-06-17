@@ -20,14 +20,14 @@ import 'review_rating_stars.dart';
 class ReviewComposerDialog extends ConsumerStatefulWidget {
   const ReviewComposerDialog({
     super.key,
-    required this.engineerName,
+    required this.proName,
     required this.gigId,
     required this.ratedUserId,
     this.existingReview,
     this.onCompleted,
   });
 
-  final String engineerName;
+  final String proName;
   final String gigId;
   final String ratedUserId;
   final Review? existingReview;
@@ -214,8 +214,8 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                     radius: 20,
                     backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Text(
-                      widget.engineerName.isNotEmpty
-                          ? widget.engineerName[0].toUpperCase()
+                      widget.proName.isNotEmpty
+                          ? widget.proName[0].toUpperCase()
                           : '?',
                       style: const TextStyle(
                         fontSize: 18,
@@ -227,8 +227,8 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(
-                      widget.engineerName.isNotEmpty
-                          ? widget.engineerName
+                      widget.proName.isNotEmpty
+                          ? widget.proName
                           : context.l10n.reviewProfessionalFallback,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

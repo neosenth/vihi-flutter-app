@@ -2097,11 +2097,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Post an update, work sample, tip, or regular video.';
 
   @override
-  String get createPostGigOptionTitle => 'Post a gig';
+  String get createPostGigOptionTitle => 'Post your event request';
 
   @override
   String get createPostGigOptionSubtitle =>
-      'Show work you need done so nearby pros can send quotes.';
+      'Tell us about your event so nearby pros can send quotes.';
 
   @override
   String get alertGenericLikedYourVideo => 'Your video was liked';
@@ -3540,6 +3540,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gigTypeRequired => 'Choose a gig type.';
 
   @override
+  String get eventCategoryLabel => 'Category';
+
+  @override
+  String get eventCategoryMakeup => 'Makeup';
+
+  @override
+  String get eventCategoryDecor => 'Décor';
+
+  @override
+  String get eventCategoryRequired => 'Choose a category for your event.';
+
+  @override
+  String get eventTypeLabel => 'Event type';
+
+  @override
+  String get eventTypeHint => 'e.g. Wedding, Birthday, Reception';
+
+  @override
+  String get eventDateLabel => 'Event date';
+
+  @override
+  String get eventDateHint => 'Pick a date';
+
+  @override
+  String get eventDateRequired => 'Choose the date of your event.';
+
+  @override
+  String get budgetRangeLabel => 'Budget range';
+
+  @override
+  String get budgetMinHint => 'Min';
+
+  @override
+  String get budgetMaxHint => 'Max';
+
+  @override
+  String get budgetMinInvalid => 'Enter a valid minimum budget greater than 0.';
+
+  @override
+  String get budgetMaxInvalid =>
+      'Maximum budget must be greater than or equal to the minimum.';
+
+  @override
   String hashtagMaxCountError(int maxCount) {
     return 'Add up to $maxCount hashtags.';
   }
@@ -4466,15 +4509,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'A quick repair tip, a work sample, a before-and-after, or a regular update.';
 
   @override
-  String get createPostHelpRequestHelpTitle => 'Post a task';
+  String get createPostHelpRequestHelpTitle => 'Post your event request';
 
   @override
   String get createPostHelpRequestHelpBody =>
-      'Use this when you want work done. Nearby pros can send offers, chat with you, and you can choose who to hire.';
+      'Use this when you\'re planning an event. Nearby pros can send quotes, chat with you, and you can choose who to book.';
 
   @override
   String get createPostHelpRequestHelpExamples =>
-      'AC not cooling, a leaking tap, room cleaning, furniture assembly, or any work you want done.';
+      'Bridal makeup for a wedding, stage décor for a birthday, mehndi setup, or any celebration you\'re planning.';
 
   @override
   String get createPostHelpExamplesLabel => 'Examples';
