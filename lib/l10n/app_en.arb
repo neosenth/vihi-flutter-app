@@ -830,7 +830,7 @@
       }
     }
   },
-  "searchGigsPeopleOrServices": "Search gigs, people, or services...",
+  "searchPeopleOrServices": "Search people or services...",
   "searchHintShort": "Search",
   "recentSearchesTitle": "Recent",
   "suggestionsTitle": "Suggestions",
@@ -1014,7 +1014,7 @@
   "identityAadhaarMilestoneTitle": "Aadhaar milestone",
   "identityAadhaarMilestoneVerified": "Aadhaar verified",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
-  "identityAadhaarMilestoneNoGigs": "No gigs completed yet",
+  "identityAadhaarMilestoneNoServices": "No services completed yet",
   "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
@@ -1393,7 +1393,7 @@
   "couldNotVerifyVideoLength": "Could not verify video length. Please reopen the editor and try again.",
   "changeCover": "Change cover",
   "gigTitleHint": "eg. Kitchen sink repair",
-  "gigDescriptionHint": "Describe the problem briefly",
+  "serviceDescriptionHint": "Describe the problem briefly",
   "gigTimelineHint": "eg. 2 days or 4 hours",
   "cannotRemoveLastClip": "Cannot remove the last clip.",
   "splitPlayheadInsideSegment": "Move playhead inside selected segment to split.",
@@ -1617,7 +1617,7 @@
   },
   "highPriority": "High priority",
   "hybrid": "Hybrid",
-  "newGigPost": "New gig",
+  "newPostTitle": "New post",
   "onsite": "On-site",
   "phoneEnterDigitRange": "Enter {minLength}-{maxLength} digits",
   "@phoneEnterDigitRange": {
@@ -1843,8 +1843,8 @@
   "location": "Location",
   "file": "File",
   "couldNotLoadConversations": "Could not load conversations",
-  "gigCreatedSuccessfully": "Request posted successfully.",
-  "gigCreationRetryFailed": "Failed to retry gig creation.",
+  "postPublishedSuccessfully": "Post published successfully.",
+  "postPublishRetryFailed": "Failed to retry posting.",
   "unableToLoadSharedVideos": "Unable to load more shared videos",
   "sharedListSyncFailed": "Shared list sync failed",
   "trendingHashtags": "Trending hashtags",
@@ -2493,8 +2493,6 @@
   "providerDashboardYourWork": "Your work",
   "providerDashboardBrowseRequests": "Open requests",
   "providerDashboardBrowseRequestsHint": "Find new events to quote on",
-  "providerDashboardMyQuotes": "My quotes",
-  "providerDashboardMyQuotesHint": "Quotes you've sent",
   "providerDashboardMyJobs": "My jobs",
   "providerDashboardMyJobsHint": "Active and completed bookings",
   "providerDashboardEditProfile": "Edit my profile",

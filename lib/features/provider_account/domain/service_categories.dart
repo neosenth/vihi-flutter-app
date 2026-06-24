@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 /// The launch service categories for the celebrations marketplace. The [id] is
-/// the canonical category id shared with the backend (gig category, AI
+/// the canonical category id shared with the backend (service category, AI
 /// classifier CANONICAL_CATEGORIES) — keep in sync with vihi-ai-service.
 enum ServiceCategory {
   makeup('makeup', Iconsax.brush_2_copy),

@@ -533,8 +533,8 @@ class VihiSkeletonQuoteCard extends StatelessWidget {
   }
 }
 
-class VihiSkeletonGigCard extends StatelessWidget {
-  const VihiSkeletonGigCard({super.key, this.tone = VihiSkeletonTone.light});
+class VihiSkeletonMediaCard extends StatelessWidget {
+  const VihiSkeletonMediaCard({super.key, this.tone = VihiSkeletonTone.light});
 
   final VihiSkeletonTone tone;
 
@@ -701,8 +701,8 @@ class VihiSkeletonDetailPage extends StatelessWidget {
           const SizedBox(height: 8),
           VihiSkeletonLine(widthFactor: 0.64, height: 14, tone: tone),
           const SizedBox(height: 20),
-          VihiSkeletonGigCard(tone: tone),
-          VihiSkeletonGigCard(tone: tone),
+          VihiSkeletonMediaCard(tone: tone),
+          VihiSkeletonMediaCard(tone: tone),
         ],
       ),
     );

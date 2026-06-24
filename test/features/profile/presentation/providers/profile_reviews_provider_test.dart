@@ -61,7 +61,7 @@ class _FakeReviewsRepository extends ReviewsRepository {
 Review _review(String id, {required String reviewerName, required int score}) {
   return Review(
     id: id,
-    gigId: 'gig-$id',
+    bookingId: 'booking-$id',
     reviewerUserId: 'reviewer-$id',
     ratedUserId: 'user-1',
     reviewerName: reviewerName,
@@ -112,7 +112,7 @@ void main() {
           reviews: [
             Review(
               id: 'oldest',
-              gigId: 'gig-oldest',
+              bookingId: 'booking-oldest',
               reviewerUserId: 'reviewer-oldest',
               ratedUserId: 'user-1',
               reviewerName: 'Oldest Reviewer',

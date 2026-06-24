@@ -18,18 +18,14 @@ void main() {
         .read(contentPresentationOverridesProvider.notifier)
         .setOverride(
           'content-1',
-          const ContentPresentationOverride(
-            gigTitle: 'Updated title',
-            urgency: 2,
-          ),
+          const ContentPresentationOverride(locationName: 'Updated location'),
         );
 
     final override = container.read(
       contentPresentationOverridesProvider,
     )['content-1'];
     expect(override?.caption, 'First caption');
-    expect(override?.gigTitle, 'Updated title');
-    expect(override?.urgency, 2);
+    expect(override?.locationName, 'Updated location');
 
     container
         .read(contentPresentationOverridesProvider.notifier)

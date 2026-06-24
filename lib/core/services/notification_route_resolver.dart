@@ -73,24 +73,6 @@ String? resolveNotificationRoute(Map<String, String> data) {
         return AppRoutes.notifications;
       }
       return AppRoutes.viewProfileWithUser(profileUserId);
-    case 'new_quote':
-    case 'quote_accepted':
-    case 'quote_rejected':
-    case 'quota_refunded':
-      final quoteId =
-          sanitizeRouteId(_firstNonEmpty(data['quote_id'], data['quoteId'])) ??
-          _quoteIdFromDeepLink(
-            _firstNonEmpty(
-              data['action_deep_link'],
-              data['actionDeepLink'],
-              data['deep_link'],
-              data['deepLink'],
-            ),
-          );
-      if (quoteId == null) {
-        return AppRoutes.notifications;
-      }
-      return AppRoutes.viewQuoteWith(quoteId);
     default:
       return deepLinkRoute ?? AppRoutes.notifications;
   }
@@ -112,20 +94,6 @@ String? _profileUserIdFromDeepLink(String? rawLink) {
 
   final uri = Uri.tryParse(link);
   if (uri == null || uri.scheme != 'vihi' || uri.host != 'profile') {
-    return null;
-  }
-
-  return sanitizeRouteId(
-    uri.pathSegments.isEmpty ? null : uri.pathSegments.last,
-  );
-}
-
-String? _quoteIdFromDeepLink(String? rawLink) {
-  final link = rawLink?.trim();
-  if (link == null || link.isEmpty) return null;
-
-  final uri = Uri.tryParse(link);
-  if (uri == null || uri.scheme != 'vihi' || uri.host != 'quote') {
     return null;
   }
 

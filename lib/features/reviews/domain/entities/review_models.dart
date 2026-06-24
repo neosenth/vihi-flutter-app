@@ -75,7 +75,7 @@ class ReviewViewerPermissions {
 class Review {
   const Review({
     required this.id,
-    required this.gigId,
+    required this.bookingId,
     required this.reviewerUserId,
     required this.ratedUserId,
     required this.reviewerName,
@@ -91,7 +91,7 @@ class Review {
   });
 
   final String id;
-  final String gigId;
+  final String bookingId;
   final String reviewerUserId;
   final String ratedUserId;
   final String reviewerName;
@@ -113,7 +113,7 @@ class Review {
 
   Review copyWith({
     String? id,
-    String? gigId,
+    String? bookingId,
     String? reviewerUserId,
     String? ratedUserId,
     String? reviewerName,
@@ -129,7 +129,7 @@ class Review {
   }) {
     return Review(
       id: id ?? this.id,
-      gigId: gigId ?? this.gigId,
+      bookingId: bookingId ?? this.bookingId,
       reviewerUserId: reviewerUserId ?? this.reviewerUserId,
       ratedUserId: ratedUserId ?? this.ratedUserId,
       reviewerName: reviewerName ?? this.reviewerName,
@@ -152,8 +152,8 @@ class ReviewSummary {
     required this.averageRating,
     required this.totalRatings,
     required this.totalReviews,
-    required this.completedGigsAsPro,
-    required this.completedGigsAsClient,
+    required this.completedBookingsAsPro,
+    required this.completedBookingsAsClient,
     required this.cancellationCount,
     required this.fiveStarCount,
     required this.fourStarCount,
@@ -166,8 +166,8 @@ class ReviewSummary {
   final double averageRating;
   final int totalRatings;
   final int totalReviews;
-  final int completedGigsAsPro;
-  final int completedGigsAsClient;
+  final int completedBookingsAsPro;
+  final int completedBookingsAsClient;
   final int cancellationCount;
   final int fiveStarCount;
   final int fourStarCount;

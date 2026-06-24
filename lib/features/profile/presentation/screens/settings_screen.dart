@@ -16,7 +16,6 @@ import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
 import '../providers/app_version_provider.dart';
-import '../providers/feed_discovery_settings_provider.dart';
 import 'ratings_reviews_screen.dart';
 
 extension _L10nX on BuildContext {
@@ -36,10 +35,8 @@ class SettingsScreen extends ConsumerWidget {
     final appVersion = _displayAppVersion(
       ref.watch(appVersionProvider).asData?.value,
     );
-    final feedDiscoverySettingsState = ref.watch(feedDiscoverySettingsProvider);
     final currentUserId =
         ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
-    final canEditFeedDiscoverySettings = currentUserId.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -68,55 +65,10 @@ class SettingsScreen extends ConsumerWidget {
             children: [
               const _ModeSwitchCard(),
               SizedBox(height: AppSpacing.xl),
-              _FeedDiscoverySettingsCard(
-                state: feedDiscoverySettingsState,
-                isAuthenticated: canEditFeedDiscoverySettings,
-                onToggleChanged: (value) async {
-                  final error = await ref
-                      .read(feedDiscoverySettingsProvider.notifier)
-                      .setShowOnlyNearbyGigs(value);
-                  if (error != null && context.mounted) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(error)));
-                  }
-                },
-                onRadiusChanged: (value) {
-                  ref
-                      .read(feedDiscoverySettingsProvider.notifier)
-                      .setGigRadiusPreview(value);
-                },
-                onRadiusChangeEnd: (value) async {
-                  ref
-                      .read(feedDiscoverySettingsProvider.notifier)
-                      .setGigRadiusPreview(value);
-                  final error = await ref
-                      .read(feedDiscoverySettingsProvider.notifier)
-                      .saveGigRadius();
-                  if (error != null && context.mounted) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(error)));
-                  }
-                },
-              ),
-              SizedBox(height: AppSpacing.xl),
               _SectionHeader(title: l10n.account),
               SizedBox(height: AppSpacing.sm),
               _SettingsCard(
                 children: [
-                  _SettingsRow(
-                    icon: Iconsax.clock_copy,
-                    label: l10n.gigHistory,
-                    onTap: () => context.push(AppRoutes.gigHistory),
-                  ),
-                  const _RowDivider(),
-                  _SettingsRow(
-                    icon: Iconsax.money_3_copy,
-                    label: l10n.quoteHistory,
-                    onTap: () => context.push(AppRoutes.quoteHistory),
-                  ),
-                  const _RowDivider(),
                   _SettingsRow(
                     icon: Iconsax.star_1_copy,
                     label: l10n.ratingsAndReviews,
@@ -395,217 +347,6 @@ Future<void> _restartOnboardingFlow(BuildContext context, WidgetRef ref) async {
   await ref.read(firstUseAssistanceProvider.notifier).resetForDebug();
   if (!context.mounted) return;
   context.go(AppRoutes.firstUse);
-}
-
-class _FeedDiscoverySettingsCard extends StatefulWidget {
-  const _FeedDiscoverySettingsCard({
-    required this.state,
-    required this.isAuthenticated,
-    required this.onToggleChanged,
-    required this.onRadiusChanged,
-    required this.onRadiusChangeEnd,
-  });
-
-  final FeedDiscoverySettingsState state;
-  final bool isAuthenticated;
-  final ValueChanged<bool> onToggleChanged;
-  final ValueChanged<int> onRadiusChanged;
-  final ValueChanged<int> onRadiusChangeEnd;
-
-  @override
-  State<_FeedDiscoverySettingsCard> createState() =>
-      _FeedDiscoverySettingsCardState();
-}
-
-class _FeedDiscoverySettingsCardState
-    extends State<_FeedDiscoverySettingsCard> {
-  late int _lastHapticSliderIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _lastHapticSliderIndex = _sliderIndexFor(widget.state.gigRadiusKm);
-  }
-
-  @override
-  void didUpdateWidget(covariant _FeedDiscoverySettingsCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _lastHapticSliderIndex = _sliderIndexFor(widget.state.gigRadiusKm);
-  }
-
-  int _sliderIndexFor(int gigRadiusKm) {
-    final selectedIndex = kGigRadiusOptions.indexOf(gigRadiusKm);
-    if (selectedIndex >= 0) return selectedIndex;
-    return kGigRadiusOptions.indexOf(kDefaultGigRadiusKm);
-  }
-
-  void _handleRadiusChanged(double value) {
-    final nextSliderIndex = value.round();
-    if (nextSliderIndex != _lastHapticSliderIndex) {
-      HapticFeedback.selectionClick();
-      _lastHapticSliderIndex = nextSliderIndex;
-    }
-    widget.onRadiusChanged(kGigRadiusOptions[nextSliderIndex]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final state = widget.state;
-    final sliderIndex = _sliderIndexFor(state.gigRadiusKm);
-    final isBusy = state.isLoading || state.isSaving;
-    final canEdit = widget.isAuthenticated && !isBusy;
-
-    return _SettingsCard(
-      children: [
-        Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: AnimatedOpacity(
-            opacity: isBusy ? 0.8 : 1,
-            duration: const Duration(milliseconds: 180),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.gigRadius,
-                        style: TextStyle(
-                          fontFamily: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.fontFamily,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (isBusy) ...[
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                    ],
-                    Text(
-                      l10n.gigRadiusValue(state.gigRadiusKm),
-                      style: TextStyle(
-                        fontFamily: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.fontFamily,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.showOnlyNearbyGigs,
-                            style: TextStyle(
-                              fontFamily: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontFamily,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.gigRadiusPreferenceSubtitle,
-                            style: TextStyle(
-                              fontFamily: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.fontFamily,
-                              fontSize: 13,
-                              height: 1.4,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Switch.adaptive(
-                      value: state.showOnlyNearbyGigs,
-                      onChanged: canEdit ? widget.onToggleChanged : null,
-                      activeTrackColor: AppColors.primary,
-                      activeThumbColor: Colors.white,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.lg),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 6,
-                    activeTrackColor: AppColors.primary,
-                    inactiveTrackColor: const Color(0xFFE5E7EB),
-                    thumbColor: AppColors.primary,
-                    overlayColor: AppColors.primary.withValues(alpha: 0.16),
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 11,
-                    ),
-                    overlayShape: const RoundSliderOverlayShape(
-                      overlayRadius: 18,
-                    ),
-                  ),
-                  child: Slider(
-                    value: sliderIndex.toDouble(),
-                    min: 0,
-                    max: (kGigRadiusOptions.length - 1).toDouble(),
-                    divisions: kGigRadiusOptions.length - 1,
-                    onChanged: canEdit ? _handleRadiusChanged : null,
-                    onChangeEnd: canEdit
-                        ? (value) => widget.onRadiusChangeEnd(
-                            kGigRadiusOptions[value.round()],
-                          )
-                        : null,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    for (final option in kGigRadiusOptions)
-                      Expanded(
-                        child: Text(
-                          option == state.gigRadiusKm
-                              ? l10n.gigRadiusValue(option)
-                              : option.toString(),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.fontFamily,
-                            fontSize: option == state.gigRadiusKm ? 12 : 11,
-                            fontWeight: option == state.gigRadiusKm
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                            color: option == state.gigRadiusKm
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 String? _displayAppVersion(String? version) {

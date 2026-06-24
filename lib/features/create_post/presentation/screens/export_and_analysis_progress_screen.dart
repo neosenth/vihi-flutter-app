@@ -19,7 +19,7 @@ import '../providers/create_post_draft_provider.dart';
 import '../providers/post_location_capture_provider.dart';
 import '../providers/video_export_provider.dart';
 
-/// Shows export + AI analysis progress for normal and gig posts.
+/// Shows export + AI analysis progress for posts.
 ///
 /// On entry the screen reads the [VideoEditorComposition] from the draft and
 /// kicks off two native exports:
@@ -325,7 +325,7 @@ class _ExportAndAnalysisProgressScreenState
         _cleanupAiPreview();
         if (!mounted) return;
         context.pushReplacement(
-          AppRoutes.newGigPost,
+          AppRoutes.newPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
             flowKind: widget.flowKind,

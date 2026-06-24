@@ -716,10 +716,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   bool _isBlockRestrictedByWorkflowError(String? message) {
     final normalized = message?.toLowerCase().trim() ?? '';
-    return normalized.contains(
-          'cannot block while an active hired gig exists',
-        ) ||
-        normalized.contains('active hired gig') ||
+    return normalized.contains('active hired booking') ||
+        normalized.contains('active booking') ||
         normalized.contains('failed_precondition');
   }
 

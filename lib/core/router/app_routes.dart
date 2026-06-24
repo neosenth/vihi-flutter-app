@@ -75,17 +75,6 @@ class AppRoutes {
   static const String categoryBrowse = '/browse';
   static const String savedProviders = '/saved-providers';
   static const String updateUsername = '/profile/updateUsername';
-  static const String gigHistory = '/gigHistory';
-  static const String quoteHistory = '/quoteHistory';
-  static const String quotesHub = '/quotes';
-  static const String receivedQuoteGigPath = '/quotes/received/:gigId';
-  static String receivedQuoteGigWith(String gigId) => '/quotes/received/$gigId';
-
-  /// Gig detail (view gig, place quote). Use [gigDetailWith] to build.
-  static const String gigDetailPath = '/gig/:gigId';
-  static String gigDetailWith(String gigId) => '/gig/$gigId';
-  static const String viewQuotePath = '/quote/:quoteId';
-  static String viewQuoteWith(String quoteId) => '/quote/$quoteId';
   static const String blockedAccounts = '/blockedAccounts';
   static const String appLanguage = '/appLanguage';
   static const String appUpdate = '/appUpdate';
@@ -96,7 +85,6 @@ class AppRoutes {
   static const String contactSupport = '/contactSupport';
   static const String reportProblem = '/reportProblem';
   static const String reportSubmitted = '/reportSubmitted';
-  static const String quoteSent = '/quoteSent';
   static const String termsAndPrivacy = '/termsAndPrivacy';
   static const String ratingsReviews = '/ratingsReviews';
   static const String followersFollowing = '/followersFollowing';
@@ -132,7 +120,7 @@ class AppRoutes {
   static const String chooseThumbnail = '/chooseThumbnail';
   static const String exportAndAnalysisProgress = '/exportAndAnalysisProgress';
   static const String postLocationPicker = '/postLocationPicker';
-  static const String newGigPost = '/newGigPost';
+  static const String newPost = '/newPost';
   static const String postReadyOverlay = '/postReadyOverlay';
 
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
@@ -160,13 +148,4 @@ class AppRoutes {
   /// Saved videos full-screen player (own profile only). Extra: {'initialIndex': int}.
   static const String savedVideosPath = '/saved/videos';
   static const String savedVideos = '/saved/videos';
-
-  /// Gigs posted full-screen player. Extra: {'initialIndex': int, 'username': String}.
-  static const String gigsPostedVideosPath = '/user/:userId/gigsPosted';
-  static String gigsPostedVideosWith(String userId) =>
-      '/user/$userId/gigsPosted';
-
-  /// Gigs done full-screen player. Extra: {'initialIndex': int, 'username': String}.
-  static const String gigsDoneVideosPath = '/user/:userId/gigsDone';
-  static String gigsDoneVideosWith(String userId) => '/user/$userId/gigsDone';
 }

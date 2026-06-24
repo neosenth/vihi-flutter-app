@@ -69,8 +69,8 @@ class _StubVerificationNotifier extends IdentityVerificationNotifier {
       governmentIdStatus:
           verv1.VerificationStatus.VERIFICATION_STATUS_NOT_STARTED,
       governmentIdRequired: true,
-      governmentIdRequiredAfterGigs: 5,
-      completedGigsAsProCount: 3,
+      governmentIdRequiredAfterServices: 5,
+      completedServicesAsProCount: 3,
     ),
   );
 }

@@ -16,8 +16,8 @@ class ClientAccountResult<T> {
 }
 
 /// The private client-account facet: saved providers + addresses. Bookings and
-/// payment history are read from gig-service / payment-service elsewhere; this
-/// owns the client-only relationships introduced by the pivot.
+/// payment history are read from booking-service / payment-service elsewhere;
+/// this owns the client-only relationships introduced by the pivot.
 class ClientAccountRepository {
   ClientAccountRepository(this._transport);
 

@@ -101,7 +101,6 @@ void main() {
       conversationId: 'conv1',
       otherUserId: 'pro1',
       hintDisplayName: 'Ravi Plumbing Co.',
-      gigId: 'g1',
     );
     final sessionKey = chatSessionFamilyKey(args);
     await captureScreen(

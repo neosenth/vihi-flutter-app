@@ -645,7 +645,7 @@ const double kDiscoverGridTileRadius = 6;
 /// Inter-thumbnail gap for the tight video grid.
 const double kDiscoverGridSpacing = 2;
 
-/// Shared grid thumbnail look: cover image + bottom gradient, optional gig pill
+/// Shared grid thumbnail look: cover image + bottom gradient, optional pill
 /// and distance badge, with the view count pinned bottom-left. Low corner
 /// rounding for a dense grid. Backs both [DiscoverGridVideoTile] (Discover home)
 /// and [DiscoverSearchGridVideoTile] (search results) so the look stays in sync.

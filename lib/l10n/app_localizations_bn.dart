@@ -1907,8 +1907,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices =>
-      'গিগ, মানুষ, বা পরিষেবাগুলি অনুসন্ধান করুন...';
+  String get searchPeopleOrServices => 'মানুষ বা পরিষেবা অনুসন্ধান করুন...';
 
   @override
   String get searchHintShort => 'অনুসন্ধান';
@@ -2376,7 +2375,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar এখন প্রয়োজন';
 
   @override
-  String get identityAadhaarMilestoneNoGigs => 'এখনো কোনো গিগ সম্পূর্ণ হয়নি';
+  String get identityAadhaarMilestoneNoServices =>
+      'এখনো কোনো পরিষেবা সম্পন্ন হয়নি';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3298,7 +3298,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get gigTitleHint => 'যেমন রান্নাঘরের সিঙ্কের প্রতিনিধিair';
 
   @override
-  String get gigDescriptionHint => 'সমস্যাটি সংক্ষেপে বর্ণনা করুন';
+  String get serviceDescriptionHint => 'সমস্যাটি সংক্ষেপে বর্ণনা করুন';
 
   @override
   String get gigTimelineHint => 'যেমন 2 দিন বা 4 ঘন্টা';
@@ -3612,7 +3612,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hybrid => 'হাইব্রিড';
 
   @override
-  String get newGigPost => 'নতুন গিগ';
+  String get newPostTitle => 'নতুন পোস্ট';
 
   @override
   String get onsite => 'অন-সাইটে';
@@ -3984,11 +3984,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get couldNotLoadConversations => 'কথোপকথন লোড করা যায়নি';
 
   @override
-  String get gigCreatedSuccessfully => 'অনুরোধ সফলভাবে পোস্ট করা হয়েছে।';
+  String get postPublishedSuccessfully => 'পোস্ট সফলভাবে প্রকাশিত হয়েছে।';
 
   @override
-  String get gigCreationRetryFailed =>
-      'গিগ তৈরির পুনরায় চেষ্টা করতে ব্যর্থ হয়েছে৷';
+  String get postPublishRetryFailed =>
+      'পোস্ট করার পুনরায় চেষ্টা ব্যর্থ হয়েছে।';
 
   @override
   String get unableToLoadSharedVideos => 'আরও শেয়ার করা ভিডিও লোড করতে অক্ষম৷';
@@ -5064,12 +5064,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'কোট দেওয়ার জন্য নতুন ইভেন্ট খুঁজুন';
-
-  @override
-  String get providerDashboardMyQuotes => 'আমার কোট';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'আপনার পাঠানো কোট';
 
   @override
   String get providerDashboardMyJobs => 'আমার কাজ';

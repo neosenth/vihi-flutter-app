@@ -4,7 +4,7 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../data/repositories/profile_repository.dart';
 import 'feed_content_identity.dart';
 
-/// Page size for profile tab feeds (Gigs Posted, Gigs Done, Saved).
+/// Page size for profile tab feeds (Posts, Bookings, Saved).
 const int kProfileFeedPageSize = 10;
 
 /// Result of loading one page of a profile feed.
@@ -14,7 +14,7 @@ class ProfileFeedPageResult {
   final bool hasNext;
 }
 
-/// State for a profile feed list (gig posted, gig done, or bookmark). Uses [feedv1.FeedItem].
+/// State for a profile feed list (posts, bookings, or bookmark). Uses [feedv1.FeedItem].
 class ProfileFeedListState {
   final List<feedv1.FeedItem> videos;
   final int page;

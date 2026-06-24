@@ -34,9 +34,6 @@ class ChatRouteArgs {
   /// When set, send one PROFILE_SHARE message on load.
   final String? shareProfileUserId;
 
-  /// When set (from gig flow), enables gig actions: Cancel hiring, Complete gig.
-  final String? gigId;
-
   const ChatRouteArgs({
     this.conversationId,
     this.otherUserId,
@@ -44,7 +41,6 @@ class ChatRouteArgs {
     this.hintAvatarUrl,
     this.shareContentId,
     this.shareProfileUserId,
-    this.gigId,
   }) : assert(
          conversationId != null || otherUserId != null,
          'ChatRouteArgs requires at least one of conversationId or otherUserId',

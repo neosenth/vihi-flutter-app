@@ -37,10 +37,6 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
           title: 'Fix leaking sink',
           description: 'Sink is leaking and needs immediate repair.',
           hashtags: ['plumbing'],
-          estimatedAmount: '500',
-          currency: 'INR',
-          urgency: 'urgent',
-          gigType: 'onsite',
         ),
       ),
     );

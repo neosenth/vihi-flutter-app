@@ -1931,8 +1931,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices =>
-      'கிக், நபர்கள் அல்லது சேவைகளைத் தேடுங்கள்...';
+  String get searchPeopleOrServices => 'நபர்கள் அல்லது சேவைகளைத் தேடுங்கள்...';
 
   @override
   String get searchHintShort => 'தேடுக';
@@ -2409,7 +2408,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar இப்போது தேவை';
 
   @override
-  String get identityAadhaarMilestoneNoGigs => 'கிக் இன்னும் முடிக்கப்படவில்லை';
+  String get identityAadhaarMilestoneNoServices =>
+      'இன்னும் எந்த சேவையும் முடிக்கப்படவில்லை';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3340,7 +3340,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get gigTitleHint => 'எ.கா. சமையலறை மடு பிரதிநிதிair';
 
   @override
-  String get gigDescriptionHint => 'சிக்கலை சுருக்கமாக விவரிக்கவும்';
+  String get serviceDescriptionHint => 'சிக்கலை சுருக்கமாக விவரிக்கவும்';
 
   @override
   String get gigTimelineHint => 'எ.கா. 2 நாட்கள் அல்லது 4 மணி நேரம்';
@@ -3657,7 +3657,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get hybrid => 'கலப்பின';
 
   @override
-  String get newGigPost => 'புதிய கிக்';
+  String get newPostTitle => 'புதிய பதிவு';
 
   @override
   String get onsite => 'தளத்தில்';
@@ -4036,11 +4036,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get couldNotLoadConversations => 'உரையாடல்களை ஏற்ற முடியவில்லை';
 
   @override
-  String get gigCreatedSuccessfully => 'கோரிக்கை வெற்றிகரமாக பதிவிடப்பட்டது.';
+  String get postPublishedSuccessfully => 'பதிவு வெற்றிகரமாக வெளியிடப்பட்டது.';
 
   @override
-  String get gigCreationRetryFailed =>
-      'கிக் உருவாக்கத்தை மீண்டும் முயற்சிக்க முடியவில்லை.';
+  String get postPublishRetryFailed =>
+      'பதிவிடலை மீண்டும் முயற்சிக்க முடியவில்லை.';
 
   @override
   String get unableToLoadSharedVideos =>
@@ -5129,12 +5129,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'குவோட் அனுப்ப புதிய நிகழ்வுகளைக் கண்டறியுங்கள்';
-
-  @override
-  String get providerDashboardMyQuotes => 'எனது குவோட்கள்';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'நீங்கள் அனுப்பிய குவோட்கள்';
 
   @override
   String get providerDashboardMyJobs => 'எனது வேலைகள்';

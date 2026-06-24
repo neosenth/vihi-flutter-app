@@ -21,14 +21,14 @@ class ReviewComposerDialog extends ConsumerStatefulWidget {
   const ReviewComposerDialog({
     super.key,
     required this.proName,
-    required this.gigId,
+    required this.bookingId,
     required this.ratedUserId,
     this.existingReview,
     this.onCompleted,
   });
 
   final String proName;
-  final String gigId;
+  final String bookingId;
   final String ratedUserId;
   final Review? existingReview;
   final ValueChanged<Review>? onCompleted;
@@ -118,7 +118,7 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
     try {
       final result = widget.existingReview == null
           ? await repo.submitReview(
-              gigId: widget.gigId,
+              bookingId: widget.bookingId,
               score: _rating,
               reviewText: _reviewController.text.trim(),
               attachments: _attachments,

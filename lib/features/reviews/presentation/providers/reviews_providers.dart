@@ -207,8 +207,8 @@ final reviewSummaryProvider = FutureProvider.autoDispose
           averageRating: 0,
           totalRatings: 0,
           totalReviews: 0,
-          completedGigsAsPro: 0,
-          completedGigsAsClient: 0,
+          completedBookingsAsPro: 0,
+          completedBookingsAsClient: 0,
           cancellationCount: 0,
           fiveStarCount: 0,
           fourStarCount: 0,
@@ -243,15 +243,15 @@ final reviewStripProvider = FutureProvider.autoDispose
       return result.data!.reviews;
     });
 
-final myGigReviewProvider = FutureProvider.autoDispose.family<Review?, String>((
+final myBookingReviewProvider = FutureProvider.autoDispose.family<Review?, String>((
   ref,
-  gigId,
+  bookingId,
 ) async {
-  if (gigId.isEmpty) {
+  if (bookingId.isEmpty) {
     return null;
   }
   final repo = ref.read(reviewsRepositoryProvider);
-  final result = await repo.getMyReviewForGig(gigId);
+  final result = await repo.getMyReviewForBooking(bookingId);
   if (!result.isSuccess) {
     throw StateError(result.error ?? 'Failed to load my review');
   }
@@ -266,7 +266,7 @@ final reviewListControllerProvider = NotifierProvider.autoDispose
 Future<void> invalidateReviewData(
   WidgetRef ref, {
   required String ratedUserId,
-  String? gigId,
+  String? bookingId,
   bool invalidateList = true,
   bool invalidateViewerProfile = true,
 }) async {
@@ -295,7 +295,7 @@ Future<void> invalidateReviewData(
   if (invalidateViewerProfile) {
     ref.invalidate(viewerProfileProvider(trimmedUserId));
   }
-  if (gigId != null && gigId.trim().isNotEmpty) {
-    ref.invalidate(myGigReviewProvider(gigId.trim()));
+  if (bookingId != null && bookingId.trim().isNotEmpty) {
+    ref.invalidate(myBookingReviewProvider(bookingId.trim()));
   }
 }

@@ -13,7 +13,7 @@ import 'video_source_resolver.dart';
 /// is likely to scroll to next. Wraps [HlsPreloadCoordinator] for the actual
 /// fetch work and [FeedPlaybackResolver] for video-ID → HLS-URL resolution.
 ///
-/// This service does NOT open [Player] instances — that is the pool's gig.
+/// This service does NOT open [Player] instances — that is the pool's job.
 /// The two layers are intentionally separated:
 /// • Pool: opens 5 players in a sliding window around the current video.
 /// • This service: does lightweight HTTP preloads BEYOND the pool window.

@@ -1909,7 +1909,7 @@ class AppLocalizationsGu extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices => 'ગિગ, લોકો અથવા સેવાઓ શોધો...';
+  String get searchPeopleOrServices => 'લોકો અથવા સેવાઓ શોધો...';
 
   @override
   String get searchHintShort => 'શોધો';
@@ -2377,8 +2377,8 @@ class AppLocalizationsGu extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar હવે જરૂરી છે';
 
   @override
-  String get identityAadhaarMilestoneNoGigs =>
-      'હજુ સુધી કોઈ ગિગ પૂર્ણ થયું નથી';
+  String get identityAadhaarMilestoneNoServices =>
+      'હજુ સુધી કોઈ સેવા પૂર્ણ થઈ નથી';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3299,7 +3299,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get gigTitleHint => 'દા.ત. કિચન સિંક રિપair';
 
   @override
-  String get gigDescriptionHint => 'સમસ્યાનું ટૂંકમાં વર્ણન કરો';
+  String get serviceDescriptionHint => 'સમસ્યાનું ટૂંકમાં વર્ણન કરો';
 
   @override
   String get gigTimelineHint => 'દા.ત. 2 દિવસ અથવા 4 કલાક';
@@ -3613,7 +3613,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get hybrid => 'વર્ણસંકર';
 
   @override
-  String get newGigPost => 'નવું ગિગ';
+  String get newPostTitle => 'નવી પોસ્ટ';
 
   @override
   String get onsite => 'ઓન-સાઇટ';
@@ -3982,10 +3982,10 @@ class AppLocalizationsGu extends AppLocalizations {
   String get couldNotLoadConversations => 'વાર્તાલાપ લોડ કરી શકાયા નથી';
 
   @override
-  String get gigCreatedSuccessfully => 'વિનંતી સફળતાપૂર્વક પોસ્ટ થઈ.';
+  String get postPublishedSuccessfully => 'પોસ્ટ સફળતાપૂર્વક પ્રકાશિત થઈ.';
 
   @override
-  String get gigCreationRetryFailed => 'ગિગ બનાવટનો ફરી પ્રયાસ કરવામાં નિષ્ફળ.';
+  String get postPublishRetryFailed => 'પોસ્ટ કરવાનો ફરી પ્રયાસ નિષ્ફળ થયો.';
 
   @override
   String get unableToLoadSharedVideos =>
@@ -5061,12 +5061,6 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'ક્વોટ આપવા નવા ઇવેન્ટ શોધો';
-
-  @override
-  String get providerDashboardMyQuotes => 'મારા ક્વોટ';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'તમે મોકલેલા ક્વોટ';
 
   @override
   String get providerDashboardMyJobs => 'મારી જોબ';

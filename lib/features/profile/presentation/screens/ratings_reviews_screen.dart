@@ -92,7 +92,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
       context: context,
       builder: (context) => ReviewComposerDialog(
         proName: reviewedUserName,
-        gigId: review.gigId,
+        bookingId: review.bookingId,
         ratedUserId: review.ratedUserId,
         existingReview: review,
       ),
@@ -106,7 +106,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     await invalidateReviewData(
       ref,
       ratedUserId: review.ratedUserId,
-      gigId: review.gigId,
+      bookingId: review.bookingId,
       invalidateList: false,
     );
   }
@@ -157,7 +157,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     await invalidateReviewData(
       ref,
       ratedUserId: review.ratedUserId,
-      gigId: review.gigId,
+      bookingId: review.bookingId,
       invalidateList: false,
     );
     if (!mounted) {

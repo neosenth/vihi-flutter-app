@@ -42,21 +42,6 @@ class ApiCachePolicies {
     ttl: Duration(minutes: 5),
   );
 
-  static const quotesReceivedList = ApiCachePolicy(
-    namespace: 'quotes.received_list',
-    ttl: Duration(minutes: 5),
-  );
-
-  static const quotesPlacedList = ApiCachePolicy(
-    namespace: 'quotes.placed_list',
-    ttl: Duration(minutes: 5),
-  );
-
-  static const quotesGigView = ApiCachePolicy(
-    namespace: 'quotes.gig_view',
-    ttl: Duration(minutes: 5),
-  );
-
   static const inboxList = ApiCachePolicy(
     namespace: 'inbox.list',
     ttl: Duration(minutes: 3),

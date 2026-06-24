@@ -1,4 +1,4 @@
-// Pivot-audit screenshots: pro/view profile (populated) and the post-a-gig
+// Pivot-audit screenshots: pro/view profile (populated) and the new-post
 // details form. Data-bound screens rendered by overriding their async providers
 // with mock domain/protobuf objects. The video player pool is overridden with a
 // network-free pool so profile grids don't initialise connectivity plugins.
@@ -94,7 +94,7 @@ void main() {
               postsCount: '14',
               followersCount: '1280',
               rating: '4.6',
-              gigsCount: '31',
+              servicesCount: '31',
               totalRatings: '28',
             ),
           ),
@@ -104,7 +104,7 @@ void main() {
           (ref) async => [
             Review(
               id: 'r1',
-              gigId: 'g1',
+              bookingId: 'g1',
               reviewerUserId: 'u9',
               ratedUserId: 'pro1',
               reviewerName: 'Priya Nair',

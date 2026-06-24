@@ -492,7 +492,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     );
 
     context.push(
-      AppRoutes.newGigPost,
+      AppRoutes.newPost,
       extra: PostDescriptionRouteArgs.submit(
         metadata: metadata,
         flowKind: widget.flowKind,

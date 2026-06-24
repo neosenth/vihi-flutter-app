@@ -942,7 +942,7 @@ class _SearchResultsSkeleton extends StatelessWidget {
             for (var i = 0; i < 5; i++)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: VihiSkeletonGigCard(),
+                child: VihiSkeletonMediaCard(),
               ),
         ],
       ),
@@ -965,7 +965,7 @@ class _SearchResultsTailSkeleton extends StatelessWidget {
           }
           return const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: VihiSkeletonGigCard(),
+            child: VihiSkeletonMediaCard(),
           );
         }),
       ),

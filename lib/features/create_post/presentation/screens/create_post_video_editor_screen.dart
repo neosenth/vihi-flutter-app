@@ -24,7 +24,7 @@ import '../providers/video_export_provider.dart';
 ///
 /// On export:
 /// - Saves composition to draft, then navigates to
-///   [ExportAndAnalysisProgressScreen] for both normal and gig posts.
+///   [ExportAndAnalysisProgressScreen] for posts.
 /// - The progress screen triggers the low-res AI analysis export first, then
 ///   starts the final 1080p export before moving to details.
 ///
@@ -119,7 +119,7 @@ class _CreatePostVideoEditorScreenState
   }
 
   /// Stores composition + thumbnails in the draft, then navigates to the
-  /// appropriate next screen based on whether this is a gig or normal post.
+  /// appropriate next screen for the post.
   /// Using `context.go()` removes this screen from the stack so the editor's
   /// internal export is skipped (it checks `mounted` after this returns).
   Future<void> _onExportRequested(

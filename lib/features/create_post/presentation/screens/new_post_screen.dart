@@ -66,7 +66,7 @@ class EventRequestCategory {
 }
 
 /// Lead categories for the celebrations pivot. [id] doubles as the
-/// `category_id` sent to the gig service and the AI-analysis category token.
+/// `category_id` sent to the backend and the AI-analysis category token.
 const List<EventRequestCategory> kEventRequestCategories = [
   EventRequestCategory(id: 'makeup', color: Color(0xFFD81B60)),
   EventRequestCategory(id: 'decor', color: Color(0xFF6A1B9A)),
@@ -496,7 +496,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   /// and no export is already running or complete.
   ///
   /// For **normal posts** this is the only export (triggered here on entry).
-  /// For **gig posts** the 1080p export was already started on the progress
+  /// For posts the 1080p export was already started on the progress
   /// screen; this method detects that and does nothing.
   void _startFinalExportIfNeeded(CreatePostDraftState draft) {
     final export = ref.read(videoExportProvider);
@@ -1519,7 +1519,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               maxLines: null, // Allow it to expand vertically
                               enabled: !isUploading,
                               decoration: InputDecoration(
-                                hintText: l10n.gigDescriptionHint,
+                                hintText: l10n.serviceDescriptionHint,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,

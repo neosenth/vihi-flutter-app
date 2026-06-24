@@ -3576,11 +3576,11 @@ abstract class AppLocalizations {
   /// **'Last seen {time}'**
   String chatPeerLastSeen(String time);
 
-  /// No description provided for @searchGigsPeopleOrServices.
+  /// No description provided for @searchPeopleOrServices.
   ///
   /// In en, this message translates to:
-  /// **'Search gigs, people, or services...'**
-  String get searchGigsPeopleOrServices;
+  /// **'Search people or services...'**
+  String get searchPeopleOrServices;
 
   /// No description provided for @searchHintShort.
   ///
@@ -4386,11 +4386,11 @@ abstract class AppLocalizations {
   /// **'Aadhaar needed now'**
   String get identityAadhaarMilestoneRequiredNow;
 
-  /// No description provided for @identityAadhaarMilestoneNoGigs.
+  /// No description provided for @identityAadhaarMilestoneNoServices.
   ///
   /// In en, this message translates to:
-  /// **'No gigs completed yet'**
-  String get identityAadhaarMilestoneNoGigs;
+  /// **'No services completed yet'**
+  String get identityAadhaarMilestoneNoServices;
 
   /// No description provided for @identityAadhaarMilestoneProgress.
   ///
@@ -5988,11 +5988,11 @@ abstract class AppLocalizations {
   /// **'eg. Kitchen sink repair'**
   String get gigTitleHint;
 
-  /// No description provided for @gigDescriptionHint.
+  /// No description provided for @serviceDescriptionHint.
   ///
   /// In en, this message translates to:
   /// **'Describe the problem briefly'**
-  String get gigDescriptionHint;
+  String get serviceDescriptionHint;
 
   /// No description provided for @gigTimelineHint.
   ///
@@ -6516,11 +6516,11 @@ abstract class AppLocalizations {
   /// **'Hybrid'**
   String get hybrid;
 
-  /// No description provided for @newGigPost.
+  /// No description provided for @newPostTitle.
   ///
   /// In en, this message translates to:
-  /// **'New gig'**
-  String get newGigPost;
+  /// **'New post'**
+  String get newPostTitle;
 
   /// No description provided for @onsite.
   ///
@@ -7176,17 +7176,17 @@ abstract class AppLocalizations {
   /// **'Could not load conversations'**
   String get couldNotLoadConversations;
 
-  /// No description provided for @gigCreatedSuccessfully.
+  /// No description provided for @postPublishedSuccessfully.
   ///
   /// In en, this message translates to:
-  /// **'Request posted successfully.'**
-  String get gigCreatedSuccessfully;
+  /// **'Post published successfully.'**
+  String get postPublishedSuccessfully;
 
-  /// No description provided for @gigCreationRetryFailed.
+  /// No description provided for @postPublishRetryFailed.
   ///
   /// In en, this message translates to:
-  /// **'Failed to retry gig creation.'**
-  String get gigCreationRetryFailed;
+  /// **'Failed to retry posting.'**
+  String get postPublishRetryFailed;
 
   /// No description provided for @unableToLoadSharedVideos.
   ///
@@ -9023,18 +9023,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find new events to quote on'**
   String get providerDashboardBrowseRequestsHint;
-
-  /// No description provided for @providerDashboardMyQuotes.
-  ///
-  /// In en, this message translates to:
-  /// **'My quotes'**
-  String get providerDashboardMyQuotes;
-
-  /// No description provided for @providerDashboardMyQuotesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes you\'ve sent'**
-  String get providerDashboardMyQuotesHint;
 
   /// No description provided for @providerDashboardMyJobs.
   ///

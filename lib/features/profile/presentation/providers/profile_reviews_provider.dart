@@ -6,7 +6,7 @@ export '../../../reviews/presentation/providers/reviews_providers.dart'
         ReviewListQuery,
         ReviewListState,
         invalidateReviewData,
-        myGigReviewProvider,
+        myBookingReviewProvider,
         reviewListControllerProvider,
         reviewStripProvider,
         reviewSummaryProvider;

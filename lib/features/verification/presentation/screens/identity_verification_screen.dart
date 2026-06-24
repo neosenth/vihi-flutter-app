@@ -44,8 +44,8 @@ class _IdentityVerificationScreenState
     final governmentIdStatus =
         summary?.governmentIdStatus ??
         verificationv1.VerificationStatus.VERIFICATION_STATUS_NOT_STARTED;
-    final completedGigs = summary?.completedGigsAsProCount ?? 0;
-    final governmentThreshold = summary?.governmentIdRequiredAfterGigs ?? 3;
+    final completedServices = summary?.completedServicesAsProCount ?? 0;
+    final governmentThreshold = summary?.governmentIdRequiredAfterServices ?? 3;
     final governmentRequired = summary?.governmentIdRequired ?? false;
     final selfieVerified = state.selfieVerified;
     final selfieProcessing = _isVerificationProcessing(selfieStatus);
@@ -104,7 +104,7 @@ class _IdentityVerificationScreenState
                   governmentIdVerified: state.governmentIdVerified,
                   governmentIdStatus: governmentIdStatus,
                   governmentRequired: governmentRequired,
-                  completedGigs: completedGigs,
+                  completedServices: completedServices,
                   governmentThreshold: governmentThreshold,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -361,7 +361,7 @@ class _OverviewCard extends StatelessWidget {
     required this.governmentIdVerified,
     required this.governmentIdStatus,
     required this.governmentRequired,
-    required this.completedGigs,
+    required this.completedServices,
     required this.governmentThreshold,
   });
 
@@ -371,7 +371,7 @@ class _OverviewCard extends StatelessWidget {
   final bool governmentIdVerified;
   final verificationv1.VerificationStatus governmentIdStatus;
   final bool governmentRequired;
-  final int completedGigs;
+  final int completedServices;
   final int governmentThreshold;
 
   @override
@@ -379,7 +379,7 @@ class _OverviewCard extends StatelessWidget {
     final l10n = context.l10n;
     final progress = governmentThreshold <= 0
         ? 0.0
-        : (completedGigs / governmentThreshold).clamp(0.0, 1.0).toDouble();
+        : (completedServices / governmentThreshold).clamp(0.0, 1.0).toDouble();
     final copy = _overviewCopy(
       l10n,
       selfieVerified: selfieVerified,
@@ -443,7 +443,7 @@ class _OverviewCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           _AadhaarMilestone(
-            completedGigs: completedGigs,
+            completedServices: completedServices,
             governmentThreshold: governmentThreshold,
             governmentIdVerified: governmentIdVerified,
             progress: progress,
@@ -456,13 +456,13 @@ class _OverviewCard extends StatelessWidget {
 
 class _AadhaarMilestone extends StatelessWidget {
   const _AadhaarMilestone({
-    required this.completedGigs,
+    required this.completedServices,
     required this.governmentThreshold,
     required this.governmentIdVerified,
     required this.progress,
   });
 
-  final int completedGigs;
+  final int completedServices;
   final int governmentThreshold;
   final bool governmentIdVerified;
   final double progress;
@@ -471,15 +471,15 @@ class _AadhaarMilestone extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final safeThreshold = governmentThreshold <= 0 ? 3 : governmentThreshold;
-    final remaining = (safeThreshold - completedGigs).clamp(0, safeThreshold);
-    final reachedMilestone = completedGigs >= safeThreshold;
+    final remaining = (safeThreshold - completedServices).clamp(0, safeThreshold);
+    final reachedMilestone = completedServices >= safeThreshold;
     final status = governmentIdVerified
         ? l10n.identityAadhaarMilestoneVerified
         : reachedMilestone
         ? l10n.identityAadhaarMilestoneRequiredNow
-        : completedGigs == 0
-        ? l10n.identityAadhaarMilestoneNoGigs
-        : l10n.identityAadhaarMilestoneProgress(completedGigs, safeThreshold);
+        : completedServices == 0
+        ? l10n.identityAadhaarMilestoneNoServices
+        : l10n.identityAadhaarMilestoneProgress(completedServices, safeThreshold);
     final description = governmentIdVerified
         ? l10n.identityAadhaarMilestoneVerifiedDescription
         : reachedMilestone

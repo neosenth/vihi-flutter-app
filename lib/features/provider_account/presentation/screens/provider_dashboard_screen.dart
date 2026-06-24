@@ -13,9 +13,9 @@ import '../../../../shared/providers/app_mode_provider.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 
 /// Provider-mode home (§5A.3). A dashboard surfacing the pro's status and the
-/// entry points into their work — open requests to quote on, their sent quotes,
-/// and their job history — plus a clear way back to client mode. Portfolio /
-/// package management lives in the storefront (B5).
+/// entry points into their work — browse requests and their bookings — plus a
+/// clear way back to client mode. Portfolio / package management lives in the
+/// storefront (B5).
 class ProviderDashboardScreen extends ConsumerWidget {
   const ProviderDashboardScreen({super.key});
 
@@ -91,17 +91,10 @@ class ProviderDashboardScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 10),
             _ActionCard(
-              icon: Iconsax.document_text_copy,
-              title: l10n.providerDashboardMyQuotes,
-              subtitle: l10n.providerDashboardMyQuotesHint,
-              onTap: () => context.push(AppRoutes.quotesHub),
-            ),
-            const SizedBox(height: 10),
-            _ActionCard(
               icon: Iconsax.briefcase_copy,
               title: l10n.providerDashboardMyJobs,
               subtitle: l10n.providerDashboardMyJobsHint,
-              onTap: () => context.push(AppRoutes.gigHistory),
+              onTap: () => context.go(AppRoutes.bookings),
             ),
             const SizedBox(height: 10),
             if (user != null)

@@ -22,8 +22,8 @@ class ReviewResult<T> {
 }
 
 /// Ratings/reviews now live on booking.v1 [BookingService] (tied to a completed
-/// booking). The richer gig-era review surface (media attachments, helpful
-/// votes, edit/delete, per-gig "my review" lookup) is not part of the booking
+/// booking). The richer legacy review surface (media attachments, helpful
+/// votes, edit/delete, per-booking "my review" lookup) is not part of the booking
 /// rating API; those operations are disabled here and surfaced as failures.
 class ReviewsRepository {
   ReviewsRepository(this._transport, this._storage);
@@ -51,8 +51,8 @@ class ReviewsRepository {
           averageRating: summary.avgRating,
           totalRatings: summary.totalRatings,
           totalReviews: summary.totalReviews,
-          completedGigsAsPro: summary.completedBookings,
-          completedGigsAsClient: 0,
+          completedBookingsAsPro: summary.completedBookings,
+          completedBookingsAsClient: 0,
           cancellationCount: 0,
           fiveStarCount: distribution.fiveStar,
           fourStarCount: distribution.fourStar,
@@ -103,13 +103,13 @@ class ReviewsRepository {
   }
 
   /// Per-booking "my review" lookup is not part of the booking rating API.
-  Future<ReviewResult<Review?>> getMyReviewForGig(String gigId) async {
+  Future<ReviewResult<Review?>> getMyReviewForBooking(String bookingId) async {
     return const ReviewResult.success(null);
   }
 
-  /// Submit a rating for a completed booking. [gigId] is the booking id.
+  /// Submit a rating for a completed booking. [bookingId] is the booking id.
   Future<ReviewResult<Review>> submitReview({
-    required String gigId,
+    required String bookingId,
     required int score,
     String reviewText = '',
     List<ReviewDraftAttachment> attachments = const [],
@@ -117,7 +117,7 @@ class ReviewsRepository {
     try {
       final response = await _bookingService.submitRating(
         bookingv1.SubmitRatingRequest(
-          bookingId: gigId.trim(),
+          bookingId: bookingId.trim(),
           score: score,
           reviewText: reviewText.trim(),
         ),
@@ -200,7 +200,7 @@ class ReviewsRepository {
     final createdAt = _fromUnixSeconds(rating.createdAt.toInt());
     return Review(
       id: rating.id,
-      gigId: rating.bookingId,
+      bookingId: rating.bookingId,
       reviewerUserId: rater.id.trim().isNotEmpty
           ? rater.id.trim()
           : rating.raterId.trim(),

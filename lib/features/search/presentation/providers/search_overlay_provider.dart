@@ -619,7 +619,7 @@ class SearchOverlayNotifier extends Notifier<SearchOverlayState> {
       return;
     }
 
-    // distance_km + gig now arrive fully populated on each ContentResult — no
+    // distance_km now arrives fully populated on each ContentResult — no
     // per-item GetFeedItem hydration (the search N+1 is gone).
     final items = result.data!.items;
     final resultPage = result.data!.page;

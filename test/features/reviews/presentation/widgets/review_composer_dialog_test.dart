@@ -44,7 +44,7 @@ class _FakeReviewsRepository extends ReviewsRepository {
 
   @override
   Future<ReviewResult<Review>> submitReview({
-    required String gigId,
+    required String bookingId,
     required int score,
     String reviewText = '',
     List<ReviewDraftAttachment> attachments = const [],
@@ -55,7 +55,7 @@ class _FakeReviewsRepository extends ReviewsRepository {
     return ReviewResult.success(
       Review(
         id: 'review-1',
-        gigId: gigId,
+        bookingId: bookingId,
         reviewerUserId: 'reviewer-1',
         ratedUserId: 'rated-1',
         reviewerName: 'Reviewer',
@@ -80,7 +80,7 @@ class _FakeReviewsRepository extends ReviewsRepository {
     return ReviewResult.success(
       Review(
         id: ratingId,
-        gigId: 'gig-1',
+        bookingId: 'booking-1',
         reviewerUserId: 'reviewer-1',
         ratedUserId: 'rated-1',
         reviewerName: 'Reviewer',
@@ -121,7 +121,7 @@ void main() {
                     context: context,
                     builder: (_) => const ReviewComposerDialog(
                       proName: 'Alex',
-                      gigId: 'gig-1',
+                      bookingId: 'booking-1',
                       ratedUserId: 'rated-1',
                     ),
                   );
@@ -153,7 +153,7 @@ void main() {
     final repository = _FakeReviewsRepository();
     final existingReview = Review(
       id: 'review-1',
-      gigId: 'gig-1',
+      bookingId: 'booking-1',
       reviewerUserId: 'reviewer-1',
       ratedUserId: 'rated-1',
       reviewerName: 'Reviewer',
@@ -193,7 +193,7 @@ void main() {
           home: Scaffold(
             body: ReviewComposerDialog(
               proName: 'Alex',
-              gigId: 'gig-1',
+              bookingId: 'booking-1',
               ratedUserId: 'rated-1',
               existingReview: existingReview,
             ),

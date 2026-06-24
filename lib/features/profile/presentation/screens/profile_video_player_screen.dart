@@ -22,7 +22,7 @@ import '../providers/user_videos_list_provider.dart';
 
 /// Full-screen vertical video player for a user's videos (profile tabs).
 /// When [feedType] is null, uses creator feed (Videos tab). Otherwise uses
-/// Gigs Posted / Gigs Done / Saved feed. Like/comment/share/save are shown but disabled.
+/// Posts / Bookings / Saved feed. Like/comment/share/save are shown but disabled.
 class ProfileVideoPlayerScreen extends ConsumerWidget {
   const ProfileVideoPlayerScreen({
     super.key,
@@ -36,7 +36,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
   final int initialIndex;
   final String username;
 
-  /// When non-null, uses Gigs Posted / Gigs Done / Saved feed instead of creator feed.
+  /// When non-null, uses Posts / Bookings / Saved feed instead of creator feed.
   final ProfileFeedType? feedType;
 
   @override
@@ -130,7 +130,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
                   .getContent(video.contentId);
               if (result.isSuccess && result.data != null && context.mounted) {
                 final editResult = await context.push<PostEditResult>(
-                  AppRoutes.newGigPost,
+                  AppRoutes.newPost,
                   extra: PostDescriptionRouteArgs.editExisting(
                     content: result.data!.content,
                   ),

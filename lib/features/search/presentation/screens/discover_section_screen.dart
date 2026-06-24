@@ -225,7 +225,7 @@ class _DiscoverSectionSkeleton extends StatelessWidget {
                   horizontal: 16,
                   vertical: 8,
                 ),
-                child: VihiSkeletonGigCard(
+                child: VihiSkeletonMediaCard(
                   key: ValueKey('section-skeleton-$i'),
                 ),
               ),
@@ -251,7 +251,7 @@ class _SectionTailSkeleton extends StatelessWidget {
           : Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Column(
-                children: List.generate(2, (_) => const VihiSkeletonGigCard()),
+                children: List.generate(2, (_) => const VihiSkeletonMediaCard()),
               ),
             ),
     );

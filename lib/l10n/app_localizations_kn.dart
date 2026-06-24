@@ -1922,8 +1922,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices =>
-      'ಗಿಗ್, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...';
+  String get searchPeopleOrServices => 'ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...';
 
   @override
   String get searchHintShort => 'ಹುಡುಕಿ';
@@ -2398,8 +2397,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar ಈಗ ಅಗತ್ಯವಿದೆ';
 
   @override
-  String get identityAadhaarMilestoneNoGigs =>
-      'ಯಾವುದೇ ಗಿಗ್ ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ';
+  String get identityAadhaarMilestoneNoServices =>
+      'ಯಾವುದೇ ಸೇವೆ ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3332,7 +3331,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gigTitleHint => 'ಉದಾ. ಕಿಚನ್ ಸಿಂಕ್ ಪ್ರತಿನಿಧಿair';
 
   @override
-  String get gigDescriptionHint => 'ಸಮಸ್ಯೆಯನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ';
+  String get serviceDescriptionHint => 'ಸಮಸ್ಯೆಯನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ';
 
   @override
   String get gigTimelineHint => 'ಉದಾ. 2 ದಿನಗಳು ಅಥವಾ 4 ಗಂಟೆಗಳು';
@@ -3648,7 +3647,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get hybrid => 'ಹೈಬ್ರಿಡ್';
 
   @override
-  String get newGigPost => 'ಹೊಸ ಗಿಗ್';
+  String get newPostTitle => 'ಹೊಸ ಪೋಸ್ಟ್';
 
   @override
   String get onsite => 'ಆನ್-ಸೈಟ್';
@@ -4028,12 +4027,11 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಸಂಭಾಷಣೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ';
 
   @override
-  String get gigCreatedSuccessfully =>
-      'ವಿನಂತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪೋಸ್ಟ್ ಮಾಡಲಾಗಿದೆ.';
+  String get postPublishedSuccessfully => 'ಪೋಸ್ಟ್ ಯಶಸ್ವಿಯಾಗಿ ಪ್ರಕಟಿಸಲಾಗಿದೆ.';
 
   @override
-  String get gigCreationRetryFailed =>
-      'ಗಿಗ್ ರಚನೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಲು ವಿಫಲವಾಗಿದೆ.';
+  String get postPublishRetryFailed =>
+      'ಪೋಸ್ಟ್ ಮಾಡುವುದನ್ನು ಮರುಪ್ರಯತ್ನಿಸಲು ವಿಫಲವಾಗಿದೆ.';
 
   @override
   String get unableToLoadSharedVideos =>
@@ -5110,12 +5108,6 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'ಕೋಟ್ ನೀಡಲು ಹೊಸ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಹುಡುಕಿ';
-
-  @override
-  String get providerDashboardMyQuotes => 'ನನ್ನ ಕೋಟ್‌ಗಳು';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'ನೀವು ಕಳುಹಿಸಿದ ಕೋಟ್‌ಗಳು';
 
   @override
   String get providerDashboardMyJobs => 'ನನ್ನ ಕೆಲಸಗಳು';

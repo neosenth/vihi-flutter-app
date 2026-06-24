@@ -66,7 +66,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         title: Padding(
           padding: const EdgeInsets.only(top: 14, bottom: 2),
           child: _DiscoverSearchTrigger(
-            hintText: context.l10n.searchGigsPeopleOrServices,
+            hintText: context.l10n.searchPeopleOrServices,
             onTap: _openSearchOverlay,
           ),
         ),
@@ -320,9 +320,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           .DISCOVER_HOME_NOTICE_TYPE_LOCATION_STALE:
         return true;
       case feedv1.DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_UNSPECIFIED:
-      case feedv1
-          .DiscoverHomeNoticeType
-          .DISCOVER_HOME_NOTICE_TYPE_NO_NEARBY_GIGS:
         return false;
     }
     return false;

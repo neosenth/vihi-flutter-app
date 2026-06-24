@@ -1123,9 +1123,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     notification.NotificationThread thread,
     NotificationsFilter filter,
   ) {
-    if (_isHiddenLegacyWorkflowKind(thread.kind)) {
-      return false;
-    }
     final isIdentityVerification = _isIdentityVerificationThread(thread);
     if (!_isSupportedAlertKind(thread.kind) && !isIdentityVerification) {
       return false;
@@ -1197,10 +1194,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return sorted;
   }
 
-  // The gig/quote notification kinds were retired with the gig→booking pivot,
-  // so no thread can be a quote thread anymore.
-  static bool _isQuoteThread(notification.NotificationThread thread) => false;
-
   static bool _isIdentityVerificationThread(
     notification.NotificationThread thread,
   ) {
@@ -1238,10 +1231,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
   }
 
-  // The retired gig lifecycle notification kinds no longer exist post-pivot.
-  static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) =>
-      false;
-
   static String _actorIdForThread(notification.NotificationThread thread) {
     if (thread.hasPresentation() &&
         thread.presentation.actorPreviews.isNotEmpty) {
@@ -1264,9 +1253,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
     if (thread.navigationTarget.routeType ==
         notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO) {
-      return contentId;
-    }
-    if (_isQuoteThread(thread)) {
       return contentId;
     }
     return '';

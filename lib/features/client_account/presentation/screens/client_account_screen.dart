@@ -77,7 +77,7 @@ class ClientAccountScreen extends ConsumerWidget {
                 _AccountRow(
                   icon: Iconsax.calendar_1_copy,
                   label: l10n.clientAccountBookings,
-                  onTap: () => context.push(AppRoutes.gigHistory),
+                  onTap: () => context.go(AppRoutes.bookings),
                 ),
                 const _RowDivider(),
                 _AccountRow(

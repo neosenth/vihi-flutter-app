@@ -54,10 +54,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final latest = ref.read(videoPostProvider);
     final messenger = ScaffoldMessenger.of(context);
     final message = ok
-        ? context.l10n.gigCreatedSuccessfully
+        ? context.l10n.postPublishedSuccessfully
         : (latest.publishFailureMessage ??
               latest.error ??
-              context.l10n.gigCreationRetryFailed);
+              context.l10n.postPublishRetryFailed);
     messenger.showSnackBar(
       SnackBar(
         content: Text(message),
@@ -380,7 +380,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     result.data != null &&
                     context.mounted) {
                   final editResult = await context.push<PostEditResult>(
-                    AppRoutes.newGigPost,
+                    AppRoutes.newPost,
                     extra: PostDescriptionRouteArgs.editExisting(
                       content: result.data!.content,
                       flowKind: PostFlowKind.normal,

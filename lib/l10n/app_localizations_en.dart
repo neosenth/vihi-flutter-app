@@ -1900,8 +1900,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices =>
-      'Search gigs, people, or services...';
+  String get searchPeopleOrServices => 'Search people or services...';
 
   @override
   String get searchHintShort => 'Search';
@@ -2371,7 +2370,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar needed now';
 
   @override
-  String get identityAadhaarMilestoneNoGigs => 'No gigs completed yet';
+  String get identityAadhaarMilestoneNoServices => 'No services completed yet';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3287,7 +3286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gigTitleHint => 'eg. Kitchen sink repair';
 
   @override
-  String get gigDescriptionHint => 'Describe the problem briefly';
+  String get serviceDescriptionHint => 'Describe the problem briefly';
 
   @override
   String get gigTimelineHint => 'eg. 2 days or 4 hours';
@@ -3599,7 +3598,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hybrid => 'Hybrid';
 
   @override
-  String get newGigPost => 'New gig';
+  String get newPostTitle => 'New post';
 
   @override
   String get onsite => 'On-site';
@@ -3970,10 +3969,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadConversations => 'Could not load conversations';
 
   @override
-  String get gigCreatedSuccessfully => 'Request posted successfully.';
+  String get postPublishedSuccessfully => 'Post published successfully.';
 
   @override
-  String get gigCreationRetryFailed => 'Failed to retry gig creation.';
+  String get postPublishRetryFailed => 'Failed to retry posting.';
 
   @override
   String get unableToLoadSharedVideos => 'Unable to load more shared videos';
@@ -5040,12 +5039,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'Find new events to quote on';
-
-  @override
-  String get providerDashboardMyQuotes => 'My quotes';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'Quotes you\'ve sent';
 
   @override
   String get providerDashboardMyJobs => 'My jobs';

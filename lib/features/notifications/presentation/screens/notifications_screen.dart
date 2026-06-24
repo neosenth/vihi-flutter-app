@@ -511,11 +511,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         return;
       case notification
           .AlertRouteTargetType
-          .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL:
-        // Quote detail screens were removed with the gig→booking migration.
-        return;
-      case notification
-          .AlertRouteTargetType
           .ALERT_ROUTE_TARGET_TYPE_PAYMENT_DETAIL:
         // No dedicated payment screen exists yet. Route to the booking
         // context the payment belongs to: the conversation it surfaced in,
@@ -537,6 +532,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       case notification
           .AlertRouteTargetType
           .ALERT_ROUTE_TARGET_TYPE_UNSPECIFIED:
+      case notification
+          .AlertRouteTargetType
+          .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL:
         return;
     }
   }
@@ -802,18 +800,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     if (!item.hasNavigationTarget()) return false;
     final target = item.navigationTarget;
     return target.routeType ==
-            notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO ||
-        target.routeType ==
-            notification
-                .AlertRouteTargetType
-                .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL;
+        notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO;
   }
 
   bool _shouldShowActivityThumbnail(notification.NotificationThread item) {
     if (_isSystem(item) ||
         item.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED ||
-        _isQuoteThread(item)) {
+            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
       return false;
     }
     if (item.hasNavigationTarget() &&
@@ -1283,9 +1276,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     return context.l10n.alertSectionOlder;
   }
 
-  // Quote notification kinds were retired with the gig→booking pivot.
-  bool _isQuoteThread(notification.NotificationThread item) => false;
-
   bool _isSystem(notification.NotificationThread item) {
     return item.kind == notification.NotificationKind.NOTIFICATION_KIND_SYSTEM;
   }
@@ -1371,8 +1361,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       return '';
     }
     if (item.navigationTarget.routeType !=
-            notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO &&
-        !_isQuoteThread(item)) {
+        notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO) {
       return '';
     }
     final contentId = item.navigationTarget.contentId.trim();
@@ -1397,11 +1386,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
     final contentId = item.navigationTarget.contentId.trim();
     if (contentId.isNotEmpty &&
-        (item.navigationTarget.routeType ==
-                notification
-                    .AlertRouteTargetType
-                    .ALERT_ROUTE_TARGET_TYPE_VIDEO ||
-            _isQuoteThread(item))) {
+        item.navigationTarget.routeType ==
+            notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO) {
       return true;
     }
     return false;

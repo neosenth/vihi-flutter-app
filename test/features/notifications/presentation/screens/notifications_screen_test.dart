@@ -287,14 +287,6 @@ GoRouter _routerHarness({String initialLocation = '/'}) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.viewQuotePath,
-        builder: (_, state) => Scaffold(
-          body: Center(
-            child: Text('quote:${state.pathParameters['quoteId'] ?? ''}'),
-          ),
-        ),
-      ),
-      GoRoute(
         path: AppRoutes.followersFollowing,
         builder: (_, state) =>
             const Scaffold(body: Center(child: Text('followers'))),

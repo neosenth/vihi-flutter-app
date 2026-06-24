@@ -1,10 +1,9 @@
-// Pivot escrow screenshots: the escrow booking-review sheet, the simulated PSP
-// hosted-checkout sheet, and the completion-code "finish gig" sheet. All are
-// private widgets reachable only via show…() helpers (showModalBottomSheet), so
-// they are captured at the root overlay level via captureModal.
+// Pivot escrow screenshots: the escrow booking-review sheet and the simulated
+// PSP hosted-checkout sheet. Both are private widgets reachable only via show…()
+// helpers (showModalBottomSheet), so they are captured at the root overlay level
+// via captureModal.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/presentation/widgets/escrow_booking_sheet.dart';
-import 'package:vihi/features/chat/presentation/widgets/finish_gig_sheet.dart';
 import 'package:vihi/features/chat/presentation/widgets/mock_hosted_checkout_sheet.dart';
 
 import '_harness.dart';
@@ -41,12 +40,4 @@ void main() {
     );
   });
 
-  testWidgets('07c completion code sheet (finish gig)', (tester) async {
-    await captureModal(
-      tester,
-      name: '07c_completion_code_sheet',
-      openModal: (context, ref) =>
-          showFinishGigSheet(context, peerFirstName: 'Priya'),
-    );
-  });
 }

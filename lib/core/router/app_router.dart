@@ -1428,7 +1428,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               hintAvatarUrl: extra['userAvatar'] as String?,
               shareContentId: extra['shareContentId'] as String?,
               shareProfileUserId: extra['shareProfileUserId'] as String?,
-              gigId: extra['gigId'] as String?,
             );
           } else {
             return buildSlideTransition(
@@ -1595,7 +1594,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.newGigPost,
+        path: AppRoutes.newPost,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           PostDescriptionRouteArgs? args;

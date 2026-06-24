@@ -1932,8 +1932,7 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get searchGigsPeopleOrServices =>
-      'ഗിഗ്, ആളുകൾ അല്ലെങ്കിൽ സേവനങ്ങൾ തിരയുക...';
+  String get searchPeopleOrServices => 'ആളുകൾ അല്ലെങ്കിൽ സേവനങ്ങൾ തിരയുക...';
 
   @override
   String get searchHintShort => 'തിരയുക';
@@ -2409,8 +2408,8 @@ class AppLocalizationsMl extends AppLocalizations {
   String get identityAadhaarMilestoneRequiredNow => 'Aadhaar ഇപ്പോൾ ആവശ്യമാണ്';
 
   @override
-  String get identityAadhaarMilestoneNoGigs =>
-      'ഇതുവരെ ഗിഗ് ഒന്നും പൂർത്തിയായിട്ടില്ല';
+  String get identityAadhaarMilestoneNoServices =>
+      'ഇതുവരെ ഒരു സേവനവും പൂർത്തിയായിട്ടില്ല';
 
   @override
   String identityAadhaarMilestoneProgress(int completed, int total) {
@@ -3344,7 +3343,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get gigTitleHint => 'ഉദാ. അടുക്കള സിങ്ക് പ്രതിനിധിair';
 
   @override
-  String get gigDescriptionHint => 'പ്രശ്നം ഹ്രസ്വമായി വിവരിക്കുക';
+  String get serviceDescriptionHint => 'പ്രശ്നം ഹ്രസ്വമായി വിവരിക്കുക';
 
   @override
   String get gigTimelineHint => 'ഉദാ. 2 ദിവസം അല്ലെങ്കിൽ 4 മണിക്കൂർ';
@@ -3659,7 +3658,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get hybrid => 'ഹൈബ്രിഡ്';
 
   @override
-  String get newGigPost => 'പുതിയ ഗിഗ്';
+  String get newPostTitle => 'പുതിയ പോസ്റ്റ്';
 
   @override
   String get onsite => 'ഓൺ സൈറ്റ്';
@@ -4036,11 +4035,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get couldNotLoadConversations => 'സംഭാഷണങ്ങൾ ലോഡ് ചെയ്യാനായില്ല';
 
   @override
-  String get gigCreatedSuccessfully => 'അഭ്യർത്ഥന വിജയകരമായി പോസ്റ്റ് ചെയ്തു.';
+  String get postPublishedSuccessfully =>
+      'പോസ്റ്റ് വിജയകരമായി പ്രസിദ്ധീകരിച്ചു.';
 
   @override
-  String get gigCreationRetryFailed =>
-      'ഗിഗ് സൃഷ്ടിക്കാൻ വീണ്ടും ശ്രമിക്കുന്നതിൽ പരാജയപ്പെട്ടു.';
+  String get postPublishRetryFailed =>
+      'പോസ്റ്റ് ചെയ്യാൻ വീണ്ടും ശ്രമിക്കുന്നതിൽ പരാജയപ്പെട്ടു.';
 
   @override
   String get unableToLoadSharedVideos =>
@@ -5124,12 +5124,6 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get providerDashboardBrowseRequestsHint =>
       'ക്വോട്ട് നൽകാൻ പുതിയ ഇവന്റുകൾ കണ്ടെത്തുക';
-
-  @override
-  String get providerDashboardMyQuotes => 'എന്റെ ക്വോട്ടുകൾ';
-
-  @override
-  String get providerDashboardMyQuotesHint => 'നിങ്ങൾ അയച്ച ക്വോട്ടുകൾ';
 
   @override
   String get providerDashboardMyJobs => 'എന്റെ ജോലികൾ';

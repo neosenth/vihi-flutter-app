@@ -51,7 +51,7 @@ void main() {
       postsCount: '24',
       followersCount: '2100',
       rating: '4.5',
-      gigsCount: '20',
+      servicesCount: '20',
       totalRatings: '23',
       isFollowing: false,
     );

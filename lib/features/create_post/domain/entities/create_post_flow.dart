@@ -4,8 +4,8 @@ import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 import 'post_metadata.dart';
 
-/// Create-post flow kind. The gig/task post type was removed with the
-/// gig→booking migration, leaving a single normal video-post flow.
+/// Create-post flow kind. The legacy task/service post type was removed in the
+/// booking migration, leaving a single normal video-post flow.
 enum PostFlowKind { normal }
 
 enum CreatePostEntryMode { newUpload, descriptionFirst, editExisting, submit }

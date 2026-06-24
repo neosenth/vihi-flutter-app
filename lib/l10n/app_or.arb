@@ -830,7 +830,7 @@
       }
     }
   },
-  "searchGigsPeopleOrServices": "ଗିଗ୍, ଲୋକ, କିମ୍ବା ସେବା ଖୋଜ...",
+  "searchPeopleOrServices": "ଲୋକ କିମ୍ବା ସେବା ଖୋଜନ୍ତୁ...",
   "searchHintShort": "ଖୋଜନ୍ତୁ",
   "recentSearchesTitle": "ସମ୍ପ୍ରତି",
   "suggestionsTitle": "ପରାମର୍ଶ",
@@ -1014,7 +1014,7 @@
   "identityAadhaarMilestoneTitle": "Aadhaar ମାଇଲଖୁଣ୍ଟ |",
   "identityAadhaarMilestoneVerified": "Aadhaar ଯାଞ୍ଚ ହୋଇଛି |",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar ବର୍ତ୍ତମାନ ଆବଶ୍ୟକ |",
-  "identityAadhaarMilestoneNoGigs": "କ __ ଣସି ଗିଗ୍ ଏପର୍ଯ୍ୟନ୍ତ ସମାପ୍ତ ହୋଇନାହିଁ |",
+  "identityAadhaarMilestoneNoServices": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସେବା ସମାପ୍ତ ହୋଇନାହିଁ",
   "identityAadhaarMilestoneProgress": "{total} ର {completed} ଗିଗ୍ ସମାପ୍ତ ହୋଇଛି |",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
@@ -1298,7 +1298,7 @@
   "preparedVideoNotFound": "ପ୍ରସ୍ତୁତ ଭିଡିଓ ମିଳିଲା ନାହିଁ | ଦୟାକରି again ଚେଷ୍ଟା କରନ୍ତୁ |",
   "changeCover": "କଭର ପରିବର୍ତ୍ତନ କରନ୍ତୁ |",
   "gigTitleHint": "ଯଥା। ରୋଷେଇ ଘରର ସିଙ୍କ repair |",
-  "gigDescriptionHint": "ସମସ୍ୟାକୁ ସଂକ୍ଷେପରେ ବର୍ଣ୍ଣନା କର |",
+  "serviceDescriptionHint": "ସମସ୍ୟାକୁ ସଂକ୍ଷେପରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ",
   "gigTimelineHint": "ଯଥା। 2 ଦିନ କିମ୍ବା 4 ଘଣ୍ଟା |",
   "cannotRemoveLastClip": "ଶେଷ କ୍ଲିପ୍ ପୁନ__ କରିପାରିବ ନାହିଁ |",
   "splitPlayheadInsideSegment": "Mov ବିଭାଜନ ପାଇଁ ମନୋନୀତ ବିଭାଗ ଭିତରେ ପ୍ଲେହେଡ୍ |",
@@ -1508,7 +1508,7 @@
   },
   "highPriority": "ଉଚ୍ଚ ପ୍ରାଥମିକତା |",
   "hybrid": "ହାଇବ୍ରିଡ୍ |",
-  "newGigPost": "ନୂତନ ଗିଗ୍",
+  "newPostTitle": "ନୂତନ ପୋଷ୍ଟ",
   "onsite": "ଅନ-ସାଇଟ୍ |",
   "phoneEnterDigitRange": "{minLength}-{maxLength} ସଂଖ୍ୟା ପ୍ରବେଶ କରନ୍ତୁ |",
   "@phoneEnterDigitRange": {
@@ -1832,8 +1832,8 @@
   "stopAndGoBack": "ବନ୍ଦ କର ଏବଂ ପଛକୁ ଯାଅ |",
   "keepEditingPost": "ପୋଷ୍ଟ ସମ୍ପାଦନା ଜାରି ରଖ |",
   "couldNotLoadConversations": "ବାର୍ତ୍ତାଳାପ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ |",
-  "gigCreatedSuccessfully": "ଅନୁରୋଧ ସଫଳତାର ସହିତ ପୋଷ୍ଟ ହେଲା।",
-  "gigCreationRetryFailed": "ଗିଗ୍ ସୃଷ୍ଟି ପୁନ ry ଚେଷ୍ଟା କରିବାରେ ବିଫଳ |",
+  "postPublishedSuccessfully": "ପୋଷ୍ଟ ସଫଳତାର ସହିତ ପ୍ରକାଶିତ ହେଲା।",
+  "postPublishRetryFailed": "ପୋଷ୍ଟ କରିବାକୁ ପୁନଃ ଚେଷ୍ଟା ବିଫଳ ହେଲା।",
   "unableToLoadSharedVideos": "ଅଧିକ ଅଂଶୀଦାର ଭିଡିଓ ଲୋଡ୍ କରିବାକୁ ଅସମର୍ଥ |",
   "sharedListSyncFailed": "ଅଂଶୀଦାର ତାଲିକା ସିଙ୍କ ବିଫଳ ହେଲା |",
   "trendingHashtags": "ଟ୍ରେଣ୍ଡିଂ ହ୍ୟାସଟ୍ୟାଗ୍ |",
@@ -2641,8 +2641,6 @@
   "providerDashboardYourWork": "ଆପଣଙ୍କ କାମ",
   "providerDashboardBrowseRequests": "ଖୋଲା ଅନୁରୋଧ",
   "providerDashboardBrowseRequestsHint": "କ୍ୱୋଟ୍ କରିବାକୁ ନୂଆ ଇଭେଣ୍ଟ ଖୋଜନ୍ତୁ",
-  "providerDashboardMyQuotes": "ମୋର କ୍ୱୋଟ୍",
-  "providerDashboardMyQuotesHint": "ଆପଣ ପଠାଇଥିବା କ୍ୱୋଟ୍",
   "providerDashboardMyJobs": "ମୋର କାମ",
   "providerDashboardMyJobsHint": "ସକ୍ରିୟ ଓ ସମ୍ପୂର୍ଣ୍ଣ ବୁକିଂ",
   "providerDashboardEditProfile": "ମୋର profile ସମ୍ପାଦନ କରନ୍ତୁ",
