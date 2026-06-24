@@ -264,20 +264,21 @@ class _LanguageLetterCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       width: 40,
       height: 40,
-      decoration: const BoxDecoration(
-        color: Color(0xFFF0EBF4),
+      decoration: BoxDecoration(
+        color: colorScheme.primary.withValues(alpha: 0.16),
         shape: BoxShape.circle,
       ),
       child: Center(
         child: Text(
           language.script,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF6B4FA9),
+            color: colorScheme.primary,
           ),
         ),
       ),

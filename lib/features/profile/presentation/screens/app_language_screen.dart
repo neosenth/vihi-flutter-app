@@ -132,17 +132,19 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                               Container(
                                 width: 32,
                                 height: 32,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF0EBF4),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.16),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
                                   child: Text(
                                     lang.script,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF6B4FA9),
+                                      color: Theme.of(context).colorScheme.primary,
                                     ),
                                   ),
                                 ),

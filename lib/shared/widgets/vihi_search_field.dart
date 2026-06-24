@@ -87,17 +87,17 @@ class _VihiSearchBarState extends State<VihiSearchBar> {
       textInputAction: widget.textInputAction,
       textAlignVertical: TextAlignVertical.center,
       style: theme.textTheme.bodyMedium?.copyWith(
-        color: Colors.black,
+        color: colorScheme.onSurface,
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: Colors.black.withValues(alpha: 0.4),
+          color: colorScheme.onSurface.withValues(alpha: 0.45),
         ),
         counterText: '',
         filled: true,
-        fillColor: const Color(0xFFF8F9FA),
+        fillColor: colorScheme.surface,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,

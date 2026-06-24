@@ -145,7 +145,9 @@ void main() async {
   ]);
 
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(VihiSystemUiStyles.lightSurface);
+  // Lumé is dark-only, so default to light status-bar/nav icons. The cream
+  // splash screen overrides this with dark icons via its own AnnotatedRegion.
+  SystemChrome.setSystemUIOverlayStyle(VihiSystemUiStyles.darkSurface);
 
   runApp(
     ProviderScope(
