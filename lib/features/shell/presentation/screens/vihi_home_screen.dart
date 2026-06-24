@@ -7,16 +7,16 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/catalog_visuals.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
 
-/// Client Home tab — Lumé editorial browse: location header + bell + search,
+/// Client Home tab — ViHi editorial browse: location header + bell + search,
 /// a featured Takes hero, category tiles (live catalog), top pros, a Takes
 /// strip and a combo banner.
-class LumeHomeScreen extends ConsumerWidget {
-  const LumeHomeScreen({super.key});
+class VihiHomeScreen extends ConsumerWidget {
+  const VihiHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +48,7 @@ class LumeHomeScreen extends ConsumerWidget {
             const SizedBox(height: 26),
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 14),
-              child: LumeSectionHead(title: 'What can we do today?'),
+              child: VihiSectionHead(title: 'What can we do today?'),
             ),
             categories.when(
               loading: () => const _CategoriesSkeleton(),
@@ -185,7 +185,7 @@ class _FeaturedHero extends StatelessWidget {
       onTap: onTap,
       child: SizedBox(
         height: 280,
-        child: LumeImageFill(
+        child: VihiImageFill(
           gradient: categoryGradient('makeup'),
           radius: 26,
           child: Stack(
@@ -344,7 +344,7 @@ class _CategoryTile extends StatelessWidget {
     final scheme = context.appFontScheme;
     return GestureDetector(
       onTap: onTap,
-      child: LumeImageFill(
+      child: VihiImageFill(
         gradient: categoryGradient(category.slug),
         imageUrl: category.imageUrl,
         radius: 20,
@@ -414,7 +414,7 @@ class _TopPros extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LumeSectionHead(
+          VihiSectionHead(
             title: 'Top pros near you',
             action: 'See all',
             onAction: () {},
@@ -455,7 +455,7 @@ class _ProRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            LumeProAvatar(
+            VihiProAvatar(
               name: name,
               imageUrl: offer.provider.avatarUrl,
               size: 56,
@@ -494,7 +494,7 @@ class _ProRow extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      LumeStars(value: offer.avgRating, size: 12),
+                      VihiStars(value: offer.avgRating, size: 12),
                       if (offer.distanceKm > 0) ...[
                         const SizedBox(width: 10),
                         Text(
@@ -534,7 +534,7 @@ class _TakesStrip extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: LumeSectionHead(title: 'Watch pros at work'),
+            child: VihiSectionHead(title: 'Watch pros at work'),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -546,7 +546,7 @@ class _TakesStrip extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 13),
               itemBuilder: (context, i) => SizedBox(
                 width: 158,
-                child: LumeTakeThumb(
+                child: VihiTakeThumb(
                   gradient: items[i].gradient,
                   caption: items[i].caption,
                   proName: items[i].proName,
@@ -570,7 +570,7 @@ class _ComboBanner extends StatelessWidget {
     final scheme = context.appFontScheme;
     return SizedBox(
       height: 116,
-      child: LumeImageFill(
+      child: VihiImageFill(
         gradient: categoryGradient('spa'),
         radius: 22,
         dim: 0.2,
@@ -604,7 +604,7 @@ class _ComboBanner extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'Two services, one visit. From ${lumeFmt(2999)}.',
+                'Two services, one visit. From ${vihiFmt(2999)}.',
                 style: TextStyle(
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,

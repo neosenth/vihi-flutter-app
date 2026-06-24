@@ -7,10 +7,10 @@ import 'app_colors.dart';
 class AppFontFamilies {
   AppFontFamilies._();
 
-  /// Lumé display serif — used for headings / titles (Latin scripts).
+  /// ViHi display serif — used for headings / titles (Latin scripts).
   static const String cormorantGaramond = 'Cormorant Garamond';
 
-  /// Lumé UI grotesk — used for body / labels / buttons (Latin scripts).
+  /// ViHi UI grotesk — used for body / labels / buttons (Latin scripts).
   static const String hankenGrotesk = 'Hanken Grotesk';
 
   static const String poppins = 'Poppins';
@@ -41,7 +41,7 @@ class AppFontScheme extends ThemeExtension<AppFontScheme> {
     : this(
         headingFontFamily: AppFontFamilies.cormorantGaramond,
         bodyFontFamily: AppFontFamilies.hankenGrotesk,
-        // Nunito Sans backs glyphs the Lumé fonts lack (e.g. the ₹ sign).
+        // Nunito Sans backs glyphs the ViHi fonts lack (e.g. the ₹ sign).
         fontFamilyFallback: const [
           AppFontFamilies.hankenGrotesk,
           AppFontFamilies.nunitoSans,

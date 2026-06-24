@@ -11,7 +11,7 @@ class VihiSystemUiStyles {
 
   static const SystemUiOverlayStyle splash = lightSurface;
 
-  /// Default chrome for the dark Lumé surfaces: light status-bar/nav icons so
+  /// Default chrome for the dark ViHi surfaces: light status-bar/nav icons so
   /// they stay legible against the dark background.
   static const SystemUiOverlayStyle darkSurface = SystemUiOverlayStyle(
     statusBarIconBrightness: Brightness.light,

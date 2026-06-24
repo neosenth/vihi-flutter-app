@@ -30,7 +30,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   Timer? _exitTimer;
   static const Duration _exitTimeout = Duration(seconds: 2);
 
-  // Shell root paths (Lumé client tabs)
+  // Shell root paths (ViHi client tabs)
   static const Set<String> _shellRootPaths = {
     '/home',
     '/takes',

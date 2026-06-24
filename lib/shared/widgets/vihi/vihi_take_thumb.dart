@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
-import 'lume_image_fill.dart';
-import 'lume_pro_avatar.dart';
+import 'vihi_image_fill.dart';
+import 'vihi_pro_avatar.dart';
 
 /// Thumbnail for a "Take" (short service video). Play glyph, duration, caption
-/// and an optional pro chip over a [LumeImageFill]. Mirrors `ReelThumb`
+/// and an optional pro chip over a [VihiImageFill]. Mirrors `ReelThumb`
 /// (renamed "Takes" per the product naming).
-class LumeTakeThumb extends StatelessWidget {
-  const LumeTakeThumb({
+class VihiTakeThumb extends StatelessWidget {
+  const VihiTakeThumb({
     super.key,
     this.imageUrl,
     this.gradient,
@@ -42,7 +42,7 @@ class LumeTakeThumb extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: height,
-        child: LumeImageFill(
+        child: VihiImageFill(
           gradient: gradient,
           imageUrl: imageUrl,
           radius: radius,
@@ -98,7 +98,7 @@ class LumeTakeThumb extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            LumeProAvatar(
+                            VihiProAvatar(
                               name: proName!,
                               imageUrl: proImageUrl,
                               size: 20,

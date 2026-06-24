@@ -4,11 +4,11 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
 
-/// Presents [builder]'s content in a Lumé bottom sheet (rounded top, grab
+/// Presents [builder]'s content in a ViHi bottom sheet (rounded top, grab
 /// handle, optional title + close). Mirrors the design's `Sheet`.
 ///
 /// Pass scrollable content for tall sheets; the header stays pinned.
-Future<T?> showLumeSheet<T>({
+Future<T?> showVihiSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   String? title,
@@ -19,7 +19,7 @@ Future<T?> showLumeSheet<T>({
     context: context,
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    backgroundColor: AppColors.lumeSurface,
+    backgroundColor: AppColors.surface,
     barrierColor: AppColors.overlay,
     clipBehavior: Clip.antiAlias,
     constraints: BoxConstraints(
@@ -30,14 +30,14 @@ Future<T?> showLumeSheet<T>({
         top: Radius.circular(AppSpacing.radiusSheet),
       ),
     ),
-    builder: (context) => LumeSheet(title: title, child: Builder(builder: builder)),
+    builder: (context) => VihiSheet(title: title, child: Builder(builder: builder)),
   );
 }
 
-/// The chrome of a Lumé bottom sheet: grab handle, optional title row with a
-/// close button, then the content. Usually created via [showLumeSheet].
-class LumeSheet extends StatelessWidget {
-  const LumeSheet({super.key, required this.child, this.title});
+/// The chrome of a ViHi bottom sheet: grab handle, optional title row with a
+/// close button, then the content. Usually created via [showVihiSheet].
+class VihiSheet extends StatelessWidget {
+  const VihiSheet({super.key, required this.child, this.title});
 
   final Widget child;
   final String? title;

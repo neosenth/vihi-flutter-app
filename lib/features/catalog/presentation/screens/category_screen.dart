@@ -7,7 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
 
@@ -23,7 +23,7 @@ class CategoryScreen extends ConsumerWidget {
     return Scaffold(
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const LumePlaceholder(
+        error: (_, _) => const VihiPlaceholder(
           icon: Icons.error_outline_rounded,
           title: 'Something went wrong',
           message: 'Could not load services. Pull back and try again.',
@@ -40,7 +40,7 @@ class CategoryScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const LumeSectionHead(title: 'Choose a service'),
+                    const VihiSectionHead(title: 'Choose a service'),
                     const SizedBox(height: 14),
                     GridView.count(
                       crossAxisCount: 2,
@@ -81,7 +81,7 @@ class _Hero extends StatelessWidget {
     final scheme = context.appFontScheme;
     return SizedBox(
       height: 188,
-      child: LumeImageFill(
+      child: VihiImageFill(
         gradient: categoryGradient(category.slug),
         imageUrl: category.imageUrl,
         child: Stack(
@@ -174,7 +174,7 @@ class _ServiceTile extends StatelessWidget {
           children: [
             SizedBox(
               height: 104,
-              child: LumeImageFill(
+              child: VihiImageFill(
                 gradient: serviceGradient(index),
                 imageUrl: sub.imageUrl,
                 label: 'service',

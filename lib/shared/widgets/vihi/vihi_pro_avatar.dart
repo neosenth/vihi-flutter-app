@@ -6,8 +6,8 @@ import '../vihi_image.dart';
 
 /// Circular pro/user avatar with an initials fallback, an optional gold ring
 /// and an optional verified badge. Mirrors the design's `ProAvatar`.
-class LumeProAvatar extends StatelessWidget {
-  const LumeProAvatar({
+class VihiProAvatar extends StatelessWidget {
+  const VihiProAvatar({
     super.key,
     required this.name,
     this.imageUrl,

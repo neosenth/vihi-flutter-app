@@ -8,7 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../booking/presentation/booking_status.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
@@ -56,13 +56,13 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
               child: Row(
                 children: [
-                  LumeChip(
+                  VihiChip(
                     label: 'Upcoming',
                     active: _upcoming,
                     onTap: () => setState(() => _upcoming = true),
                   ),
                   const SizedBox(width: 8),
-                  LumeChip(
+                  VihiChip(
                     label: 'Past',
                     active: !_upcoming,
                     onTap: () => setState(() => _upcoming = false),
@@ -73,7 +73,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
             Expanded(
               child: async.when(
                 loading: () => const _Loading(),
-                error: (_, _) => const LumePlaceholder(
+                error: (_, _) => const VihiPlaceholder(
                   icon: Icons.error_outline_rounded,
                   title: 'Could not load bookings',
                   message: 'Pull to refresh and try again.',
@@ -116,7 +116,7 @@ class _Empty extends StatelessWidget {
   final bool upcoming;
   @override
   Widget build(BuildContext context) {
-    return LumePlaceholder(
+    return VihiPlaceholder(
       icon: Icons.event_available_rounded,
       title: upcoming ? 'No upcoming bookings' : 'No past bookings',
       message: upcoming
@@ -154,7 +154,7 @@ class _BookingCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                LumeProAvatar(
+                VihiProAvatar(
                   name: proName,
                   imageUrl: booking.hasProvider() ? booking.provider.avatarUrl : '',
                   size: 48,
@@ -229,7 +229,7 @@ class _BookingCard extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  lumeFmtMinor(booking.totalMinor.toInt()),
+                  vihiFmtMinor(booking.totalMinor.toInt()),
                   style: TextStyle(
                     fontFamily: scheme.headingFontFamily,
                     fontFamilyFallback: scheme.fontFamilyFallback,

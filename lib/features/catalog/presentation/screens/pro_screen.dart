@@ -8,7 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
 
@@ -32,7 +32,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     return Scaffold(
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const LumePlaceholder(
+        error: (_, _) => const VihiPlaceholder(
           icon: Icons.error_outline_rounded,
           title: 'Could not load storefront',
           message: 'Pull back and try again.',
@@ -75,7 +75,7 @@ class _Content extends StatelessWidget {
           children: [
             SizedBox(
               height: 210,
-              child: LumeImageFill(
+              child: VihiImageFill(
                 gradient: serviceGradient(0),
                 imageUrl: pro.avatarUrl,
                 child: Stack(
@@ -126,7 +126,7 @@ class _Content extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LumeProAvatar(
+                    VihiProAvatar(
                       name: name,
                       imageUrl: pro.avatarUrl,
                       size: 84,
@@ -179,7 +179,7 @@ class _Content extends StatelessWidget {
                         for (final t in const ['Work', 'Services', 'Reviews'])
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
-                            child: LumeChip(
+                            child: VihiChip(
                               label: t,
                               active: const ['Work', 'Services', 'Reviews'].indexOf(t) == tab,
                               onTap: () =>
@@ -210,10 +210,10 @@ class _Content extends StatelessWidget {
                 stops: const [0.6, 1.0],
               ),
             ),
-            child: LumeButton(
+            child: VihiPillButton(
               label: 'Book ${name.split(' ').first}',
               full: true,
-              size: LumeButtonSize.lg,
+              size: VihiPillButtonSize.lg,
               icon: Icons.calendar_today_rounded,
               onPressed: res.packages.isEmpty
                   ? null
@@ -319,7 +319,7 @@ class _TabBody extends StatelessWidget {
       default:
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 24),
-          child: LumePlaceholder(
+          child: VihiPlaceholder(
             icon: Icons.play_circle_outline_rounded,
             title: 'Takes coming soon',
             message: 'This pro\'s service videos arrive with Takes in Phase 3.',
@@ -340,7 +340,7 @@ class _Services extends StatelessWidget {
     if (packages.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: LumePlaceholder(
+        child: VihiPlaceholder(
           icon: Icons.design_services_rounded,
           title: 'No services listed',
           message: 'This pro hasn\'t published services yet.',
@@ -376,7 +376,7 @@ class _Services extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      lumeFmtMinor(p.priceMinor.toInt()),
+                      vihiFmtMinor(p.priceMinor.toInt()),
                       style: TextStyle(
                         fontFamily: scheme.headingFontFamily,
                         fontFamilyFallback: scheme.fontFamilyFallback,
@@ -456,7 +456,7 @@ class _Reviews extends StatelessWidget {
     if (reviews.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: LumePlaceholder(
+        child: VihiPlaceholder(
           icon: Icons.reviews_outlined,
           title: 'No reviews yet',
           message: 'Be the first to book and review this pro.',

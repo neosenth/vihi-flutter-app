@@ -8,7 +8,7 @@ import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '_harness.dart';
 
-// Renders the Lumé pro Jobs UX (jobs list + in-progress job detail with the
+// Renders the ViHi pro Jobs UX (jobs list + in-progress job detail with the
 // completion-code action) to PNG with provider overrides — backend-free.
 
 bookingv1.Booking _job(
@@ -37,10 +37,10 @@ bookingv1.Booking _job(
 void main() {
   setUpAll(prepareTestEnv);
 
-  testWidgets('lume pro jobs', (tester) async {
+  testWidgets('vihi pro jobs', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_40_pro_jobs',
+      name: 'vihi_40_pro_jobs',
       overrides: [
         myJobsProvider.overrideWith(
           (ref, filter) => [
@@ -57,10 +57,10 @@ void main() {
     );
   });
 
-  testWidgets('lume job detail in progress', (tester) async {
+  testWidgets('vihi job detail in progress', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_41_job_detail',
+      name: 'vihi_41_job_detail',
       overrides: [
         bookingProvider.overrideWith(
           (ref, id) => _job('j3', 'Pooja S.', 'Hair Spa',

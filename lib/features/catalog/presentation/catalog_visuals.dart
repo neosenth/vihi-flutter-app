@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Warm Lumé gradient stand-ins per top-level category slug (seeded categories
+/// Warm ViHi gradient stand-ins per top-level category slug (seeded categories
 /// have no image_url yet; these mirror the design's G.* tokens).
 LinearGradient categoryGradient(String slug) {
   switch (slug) {

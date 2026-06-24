@@ -10,7 +10,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../booking_status.dart';
@@ -46,7 +46,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: AppColors.lumeSurface,
+        backgroundColor: AppColors.surface,
         title: Text(AppLocalizations.of(context)!.cancelBookingConfirmTitle),
         content: Text(AppLocalizations.of(context)!.cancelBookingPolicyBody),
         actions: [
@@ -105,7 +105,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   }
 
   Future<void> _review() async {
-    final submitted = await showLumeSheet<bool>(
+    final submitted = await showVihiSheet<bool>(
       context: context,
       title: 'Rate your service',
       builder: (c) => _ReviewSheet(bookingId: widget.bookingId, ref: ref),
@@ -123,7 +123,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       appBar: AppBar(title: Text(AppLocalizations.of(context)!.bookingScreenTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const LumePlaceholder(
+        error: (_, _) => const VihiPlaceholder(
           icon: Icons.error_outline_rounded,
           title: 'Could not load booking',
           message: 'Pull back and try again.',
@@ -189,7 +189,7 @@ class _Body extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  LumeProAvatar(
+                  VihiProAvatar(
                     name: proName,
                     imageUrl: booking.hasProvider() ? booking.provider.avatarUrl : '',
                     size: 46,
@@ -235,7 +235,7 @@ class _Body extends StatelessWidget {
                 ),
               _Line(
                 icon: Icons.lock_rounded,
-                text: 'Paid into escrow · ${lumeFmtMinor(booking.totalMinor.toInt())}',
+                text: 'Paid into escrow · ${vihiFmtMinor(booking.totalMinor.toInt())}',
               ),
             ],
           ),
@@ -245,18 +245,18 @@ class _Body extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: LumeButton(
+                child: VihiPillButton(
                   label: 'Reschedule',
-                  variant: LumeButtonVariant.outline,
+                  variant: VihiPillButtonVariant.outline,
                   full: true,
                   onPressed: busy ? null : onReschedule,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: LumeButton(
+                child: VihiPillButton(
                   label: 'Cancel',
-                  variant: LumeButtonVariant.ghost,
+                  variant: VihiPillButtonVariant.ghost,
                   full: true,
                   onPressed: busy ? null : onCancel,
                 ),
@@ -266,7 +266,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         if (bookingCanReview(status)) ...[
-          LumeButton(
+          VihiPillButton(
             label: 'Leave a review',
             full: true,
             icon: Icons.star_rounded,
@@ -275,9 +275,9 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         // Optional only — chat is never required by the flow.
-        LumeButton(
+        VihiPillButton(
           label: 'Message $proName',
-          variant: LumeButtonVariant.ghost,
+          variant: VihiPillButtonVariant.ghost,
           full: true,
           icon: Icons.chat_bubble_outline_rounded,
           onPressed: booking.hasProvider()
@@ -550,10 +550,10 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        LumeButton(
+        VihiPillButton(
           label: _busy ? 'Submitting…' : 'Submit review',
           full: true,
-          size: LumeButtonSize.lg,
+          size: VihiPillButtonSize.lg,
           onPressed: _busy ? null : _submit,
         ),
         const SizedBox(height: 8),

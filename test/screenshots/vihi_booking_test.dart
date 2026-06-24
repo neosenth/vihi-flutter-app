@@ -14,7 +14,7 @@ import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 import '_catalog_fixtures.dart';
 import '_harness.dart';
 
-// Renders the Lumé client booking UX (flow → summary → confirmation → bookings
+// Renders the ViHi client booking UX (flow → summary → confirmation → bookings
 // list → booking detail) to PNG with provider overrides — backend-free.
 
 final _addresses = [
@@ -74,10 +74,10 @@ final _draft = BookingDraft(
 void main() {
   setUpAll(prepareTestEnv);
 
-  testWidgets('lume booking flow', (tester) async {
+  testWidgets('vihi booking flow', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_30_booking',
+      name: 'vihi_30_booking',
       overrides: [
         proStorefrontProvider.overrideWith((ref, id) => sampleStorefront),
         clientAddressesProvider.overrideWith((ref) => _addresses),
@@ -89,28 +89,28 @@ void main() {
     );
   });
 
-  testWidgets('lume booking summary', (tester) async {
+  testWidgets('vihi booking summary', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_31_summary',
+      name: 'vihi_31_summary',
       child: SummaryScreen(draft: _draft),
     );
   });
 
-  testWidgets('lume booking confirmation', (tester) async {
+  testWidgets('vihi booking confirmation', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_32_confirm',
+      name: 'vihi_32_confirm',
       child: ConfirmationScreen(
         booking: _booking(bookingv1.BookingStatus.BOOKING_STATUS_CONFIRMED),
       ),
     );
   });
 
-  testWidgets('lume bookings list', (tester) async {
+  testWidgets('vihi bookings list', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_33_bookings',
+      name: 'vihi_33_bookings',
       overrides: [
         myBookingsProvider.overrideWith(
           (ref, filter) => [
@@ -123,10 +123,10 @@ void main() {
     );
   });
 
-  testWidgets('lume booking detail', (tester) async {
+  testWidgets('vihi booking detail', (tester) async {
     await captureScreen(
       tester,
-      name: 'lume_34_detail',
+      name: 'vihi_34_detail',
       overrides: [
         bookingProvider.overrideWith(
           (ref, id) => _booking(bookingv1.BookingStatus.BOOKING_STATUS_CONFIRMED),

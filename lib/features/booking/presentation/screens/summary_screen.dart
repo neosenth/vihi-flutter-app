@@ -6,7 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../../domain/booking_draft.dart';
 
@@ -134,7 +134,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   children: [
                     Row(
                       children: [
-                        LumeProAvatar(
+                        VihiProAvatar(
                           name: d.providerName,
                           imageUrl: d.providerAvatarUrl,
                           size: 48,
@@ -181,7 +181,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
               ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 22, 20, 14),
-                child: LumeSectionHead(title: 'Payment'),
+                child: VihiSectionHead(title: 'Payment'),
               ),
               for (final m in _PayMethod.values)
                 Padding(
@@ -197,14 +197,14 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                 margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                 child: Column(
                   children: [
-                    _BillRow(label: d.serviceTitle, value: lumeFmtMinor(d.servicePriceMinor)),
+                    _BillRow(label: d.serviceTitle, value: vihiFmtMinor(d.servicePriceMinor)),
                     // Add-ons are sent to the pro but not yet priced server-side,
                     // so they are not charged — shown as Included, never added to
                     // the escrowed total.
                     for (final a in d.addons)
                       _BillRow(label: a.name, value: 'Included'),
                     const _Divider(),
-                    _BillRow(label: 'Total', value: lumeFmtMinor(_grand), strong: true),
+                    _BillRow(label: 'Total', value: vihiFmtMinor(_grand), strong: true),
                   ],
                 ),
               ),
@@ -245,10 +245,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   stops: const [0.65, 1.0],
                 ),
               ),
-              child: LumeButton(
-                label: _busy ? 'Processing…' : 'Pay ${lumeFmtMinor(_grand)}',
+              child: VihiPillButton(
+                label: _busy ? 'Processing…' : 'Pay ${vihiFmtMinor(_grand)}',
                 full: true,
-                size: LumeButtonSize.lg,
+                size: VihiPillButtonSize.lg,
                 icon: Icons.lock_rounded,
                 onPressed: _busy ? null : _pay_,
               ),

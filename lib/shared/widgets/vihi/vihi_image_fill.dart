@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../vihi_image.dart';
 
-/// Gradient stand-in OR network image with the Lumé sheen + vignette overlay,
+/// Gradient stand-in OR network image with the ViHi sheen + vignette overlay,
 /// so media reads as premium imagery even before / without a real photo.
 ///
 /// Mirrors the design's `ImageFill`. For gated/cached media prefer `VihiImage`;
 /// this primitive is a lightweight decorative fill for cards, heroes and tiles.
-class LumeImageFill extends StatelessWidget {
-  const LumeImageFill({
+class VihiImageFill extends StatelessWidget {
+  const VihiImageFill({
     super.key,
     this.gradient,
     this.imageUrl,

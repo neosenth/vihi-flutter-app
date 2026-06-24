@@ -58,20 +58,20 @@ class AppSpacing {
   static const double avatarLg = 64.0;
   static const double avatarXl = 96.0;
 
-  // ── Lumé metrics ───────────────────────────────────────────────────────────
+  // ── ViHi metrics ───────────────────────────────────────────────────────────
   /// Bottom-sheet top corner radius (`Sheet`).
   static const double radiusSheet = 28.0;
 
   /// Floating glass tab-bar corner radius (`TabBar`).
   static const double radiusTabBar = 26.0;
 
-  /// Default Lumé card / media-thumbnail radius (`ReelThumb`, cards).
+  /// Default ViHi card / media-thumbnail radius (`ReelThumb`, cards).
   static const double radiusCard = 18.0;
 
   /// Pill-button heights (`Btn` sm / md / lg).
-  static const double lumeBtnHeightSm = 38.0;
-  static const double lumeBtnHeightMd = 50.0;
-  static const double lumeBtnHeightLg = 56.0;
+  static const double vihiBtnHeightSm = 38.0;
+  static const double vihiBtnHeightMd = 50.0;
+  static const double vihiBtnHeightLg = 56.0;
 
   /// Chip height (`Chip`).
   static const double chipHeight = 38.0;

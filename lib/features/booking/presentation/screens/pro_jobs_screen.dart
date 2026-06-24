@@ -8,7 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../booking_status.dart';
 import '../providers/booking_providers.dart';
 
@@ -66,14 +66,14 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
               child: async.when(
                 loading: () =>
                     const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-                error: (_, _) => const LumePlaceholder(
+                error: (_, _) => const VihiPlaceholder(
                   icon: Icons.error_outline_rounded,
                   title: 'Could not load jobs',
                   message: 'Pull to refresh and try again.',
                 ),
                 data: (jobs) {
                   if (jobs.isEmpty) {
-                    return LumePlaceholder(
+                    return VihiPlaceholder(
                       icon: Icons.check_circle_outline_rounded,
                       title: 'All caught up',
                       message: _emptyMessage(),
@@ -110,7 +110,7 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
     }
   }
 
-  Widget _chip(String label, bookingv1.JobListFilter f) => LumeChip(
+  Widget _chip(String label, bookingv1.JobListFilter f) => VihiChip(
     label: label,
     active: _filter == f,
     onTap: () => setState(() => _filter = f),
@@ -147,7 +147,7 @@ class _JobCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                LumeProAvatar(
+                VihiProAvatar(
                   name: clientName,
                   imageUrl: booking.hasClient() ? booking.client.avatarUrl : '',
                   size: 48,
@@ -181,7 +181,7 @@ class _JobCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  lumeFmtMinor(booking.totalMinor.toInt()),
+                  vihiFmtMinor(booking.totalMinor.toInt()),
                   style: TextStyle(
                     fontFamily: scheme.headingFontFamily,
                     fontFamilyFallback: scheme.fontFamilyFallback,

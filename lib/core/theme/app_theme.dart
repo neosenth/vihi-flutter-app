@@ -5,9 +5,9 @@ import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_typography.dart';
 
-/// App theme configuration — the **Lumé** visual system (dark-luxury, gold).
+/// App theme configuration — the **ViHi** visual system (dark-luxury, gold).
 ///
-/// Lumé is a single dark theme: there is no light variant. [lume] is the
+/// ViHi is a single dark theme: there is no light variant. [vihi] is the
 /// canonical builder; [lightTheme] and [darkTheme] are retained as thin
 /// wrappers that return the same theme, so existing call sites keep compiling.
 class AppTheme {
@@ -44,12 +44,12 @@ class AppTheme {
     return null;
   }
 
-  /// Lumé is a single dark theme; both legacy entrypoints return it.
-  static ThemeData lightTheme(Locale locale) => lume(locale);
-  static ThemeData darkTheme(Locale locale) => lume(locale);
+  /// ViHi is a single dark theme; both legacy entrypoints return it.
+  static ThemeData lightTheme(Locale locale) => vihi(locale);
+  static ThemeData darkTheme(Locale locale) => vihi(locale);
 
-  /// The canonical Lumé (dark, gold) theme.
-  static ThemeData lume(Locale locale) {
+  /// The canonical ViHi (dark, gold) theme.
+  static ThemeData vihi(Locale locale) {
     final goldOverlay = overlayColorFor(AppColors.gold);
     final fontScheme = AppTypography.resolveFontScheme(locale);
     final typography = AppTypography.forLocale(locale);
@@ -90,15 +90,15 @@ class AppTheme {
       ),
       iconTheme: const IconThemeData(color: AppColors.iconPrimary),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.lumeSurface,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.lumeSurface,
-        modalBackgroundColor: AppColors.lumeSurface,
+        backgroundColor: AppColors.surface,
+        modalBackgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: RoundedRectangleBorder(
@@ -129,14 +129,14 @@ class AppTheme {
         onSecondaryContainer: AppColors.text,
         tertiary: AppColors.gold,
         onTertiary: AppColors.onGold,
-        surface: AppColors.lumeSurface,
+        surface: AppColors.surface,
         onSurface: AppColors.text,
         onSurfaceVariant: AppColors.muted,
         surfaceDim: AppColors.bg,
         surfaceBright: Color(0xFF2A2417),
         surfaceContainerLowest: AppColors.bg,
         surfaceContainerLow: Color(0xFF1A150D),
-        surfaceContainer: AppColors.lumeSurface,
+        surfaceContainer: AppColors.surface,
         surfaceContainerHigh: Color(0xFF241D12),
         surfaceContainerHighest: Color(0xFF2A2417),
         outline: AppColors.lineStrong,
@@ -297,7 +297,7 @@ class AppTheme {
         space: 0,
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.lumeSurface,
+        backgroundColor: AppColors.surface,
         selectedItemColor: AppColors.gold,
         unselectedItemColor: AppColors.muted,
         type: BottomNavigationBarType.fixed,

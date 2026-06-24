@@ -10,7 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/booking_draft.dart';
 import '../providers/booking_providers.dart';
@@ -120,7 +120,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     return Scaffold(
       body: storefront.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const LumePlaceholder(
+        error: (_, _) => const VihiPlaceholder(
           icon: Icons.error_outline_rounded,
           title: 'Could not start booking',
           message: 'Pull back and try again.',
@@ -263,7 +263,7 @@ class _Body extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  LumeProAvatar(name: proName, imageUrl: pro.avatarUrl, size: 50),
+                  VihiProAvatar(name: proName, imageUrl: pro.avatarUrl, size: 50),
                   const SizedBox(width: 13),
                   Expanded(
                     child: Column(
@@ -293,7 +293,7 @@ class _Body extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    lumeFmtMinor(pkg.priceMinor.toInt()),
+                    vihiFmtMinor(pkg.priceMinor.toInt()),
                     style: TextStyle(
                       fontFamily: scheme.headingFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
@@ -308,7 +308,7 @@ class _Body extends ConsumerWidget {
             // add-ons
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 24, 20, 14),
-              child: LumeSectionHead(title: 'Add a little extra'),
+              child: VihiSectionHead(title: 'Add a little extra'),
             ),
             ...kBookingAddons.map(
               (a) => Padding(
@@ -323,7 +323,7 @@ class _Body extends ConsumerWidget {
             // day + slot
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 14, 20, 14),
-              child: LumeSectionHead(title: 'When works for you?'),
+              child: VihiSectionHead(title: 'When works for you?'),
             ),
             SizedBox(
               height: 70,
@@ -346,7 +346,7 @@ class _Body extends ConsumerWidget {
                 runSpacing: 9,
                 children: [
                   for (var i = 0; i < slots.length; i++)
-                    LumeChip(
+                    VihiChip(
                       label: slots[i].label,
                       active: i == slotIndex,
                       onTap: () => state.selectSlot(i),
@@ -357,7 +357,7 @@ class _Body extends ConsumerWidget {
             // address
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 24, 20, 14),
-              child: LumeSectionHead(title: 'Where?'),
+              child: VihiSectionHead(title: 'Where?'),
             ),
             if (addresses.isEmpty)
               Padding(
@@ -383,10 +383,10 @@ class _Body extends ConsumerWidget {
           ],
         ),
         _BottomBar(
-          child: LumeButton(
-            label: 'Review · ${lumeFmtMinor(subtotal)}',
+          child: VihiPillButton(
+            label: 'Review · ${vihiFmtMinor(subtotal)}',
             full: true,
-            size: LumeButtonSize.lg,
+            size: VihiPillButtonSize.lg,
             icon: Icons.arrow_forward_rounded,
             onPressed: canReview ? review : null,
           ),
@@ -456,7 +456,7 @@ class _AddonRow extends StatelessWidget {
               ),
             ),
             Text(
-              '+${lumeFmtMinor(addon.priceMinor)}',
+              '+${vihiFmtMinor(addon.priceMinor)}',
               style: TextStyle(
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,

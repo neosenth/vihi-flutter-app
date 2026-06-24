@@ -11,7 +11,7 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
-import '../../shared/widgets/lume.dart';
+import '../../shared/widgets/vihi_primitives.dart';
 import '../../shared/widgets/offline_banner.dart';
 import '../constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
@@ -58,7 +58,7 @@ import '../../features/verification/presentation/screens/selfie_verification_scr
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/provider_account/presentation/screens/become_provider_screen.dart';
 import '../../features/provider_account/presentation/screens/provider_storefront_screen.dart';
-import '../../features/shell/presentation/screens/lume_home_screen.dart';
+import '../../features/shell/presentation/screens/vihi_home_screen.dart';
 import '../../features/shell/presentation/screens/bookings_screen.dart';
 import '../../features/shell/presentation/screens/pro_shell.dart';
 import '../../features/catalog/presentation/screens/category_screen.dart';
@@ -299,7 +299,7 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
 
 /// Main app shell. Renders the Pro 5-tab shell when the effective app mode is
 /// `provider`, otherwise the client 4-tab shell (Home / Takes / Bookings /
-/// Account) with the floating Lumé glass tab bar. Shows [OfflineBanner] when
+/// Account) with the floating ViHi glass tab bar. Shows [OfflineBanner] when
 /// connectivity is lost. The effective mode auto-reverts to client for
 /// non-live providers (§5A.3).
 class _MainShellWithBanner extends ConsumerWidget {
@@ -311,19 +311,19 @@ class _MainShellWithBanner extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
   final PlaybackLifecycleCoordinator lifecycleCoordinator;
 
-  static const List<LumeTabItem> _clientTabs = [
-    LumeTabItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    LumeTabItem(
+  static const List<VihiTabItem> _clientTabs = [
+    VihiTabItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
+    VihiTabItem(
       icon: Icons.play_circle_outline,
       activeIcon: Icons.play_circle_fill_rounded,
       label: 'Takes',
     ),
-    LumeTabItem(
+    VihiTabItem(
       icon: Icons.calendar_today_outlined,
       activeIcon: Icons.calendar_today_rounded,
       label: 'Bookings',
     ),
-    LumeTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Account'),
+    VihiTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Account'),
   ];
 
   @override
@@ -393,7 +393,7 @@ class _MainShellWithBanner extends ConsumerWidget {
         ),
       ),
       padding: const EdgeInsets.only(top: 22),
-      child: LumeTabBar(
+      child: VihiTabBar(
         items: _clientTabs,
         currentIndex: branchIndex,
         onTap: (i) {
@@ -435,7 +435,7 @@ class _BookingFlowExpired extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
-      body: const LumePlaceholder(
+      body: const VihiPlaceholder(
         icon: Icons.hourglass_empty_rounded,
         title: 'Booking session expired',
         message: "Start again from a pro's page.",
@@ -724,7 +724,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const LumeHomeScreen(),
+                builder: (context, state) => const VihiHomeScreen(),
               ),
             ],
           ),
@@ -775,7 +775,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           child: const NotificationsScreen(),
         ),
       ),
-      // Lumé catalog browse: category → service (pros) → pro storefront.
+      // ViHi catalog browse: category → service (pros) → pro storefront.
       GoRoute(
         path: AppRoutes.categoryPath,
         parentNavigatorKey: rootNavigatorKey,

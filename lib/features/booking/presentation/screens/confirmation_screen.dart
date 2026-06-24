@@ -7,7 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 
 /// Booking flow step 3: confirmation. The pro will arrive at the chosen slot;
@@ -85,7 +85,7 @@ class ConfirmationScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    LumeProAvatar(
+                    VihiProAvatar(
                       name: proName,
                       imageUrl: booking.hasProvider() ? booking.provider.avatarUrl : '',
                       size: 44,
@@ -122,17 +122,17 @@ class ConfirmationScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 30),
-              LumeButton(
+              VihiPillButton(
                 label: 'View my bookings',
                 full: true,
-                size: LumeButtonSize.lg,
+                size: VihiPillButtonSize.lg,
                 onPressed: () => context.go(AppRoutes.bookings),
               ),
               const SizedBox(height: 11),
-              LumeButton(
+              VihiPillButton(
                 label: 'Back to home',
                 full: true,
-                variant: LumeButtonVariant.ghost,
+                variant: VihiPillButtonVariant.ghost,
                 onPressed: () => context.go(AppRoutes.home),
               ),
             ],

@@ -15,14 +15,14 @@ class AppRoutes {
   static const String firstUseClient = '/first-use/client';
   static const String firstUsePro = '/first-use/pro';
 
-  // Main tabs — Lumé client shell: Home / Takes / Bookings / Account.
+  // Main tabs — ViHi client shell: Home / Takes / Bookings / Account.
   static const String home = '/home';
   static const String takes = '/takes';
   static const String bookings = '/bookings';
   static const String account = '/account';
 
   /// Back-compat aliases. Most callers say "go to feed/profile" meaning the
-  /// landing (Home) and account tabs; these resolve to the new Lumé tabs so
+  /// landing (Home) and account tabs; these resolve to the new ViHi tabs so
   /// existing call sites keep working without churn.
   static const String feed = home;
   static const String profile = account;
@@ -33,7 +33,7 @@ class AppRoutes {
   static const String discoverSection = '/discover/section';
   static const String notifications = '/notifications';
 
-  // Catalog (Lumé browse): category → service → pros → storefront.
+  // Catalog (ViHi browse): category → service → pros → storefront.
   static const String categoryPath = '/category/:categoryId';
   static String categoryWith(String categoryId) => '/category/$categoryId';
   static const String serviceProsPath = '/service/:subcategoryId';

@@ -10,7 +10,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../booking_status.dart';
 import '../providers/booking_providers.dart';
@@ -56,7 +56,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   }
 
   Future<void> _complete() async {
-    final code = await showLumeSheet<String>(
+    final code = await showVihiSheet<String>(
       context: context,
       title: 'Complete the job',
       builder: (c) => const _CompletionCodeSheet(),
@@ -83,7 +83,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       appBar: AppBar(title: Text(AppLocalizations.of(context)!.jobScreenTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const LumePlaceholder(
+        error: (_, _) => const VihiPlaceholder(
           icon: Icons.error_outline_rounded,
           title: 'Could not load job',
           message: 'Pull back and try again.',
@@ -131,7 +131,7 @@ class _Body extends StatelessWidget {
         // Client + service header
         Row(
           children: [
-            LumeProAvatar(
+            VihiProAvatar(
               name: clientName,
               imageUrl: booking.hasClient() ? booking.client.avatarUrl : '',
               size: 56,
@@ -188,7 +188,7 @@ class _Body extends StatelessWidget {
                 ),
               _Line(
                 icon: Icons.payments_outlined,
-                text: 'Pays ${lumeFmtMinor(booking.totalMinor.toInt())} on completion',
+                text: 'Pays ${vihiFmtMinor(booking.totalMinor.toInt())} on completion',
               ),
             ],
           ),
@@ -200,9 +200,9 @@ class _Body extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: LumeButton(
+              child: VihiPillButton(
                 label: 'Message',
-                variant: LumeButtonVariant.ghost,
+                variant: VihiPillButtonVariant.ghost,
                 full: true,
                 icon: Icons.chat_bubble_outline_rounded,
                 onPressed: booking.hasClient()
@@ -212,9 +212,9 @@ class _Body extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: LumeButton(
+              child: VihiPillButton(
                 label: 'Navigate',
-                variant: LumeButtonVariant.outline,
+                variant: VihiPillButtonVariant.outline,
                 full: true,
                 icon: Icons.navigation_outlined,
                 onPressed: () {},
@@ -317,26 +317,26 @@ class _PrimaryAction extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (status) {
       case bookingv1.BookingStatus.BOOKING_STATUS_CONFIRMED:
-        return LumeButton(
+        return VihiPillButton(
           label: "I'm on my way",
           full: true,
-          size: LumeButtonSize.lg,
+          size: VihiPillButtonSize.lg,
           icon: Icons.directions_car_rounded,
           onPressed: busy ? null : () => onStart(true),
         );
       case bookingv1.BookingStatus.BOOKING_STATUS_PRO_ENROUTE:
-        return LumeButton(
+        return VihiPillButton(
           label: 'Start service',
           full: true,
-          size: LumeButtonSize.lg,
+          size: VihiPillButtonSize.lg,
           icon: Icons.play_arrow_rounded,
           onPressed: busy ? null : () => onStart(false),
         );
       case bookingv1.BookingStatus.BOOKING_STATUS_IN_PROGRESS:
-        return LumeButton(
+        return VihiPillButton(
           label: 'Enter completion code',
           full: true,
-          size: LumeButtonSize.lg,
+          size: VihiPillButtonSize.lg,
           icon: Icons.lock_open_rounded,
           onPressed: busy ? null : onComplete,
         );
@@ -436,10 +436,10 @@ class _CompletionCodeSheetState extends State<_CompletionCodeSheet> {
           ),
         ),
         const SizedBox(height: 16),
-        LumeButton(
+        VihiPillButton(
           label: 'Confirm completion',
           full: true,
-          size: LumeButtonSize.lg,
+          size: VihiPillButtonSize.lg,
           onPressed: () => Navigator.of(context).pop(_controller.text),
         ),
         const SizedBox(height: 8),

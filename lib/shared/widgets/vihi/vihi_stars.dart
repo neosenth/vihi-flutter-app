@@ -5,8 +5,8 @@ import '../../../core/constants/app_typography.dart';
 
 /// A single gold star glyph followed by the numeric rating. Mirrors the
 /// design's `Stars` (one star + value, not a five-star row).
-class LumeStars extends StatelessWidget {
-  const LumeStars({
+class VihiStars extends StatelessWidget {
+  const VihiStars({
     super.key,
     required this.value,
     this.size = 13,

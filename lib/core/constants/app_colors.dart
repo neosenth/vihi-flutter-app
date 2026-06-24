@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// ViHi color palette — **Lumé** visual system (dark-luxury, gold accent).
+/// ViHi color palette — **ViHi** visual system (dark-luxury, gold accent).
 ///
-/// The product name stays "ViHi"; "Lumé" is the design language only.
-/// This is a single dark theme (no light variant). The canonical Lumé tokens
+/// The product name stays "ViHi"; "ViHi" is the design language only.
+/// This is a single dark theme (no light variant). The canonical ViHi tokens
 /// are defined first; the legacy semantic names (primary/background/surface/…)
-/// are kept as aliases pointing at Lumé tokens so existing screens adopt the
+/// are kept as aliases pointing at ViHi tokens so existing screens adopt the
 /// dark-gold look without touching every call site.
 class AppColors {
   AppColors._();
 
-  // ── Lumé canonical tokens (source of truth) ───────────────────────────────
+  // ── ViHi canonical tokens (source of truth) ───────────────────────────────
   /// Page background — the darkest surface (`--bg`).
   static const Color bg = Color(0xFF141009);
 
   /// Raised card / sheet surface (`--surface`).
-  static const Color lumeSurface = Color(0xFF1D1810);
+  static const Color surface = Color(0xFF1D1810);
 
   /// Subtle inset fill for chips, ghost buttons, pills (`--surface-2`, ~57%).
   static const Color surface2 = Color(0x91272015);
@@ -47,7 +47,7 @@ class AppColors {
   /// Text/icon on a gold fill (`--on-gold`).
   static const Color onGold = Color(0xFF1A130A);
 
-  // ── Legacy semantic names (aliases → Lumé tokens) ─────────────────────────
+  // ── Legacy semantic names (aliases → ViHi tokens) ─────────────────────────
   // Primary colors
   static const Color primary = gold;
   static const Color primaryLight = Color(0xFFE6CCA8);
@@ -55,8 +55,7 @@ class AppColors {
 
   // Background colors
   static const Color background = bg;
-  static const Color backgroundSecondary = lumeSurface;
-  static const Color surface = lumeSurface;
+  static const Color backgroundSecondary = surface;
 
   // Text colors
   static const Color textPrimary = text;
@@ -69,7 +68,7 @@ class AppColors {
   static const Color borderFocused = gold;
   static const Color divider = line;
 
-  // Status colors (tuned for legibility on the dark Lumé surface)
+  // Status colors (tuned for legibility on the dark ViHi surface)
   static const Color success = Color(0xFF53C08D);
   static const Color error = Color(0xFFE5575C);
   static const Color warning = Color(0xFFE0A458);

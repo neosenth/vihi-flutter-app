@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../booking/presentation/screens/pro_jobs_screen.dart';
 import '../../../provider_account/presentation/screens/provider_dashboard_screen.dart';
 
@@ -22,32 +22,32 @@ class ProShell extends StatefulWidget {
 class _ProShellState extends State<ProShell> {
   int _index = 0;
 
-  static const List<LumeTabItem> _items = [
-    LumeTabItem(icon: Icons.today_outlined, activeIcon: Icons.today, label: 'Today'),
-    LumeTabItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Jobs'),
-    LumeTabItem(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Studio'),
-    LumeTabItem(
+  static const List<VihiTabItem> _items = [
+    VihiTabItem(icon: Icons.today_outlined, activeIcon: Icons.today, label: 'Today'),
+    VihiTabItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Jobs'),
+    VihiTabItem(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Studio'),
+    VihiTabItem(
       icon: Icons.account_balance_wallet_outlined,
       activeIcon: Icons.account_balance_wallet_rounded,
       label: 'Earnings',
     ),
-    LumeTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+    VihiTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
   ];
 
   static const List<Widget> _pages = [
     ProviderDashboardScreen(),
     ProJobsScreen(),
-    LumePlaceholder(
+    VihiPlaceholder(
       icon: Icons.grid_view_rounded,
       title: 'Studio',
       message: 'Your Takes, portfolio and\nservices & pricing.',
     ),
-    LumePlaceholder(
+    VihiPlaceholder(
       icon: Icons.account_balance_wallet_rounded,
       title: 'Earnings',
       message: 'Balance, withdrawals and your\nweekly earnings.',
     ),
-    LumePlaceholder(
+    VihiPlaceholder(
       icon: Icons.person_rounded,
       title: 'Profile',
       message: 'Public profile, working hours\nand settings.',
@@ -78,7 +78,7 @@ class _ProShellState extends State<ProShell> {
         ),
       ),
       padding: const EdgeInsets.only(top: 22),
-      child: LumeTabBar(
+      child: VihiTabBar(
         items: _items,
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 
-/// Centered Lumé empty / coming-soon state: a gold-tinted icon medallion, a
+/// Centered ViHi empty / coming-soon state: a gold-tinted icon medallion, a
 /// display-serif title and an optional muted message. Used for placeholder
 /// tabs and empty lists.
-class LumePlaceholder extends StatelessWidget {
-  const LumePlaceholder({
+class VihiPlaceholder extends StatelessWidget {
+  const VihiPlaceholder({
     super.key,
     required this.icon,
     required this.title,

@@ -5,8 +5,8 @@ import '../../../core/constants/app_typography.dart';
 
 /// Section heading: a display-serif title with an optional gold "action" link
 /// (text + chevron) on the trailing edge. Mirrors `SectionHead`.
-class LumeSectionHead extends StatelessWidget {
-  const LumeSectionHead({
+class VihiSectionHead extends StatelessWidget {
+  const VihiSectionHead({
     super.key,
     required this.title,
     this.action,

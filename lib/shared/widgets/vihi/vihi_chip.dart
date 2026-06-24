@@ -6,8 +6,8 @@ import '../../../core/constants/app_typography.dart';
 
 /// Pill selector chip. Active = gold fill / on-gold text; inactive = inset
 /// surface fill / muted text with a hairline border. Mirrors `Chip`.
-class LumeChip extends StatelessWidget {
-  const LumeChip({
+class VihiChip extends StatelessWidget {
+  const VihiChip({
     super.key,
     required this.label,
     this.active = false,

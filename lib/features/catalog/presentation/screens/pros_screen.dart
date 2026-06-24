@@ -8,7 +8,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/lume.dart';
+import '../../../../shared/widgets/vihi_primitives.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
 
@@ -107,7 +107,7 @@ class _ProsScreenState extends ConsumerState<ProsScreen> {
                 separatorBuilder: (_, _) => const SizedBox(width: 9),
                 itemBuilder: (context, i) {
                   final (value, label) = _sorts[i];
-                  return LumeChip(
+                  return VihiChip(
                     label: label,
                     active: _sort == value,
                     onTap: () => setState(() => _sort = value),
@@ -120,14 +120,14 @@ class _ProsScreenState extends ConsumerState<ProsScreen> {
               child: async.when(
                 loading: () =>
                     const Center(child: CircularProgressIndicator()),
-                error: (_, _) => const LumePlaceholder(
+                error: (_, _) => const VihiPlaceholder(
                   icon: Icons.error_outline_rounded,
                   title: 'Could not load pros',
                   message: 'Pull back and try again.',
                 ),
                 data: (offers) {
                   if (offers.isEmpty) {
-                    return const LumePlaceholder(
+                    return const VihiPlaceholder(
                       icon: Icons.person_search_rounded,
                       title: 'No pros yet',
                       message: 'No pros offer this service near you right now.',
@@ -183,7 +183,7 @@ class _ProCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
     final name = publicUserName(offer.provider);
-    final price = lumeFmtMinor(offer.package.priceMinor.toInt());
+    final price = vihiFmtMinor(offer.package.priceMinor.toInt());
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -201,7 +201,7 @@ class _ProCard extends StatelessWidget {
               child: SizedBox(
                 width: 92,
                 height: 112,
-                child: LumeImageFill(
+                child: VihiImageFill(
                   gradient: serviceGradient(index),
                   imageUrl: offer.provider.avatarUrl,
                 ),
@@ -227,7 +227,7 @@ class _ProCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      LumeStars(value: offer.avgRating),
+                      VihiStars(value: offer.avgRating),
                       const SizedBox(width: 10),
                       Text(
                         '${offer.totalReviews} reviews',

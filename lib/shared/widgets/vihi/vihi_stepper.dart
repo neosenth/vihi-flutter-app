@@ -4,8 +4,8 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
 
 /// Quantity stepper: circular minus / value / plus. Mirrors `Stepper`.
-class LumeStepper extends StatelessWidget {
-  const LumeStepper({
+class VihiStepper extends StatelessWidget {
+  const VihiStepper({
     super.key,
     required this.value,
     this.onDecrement,

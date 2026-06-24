@@ -69,7 +69,7 @@ Future<void> prepareTestEnv() async {
   }
 }
 
-ThemeData _theme() => AppTheme.lume(kLocale);
+ThemeData _theme() => AppTheme.vihi(kLocale);
 
 const List<LocalizationsDelegate<dynamic>> _delegates = [
   AppLocalizations.delegate,
