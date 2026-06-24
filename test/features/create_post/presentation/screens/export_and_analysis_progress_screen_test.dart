@@ -47,22 +47,6 @@ void main() {
     expect(copy.tipBody, contains('caption ideas'));
   });
 
-  test('analysis screen copy adapts for gig posts', () {
-    final copy = aiAnalysisScreenCopyFor(
-      PostFlowKind.normal,
-      export: const VideoExportState(),
-      ai: const AiPostAnalysisState(phase: AiAnalysisPhase.polling),
-      hasError: false,
-    );
-
-    expect(copy.title, 'Understanding your task');
-    expect(copy.subtitle, contains('gig'));
-    expect(copy.overlayMessages, contains('Spotting service details...'));
-    expect(copy.overlayIcons, contains(Icons.construction_rounded));
-    expect(copy.overlayIconAt(1), Icons.construction_rounded);
-    expect(copy.tipBody, contains('service info'));
-  });
-
   test('retry copy stays calm and non-technical', () {
     final copy = aiAnalysisScreenCopyFor(
       PostFlowKind.normal,

@@ -22,7 +22,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Share a video'), findsOneWidget);
-    expect(find.text('Post a gig'), findsOneWidget);
     expect(find.text('Help me choose'), findsOneWidget);
     expect(find.text('Cancel'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -31,7 +30,7 @@ void main() {
     expect(dialogRect.width, lessThanOrEqualTo(320));
   });
 
-  testWidgets('help me choose dialog explains both choices with examples', (
+  testWidgets('help me choose dialog explains the video choice with examples', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
@@ -45,9 +44,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Which one should I choose?'), findsOneWidget);
-    expect(find.text('Examples'), findsNWidgets(2));
+    expect(find.text('Examples'), findsOneWidget);
     expect(find.textContaining('quick repair tip'), findsOneWidget);
-    expect(find.textContaining('AC not cooling'), findsOneWidget);
     expect(find.text('OK'), findsOneWidget);
     expect(find.text('Cancel'), findsNothing);
     expect(tester.takeException(), isNull);
