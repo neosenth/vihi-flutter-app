@@ -91,12 +91,24 @@ void main() {
     expect(video.needsTextLocalizationRefresh('hi-IN'), isTrue);
   });
 
-  test('feedProtoToDomain drops normal post distance', () {
+  test('feedProtoToDomain carries through positive distance', () {
     final proto = feedv1.FeedItem(
       contentId: 'content-distance',
       heroMediaAssetId: 'video-distance',
       contentType: 'video_post',
       distanceKm: 4.2,
+    );
+
+    final video = feedProtoToDomain(proto);
+
+    expect(video.distanceKm, 4.2);
+  });
+
+  test('feedProtoToDomain leaves zero distance unset', () {
+    final proto = feedv1.FeedItem(
+      contentId: 'content-no-distance',
+      heroMediaAssetId: 'video-no-distance',
+      contentType: 'video_post',
     );
 
     final video = feedProtoToDomain(proto);

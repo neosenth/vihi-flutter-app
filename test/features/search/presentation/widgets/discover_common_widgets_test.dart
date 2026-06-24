@@ -16,23 +16,6 @@ void main() {
     );
   }
 
-  testWidgets('DiscoverSearchVideoTile renders remote badge', (tester) async {
-    await pumpLocalized(
-      tester,
-      DiscoverSearchVideoTile(
-        video: const ContentSearchResult(
-          id: 'content-1',
-          userId: 'user-1',
-          caption: 'Remote plumbing help',
-          creatorUsername: 'sarah_styles',
-        ),
-        onTap: () {},
-      ),
-    );
-
-    expect(find.text('Remote'), findsOneWidget);
-  });
-
   testWidgets('DiscoverSearchVideoTile renders rounded distance badge', (
     tester,
   ) async {
@@ -53,7 +36,7 @@ void main() {
     expect(find.text('2 km away'), findsOneWidget);
   });
 
-  testWidgets('DiscoverSearchVideoTile hides distance for normal posts', (
+  testWidgets('DiscoverSearchVideoTile shows no distance badge without distance', (
     tester,
   ) async {
     await pumpLocalized(
@@ -64,13 +47,12 @@ void main() {
           userId: 'user-3',
           caption: 'Neighborhood clip',
           creatorUsername: 'rita',
-          distanceKm: 2.4,
         ),
         onTap: () {},
       ),
     );
 
-    expect(find.text('2 km away'), findsNothing);
+    expect(find.textContaining('km away'), findsNothing);
   });
 
   testWidgets('DiscoverUserTile does not render a verified badge', (
