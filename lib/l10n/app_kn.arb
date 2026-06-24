@@ -62,17 +62,6 @@
   "following": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
   "profileTitle": "Profile",
   "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-  "gigRadius": "ಗಿಗ್ ತ್ರಿಜ್ಯ",
-  "showOnlyNearbyGigs": "ಹತ್ತಿರದ ಗಿಗ್ ಮಾತ್ರ ತೋರಿಸಿ",
-  "gigRadiusPreferenceSubtitle": "ವೇಗದ ಪ್ರಯಾಣಕ್ಕಾಗಿ ನಿಮ್ಮ ಗಿಗ್ ಹುಡುಕಾಟವನ್ನು ಹತ್ತಿರದ ಸ್ಥಳೀಯ ಪ್ರದೇಶಕ್ಕೆ ಮಿತಿಗೊಳಿಸುತ್ತದೆ.",
-  "gigRadiusValue": "{value} ಕಿಮೀ",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "ಕ್ಯಾಪ್ಷನ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ",
   "showCaptionsWhileWatchingVideos": "ವೀಡಿಯೊಗಳನ್ನು ನೋಡುವಾಗ ಕ್ಯಾಪ್ಷನ್‌ಗಳನ್ನು ತೋರಿಸಿ",
   "captionSize": "ಕ್ಯಾಪ್ಷನ್ ಗಾತ್ರ",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "ನೀವು ಖಚಿತವಾಗಿ ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಬಯಸುವಿರಾ?",
   "feedForYou": "ನಿಮಗಾಗಿ",
   "feedFollowing": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
-  "feedGigs": "ಗಿಗ್",
   "quote": "ಕ್ವೋಟ್",
   "errorGeneric": "ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
   "errorNetwork": "ಸಂಪರ್ಕ ದೋಷ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
@@ -112,12 +100,10 @@
   "gender": "ಲಿಂಗ",
   "bioAbout": "ಬಯೋ / ಬಗ್ಗೆ",
   "phoneNo": "ಫೋನ್ ಸಂಖ್ಯೆ.",
-  "gigHistory": "ಗಿಗ್ ಇತಿಹಾಸ",
   "quoteHistory": "ಕ್ವೋಟ್ ಇತಿಹಾಸ",
   "profilePosts": "ಪೋಸ್ಟ್",
   "profileFollowers": "ಫಾಲೋವರ್ಸ್",
   "profileRatings": "ರೇಟಿಂಗ್",
-  "profileGigs": "ಗಿಗ್",
   "postUploadedSuccess": "ಪೋಸ್ಟ್ ಯಶಸ್ವಿಯಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ!",
   "videoFeedComingSoon": "ವೀಡಿಯೊ Feed ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ",
   "connectBackendToLoadVideos": "ವೀಡಿಯೊಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಬ್ಯಾಕೆಂಡ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ",
@@ -155,7 +141,6 @@
   "searchInbox": "ಇನ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಹುಡುಕಿ...",
   "inboxFilterAll": "ಎಲ್ಲಾ",
   "inboxFilterUnread": "ಓದದವು",
-  "inboxFilterGigs": "ಗಿಗ್",
   "typeAMessage": "message ಟೈಪ್ ಮಾಡಿ...",
   "messages": "Messages",
   "noChatsYet": "ಇನ್ನೂ chats ಇಲ್ಲ",
@@ -170,7 +155,6 @@
   "confirmHiringTitle": "ನೀವು ನೇಮಿಸಿಕೊಳ್ಳಲಿದ್ದೀರಿ",
   "addPost": "ಪೋಸ್ಟ್ ಸೇರಿಸಿ",
   "newPost": "ಹೊಸ ಪೋಸ್ಟ್",
-  "createGigPost": "ಗಿಗ್ ಪೋಸ್ಟ್ ರಚಿಸಿ",
   "selectMedia": "ಮಾಧ್ಯಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "nextStep": "ಮುಂದೆ",
   "alerts": "ಅಲರ್ಟ್‌ಗಳು",
@@ -311,8 +295,6 @@
   "appUpdateNextPatch": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಪ್ಯಾಚ್: {number}",
   "appUpdateAvailableVersionCode": "Available ಆವೃತ್ತಿ code: {code}",
   "appUpdateStalenessDays": "Available {days} ದಿನ(ಗಳು)",
-  "profileTabGigsPosted": "ಗಿಗ್ Posted",
-  "profileTabGigsDone": "ಗಿಗ್ ಮುಗಿದಿದೆ",
   "profileTabSaved": "ಉಳಿಸಿದವು",
   "genderMale": "ಪುರುಷ",
   "genderFemale": "ಮಹಿಳೆ",
@@ -338,16 +320,6 @@
   "send": "ಕಳುಹಿಸಿ",
   "writeAMessageHint": "message ಬರೆಯಿರಿ…",
   "linkCopied": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ",
-  "gigRibbonView": "ನೋಡಿ",
-  "gigDetailsUrgent": "ತುರ್ತು",
-  "gigDetailsGigCompleted": "ಗಿಗ್ ಪೂರ್ಣಗೊಂಡಿದೆ",
-  "gigDetailsCancelGig": "ರದ್ದುಮಾಡಿ ಗಿಗ್",
-  "gigDetailsReject": "ತಿರಸ್ಕರಿಸಿ",
-  "gigDetailsHire": "ನೇಮಿಸಿ",
-  "gigHistoryAll": "ಎಲ್ಲಾ",
-  "gigHistoryThisMonth": "ಈ ತಿಂಗಳು",
-  "gigHistoryCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
-  "gigHistoryEmpty": "ಇನ್ನೂ ಗಿಗ್ ಇಲ್ಲ.",
   "quoteHistoryAll": "ಎಲ್ಲಾ",
   "quoteHistoryHired": "ನೇಮಿಸಲಾಗಿದೆ",
   "quoteHistoryPending": "ಬಾಕಿ",
@@ -356,7 +328,6 @@
   "notificationsPauseAllTitle": "ಎಲ್ಲವನ್ನೂ ವಿರಾಮಗೊಳಿಸಿ",
   "notificationsPauseAllSubtitle": "ಎಲ್ಲ ಅಧಿಸೂಚನೆಗಳನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ವಿರಾಮಗೊಳಿಸಿ",
   "notificationsSystemAlerts": "ಸಿಸ್ಟಮ್ ಎಚ್ಚರಿಕೆಗಳು",
-  "notificationsNewGigPostings": "ಹೊಸ ಗಿಗ್",
   "notificationsQuoteStatusUpdates": "ಕ್ವೋಟ್ ಸ್ಥಿತಿ ನವೀಕರಣಗಳು",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "ನೇರ Messages",
@@ -406,10 +377,6 @@
   "reportProblemImageAttachment": "ಚಿತ್ರ ಅಟ್ಯಾಚ್‌ಮೆಂಟ್",
   "reportProblemUploadButtonSubtitle": "ಗರಿಷ್ಠ 3 ಫೈಲುಗಳು (ಪ್ರತಿ 100MB ವರೆಗೆ)",
   "reportProblemSubmitButton": "ಸಬ್ಮಿಟ್",
-  "gigDetailsAccept": "ಸ್ವೀಕರಿಸಿ",
-  "gigQuoteUnavailable": "ಕ್ವೋಟ್ (Unavailable)",
-  "gigViewQuote": "VIEW ಕ್ವೋಟ್",
-  "gigQuoteAction": "ಕ್ವೋಟ್",
   "selectedDate": "ಆಯ್ಕೆಮಾಡಿದ ದಿನಾಂಕ",
   "myQuotesTitle": "ನನ್ನ ಕ್ವೋಟ್",
   "quotesFilterAll": "ಎಲ್ಲಾ",
@@ -433,11 +400,9 @@
   "quotesStatusHired": "ನೇಮಕಗೊಂಡಿದೆ",
   "quotesStatusUnknown": "ಅಜ್ಞಾತ",
   "quoteDetailsYourAmount": "ನಿಮ್ಮ ಕ್ವೋಟ್ ಮೊತ್ತ",
-  "quoteDetailsGigDescription": "ಗಿಗ್ ವಿವರಣೆ",
   "quoteDetailsSubmittedAt": "{time} ಹಿಂದೆ ಸಲ್ಲಿಸಲಾಗಿದೆ",
   "quoteDetailsRejectedMessage": "ಈ ಕ್ವೋಟ್ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ. ಇತರ ಗಿಗ್ ಅನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಅನ್ವಯಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ.",
   "quoteDetailsChatWithClient": "ಕ್ಲೈಂಟ್ ಜೊತೆಗೆ ಚಾಟ್",
-  "gigDetailTitle": "ಗಿಗ್",
   "quotesSectionTitle": "ಕ್ವೋಟ್",
   "couldNotLoadQuotes": "ಕ್ವೋಟ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
   "quoteAcceptedMessage": "ಕ್ವೋಟ್ ಶಾರ್ಟ್‌ಲಿಸ್ಟ್ ಆಗಿದೆ. ಚಾಟ್‌ನಲ್ಲಿ ವಿವರ ಖಚಿತಪಡಿಸಿ.",
@@ -448,17 +413,6 @@
   "failedToHire": "Fai ನೇಮಿಸಿಕೊಳ್ಳಲು ಕಾರಣವಾಯಿತು",
   "quoterLabel": "ಪ್ರೊ",
   "chatAction": "ಚಾಟ್",
-  "gigNotFound": "ಗಿಗ್ ಕಂಡುಬಂದಿಲ್ಲ",
-  "gigQuoteCount": "{count, plural, =1{1 ಕ್ವೋಟ್} other{{count} ಕ್ವೋಟ್}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "ನೀವು ಪೋಸ್ಟ್ ಇದನ್ನು ಗಿಗ್ ಮಾಡಿದ್ದೀರಿ. ಗಿಗ್ detail ನಿಂದ ಕ್ವೋಟ್ ವೀಕ್ಷಿಸಿ.",
-  "gigQuotedingClosed": "ಇದಕ್ಕಾಗಿ ಕ್ವೋಟಿಂಗ್ ಅನ್ನು ಮುಚ್ಚಲಾಗಿದೆ ಗಿಗ್.",
   "quoteAlreadyPlacedNotice": "ನೀವು ಈಗಾಗಲೇ ಈ ಗಿಗ್‌ಗೆ ಕ್ವೋಟ್ ನೀಡಿದ್ದೀರಿ.",
   "quotesLeftToday": "ಕ್ವೋಟ್ ಇಂದು ಉಳಿದಿದೆ: {count}",
   "@quotesLeftToday": {
@@ -515,7 +469,6 @@
       }
     }
   },
-  "gigLabel": "ಗಿಗ್",
   "quoteCountLabel": "{count, plural, =1{1 ಕ್ವೋಟ್} other{{count} ಕ್ವೋಟ್}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -716,8 +669,6 @@
   "createPostDialogTitle": "ನೀವು ಏನು ಬಯಸುತ್ತೀರಿ\nಪೋಸ್ಟ್?",
   "createPostNormalOptionTitle": "ವೀಡಿಯೊ ಹಂಚಿಕೊಳ್ಳಿ",
   "createPostNormalOptionSubtitle": "ಅಪ್‌ಡೇಟ್, ಕೆಲಸದ ಮಾದರಿ, ಸಲಹೆ ಅಥವಾ ಸಾಮಾನ್ಯ ವೀಡಿಯೊ ಪೋಸ್ಟ್ ಮಾಡಿ.",
-  "createPostGigOptionTitle": "ಗಿಗ್ ಪೋಸ್ಟ್ ಮಾಡಿ",
-  "createPostGigOptionSubtitle": "ನೀವು ಮಾಡಿಸಬೇಕಾದ ಕೆಲಸವನ್ನು ತೋರಿಸಿ, ಹತ್ತಿರದ ಪ್ರೊ ಕ್ವೋಟ್ ಕಳುಹಿಸಬಹುದು.",
   "alertQuoteSubtitleFallback": "ಯಾರೋ ಕ್ವೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteOutcomeAccepted": "ನಿಮ್ಮ ಕ್ವೋಟ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ.",
   "alertQuoteOutcomeRejected": "ನಿಮ್ಮ ಕ್ವೋಟ್ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
@@ -892,15 +843,6 @@
   "inboxWorkflowCompletionRequested": "ಪೂರ್ಣಗೊಳಿಸಲು ವಿನಂತಿಸಲಾಗಿದೆ",
   "inboxWorkflowReviewPending": "ರಿವ್ಯೂ ಬಾಕಿಯಿದೆ",
   "inboxWorkflowCancellationPending": "ರದ್ದುಪಡಿಸುವಿಕೆ ಬಾಕಿಯಿದೆ",
-  "inboxWorkflowGigUpdate": "ಗಿಗ್ ನವೀಕರಣ",
-  "inboxWorkflowActiveGigs": "{count} ಸಕ್ರಿಯ ಗಿಗ್",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appUpdateInstallNow": "ಈಗ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ",
   "appUpdateRequiredFromPlayStore": "Play Store ನಿಂದ ಅಗತ್ಯವಿದೆ",
   "appUpdatePatchForCurrentVersion": "ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಗಾಗಿ ಪ್ಯಾಚ್",
@@ -1237,7 +1179,6 @@
   "useDetectedArea": "ಪತ್ತೆಯಾದ ಪ್ರದೇಶವನ್ನು ಬಳಸಿ",
   "adjustOnMap": "ನಕ್ಷೆಯಲ್ಲಿ ಹೊಂದಿಸಿ",
   "voiceRecordingComingSoon": "ಧ್ವನಿ ರೆಕಾರ್ಡಿಂಗ್ ವೈಶಿಷ್ಟ್ಯ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ!",
-  "gigCurrencyUnavailable": "ಗಿಗ್ ಕರೆನ್ಸಿ ಇನ್ನೂ available ಆಗಿಲ್ಲ.",
   "pleaseAddDescription": "ದಯವಿಟ್ಟು ವಿವರಣೆಯನ್ನು ಸೇರಿಸಿ",
   "updateFailedWithError": "ನವೀಕರಿಸಿ failed: {error}",
   "@updateFailedWithError": {
@@ -1255,9 +1196,7 @@
   "selectLocationBeforePosting": "ದಯವಿಟ್ಟು posting ಮೊದಲು ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "preparedVideoNotFound": "ಸಿದ್ಧಪಡಿಸಿದ ವೀಡಿಯೊ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು again ಪ್ರಯತ್ನಿಸಿ.",
   "changeCover": "ಕವರ್ ಬದಲಾಯಿಸಿ",
-  "gigTitleHint": "ಉದಾ. ಕಿಚನ್ ಸಿಂಕ್ ಪ್ರತಿನಿಧಿair",
   "serviceDescriptionHint": "ಸಮಸ್ಯೆಯನ್ನು ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ",
-  "gigTimelineHint": "ಉದಾ. 2 ದಿನಗಳು ಅಥವಾ 4 ಗಂಟೆಗಳು",
   "cannotRemoveLastClip": "ಕೊನೆಯ ಕ್ಲಿಪ್ ಅನ್ನು ಮರುmove ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "splitPlayheadInsideSegment": "ವಿಭಜಿಸಲು ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗದಲ್ಲಿ Move ಪ್ಲೇಹೆಡ್.",
   "trimWithTimelineHandles": "ಟ್ರಿಮ್ ಮಾಡಲು ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ಬಿಳಿ ಹ್ಯಾಂಡಲ್‌ಗಳನ್ನು ಬಳಸಿ.",
@@ -1274,8 +1213,6 @@
   "videoEditorTrimTitle": "ಟ್ರಿಮ್ ಮಾಡಿ",
   "videoEditorYourDeviceTitle": "ನಿಮ್ಮ ಸಾಧನ",
   "apply": "ಅನ್ವಯಿಸು",
-  "gigOfferReceivedTitle": "ಗಿಗ್ ಆಫರ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
-  "cancelGigReasonHint": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಕಾರಣವನ್ನು ಇಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತವಾಗಿ ವಿವರಿಸಿ...",
   "typeMessageHint": "message ಟೈಪ್ ಮಾಡಿ...",
   "addCaptionHint": "ಶೀರ್ಷಿಕೆಯನ್ನು ಸೇರಿಸಿ...",
   "failedToLoadVideoWithError": "Faiವೀಡಿಯೊವನ್ನು ಲೋಡ್ ಮಾಡಲು ಕಾರಣವಾಯಿತು: {error}",
@@ -1328,7 +1265,6 @@
       }
     }
   },
-  "noGigContextForRating": "ರೇಟಿಂಗ್ ಗಾಗಿ ಯಾವುದೇ ಗಿಗ್ ಸಂದರ್ಭ ಕಂಡುಬಂದಿಲ್ಲ",
   "confirmed": "ದೃಢೀಕರಿಸಲಾಗಿದೆ!",
   "failedToUpdateLikeWithError": "Faiಈ ರೀತಿ ನವೀಕರಿಸಲು ಕಾರಣವಾಯಿತು: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1441,32 +1377,8 @@
       }
     }
   },
-  "editGigPost": "ಗಿಗ್ ಸಂಪಾದಿಸಿ",
   "estimatedDurationLabel": "ಅಂದಾಜು ಅವಧಿ",
   "generatedWithAi": "AI ನೊಂದಿಗೆ ರಚಿಸಲಾಗಿದೆ",
-  "gigCurrencyCodeInvalid": "ಈ ಗಿಗ್ ಗಾಗಿ ಕರೆನ್ಸಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-  "gigEstimatedAmountInvalid": "ಈ ಗಿಗ್ ಗಾಗಿ ಮಾನ್ಯವಾದ ಅಂದಾಜು ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ.",
-  "gigEstimatedDurationMaxLengthError": "ಅಂದಾಜು ಅವಧಿಯು {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "ಗಿಗ್ ಶೀರ್ಷಿಕೆ",
-  "gigTitleMaxLengthError": "ಗಿಗ್ ಶೀರ್ಷಿಕೆಯು {maxLength} ಅಕ್ಷರಗಳು ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು.",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "ಗಿಗ್ ಪ್ರಕಾರ",
-  "gigTypeRequired": "ಗಿಗ್ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "hashtagMaxCountError": "{maxCount} ಹ್ಯಾಶ್‌ಟ್ಯಾಗ್‌ಗಳನ್ನು ಸೇರಿಸಿ.",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1512,7 +1424,6 @@
     }
   },
   "phoneEnterMobileNumber": "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ",
-  "pleaseAddGigTitle": "ದಯವಿಟ್ಟು ಗಿಗ್ ಶೀರ್ಷಿಕೆಯನ್ನು ಸೇರಿಸಿ.",
   "postDurationOverLimit": "ಈ ಪೋಸ್ಟ್ ಅವಧಿಯ ಮಿತಿಗಿಂತ {duration} ಆಗಿದೆ.",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1522,10 +1433,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "ಪೂರ್ಣಗೊಂಡ ಕೆಲಸ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
-  "profileNoGigsDoneTitle": "ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ ಗಿಗ್",
-  "profileNoGigsPostedSubtitle": "ನೀವು ಪೋಸ್ಟ್ ಮಾಡಿದ ಗಿಗ್ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
-  "profileNoGigsPostedTitle": "ಇನ್ನೂ ಯಾವುದೇ ಗಿಗ್ ಪೋಸ್ಟ್ ಆಗಿಲ್ಲ",
   "profileNoSavedVideosSubtitle": "ನೀವು ಉಳಿಸುವ ವೀಡಿಯೊಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
   "profileNoSavedVideosTitle": "ಇನ್ನೂ ಯಾವುದೇ ಉಳಿಸಿದ ವೀಡಿಯೊಗಳಿಲ್ಲ",
   "profileNoVideosSubtitle": "ಈ profile ನಿಂದ ಪೋಸ್ಟ್ ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
@@ -1601,41 +1508,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} ಗಿಗ್ ಪೂರ್ಣಗೊಂಡಿದೆ",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ",
   "confirmContinueMessage": "ನೀವು ಮುಂದುವರಿಸಲು ಬಯಸುವಿರಾ?",
   "notNow": "ಈಗಲ್ಲ",
-  "cancelGigQuestion": "ನೀವು ಈ ಗಿಗ್ ಅನ್ನು ಏಕೆ ರದ್ದುಗೊಳಿಸುತ್ತಿರುವಿರಿ?",
-  "keepGig": "ಗಿಗ್ ಇರಿಸಿಕೊಳ್ಳಿ",
-  "cancelGigOtherReason": "ಇತರ ಕಾರಣ",
-  "cancelGigReasonResolved": "ಸಮಸ್ಯೆಯನ್ನು ಪರಿಹರಿಸಲಾಗಿದೆ / ಗಿಗ್ ಇನ್ನು ಮುಂದೆ ಅಗತ್ಯವಿಲ್ಲ",
-  "cancelGigReasonProviderElsewhere": "ಬೇರೆಡೆ ಸೇವೆ ಒದಗಿಸುವವರು ಕಂಡುಬಂದಿದ್ದಾರೆ",
-  "cancelGigReasonProviderNotResponding": "ಪೂರೈಕೆದಾರರು ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ",
-  "cancelGigReasonProviderLate": "ಪೂರೈಕೆದಾರರು ತಡ / ವಿಳಂಬವಾಗಿದ್ದಾರೆ",
-  "cancelGigReasonPlansChanged": "ಯೋಜನೆಗಳಲ್ಲಿ ಬದಲಾವಣೆ",
-  "cancelGigReasonBudgetIssue": "ಬೆಲೆ ಅಥವಾ ಬಜೆಟ್ ಸಮಸ್ಯೆ",
   "discardRecordingMessage": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ರೆಕಾರ್ಡಿಂಗ್ ಅನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
-  "gigOfferReceivedMessage": "ನೀವು \"{gigTitle}\" ಗಾಗಿ ಗಿಗ್ ಕೊಡುಗೆಯನ್ನು ಸ್ವೀಕರಿಸಿರುವಿರಿ.\nಬಜೆಟ್: {budget}\n\nನೀವು ಈ ಕೊಡುಗೆಯನ್ನು ಸ್ವೀಕರಿಸಲು ಬಯಸುವಿರಾ?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "ಸಂಸ್ಕರಣೆ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ನೀವು ಈಗ ತೊರೆದರೆ, ರಫ್ತು ಸ್ಥಗಿತಗೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಬದಲಾವಣೆಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.",
   "exitEditorDiscardMessage": "ನೀವು ಈಗ ತೊರೆದರೆ, ನಿಮ್ಮ ಎಡಿಟರ್ ಬದಲಾವಣೆಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ.",
   "videoTooLongMessage": "ನಿಮ್ಮ ವೀಡಿಯೊ {seconds} ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಉದ್ದವಾಗಿದೆ. ಮುಂದುವರಿಸಲು ದಯವಿಟ್ಟು ಅದನ್ನು ಟ್ರಿಮ್ ಮಾಡಿ.",
@@ -1691,7 +1567,6 @@
   "chooseFromFiles": "ಫೈಲ್‌ಗಳಿಂದ ಆರಿಸಿ",
   "choosePhotoOrVideo": "ಫೋಟೋ ಅಥವಾ ವೀಡಿಯೊ ಆಯ್ಕೆಮಾಡಿ",
   "messageSendFailed": "Message ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ",
-  "gigContextUnavailable": "ಗಿಗ್ ಸಂದರ್ಭವು ಲಭ್ಯವಿಲ್ಲ",
   "startConversation": "ಸಂವಾದವನ್ನು ಪ್ರಾರಂಭಿಸಿ",
   "unreadMessages": "ಓದದಿರುವ messages",
   "sendingMediaProgress": "{total} ನ {current} ಅನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ",
@@ -1716,8 +1591,6 @@
   "quickChatSimilarWorkBefore": "ನೀವು ಮೊದಲು ಇದೇ ರೀತಿಯ ಕೆಲಸವನ್ನು ಮಾಡಿದ್ದೀರಾ?",
   "sendCurrentLocation": "ಪ್ರಸ್ತುತ ಸ್ಥಳವನ್ನು ಕಳುಹಿಸಿ",
   "scheduleTiming": "ವೇಳಾಪಟ್ಟಿ ಸಮಯ",
-  "gigInProgress": "ಗಿಗ್ ಪ್ರಗತಿಯಲ್ಲಿದೆ",
-  "gigStartPending": "ಗಿಗ್ ಪ್ರಾರಂಭ ಬಾಕಿಯಿದೆ",
   "chatBannerDetailsUnavailable": "ವಿವರಗಳು ಲಭ್ಯವಿಲ್ಲ",
   "view": "ವೀಕ್ಷಿಸಿ",
   "connectionRequestMessage": "ನೀವು ಮತ್ತು ಈ ಬಳಕೆದಾರರು ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸಕ್ರಿಯ ಗಿಗ್ ಮೂಲಕ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
@@ -1754,16 +1627,7 @@
   "aiRetryOverlaySubtitle": "ಇದು ಸಾಮಾನ್ಯವಾಗಿ ಕೆಲವು ಸೆಕೆಂಡುಗಳಲ್ಲಿ ತೆರವುಗೊಳಿಸುತ್ತದೆ.",
   "aiRetryTipTitle": "ಮರುಪ್ರಾರಂಭಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.",
   "aiRetryTipBody": "ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ನಾವು ನಿಮಗಾಗಿ ಮುಂದುವರಿಯುತ್ತೇವೆ.",
-  "aiGigTitle": "ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದು",
-  "aiGigSubtitleExporting": "ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ ಆದ್ದರಿಂದ ನಾವು ಕೆಲಸವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು.",
-  "aiGigSubtitleAnalysing": "ನಾವು ವಿವರಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ ಆದ್ದರಿಂದ ನಿಮ್ಮ ಗಿಗ್ ಅನ್ನು ವಿವರಿಸಲು ಸುಲಭವಾಗಿದೆ.",
-  "aiGigOverlayUnderstanding": "ನಿಮ್ಮ ಕೆಲಸವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದು...",
-  "aiGigOverlaySpottingDetails": "ಸೇವೆಯ ವಿವರಗಳನ್ನು ಗುರುತಿಸುವುದು...",
-  "aiGigOverlayPreparingDraft": "ಸ್ಪಷ್ಟ ಗಿಗ್ ಡ್ರಾಫ್ಟ್ ಅನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...",
-  "aiGigOverlayCheckingContext": "ಉಪಯುಕ್ತ ಸೇವಾ ಸಂದರ್ಭವನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
   "aiAnalysisMayTakeMoments": "ಇದು ಕೆಲವು ಕ್ಷಣಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಬಹುದು.",
-  "aiGigTipTitle": "ಸಲಹೆ: ವಿವರಗಳನ್ನು ತೆರವುಗೊಳಿಸಲು ಸಹಾಯ.",
-  "aiGigTipBody": "ನಾವು ಶೀರ್ಷಿಕೆ, ವಿವರಣೆ ಮತ್ತು ಉಪಯುಕ್ತ ಸೇವಾ ಮಾಹಿತಿಯನ್ನು ಸೂಚಿಸುತ್ತೇವೆ.",
   "aiPostTitle": "ನಿಮ್ಮ ಪೋಸ್ಟ್ ಅನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ",
   "aiPostSubtitleExporting": "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಳಿಗಾಗಿ ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ.",
   "aiPostSubtitleAnalysing": "ಶೀರ್ಷಿಕೆ, ವಿಷಯಗಳು ಮತ್ತು ಆಡಿಯೊ ವಿವರಗಳನ್ನು ಸೂಚಿಸಲು ನಾವು ನಿಮ್ಮ ವೀಡಿಯೊವನ್ನು ಓದುತ್ತಿದ್ದೇವೆ.",
@@ -1787,7 +1651,6 @@
     }
   },
   "aiSuggestionsApplied": "AI ಸಲಹೆಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ. ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ನೀವು ಎಲ್ಲವನ್ನೂ ಸಂಪಾದಿಸಬಹುದು.",
-  "aiPreparingGigPostSuggestions": "AI ಈ ವಿನಂತಿಗಾಗಿ ಸಲಹೆಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ.",
   "aiPreparingPostSuggestions": "AI ಈ ಪೋಸ್ಟ್ ಗಾಗಿ ಸಲಹೆಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ.",
   "aiAnalysed": "AI ವಿಶ್ಲೇಷಿಸಲಾಗಿದೆ",
   "estimatedAmountLabel": "ಅಂದಾಜು ಮೊತ್ತ",
@@ -1938,7 +1801,6 @@
   "quotesPlaced": "ಕ್ವೋಟ್ ಇರಿಸಲಾಗಿದೆ",
   "noReceivedQuotesYet": "ಇನ್ನೂ ಕ್ವೋಟ್ ಅನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ",
   "quotesFromProfessionalsMessage": "ವೃತ್ತಿಪರರು ಬಂದಾಗ ಕ್ವೋಟ್ ಇಲ್ಲಿ ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತದೆ.",
-  "unableToLoadGig": "ಗಿಗ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ",
   "sortByNewest": "ವಿಂಗಡಿಸಿ: ಹೊಸದು",
   "noActiveQuotesYet": "ಇನ್ನೂ ಯಾವುದೇ ಸಕ್ರಿಯ ಕ್ವೋಟ್ ಇಲ್ಲ",
   "couldNotOpenEditor": "ಸಂಪಾದಕವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ವೀಡಿಯೊ ಆಯ್ಕೆಮಾಡಿ.",
@@ -2122,7 +1984,6 @@
     }
   },
   "workflowActionLeaveReview": "ರಿವ್ಯೂ ಬರೆಯಿರಿ",
-  "workflowActionViewGig": "ಗಿಗ್ ನೋಡಿ",
   "workflowActionDeclineQuote": "ಕ್ವೋಟ್ ನಿರಾಕರಿಸಿ",
   "workflowActionContinue": "ಮುಂದುವರಿಸಿ",
   "workflowHeadlineQuoteAccepted": "ಕ್ವೋಟ್ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
@@ -2441,7 +2302,6 @@
   "escrowChipPaidOut": "ಪಾವತಿಸಲಾಗಿದೆ",
   "escrowChipRefunded": "ಮರುಪಾವತಿಸಲಾಗಿದೆ",
   "escrowChipFailed": "ಪಾವತಿ ವಿಫಲವಾಗಿದೆ",
-  "untitledGig": "ಶೀರ್ಷಿಕೆ ಇಲ್ಲದ ಗಿಗ್",
   "noDescriptionProvided": "ಯಾವುದೇ ವಿವರಣೆ ನೀಡಿಲ್ಲ.",
   "unableToLoadQuote": "ಕ್ವೋಟ್ ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ",
   "quotesReceivedCount": "{count, plural, =1{1 ಕ್ವೋಟ್ ಬಂದಿದೆ} other{{count} ಕ್ವೋಟ್ ಬಂದಿವೆ}}",
@@ -2525,7 +2385,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "ವರದಿ ಕಳುಹಿಸಲಾಗಿದೆ. ಸಪೋರ್ಟ್ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
-  "gigPostBlockedUnpaid": "ನಿಮ್ಮ ಒಂದು ಗಿಗ್‌ನಲ್ಲಿ ಪಾವತಿ ಸಿಕ್ಕಿಲ್ಲ ಎಂಬ ವರದಿ ಇದೆ. ಹೊಸ ಗಿಗ್ ಪೋಸ್ಟ್ ಮಾಡುವ ಮೊದಲು ಅದನ್ನು ಪರಿಹರಿಸಿ.",
   "workflowActionProposePrice": "ಹೊಸ ಬೆಲೆ ಪ್ರಸ್ತಾಪಿಸಿ",
   "workflowActionAcceptPrice": "ಹೊಸ ಬೆಲೆ ಒಪ್ಪಿಕೊಳ್ಳಿ",
   "workflowActionDeclinePrice": "ಈಗಿನ ಬೆಲೆ ಇಟ್ಟುಕೊಳ್ಳಿ",

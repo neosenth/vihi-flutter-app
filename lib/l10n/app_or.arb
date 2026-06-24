@@ -62,17 +62,6 @@
   "following": "ଫଲୋ କରୁଛନ୍ତି",
   "profileTitle": "Profile",
   "settings": "ସେଟିଂସ୍",
-  "gigRadius": "ଗିଗ୍ ରେଡିଓ",
-  "showOnlyNearbyGigs": "କେବଳ ନିକଟସ୍ଥ ଗିଗ୍ ଦେଖାନ୍ତୁ |",
-  "gigRadiusPreferenceSubtitle": "ଶୀଘ୍ର ଯାତ୍ରା ପାଇଁ ଆପଣଙ୍କ ଗିଗ୍ ଖୋଜକୁ ନିକଟ ସ୍ଥାନୀୟ ଅଞ୍ଚଳରେ ସୀମିତ କରେ।",
-  "gigRadiusValue": "{value} କି.ମି.",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "କ୍ୟାପ୍ସନ୍ ଚାଲୁ କରନ୍ତୁ",
   "showCaptionsWhileWatchingVideos": "ଭିଡିଓ ଦେଖୁଥିବାବେଳେ କ୍ୟାପ୍ସନ୍ ଦେଖାନ୍ତୁ",
   "captionSize": "କ୍ୟାପ୍ସନ୍ ଆକାର",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "ଆପଣ ନିଶ୍ଚିତ ଭାବେ ଲଗ୍ଆଉଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
   "feedForYou": "ଆପଣଙ୍କ ପାଇଁ",
   "feedFollowing": "ଫଲୋ କରୁଛନ୍ତି",
-  "feedGigs": "ଗିଗ୍",
   "quote": "କ୍ୱୋଟ୍",
   "errorGeneric": "କିଛି ଭୁଲ୍ ହୋଇଗଲା | ଦୟାକରି again ଚେଷ୍ଟା କରନ୍ତୁ |",
   "errorNetwork": "କନେକ୍ସନ୍ ତ୍ରୁଟି। ଦୟାକରି ଆପଣଙ୍କ ଇଣ୍ଟରନେଟ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
@@ -112,12 +100,10 @@
   "gender": "ଲିଙ୍ଗ",
   "bioAbout": "ବାୟୋ / ବିଷୟରେ",
   "phoneNo": "ଫୋନ୍ ନମ୍ବର",
-  "gigHistory": "ଗିଗ୍ ଇତିହାସ",
   "quoteHistory": "କ୍ୱୋଟ୍ ଇତିହାସ",
   "profilePosts": "ପୋଷ୍ଟ",
   "profileFollowers": "ଫଲୋଅର୍",
   "profileRatings": "ରେଟିଂ",
-  "profileGigs": "ଗିଗ୍",
   "postUploadedSuccess": "ପୋଷ୍ଟ ସଫଳତାର ସହିତ ଅପଲୋଡ୍ ହେଲା!",
   "videoFeedComingSoon": "ଭିଡିଓ Feed ଶୀଘ୍ର ଆସୁଛି |",
   "connectBackendToLoadVideos": "ଭିଡିଓ ଲୋଡ୍ କରିବାକୁ ବ୍ୟାକେଣ୍ଡ ସହିତ ଯୋଡ଼ନ୍ତୁ",
@@ -155,7 +141,6 @@
   "searchInbox": "ଇନବକ୍ସ ଖୋଜନ୍ତୁ...",
   "inboxFilterAll": "ସବୁ",
   "inboxFilterUnread": "ଅପଢ଼ା",
-  "inboxFilterGigs": "ଗିଗ୍",
   "inboxWorkflowQuoteAccepted": "କ୍ୱୋଟ୍ ଗ୍ରହଣ କରାଯାଇଛି |",
   "inboxWorkflowHired": "ନିଯୁକ୍ତ",
   "inboxWorkflowStartRequested": "ଆରମ୍ଭ ଅନୁରୋଧ",
@@ -163,15 +148,6 @@
   "inboxWorkflowCompletionRequested": "ସମାପ୍ତି ଅନୁରୋଧ",
   "inboxWorkflowReviewPending": "ରିଭ୍ୟୁ ବିଚାରାଧୀନ ଅଛି |",
   "inboxWorkflowCancellationPending": "ବାତିଲ୍ ବାକି",
-  "inboxWorkflowGigUpdate": "ଗିଗ୍ ଅଦ୍ୟତନ |",
-  "inboxWorkflowActiveGigs": "{count} ସକ୍ରିୟ ଗିଗ୍",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "typeAMessage": "message ଟାଇପ୍ କରନ୍ତୁ...",
   "messages": "Messages",
   "noChatsYet": "ଏପର୍ଯ୍ୟନ୍ତ ଚାଟ୍ ନାହିଁ |",
@@ -186,7 +162,6 @@
   "confirmHiringTitle": "ଆପଣ ନିଯୁକ୍ତ କରିବାକୁ ଯାଉଛନ୍ତି",
   "addPost": "ପୋଷ୍ଟ ଯୋଡନ୍ତୁ |",
   "newPost": "ନୂତନ ପୋଷ୍ଟ",
-  "createGigPost": "ଗିଗ୍ ପୋଷ୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ |",
   "selectMedia": "ମିଡିଆ ବାଛନ୍ତୁ",
   "nextStep": "ପରବର୍ତ୍ତୀ",
   "alerts": "ଆଲର୍ଟ",
@@ -308,8 +283,6 @@
   "block": "ବ୍ଲକ୍",
   "shareProfile": "profile ଅଂଶୀଦାର କରନ୍ତୁ |",
   "profileTabVideos": "ଭିଡିଓ",
-  "profileTabGigsPosted": "ଗିଗ୍ Posted |",
-  "profileTabGigsDone": "ଗିଗ୍ ସମାପ୍ତ",
   "profileTabSaved": "ସେଭ୍ ହୋଇଛି",
   "genderMale": "ପୁରୁଷ",
   "genderFemale": "ମହିଳା",
@@ -442,16 +415,6 @@
   "send": "ପଠାନ୍ତୁ",
   "writeAMessageHint": "ଏକ message ଲେଖନ୍ତୁ…",
   "linkCopied": "ଲିଙ୍କ୍ କ୍ଲିପବୋର୍ଡକୁ କପି ହେଲା",
-  "gigRibbonView": "ଦେଖନ୍ତୁ",
-  "gigDetailsUrgent": "ତୁରନ୍ତ",
-  "gigDetailsGigCompleted": "ଗିଗ୍ ସମାପ୍ତ ହୋଇଛି |",
-  "gigDetailsCancelGig": "ଗିଗ୍ ବାତିଲ୍ କରନ୍ତୁ |",
-  "gigDetailsReject": "ଅସ୍ୱୀକାର",
-  "gigDetailsHire": "ନିଯୁକ୍ତ",
-  "gigHistoryAll": "ସବୁ",
-  "gigHistoryThisMonth": "ଏହି ମାସ",
-  "gigHistoryCompleted": "ସମାପ୍ତ",
-  "gigHistoryEmpty": "ଏପର୍ଯ୍ୟନ୍ତ ଗିଗ୍ ନାହିଁ |",
   "quoteHistoryAll": "ସବୁ",
   "quoteHistoryHired": "ନିଯୁକ୍ତ",
   "quoteHistoryPending": "ବାକି",
@@ -462,7 +425,6 @@
   "notificationsPushOnlyInfo": "ଏହି ସେଟିଂସମୂହ କେବଳ ପୁସ୍ ବିଜ୍ଞପ୍ତିକୁ ପ୍ରଭାବିତ କରେ | ଇନ୍-ଆପ୍ ଆଲର୍ଟ ଏବଂ ଚାଟ୍ ବ୍ୟାନରଗୁଡ଼ିକ ଏପର୍ଯ୍ୟନ୍ତ ଦେଖାଯିବ |",
   "notificationsSystemAlerts": "ସିଷ୍ଟମ୍ ଆଲର୍ଟ",
   "notificationsSocialSection": "ସୋସିଆଲ୍",
-  "notificationsNewGigPostings": "ନୂତନ ଗିଗ୍",
   "notificationsQuoteStatusUpdates": "କ୍ୱୋଟ୍ ସ୍ଥିତି ଅଦ୍ୟତନଗୁଡିକ |",
   "notificationsLikes": "ଲାଇକ୍",
   "notificationsFollows": "ଫଲୋ",
@@ -518,10 +480,6 @@
   "reportProblemUploadButtonSubtitle": "ଅଧିକତମ 3 ଫାଇଲ୍ (ପ୍ରତିଟି ସର୍ବାଧିକ 100MB)",
   "reportProblemSubmitButton": "ଦାଖଲ",
   "customerReviews": "ଗ୍ରାହକ ରିଭ୍ୟୁ",
-  "gigDetailsAccept": "ଗ୍ରହଣ",
-  "gigQuoteUnavailable": "କ୍ୱୋଟ୍ (Unavai ଯୋଗ୍ୟ)",
-  "gigViewQuote": "VIEW କ୍ୱୋଟ୍",
-  "gigQuoteAction": "କ୍ୱୋଟ୍",
   "selectedDate": "ବାଛାଯାଇଥିବା ତାରିଖ",
   "myQuotesTitle": "ମୋର କ୍ୱୋଟ୍",
   "quotesFilterAll": "ସବୁ",
@@ -545,7 +503,6 @@
   "quotesStatusHired": "ନିଯୁକ୍ତ",
   "quotesStatusUnknown": "ଅଜଣା",
   "quoteDetailsYourAmount": "ଆପଣଙ୍କ କ୍ୱୋଟ୍ ରାଶି",
-  "quoteDetailsGigDescription": "ଗିଗ୍ ବିବରଣୀ",
   "quoteDetailsSubmittedAt": "{time}ରେ ଦାଖଲ",
   "@quoteDetailsSubmittedAt": {
     "placeholders": {
@@ -556,7 +513,6 @@
   },
   "quoteDetailsRejectedMessage": "ଏହି କ୍ୱୋଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ ହୋଇଛି | ଅନ୍ୟ ଗିଗ୍ ଏକ୍ସପ୍ଲୋର୍ କରନ୍ତୁ ଏବଂ ପ୍ରୟୋଗ ଜାରି ରଖନ୍ତୁ |",
   "quoteDetailsChatWithClient": "ଚାଟ୍ କ୍ଲାଏଣ୍ଟ ସହିତ |",
-  "gigDetailTitle": "ଗିଗ୍",
   "quotesSectionTitle": "କ୍ୱୋଟ୍",
   "couldNotLoadQuotes": "କ୍ୱୋଟ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ |",
   "quoteAcceptedMessage": "କ୍ୱୋଟ୍ ସର୍ଟଲିଷ୍ଟ ହେଲା। ଚାଟ୍‌ରେ ବିବରଣୀ ନିଶ୍ଚିତ କରନ୍ତୁ।",
@@ -567,17 +523,6 @@
   "failedToHire": "ନିଯୁକ୍ତି ପାଇଁ Failed",
   "quoterLabel": "ପ୍ରୋ",
   "chatAction": "ଚାଟ୍",
-  "gigNotFound": "ଗିଗ୍ ମିଳିଲା ନାହିଁ |",
-  "gigQuoteCount": "{count, plural, =1{1 କ୍ୱୋଟ୍} other{{count} କ୍ୱୋଟ୍}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "ଆପଣ ପୋଷ୍ଟ ଏହାକୁ ଗିଗ୍ ଦେଇଛନ୍ତି | ଗିଗ୍ detail ରୁ କ୍ୱୋଟ୍ ଦେଖନ୍ତୁ |",
-  "gigQuotedingClosed": "କ୍ୱୋଟ୍ ଏହି ଗିଗ୍ ପାଇଁ ବନ୍ଦ |",
   "quoteAlreadyPlacedNotice": "ଆପଣ ପୂର୍ବରୁ ଏହି ଗିଗ୍‌ରେ ଏକ କ୍ୱୋଟ୍ ଦେଇଛନ୍ତି।",
   "quotesLeftToday": "କ୍ୱୋଟ୍ ଆଜି ଛାଡିଛି: {count}",
   "@quotesLeftToday": {
@@ -634,7 +579,6 @@
       }
     }
   },
-  "gigLabel": "ଗିଗ୍",
   "quoteCountLabel": "{count, plural, =1{1 କ୍ୱୋଟ୍} other{{count} କ୍ୱୋଟ୍}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -921,8 +865,6 @@
   "createPostDialogTitle": "ଆପଣ କଣ ଚାହୁଁଛନ୍ତି\nପୋଷ୍ଟ?",
   "createPostNormalOptionTitle": "ଭିଡିଓ ସେୟାର କରନ୍ତୁ",
   "createPostNormalOptionSubtitle": "ଅପଡେଟ୍, କାମର ନମୁନା, ଟିପ୍ କିମ୍ବା ସାଧାରଣ ଭିଡିଓ ପୋଷ୍ଟ କରନ୍ତୁ।",
-  "createPostGigOptionTitle": "ଗିଗ୍ ପୋଷ୍ଟ କରନ୍ତୁ",
-  "createPostGigOptionSubtitle": "ଆପଣଙ୍କୁ ଯେଉଁ କାମ କରାଇବାକୁ ହେବ ଦେଖାନ୍ତୁ, ଯାହାଦ୍ୱାରା ନିକଟର ପ୍ରୋ କ୍ୱୋଟ୍ ପଠାଇପାରିବେ।",
   "alertGenericLikedYourVideo": "ଆପଣଙ୍କ ଭିଡିଓକୁ ଲାଇକ୍ କରାଗଲା",
   "alertGenericStartedFollowingYou": "ଆପଣଙ୍କ ପାଖରେ ନୂତନ ଫଲୋଅର୍ ଅଛନ୍ତି",
   "alertGenericCommented": "ନୂତନ ମନ୍ତବ୍ୟ:",
@@ -1279,7 +1221,6 @@
   "useDetectedArea": "ଚିହ୍ନଟ କ୍ଷେତ୍ର ବ୍ୟବହାର କରନ୍ତୁ |",
   "adjustOnMap": "ମାନଚିତ୍ରରେ ଆଡଜଷ୍ଟ କରନ୍ତୁ |",
   "voiceRecordingComingSoon": "ଭଏସ୍ ରେକର୍ଡିଂ ବ feature ଶିଷ୍ଟ୍ୟ ଶୀଘ୍ର ଆସିବ!",
-  "gigCurrencyUnavailable": "ଗିଗ୍ ମୁଦ୍ରା ଏପର୍ଯ୍ୟନ୍ତ avai ଯୋଗ୍ୟ ନୁହେଁ |",
   "pleaseAddDescription": "ଦୟାକରି ଏକ ବର୍ଣ୍ଣନା ଯୋଡନ୍ତୁ |",
   "updateFailedWithError": "Failed ଅଦ୍ୟତନ କରନ୍ତୁ: {error}",
   "@updateFailedWithError": {
@@ -1297,9 +1238,7 @@
   "selectLocationBeforePosting": "ଦୟାକରି posting ପୂର୍ବରୁ ଏକ ସ୍ଥାନ ବାଛନ୍ତୁ |",
   "preparedVideoNotFound": "ପ୍ରସ୍ତୁତ ଭିଡିଓ ମିଳିଲା ନାହିଁ | ଦୟାକରି again ଚେଷ୍ଟା କରନ୍ତୁ |",
   "changeCover": "କଭର ପରିବର୍ତ୍ତନ କରନ୍ତୁ |",
-  "gigTitleHint": "ଯଥା। ରୋଷେଇ ଘରର ସିଙ୍କ repair |",
   "serviceDescriptionHint": "ସମସ୍ୟାକୁ ସଂକ୍ଷେପରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ",
-  "gigTimelineHint": "ଯଥା। 2 ଦିନ କିମ୍ବା 4 ଘଣ୍ଟା |",
   "cannotRemoveLastClip": "ଶେଷ କ୍ଲିପ୍ ପୁନ__ କରିପାରିବ ନାହିଁ |",
   "splitPlayheadInsideSegment": "Mov ବିଭାଜନ ପାଇଁ ମନୋନୀତ ବିଭାଗ ଭିତରେ ପ୍ଲେହେଡ୍ |",
   "trimWithTimelineHandles": "ଛେଦନ କରିବାକୁ ଟାଇମଲାଇନରେ ଧଳା ହ୍ୟାଣ୍ଡେଲଗୁଡିକ ବ୍ୟବହାର କରନ୍ତୁ |",
@@ -1316,8 +1255,6 @@
   "videoEditorTrimTitle": "ଟ୍ରିମ୍",
   "videoEditorYourDeviceTitle": "ଆପଣଙ୍କର ଡିଭାଇସ୍",
   "apply": "ପ୍ରୟୋଗ କରନ୍ତୁ |",
-  "gigOfferReceivedTitle": "ଗିଗ୍ ଅଫର୍ ପ୍ରାପ୍ତ ହେଲା |",
-  "cancelGigReasonHint": "ଦୟାକରି ଏଠାରେ ତୁମର କାରଣକୁ ସଂକ୍ଷେପରେ ବର୍ଣ୍ଣନା କର...",
   "typeMessageHint": "message ଟାଇପ୍ କରନ୍ତୁ...",
   "addCaptionHint": "ଏକ କ୍ୟାପସନ୍ ଯୋଡନ୍ତୁ...",
   "failedToLoadVideoWithError": "ଭିଡିଓ ଲୋଡ୍ କରିବାକୁ Fai: {error}",
@@ -1370,7 +1307,6 @@
       }
     }
   },
-  "noGigContextForRating": "ରେଟିଂ ପାଇଁ କୌଣସି ଗିଗ୍ context ମିଳିଲା ନାହିଁ",
   "confirmed": "ନିଶ୍ଚିତ!",
   "failedToUpdateLikeWithError": "ଯେପରି ଅପଡେଟ୍ କରିବାକୁ Fai: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1462,32 +1398,8 @@
       }
     }
   },
-  "editGigPost": "ଗିଗ୍ ସମ୍ପାଦନ କରନ୍ତୁ",
   "estimatedDurationLabel": "ଆନୁମାନିକ ଅବଧି",
   "generatedWithAi": "AI ସହିତ ସୃଷ୍ଟି |",
-  "gigCurrencyCodeInvalid": "ଏହି ଗିଗ୍ ପାଇଁ ଏକ ମୁଦ୍ରା ବାଛନ୍ତୁ |",
-  "gigEstimatedAmountInvalid": "ଏହି ଗିଗ୍ ପାଇଁ ଏକ ବ valid ଧ ଆନୁମାନିକ ପରିମାଣ ପ୍ରବେଶ କରନ୍ତୁ |",
-  "gigEstimatedDurationMaxLengthError": "ଆନୁମାନିକ ଅବଧି {maxLength} ଅକ୍ଷର କିମ୍ବା ତା’ଠାରୁ କମ୍ ହେବା ଜରୁରୀ |",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "ଗିଗ୍ ଟାଇଟଲ୍ |",
-  "gigTitleMaxLengthError": "ଗିଗ୍ ଆଖ୍ୟା ନିଶ୍ଚିତ ଭାବରେ {maxLength} ବର୍ଣ୍ଣ କିମ୍ବା କମ୍ ହେବା ଉଚିତ |",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "ଗିଗ୍ ପ୍ରକାର |",
-  "gigTypeRequired": "ଏକ ଗିଗ୍ ପ୍ରକାର ବାଛନ୍ତୁ |",
   "hashtagMaxCountError": "{maxCount} ହ୍ୟାସଟ୍ୟାଗ୍ ପର୍ଯ୍ୟନ୍ତ ଯୋଡନ୍ତୁ |",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1533,7 +1445,6 @@
     }
   },
   "phoneEnterMobileNumber": "ଆପଣଙ୍କର ମୋବାଇଲ୍ ନମ୍ବର ପ୍ରବେଶ କରନ୍ତୁ |",
-  "pleaseAddGigTitle": "ଦୟାକରି ଏକ ଗିଗ୍ ଆଖ୍ୟା ଯୋଡନ୍ତୁ |",
   "postDurationOverLimit": "ଏହି ପୋଷ୍ଟ ଅବଧି ସୀମା ଉପରେ {duration} ଅଟେ |",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1543,10 +1454,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "ସମାପ୍ତ କାମ ଏଠାରେ ଦେଖାଯିବ।",
-  "profileNoGigsDoneTitle": "ଏପର୍ଯ୍ୟନ୍ତ କ completed ଣସି ସମାପ୍ତ ଗିଗ୍ ନାହିଁ |",
-  "profileNoGigsPostedSubtitle": "ଆପଣ ପୋଷ୍ଟ କରିଥିବା ଗିଗ୍ ଏଠାରେ ଦେଖାଯିବ।",
-  "profileNoGigsPostedTitle": "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗିଗ୍ ପୋଷ୍ଟ ନାହିଁ",
   "profileNoSavedVideosSubtitle": "ଆପଣ ସେଭ୍ କରିଥିବା ଭିଡିଓଗୁଡିକ ଏଠାରେ ଦେଖାଯିବ |",
   "profileNoSavedVideosTitle": "ଏପର୍ଯ୍ୟନ୍ତ କ saved ଣସି ସ saved ୍ଚୟ ଭିଡିଓ ନାହିଁ |",
   "profileNoVideosSubtitle": "ଏହି profile ର ପୋଷ୍ଟ ଏଠାରେ ଦେଖାଯିବ।",
@@ -1622,41 +1529,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} ଗିଗ୍ ସମାପ୍ତ ହୋଇଛି |",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "ଅପଲୋଡ୍ ବିଫଳ ହେଲା |",
   "confirmContinueMessage": "ଆପଣ ଜାରି ରଖିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
   "notNow": "ବର୍ତ୍ତମାନ ନୁହେଁ |",
-  "cancelGigQuestion": "ଆପଣ କାହିଁକି ଏହି ଗିଗ୍ ବାତିଲ୍ କରୁଛନ୍ତି?",
-  "keepGig": "ଗିଗ୍ ରଖନ୍ତୁ |",
-  "cancelGigOtherReason": "ଅନ୍ୟ କାରଣ |",
-  "cancelGigReasonResolved": "ସମସ୍ୟା ସମାଧାନ ହୋଇଛି / ଗିଗ୍ ଆଉ ଆବଶ୍ୟକ ନାହିଁ |",
-  "cancelGigReasonProviderElsewhere": "ଅନ୍ୟତ୍ର ଏକ ସେବା ପ୍ରଦାନକାରୀ ପାଇଲେ |",
-  "cancelGigReasonProviderNotResponding": "ପ୍ରଦାନକାରୀ ପ୍ରତିକ୍ରିୟା କରୁନାହାଁନ୍ତି |",
-  "cancelGigReasonProviderLate": "ପ୍ରଦାନକାରୀ ବିଳମ୍ବ / ବିଳମ୍ବ ହୋଇଛି |",
-  "cancelGigReasonPlansChanged": "ଯୋଜନାରେ ପରିବର୍ତ୍ତନ |",
-  "cancelGigReasonBudgetIssue": "ମୂଲ୍ୟ କିମ୍ବା ବଜେଟ୍ ସମସ୍ୟା |",
   "discardRecordingMessage": "ତୁମର ସାମ୍ପ୍ରତିକ ରେକର୍ଡିଂ ବିଲୋପ ହେବ ଏବଂ ପଠାଯିବ ନାହିଁ |",
-  "gigOfferReceivedMessage": "ଆପଣ \"{gigTitle}\" ପାଇଁ ଏକ ଗିଗ୍ ଅଫର୍ ପାଇଛନ୍ତି |\nବଜେଟ୍: {budget} |\n\nଆପଣ ଏହି ଅଫରକୁ ଗ୍ରହଣ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "ପ୍ରକ୍ରିୟାକରଣ ଚାଲିଛି | ଯଦି ଆପଣ ବର୍ତ୍ତମାନ ଛାଡନ୍ତି, ରପ୍ତାନି ବନ୍ଦ ହୋଇଯିବ ଏବଂ ପରିବର୍ତ୍ତନଗୁଡିକ ପରିତ୍ୟାଗ କରାଯିବ |",
   "exitEditorDiscardMessage": "ଯଦି ଆପଣ ବର୍ତ୍ତମାନ ଛାଡନ୍ତି, ଆପଣଙ୍କର ସମ୍ପାଦକ ପରିବର୍ତ୍ତନଗୁଡିକ ପରିତ୍ୟାଗ କରାଯିବ |",
   "videoTooLongMessage": "ଆପଣଙ୍କର ଭିଡିଓ {seconds} ସେକେଣ୍ଡଠାରୁ ଲମ୍ବା ଅଟେ | ଜାରି ରଖିବାକୁ ଦୟାକରି ଏହାକୁ ଛେଦନ କରନ୍ତୁ |",
@@ -1691,7 +1567,6 @@
   "chooseFromFiles": "ଫାଇଲଗୁଡିକରୁ ବାଛନ୍ତୁ |",
   "choosePhotoOrVideo": "ଫଟୋ କିମ୍ବା ଭିଡିଓ ବାଛନ୍ତୁ |",
   "messageSendFailed": "Message ପଠାଇବାରେ ବିଫଳ ହେଲା |",
-  "gigContextUnavailable": "ଗିଗ୍ ପ୍ରସଙ୍ଗ ଉପଲବ୍ଧ ନାହିଁ |",
   "startConversation": "ଏକ ବାର୍ତ୍ତାଳାପ ଆରମ୍ଭ କରନ୍ତୁ |",
   "unreadMessages": "ପ read ାଯାଇଥିବା messages |",
   "sendingMediaProgress": "{total} ର {current} ପଠାଇବା |",
@@ -1716,8 +1591,6 @@
   "quickChatSimilarWorkBefore": "ଆପଣ ପୂର୍ବରୁ ସମାନ କାର୍ଯ୍ୟ କରିଛନ୍ତି କି?",
   "sendCurrentLocation": "ସାମ୍ପ୍ରତିକ ଅବସ୍ଥାନ ପଠାନ୍ତୁ |",
   "scheduleTiming": "ସମୟ ନିର୍ଘଣ୍ଟ କରନ୍ତୁ |",
-  "gigInProgress": "ଗିଗ୍ ଚାଲିଛି |",
-  "gigStartPending": "ଗିଗ୍ ବିଚାରାଧୀନ ଅଛି |",
   "chatBannerDetailsUnavailable": "ବିବରଣୀ ଉପଲବ୍ଧ ନାହିଁ |",
   "view": "ଦର୍ଶନ କରନ୍ତୁ |",
   "connectionRequestMessage": "ଆପଣ ଏବଂ ଏହି ଉପଭୋକ୍ତା ପ୍ଲାଟଫର୍ମରେ କ active ଣସି ସକ୍ରିୟ ଗିଗ୍ ମାଧ୍ୟମରେ ସଂଯୁକ୍ତ ନୁହଁନ୍ତି |",
@@ -1754,16 +1627,7 @@
   "aiRetryOverlaySubtitle": "ଏହା ସାଧାରଣତ a କିଛି ସେକେଣ୍ଡରେ ସଫା ହୁଏ |",
   "aiRetryTipTitle": "ପୁନ art ଆରମ୍ଭ କରିବାର ଆବଶ୍ୟକତା ନାହିଁ |",
   "aiRetryTipBody": "ଆପ୍ ଖୋଲା ରଖନ୍ତୁ ଏବଂ ଆମେ ଆପଣଙ୍କ ପାଇଁ ଜାରି ରଖିବୁ |",
-  "aiGigTitle": "ତୁମର କାର୍ଯ୍ୟ ବୁିବା |",
-  "aiGigSubtitleExporting": "ଆମେ ତୁମର ଭିଡିଓ ପ୍ରସ୍ତୁତ କରୁଛୁ ତେଣୁ ଆମେ କାର୍ଯ୍ୟକୁ ସ୍ପଷ୍ଟ ଭାବରେ ବୁ can ିପାରିବା |",
-  "aiGigSubtitleAnalysing": "ଆମେ ସବିଶେଷ ତଥ୍ୟ ଦେଖୁଛୁ ତେଣୁ ଆପଣଙ୍କର ଗିଗ୍ ବର୍ଣ୍ଣନା କରିବା ସହଜ ଅଟେ |",
-  "aiGigOverlayUnderstanding": "ତୁମର କାର୍ଯ୍ୟ ବୁ standing ିବା...",
-  "aiGigOverlaySpottingDetails": "ସ୍ପୋଟିଂ ସେବା ବିବରଣୀ...",
-  "aiGigOverlayPreparingDraft": "ଏକ ସ୍ୱଚ୍ଛ ଗିଗ୍ ଡ୍ରାଫ୍ଟ ପ୍ରସ୍ତୁତ କରୁଛି...",
-  "aiGigOverlayCheckingContext": "ଉପଯୋଗୀ ସେବା ପ୍ରସଙ୍ଗ ଯାଞ୍ଚ କରୁଛି...",
   "aiAnalysisMayTakeMoments": "ଏହା କିଛି ମୁହୂର୍ତ୍ତ ନେଇପାରେ |",
-  "aiGigTipTitle": "ଟିପ୍ପଣୀ: ସବିଶେଷ ବିବରଣୀ ସଫା କରନ୍ତୁ |",
-  "aiGigTipBody": "ଆମେ ଏକ ଆଖ୍ୟା, ବର୍ଣ୍ଣନା, ଏବଂ ଉପଯୋଗୀ ସେବା ସୂଚନା ସୁପାରିଶ କରିବୁ |",
   "aiPostTitle": "ଆପଣଙ୍କର ପୋଷ୍ଟ ପ୍ରସ୍ତୁତ କରିବା |",
   "aiPostSubtitleExporting": "ସ୍ମାର୍ଟ ପରାମର୍ଶ ପାଇଁ ଆମେ ଆପଣଙ୍କର ଭିଡିଓ ପ୍ରସ୍ତୁତ କରୁଛୁ |",
   "aiPostSubtitleAnalysing": "ଏକ କ୍ୟାପସନ୍, ବିଷୟ ଏବଂ ଅଡିଓ ବିବରଣୀ ସୁପାରିଶ କରିବାକୁ ଆମେ ଆପଣଙ୍କର ଭିଡିଓ ପ reading ୁଛୁ |",
@@ -1787,7 +1651,6 @@
     }
   },
   "aiSuggestionsApplied": "AI ପରାମର୍ଶ ପ୍ରୟୋଗ ହୋଇଛି | ପୋଷ୍ଟ କରିବା ପୂର୍ବରୁ ଆପଣ ସବୁକିଛି ଏଡିଟ୍ କରିପାରିବେ |",
-  "aiPreparingGigPostSuggestions": "AI ଏହି ଅନୁରୋଧ ପାଇଁ ପରାମର୍ଶ ପ୍ରସ୍ତୁତ କରୁଛି।",
   "aiPreparingPostSuggestions": "AI ଏହି ପୋଷ୍ଟ ପାଇଁ ପରାମର୍ଶ ପ୍ରସ୍ତୁତ କରୁଛି |",
   "aiAnalysed": "AI ବିଶ୍ଳେଷଣ କରାଯାଇଛି |",
   "estimatedAmountLabel": "ଆନୁମାନିକ ପରିମାଣ",
@@ -1938,7 +1801,6 @@
   "quotesPlaced": "କ୍ୱୋଟ୍ ସ୍ଥାନିତ |",
   "noReceivedQuotesYet": "ଏପର୍ଯ୍ୟନ୍ତ କ୍ୱୋଟ୍ ଗ୍ରହଣ କରାଯାଇ ନାହିଁ |",
   "quotesFromProfessionalsMessage": "ବୃତ୍ତିଗତମାନଙ୍କ ଠାରୁ କ୍ୱୋଟ୍ ଯେତେବେଳେ ସେମାନେ ଆସିବେ ଏଠାରେ ଦେଖାଇବେ |",
-  "unableToLoadGig": "ଗିଗ୍ ଲୋଡ୍ କରିବାରେ ଅସମର୍ଥ |",
   "sortByNewest": "ଦ୍ by ାରା ସର୍ଟ କରନ୍ତୁ: ନୂତନ",
   "noActiveQuotesYet": "ଏପର୍ଯ୍ୟନ୍ତ କ active ଣସି ସକ୍ରିୟ କ୍ୱୋଟ୍ ନାହିଁ |",
   "couldNotOpenEditor": "ସମ୍ପାଦକ ଖୋଲିପାରିଲା ନାହିଁ | ଦୟାକରି ପୁନର୍ବାର ଏକ ଭିଡିଓ ବାଛନ୍ତୁ |",
@@ -2122,7 +1984,6 @@
     }
   },
   "workflowActionLeaveReview": "ରିଭ୍ୟୁ ଲେଖନ୍ତୁ",
-  "workflowActionViewGig": "ଗିଗ୍ ଦେଖନ୍ତୁ",
   "workflowActionDeclineQuote": "କ୍ୱୋଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କରନ୍ତୁ",
   "workflowActionContinue": "ଜାରି ରଖନ୍ତୁ",
   "workflowHeadlineQuoteAccepted": "କ୍ୱୋଟ୍ ଗ୍ରହଣ ହେଲା",
@@ -2441,7 +2302,6 @@
   "escrowChipPaidOut": "ଦିଆଗଲା",
   "escrowChipRefunded": "ଫେରସ୍ତ ହେଲା",
   "escrowChipFailed": "ଦେୟ ବିଫଳ ହେଲା",
-  "untitledGig": "ଶୀର୍ଷକହୀନ ଗିଗ୍",
   "noDescriptionProvided": "କୌଣସି ବିବରଣୀ ଦିଆଯାଇନାହିଁ।",
   "unableToLoadQuote": "କ୍ୱୋଟ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
   "quotesReceivedCount": "{count, plural, =1{1ଟି କ୍ୱୋଟ୍ ମିଳିଛି} other{{count}ଟି କ୍ୱୋଟ୍ ମିଳିଛି}}",
@@ -2525,7 +2385,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "ରିପୋର୍ଟ ପଠାଗଲା। ସପୋର୍ଟ ସମୀକ୍ଷା କରିବ।",
-  "gigPostBlockedUnpaid": "ଆପଣଙ୍କ ଏକ ଗିଗ୍‌ରେ ପଇସା ମିଳିନାହିଁ ବୋଲି ରିପୋର୍ଟ ଅଛି। ନୂଆ ଗିଗ୍ ପୋଷ୍ଟ କରିବା ଆଗରୁ ତାହା ସମାଧାନ କରନ୍ତୁ।",
   "workflowActionProposePrice": "ନୂଆ ମୂଲ୍ୟ ପ୍ରସ୍ତାବ ଦିଅନ୍ତୁ",
   "workflowActionAcceptPrice": "ନୂଆ ମୂଲ୍ୟ ଗ୍ରହଣ କରନ୍ତୁ",
   "workflowActionDeclinePrice": "ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ରଖନ୍ତୁ",

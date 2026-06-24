@@ -181,21 +181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get gigRadius => 'Gig Radius';
-
-  @override
-  String get showOnlyNearbyGigs => 'Show only nearby gigs';
-
-  @override
-  String get gigRadiusPreferenceSubtitle =>
-      'Limits your gig discovery to the immediate local area for faster travel.';
-
-  @override
-  String gigRadiusValue(int value) {
-    return '$value km';
-  }
-
-  @override
   String get turnOnCaptions => 'Turn on Captions';
 
   @override
@@ -253,9 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedFollowing => 'Following';
-
-  @override
-  String get feedGigs => 'Gigs';
 
   @override
   String get quote => 'Quote';
@@ -316,9 +298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNo => 'Phone no.';
 
   @override
-  String get gigHistory => 'Gig History';
-
-  @override
   String get quoteHistory => 'Quote History';
 
   @override
@@ -329,9 +308,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileRatings => 'Ratings';
-
-  @override
-  String get profileGigs => 'Gigs';
 
   @override
   String get postUploadedSuccess => 'Post uploaded successfully!';
@@ -449,9 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxFilterUnread => 'Unread';
 
   @override
-  String get inboxFilterGigs => 'Gigs';
-
-  @override
   String get inboxWorkflowQuoteAccepted => 'Quote accepted';
 
   @override
@@ -471,14 +444,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxWorkflowCancellationPending => 'Cancellation pending';
-
-  @override
-  String get inboxWorkflowGigUpdate => 'Gig update';
-
-  @override
-  String inboxWorkflowActiveGigs(int count) {
-    return '$count active gigs';
-  }
 
   @override
   String get typeAMessage => 'Type a message...';
@@ -522,9 +487,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPost => 'New Post';
-
-  @override
-  String get createGigPost => 'Create Gig Post';
 
   @override
   String get selectMedia => 'Select Media';
@@ -771,12 +733,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTabVideos => 'Videos';
-
-  @override
-  String get profileTabGigsPosted => 'Gigs Posted';
-
-  @override
-  String get profileTabGigsDone => 'Gigs Done';
 
   @override
   String get profileTabSaved => 'Saved';
@@ -1084,36 +1040,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkCopied => 'Link copied to clipboard';
 
   @override
-  String get gigRibbonView => 'View';
-
-  @override
-  String get gigDetailsUrgent => 'Urgent';
-
-  @override
-  String get gigDetailsGigCompleted => 'Gig completed';
-
-  @override
-  String get gigDetailsCancelGig => 'Cancel gig';
-
-  @override
-  String get gigDetailsReject => 'Decline';
-
-  @override
-  String get gigDetailsHire => 'Hire';
-
-  @override
-  String get gigHistoryAll => 'All';
-
-  @override
-  String get gigHistoryThisMonth => 'This month';
-
-  @override
-  String get gigHistoryCompleted => 'Completed';
-
-  @override
-  String get gigHistoryEmpty => 'No gigs yet.';
-
-  @override
   String get quoteHistoryAll => 'All';
 
   @override
@@ -1144,9 +1070,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSocialSection => 'Social';
-
-  @override
-  String get notificationsNewGigPostings => 'New gigs';
 
   @override
   String get notificationsQuoteStatusUpdates => 'Quote Status Updates';
@@ -1287,18 +1210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerReviews => 'Customer reviews';
 
   @override
-  String get gigDetailsAccept => 'Accept';
-
-  @override
-  String get gigQuoteUnavailable => 'QUOTE (Unavailable)';
-
-  @override
-  String get gigViewQuote => 'VIEW QUOTE';
-
-  @override
-  String get gigQuoteAction => 'QUOTE';
-
-  @override
   String get selectedDate => 'Selected Date';
 
   @override
@@ -1369,9 +1280,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quoteDetailsYourAmount => 'Your quote amount';
 
   @override
-  String get quoteDetailsGigDescription => 'Gig description';
-
-  @override
   String quoteDetailsSubmittedAt(String time) {
     return 'Submitted $time';
   }
@@ -1382,9 +1290,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quoteDetailsChatWithClient => 'Chat with client';
-
-  @override
-  String get gigDetailTitle => 'Gig';
 
   @override
   String get quotesSectionTitle => 'Quotes';
@@ -1416,27 +1321,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAction => 'Chat';
-
-  @override
-  String get gigNotFound => 'Gig not found';
-
-  @override
-  String gigQuoteCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count quotes',
-      one: '1 quote',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get gigPostedByYou =>
-      'You posted this gig. View quotes from the gig detail.';
-
-  @override
-  String get gigQuotedingClosed => 'Quoting is closed for this gig.';
 
   @override
   String get quoteAlreadyPlacedNotice =>
@@ -1504,9 +1388,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String quotesLeft(int left, int total) {
     return '$left/$total Left';
   }
-
-  @override
-  String get gigLabel => 'Gig';
 
   @override
   String quoteCountLabel(int count) {
@@ -2094,13 +1975,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get createPostNormalOptionSubtitle =>
       'Post an update, work sample, tip, or regular video.';
-
-  @override
-  String get createPostGigOptionTitle => 'Post your event request';
-
-  @override
-  String get createPostGigOptionSubtitle =>
-      'Tell us about your event so nearby pros can send quotes.';
 
   @override
   String get alertGenericLikedYourVideo => 'Your video was liked';
@@ -3033,9 +2907,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceRecordingComingSoon => 'Voice recording feature coming soon!';
 
   @override
-  String get gigCurrencyUnavailable => 'Gig currency is not available yet.';
-
-  @override
   String get pleaseAddDescription => 'Please add a description';
 
   @override
@@ -3132,38 +3003,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiRetryTipBody => 'Keep the app open and we\'ll continue for you.';
 
   @override
-  String get aiGigTitle => 'Understanding your task';
-
-  @override
-  String get aiGigSubtitleExporting =>
-      'We\'re preparing your video so we can understand the job clearly.';
-
-  @override
-  String get aiGigSubtitleAnalysing =>
-      'We\'re looking at the details so your gig is easier to describe.';
-
-  @override
-  String get aiGigOverlayUnderstanding => 'Understanding your task...';
-
-  @override
-  String get aiGigOverlaySpottingDetails => 'Spotting service details...';
-
-  @override
-  String get aiGigOverlayPreparingDraft => 'Preparing a clear gig draft...';
-
-  @override
-  String get aiGigOverlayCheckingContext =>
-      'Checking useful service context...';
-
-  @override
   String get aiAnalysisMayTakeMoments => 'This may take a few moments.';
-
-  @override
-  String get aiGigTipTitle => 'Tip: Clear details help.';
-
-  @override
-  String get aiGigTipBody =>
-      'We\'ll suggest a title, description, and useful service info.';
 
   @override
   String get aiPostTitle => 'Getting your post ready';
@@ -3236,10 +3076,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'AI suggestions applied. You can edit everything before posting.';
 
   @override
-  String get aiPreparingGigPostSuggestions =>
-      'AI is preparing suggestions for this request.';
-
-  @override
   String get aiPreparingPostSuggestions =>
       'AI is preparing suggestions for this post.';
 
@@ -3283,13 +3119,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeCover => 'Change cover';
 
   @override
-  String get gigTitleHint => 'eg. Kitchen sink repair';
-
-  @override
   String get serviceDescriptionHint => 'Describe the problem briefly';
-
-  @override
-  String get gigTimelineHint => 'eg. 2 days or 4 hours';
 
   @override
   String get cannotRemoveLastClip => 'Cannot remove the last clip.';
@@ -3343,13 +3173,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apply => 'Apply';
 
   @override
-  String get gigOfferReceivedTitle => 'Gig offer received';
-
-  @override
-  String get cancelGigReasonHint =>
-      'Please briefly describe your reason here...';
-
-  @override
   String get typeMessageHint => 'Type a message...';
 
   @override
@@ -3395,9 +3218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String unsupportedFileTypeWithName(String fileName) {
     return 'Unsupported file type: $fileName';
   }
-
-  @override
-  String get noGigContextForRating => 'No gig context found for rating';
 
   @override
   String get confirmed => 'Confirmed!';
@@ -3504,39 +3324,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'Edit gig';
-
-  @override
   String get estimatedDurationLabel => 'Estimated duration';
 
   @override
   String get generatedWithAi => 'Generated with AI';
-
-  @override
-  String get gigCurrencyCodeInvalid => 'Choose a currency for this gig.';
-
-  @override
-  String get gigEstimatedAmountInvalid =>
-      'Enter a valid estimated amount for this gig.';
-
-  @override
-  String gigEstimatedDurationMaxLengthError(int maxLength) {
-    return 'Estimated duration must be $maxLength characters or less.';
-  }
-
-  @override
-  String get gigTitleLabel => 'Gig title';
-
-  @override
-  String gigTitleMaxLengthError(int maxLength) {
-    return 'Gig title must be $maxLength characters or less.';
-  }
-
-  @override
-  String get gigTypeLabel => 'Gig type';
-
-  @override
-  String get gigTypeRequired => 'Choose a gig type.';
 
   @override
   String get eventCategoryLabel => 'Category';
@@ -3617,24 +3408,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneEnterMobileNumber => 'Enter your mobile number';
 
   @override
-  String get pleaseAddGigTitle => 'Please add a gig title.';
-
-  @override
   String postDurationOverLimit(String duration) {
     return 'This post is $duration over the duration limit.';
   }
-
-  @override
-  String get profileNoGigsDoneSubtitle => 'Completed work will appear here.';
-
-  @override
-  String get profileNoGigsDoneTitle => 'No completed gigs yet';
-
-  @override
-  String get profileNoGigsPostedSubtitle => 'Gigs you post will appear here.';
-
-  @override
-  String get profileNoGigsPostedTitle => 'No gigs posted yet';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3735,11 +3511,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String completedGigsCount(int count) {
-    return '$count gigs completed';
-  }
-
-  @override
   String get uploadFailed => 'Upload failed';
 
   @override
@@ -3749,42 +3520,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notNow => 'Not now';
 
   @override
-  String get cancelGigQuestion => 'Why are you cancelling this gig?';
-
-  @override
-  String get keepGig => 'Keep gig';
-
-  @override
-  String get cancelGigOtherReason => 'Other reason';
-
-  @override
-  String get cancelGigReasonResolved => 'Issue resolved / gig no longer needed';
-
-  @override
-  String get cancelGigReasonProviderElsewhere =>
-      'Found a service provider elsewhere';
-
-  @override
-  String get cancelGigReasonProviderNotResponding =>
-      'Provider is not responding';
-
-  @override
-  String get cancelGigReasonProviderLate => 'Provider is late / delayed';
-
-  @override
-  String get cancelGigReasonPlansChanged => 'Change in plans';
-
-  @override
-  String get cancelGigReasonBudgetIssue => 'Price or budget issue';
-
-  @override
   String get discardRecordingMessage =>
       'Your current recording will be deleted and won\'t be sent.';
-
-  @override
-  String gigOfferReceivedMessage(String gigTitle, String budget) {
-    return 'You have received a gig offer for \"$gigTitle\".\nBudget: $budget\n\nDo you want to accept this offer?';
-  }
 
   @override
   String get exitEditorProcessingMessage =>
@@ -3872,9 +3609,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageSendFailed => 'Message failed to send';
 
   @override
-  String get gigContextUnavailable => 'gig context is unavailable';
-
-  @override
   String get startConversation => 'Start a conversation';
 
   @override
@@ -3911,12 +3645,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleTiming => 'Schedule timing';
-
-  @override
-  String get gigInProgress => 'gig in progress';
-
-  @override
-  String get gigStartPending => 'gig start pending';
 
   @override
   String get chatBannerDetailsUnavailable => 'Details unavailable';
@@ -4144,9 +3872,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quotesFromProfessionalsMessage =>
       'Quotes from professionals will show up here when they come in.';
-
-  @override
-  String get unableToLoadGig => 'Unable to load gig';
 
   @override
   String get sortByNewest => 'Sort by: Newest';
@@ -4642,9 +4367,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowActionLeaveReview => 'Leave review';
 
   @override
-  String get workflowActionViewGig => 'View gig';
-
-  @override
   String get workflowActionDeclineQuote => 'Decline quote';
 
   @override
@@ -5120,9 +4842,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You haven\'t saved any providers yet. Tap the heart on a storefront to save it here.';
 
   @override
-  String get untitledGig => 'Untitled gig';
-
-  @override
   String get noDescriptionProvided => 'No description provided.';
 
   @override
@@ -5208,10 +4927,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get workflowSnackbarNotPaidReported =>
       'Report sent. Support will review.';
-
-  @override
-  String get gigPostBlockedUnpaid =>
-      'A gig you posted has payment reported as not received. Resolve it before posting a new gig.';
 
   @override
   String get workflowActionProposePrice => 'Propose new price';

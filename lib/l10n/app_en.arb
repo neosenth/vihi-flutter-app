@@ -62,17 +62,6 @@
   "following": "Following",
   "profileTitle": "Profile",
   "settings": "Settings",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your gig discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "Turn on Captions",
   "showCaptionsWhileWatchingVideos": "Show captions while watching videos",
   "captionSize": "Caption Size",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "Are you sure you want to logout?",
   "feedForYou": "For You",
   "feedFollowing": "Following",
-  "feedGigs": "Gigs",
   "quote": "Quote",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Connection error. Please check your internet.",
@@ -112,12 +100,10 @@
   "gender": "Gender",
   "bioAbout": "Bio / About",
   "phoneNo": "Phone no.",
-  "gigHistory": "Gig History",
   "quoteHistory": "Quote History",
   "profilePosts": "Posts",
   "profileFollowers": "Followers",
   "profileRatings": "Ratings",
-  "profileGigs": "Gigs",
   "postUploadedSuccess": "Post uploaded successfully!",
   "videoFeedComingSoon": "Video Feed Coming Soon",
   "connectBackendToLoadVideos": "Connect to backend to load videos",
@@ -155,7 +141,6 @@
   "searchInbox": "Search inbox...",
   "inboxFilterAll": "All",
   "inboxFilterUnread": "Unread",
-  "inboxFilterGigs": "Gigs",
   "inboxWorkflowQuoteAccepted": "Quote accepted",
   "inboxWorkflowHired": "Hired",
   "inboxWorkflowStartRequested": "Start requested",
@@ -163,15 +148,6 @@
   "inboxWorkflowCompletionRequested": "Completion requested",
   "inboxWorkflowReviewPending": "Review pending",
   "inboxWorkflowCancellationPending": "Cancellation pending",
-  "inboxWorkflowGigUpdate": "Gig update",
-  "inboxWorkflowActiveGigs": "{count} active gigs",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "typeAMessage": "Type a message...",
   "messages": "Messages",
   "noChatsYet": "No chats yet",
@@ -186,7 +162,6 @@
   "confirmHiringTitle": "You're about to hire",
   "addPost": "Add Post",
   "newPost": "New Post",
-  "createGigPost": "Create Gig Post",
   "selectMedia": "Select Media",
   "nextStep": "Next",
   "alerts": "Alerts",
@@ -308,8 +283,6 @@
   "block": "Block",
   "shareProfile": "Share profile",
   "profileTabVideos": "Videos",
-  "profileTabGigsPosted": "Gigs Posted",
-  "profileTabGigsDone": "Gigs Done",
   "profileTabSaved": "Saved",
   "genderMale": "Male",
   "genderFemale": "Female",
@@ -442,16 +415,6 @@
   "send": "Send",
   "writeAMessageHint": "Write a message…",
   "linkCopied": "Link copied to clipboard",
-  "gigRibbonView": "View",
-  "gigDetailsUrgent": "Urgent",
-  "gigDetailsGigCompleted": "Gig completed",
-  "gigDetailsCancelGig": "Cancel gig",
-  "gigDetailsReject": "Decline",
-  "gigDetailsHire": "Hire",
-  "gigHistoryAll": "All",
-  "gigHistoryThisMonth": "This month",
-  "gigHistoryCompleted": "Completed",
-  "gigHistoryEmpty": "No gigs yet.",
   "quoteHistoryAll": "All",
   "quoteHistoryHired": "Hired",
   "quoteHistoryPending": "Pending",
@@ -462,7 +425,6 @@
   "notificationsPushOnlyInfo": "These settings affect push notifications only. In-app alerts and chat banners will still appear.",
   "notificationsSystemAlerts": "System Alerts",
   "notificationsSocialSection": "Social",
-  "notificationsNewGigPostings": "New gigs",
   "notificationsQuoteStatusUpdates": "Quote Status Updates",
   "notificationsLikes": "Likes",
   "notificationsFollows": "Follows",
@@ -518,10 +480,6 @@
   "reportProblemUploadButtonSubtitle": "Upto 3 files (Max 100MB each)",
   "reportProblemSubmitButton": "Submit",
   "customerReviews": "Customer reviews",
-  "gigDetailsAccept": "Accept",
-  "gigQuoteUnavailable": "QUOTE (Unavailable)",
-  "gigViewQuote": "VIEW QUOTE",
-  "gigQuoteAction": "QUOTE",
   "selectedDate": "Selected Date",
   "myQuotesTitle": "My Quotes",
   "quotesFilterAll": "All",
@@ -545,7 +503,6 @@
   "quotesStatusHired": "Hired",
   "quotesStatusUnknown": "Unknown",
   "quoteDetailsYourAmount": "Your quote amount",
-  "quoteDetailsGigDescription": "Gig description",
   "quoteDetailsSubmittedAt": "Submitted {time}",
   "@quoteDetailsSubmittedAt": {
     "placeholders": {
@@ -556,7 +513,6 @@
   },
   "quoteDetailsRejectedMessage": "This quote was declined. Explore other gigs and keep applying.",
   "quoteDetailsChatWithClient": "Chat with client",
-  "gigDetailTitle": "Gig",
   "quotesSectionTitle": "Quotes",
   "couldNotLoadQuotes": "Could not load quotes",
   "quoteAcceptedMessage": "Quote shortlisted. Chat to confirm details.",
@@ -567,17 +523,6 @@
   "failedToHire": "Failed to hire",
   "quoterLabel": "Pro",
   "chatAction": "Chat",
-  "gigNotFound": "Gig not found",
-  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "You posted this gig. View quotes from the gig detail.",
-  "gigQuotedingClosed": "Quoting is closed for this gig.",
   "quoteAlreadyPlacedNotice": "You've already placed a quote on this gig.",
   "quotesLeftToday": "Quotes left today: {count}",
   "@quotesLeftToday": {
@@ -634,7 +579,6 @@
       }
     }
   },
-  "gigLabel": "Gig",
   "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -921,8 +865,6 @@
   "createPostDialogTitle": "What would you like to\npost?",
   "createPostNormalOptionTitle": "Share a video",
   "createPostNormalOptionSubtitle": "Post an update, work sample, tip, or regular video.",
-  "createPostGigOptionTitle": "Post your event request",
-  "createPostGigOptionSubtitle": "Tell us about your event so nearby pros can send quotes.",
   "alertGenericLikedYourVideo": "Your video was liked",
   "alertGenericStartedFollowingYou": "You have a new follower",
   "alertGenericCommented": "New comment:",
@@ -1279,7 +1221,6 @@
   "useDetectedArea": "Use detected area",
   "adjustOnMap": "Adjust on map",
   "voiceRecordingComingSoon": "Voice recording feature coming soon!",
-  "gigCurrencyUnavailable": "Gig currency is not available yet.",
   "pleaseAddDescription": "Please add a description",
   "updateFailedWithError": "Update failed: {error}",
   "@updateFailedWithError": {
@@ -1317,16 +1258,7 @@
   "aiRetryOverlaySubtitle": "This usually clears in a few seconds.",
   "aiRetryTipTitle": "No need to restart.",
   "aiRetryTipBody": "Keep the app open and we'll continue for you.",
-  "aiGigTitle": "Understanding your task",
-  "aiGigSubtitleExporting": "We're preparing your video so we can understand the job clearly.",
-  "aiGigSubtitleAnalysing": "We're looking at the details so your gig is easier to describe.",
-  "aiGigOverlayUnderstanding": "Understanding your task...",
-  "aiGigOverlaySpottingDetails": "Spotting service details...",
-  "aiGigOverlayPreparingDraft": "Preparing a clear gig draft...",
-  "aiGigOverlayCheckingContext": "Checking useful service context...",
   "aiAnalysisMayTakeMoments": "This may take a few moments.",
-  "aiGigTipTitle": "Tip: Clear details help.",
-  "aiGigTipBody": "We'll suggest a title, description, and useful service info.",
   "aiPostTitle": "Getting your post ready",
   "aiPostSubtitleExporting": "We're preparing your video for smart suggestions.",
   "aiPostSubtitleAnalysing": "We're reading your video to suggest a caption, topics, and audio details.",
@@ -1347,7 +1279,6 @@
   "couldNotStartKeepAppOpen": "Could not start. Please keep the app open and try again.",
   "couldNotFinishPreparingVideoTryAgain": "We could not finish preparing your video. Please try again.",
   "aiSuggestionsApplied": "AI suggestions applied. You can edit everything before posting.",
-  "aiPreparingGigPostSuggestions": "AI is preparing suggestions for this request.",
   "aiPreparingPostSuggestions": "AI is preparing suggestions for this post.",
   "aiAnalysed": "AI analysed",
   "estimatedAmountLabel": "Estimated amount",
@@ -1392,9 +1323,7 @@
   },
   "couldNotVerifyVideoLength": "Could not verify video length. Please reopen the editor and try again.",
   "changeCover": "Change cover",
-  "gigTitleHint": "eg. Kitchen sink repair",
   "serviceDescriptionHint": "Describe the problem briefly",
-  "gigTimelineHint": "eg. 2 days or 4 hours",
   "cannotRemoveLastClip": "Cannot remove the last clip.",
   "splitPlayheadInsideSegment": "Move playhead inside selected segment to split.",
   "trimWithTimelineHandles": "Use the white handles on the timeline to trim.",
@@ -1411,8 +1340,6 @@
   "videoEditorTrimTitle": "Trim",
   "videoEditorYourDeviceTitle": "Your device",
   "apply": "Apply",
-  "gigOfferReceivedTitle": "Gig offer received",
-  "cancelGigReasonHint": "Please briefly describe your reason here...",
   "typeMessageHint": "Type a message...",
   "addCaptionHint": "Add a caption...",
   "failedToLoadVideoWithError": "Failed to load video: {error}",
@@ -1465,7 +1392,6 @@
       }
     }
   },
-  "noGigContextForRating": "No gig context found for rating",
   "confirmed": "Confirmed!",
   "failedToUpdateLikeWithError": "Failed to update like: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1557,32 +1483,8 @@
       }
     }
   },
-  "editGigPost": "Edit gig",
   "estimatedDurationLabel": "Estimated duration",
   "generatedWithAi": "Generated with AI",
-  "gigCurrencyCodeInvalid": "Choose a currency for this gig.",
-  "gigEstimatedAmountInvalid": "Enter a valid estimated amount for this gig.",
-  "gigEstimatedDurationMaxLengthError": "Estimated duration must be {maxLength} characters or less.",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "Gig title",
-  "gigTitleMaxLengthError": "Gig title must be {maxLength} characters or less.",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "Gig type",
-  "gigTypeRequired": "Choose a gig type.",
   "eventCategoryLabel": "Category",
   "eventCategoryMakeup": "Makeup",
   "eventCategoryDecor": "Décor",
@@ -1642,7 +1544,6 @@
     }
   },
   "phoneEnterMobileNumber": "Enter your mobile number",
-  "pleaseAddGigTitle": "Please add a gig title.",
   "postDurationOverLimit": "This post is {duration} over the duration limit.",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1652,10 +1553,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "Completed work will appear here.",
-  "profileNoGigsDoneTitle": "No completed gigs yet",
-  "profileNoGigsPostedSubtitle": "Gigs you post will appear here.",
-  "profileNoGigsPostedTitle": "No gigs posted yet",
   "profileNoSavedVideosSubtitle": "Videos you save will appear here.",
   "profileNoSavedVideosTitle": "No saved videos yet",
   "profileNoVideosSubtitle": "Posts from this profile will appear here.",
@@ -1731,41 +1628,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} gigs completed",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "Upload failed",
   "confirmContinueMessage": "Do you want to continue?",
   "notNow": "Not now",
-  "cancelGigQuestion": "Why are you cancelling this gig?",
-  "keepGig": "Keep gig",
-  "cancelGigOtherReason": "Other reason",
-  "cancelGigReasonResolved": "Issue resolved / gig no longer needed",
-  "cancelGigReasonProviderElsewhere": "Found a service provider elsewhere",
-  "cancelGigReasonProviderNotResponding": "Provider is not responding",
-  "cancelGigReasonProviderLate": "Provider is late / delayed",
-  "cancelGigReasonPlansChanged": "Change in plans",
-  "cancelGigReasonBudgetIssue": "Price or budget issue",
   "discardRecordingMessage": "Your current recording will be deleted and won't be sent.",
-  "gigOfferReceivedMessage": "You have received a gig offer for \"{gigTitle}\".\nBudget: {budget}\n\nDo you want to accept this offer?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "Processing is in progress. If you leave now, export will stop and changes will be discarded.",
   "exitEditorDiscardMessage": "If you leave now, your editor changes will be discarded.",
   "videoTooLongMessage": "Your video is longer than {seconds} seconds. Please trim it to continue.",
@@ -1800,7 +1666,6 @@
   "chooseFromFiles": "Choose from files",
   "choosePhotoOrVideo": "Choose photo or video",
   "messageSendFailed": "Message failed to send",
-  "gigContextUnavailable": "gig context is unavailable",
   "startConversation": "Start a conversation",
   "unreadMessages": "Unread messages",
   "sendingMediaProgress": "Sending {current} of {total}",
@@ -1825,8 +1690,6 @@
   "quickChatSimilarWorkBefore": "Have you done similar work before?",
   "sendCurrentLocation": "Send current location",
   "scheduleTiming": "Schedule timing",
-  "gigInProgress": "gig in progress",
-  "gigStartPending": "gig start pending",
   "chatBannerDetailsUnavailable": "Details unavailable",
   "view": "View",
   "connectionRequestMessage": "You and this user are not connected through any active gig on the platform.",
@@ -1949,7 +1812,6 @@
   "quotesPlaced": "Quotes placed",
   "noReceivedQuotesYet": "No received quotes yet",
   "quotesFromProfessionalsMessage": "Quotes from professionals will show up here when they come in.",
-  "unableToLoadGig": "Unable to load gig",
   "sortByNewest": "Sort by: Newest",
   "noActiveQuotesYet": "No active quotes yet",
   "couldNotOpenEditor": "Could not open editor. Please choose a video again.",
@@ -2133,7 +1995,6 @@
     }
   },
   "workflowActionLeaveReview": "Leave review",
-  "workflowActionViewGig": "View gig",
   "workflowActionDeclineQuote": "Decline quote",
   "workflowActionContinue": "Continue",
   "workflowHeadlineQuoteAccepted": "Quote accepted",
@@ -2522,7 +2383,6 @@
   "clientAccountMyStorefront": "My storefront",
   "savedProvidersError": "Couldn't load saved providers. Please try again.",
   "savedProvidersEmpty": "You haven't saved any providers yet. Tap the heart on a storefront to save it here.",
-  "untitledGig": "Untitled gig",
   "noDescriptionProvided": "No description provided.",
   "unableToLoadQuote": "Unable to load quote",
   "quotesReceivedCount": "{count, plural, =1{1 quote received} other{{count} quotes received}}",
@@ -2606,7 +2466,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "Report sent. Support will review.",
-  "gigPostBlockedUnpaid": "A gig you posted has payment reported as not received. Resolve it before posting a new gig.",
   "workflowActionProposePrice": "Propose new price",
   "workflowActionAcceptPrice": "Accept new price",
   "workflowActionDeclinePrice": "Keep current price",

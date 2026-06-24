@@ -444,30 +444,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @gigRadius.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig Radius'**
-  String get gigRadius;
-
-  /// No description provided for @showOnlyNearbyGigs.
-  ///
-  /// In en, this message translates to:
-  /// **'Show only nearby gigs'**
-  String get showOnlyNearbyGigs;
-
-  /// No description provided for @gigRadiusPreferenceSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Limits your gig discovery to the immediate local area for faster travel.'**
-  String get gigRadiusPreferenceSubtitle;
-
-  /// No description provided for @gigRadiusValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{value} km'**
-  String gigRadiusValue(int value);
-
   /// No description provided for @turnOnCaptions.
   ///
   /// In en, this message translates to:
@@ -581,12 +557,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Following'**
   String get feedFollowing;
-
-  /// No description provided for @feedGigs.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs'**
-  String get feedGigs;
 
   /// No description provided for @quote.
   ///
@@ -702,12 +672,6 @@ abstract class AppLocalizations {
   /// **'Phone no.'**
   String get phoneNo;
 
-  /// No description provided for @gigHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig History'**
-  String get gigHistory;
-
   /// No description provided for @quoteHistory.
   ///
   /// In en, this message translates to:
@@ -731,12 +695,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ratings'**
   String get profileRatings;
-
-  /// No description provided for @profileGigs.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs'**
-  String get profileGigs;
 
   /// No description provided for @postUploadedSuccess.
   ///
@@ -960,12 +918,6 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get inboxFilterUnread;
 
-  /// No description provided for @inboxFilterGigs.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs'**
-  String get inboxFilterGigs;
-
   /// No description provided for @inboxWorkflowQuoteAccepted.
   ///
   /// In en, this message translates to:
@@ -1007,18 +959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancellation pending'**
   String get inboxWorkflowCancellationPending;
-
-  /// No description provided for @inboxWorkflowGigUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig update'**
-  String get inboxWorkflowGigUpdate;
-
-  /// No description provided for @inboxWorkflowActiveGigs.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} active gigs'**
-  String inboxWorkflowActiveGigs(int count);
 
   /// No description provided for @typeAMessage.
   ///
@@ -1103,12 +1043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Post'**
   String get newPost;
-
-  /// No description provided for @createGigPost.
-  ///
-  /// In en, this message translates to:
-  /// **'Create Gig Post'**
-  String get createGigPost;
 
   /// No description provided for @selectMedia.
   ///
@@ -1541,18 +1475,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Videos'**
   String get profileTabVideos;
-
-  /// No description provided for @profileTabGigsPosted.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs Posted'**
-  String get profileTabGigsPosted;
-
-  /// No description provided for @profileTabGigsDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs Done'**
-  String get profileTabGigsDone;
 
   /// No description provided for @profileTabSaved.
   ///
@@ -2094,66 +2016,6 @@ abstract class AppLocalizations {
   /// **'Link copied to clipboard'**
   String get linkCopied;
 
-  /// No description provided for @gigRibbonView.
-  ///
-  /// In en, this message translates to:
-  /// **'View'**
-  String get gigRibbonView;
-
-  /// No description provided for @gigDetailsUrgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Urgent'**
-  String get gigDetailsUrgent;
-
-  /// No description provided for @gigDetailsGigCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig completed'**
-  String get gigDetailsGigCompleted;
-
-  /// No description provided for @gigDetailsCancelGig.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel gig'**
-  String get gigDetailsCancelGig;
-
-  /// No description provided for @gigDetailsReject.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get gigDetailsReject;
-
-  /// No description provided for @gigDetailsHire.
-  ///
-  /// In en, this message translates to:
-  /// **'Hire'**
-  String get gigDetailsHire;
-
-  /// No description provided for @gigHistoryAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get gigHistoryAll;
-
-  /// No description provided for @gigHistoryThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'This month'**
-  String get gigHistoryThisMonth;
-
-  /// No description provided for @gigHistoryCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get gigHistoryCompleted;
-
-  /// No description provided for @gigHistoryEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No gigs yet.'**
-  String get gigHistoryEmpty;
-
   /// No description provided for @quoteHistoryAll.
   ///
   /// In en, this message translates to:
@@ -2213,12 +2075,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Social'**
   String get notificationsSocialSection;
-
-  /// No description provided for @notificationsNewGigPostings.
-  ///
-  /// In en, this message translates to:
-  /// **'New gigs'**
-  String get notificationsNewGigPostings;
 
   /// No description provided for @notificationsQuoteStatusUpdates.
   ///
@@ -2478,30 +2334,6 @@ abstract class AppLocalizations {
   /// **'Customer reviews'**
   String get customerReviews;
 
-  /// No description provided for @gigDetailsAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get gigDetailsAccept;
-
-  /// No description provided for @gigQuoteUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'QUOTE (Unavailable)'**
-  String get gigQuoteUnavailable;
-
-  /// No description provided for @gigViewQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'VIEW QUOTE'**
-  String get gigViewQuote;
-
-  /// No description provided for @gigQuoteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'QUOTE'**
-  String get gigQuoteAction;
-
   /// No description provided for @selectedDate.
   ///
   /// In en, this message translates to:
@@ -2640,12 +2472,6 @@ abstract class AppLocalizations {
   /// **'Your quote amount'**
   String get quoteDetailsYourAmount;
 
-  /// No description provided for @quoteDetailsGigDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig description'**
-  String get quoteDetailsGigDescription;
-
   /// No description provided for @quoteDetailsSubmittedAt.
   ///
   /// In en, this message translates to:
@@ -2663,12 +2489,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat with client'**
   String get quoteDetailsChatWithClient;
-
-  /// No description provided for @gigDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig'**
-  String get gigDetailTitle;
 
   /// No description provided for @quotesSectionTitle.
   ///
@@ -2729,30 +2549,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat'**
   String get chatAction;
-
-  /// No description provided for @gigNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig not found'**
-  String get gigNotFound;
-
-  /// No description provided for @gigQuoteCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
-  String gigQuoteCount(int count);
-
-  /// No description provided for @gigPostedByYou.
-  ///
-  /// In en, this message translates to:
-  /// **'You posted this gig. View quotes from the gig detail.'**
-  String get gigPostedByYou;
-
-  /// No description provided for @gigQuotedingClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Quoting is closed for this gig.'**
-  String get gigQuotedingClosed;
 
   /// No description provided for @quoteAlreadyPlacedNotice.
   ///
@@ -2861,12 +2657,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{left}/{total} Left'**
   String quotesLeft(int left, int total);
-
-  /// No description provided for @gigLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig'**
-  String get gigLabel;
 
   /// No description provided for @quoteCountLabel.
   ///
@@ -3911,18 +3701,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Post an update, work sample, tip, or regular video.'**
   String get createPostNormalOptionSubtitle;
-
-  /// No description provided for @createPostGigOptionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Post your event request'**
-  String get createPostGigOptionTitle;
-
-  /// No description provided for @createPostGigOptionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us about your event so nearby pros can send quotes.'**
-  String get createPostGigOptionSubtitle;
 
   /// No description provided for @alertGenericLikedYourVideo.
   ///
@@ -5550,12 +5328,6 @@ abstract class AppLocalizations {
   /// **'Voice recording feature coming soon!'**
   String get voiceRecordingComingSoon;
 
-  /// No description provided for @gigCurrencyUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig currency is not available yet.'**
-  String get gigCurrencyUnavailable;
-
   /// No description provided for @pleaseAddDescription.
   ///
   /// In en, this message translates to:
@@ -5730,65 +5502,11 @@ abstract class AppLocalizations {
   /// **'Keep the app open and we\'ll continue for you.'**
   String get aiRetryTipBody;
 
-  /// No description provided for @aiGigTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Understanding your task'**
-  String get aiGigTitle;
-
-  /// No description provided for @aiGigSubtitleExporting.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'re preparing your video so we can understand the job clearly.'**
-  String get aiGigSubtitleExporting;
-
-  /// No description provided for @aiGigSubtitleAnalysing.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'re looking at the details so your gig is easier to describe.'**
-  String get aiGigSubtitleAnalysing;
-
-  /// No description provided for @aiGigOverlayUnderstanding.
-  ///
-  /// In en, this message translates to:
-  /// **'Understanding your task...'**
-  String get aiGigOverlayUnderstanding;
-
-  /// No description provided for @aiGigOverlaySpottingDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Spotting service details...'**
-  String get aiGigOverlaySpottingDetails;
-
-  /// No description provided for @aiGigOverlayPreparingDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparing a clear gig draft...'**
-  String get aiGigOverlayPreparingDraft;
-
-  /// No description provided for @aiGigOverlayCheckingContext.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking useful service context...'**
-  String get aiGigOverlayCheckingContext;
-
   /// No description provided for @aiAnalysisMayTakeMoments.
   ///
   /// In en, this message translates to:
   /// **'This may take a few moments.'**
   String get aiAnalysisMayTakeMoments;
-
-  /// No description provided for @aiGigTipTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip: Clear details help.'**
-  String get aiGigTipTitle;
-
-  /// No description provided for @aiGigTipBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll suggest a title, description, and useful service info.'**
-  String get aiGigTipBody;
 
   /// No description provided for @aiPostTitle.
   ///
@@ -5910,12 +5628,6 @@ abstract class AppLocalizations {
   /// **'AI suggestions applied. You can edit everything before posting.'**
   String get aiSuggestionsApplied;
 
-  /// No description provided for @aiPreparingGigPostSuggestions.
-  ///
-  /// In en, this message translates to:
-  /// **'AI is preparing suggestions for this request.'**
-  String get aiPreparingGigPostSuggestions;
-
   /// No description provided for @aiPreparingPostSuggestions.
   ///
   /// In en, this message translates to:
@@ -5982,23 +5694,11 @@ abstract class AppLocalizations {
   /// **'Change cover'**
   String get changeCover;
 
-  /// No description provided for @gigTitleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'eg. Kitchen sink repair'**
-  String get gigTitleHint;
-
   /// No description provided for @serviceDescriptionHint.
   ///
   /// In en, this message translates to:
   /// **'Describe the problem briefly'**
   String get serviceDescriptionHint;
-
-  /// No description provided for @gigTimelineHint.
-  ///
-  /// In en, this message translates to:
-  /// **'eg. 2 days or 4 hours'**
-  String get gigTimelineHint;
 
   /// No description provided for @cannotRemoveLastClip.
   ///
@@ -6096,18 +5796,6 @@ abstract class AppLocalizations {
   /// **'Apply'**
   String get apply;
 
-  /// No description provided for @gigOfferReceivedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig offer received'**
-  String get gigOfferReceivedTitle;
-
-  /// No description provided for @cancelGigReasonHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Please briefly describe your reason here...'**
-  String get cancelGigReasonHint;
-
   /// No description provided for @typeMessageHint.
   ///
   /// In en, this message translates to:
@@ -6179,12 +5867,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsupported file type: {fileName}'**
   String unsupportedFileTypeWithName(String fileName);
-
-  /// No description provided for @noGigContextForRating.
-  ///
-  /// In en, this message translates to:
-  /// **'No gig context found for rating'**
-  String get noGigContextForRating;
 
   /// No description provided for @confirmed.
   ///
@@ -6348,12 +6030,6 @@ abstract class AppLocalizations {
   /// **'Description must be {maxLength} characters or less.'**
   String descriptionMaxLengthError(int maxLength);
 
-  /// No description provided for @editGigPost.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit gig'**
-  String get editGigPost;
-
   /// No description provided for @estimatedDurationLabel.
   ///
   /// In en, this message translates to:
@@ -6365,48 +6041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generated with AI'**
   String get generatedWithAi;
-
-  /// No description provided for @gigCurrencyCodeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a currency for this gig.'**
-  String get gigCurrencyCodeInvalid;
-
-  /// No description provided for @gigEstimatedAmountInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid estimated amount for this gig.'**
-  String get gigEstimatedAmountInvalid;
-
-  /// No description provided for @gigEstimatedDurationMaxLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated duration must be {maxLength} characters or less.'**
-  String gigEstimatedDurationMaxLengthError(int maxLength);
-
-  /// No description provided for @gigTitleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig title'**
-  String get gigTitleLabel;
-
-  /// No description provided for @gigTitleMaxLengthError.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig title must be {maxLength} characters or less.'**
-  String gigTitleMaxLengthError(int maxLength);
-
-  /// No description provided for @gigTypeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig type'**
-  String get gigTypeLabel;
-
-  /// No description provided for @gigTypeRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a gig type.'**
-  String get gigTypeRequired;
 
   /// No description provided for @eventCategoryLabel.
   ///
@@ -6546,41 +6180,11 @@ abstract class AppLocalizations {
   /// **'Enter your mobile number'**
   String get phoneEnterMobileNumber;
 
-  /// No description provided for @pleaseAddGigTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Please add a gig title.'**
-  String get pleaseAddGigTitle;
-
   /// No description provided for @postDurationOverLimit.
   ///
   /// In en, this message translates to:
   /// **'This post is {duration} over the duration limit.'**
   String postDurationOverLimit(String duration);
-
-  /// No description provided for @profileNoGigsDoneSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed work will appear here.'**
-  String get profileNoGigsDoneSubtitle;
-
-  /// No description provided for @profileNoGigsDoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No completed gigs yet'**
-  String get profileNoGigsDoneTitle;
-
-  /// No description provided for @profileNoGigsPostedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gigs you post will appear here.'**
-  String get profileNoGigsPostedSubtitle;
-
-  /// No description provided for @profileNoGigsPostedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No gigs posted yet'**
-  String get profileNoGigsPostedTitle;
 
   /// No description provided for @profileNoSavedVideosSubtitle.
   ///
@@ -6744,12 +6348,6 @@ abstract class AppLocalizations {
   /// **'Best quote: {amount}'**
   String bestQuoteAmount(String amount);
 
-  /// No description provided for @completedGigsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} gigs completed'**
-  String completedGigsCount(int count);
-
   /// No description provided for @uploadFailed.
   ///
   /// In en, this message translates to:
@@ -6768,71 +6366,11 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get notNow;
 
-  /// No description provided for @cancelGigQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Why are you cancelling this gig?'**
-  String get cancelGigQuestion;
-
-  /// No description provided for @keepGig.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep gig'**
-  String get keepGig;
-
-  /// No description provided for @cancelGigOtherReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Other reason'**
-  String get cancelGigOtherReason;
-
-  /// No description provided for @cancelGigReasonResolved.
-  ///
-  /// In en, this message translates to:
-  /// **'Issue resolved / gig no longer needed'**
-  String get cancelGigReasonResolved;
-
-  /// No description provided for @cancelGigReasonProviderElsewhere.
-  ///
-  /// In en, this message translates to:
-  /// **'Found a service provider elsewhere'**
-  String get cancelGigReasonProviderElsewhere;
-
-  /// No description provided for @cancelGigReasonProviderNotResponding.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider is not responding'**
-  String get cancelGigReasonProviderNotResponding;
-
-  /// No description provided for @cancelGigReasonProviderLate.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider is late / delayed'**
-  String get cancelGigReasonProviderLate;
-
-  /// No description provided for @cancelGigReasonPlansChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'Change in plans'**
-  String get cancelGigReasonPlansChanged;
-
-  /// No description provided for @cancelGigReasonBudgetIssue.
-  ///
-  /// In en, this message translates to:
-  /// **'Price or budget issue'**
-  String get cancelGigReasonBudgetIssue;
-
   /// No description provided for @discardRecordingMessage.
   ///
   /// In en, this message translates to:
   /// **'Your current recording will be deleted and won\'t be sent.'**
   String get discardRecordingMessage;
-
-  /// No description provided for @gigOfferReceivedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You have received a gig offer for \"{gigTitle}\".\nBudget: {budget}\n\nDo you want to accept this offer?'**
-  String gigOfferReceivedMessage(String gigTitle, String budget);
 
   /// No description provided for @exitEditorProcessingMessage.
   ///
@@ -6990,12 +6528,6 @@ abstract class AppLocalizations {
   /// **'Message failed to send'**
   String get messageSendFailed;
 
-  /// No description provided for @gigContextUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'gig context is unavailable'**
-  String get gigContextUnavailable;
-
   /// No description provided for @startConversation.
   ///
   /// In en, this message translates to:
@@ -7067,18 +6599,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Schedule timing'**
   String get scheduleTiming;
-
-  /// No description provided for @gigInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'gig in progress'**
-  String get gigInProgress;
-
-  /// No description provided for @gigStartPending.
-  ///
-  /// In en, this message translates to:
-  /// **'gig start pending'**
-  String get gigStartPending;
 
   /// No description provided for @chatBannerDetailsUnavailable.
   ///
@@ -7493,12 +7013,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotes from professionals will show up here when they come in.'**
   String get quotesFromProfessionalsMessage;
-
-  /// No description provided for @unableToLoadGig.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to load gig'**
-  String get unableToLoadGig;
 
   /// No description provided for @sortByNewest.
   ///
@@ -8388,12 +7902,6 @@ abstract class AppLocalizations {
   /// **'Leave review'**
   String get workflowActionLeaveReview;
 
-  /// No description provided for @workflowActionViewGig.
-  ///
-  /// In en, this message translates to:
-  /// **'View gig'**
-  String get workflowActionViewGig;
-
   /// No description provided for @workflowActionDeclineQuote.
   ///
   /// In en, this message translates to:
@@ -9156,12 +8664,6 @@ abstract class AppLocalizations {
   /// **'You haven\'t saved any providers yet. Tap the heart on a storefront to save it here.'**
   String get savedProvidersEmpty;
 
-  /// No description provided for @untitledGig.
-  ///
-  /// In en, this message translates to:
-  /// **'Untitled gig'**
-  String get untitledGig;
-
   /// No description provided for @noDescriptionProvided.
   ///
   /// In en, this message translates to:
@@ -9281,12 +8783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report sent. Support will review.'**
   String get workflowSnackbarNotPaidReported;
-
-  /// No description provided for @gigPostBlockedUnpaid.
-  ///
-  /// In en, this message translates to:
-  /// **'A gig you posted has payment reported as not received. Resolve it before posting a new gig.'**
-  String get gigPostBlockedUnpaid;
 
   /// No description provided for @workflowActionProposePrice.
   ///

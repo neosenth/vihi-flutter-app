@@ -62,17 +62,6 @@
   "following": "ఫాలో అవుతున్నారు",
   "profileTitle": "Profile",
   "settings": "సెట్టింగ్‌లు",
-  "gigRadius": "గిగ్ వ్యాసార్థం",
-  "showOnlyNearbyGigs": "సమీపంలోని గిగ్ మాత్రమే చూపు",
-  "gigRadiusPreferenceSubtitle": "వేగవంతమైన ప్రయాణం కోసం మీ గిగ్ శోధనను సమీప స్థానిక ప్రాంతానికి పరిమితం చేస్తుంది.",
-  "gigRadiusValue": "{value} కి.మీ",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "క్యాప్షన్‌లను ఆన్ చేయండి",
   "showCaptionsWhileWatchingVideos": "వీడియోలు చూస్తున్నప్పుడు క్యాప్షన్‌లు చూపించు",
   "captionSize": "క్యాప్షన్ పరిమాణం",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "మీరు ఖచ్చితంగా లాగ్ అవుట్ చేయాలనుకుంటున్నారా?",
   "feedForYou": "మీ కోసం",
   "feedFollowing": "ఫాలో అవుతున్నారు",
-  "feedGigs": "గిగ్",
   "quote": "క్వోట్",
   "errorGeneric": "ఏదో తప్పు జరిగింది. దయచేసి again ప్రయత్నించండి.",
   "errorNetwork": "కనెక్షన్ లోపం. దయచేసి మీ ఇంటర్నెట్‌ని తనిఖీ చేయండి.",
@@ -112,12 +100,10 @@
   "gender": "లింగం",
   "bioAbout": "బయో / గురించి",
   "phoneNo": "ఫోన్ నం.",
-  "gigHistory": "గిగ్ చరిత్ర",
   "quoteHistory": "క్వోట్ చరిత్ర",
   "profilePosts": "పోస్ట్",
   "profileFollowers": "ఫాలోవర్లు",
   "profileRatings": "రేటింగ్",
-  "profileGigs": "గిగ్",
   "postUploadedSuccess": "పోస్ట్ విజయవంతంగా అప్‌లోడ్ చేయబడింది!",
   "videoFeedComingSoon": "వీడియో Feed త్వరలో",
   "connectBackendToLoadVideos": "వీడియోలను లోడ్ చేయడానికి బ్యాకెండ్‌కు కనెక్ట్ అవ్వండి",
@@ -155,7 +141,6 @@
   "searchInbox": "ఇన్‌బాక్స్‌లో వెతకండి...",
   "inboxFilterAll": "అన్నీ",
   "inboxFilterUnread": "చదవనివి",
-  "inboxFilterGigs": "గిగ్",
   "typeAMessage": "message టైప్ చేయండి...",
   "messages": "Messages",
   "noChatsYet": "ఇంకా chatలు లేవు",
@@ -170,7 +155,6 @@
   "confirmHiringTitle": "మీరు హైర్ చేయబోతున్నారు",
   "addPost": "Postని జోడించండి",
   "newPost": "కొత్త పోస్ట్",
-  "createGigPost": "గిగ్ Postని సృష్టించండి",
   "selectMedia": "మీడియాను ఎంచుకోండి",
   "nextStep": "తదుపరి",
   "alerts": "అలర్ట్‌లు",
@@ -311,8 +295,6 @@
   "appUpdateNextPatch": "డౌన్‌లోడ్ చేసిన ప్యాచ్: {number}",
   "appUpdateAvailableVersionCode": "Available వెర్షన్ code: {code}",
   "appUpdateStalenessDays": "Available {days} రోజు(లు)",
-  "profileTabGigsPosted": "గిగ్ Posted",
-  "profileTabGigsDone": "గిగ్ పూర్తయింది",
   "profileTabSaved": "సేవ్ చేసినవి",
   "genderMale": "పురుషుడు",
   "genderFemale": "స్త్రీ",
@@ -338,16 +320,6 @@
   "send": "పంపండి",
   "writeAMessageHint": "message రాయండి…",
   "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
-  "gigRibbonView": "చూడండి",
-  "gigDetailsUrgent": "అత్యవసరం",
-  "gigDetailsGigCompleted": "గిగ్ పూర్తయింది",
-  "gigDetailsCancelGig": "రద్దు చేయి గిగ్",
-  "gigDetailsReject": "తిరస్కరించండి",
-  "gigDetailsHire": "నియమించండి",
-  "gigHistoryAll": "అన్నీ",
-  "gigHistoryThisMonth": "ఈ నెల",
-  "gigHistoryCompleted": "పూర్తయింది",
-  "gigHistoryEmpty": "ఇంకా గిగ్ లేదు.",
   "quoteHistoryAll": "అన్నీ",
   "quoteHistoryHired": "ఉద్యోగంలో తీసుకున్నారు",
   "quoteHistoryPending": "పెండింగ్‌లో",
@@ -356,7 +328,6 @@
   "notificationsPauseAllTitle": "అన్నింటినీ నిలిపివేయి",
   "notificationsPauseAllSubtitle": "అన్ని నోటిఫికేషన్లను తాత్కాలికంగా నిలిపివేయి",
   "notificationsSystemAlerts": "సిస్టమ్ అలర్ట్లు",
-  "notificationsNewGigPostings": "కొత్త గిగ్",
   "notificationsQuoteStatusUpdates": "క్వోట్ స్థితి నవీకరణలు",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "డైరెక్ట్ Messages",
@@ -406,10 +377,6 @@
   "reportProblemImageAttachment": "చిత్ర అటాచ్‌మెంట్",
   "reportProblemUploadButtonSubtitle": "గరిష్టం 3 ఫైళ్లు (ప్రతి ఒక్కటి 100MB లోపు)",
   "reportProblemSubmitButton": "సబ్మిట్",
-  "gigDetailsAccept": "అంగీకరించు",
-  "gigQuoteUnavailable": "క్వోట్ (Unavailable)",
-  "gigViewQuote": "VIEW క్వోట్",
-  "gigQuoteAction": "క్వోట్",
   "selectedDate": "ఎంచుకున్న తేదీ",
   "myQuotesTitle": "నా క్వోట్",
   "quotesFilterAll": "అన్నీ",
@@ -431,7 +398,6 @@
   "quotesStatusRejected": "తిరస్కరించబడింది",
   "quotesStatusWithdrawn": "ఉపసంహరించబడింది",
   "quotesStatusHired": "నియమించబడ్డారు",
-  "gigDetailTitle": "గిగ్",
   "quotesSectionTitle": "క్వోట్",
   "couldNotLoadQuotes": "క్వోట్ లోడ్ చేయడం సాధ్యపడలేదు",
   "quoteAcceptedMessage": "క్వోట్ షార్ట్‌లిస్ట్ అయింది. చాట్‌లో వివరాలు ఖరారు చేయండి.",
@@ -444,21 +410,9 @@
   "chatAction": "చాట్",
   "quotesStatusUnknown": "తెలియదు",
   "quoteDetailsYourAmount": "మీ క్వోట్ మొత్తం",
-  "quoteDetailsGigDescription": "గిగ్ వివరణ",
   "quoteDetailsSubmittedAt": "{time} క్రితం సమర్పించబడింది",
-  "quoteDetailsRejectedMessage": "ఈ క్వోట్ తిరస్కరించబడింది. ఇతర gigsని అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
+  "quoteDetailsRejectedMessage": "ఈ క్వోట్ తిరస్కరించబడింది. ఇతర గిగ్‌లను అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
   "quoteDetailsChatWithClient": "క్లయింట్‌తో చాట్",
-  "gigNotFound": "గిగ్ కనుగొనబడలేదు",
-  "gigQuoteCount": "{count, plural, =1{1 క్వోట్} other{{count} క్వోట్}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "మీరు పోస్ట్ దీన్ని గిగ్ చేసారు. గిగ్ detail నుండి quotesని వీక్షించండి.",
-  "gigQuotedingClosed": "దీని కోసం క్వోటింగ్ మూసివేయబడింది గిగ్.",
   "quoteAlreadyPlacedNotice": "మీరు ఇప్పటికే ఈ గిగ్‌కు ఒక క్వోట్ ఇచ్చారు.",
   "quotesLeftToday": "ఈరోజు క్వోట్ మిగిలి ఉంది: {count}",
   "@quotesLeftToday": {
@@ -515,7 +469,6 @@
       }
     }
   },
-  "gigLabel": "గిగ్",
   "quoteCountLabel": "{count, plural, =1{1 క్వోట్} other{{count} క్వోట్}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -716,8 +669,6 @@
   "createPostDialogTitle": "మీరు ఏమి చేయాలనుకుంటున్నారు\nపోస్ట్?",
   "createPostNormalOptionTitle": "వీడియోను షేర్ చేయండి",
   "createPostNormalOptionSubtitle": "అప్‌డేట్, పని నమూనా, చిట్కా లేదా సాధారణ వీడియోను పోస్ట్ చేయండి.",
-  "createPostGigOptionTitle": "గిగ్ పోస్ట్ చేయండి",
-  "createPostGigOptionSubtitle": "మీకు చేయించుకోవాల్సిన పనిని చూపించండి, దగ్గర్లోని ప్రో క్వోట్ పంపగలరు.",
   "alertQuoteSubtitleFallback": "ఒకరు quoteని పంపారు.",
   "alertQuoteOutcomeAccepted": "మీ క్వోట్ ఆమోదించబడింది.",
   "alertQuoteOutcomeRejected": "మీ క్వోట్ తిరస్కరించబడింది.",
@@ -892,15 +843,6 @@
   "inboxWorkflowCompletionRequested": "పూర్తి చేయమని అభ్యర్థించారు",
   "inboxWorkflowReviewPending": "రివ్యూ పెండింగ్‌లో ఉంది",
   "inboxWorkflowCancellationPending": "రద్దు పెండింగ్‌లో ఉంది",
-  "inboxWorkflowGigUpdate": "గిగ్ నవీకరణ",
-  "inboxWorkflowActiveGigs": "{count} యాక్టివ్ గిగ్",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appUpdateInstallNow": "ఇప్పుడే ఇన్‌స్టాల్ చేయండి",
   "appUpdateRequiredFromPlayStore": "Play Store నుండి అవసరం",
   "appUpdatePatchForCurrentVersion": "ప్రస్తుత వెర్షన్ కోసం ప్యాచ్",
@@ -973,7 +915,7 @@
   "identityAadhaarMilestoneVerified": "Aadhaar ధృవీకరించబడింది",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar ఇప్పుడు అవసరం",
   "identityAadhaarMilestoneNoServices": "ఇంకా ఏ సేవా పూర్తి కాలేదు",
-  "identityAadhaarMilestoneProgress": "{total} gigsలో {completed} పూర్తయింది",
+  "identityAadhaarMilestoneProgress": "{total} గిగ్‌లలో {completed} పూర్తయింది",
   "@identityAadhaarMilestoneProgress": {
     "placeholders": {
       "completed": {
@@ -1022,7 +964,7 @@
     }
   },
   "selfieVerifiedTitle": "సెల్ఫీ ధృవీకరించబడింది",
-  "selfieVerifiedMessage": "మీరు ఇప్పుడు quoteని gigsలో చేయవచ్చు, దీనికి సెల్ఫీ ధృవీకరణ అవసరం.",
+  "selfieVerifiedMessage": "మీరు ఇప్పుడు quoteని గిగ్‌లలో చేయవచ్చు, దీనికి సెల్ఫీ ధృవీకరణ అవసరం.",
   "selfieFailedMessage": "సెల్ఫీ చెక్ పాస్ కాలేదు. దయచేసి మెరుగైన లైటింగ్‌లో againని రికార్డ్ చేయండి.",
   "selfieRecordVideo": "సెల్ఫీ వీడియో రికార్డ్ చేయండి",
   "selfieKeepFaceCentered": "మీ ముఖాన్ని మధ్యలో ఉంచండి",
@@ -1237,7 +1179,6 @@
   "useDetectedArea": "గుర్తించబడిన ప్రాంతాన్ని ఉపయోగించండి",
   "adjustOnMap": "మ్యాప్‌లో సర్దుబాటు చేయండి",
   "voiceRecordingComingSoon": "వాయిస్ రికార్డింగ్ ఫీచర్ త్వరలో వస్తుంది!",
-  "gigCurrencyUnavailable": "గిగ్ కరెన్సీ ఇంకా available కాదు.",
   "pleaseAddDescription": "దయచేసి వివరణను జోడించండి",
   "updateFailedWithError": "నవీకరణ failed: {error}",
   "@updateFailedWithError": {
@@ -1255,9 +1196,7 @@
   "selectLocationBeforePosting": "దయచేసి posting ముందు స్థానాన్ని ఎంచుకోండి.",
   "preparedVideoNotFound": "సిద్ధం చేసిన వీడియో కనుగొనబడలేదు. దయచేసి again ప్రయత్నించండి.",
   "changeCover": "కవర్ మార్చండి",
-  "gigTitleHint": "ఉదా. కిచెన్ సింక్ ప్రతినిధిair",
   "serviceDescriptionHint": "సమస్యను క్లుప్తంగా వివరించండి",
-  "gigTimelineHint": "ఉదా. 2 రోజులు లేదా 4 గంటలు",
   "cannotRemoveLastClip": "చివరి క్లిప్‌ని తిరిగిmove చేయలేరు.",
   "splitPlayheadInsideSegment": "విభజించడానికి ఎంచుకున్న సెగ్మెంట్ లోపల Move ప్లేహెడ్.",
   "trimWithTimelineHandles": "ట్రిమ్ చేయడానికి టైమ్‌లైన్‌లో తెలుపు హ్యాండిల్స్‌ని ఉపయోగించండి.",
@@ -1274,8 +1213,6 @@
   "videoEditorTrimTitle": "కత్తిరించు",
   "videoEditorYourDeviceTitle": "మీ పరికరం",
   "apply": "దరఖాస్తు చేసుకోండి",
-  "gigOfferReceivedTitle": "గిగ్ ఆఫర్ స్వీకరించబడింది",
-  "cancelGigReasonHint": "దయచేసి మీ కారణాన్ని ఇక్కడ క్లుప్తంగా వివరించండి...",
   "typeMessageHint": "message టైప్ చేయండి...",
   "addCaptionHint": "శీర్షికను జోడించండి...",
   "failedToLoadVideoWithError": "Faiవీడియోను లోడ్ చేయడానికి దారితీసింది: {error}",
@@ -1328,7 +1265,6 @@
       }
     }
   },
-  "noGigContextForRating": "రేటింగ్ కోసం గిగ్ సందర్భం ఏదీ కనుగొనబడలేదు",
   "confirmed": "నిర్ధారించబడింది!",
   "failedToUpdateLikeWithError": "Faiఇలా నవీకరించబడింది: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1441,32 +1377,8 @@
       }
     }
   },
-  "editGigPost": "గిగ్ సవరించండి",
   "estimatedDurationLabel": "అంచనా వ్యవధి",
   "generatedWithAi": "AIతో రూపొందించబడింది",
-  "gigCurrencyCodeInvalid": "ఈ గిగ్ కోసం కరెన్సీని ఎంచుకోండి.",
-  "gigEstimatedAmountInvalid": "ఈ గిగ్ కోసం చెల్లుబాటు అయ్యే అంచనా మొత్తాన్ని నమోదు చేయండి.",
-  "gigEstimatedDurationMaxLengthError": "అంచనా వ్యవధి తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "గిగ్ శీర్షిక",
-  "gigTitleMaxLengthError": "గిగ్ శీర్షిక తప్పనిసరిగా {maxLength} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "గిగ్ రకం",
-  "gigTypeRequired": "గిగ్ రకాన్ని ఎంచుకోండి.",
   "hashtagMaxCountError": "{maxCount} హ్యాష్‌ట్యాగ్‌ల వరకు జోడించండి.",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1512,7 +1424,6 @@
     }
   },
   "phoneEnterMobileNumber": "మీ మొబైల్ నంబర్‌ను నమోదు చేయండి",
-  "pleaseAddGigTitle": "దయచేసి గిగ్ శీర్షికను జోడించండి.",
   "postDurationOverLimit": "ఈ పోస్ట్ వ్యవధి పరిమితి కంటే {duration}.",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1522,10 +1433,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "పూర్తయిన పని ఇక్కడ కనిపిస్తుంది.",
-  "profileNoGigsDoneTitle": "గిగ్ ఇంకా పూర్తి కాలేదు",
-  "profileNoGigsPostedSubtitle": "మీరు పోస్ట్ చేసిన గిగ్ ఇక్కడ కనిపిస్తాయి.",
-  "profileNoGigsPostedTitle": "ఇంకా గిగ్ పోస్ట్ లేదు",
   "profileNoSavedVideosSubtitle": "మీరు సేవ్ చేసే వీడియోలు ఇక్కడ కనిపిస్తాయి.",
   "profileNoSavedVideosTitle": "ఇంకా సేవ్ చేయబడిన వీడియోలు లేవు",
   "profileNoVideosSubtitle": "ఈ profile నుండి పోస్ట్ ఇక్కడ కనిపిస్తాయి.",
@@ -1601,41 +1508,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} గిగ్ పూర్తయింది",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "అప్‌లోడ్ విఫలమైంది",
   "confirmContinueMessage": "మీరు కొనసాగించాలనుకుంటున్నారా?",
   "notNow": "ఇప్పుడు కాదు",
-  "cancelGigQuestion": "మీరు ఈ gigని ఎందుకు రద్దు చేస్తున్నారు?",
-  "keepGig": "గిగ్ ఉంచండి",
-  "cancelGigOtherReason": "ఇతర కారణం",
-  "cancelGigReasonResolved": "సమస్య పరిష్కరించబడింది / గిగ్ ఇక అవసరం లేదు",
-  "cancelGigReasonProviderElsewhere": "వేరే చోట సర్వీస్ ప్రొవైడర్ దొరికారు",
-  "cancelGigReasonProviderNotResponding": "ప్రొవైడర్ ప్రతిస్పందించడం లేదు",
-  "cancelGigReasonProviderLate": "ప్రొవైడర్ ఆలస్యం / ఆలస్యమైంది",
-  "cancelGigReasonPlansChanged": "ప్రణాళికలలో మార్పు",
-  "cancelGigReasonBudgetIssue": "ధర లేదా బడ్జెట్ సమస్య",
   "discardRecordingMessage": "మీ ప్రస్తుత రికార్డింగ్ తొలగించబడుతుంది మరియు పంపబడదు.",
-  "gigOfferReceivedMessage": "మీరు \"{gigTitle}\" కోసం గిగ్ ఆఫర్‌ను స్వీకరించారు.\nబడ్జెట్: {budget}\n\nమీరు ఈ ఆఫర్‌ని అంగీకరించాలనుకుంటున్నారా?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "ప్రాసెసింగ్ ప్రోగ్రెస్‌లో ఉంది. మీరు ఇప్పుడు నిష్క్రమిస్తే, ఎగుమతి ఆగిపోతుంది మరియు మార్పులు విస్మరించబడతాయి.",
   "exitEditorDiscardMessage": "మీరు ఇప్పుడు నిష్క్రమిస్తే, మీ ఎడిటర్ మార్పులు విస్మరించబడతాయి.",
   "videoTooLongMessage": "మీ వీడియో {seconds} సెకన్ల కంటే ఎక్కువ పొడవు ఉంది. దయచేసి కొనసాగించడానికి దాన్ని కత్తిరించండి.",
@@ -1691,7 +1567,6 @@
   "chooseFromFiles": "ఫైల్‌ల నుండి ఎంచుకోండి",
   "choosePhotoOrVideo": "ఫోటో లేదా వీడియోని ఎంచుకోండి",
   "messageSendFailed": "Message పంపడంలో విఫలమైంది",
-  "gigContextUnavailable": "గిగ్ సందర్భం అందుబాటులో లేదు",
   "startConversation": "సంభాషణను ప్రారంభించండి",
   "unreadMessages": "చదవని messages",
   "sendingMediaProgress": "{total}లో {current}ని పంపుతోంది",
@@ -1716,8 +1591,6 @@
   "quickChatSimilarWorkBefore": "మీరు ఇంతకు ముందు ఇలాంటి పని చేశారా?",
   "sendCurrentLocation": "ప్రస్తుత స్థానాన్ని పంపండి",
   "scheduleTiming": "షెడ్యూల్ టైమింగ్",
-  "gigInProgress": "గిగ్ ప్రోగ్రెస్‌లో ఉంది",
-  "gigStartPending": "గిగ్ ప్రారంభం పెండింగ్‌లో ఉంది",
   "chatBannerDetailsUnavailable": "వివరాలు అందుబాటులో లేవు",
   "view": "చూడండి",
   "connectionRequestMessage": "మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లోని ఏ యాక్టివ్ గిగ్ ద్వారా కనెక్ట్ కాలేదు.",
@@ -1754,16 +1627,7 @@
   "aiRetryOverlaySubtitle": "ఇది సాధారణంగా కొన్ని సెకన్లలో క్లియర్ అవుతుంది.",
   "aiRetryTipTitle": "పునఃప్రారంభించవలసిన అవసరం లేదు.",
   "aiRetryTipBody": "యాప్‌ని తెరిచి ఉంచండి మరియు మేము మీ కోసం కొనసాగిస్తాము.",
-  "aiGigTitle": "మీ విధిని అర్థం చేసుకోవడం",
-  "aiGigSubtitleExporting": "మేము మీ వీడియోను సిద్ధం చేస్తున్నాము, తద్వారా మేము పనిని స్పష్టంగా అర్థం చేసుకోవచ్చు.",
-  "aiGigSubtitleAnalysing": "మేము వివరాలను పరిశీలిస్తున్నాము కాబట్టి మీ గిగ్ వివరించడం సులభం.",
-  "aiGigOverlayUnderstanding": "మీ విధిని అర్థం చేసుకోవడం...",
-  "aiGigOverlaySpottingDetails": "సేవ వివరాలను గుర్తించడం...",
-  "aiGigOverlayPreparingDraft": "స్పష్టమైన గిగ్ డ్రాఫ్ట్‌ని సిద్ధం చేస్తోంది...",
-  "aiGigOverlayCheckingContext": "ఉపయోగకరమైన సేవా సందర్భాన్ని తనిఖీ చేస్తోంది...",
   "aiAnalysisMayTakeMoments": "దీనికి కొన్ని క్షణాలు పట్టవచ్చు.",
-  "aiGigTipTitle": "చిట్కా: వివరాలను క్లియర్ చేయడంలో సహాయపడండి.",
-  "aiGigTipBody": "మేము శీర్షిక, వివరణ మరియు ఉపయోగకరమైన సేవా సమాచారాన్ని సూచిస్తాము.",
   "aiPostTitle": "మీ postని సిద్ధం చేస్తోంది",
   "aiPostSubtitleExporting": "స్మార్ట్ సూచనల కోసం మేము మీ వీడియోను సిద్ధం చేస్తున్నాము.",
   "aiPostSubtitleAnalysing": "మేము శీర్షిక, అంశాలు మరియు ఆడియో వివరాలను సూచించడానికి మీ వీడియోను చదువుతున్నాము.",
@@ -1787,7 +1651,6 @@
     }
   },
   "aiSuggestionsApplied": "AI సూచనలు వర్తింపజేయబడ్డాయి. మీరు పోస్ట్ చేయడానికి ముందు ప్రతిదీ సవరించవచ్చు.",
-  "aiPreparingGigPostSuggestions": "AI ఈ అభ్యర్థన కోసం సూచనలను సిద్ధం చేస్తోంది.",
   "aiPreparingPostSuggestions": "AI ఈ పోస్ట్ కోసం సూచనలను సిద్ధం చేస్తోంది.",
   "aiAnalysed": "AI విశ్లేషించబడింది",
   "estimatedAmountLabel": "అంచనా మొత్తం",
@@ -1896,7 +1759,7 @@
   "noBlockedAccounts": "బ్లాక్ చేయబడిన ఖాతాలు లేవు",
   "noBlockedAccountsMessage": "మీరు బ్లాక్ చేసిన ఖాతాలు ఇక్కడ చూపబడతాయి.",
   "viewDetails": "వివరాలను వీక్షించండి",
-  "quotesPlacedEmptyMessage": "మీరు ఇంకా ఏ quotesని ఉంచలేదు. gigsని అన్వేషించండి మరియు కోట్ చేయడం ప్రారంభించండి!",
+  "quotesPlacedEmptyMessage": "మీరు ఇంకా ఏ quotesని ఉంచలేదు. గిగ్‌లను అన్వేషించండి మరియు కోట్ చేయడం ప్రారంభించండి!",
   "chatWithUser": "{userName}తో చాట్",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1938,7 +1801,6 @@
   "quotesPlaced": "క్వోట్ ఉంచబడింది",
   "noReceivedQuotesYet": "ఇంకా క్వోట్ ఏదీ స్వీకరించబడలేదు",
   "quotesFromProfessionalsMessage": "నిపుణులు వచ్చినప్పుడు క్వోట్ ఇక్కడ చూపబడుతుంది.",
-  "unableToLoadGig": "gigని లోడ్ చేయడం సాధ్యపడలేదు",
   "sortByNewest": "దీని ద్వారా క్రమబద్ధీకరించు: సరికొత్త",
   "noActiveQuotesYet": "ఇంకా సక్రియ క్వోట్ లేదు",
   "couldNotOpenEditor": "ఎడిటర్‌ని తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ వీడియోని ఎంచుకోండి.",
@@ -2122,7 +1984,6 @@
     }
   },
   "workflowActionLeaveReview": "రివ్యూ రాయండి",
-  "workflowActionViewGig": "గిగ్ చూడండి",
   "workflowActionDeclineQuote": "క్వోట్ తిరస్కరించండి",
   "workflowActionContinue": "కొనసాగించండి",
   "workflowHeadlineQuoteAccepted": "క్వోట్ ఆమోదించబడింది",
@@ -2441,7 +2302,6 @@
   "escrowChipPaidOut": "చెల్లించబడింది",
   "escrowChipRefunded": "రీఫండ్ చేయబడింది",
   "escrowChipFailed": "చెల్లింపు విఫలమైంది",
-  "untitledGig": "శీర్షిక లేని గిగ్",
   "noDescriptionProvided": "వివరణ ఇవ్వలేదు.",
   "unableToLoadQuote": "క్వోట్ లోడ్ కాలేదు",
   "quotesReceivedCount": "{count, plural, =1{1 క్వోట్ వచ్చింది} other{{count} క్వోట్‌లు వచ్చాయి}}",
@@ -2525,7 +2385,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "నివేదిక పంపబడింది. సపోర్ట్ సమీక్షిస్తుంది.",
-  "gigPostBlockedUnpaid": "మీరు పోస్ట్ చేసిన ఒక గిగ్‌లో చెల్లింపు అందలేదనే నివేదిక ఉంది. కొత్త గిగ్ పోస్ట్ చేసే ముందు దాన్ని పరిష్కరించండి.",
   "workflowActionProposePrice": "కొత్త ధరను ప్రతిపాదించండి",
   "workflowActionAcceptPrice": "కొత్త ధరను అంగీకరించండి",
   "workflowActionDeclinePrice": "ప్రస్తుత ధరను ఉంచండి",

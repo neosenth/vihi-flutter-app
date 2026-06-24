@@ -62,17 +62,6 @@
   "following": "फॉलो करत आहात",
   "profileTitle": "Profile",
   "settings": "सेटिंग्ज",
-  "gigRadius": "गिग त्रिज्या",
-  "showOnlyNearbyGigs": "फक्त जवळपास दर्शवा गिग",
-  "gigRadiusPreferenceSubtitle": "जलद प्रवासासाठी तुमचा गिग शोध जवळच्या स्थानिक क्षेत्रापुरता मर्यादित करते.",
-  "gigRadiusValue": "{value} किमी",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "कॅप्शन चालू करा",
   "showCaptionsWhileWatchingVideos": "व्हिडिओ पाहताना कॅप्शन दाखवा",
   "captionSize": "कॅप्शन आकार",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "तुम्ही खात्रीने लॉग आउट करू इच्छिता?",
   "feedForYou": "तुमच्यासाठी",
   "feedFollowing": "फॉलो करत आहात",
-  "feedGigs": "गिग",
   "quote": "क्वोट",
   "errorGeneric": "काहीतरी चूक झाली. कृपया again करून पहा.",
   "errorNetwork": "कनेक्शन त्रुटी. कृपया तुमचे इंटरनेट तपासा.",
@@ -112,12 +100,10 @@
   "gender": "लिंग",
   "bioAbout": "बायो / बद्दल",
   "phoneNo": "फोन नं.",
-  "gigHistory": "गिग इतिहास",
   "quoteHistory": "क्वोट इतिहास",
   "profilePosts": "पोस्ट",
   "profileFollowers": "फॉलोअर्स",
   "profileRatings": "रेटिंग",
-  "profileGigs": "गिग",
   "postUploadedSuccess": "पोस्ट यशस्वीरित्या अपलोड केले!",
   "videoFeedComingSoon": "व्हिडिओ Feed लवकरच येत आहे",
   "connectBackendToLoadVideos": "व्हिडिओ लोड करण्यासाठी बॅकएंडशी कनेक्ट करा",
@@ -155,7 +141,6 @@
   "searchInbox": "इनबॉक्स शोधा...",
   "inboxFilterAll": "सर्व",
   "inboxFilterUnread": "न वाचलेले",
-  "inboxFilterGigs": "गिग",
   "typeAMessage": "एक message टाइप करा...",
   "messages": "Messages",
   "noChatsYet": "अद्याप चॅट नाही",
@@ -170,7 +155,6 @@
   "confirmHiringTitle": "तुम्ही कामावर घेणार आहात",
   "addPost": "पोस्ट जोडा",
   "newPost": "नवीन पोस्ट",
-  "createGigPost": "गिग पोस्ट तयार करा",
   "selectMedia": "मीडिया निवडा",
   "nextStep": "पुढील",
   "alerts": "अलर्ट",
@@ -265,8 +249,6 @@
   "mediaPickerAllAlbums": "सर्व अल्बम",
   "mediaPickerSelectAlbum": "अल्बम निवडा",
   "profileTabVideos": "व्हिडिओ",
-  "profileTabGigsPosted": "गिग Posted",
-  "profileTabGigsDone": "गिग पूर्ण झाले",
   "updateReadyTitle": "अपडेट तयार",
   "updateReadyMessage": "नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.",
   "restartNow": "आता पुन्हा सुरू करा",
@@ -338,16 +320,6 @@
   "send": "पाठवा",
   "writeAMessageHint": "message लिहा…",
   "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला",
-  "gigRibbonView": "पहा",
-  "gigDetailsUrgent": "तातडीचे",
-  "gigDetailsGigCompleted": "गिग पूर्ण झाले",
-  "gigDetailsCancelGig": "गिग रद्द करा",
-  "gigDetailsReject": "नकार",
-  "gigDetailsHire": "नियुक्त करा",
-  "gigHistoryAll": "सर्व",
-  "gigHistoryThisMonth": "या महिन्यात",
-  "gigHistoryCompleted": "पूर्ण झाले",
-  "gigHistoryEmpty": "अद्याप गिग नाही.",
   "quoteHistoryAll": "सर्व",
   "quoteHistoryHired": "नियुक्त",
   "quoteHistoryPending": "प्रलंबित",
@@ -356,7 +328,6 @@
   "notificationsPauseAllTitle": "सर्व थांबवा",
   "notificationsPauseAllSubtitle": "सर्व सूचना तात्पुरत्या थांबवा",
   "notificationsSystemAlerts": "सिस्टम अलर्ट्स",
-  "notificationsNewGigPostings": "नवीन गिग",
   "notificationsQuoteStatusUpdates": "क्वोट स्थिती अद्यतने",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "थेट Messages",
@@ -406,10 +377,6 @@
   "reportProblemImageAttachment": "इमेज अटॅचमेंट",
   "reportProblemUploadButtonSubtitle": "जास्तीत जास्त 3 फायली (प्रत्येकी 100MB पर्यंत)",
   "reportProblemSubmitButton": "सबमिट",
-  "gigDetailsAccept": "स्वीकारा",
-  "gigQuoteUnavailable": "क्वोट (Unavailable)",
-  "gigViewQuote": "VIEW क्वोट",
-  "gigQuoteAction": "क्वोट",
   "selectedDate": "निवडलेली तारीख",
   "myQuotesTitle": "माझे क्वोट",
   "quotesFilterAll": "सर्व",
@@ -433,11 +400,9 @@
   "quotesStatusHired": "नियुक्त",
   "quotesStatusUnknown": "अज्ञात",
   "quoteDetailsYourAmount": "तुमची क्वोट रक्कम",
-  "quoteDetailsGigDescription": "गिग वर्णन",
   "quoteDetailsSubmittedAt": "{time} पूर्वी सादर केले",
   "quoteDetailsRejectedMessage": "हे क्वोट नाकारले गेले. इतर गिग एक्सप्लोर करा आणि अर्ज करत रहा.",
   "quoteDetailsChatWithClient": "क्लायंटसह चॅट",
-  "gigDetailTitle": "गिग",
   "quotesSectionTitle": "क्वोट",
   "couldNotLoadQuotes": "लोड करू शकलो नाही क्वोट",
   "quoteAcceptedMessage": "क्वोट शॉर्टलिस्ट झाले. चॅटमध्ये तपशील निश्चित करा.",
@@ -448,17 +413,6 @@
   "failedToHire": "Fai ने भाड्याने घेतले",
   "quoterLabel": "प्रो",
   "chatAction": "चॅट",
-  "gigNotFound": "गिग आढळले नाही",
-  "gigQuoteCount": "{count, plural, =1{1 क्वोट} other{{count} क्वोट}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "तुम्ही हे पोस्ट संपादित केले गिग. गिग detail वरून क्वोट पहा.",
-  "gigQuotedingClosed": "या गिग साठी क्वोटिंग बंद आहे.",
   "quoteAlreadyPlacedNotice": "तुम्ही या गिगवर आधीच क्वोट दिला आहे.",
   "quotesLeftToday": "क्वोट आज सोडले: {count}",
   "@quotesLeftToday": {
@@ -515,7 +469,6 @@
       }
     }
   },
-  "gigLabel": "गिग",
   "quoteCountLabel": "{count, plural, =1{1 क्वोट} other{{count} क्वोट}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -716,8 +669,6 @@
   "createPostDialogTitle": "तुम्हाला काय आवडेल\nपोस्ट?",
   "createPostNormalOptionTitle": "व्हिडिओ शेअर करा",
   "createPostNormalOptionSubtitle": "अपडेट, कामाचा नमुना, टिप किंवा नियमित व्हिडिओ पोस्ट करा.",
-  "createPostGigOptionTitle": "गिग पोस्ट करा",
-  "createPostGigOptionSubtitle": "तुम्हाला जे काम करून घ्यायचे आहे ते दाखवा, म्हणजे जवळचे प्रो क्वोट पाठवू शकतील.",
   "alertQuoteSubtitleFallback": "कोणीतरी क्वोट पाठवले.",
   "alertQuoteOutcomeAccepted": "तुमचे क्वोट स्वीकारले गेले.",
   "alertQuoteOutcomeRejected": "तुमचे क्वोट नाकारले गेले.",
@@ -892,15 +843,6 @@
   "inboxWorkflowCompletionRequested": "पूर्ण करण्याची विनंती केली",
   "inboxWorkflowReviewPending": "रिव्ह्यू प्रलंबित",
   "inboxWorkflowCancellationPending": "रद्द करणे बाकी",
-  "inboxWorkflowGigUpdate": "गिग अद्यतन",
-  "inboxWorkflowActiveGigs": "{count} सक्रिय गिग",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appUpdateInstallNow": "आता इंस्टॉल करा",
   "appUpdateRequiredFromPlayStore": "Play Store कडून आवश्यक",
   "appUpdatePatchForCurrentVersion": "सध्याच्या आवृत्तीसाठी पॅच",
@@ -1237,7 +1179,6 @@
   "useDetectedArea": "आढळलेले क्षेत्र वापरा",
   "adjustOnMap": "नकाशावर समायोजित करा",
   "voiceRecordingComingSoon": "व्हॉइस रेकॉर्डिंग वैशिष्ट्य लवकरच येत आहे!",
-  "gigCurrencyUnavailable": "गिग चलन अद्याप available नाही.",
   "pleaseAddDescription": "कृपया वर्णन जोडा",
   "updateFailedWithError": "अपडेट failed: {error}",
   "@updateFailedWithError": {
@@ -1255,9 +1196,7 @@
   "selectLocationBeforePosting": "कृपया posting करण्यापूर्वी एक स्थान निवडा.",
   "preparedVideoNotFound": "तयार केलेला व्हिडिओ सापडला नाही. कृपया again करून पहा.",
   "changeCover": "कव्हर बदला",
-  "gigTitleHint": "उदा. किचन सिंक repair",
   "serviceDescriptionHint": "समस्येचे थोडक्यात वर्णन करा",
-  "gigTimelineHint": "उदा. 2 दिवस किंवा 4 तास",
   "cannotRemoveLastClip": "शेवटची क्लिप पुन्हाmove करू शकत नाही.",
   "splitPlayheadInsideSegment": "विभाजित करण्यासाठी निवडलेल्या विभागामध्ये Move प्लेहेड.",
   "trimWithTimelineHandles": "ट्रिम करण्यासाठी टाइमलाइनवरील पांढरे हँडल्स वापरा.",
@@ -1274,8 +1213,6 @@
   "videoEditorTrimTitle": "ट्रिम करा",
   "videoEditorYourDeviceTitle": "तुमचे डिव्हाइस",
   "apply": "अर्ज करा",
-  "gigOfferReceivedTitle": "गिग ऑफर प्राप्त झाली",
-  "cancelGigReasonHint": "कृपया तुमचे कारण येथे थोडक्यात सांगा...",
   "typeMessageHint": "एक message टाइप करा...",
   "addCaptionHint": "एक मथळा जोडा...",
   "failedToLoadVideoWithError": "Fai व्हिडिओ लोड करण्यासाठी नेले: {error}",
@@ -1328,7 +1265,6 @@
       }
     }
   },
-  "noGigContextForRating": "रेटिंग साठी कोणताही गिग संदर्भ सापडला नाही",
   "confirmed": "पुष्टी केली!",
   "failedToUpdateLikeWithError": "Fai ने असे अपडेट केले: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1441,32 +1377,8 @@
       }
     }
   },
-  "editGigPost": "गिग संपादित करा",
   "estimatedDurationLabel": "अंदाजे कालावधी",
   "generatedWithAi": "AI सह व्युत्पन्न",
-  "gigCurrencyCodeInvalid": "या गिग साठी चलन निवडा.",
-  "gigEstimatedAmountInvalid": "या गिग साठी वैध अंदाजे रक्कम प्रविष्ट करा.",
-  "gigEstimatedDurationMaxLengthError": "अंदाजे कालावधी {maxLength} वर्ण किंवा कमी असणे आवश्यक आहे.",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "गिग शीर्षक",
-  "gigTitleMaxLengthError": "गिग शीर्षक {maxLength} वर्ण किंवा त्यापेक्षा कमी असणे आवश्यक आहे.",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "गिग प्रकार",
-  "gigTypeRequired": "गिग प्रकार निवडा.",
   "hashtagMaxCountError": "{maxCount} हॅशटॅग पर्यंत जोडा.",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1512,7 +1424,6 @@
     }
   },
   "phoneEnterMobileNumber": "तुमचा मोबाईल नंबर टाका",
-  "pleaseAddGigTitle": "कृपया एक गिग शीर्षक जोडा.",
   "postDurationOverLimit": "हे पोस्ट कालावधी मर्यादेपेक्षा {duration} आहे.",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1522,10 +1433,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "पूर्ण झालेले काम येथे दिसेल.",
-  "profileNoGigsDoneTitle": "अद्याप गिग पूर्ण झाले नाही",
-  "profileNoGigsPostedSubtitle": "तुम्ही पोस्ट केलेले गिग येथे दिसतील.",
-  "profileNoGigsPostedTitle": "अद्याप कोणतेही गिग पोस्ट नाही",
   "profileNoSavedVideosSubtitle": "तुम्ही सेव्ह केलेले व्हिडिओ येथे दिसतील.",
   "profileNoSavedVideosTitle": "अद्याप कोणतेही जतन केलेले व्हिडिओ नाहीत",
   "profileNoVideosSubtitle": "या profile वरील पोस्ट येथे दिसतील.",
@@ -1601,41 +1508,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} गिग पूर्ण झाले",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "अपलोड अयशस्वी",
   "confirmContinueMessage": "तुम्हाला सुरू ठेवायचे आहे का?",
   "notNow": "आता नाही",
-  "cancelGigQuestion": "तुम्ही हे गिग का रद्द करत आहात?",
-  "keepGig": "गिग ठेवा",
-  "cancelGigOtherReason": "इतर कारण",
-  "cancelGigReasonResolved": "समस्येचे निराकरण झाले / गिग यापुढे आवश्यक नाही",
-  "cancelGigReasonProviderElsewhere": "इतरत्र एक सेवा प्रदाता सापडला",
-  "cancelGigReasonProviderNotResponding": "प्रदाता प्रतिसाद देत नाही",
-  "cancelGigReasonProviderLate": "प्रदाता उशीरा / विलंबित आहे",
-  "cancelGigReasonPlansChanged": "योजनांमध्ये बदल",
-  "cancelGigReasonBudgetIssue": "किंमत किंवा बजेट समस्या",
   "discardRecordingMessage": "तुमचे वर्तमान रेकॉर्डिंग हटवले जाईल आणि पाठवले जाणार नाही.",
-  "gigOfferReceivedMessage": "तुम्हाला \"{gigTitle}\" साठी गिग ऑफर मिळाली आहे.\nबजेट: {budget}\n\nतुम्हाला ही ऑफर स्वीकारायची आहे का?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "प्रक्रिया सुरू आहे. तुम्ही आता सोडल्यास, निर्यात थांबेल आणि बदल टाकून दिले जातील.",
   "exitEditorDiscardMessage": "तुम्ही आता सोडल्यास, तुमचे संपादक बदल टाकून दिले जातील.",
   "videoTooLongMessage": "तुमचा व्हिडिओ {seconds} सेकंदांपेक्षा मोठा आहे. कृपया सुरू ठेवण्यासाठी ते ट्रिम करा.",
@@ -1691,7 +1567,6 @@
   "chooseFromFiles": "फायलींमधून निवडा",
   "choosePhotoOrVideo": "फोटो किंवा व्हिडिओ निवडा",
   "messageSendFailed": "Message पाठवण्यात अयशस्वी",
-  "gigContextUnavailable": "गिग संदर्भ अनुपलब्ध आहे",
   "startConversation": "संभाषण सुरू करा",
   "unreadMessages": "न वाचलेले messages",
   "sendingMediaProgress": "{total} चा {current} पाठवत आहे",
@@ -1716,8 +1591,6 @@
   "quickChatSimilarWorkBefore": "तुम्ही यापूर्वी असेच काम केले आहे का?",
   "sendCurrentLocation": "वर्तमान स्थान पाठवा",
   "scheduleTiming": "वेळापत्रक करा",
-  "gigInProgress": "गिग प्रगतीपथावर आहे",
-  "gigStartPending": "गिग प्रारंभ प्रलंबित",
   "chatBannerDetailsUnavailable": "तपशील अनुपलब्ध",
   "view": "पहा",
   "connectionRequestMessage": "तुम्ही आणि हा वापरकर्ता प्लॅटफॉर्मवरील कोणत्याही सक्रिय गिग द्वारे कनेक्ट केलेले नाही.",
@@ -1754,16 +1627,7 @@
   "aiRetryOverlaySubtitle": "हे सहसा काही सेकंदात साफ होते.",
   "aiRetryTipTitle": "रीस्टार्ट करण्याची गरज नाही.",
   "aiRetryTipBody": "ॲप उघडे ठेवा आणि आम्ही तुमच्यासाठी सुरू ठेवू.",
-  "aiGigTitle": "आपले कार्य समजून घेणे",
-  "aiGigSubtitleExporting": "आम्ही तुमचा व्हिडिओ तयार करत आहोत जेणेकरून आम्हाला काम स्पष्टपणे समजू शकेल.",
-  "aiGigSubtitleAnalysing": "आम्ही तपशील पाहत आहोत जेणेकरून तुमचे गिग वर्णन करणे सोपे होईल.",
-  "aiGigOverlayUnderstanding": "तुमचे कार्य समजून घेणे...",
-  "aiGigOverlaySpottingDetails": "सेवा तपशील शोधत आहे...",
-  "aiGigOverlayPreparingDraft": "स्पष्ट गिग मसुदा तयार करत आहे...",
-  "aiGigOverlayCheckingContext": "उपयुक्त सेवा संदर्भ तपासत आहे...",
   "aiAnalysisMayTakeMoments": "यास काही क्षण लागू शकतात.",
-  "aiGigTipTitle": "टीप: तपशील मदत साफ करा.",
-  "aiGigTipBody": "आम्ही शीर्षक, वर्णन आणि उपयुक्त सेवा माहिती सुचवू.",
   "aiPostTitle": "तुमचे पोस्ट तयार करत आहे",
   "aiPostSubtitleExporting": "आम्ही स्मार्ट सूचनांसाठी तुमचा व्हिडिओ तयार करत आहोत.",
   "aiPostSubtitleAnalysing": "मथळा, विषय आणि ऑडिओ तपशील सुचवण्यासाठी आम्ही तुमचा व्हिडिओ वाचत आहोत.",
@@ -1787,7 +1651,6 @@
     }
   },
   "aiSuggestionsApplied": "AI सूचना लागू केल्या. पोस्ट करण्यापूर्वी तुम्ही सर्वकाही संपादित करू शकता.",
-  "aiPreparingGigPostSuggestions": "AI या विनंतीसाठी सूचना तयार करत आहे.",
   "aiPreparingPostSuggestions": "AI या पोस्ट साठी सूचना तयार करत आहे.",
   "aiAnalysed": "AI चे विश्लेषण केले",
   "estimatedAmountLabel": "अंदाजे रक्कम",
@@ -1938,7 +1801,6 @@
   "quotesPlaced": "क्वोट ठेवले",
   "noReceivedQuotesYet": "अद्याप क्वोट प्राप्त झाले नाही",
   "quotesFromProfessionalsMessage": "जेव्हा ते येतात तेव्हा व्यावसायिकांकडून क्वोट येथे दिसून येईल.",
-  "unableToLoadGig": "गिग लोड करण्यात अक्षम",
   "sortByNewest": "यानुसार क्रमवारी लावा: नवीनतम",
   "noActiveQuotesYet": "अद्याप कोणतेही सक्रिय क्वोट नाही",
   "couldNotOpenEditor": "संपादक उघडू शकलो नाही. कृपया पुन्हा एक व्हिडिओ निवडा.",
@@ -2122,7 +1984,6 @@
     }
   },
   "workflowActionLeaveReview": "रिव्ह्यू लिहा",
-  "workflowActionViewGig": "गिग पहा",
   "workflowActionDeclineQuote": "क्वोट नाकारा",
   "workflowActionContinue": "सुरू ठेवा",
   "workflowHeadlineQuoteAccepted": "क्वोट स्वीकारले",
@@ -2441,7 +2302,6 @@
   "escrowChipPaidOut": "देय दिले",
   "escrowChipRefunded": "परतावा दिला",
   "escrowChipFailed": "पेमेंट अयशस्वी",
-  "untitledGig": "शीर्षक नसलेले गिग",
   "noDescriptionProvided": "वर्णन दिलेले नाही.",
   "unableToLoadQuote": "क्वोट लोड करता आले नाही",
   "quotesReceivedCount": "{count, plural, =1{1 क्वोट मिळाले} other{{count} क्वोट मिळाली}}",
@@ -2525,7 +2385,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "रिपोर्ट पाठवला. सपोर्ट पुनरावलोकन करेल.",
-  "gigPostBlockedUnpaid": "तुमच्या एका गिगमध्ये पैसे मिळाले नाहीत असा रिपोर्ट आहे. नवीन गिग पोस्ट करण्यापूर्वी ते सोडवा.",
   "workflowActionProposePrice": "नवीन किंमत सुचवा",
   "workflowActionAcceptPrice": "नवीन किंमत स्वीकारा",
   "workflowActionDeclinePrice": "सध्याची किंमत ठेवा",

@@ -187,21 +187,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settings => 'அமைப்புகள்';
 
   @override
-  String get gigRadius => 'கிக் ஆரம்';
-
-  @override
-  String get showOnlyNearbyGigs => 'அருகிலுள்ள கிக் மட்டும் காட்டு';
-
-  @override
-  String get gigRadiusPreferenceSubtitle =>
-      'விரைவான பயணத்திற்காக உங்கள் கிக் தேடலை அருகிலுள்ள பகுதிக்கு வரம்பிடுகிறது.';
-
-  @override
-  String gigRadiusValue(int value) {
-    return '$value கிமீ';
-  }
-
-  @override
   String get turnOnCaptions => 'வசனங்களை இயக்கவும்';
 
   @override
@@ -262,9 +247,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get feedFollowing => 'பின்தொடர்கிறீர்கள்';
 
   @override
-  String get feedGigs => 'கிக்';
-
-  @override
   String get quote => 'குவோட்';
 
   @override
@@ -323,9 +305,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get phoneNo => 'தொலைபேசி எண்.';
 
   @override
-  String get gigHistory => 'கிக் வரலாறு';
-
-  @override
   String get quoteHistory => 'குவோட் வரலாறு';
 
   @override
@@ -336,9 +315,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileRatings => 'ரேட்டிங்';
-
-  @override
-  String get profileGigs => 'கிக்';
 
   @override
   String get postUploadedSuccess => 'போஸ்ட் வெற்றிகரமாக பதிவேற்றப்பட்டது!';
@@ -459,9 +435,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get inboxFilterUnread => 'படிக்காதவை';
 
   @override
-  String get inboxFilterGigs => 'கிக்';
-
-  @override
   String get inboxWorkflowQuoteAccepted => 'குவோட் ஏற்றுக்கொள்ளப்பட்டது';
 
   @override
@@ -481,14 +454,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get inboxWorkflowCancellationPending => 'ரத்து நிலுவையில் உள்ளது';
-
-  @override
-  String get inboxWorkflowGigUpdate => 'கிக் புதுப்பிப்பு';
-
-  @override
-  String inboxWorkflowActiveGigs(int count) {
-    return '$count செயலில் கிக்';
-  }
 
   @override
   String get typeAMessage => 'message என தட்டச்சு செய்க...';
@@ -532,9 +497,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get newPost => 'புதிய போஸ்ட்';
-
-  @override
-  String get createGigPost => 'கிக் போஸ்ட் உருவாக்கு';
 
   @override
   String get selectMedia => 'மீடியாவைத் தேர்ந்தெடு';
@@ -784,12 +746,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileTabVideos => 'வீடியோக்கள்';
-
-  @override
-  String get profileTabGigsPosted => 'கிக் Posted';
-
-  @override
-  String get profileTabGigsDone => 'கிக் முடிந்தது';
 
   @override
   String get profileTabSaved => 'சேமிக்கப்பட்டவை';
@@ -1099,36 +1055,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
 
   @override
-  String get gigRibbonView => 'காண்க';
-
-  @override
-  String get gigDetailsUrgent => 'அவசரம்';
-
-  @override
-  String get gigDetailsGigCompleted => 'கிக் முடிந்தது';
-
-  @override
-  String get gigDetailsCancelGig => 'ரத்துசெய் கிக்';
-
-  @override
-  String get gigDetailsReject => 'நிராகரி';
-
-  @override
-  String get gigDetailsHire => 'நியமி';
-
-  @override
-  String get gigHistoryAll => 'அனைத்தும்';
-
-  @override
-  String get gigHistoryThisMonth => 'இந்த மாதம்';
-
-  @override
-  String get gigHistoryCompleted => 'முடிந்தது';
-
-  @override
-  String get gigHistoryEmpty => 'இதுவரை கிக் இல்லை.';
-
-  @override
   String get quoteHistoryAll => 'அனைத்தும்';
 
   @override
@@ -1159,9 +1085,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationsSocialSection => 'சமூக';
-
-  @override
-  String get notificationsNewGigPostings => 'புதிய கிக்';
 
   @override
   String get notificationsQuoteStatusUpdates => 'குவோட் நிலை புதுப்பிப்புகள்';
@@ -1307,18 +1230,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get customerReviews => 'வாடிக்கையாளர் ரிவ்யூ';
 
   @override
-  String get gigDetailsAccept => 'ஏற்றுக்கொள்';
-
-  @override
-  String get gigQuoteUnavailable => 'குவோட் (Unavailable)';
-
-  @override
-  String get gigViewQuote => 'VIEW குவோட்';
-
-  @override
-  String get gigQuoteAction => 'குவோட்';
-
-  @override
   String get selectedDate => 'தேர்ந்தெடுக்கப்பட்ட தேதி';
 
   @override
@@ -1389,9 +1300,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quoteDetailsYourAmount => 'உங்கள் குவோட் தொகை';
 
   @override
-  String get quoteDetailsGigDescription => 'கிக் விளக்கம்';
-
-  @override
   String quoteDetailsSubmittedAt(String time) {
     return '$time முன்பு சமர்ப்பிக்கப்பட்டது';
   }
@@ -1402,9 +1310,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get quoteDetailsChatWithClient => 'கிளையண்டுடன் சாட்';
-
-  @override
-  String get gigDetailTitle => 'கிக்';
 
   @override
   String get quotesSectionTitle => 'குவோட்';
@@ -1437,27 +1342,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chatAction => 'சாட்';
-
-  @override
-  String get gigNotFound => 'கிக் கிடைக்கவில்லை';
-
-  @override
-  String gigQuoteCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count குவோட்',
-      one: '1 குவோட்',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get gigPostedByYou =>
-      'நீங்கள் போஸ்ட் இதை கிக் செய்தீர்கள். கிக் detail இலிருந்து குவோட் ஐக் காண்க.';
-
-  @override
-  String get gigQuotedingClosed => 'இந்த gigக்கு குவோட்டிங் மூடப்பட்டுள்ளது.';
 
   @override
   String get quoteAlreadyPlacedNotice =>
@@ -1526,9 +1410,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String quotesLeft(int left, int total) {
     return '$left/$total மீதமுள்ளது';
   }
-
-  @override
-  String get gigLabel => 'கிக்';
 
   @override
   String quoteCountLabel(int count) {
@@ -2129,13 +2010,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get createPostNormalOptionSubtitle =>
       'புதுப்பிப்பு, வேலை மாதிரி, குறிப்பு அல்லது சாதாரண வீடியோவை போஸ்ட் செய்யுங்கள்.';
-
-  @override
-  String get createPostGigOptionTitle => 'கிக்கை போஸ்ட் செய்யுங்கள்';
-
-  @override
-  String get createPostGigOptionSubtitle =>
-      'செய்ய வேண்டிய வேலையை காட்டுங்கள், அருகிலுள்ள புரோ குவோட் அனுப்பலாம்.';
 
   @override
   String get alertGenericLikedYourVideo => 'உங்கள் வீடியோ விரும்பப்பட்டது';
@@ -3078,10 +2952,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get voiceRecordingComingSoon => 'குரல் பதிவு அம்சம் விரைவில்!';
 
   @override
-  String get gigCurrencyUnavailable =>
-      'கிக் நாணயம் இன்னும் available ஆகவில்லை.';
-
-  @override
   String get pleaseAddDescription => 'விளக்கத்தைச் சேர்க்கவும்';
 
   @override
@@ -3184,39 +3054,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'பயன்பாட்டைத் திறந்து வைத்திருங்கள், நாங்கள் உங்களுக்காகத் தொடர்வோம்.';
 
   @override
-  String get aiGigTitle => 'உங்கள் பணியைப் புரிந்துகொள்வது';
-
-  @override
-  String get aiGigSubtitleExporting =>
-      'வேலையைத் தெளிவாகப் புரிந்துகொள்ள உங்கள் வீடியோவை நாங்கள் தயார் செய்கிறோம்.';
-
-  @override
-  String get aiGigSubtitleAnalysing =>
-      'நாங்கள் விவரங்களைப் பார்க்கிறோம், எனவே உங்கள் கிக் விவரிக்க எளிதாக இருக்கும்.';
-
-  @override
-  String get aiGigOverlayUnderstanding => 'உங்கள் பணியைப் புரிந்துகொள்வது...';
-
-  @override
-  String get aiGigOverlaySpottingDetails => 'ஸ்பாட்டிங் சேவை விவரங்கள்...';
-
-  @override
-  String get aiGigOverlayPreparingDraft =>
-      'தெளிவான கிக் வரைவைத் தயாரிக்கிறது...';
-
-  @override
-  String get aiGigOverlayCheckingContext =>
-      'பயனுள்ள சேவை சூழலைச் சரிபார்க்கிறது...';
-
-  @override
   String get aiAnalysisMayTakeMoments => 'இதற்கு சில நிமிடங்கள் ஆகலாம்.';
-
-  @override
-  String get aiGigTipTitle => 'உதவிக்குறிப்பு: தெளிவான விவரங்கள் உதவி.';
-
-  @override
-  String get aiGigTipBody =>
-      'தலைப்பு, விளக்கம் மற்றும் பயனுள்ள சேவைத் தகவலைப் பரிந்துரைப்போம்.';
 
   @override
   String get aiPostTitle => 'உங்கள் போஸ்ட் தயாராகிறது';
@@ -3290,10 +3128,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'AI பரிந்துரைகள் பயன்படுத்தப்பட்டன. இடுகையிடும் முன் அனைத்தையும் திருத்தலாம்.';
 
   @override
-  String get aiPreparingGigPostSuggestions =>
-      'AI இந்த கோரிக்கைக்கான பரிந்துரைகளைத் தயாரிக்கிறது.';
-
-  @override
   String get aiPreparingPostSuggestions =>
       'AI இந்த postக்கான பரிந்துரைகளைத் தயாரிக்கிறது.';
 
@@ -3337,13 +3171,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get changeCover => 'அட்டையை மாற்றவும்';
 
   @override
-  String get gigTitleHint => 'எ.கா. சமையலறை மடு பிரதிநிதிair';
-
-  @override
   String get serviceDescriptionHint => 'சிக்கலை சுருக்கமாக விவரிக்கவும்';
-
-  @override
-  String get gigTimelineHint => 'எ.கா. 2 நாட்கள் அல்லது 4 மணி நேரம்';
 
   @override
   String get cannotRemoveLastClip =>
@@ -3398,13 +3226,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apply => 'விண்ணப்பிக்கவும்';
 
   @override
-  String get gigOfferReceivedTitle => 'கிக் சலுகை பெறப்பட்டது';
-
-  @override
-  String get cancelGigReasonHint =>
-      'உங்கள் காரணத்தை இங்கே சுருக்கமாக விவரிக்கவும்...';
-
-  @override
   String get typeMessageHint => 'message என தட்டச்சு செய்க...';
 
   @override
@@ -3450,9 +3271,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String unsupportedFileTypeWithName(String fileName) {
     return 'ஆதரிக்கப்படாத கோப்பு வகை: $fileName';
   }
-
-  @override
-  String get noGigContextForRating => 'ratingக்கான கிக் சூழல் இல்லை';
 
   @override
   String get confirmed => 'உறுதி!';
@@ -3559,40 +3377,10 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'கிக்கைத் திருத்து';
-
-  @override
   String get estimatedDurationLabel => 'மதிப்பிடப்பட்ட காலம்';
 
   @override
   String get generatedWithAi => 'AI மூலம் உருவாக்கப்பட்டது';
-
-  @override
-  String get gigCurrencyCodeInvalid =>
-      'இந்த gigக்கான நாணயத்தைத் தேர்வு செய்யவும்.';
-
-  @override
-  String get gigEstimatedAmountInvalid =>
-      'இந்த gigக்கான சரியான மதிப்பிடப்பட்ட தொகையை உள்ளிடவும்.';
-
-  @override
-  String gigEstimatedDurationMaxLengthError(int maxLength) {
-    return 'மதிப்பிடப்பட்ட கால அளவு $maxLength எழுத்துகள் அல்லது குறைவாக இருக்க வேண்டும்.';
-  }
-
-  @override
-  String get gigTitleLabel => 'கிக் தலைப்பு';
-
-  @override
-  String gigTitleMaxLengthError(int maxLength) {
-    return 'கிக் தலைப்பு $maxLength அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்.';
-  }
-
-  @override
-  String get gigTypeLabel => 'கிக் வகை';
-
-  @override
-  String get gigTypeRequired => 'கிக் வகையைத் தேர்ந்தெடுக்கவும்.';
 
   @override
   String get eventCategoryLabel => 'வகை';
@@ -3676,25 +3464,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get phoneEnterMobileNumber => 'உங்கள் மொபைல் எண்ணை உள்ளிடவும்';
 
   @override
-  String get pleaseAddGigTitle => 'கிக் தலைப்பைச் சேர்க்கவும்.';
-
-  @override
   String postDurationOverLimit(String duration) {
     return 'இந்த போஸ்ட் கால வரம்பிற்கு மேல் $duration ஆகும்.';
   }
-
-  @override
-  String get profileNoGigsDoneSubtitle => 'முடிக்கப்பட்ட வேலை இங்கே தோன்றும்.';
-
-  @override
-  String get profileNoGigsDoneTitle => 'இன்னும் முடிக்கப்பட்ட கிக் இல்லை';
-
-  @override
-  String get profileNoGigsPostedSubtitle =>
-      'நீங்கள் போஸ்ட் செய்யும் கிக் இங்கே தோன்றும்.';
-
-  @override
-  String get profileNoGigsPostedTitle => 'இன்னும் கிக் எதுவும் போஸ்ட் இல்லை';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3797,11 +3569,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String completedGigsCount(int count) {
-    return '$count கிக் முடிந்தது';
-  }
-
-  @override
   String get uploadFailed => 'பதிவேற்றம் தோல்வியடைந்தது';
 
   @override
@@ -3811,44 +3578,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notNow => 'இப்போது இல்லை';
 
   @override
-  String get cancelGigQuestion => 'இந்த கிக் ஐ ஏன் ரத்து செய்கிறீர்கள்?';
-
-  @override
-  String get keepGig => 'கிக் வைத்திருங்கள்';
-
-  @override
-  String get cancelGigOtherReason => 'வேறு காரணம்';
-
-  @override
-  String get cancelGigReasonResolved =>
-      'சிக்கல் தீர்க்கப்பட்டது / கிக் இனி தேவையில்லை';
-
-  @override
-  String get cancelGigReasonProviderElsewhere =>
-      'வேறொரு இடத்தில் சேவை வழங்குநரைக் கண்டறிந்தார்';
-
-  @override
-  String get cancelGigReasonProviderNotResponding =>
-      'வழங்குநர் பதிலளிக்கவில்லை';
-
-  @override
-  String get cancelGigReasonProviderLate =>
-      'வழங்குநர் தாமதமாக / தாமதமாகிவிட்டார்';
-
-  @override
-  String get cancelGigReasonPlansChanged => 'திட்டங்களில் மாற்றம்';
-
-  @override
-  String get cancelGigReasonBudgetIssue => 'விலை அல்லது பட்ஜெட் பிரச்சினை';
-
-  @override
   String get discardRecordingMessage =>
       'உங்கள் தற்போதைய பதிவு நீக்கப்படும் மற்றும் அனுப்பப்படாது.';
-
-  @override
-  String gigOfferReceivedMessage(String gigTitle, String budget) {
-    return '\"$gigTitle\"க்கான கிக் சலுகையைப் பெற்றுள்ளீர்கள்.\nபட்ஜெட்: $budget\n\nஇந்தச் சலுகையை ஏற்க விரும்புகிறீர்களா?';
-  }
 
   @override
   String get exitEditorProcessingMessage =>
@@ -3938,9 +3669,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get messageSendFailed => 'Message அனுப்ப முடியவில்லை';
 
   @override
-  String get gigContextUnavailable => 'கிக் சூழல் கிடைக்கவில்லை';
-
-  @override
   String get startConversation => 'உரையாடலைத் தொடங்குங்கள்';
 
   @override
@@ -3980,12 +3708,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get scheduleTiming => 'கால அட்டவணை';
 
   @override
-  String get gigInProgress => 'கிக் செயல்பாட்டில் உள்ளது';
-
-  @override
-  String get gigStartPending => 'கிக் தொடக்கம் நிலுவையில் உள்ளது';
-
-  @override
   String get chatBannerDetailsUnavailable => 'விவரங்கள் கிடைக்கவில்லை';
 
   @override
@@ -4012,7 +3734,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get scheduleDialogSubtitle =>
-      'gigக்கு பொருத்தமான நேரத்தையும் தேதியையும் தேர்வு செய்யவும்';
+      'கிக்கு பொருத்தமான நேரத்தையும் தேதியையும் தேர்வு செய்யவும்';
 
   @override
   String get date => 'தேதி';
@@ -4217,9 +3939,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get quotesFromProfessionalsMessage =>
       'நிபுணர்களின் குவோட் அவர்கள் வரும்போது இங்கே காண்பிக்கப்படும்.';
-
-  @override
-  String get unableToLoadGig => 'கிக் ஐ ஏற்ற முடியவில்லை';
 
   @override
   String get sortByNewest => 'வரிசைப்படுத்து: புதியது';
@@ -4729,9 +4448,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get workflowActionLeaveReview => 'ரிவ்யூ எழுது';
 
   @override
-  String get workflowActionViewGig => 'கிக் பார்';
-
-  @override
   String get workflowActionDeclineQuote => 'குவோட் நிராகரி';
 
   @override
@@ -5214,9 +4930,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் இன்னும் எந்த வழங்குநரையும் சேமிக்கவில்லை. ஒரு ஸ்டோர்ஃபிரண்ட்டில் உள்ள இதயத்தைத் தட்டி இங்கே சேமிக்கவும்.';
 
   @override
-  String get untitledGig => 'தலைப்பில்லா கிக்';
-
-  @override
   String get noDescriptionProvided => 'விளக்கம் எதுவும் இல்லை.';
 
   @override
@@ -5303,10 +5016,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get workflowSnackbarNotPaidReported =>
       'புகார் அனுப்பப்பட்டது. சப்போர்ட் மதிப்பாய்வு செய்யும்.';
-
-  @override
-  String get gigPostBlockedUnpaid =>
-      'நீங்கள் போஸ்ட் செய்த ஒரு கிக்கில் பணம் கிடைக்கவில்லை எனப் புகார் உள்ளது. புதிய கிக் போஸ்ட் செய்யுமுன் அதைத் தீர்க்கவும்.';
 
   @override
   String get workflowActionProposePrice => 'புதிய விலையை முன்மொழியுங்கள்';

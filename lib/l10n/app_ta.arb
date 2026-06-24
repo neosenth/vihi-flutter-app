@@ -62,17 +62,6 @@
   "following": "பின்தொடர்கிறீர்கள்",
   "profileTitle": "Profile",
   "settings": "அமைப்புகள்",
-  "gigRadius": "கிக் ஆரம்",
-  "showOnlyNearbyGigs": "அருகிலுள்ள கிக் மட்டும் காட்டு",
-  "gigRadiusPreferenceSubtitle": "விரைவான பயணத்திற்காக உங்கள் கிக் தேடலை அருகிலுள்ள பகுதிக்கு வரம்பிடுகிறது.",
-  "gigRadiusValue": "{value} கிமீ",
-  "@gigRadiusValue": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
   "turnOnCaptions": "வசனங்களை இயக்கவும்",
   "showCaptionsWhileWatchingVideos": "வீடியோக்கள் பார்க்கும் போது வசனங்களைக் காண்பி",
   "captionSize": "வசன அளவு",
@@ -92,7 +81,6 @@
   "logoutConfirmMessage": "நிச்சயமாக நீங்கள் வெளியேற விரும்புகிறீர்களா?",
   "feedForYou": "உங்களுக்காக",
   "feedFollowing": "பின்தொடர்கிறீர்கள்",
-  "feedGigs": "கிக்",
   "quote": "குவோட்",
   "errorGeneric": "ஏதோ தவறாகிவிட்டது. again ஐ முயற்சிக்கவும்.",
   "errorNetwork": "இணைப்பு பிழை. உங்கள் இணையத்தை சரிபார்க்கவும்.",
@@ -112,12 +100,10 @@
   "gender": "பாலினம்",
   "bioAbout": "சுயவிவரம் / பற்றி",
   "phoneNo": "தொலைபேசி எண்.",
-  "gigHistory": "கிக் வரலாறு",
   "quoteHistory": "குவோட் வரலாறு",
   "profilePosts": "போஸ்ட்",
   "profileFollowers": "பின்தொடர்பவர்கள்",
   "profileRatings": "ரேட்டிங்",
-  "profileGigs": "கிக்",
   "postUploadedSuccess": "போஸ்ட் வெற்றிகரமாக பதிவேற்றப்பட்டது!",
   "videoFeedComingSoon": "வீடியோ Feed விரைவில்",
   "connectBackendToLoadVideos": "வீடியோக்களை ஏற்ற பேக்கெண்டுடன் இணைக்கவும்",
@@ -155,7 +141,6 @@
   "searchInbox": "இன்பாக்ஸைத் தேடு...",
   "inboxFilterAll": "அனைத்தும்",
   "inboxFilterUnread": "படிக்காதவை",
-  "inboxFilterGigs": "கிக்",
   "typeAMessage": "message என தட்டச்சு செய்க...",
   "messages": "Messages",
   "noChatsYet": "இதுவரை chatகள் இல்லை",
@@ -170,7 +155,6 @@
   "confirmHiringTitle": "நீங்கள் பணிக்கு அமர்த்தப் போகிறீர்கள்",
   "addPost": "போஸ்ட் சேர்",
   "newPost": "புதிய போஸ்ட்",
-  "createGigPost": "கிக் போஸ்ட் உருவாக்கு",
   "selectMedia": "மீடியாவைத் தேர்ந்தெடு",
   "nextStep": "அடுத்து",
   "alerts": "எச்சரிக்கைகள்",
@@ -311,8 +295,6 @@
   "appUpdateNextPatch": "பதிவிறக்கம் செய்யப்பட்ட பேச்: {number}",
   "appUpdateAvailableVersionCode": "Available பதிப்பு code: {code}",
   "appUpdateStalenessDays": "Available for {days} நாள்(கள்)",
-  "profileTabGigsPosted": "கிக் Posted",
-  "profileTabGigsDone": "கிக் முடிந்தது",
   "profileTabSaved": "சேமிக்கப்பட்டவை",
   "genderMale": "ஆண்",
   "genderFemale": "பெண்",
@@ -338,16 +320,6 @@
   "send": "அனுப்பு",
   "writeAMessageHint": "ஒரு message எழுதுங்கள்…",
   "linkCopied": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது",
-  "gigRibbonView": "காண்க",
-  "gigDetailsUrgent": "அவசரம்",
-  "gigDetailsGigCompleted": "கிக் முடிந்தது",
-  "gigDetailsCancelGig": "ரத்துசெய் கிக்",
-  "gigDetailsReject": "நிராகரி",
-  "gigDetailsHire": "நியமி",
-  "gigHistoryAll": "அனைத்தும்",
-  "gigHistoryThisMonth": "இந்த மாதம்",
-  "gigHistoryCompleted": "முடிந்தது",
-  "gigHistoryEmpty": "இதுவரை கிக் இல்லை.",
   "quoteHistoryAll": "அனைத்தும்",
   "quoteHistoryHired": "நியமிக்கப்பட்டது",
   "quoteHistoryPending": "நிலுவையில்",
@@ -356,7 +328,6 @@
   "notificationsPauseAllTitle": "அனைத்தையும் நிறுத்து",
   "notificationsPauseAllSubtitle": "அனைத்து அறிவிப்புகளையும் தற்காலிகமாக நிறுத்தவும்",
   "notificationsSystemAlerts": "கணினி எச்சரிக்கைகள்",
-  "notificationsNewGigPostings": "புதிய கிக்",
   "notificationsQuoteStatusUpdates": "குவோட் நிலை புதுப்பிப்புகள்",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "நேரடி Messages",
@@ -406,10 +377,6 @@
   "reportProblemImageAttachment": "பட இணைப்பு",
   "reportProblemUploadButtonSubtitle": "அதிகபட்சம் 3 கோப்புகள் (ஒவ்வொன்றும் 100MB வரை)",
   "reportProblemSubmitButton": "சமர்ப்பிக்கவும்",
-  "gigDetailsAccept": "ஏற்றுக்கொள்",
-  "gigQuoteUnavailable": "குவோட் (Unavailable)",
-  "gigViewQuote": "VIEW குவோட்",
-  "gigQuoteAction": "குவோட்",
   "selectedDate": "தேர்ந்தெடுக்கப்பட்ட தேதி",
   "myQuotesTitle": "எனது குவோட்",
   "quotesFilterAll": "அனைத்தும்",
@@ -433,11 +400,9 @@
   "quotesStatusHired": "பணியமர்த்தப்பட்டார்",
   "quotesStatusUnknown": "தெரியவில்லை",
   "quoteDetailsYourAmount": "உங்கள் குவோட் தொகை",
-  "quoteDetailsGigDescription": "கிக் விளக்கம்",
   "quoteDetailsSubmittedAt": "{time} முன்பு சமர்ப்பிக்கப்பட்டது",
   "quoteDetailsRejectedMessage": "இந்த குவோட் நிராகரிக்கப்பட்டது. மற்ற கிக் ஐ ஆராய்ந்து, தொடர்ந்து விண்ணப்பிக்கவும்.",
   "quoteDetailsChatWithClient": "கிளையண்டுடன் சாட்",
-  "gigDetailTitle": "கிக்",
   "quotesSectionTitle": "குவோட்",
   "couldNotLoadQuotes": "குவோட் ஐ ஏற்ற முடியவில்லை",
   "quoteAcceptedMessage": "குவோட் ஷார்ட்லிஸ்ட் ஆனது. சாட்டில் விவரங்களை உறுதிசெய்யுங்கள்.",
@@ -448,17 +413,6 @@
   "failedToHire": "Fai பணியமர்த்தப்பட்டது",
   "quoterLabel": "புரோ",
   "chatAction": "சாட்",
-  "gigNotFound": "கிக் கிடைக்கவில்லை",
-  "gigQuoteCount": "{count, plural, =1{1 குவோட்} other{{count} குவோட்}}",
-  "@gigQuoteCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "gigPostedByYou": "நீங்கள் போஸ்ட் இதை கிக் செய்தீர்கள். கிக் detail இலிருந்து குவோட் ஐக் காண்க.",
-  "gigQuotedingClosed": "இந்த gigக்கு குவோட்டிங் மூடப்பட்டுள்ளது.",
   "quoteAlreadyPlacedNotice": "நீங்கள் ஏற்கனவே இந்த கிக்கில் ஒரு குவோட் வழங்கியுள்ளீர்கள்.",
   "quotesLeftToday": "குவோட் இன்று வெளியேறியது: {count}",
   "@quotesLeftToday": {
@@ -515,7 +469,6 @@
       }
     }
   },
-  "gigLabel": "கிக்",
   "quoteCountLabel": "{count, plural, =1{1 குவோட்} other{{count} குவோட்}}",
   "@quoteCountLabel": {
     "placeholders": {
@@ -716,8 +669,6 @@
   "createPostDialogTitle": "நீங்கள் என்ன விரும்புகிறீர்கள்\nபோஸ்ட்?",
   "createPostNormalOptionTitle": "வீடியோவைப் பகிரவும்",
   "createPostNormalOptionSubtitle": "புதுப்பிப்பு, வேலை மாதிரி, குறிப்பு அல்லது சாதாரண வீடியோவை போஸ்ட் செய்யுங்கள்.",
-  "createPostGigOptionTitle": "கிக்கை போஸ்ட் செய்யுங்கள்",
-  "createPostGigOptionSubtitle": "செய்ய வேண்டிய வேலையை காட்டுங்கள், அருகிலுள்ள புரோ குவோட் அனுப்பலாம்.",
   "alertQuoteSubtitleFallback": "யாரோ ஒருவர் குவோட் ஐ அனுப்பியுள்ளார்.",
   "alertQuoteOutcomeAccepted": "உங்கள் குவோட் ஏற்றுக்கொள்ளப்பட்டது.",
   "alertQuoteOutcomeRejected": "உங்கள் குவோட் நிராகரிக்கப்பட்டது.",
@@ -892,15 +843,6 @@
   "inboxWorkflowCompletionRequested": "நிறைவு கோரப்பட்டது",
   "inboxWorkflowReviewPending": "ரிவ்யூ நிலுவையில் உள்ளது",
   "inboxWorkflowCancellationPending": "ரத்து நிலுவையில் உள்ளது",
-  "inboxWorkflowGigUpdate": "கிக் புதுப்பிப்பு",
-  "inboxWorkflowActiveGigs": "{count} செயலில் கிக்",
-  "@inboxWorkflowActiveGigs": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appUpdateInstallNow": "இப்போது நிறுவு",
   "appUpdateRequiredFromPlayStore": "Play Store இலிருந்து தேவை",
   "appUpdatePatchForCurrentVersion": "தற்போதைய பதிப்பிற்கான பேட்ச்",
@@ -1237,7 +1179,6 @@
   "useDetectedArea": "கண்டறியப்பட்ட பகுதியைப் பயன்படுத்தவும்",
   "adjustOnMap": "வரைபடத்தில் சரிசெய்யவும்",
   "voiceRecordingComingSoon": "குரல் பதிவு அம்சம் விரைவில்!",
-  "gigCurrencyUnavailable": "கிக் நாணயம் இன்னும் available ஆகவில்லை.",
   "pleaseAddDescription": "விளக்கத்தைச் சேர்க்கவும்",
   "updateFailedWithError": "புதுப்பி failed: {error}",
   "@updateFailedWithError": {
@@ -1255,9 +1196,7 @@
   "selectLocationBeforePosting": "postingக்கு முன் ஒரு இடத்தைத் தேர்ந்தெடுக்கவும்.",
   "preparedVideoNotFound": "தயாரிக்கப்பட்ட வீடியோ கிடைக்கவில்லை. again ஐ முயற்சிக்கவும்.",
   "changeCover": "அட்டையை மாற்றவும்",
-  "gigTitleHint": "எ.கா. சமையலறை மடு பிரதிநிதிair",
   "serviceDescriptionHint": "சிக்கலை சுருக்கமாக விவரிக்கவும்",
-  "gigTimelineHint": "எ.கா. 2 நாட்கள் அல்லது 4 மணி நேரம்",
   "cannotRemoveLastClip": "கடைசி கிளிப்பை மீண்டும்move செய்ய முடியாது.",
   "splitPlayheadInsideSegment": "பிரிப்பதற்கு தேர்ந்தெடுக்கப்பட்ட பிரிவில் Move பிளேஹெட்.",
   "trimWithTimelineHandles": "டிரிம் செய்ய டைம்லைனில் உள்ள வெள்ளை கைப்பிடிகளைப் பயன்படுத்தவும்.",
@@ -1274,8 +1213,6 @@
   "videoEditorTrimTitle": "டிரிம்",
   "videoEditorYourDeviceTitle": "உங்கள் சாதனம்",
   "apply": "விண்ணப்பிக்கவும்",
-  "gigOfferReceivedTitle": "கிக் சலுகை பெறப்பட்டது",
-  "cancelGigReasonHint": "உங்கள் காரணத்தை இங்கே சுருக்கமாக விவரிக்கவும்...",
   "typeMessageHint": "message என தட்டச்சு செய்க...",
   "addCaptionHint": "தலைப்பைச் சேர்...",
   "failedToLoadVideoWithError": "Faiவீடியோவை ஏற்றுவதற்கு வழிவகுத்தது: {error}",
@@ -1328,7 +1265,6 @@
       }
     }
   },
-  "noGigContextForRating": "ratingக்கான கிக் சூழல் இல்லை",
   "confirmed": "உறுதி!",
   "failedToUpdateLikeWithError": "Faiஇப்படி புதுப்பிக்கப்பட்டது: {error}",
   "@failedToUpdateLikeWithError": {
@@ -1441,32 +1377,8 @@
       }
     }
   },
-  "editGigPost": "கிக்கைத் திருத்து",
   "estimatedDurationLabel": "மதிப்பிடப்பட்ட காலம்",
   "generatedWithAi": "AI மூலம் உருவாக்கப்பட்டது",
-  "gigCurrencyCodeInvalid": "இந்த gigக்கான நாணயத்தைத் தேர்வு செய்யவும்.",
-  "gigEstimatedAmountInvalid": "இந்த gigக்கான சரியான மதிப்பிடப்பட்ட தொகையை உள்ளிடவும்.",
-  "gigEstimatedDurationMaxLengthError": "மதிப்பிடப்பட்ட கால அளவு {maxLength} எழுத்துகள் அல்லது குறைவாக இருக்க வேண்டும்.",
-  "@gigEstimatedDurationMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "gigTitleLabel": "கிக் தலைப்பு",
-  "gigTitleMaxLengthError": "கிக் தலைப்பு {maxLength} அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்.",
-  "@gigTitleMaxLengthError": {
-    "placeholders": {
-      "maxLength": {
-        "type": "int",
-        "example": "80"
-      }
-    }
-  },
-  "gigTypeLabel": "கிக் வகை",
-  "gigTypeRequired": "கிக் வகையைத் தேர்ந்தெடுக்கவும்.",
   "hashtagMaxCountError": "{maxCount} ஹேஷ்டேக்குகள் வரை சேர்க்கவும்.",
   "@hashtagMaxCountError": {
     "placeholders": {
@@ -1512,7 +1424,6 @@
     }
   },
   "phoneEnterMobileNumber": "உங்கள் மொபைல் எண்ணை உள்ளிடவும்",
-  "pleaseAddGigTitle": "கிக் தலைப்பைச் சேர்க்கவும்.",
   "postDurationOverLimit": "இந்த போஸ்ட் கால வரம்பிற்கு மேல் {duration} ஆகும்.",
   "@postDurationOverLimit": {
     "placeholders": {
@@ -1522,10 +1433,6 @@
       }
     }
   },
-  "profileNoGigsDoneSubtitle": "முடிக்கப்பட்ட வேலை இங்கே தோன்றும்.",
-  "profileNoGigsDoneTitle": "இன்னும் முடிக்கப்பட்ட கிக் இல்லை",
-  "profileNoGigsPostedSubtitle": "நீங்கள் போஸ்ட் செய்யும் கிக் இங்கே தோன்றும்.",
-  "profileNoGigsPostedTitle": "இன்னும் கிக் எதுவும் போஸ்ட் இல்லை",
   "profileNoSavedVideosSubtitle": "நீங்கள் சேமிக்கும் வீடியோக்கள் இங்கே தோன்றும்.",
   "profileNoSavedVideosTitle": "இதுவரை சேமிக்கப்பட்ட வீடியோக்கள் எதுவும் இல்லை",
   "profileNoVideosSubtitle": "இந்த profile இன் போஸ்ட் இங்கே தோன்றும்.",
@@ -1601,41 +1508,10 @@
       }
     }
   },
-  "completedGigsCount": "{count} கிக் முடிந்தது",
-  "@completedGigsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "uploadFailed": "பதிவேற்றம் தோல்வியடைந்தது",
   "confirmContinueMessage": "தொடர வேண்டுமா?",
   "notNow": "இப்போது இல்லை",
-  "cancelGigQuestion": "இந்த கிக் ஐ ஏன் ரத்து செய்கிறீர்கள்?",
-  "keepGig": "கிக் வைத்திருங்கள்",
-  "cancelGigOtherReason": "வேறு காரணம்",
-  "cancelGigReasonResolved": "சிக்கல் தீர்க்கப்பட்டது / கிக் இனி தேவையில்லை",
-  "cancelGigReasonProviderElsewhere": "வேறொரு இடத்தில் சேவை வழங்குநரைக் கண்டறிந்தார்",
-  "cancelGigReasonProviderNotResponding": "வழங்குநர் பதிலளிக்கவில்லை",
-  "cancelGigReasonProviderLate": "வழங்குநர் தாமதமாக / தாமதமாகிவிட்டார்",
-  "cancelGigReasonPlansChanged": "திட்டங்களில் மாற்றம்",
-  "cancelGigReasonBudgetIssue": "விலை அல்லது பட்ஜெட் பிரச்சினை",
   "discardRecordingMessage": "உங்கள் தற்போதைய பதிவு நீக்கப்படும் மற்றும் அனுப்பப்படாது.",
-  "gigOfferReceivedMessage": "\"{gigTitle}\"க்கான கிக் சலுகையைப் பெற்றுள்ளீர்கள்.\nபட்ஜெட்: {budget}\n\nஇந்தச் சலுகையை ஏற்க விரும்புகிறீர்களா?",
-  "@gigOfferReceivedMessage": {
-    "placeholders": {
-      "gigTitle": {
-        "type": "String",
-        "example": "Fix kitchen sink"
-      },
-      "budget": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "exitEditorProcessingMessage": "செயலாக்கம் நடைபெறுகிறது. நீங்கள் இப்போது வெளியேறினால், ஏற்றுமதி நிறுத்தப்படும் மற்றும் மாற்றங்கள் நிராகரிக்கப்படும்.",
   "exitEditorDiscardMessage": "நீங்கள் இப்போது வெளியேறினால், உங்கள் எடிட்டர் மாற்றங்கள் நிராகரிக்கப்படும்.",
   "videoTooLongMessage": "உங்கள் வீடியோ {seconds} வினாடிகளை விட நீளமானது. தொடர, அதை ஒழுங்கமைக்கவும்.",
@@ -1691,7 +1567,6 @@
   "chooseFromFiles": "கோப்புகளிலிருந்து தேர்வு செய்யவும்",
   "choosePhotoOrVideo": "புகைப்படம் அல்லது வீடியோவைத் தேர்ந்தெடுக்கவும்",
   "messageSendFailed": "Message அனுப்ப முடியவில்லை",
-  "gigContextUnavailable": "கிக் சூழல் கிடைக்கவில்லை",
   "startConversation": "உரையாடலைத் தொடங்குங்கள்",
   "unreadMessages": "படிக்காத messages",
   "sendingMediaProgress": "{total} இன் {current} ஐ அனுப்புகிறது",
@@ -1716,8 +1591,6 @@
   "quickChatSimilarWorkBefore": "நீங்கள் இதற்கு முன்பு இதேபோன்ற வேலையைச் செய்திருக்கிறீர்களா?",
   "sendCurrentLocation": "தற்போதைய இருப்பிடத்தை அனுப்பவும்",
   "scheduleTiming": "கால அட்டவணை",
-  "gigInProgress": "கிக் செயல்பாட்டில் உள்ளது",
-  "gigStartPending": "கிக் தொடக்கம் நிலுவையில் உள்ளது",
   "chatBannerDetailsUnavailable": "விவரங்கள் கிடைக்கவில்லை",
   "view": "காண்க",
   "connectionRequestMessage": "பிளாட்ஃபார்மில் எந்த செயலில் உள்ள கிக் மூலமாகவும் நீங்களும் இந்தப் பயனரும் இணைக்கப்படவில்லை.",
@@ -1726,7 +1599,7 @@
   "yesConfirm": "ஆம், உறுதிப்படுத்தவும்",
   "changeTime": "நேரத்தை மாற்றவும்",
   "selectDateTime": "தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்",
-  "scheduleDialogSubtitle": "gigக்கு பொருத்தமான நேரத்தையும் தேதியையும் தேர்வு செய்யவும்",
+  "scheduleDialogSubtitle": "கிக்கு பொருத்தமான நேரத்தையும் தேதியையும் தேர்வு செய்யவும்",
   "date": "தேதி",
   "time": "நேரம்",
   "setScheduleAction": "அமைக்கவும்",
@@ -1754,16 +1627,7 @@
   "aiRetryOverlaySubtitle": "இது பொதுவாக சில நொடிகளில் சரியாகிவிடும்.",
   "aiRetryTipTitle": "மறுதொடக்கம் தேவையில்லை.",
   "aiRetryTipBody": "பயன்பாட்டைத் திறந்து வைத்திருங்கள், நாங்கள் உங்களுக்காகத் தொடர்வோம்.",
-  "aiGigTitle": "உங்கள் பணியைப் புரிந்துகொள்வது",
-  "aiGigSubtitleExporting": "வேலையைத் தெளிவாகப் புரிந்துகொள்ள உங்கள் வீடியோவை நாங்கள் தயார் செய்கிறோம்.",
-  "aiGigSubtitleAnalysing": "நாங்கள் விவரங்களைப் பார்க்கிறோம், எனவே உங்கள் கிக் விவரிக்க எளிதாக இருக்கும்.",
-  "aiGigOverlayUnderstanding": "உங்கள் பணியைப் புரிந்துகொள்வது...",
-  "aiGigOverlaySpottingDetails": "ஸ்பாட்டிங் சேவை விவரங்கள்...",
-  "aiGigOverlayPreparingDraft": "தெளிவான கிக் வரைவைத் தயாரிக்கிறது...",
-  "aiGigOverlayCheckingContext": "பயனுள்ள சேவை சூழலைச் சரிபார்க்கிறது...",
   "aiAnalysisMayTakeMoments": "இதற்கு சில நிமிடங்கள் ஆகலாம்.",
-  "aiGigTipTitle": "உதவிக்குறிப்பு: தெளிவான விவரங்கள் உதவி.",
-  "aiGigTipBody": "தலைப்பு, விளக்கம் மற்றும் பயனுள்ள சேவைத் தகவலைப் பரிந்துரைப்போம்.",
   "aiPostTitle": "உங்கள் போஸ்ட் தயாராகிறது",
   "aiPostSubtitleExporting": "ஸ்மார்ட் பரிந்துரைகளுக்காக உங்கள் வீடியோவை நாங்கள் தயார் செய்கிறோம்.",
   "aiPostSubtitleAnalysing": "தலைப்பு, தலைப்புகள் மற்றும் ஆடியோ விவரங்களைப் பரிந்துரைக்க உங்கள் வீடியோவைப் படித்து வருகிறோம்.",
@@ -1787,7 +1651,6 @@
     }
   },
   "aiSuggestionsApplied": "AI பரிந்துரைகள் பயன்படுத்தப்பட்டன. இடுகையிடும் முன் அனைத்தையும் திருத்தலாம்.",
-  "aiPreparingGigPostSuggestions": "AI இந்த கோரிக்கைக்கான பரிந்துரைகளைத் தயாரிக்கிறது.",
   "aiPreparingPostSuggestions": "AI இந்த postக்கான பரிந்துரைகளைத் தயாரிக்கிறது.",
   "aiAnalysed": "AI பகுப்பாய்வு செய்யப்பட்டது",
   "estimatedAmountLabel": "மதிப்பிடப்பட்ட தொகை",
@@ -1938,7 +1801,6 @@
   "quotesPlaced": "குவோட் வைக்கப்பட்டது",
   "noReceivedQuotesYet": "இதுவரை குவோட் எதுவும் பெறப்படவில்லை",
   "quotesFromProfessionalsMessage": "நிபுணர்களின் குவோட் அவர்கள் வரும்போது இங்கே காண்பிக்கப்படும்.",
-  "unableToLoadGig": "கிக் ஐ ஏற்ற முடியவில்லை",
   "sortByNewest": "வரிசைப்படுத்து: புதியது",
   "noActiveQuotesYet": "இதுவரை செயலில் குவோட் இல்லை",
   "couldNotOpenEditor": "எடிட்டரை திறக்க முடியவில்லை. வீடியோவை மீண்டும் தேர்வு செய்யவும்.",
@@ -2122,7 +1984,6 @@
     }
   },
   "workflowActionLeaveReview": "ரிவ்யூ எழுது",
-  "workflowActionViewGig": "கிக் பார்",
   "workflowActionDeclineQuote": "குவோட் நிராகரி",
   "workflowActionContinue": "தொடரவும்",
   "workflowHeadlineQuoteAccepted": "குவோட் ஏற்கப்பட்டது",
@@ -2441,7 +2302,6 @@
   "escrowChipPaidOut": "செலுத்தப்பட்டது",
   "escrowChipRefunded": "திருப்பித் தரப்பட்டது",
   "escrowChipFailed": "பணம் செலுத்துதல் தோல்வி",
-  "untitledGig": "தலைப்பில்லா கிக்",
   "noDescriptionProvided": "விளக்கம் எதுவும் இல்லை.",
   "unableToLoadQuote": "குவோட்டை ஏற்ற முடியவில்லை",
   "quotesReceivedCount": "{count, plural, =1{1 குவோட் வந்தது} other{{count} குவோட் வந்தன}}",
@@ -2525,7 +2385,6 @@
     }
   },
   "workflowSnackbarNotPaidReported": "புகார் அனுப்பப்பட்டது. சப்போர்ட் மதிப்பாய்வு செய்யும்.",
-  "gigPostBlockedUnpaid": "நீங்கள் போஸ்ட் செய்த ஒரு கிக்கில் பணம் கிடைக்கவில்லை எனப் புகார் உள்ளது. புதிய கிக் போஸ்ட் செய்யுமுன் அதைத் தீர்க்கவும்.",
   "workflowActionProposePrice": "புதிய விலையை முன்மொழியுங்கள்",
   "workflowActionAcceptPrice": "புதிய விலையை ஏற்றுக்கொள்ளுங்கள்",
   "workflowActionDeclinePrice": "தற்போதைய விலையை வைத்திருங்கள்",

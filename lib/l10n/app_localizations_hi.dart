@@ -184,21 +184,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settings => 'सेटिंग्स';
 
   @override
-  String get gigRadius => 'गिग त्रिज्या';
-
-  @override
-  String get showOnlyNearbyGigs => 'केवल आस-पास दिखाएं गिग';
-
-  @override
-  String get gigRadiusPreferenceSubtitle =>
-      'तेज़ यात्रा के लिए आपकी गिग खोज को नज़दीकी स्थानीय क्षेत्र तक सीमित करता है।';
-
-  @override
-  String gigRadiusValue(int value) {
-    return '$value किमी';
-  }
-
-  @override
   String get turnOnCaptions => 'कैप्शन चालू करें';
 
   @override
@@ -256,9 +241,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get feedFollowing => 'फॉलोइंग';
-
-  @override
-  String get feedGigs => 'गिग';
 
   @override
   String get quote => 'क्वोट';
@@ -319,9 +301,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneNo => 'फ़ोन नं.';
 
   @override
-  String get gigHistory => 'गिग इतिहास';
-
-  @override
   String get quoteHistory => 'क्वोट इतिहास';
 
   @override
@@ -332,9 +311,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileRatings => 'रेटिंग';
-
-  @override
-  String get profileGigs => 'गिग';
 
   @override
   String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गया!';
@@ -455,9 +431,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get inboxFilterUnread => 'अपठित';
 
   @override
-  String get inboxFilterGigs => 'गिग';
-
-  @override
   String get inboxWorkflowQuoteAccepted => 'क्वोट स्वीकृत';
 
   @override
@@ -477,14 +450,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inboxWorkflowCancellationPending => 'रद्दीकरण बाकी है';
-
-  @override
-  String get inboxWorkflowGigUpdate => 'गिग अद्यतन';
-
-  @override
-  String inboxWorkflowActiveGigs(int count) {
-    return '$count सक्रिय गिग';
-  }
 
   @override
   String get typeAMessage => 'message टाइप करें...';
@@ -528,9 +493,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get newPost => 'नया पोस्ट';
-
-  @override
-  String get createGigPost => 'गिग पोस्ट बनाएं';
 
   @override
   String get selectMedia => 'मीडिया चुनें';
@@ -775,12 +737,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileTabVideos => 'वीडियो';
-
-  @override
-  String get profileTabGigsPosted => 'गिग Posted';
-
-  @override
-  String get profileTabGigsDone => 'गिग हो गया';
 
   @override
   String get profileTabSaved => 'सहेजे गए';
@@ -1089,36 +1045,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get linkCopied => 'लिंक क्लिपबोर्ड पर कॉपी हो गया';
 
   @override
-  String get gigRibbonView => 'देखें';
-
-  @override
-  String get gigDetailsUrgent => 'जरूरी';
-
-  @override
-  String get gigDetailsGigCompleted => 'गिग पूर्ण हुआ';
-
-  @override
-  String get gigDetailsCancelGig => 'रद्द करें गिग';
-
-  @override
-  String get gigDetailsReject => 'अस्वीकार';
-
-  @override
-  String get gigDetailsHire => 'काम पर रखें';
-
-  @override
-  String get gigHistoryAll => 'सभी';
-
-  @override
-  String get gigHistoryThisMonth => 'इस महीने';
-
-  @override
-  String get gigHistoryCompleted => 'पूर्ण';
-
-  @override
-  String get gigHistoryEmpty => 'अभी तक कोई गिग नहीं.';
-
-  @override
   String get quoteHistoryAll => 'सभी';
 
   @override
@@ -1149,9 +1075,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notificationsSocialSection => 'सोशल';
-
-  @override
-  String get notificationsNewGigPostings => 'नए गिग';
 
   @override
   String get notificationsQuoteStatusUpdates => 'क्वोट स्थिति अद्यतन';
@@ -1294,18 +1217,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get customerReviews => 'ग्राहक रिव्यू';
 
   @override
-  String get gigDetailsAccept => 'स्वीकार करें';
-
-  @override
-  String get gigQuoteUnavailable => 'क्वोट (Unavaiलेबल)';
-
-  @override
-  String get gigViewQuote => 'VIEW क्वोट';
-
-  @override
-  String get gigQuoteAction => 'क्वोट';
-
-  @override
   String get selectedDate => 'चुनी गई तारीख';
 
   @override
@@ -1376,9 +1287,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quoteDetailsYourAmount => 'आपकी क्वोट राशि';
 
   @override
-  String get quoteDetailsGigDescription => 'गिग विवरण';
-
-  @override
   String quoteDetailsSubmittedAt(String time) {
     return 'जमा किया गया $time';
   }
@@ -1389,9 +1297,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quoteDetailsChatWithClient => 'क्लाइंट के साथ चैट';
-
-  @override
-  String get gigDetailTitle => 'गिग';
 
   @override
   String get quotesSectionTitle => 'क्वोट';
@@ -1425,27 +1330,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatAction => 'चैट';
-
-  @override
-  String get gigNotFound => 'गिग नहीं मिला';
-
-  @override
-  String gigQuoteCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count क्वोट',
-      one: '1 क्वोट',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get gigPostedByYou =>
-      'आपने इसे post__gig कर दिया है। क्वोट को गिग detail से देखें।';
-
-  @override
-  String get gigQuotedingClosed => 'क्वोटिंग इस गिग के लिए बंद है।';
 
   @override
   String get quoteAlreadyPlacedNotice =>
@@ -1513,9 +1397,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String quotesLeft(int left, int total) {
     return '$left/$total शेष';
   }
-
-  @override
-  String get gigLabel => 'गिग';
 
   @override
   String quoteCountLabel(int count) {
@@ -2108,13 +1989,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get createPostNormalOptionSubtitle =>
       'अपडेट, काम का नमूना, टिप या सामान्य वीडियो पोस्ट करें।';
-
-  @override
-  String get createPostGigOptionTitle => 'अपना इवेंट अनुरोध पोस्ट करें';
-
-  @override
-  String get createPostGigOptionSubtitle =>
-      'अपने इवेंट के बारे में बताएँ, ताकि आस-पास के प्रो क्वोट भेज सकें।';
 
   @override
   String get alertGenericLikedYourVideo => 'आपका वीडियो पसंद किया गया';
@@ -3050,9 +2924,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'वॉयस रिकॉर्डिंग सुविधा जल्द ही आ रही है!';
 
   @override
-  String get gigCurrencyUnavailable => 'गिग मुद्रा अभी तक avaiयोग्य नहीं है।';
-
-  @override
   String get pleaseAddDescription => 'कृपया विवरण जोड़ें';
 
   @override
@@ -3152,39 +3023,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aiRetryTipBody => 'ऐप खुला रखें और हम आपके लिए जारी रखेंगे।';
 
   @override
-  String get aiGigTitle => 'अपने कार्य को समझना';
-
-  @override
-  String get aiGigSubtitleExporting =>
-      'हम आपका वीडियो तैयार कर रहे हैं ताकि हम काम को स्पष्ट रूप से समझ सकें।';
-
-  @override
-  String get aiGigSubtitleAnalysing =>
-      'हम विवरण देख रहे हैं ताकि आपके गिग का वर्णन करना आसान हो।';
-
-  @override
-  String get aiGigOverlayUnderstanding => 'अपने कार्य को समझना...';
-
-  @override
-  String get aiGigOverlaySpottingDetails => 'स्पॉटिंग सेवा विवरण...';
-
-  @override
-  String get aiGigOverlayPreparingDraft =>
-      'एक स्पष्ट गिग ड्राफ्ट तैयार किया जा रहा है...';
-
-  @override
-  String get aiGigOverlayCheckingContext =>
-      'उपयोगी सेवा संदर्भ की जाँच की जा रही है...';
-
-  @override
   String get aiAnalysisMayTakeMoments => 'इसमें कुछ क्षण लग सकते हैं।';
-
-  @override
-  String get aiGigTipTitle => 'युक्ति: स्पष्ट विवरण मदद करते हैं।';
-
-  @override
-  String get aiGigTipBody =>
-      'हम एक शीर्षक, विवरण और उपयोगी सेवा जानकारी सुझाएंगे।';
 
   @override
   String get aiPostTitle => 'आपका पोस्ट तैयार हो रहा है';
@@ -3257,10 +3096,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI सुझाव लागू किये गये। आप पोस्ट करने से पहले सब कुछ संपादित कर सकते हैं.';
 
   @override
-  String get aiPreparingGigPostSuggestions =>
-      'AI इस अनुरोध के लिए सुझाव तैयार कर रहा है।';
-
-  @override
   String get aiPreparingPostSuggestions =>
       'AI इस पोस्ट के लिए सुझाव तैयार कर रहा है।';
 
@@ -3304,13 +3139,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get changeCover => 'कवर बदलें';
 
   @override
-  String get gigTitleHint => 'जैसे. रसोई सिंक प्रतिनिधिair';
-
-  @override
   String get serviceDescriptionHint => 'समस्या का संक्षेप में वर्णन करें';
-
-  @override
-  String get gigTimelineHint => 'जैसे. 2 दिन या 4 घंटे';
 
   @override
   String get cannotRemoveLastClip => 'अंतिम क्लिप पुनःmove नहीं किया जा सकता।';
@@ -3364,12 +3193,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get apply => 'आवेदन करें';
 
   @override
-  String get gigOfferReceivedTitle => 'गिग ऑफर प्राप्त हुआ';
-
-  @override
-  String get cancelGigReasonHint => 'कृपया यहां संक्षेप में अपना कारण बताएं...';
-
-  @override
   String get typeMessageHint => 'message टाइप करें...';
 
   @override
@@ -3415,9 +3238,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String unsupportedFileTypeWithName(String fileName) {
     return 'असमर्थित फ़ाइल प्रकार: $fileName';
   }
-
-  @override
-  String get noGigContextForRating => 'रेटिंग के लिए कोई गिग संदर्भ नहीं मिला';
 
   @override
   String get confirmed => 'पुष्टि!';
@@ -3524,39 +3344,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get editGigPost => 'गिग संपादित करें';
-
-  @override
   String get estimatedDurationLabel => 'अनुमानित अवधि';
 
   @override
   String get generatedWithAi => 'AI के साथ उत्पन्न हुआ';
-
-  @override
-  String get gigCurrencyCodeInvalid => 'इस गिग के लिए एक मुद्रा चुनें।';
-
-  @override
-  String get gigEstimatedAmountInvalid =>
-      'इस गिग के लिए एक वैध अनुमानित राशि दर्ज करें।';
-
-  @override
-  String gigEstimatedDurationMaxLengthError(int maxLength) {
-    return 'अनुमानित अवधि $maxLength वर्ण या उससे कम होनी चाहिए.';
-  }
-
-  @override
-  String get gigTitleLabel => 'गिग शीर्षक';
-
-  @override
-  String gigTitleMaxLengthError(int maxLength) {
-    return 'गिग शीर्षक $maxLength वर्ण या उससे कम होना चाहिए।';
-  }
-
-  @override
-  String get gigTypeLabel => 'गिग प्रकार';
-
-  @override
-  String get gigTypeRequired => 'गिग प्रकार चुनें.';
 
   @override
   String get eventCategoryLabel => 'श्रेणी';
@@ -3637,24 +3428,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneEnterMobileNumber => 'अपना मोबाइल संख्या दर्ज करे';
 
   @override
-  String get pleaseAddGigTitle => 'कृपया एक गिग शीर्षक जोड़ें।';
-
-  @override
   String postDurationOverLimit(String duration) {
     return 'यह पोस्ट अवधि सीमा से अधिक $duration है।';
   }
-
-  @override
-  String get profileNoGigsDoneSubtitle => 'पूरा हुआ काम यहां दिखाई देगा।';
-
-  @override
-  String get profileNoGigsDoneTitle => 'अभी तक कोई गिग पूरा नहीं हुआ';
-
-  @override
-  String get profileNoGigsPostedSubtitle => 'आपके पोस्ट किए गिग यहाँ दिखेंगे।';
-
-  @override
-  String get profileNoGigsPostedTitle => 'अभी तक कोई गिग पोस्ट नहीं';
 
   @override
   String get profileNoSavedVideosSubtitle =>
@@ -3755,11 +3531,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String completedGigsCount(int count) {
-    return '$count गिग पूरा हुआ';
-  }
-
-  @override
   String get uploadFailed => 'अपलोड विफल रहा';
 
   @override
@@ -3769,42 +3540,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notNow => 'अभी नहीं';
 
   @override
-  String get cancelGigQuestion => 'आप यह गिग क्यों रद्द कर रहे हैं?';
-
-  @override
-  String get keepGig => 'गिग रखें';
-
-  @override
-  String get cancelGigOtherReason => 'अन्य कारण';
-
-  @override
-  String get cancelGigReasonResolved =>
-      'समस्या हल हो गई / गिग की अब आवश्यकता नहीं है';
-
-  @override
-  String get cancelGigReasonProviderElsewhere => 'कहीं और एक सेवा प्रदाता मिला';
-
-  @override
-  String get cancelGigReasonProviderNotResponding =>
-      'प्रदाता जवाब नहीं दे रहा है';
-
-  @override
-  String get cancelGigReasonProviderLate => 'प्रदाता देर से/विलंबित है';
-
-  @override
-  String get cancelGigReasonPlansChanged => 'योजनाओं में बदलाव';
-
-  @override
-  String get cancelGigReasonBudgetIssue => 'कीमत या बजट का मुद्दा';
-
-  @override
   String get discardRecordingMessage =>
       'आपकी वर्तमान रिकॉर्डिंग हटा दी जाएगी और भेजी नहीं जाएगी.';
-
-  @override
-  String gigOfferReceivedMessage(String gigTitle, String budget) {
-    return 'आपको \"$gigTitle\" के लिए गिग ऑफर प्राप्त हुआ है।\nबजट: $budget\n\nक्या आप यह प्रस्ताव स्वीकार करना चाहते हैं?';
-  }
 
   @override
   String get exitEditorProcessingMessage =>
@@ -3892,9 +3629,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get messageSendFailed => 'Message भेजने में विफल रहा';
 
   @override
-  String get gigContextUnavailable => 'गिग संदर्भ अनुपलब्ध है';
-
-  @override
   String get startConversation => 'एक बातचीत शुरू';
 
   @override
@@ -3932,12 +3666,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get scheduleTiming => 'समय निर्धारित करें';
-
-  @override
-  String get gigInProgress => 'गिग प्रगति पर है';
-
-  @override
-  String get gigStartPending => 'गिग प्रारंभ लंबित है';
 
   @override
   String get chatBannerDetailsUnavailable => 'विवरण उपलब्ध नहीं है';
@@ -4166,9 +3894,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get quotesFromProfessionalsMessage =>
       'जब पेशेवर लोग आएंगे तो क्वोट उन्हें यहां दिखाई देगा।';
-
-  @override
-  String get unableToLoadGig => 'गिग लोड करने में असमर्थ';
 
   @override
   String get sortByNewest => 'क्रमबद्ध करें: नवीनतम';
@@ -4671,9 +4396,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get workflowActionLeaveReview => 'रिव्यू लिखें';
 
   @override
-  String get workflowActionViewGig => 'गिग देखें';
-
-  @override
   String get workflowActionDeclineQuote => 'क्वोट अस्वीकारें';
 
   @override
@@ -5150,9 +4872,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपने अभी तक कोई प्रोवाइडर नहीं सहेजा है। किसी स्टोरफ्रंट पर दिल पर टैप करके उसे यहाँ सहेजें।';
 
   @override
-  String get untitledGig => 'बिना शीर्षक गिग';
-
-  @override
   String get noDescriptionProvided => 'कोई विवरण नहीं दिया गया।';
 
   @override
@@ -5238,10 +4957,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get workflowSnackbarNotPaidReported =>
       'रिपोर्ट भेजी गई। सपोर्ट समीक्षा करेगा।';
-
-  @override
-  String get gigPostBlockedUnpaid =>
-      'आपके किसी गिग में भुगतान न मिलने की रिपोर्ट है। नया गिग पोस्ट करने से पहले उसे सुलझाएँ।';
 
   @override
   String get workflowActionProposePrice => 'नई कीमत प्रस्तावित करें';
