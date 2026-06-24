@@ -528,6 +528,13 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).first, 'Code Sark');
       await tester.pump();
+
+      // Birthday must be picked via the modal before Continue is enabled.
+      await tester.tap(find.text('Select Date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
       await tester.pumpAndSettle();
 

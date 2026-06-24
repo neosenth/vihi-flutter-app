@@ -8,23 +8,35 @@ import 'package:vihi/features/onboarding/presentation/screens/onboarding_flow_sc
 import 'package:vihi/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('DOB step defaults to an accepted 18+ birthday', (tester) async {
+  testWidgets('continue stays disabled until a birthday is picked', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(_buildHarness());
     await tester.pumpAndSettle();
 
-    expect(find.byType(CupertinoPicker), findsNWidgets(3));
-    expect(find.text('You must be at least 18 to use ViHi.'), findsNothing);
+    // The wheel picker is in a modal, so nothing is shown inline and the field
+    // only shows a placeholder.
+    expect(find.byType(CupertinoPicker), findsNothing);
+    expect(find.text('Select Date'), findsOneWidget);
 
+    await tester.enterText(find.byType(TextFormField).first, 'Demo User');
+    await tester.pump();
+
+    // Name entered but no birthday picked yet -> still disabled.
     var continueButton = tester.widget<ElevatedButton>(
       find.widgetWithText(ElevatedButton, 'Continue'),
     );
     expect(continueButton.onPressed, isNull);
 
-    await tester.enterText(find.byType(TextFormField).first, 'Demo User');
-    await tester.pump();
+    // Tap the field to open the modal and confirm the default (18+) date.
+    await tester.tap(find.text('Select Date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoPicker), findsNWidgets(3));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
+    await tester.pumpAndSettle();
 
     continueButton = tester.widget<ElevatedButton>(
       find.widgetWithText(ElevatedButton, 'Continue'),
@@ -42,10 +54,16 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Demo User');
     await tester.pump();
 
+    await tester.tap(find.text('Select Date'));
+    await tester.pumpAndSettle();
+
+    // Scroll the year wheel toward the current year (under 18), then confirm.
     await tester.drag(
       find.byType(CupertinoPicker).last,
       const Offset(0, 44 * 20),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
     await tester.pumpAndSettle();
 
     expect(find.text('You must be at least 18 to use ViHi.'), findsOneWidget);
