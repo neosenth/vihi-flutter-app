@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
-import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
 import '../../../core/services/app_shutdown_coordinator.dart';
@@ -33,12 +32,6 @@ class ChatStreamMessageEvent {
     required this.isFromMe,
     this.isPayloadUpdate = false,
   });
-}
-
-class ChatStreamWorkflowViewEvent {
-  const ChatStreamWorkflowViewEvent({required this.view});
-
-  final chatv1.ConversationWorkflowView view;
 }
 
 enum ChatStreamReceiptKind { delivered, seen }
@@ -105,16 +98,6 @@ String chatMessagePreviewFromProto(chatv1.Message m) {
       return 'sent a document';
     case chatv1.MessageType.MESSAGE_TYPE_LOCATION:
       return 'shared a location';
-    case chatv1.MessageType.MESSAGE_TYPE_WORKFLOW_EVENT:
-      if (m.hasWorkflowCardSnapshot()) {
-        final title = m.workflowCardSnapshot.title.trim();
-        if (title.isNotEmpty) return title;
-        final body = m.workflowCardSnapshot.body.trim();
-        if (body.isNotEmpty) return body;
-        final stateLabel = m.workflowCardSnapshot.stateLabel.trim();
-        if (stateLabel.isNotEmpty) return stateLabel;
-      }
-      return 'sent an update';
     default:
       return 'sent a message';
   }
@@ -139,13 +122,8 @@ ChatMessage chatMessageFromProto(
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
     type = MessageType.file;
-  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_WORKFLOW_EVENT) {
-    type = MessageType.workflowEvent;
   }
   Map<String, dynamic>? data;
-  final workflowCardSnapshot = m.hasWorkflowCardSnapshot()
-      ? m.workflowCardSnapshot.deepCopy()
-      : null;
   if (type == MessageType.contentShare && m.contentShareId.isNotEmpty) {
     data = {'content_share_id': m.contentShareId};
   } else if (type == MessageType.profileShare &&
@@ -196,15 +174,6 @@ ChatMessage chatMessageFromProto(
     readByMe: m.readBy.contains(currentUserId),
     readByUserIds: List<String>.from(m.readBy),
     deliveredByUserIds: List<String>.from(m.deliveredBy),
-    workflowCardSnapshot: workflowCardSnapshot,
-    workflowInstanceId: m.workflowInstanceId.isEmpty
-        ? null
-        : m.workflowInstanceId,
-    workflowEventId: m.workflowEventId.isEmpty ? null : m.workflowEventId,
-    workflowVersion: m.workflowVersion.toInt() == 0
-        ? null
-        : m.workflowVersion.toInt(),
-    workflowEventType: m.workflowEventType.isEmpty ? null : m.workflowEventType,
     conversationSeq: m.conversationSeq.toInt() == 0
         ? null
         : m.conversationSeq.toInt(),
@@ -227,9 +196,6 @@ typedef OnMessageReceived =
 typedef OnPresenceReceived =
     void Function(String userId, bool isOnline, int lastSeenAtMs);
 
-typedef OnWorkflowViewReceived =
-    void Function(chatv1.ConversationWorkflowView view);
-
 /// Holds the real-time message stream connection and broadcasts incoming
 /// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
 ///
@@ -239,14 +205,12 @@ class ChatStreamConnection {
   ChatStreamConnection({
     required this.currentUserId,
     required this.onMessageReceived,
-    this.onWorkflowViewReceived,
     this.onPresenceReceived,
     this.onConnectivityRestored,
   });
 
   final String currentUserId;
   final OnMessageReceived onMessageReceived;
-  final OnWorkflowViewReceived? onWorkflowViewReceived;
 
   /// Optional callback invoked whenever a UserPresence event arrives.
   /// Connect this to [PresenceStoreNotifier] to update UI in real time.
@@ -257,8 +221,6 @@ class ChatStreamConnection {
   final Stream<void>? onConnectivityRestored;
   final StreamController<ChatStreamMessageEvent> _eventController =
       StreamController<ChatStreamMessageEvent>.broadcast();
-  final StreamController<ChatStreamWorkflowViewEvent> _workflowViewController =
-      StreamController<ChatStreamWorkflowViewEvent>.broadcast();
   final StreamController<ChatStreamReceiptEvent> _receiptController =
       StreamController<ChatStreamReceiptEvent>.broadcast();
   final StreamController<void> _reconnectedController =
@@ -278,9 +240,6 @@ class ChatStreamConnection {
 
   /// Stream of incoming message events (for the chat screen to subscribe by conversation).
   Stream<ChatStreamMessageEvent> get events => _eventController.stream;
-
-  Stream<ChatStreamWorkflowViewEvent> get workflowViewEvents =>
-      _workflowViewController.stream;
 
   Stream<ChatStreamReceiptEvent> get receiptEvents => _receiptController.stream;
 
@@ -451,16 +410,6 @@ class ChatStreamConnection {
         return;
       }
 
-      if (event.hasWorkflowViewUpdated()) {
-        final view = event.workflowViewUpdated.view;
-        if (view.conversationId.isEmpty) return;
-        onWorkflowViewReceived?.call(view);
-        if (!_workflowViewController.isClosed) {
-          _workflowViewController.add(ChatStreamWorkflowViewEvent(view: view));
-        }
-        return;
-      }
-
       if (event.hasMessageDelivered()) {
         final delivered = event.messageDelivered;
         if (delivered.conversationId.isEmpty || delivered.messageId.isEmpty) {
@@ -557,7 +506,6 @@ class ChatStreamConnection {
     _session = null;
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
     _eventController.close();
-    _workflowViewController.close();
     _receiptController.close();
     _presenceController.close();
     _reconnectedController.close();

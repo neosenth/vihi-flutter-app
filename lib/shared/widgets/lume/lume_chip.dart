@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_spacing.dart';
+import '../../../core/constants/app_typography.dart';
+
+/// Pill selector chip. Active = gold fill / on-gold text; inactive = inset
+/// surface fill / muted text with a hairline border. Mirrors `Chip`.
+class LumeChip extends StatelessWidget {
+  const LumeChip({
+    super.key,
+    required this.label,
+    this.active = false,
+    this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.appFontScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        child: Container(
+          height: AppSpacing.chipHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? AppColors.gold : AppColors.surface2,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+            border: active
+                ? null
+                : Border.all(color: AppColors.line, width: 1),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: scheme.bodyFontFamily,
+              fontFamilyFallback: scheme.fontFamilyFallback,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              letterSpacing: 0.2,
+              color: active ? AppColors.onGold : AppColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

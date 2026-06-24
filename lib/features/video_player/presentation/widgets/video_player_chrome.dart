@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../../app.dart';
 import '../../../../core/l10n/locale_provider.dart';
-import '../../../../core/router/app_routes.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/domain/feed_content.dart';
-import '../../../gig/domain/gig_urgency.dart';
-import '../../../gig/presentation/screens/gig_detail_screen.dart';
-import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
-import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
 import '../../../localized_content/presentation/providers/localized_content_display_mode_provider.dart';
 import '../../../localized_content/presentation/widgets/localized_translation_edge_tag.dart';
 import '../controllers/video_player_pool.dart';
@@ -20,50 +12,14 @@ import 'video_actions_column.dart';
 import 'video_player_default_overlay.dart';
 import 'video_scrubber.dart';
 
-enum GigPlaybackCtaMode { viewDetails, quoteHistory, quote, unavailable }
-
 const List<Shadow> _kCcButtonTextShadows = <Shadow>[
   Shadow(color: Color(0x73000000), offset: Offset.zero, blurRadius: 3),
   Shadow(color: Color(0x40000000), offset: Offset.zero, blurRadius: 8),
 ];
 
-GigPlaybackCtaMode resolveGigPlaybackCtaMode({
-  required FeedContent video,
-  required bool hasGigTarget,
-  required String viewerUserId,
-}) {
-  if (!hasGigTarget || video.gigSummary == null) {
-    return GigPlaybackCtaMode.unavailable;
-  }
-
-  final normalizedViewerUserId = viewerUserId.trim();
-  final normalizedCreatorId = video.creatorId.trim();
-  final isOwner =
-      normalizedViewerUserId.isNotEmpty &&
-      normalizedCreatorId.isNotEmpty &&
-      normalizedViewerUserId == normalizedCreatorId;
-
-  if (isOwner) {
-    return GigPlaybackCtaMode.viewDetails;
-  }
-  if (video.gigSummary!.hasQuote) {
-    return GigPlaybackCtaMode.quoteHistory;
-  }
-  if (video.gigSummary!.canQuote) {
-    return GigPlaybackCtaMode.quote;
-  }
-  return GigPlaybackCtaMode.unavailable;
-}
-
-bool gigPlaybackCtaUsesTransparentStyle(GigPlaybackCtaMode mode) {
-  return mode == GigPlaybackCtaMode.viewDetails ||
-      mode == GigPlaybackCtaMode.quoteHistory ||
-      mode == GigPlaybackCtaMode.unavailable;
-}
-
 /// Shared player chrome for platform videos (feed/profile/shared).
-/// Includes right actions, bottom-left creator/caption overlay, optional gig CTA,
-/// and scrubber placement.
+/// Includes right actions, bottom-left creator/caption overlay and scrubber
+/// placement.
 class VideoPlayerChrome extends ConsumerWidget {
   const VideoPlayerChrome({
     super.key,
@@ -83,7 +39,6 @@ class VideoPlayerChrome extends ConsumerWidget {
     this.onProfileTap,
     this.onHashtagTap,
     this.onSeekCommitted,
-    this.coachQuoteCtaKey,
     this.coachTranslationToggleKey,
     this.coachCcButtonKey,
   });
@@ -104,7 +59,6 @@ class VideoPlayerChrome extends ConsumerWidget {
   final ValueChanged<String>? onProfileTap;
   final ValueChanged<String>? onHashtagTap;
   final void Function(Duration from, Duration to)? onSeekCommitted;
-  final GlobalKey? coachQuoteCtaKey;
   final GlobalKey? coachTranslationToggleKey;
   final GlobalKey? coachCcButtonKey;
 
@@ -128,26 +82,8 @@ class VideoPlayerChrome extends ConsumerWidget {
         : 0.0;
     const scrubberMaxHeight = 6.0;
     const chromeGapAboveScrubber = 8.0;
-    const gigCtaHeightAllowance = 12.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
-    final hasGigCta = showOverlay && video.isGigPost;
-    final hasGigTarget =
-        video.gigSummary != null && video.gigSummary!.gigId.isNotEmpty;
-    final viewerUserId = ref.watch(authStateProvider).value?.user?.id ?? '';
-    final gigCtaMode = resolveGigPlaybackCtaMode(
-      video: video,
-      hasGigTarget: hasGigTarget,
-      viewerUserId: viewerUserId,
-    );
-    final isTransparentGigCta = gigPlaybackCtaUsesTransparentStyle(gigCtaMode);
-    final overlayBottomOffset =
-        scrubberTopOffset +
-        chromeGapAboveScrubber +
-        (hasGigCta
-            ? (40.0 +
-                  8.0 +
-                  gigCtaHeightAllowance) // Replaced AppSpacing.buttonHeight, AppSpacing.lg
-            : 0.0);
+    final overlayBottomOffset = scrubberTopOffset + chromeGapAboveScrubber;
     final overlayChild =
         bottomLeadingOverlay ??
         (bottomLeadingOverlayBuilder != null
@@ -158,36 +94,6 @@ class VideoPlayerChrome extends ConsumerWidget {
                 onProfileTap: onProfileTap,
                 onHashtagTap: onHashtagTap,
               ));
-    final gigCtaLabel = switch (gigCtaMode) {
-      GigPlaybackCtaMode.viewDetails =>
-        context.l10n.quotesViewDetails.toUpperCase(),
-      GigPlaybackCtaMode.quoteHistory => 'QUOTE SENT !',
-      GigPlaybackCtaMode.quote => context.l10n.gigQuoteAction,
-      GigPlaybackCtaMode.unavailable => context.l10n.gigQuoteUnavailable,
-    };
-    final gigCtaOnPressed = switch (gigCtaMode) {
-      GigPlaybackCtaMode.viewDetails =>
-        hasGigTarget
-            ? () => GigDetailScreen.showSheet(
-                context,
-                video.gigSummary!.gigId,
-                forceDarkMode: true,
-              )
-            : null,
-      GigPlaybackCtaMode.quoteHistory =>
-        hasGigTarget ? () => context.push(AppRoutes.quoteHistory) : null,
-      GigPlaybackCtaMode.quote =>
-        hasGigTarget
-            ? () => showPlaceQuoteBottomSheet(
-                context,
-                ref,
-                video.gigSummary!.gigId,
-                contentId: video.contentId,
-                recipientName: video.username,
-              )
-            : null,
-      GigPlaybackCtaMode.unavailable => null,
-    };
 
     return Stack(
       fit: StackFit.expand,
@@ -270,72 +176,6 @@ class VideoPlayerChrome extends ConsumerWidget {
           ),
         ),
 
-        if (video.isGigPost &&
-            video.gigSummary != null &&
-            gigUrgencyHasPriorityBadge(video.gigSummary!.urgency))
-          Positioned(
-            top: 138,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: GigUrgencyBadge(
-                urgency: video.gigSummary!.urgency,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                fontSize: 14,
-                iconSize: 20,
-                showShadow: true,
-              ),
-            ),
-          ),
-        if (hasGigCta)
-          Positioned(
-            left: 16.0, // Replaced AppSpacing.lg
-            right: 16.0, // Replaced AppSpacing.lg
-            bottom: scrubberTopOffset + chromeGapAboveScrubber + 2.0,
-            child: SizedBox(
-              key: gigCtaMode == GigPlaybackCtaMode.quote
-                  ? coachQuoteCtaKey
-                  : null,
-              height: 44.0,
-              child: FilledButton(
-                onPressed: gigCtaOnPressed,
-                style: FilledButton.styleFrom(
-                  backgroundColor: isTransparentGigCta
-                      ? Colors.white.withValues(alpha: 0.24)
-                      : Theme.of(context).primaryColor,
-                  disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: Colors.white70,
-                  minimumSize: const Size(64, 40.0),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0, // Replaced AppSpacing.lg
-                    vertical: 8.0, // Replaced AppSpacing.md
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      100.0,
-                    ), // Pill shape from spec
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      gigCtaLabel,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         if (showScrubber)
           Positioned(
             left: 0,

@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
@@ -13,16 +12,6 @@ String encodeNotificationForCache(
 
 notification.NotificationThread decodeNotificationFromCache(String encoded) {
   return notification.NotificationThread.fromBuffer(base64Decode(encoded));
-}
-
-String encodeQuoteNotificationViewForCache(gigv1.QuoteNotificationView view) {
-  return base64Encode(view.writeToBuffer());
-}
-
-gigv1.QuoteNotificationView decodeQuoteNotificationViewFromCache(
-  String encoded,
-) {
-  return gigv1.QuoteNotificationView.fromBuffer(base64Decode(encoded));
 }
 
 String encodeNotificationActorViewForCache(userv1.NotificationActorView view) {

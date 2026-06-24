@@ -69,7 +69,7 @@ Future<void> prepareTestEnv() async {
   }
 }
 
-ThemeData _theme() => AppTheme.lightTheme(kLocale);
+ThemeData _theme() => AppTheme.lume(kLocale);
 
 const List<LocalizationsDelegate<dynamic>> _delegates = [
   AppLocalizations.delegate,
@@ -155,7 +155,7 @@ Future<void> captureScreen(
 /// Wraps a widget that expects to be shown inside a bottom sheet / dialog so it
 /// captures nicely on a neutral backdrop.
 Widget sheetHost(Widget child) => Scaffold(
-  backgroundColor: const Color(0xFFE9EDF3),
+  backgroundColor: const Color(0xFF141009),
   body: Align(alignment: Alignment.bottomCenter, child: child),
 );
 

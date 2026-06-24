@@ -89,8 +89,6 @@ void main() {
       intent: FirstUseIntent.getHelp,
       hasBottomNavAdd: true,
       hasFeedInbox: true,
-      hasFeedQuotes: true,
-      hasGigQuoteCta: false,
       hasTranslationToggle: false,
       hasCcButton: false,
     );
@@ -98,7 +96,6 @@ void main() {
     expect(steps.map((step) => step.target), [
       FirstUseFeedCoachTarget.bottomNavAdd,
       FirstUseFeedCoachTarget.feedInbox,
-      FirstUseFeedCoachTarget.feedQuotes,
     ]);
     expect(
       feedFirstUseCoachSurfaceIdForIntent(FirstUseIntent.getHelp),
@@ -111,8 +108,6 @@ void main() {
       intent: FirstUseIntent.findWork,
       hasBottomNavAdd: true,
       hasFeedInbox: true,
-      hasFeedQuotes: true,
-      hasGigQuoteCta: true,
       hasTranslationToggle: true,
       hasCcButton: true,
     );
@@ -120,8 +115,6 @@ void main() {
       intent: FirstUseIntent.findWork,
       hasBottomNavAdd: true,
       hasFeedInbox: true,
-      hasFeedQuotes: true,
-      hasGigQuoteCta: true,
       hasTranslationToggle: false,
       hasCcButton: true,
     );
@@ -129,21 +122,17 @@ void main() {
       intent: FirstUseIntent.findWork,
       hasBottomNavAdd: true,
       hasFeedInbox: true,
-      hasFeedQuotes: true,
-      hasGigQuoteCta: true,
       hasTranslationToggle: false,
       hasCcButton: false,
     );
 
     expect(
-      translatedSteps[1].target,
+      translatedSteps[0].target,
       FirstUseFeedCoachTarget.translationToggle,
     );
-    expect(captionSteps[1].target, FirstUseFeedCoachTarget.ccButton);
+    expect(captionSteps[0].target, FirstUseFeedCoachTarget.ccButton);
     expect(noLanguageSteps.map((step) => step.target), [
-      FirstUseFeedCoachTarget.gigQuoteCta,
       FirstUseFeedCoachTarget.feedInbox,
-      FirstUseFeedCoachTarget.feedQuotes,
     ]);
     expect(
       feedFirstUseCoachSurfaceIdForIntent(FirstUseIntent.findWork),
@@ -157,8 +146,6 @@ void main() {
         intent: FirstUseIntent.getHelp,
         hasBottomNavAdd: false,
         hasFeedInbox: true,
-        hasFeedQuotes: true,
-        hasGigQuoteCta: false,
         hasTranslationToggle: false,
         hasCcButton: false,
       ),
@@ -168,9 +155,7 @@ void main() {
       buildFeedFirstUseCoachStepSpecs(
         intent: FirstUseIntent.findWork,
         hasBottomNavAdd: true,
-        hasFeedInbox: true,
-        hasFeedQuotes: true,
-        hasGigQuoteCta: false,
+        hasFeedInbox: false,
         hasTranslationToggle: true,
         hasCcButton: true,
       ),

@@ -6,13 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi/core/theme/app_theme.dart';
-import 'package:vihi/features/chat/domain/inbox_workflow_summary_logic.dart';
+import 'package:vihi/features/chat/domain/inbox_filter.dart';
 import 'package:vihi/features/chat/presentation/providers/inbox_state_notifier.dart';
 import 'package:vihi/features/chat/presentation/screens/inbox_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigpb;
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 class _StaticAuthNotifier extends AuthStateNotifier {
@@ -62,7 +61,6 @@ chatpb.Conversation _conversation({
   required String message,
   required int createdAtMs,
   int unreadCount = 0,
-  chatpb.ConversationWorkflowSummary? workflowSummary,
 }) {
   return chatpb.Conversation(
     id: id,
@@ -76,25 +74,6 @@ chatpb.Conversation _conversation({
       content: message,
       createdAt: Int64(createdAtMs),
     ),
-    workflowSummary: workflowSummary,
-  );
-}
-
-chatpb.ConversationWorkflowSummary _workflowSummary({
-  required int liveCount,
-  required int ongoingCount,
-  required int attentionCount,
-  required gigpb.GigWorkflowState state,
-  required bool requiresAttention,
-  required int updatedAtMs,
-}) {
-  return chatpb.ConversationWorkflowSummary(
-    liveWorkflowCount: liveCount,
-    ongoingWorkflowCount: ongoingCount,
-    attentionWorkflowCount: attentionCount,
-    topWorkflowState: state,
-    topRequiresAttention: requiresAttention,
-    topUpdatedAt: Int64(updatedAtMs),
   );
 }
 
@@ -132,7 +111,9 @@ void main() {
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
   });
 
-  testWidgets('renders inbox filters and workflow pills', (tester) async {
+  testWidgets('renders inbox filters and filters unread threads', (
+    tester,
+  ) async {
     final notifier = _TestInboxStateNotifier(
       InboxState(
         filter: InboxFilter.all,
@@ -146,42 +127,24 @@ void main() {
             unreadCount: 3,
           ),
           _conversation(
-            id: 'conv-gigs-aggregate',
+            id: 'conv-read-1',
             otherUserId: 'user-3',
             otherFirstName: 'Bella',
-            message: 'Two gigs live',
+            message: 'Read thread',
             createdAtMs: 3000,
-            workflowSummary: _workflowSummary(
-              liveCount: 2,
-              ongoingCount: 2,
-              attentionCount: 1,
-              state: gigpb
-                  .GigWorkflowState
-                  .GIG_WORKFLOW_STATE_COMPLETION_REQUESTED,
-              requiresAttention: true,
-              updatedAtMs: 3000,
-            ),
           ),
           _conversation(
-            id: 'conv-gigs-single',
+            id: 'conv-read-2',
             otherUserId: 'user-4',
             otherFirstName: 'Cara',
-            message: 'Single gig live',
+            message: 'Another read thread',
             createdAtMs: 2000,
-            workflowSummary: _workflowSummary(
-              liveCount: 1,
-              ongoingCount: 1,
-              attentionCount: 0,
-              state: gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS,
-              requiresAttention: false,
-              updatedAtMs: 2000,
-            ),
           ),
         ],
         baseUnreadCounts: const {
           'conv-unread': 3,
-          'conv-gigs-aggregate': 0,
-          'conv-gigs-single': 0,
+          'conv-read-1': 0,
+          'conv-read-2': 0,
         },
       ),
     );
@@ -199,13 +162,10 @@ void main() {
 
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Unread'), findsOneWidget);
-    expect(find.text('Gigs'), findsOneWidget);
 
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bella'), findsOneWidget);
     expect(find.text('Cara'), findsOneWidget);
-    expect(find.text('2 active gigs'), findsOneWidget);
-    expect(find.text('In progress'), findsOneWidget);
 
     await tester.tap(find.text('Unread'));
     await tester.pump();
@@ -213,15 +173,6 @@ void main() {
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bella'), findsNothing);
     expect(find.text('Cara'), findsNothing);
-
-    await tester.tap(find.text('Gigs'));
-    await tester.pump();
-
-    expect(find.text('Alice'), findsNothing);
-    expect(find.text('Bella'), findsOneWidget);
-    expect(find.text('Cara'), findsOneWidget);
-    expect(find.text('2 active gigs'), findsOneWidget);
-    expect(find.text('In progress'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     VisibilityDetectorController.instance.notifyNow();

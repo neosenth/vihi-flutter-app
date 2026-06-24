@@ -8,7 +8,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import 'feed_top_toggle.dart';
 import 'inbox_icon_badge.dart';
-import 'quotes_icon_badge.dart';
 
 String buildFeedStatusBannerTitle({
   required String? username,
@@ -63,7 +62,6 @@ class FeedHeaderOverlay extends StatelessWidget {
     this.progress,
     this.thumbnailUrl,
     this.thumbnailFilePath,
-    this.quotesCoachKey,
     this.inboxCoachKey,
   });
 
@@ -77,7 +75,6 @@ class FeedHeaderOverlay extends StatelessWidget {
   final double? progress;
   final String? thumbnailUrl;
   final String? thumbnailFilePath;
-  final GlobalKey? quotesCoachKey;
   final GlobalKey? inboxCoachKey;
 
   @override
@@ -111,10 +108,6 @@ class FeedHeaderOverlay extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     const Center(child: FeedTopToggle()),
-                    Positioned(
-                      left: 8,
-                      child: QuotesIconBadge(key: quotesCoachKey),
-                    ),
                     Positioned(
                       right: 8,
                       child: InboxIconBadge(key: inboxCoachKey),

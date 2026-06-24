@@ -10,18 +10,16 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
-import 'package:vihi_api/gig/v1/gig.connect.client.dart';
+import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
+import 'package:vihi_api/booking/v1/booking.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/l10n/locale_codes.dart';
 import '../../../../core/network/api_client.dart';
-import '../../../../core/util/user_display_name.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
-import '../../domain/entities/profile_review.dart';
 import '../../../feed/domain/feed_content.dart';
 
 /// Result wrapper for profile operations
@@ -50,8 +48,6 @@ class UserBlockStatus {
 /// Notification preferences model used by the App Notifications screen.
 class NotificationPreferences {
   final bool pauseAll;
-  final bool newGigPostings;
-  final bool quoteStatusUpdates;
   final bool directMessages;
   final bool comments;
   final bool mentions;
@@ -64,8 +60,6 @@ class NotificationPreferences {
 
   const NotificationPreferences({
     required this.pauseAll,
-    required this.newGigPostings,
-    required this.quoteStatusUpdates,
     required this.directMessages,
     required this.comments,
     required this.mentions,
@@ -79,8 +73,6 @@ class NotificationPreferences {
 
   NotificationPreferences copyWith({
     bool? pauseAll,
-    bool? newGigPostings,
-    bool? quoteStatusUpdates,
     bool? directMessages,
     bool? comments,
     bool? mentions,
@@ -93,8 +85,6 @@ class NotificationPreferences {
   }) {
     return NotificationPreferences(
       pauseAll: pauseAll ?? this.pauseAll,
-      newGigPostings: newGigPostings ?? this.newGigPostings,
-      quoteStatusUpdates: quoteStatusUpdates ?? this.quoteStatusUpdates,
       directMessages: directMessages ?? this.directMessages,
       comments: comments ?? this.comments,
       mentions: mentions ?? this.mentions,
@@ -144,7 +134,7 @@ class ProfileRepository {
   ProfileRepository(this._transport, this._storage);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
-  GigServiceClient get _gigService => GigServiceClient(_transport);
+  BookingServiceClient get _bookingService => BookingServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
   InteractionServiceClient get _interactionService =>
       InteractionServiceClient(_transport);
@@ -154,8 +144,6 @@ class ProfileRepository {
   NotificationPreferences get _defaultNotificationPreferences =>
       const NotificationPreferences(
         pauseAll: false,
-        newGigPostings: true,
-        quoteStatusUpdates: true,
         directMessages: true,
         comments: true,
         mentions: true,
@@ -182,8 +170,6 @@ class ProfileRepository {
 
     return NotificationPreferences(
       pauseAll: prefs.pauseAll,
-      newGigPostings: prefs.newGigPostings,
-      quoteStatusUpdates: prefs.quoteStatusUpdates,
       directMessages: prefs.messages,
       comments: prefs.comments,
       mentions: prefs.mentions,
@@ -214,8 +200,6 @@ class ProfileRepository {
       quietHoursEnd: current.quietHoursEnd,
       locale: canonicalLocaleTagFromString(locale ?? current.locale),
       pauseAll: updated.pauseAll,
-      newGigPostings: updated.newGigPostings,
-      quoteStatusUpdates: updated.quoteStatusUpdates,
       newsletter: updated.newsletter,
     );
   }
@@ -820,53 +804,6 @@ class ProfileRepository {
     }
   }
 
-  /// Get gig posted feed for a user (profile Gigs Posted tab). [userId] = current user for own profile, or viewed user for viewer.
-  Future<ProfileResult<feedv1.GetGigPostedFeedResponse>> getGigPostedFeed({
-    required String userId,
-    int page = 1,
-    int pageSize = 20,
-  }) async {
-    if (userId.isEmpty) {
-      return ProfileResult.failure('User ID is required');
-    }
-    try {
-      final request = feedv1.GetGigPostedFeedRequest(
-        creatorId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-      );
-      final response = await _feedService.getGigPostedFeed(request);
-      return ProfileResult.success(response);
-    } on ConnectException catch (e) {
-      return ProfileResult.failure(e.message);
-    } catch (e) {
-      return ProfileResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Get gig done feed for a user (profile Gigs Done tab). [userId] = current user for own profile, or viewed user for viewer.
-  /// Returns gigs completed by the user as the hired pro.
-  Future<ProfileResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
-    required String userId,
-    int page = 1,
-    int pageSize = 20,
-  }) async {
-    if (userId.isEmpty) {
-      return ProfileResult.failure('User ID is required');
-    }
-    try {
-      final request = feedv1.GetGigDoneFeedRequest(
-        userId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-      );
-      final response = await _feedService.getGigDoneFeed(request);
-      return ProfileResult.success(response);
-    } on ConnectException catch (e) {
-      return ProfileResult.failure(e.message);
-    } catch (e) {
-      return ProfileResult.failure(_extractErrorMessage(e));
-    }
-  }
-
   /// Get bookmark/saved feed for a user (profile Saved tab). [userId] = current user for own profile; for viewer, only own profile shows saved.
   Future<ProfileResult<feedv1.GetBookmarkFeedResponse>> getBookmarkFeed({
     required String userId,
@@ -882,171 +819,6 @@ class ProfileRepository {
       );
       final response = await _feedService.getBookmarkFeed(request);
       return ProfileResult.success(response);
-    } on ConnectException catch (e) {
-      return ProfileResult.failure(e.message);
-    } catch (e) {
-      return ProfileResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  Future<ProfileResult<ReviewSummary>> getProfileReviewSummary(
-    String userId,
-  ) async {
-    if (userId.isEmpty) {
-      return ProfileResult.failure('User ID is required');
-    }
-    try {
-      final response = await _gigService.getUserRatingSummary(
-        gigv1.GetUserRatingSummaryRequest(userId: userId),
-      );
-      final summary = response.summary;
-      final distribution = summary.distribution;
-      return ProfileResult.success(
-        ReviewSummary(
-          userId: summary.userId,
-          averageRating: summary.avgRating,
-          totalRatings: summary.totalRatings,
-          totalReviews: summary.totalReviews,
-          completedGigsAsPro: summary.completedGigsAsPro,
-          completedGigsAsClient: summary.completedGigsAsClient,
-          cancellationCount: summary.cancellationCount,
-          fiveStarCount: distribution.fiveStar,
-          fourStarCount: distribution.fourStar,
-          threeStarCount: distribution.threeStar,
-          twoStarCount: distribution.twoStar,
-          oneStarCount: distribution.oneStar,
-        ),
-      );
-    } on ConnectException catch (e) {
-      return ProfileResult.failure(e.message);
-    } catch (e) {
-      return ProfileResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  Future<ProfileResult<gigv1.UserGigSummary>> getUserGigSummary(
-    String userId,
-  ) async {
-    if (userId.isEmpty) {
-      return ProfileResult.failure('User ID is required');
-    }
-    try {
-      final response = await _gigService.getUserGigSummary(
-        gigv1.GetUserGigSummaryRequest(userId: userId),
-      );
-      return ProfileResult.success(response.summary);
-    } on ConnectException catch (e) {
-      return ProfileResult.failure(e.message);
-    } catch (e) {
-      return ProfileResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  Future<ProfileResult<ReviewPage>> getProfileReviews({
-    required String userId,
-    int page = 1,
-    int pageSize = 10,
-    bool reviewsOnly = true,
-    ReviewSortOrder sortOrder = ReviewSortOrder.newest,
-  }) async {
-    if (userId.isEmpty) {
-      return ProfileResult.failure('User ID is required');
-    }
-    try {
-      final response = await _gigService.getUserRatings(
-        gigv1.GetUserRatingsRequest(
-          userId: userId,
-          pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-          reviewsOnly: reviewsOnly,
-          sortOrder: sortOrder == ReviewSortOrder.oldest
-              ? gigv1.RatingSortOrder.RATING_SORT_ORDER_OLDEST
-              : gigv1.RatingSortOrder.RATING_SORT_ORDER_NEWEST,
-        ),
-      );
-
-      final reviews = response.ratings
-          .map((rating) {
-            final rater = rating.rater;
-            final displayName = userFullNameOrUsername(
-              displayName: rater.displayName,
-              username: rater.username,
-              fallback: 'Anonymous',
-            );
-            final media = rating.media
-                .map(
-                  (item) => ReviewMediaAttachment(
-                    id: item.id,
-                    type:
-                        item.kind ==
-                            gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_VIDEO
-                        ? ReviewMediaType.video
-                        : ReviewMediaType.image,
-                    sourceUrl: item.sourceUrl.trim(),
-                    thumbnailUrl: item.thumbnailUrl.trim(),
-                    mimeType: item.mimeType.trim(),
-                    width: item.width,
-                    height: item.height,
-                    durationMs: item.durationMs.toInt(),
-                    sortOrder: item.sortOrder,
-                  ),
-                )
-                .toList(growable: false);
-            return Review(
-              id: rating.id,
-              gigId: rating.gigId,
-              reviewerUserId: rater.userId.trim().isNotEmpty
-                  ? rater.userId.trim()
-                  : rating.raterId.trim(),
-              ratedUserId: rating.ratedUserId.trim(),
-              reviewerName: displayName,
-              reviewerUsername: rater.username.trim().isEmpty
-                  ? null
-                  : rater.username.trim(),
-              reviewerAvatarUrl: rater.avatarUrl.trim().isEmpty
-                  ? null
-                  : rater.avatarUrl.trim(),
-              score: rating.score,
-              createdAt: DateTime.fromMillisecondsSinceEpoch(
-                rating.createdAt.toInt() * 1000,
-                isUtc: true,
-              ).toLocal(),
-              updatedAt: DateTime.fromMillisecondsSinceEpoch(
-                rating.updatedAt.toInt() * 1000,
-                isUtc: true,
-              ).toLocal(),
-              reviewText: rating.reviewText.trim(),
-              media: media,
-              feedback: ReviewFeedback(
-                helpfulCount: rating.feedback.helpfulCount,
-                notHelpfulCount: rating.feedback.notHelpfulCount,
-                viewerVote:
-                    rating.feedback.viewerVote ==
-                        gigv1.RatingFeedbackVote.RATING_FEEDBACK_VOTE_HELPFUL
-                    ? ReviewFeedbackVote.helpful
-                    : rating.feedback.viewerVote ==
-                          gigv1
-                              .RatingFeedbackVote
-                              .RATING_FEEDBACK_VOTE_NOT_HELPFUL
-                    ? ReviewFeedbackVote.notHelpful
-                    : ReviewFeedbackVote.none,
-              ),
-              permissions: ReviewViewerPermissions(
-                canEdit: rating.viewerPermissions.canEdit,
-                canDelete: rating.viewerPermissions.canDelete,
-                canVote: rating.viewerPermissions.canVote,
-                canReport: rating.viewerPermissions.canReport,
-              ),
-            );
-          })
-          .toList(growable: false);
-
-      return ProfileResult.success(
-        ReviewPage(
-          reviews: reviews,
-          hasNext: response.pagination.hasNext,
-          totalItems: response.pagination.totalItems.toInt(),
-        ),
-      );
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {
@@ -1076,23 +848,12 @@ class ProfileRepository {
         }(),
         () async {
           try {
-            return await _gigService.getUserRatingSummary(
-              gigv1.GetUserRatingSummaryRequest(userId: userId),
+            return await _bookingService.getUserRatingSummary(
+              bookingv1.GetUserRatingSummaryRequest(userId: userId),
             );
           } catch (_) {
-            return gigv1.GetUserRatingSummaryResponse(
-              summary: gigv1.UserRatingSummary(),
-            );
-          }
-        }(),
-        () async {
-          try {
-            return await _gigService.getUserGigSummary(
-              gigv1.GetUserGigSummaryRequest(userId: userId),
-            );
-          } catch (_) {
-            return gigv1.GetUserGigSummaryResponse(
-              summary: gigv1.UserGigSummary(),
+            return bookingv1.GetUserRatingSummaryResponse(
+              summary: bookingv1.UserRatingSummary(),
             );
           }
         }(),
@@ -1100,9 +861,7 @@ class ProfileRepository {
       final user = (futures[0] as GetUserResponse).user;
       final creatorFeed = futures[1] as feedv1.GetCreatorFeedResponse;
       final ratingSummary =
-          (futures[2] as gigv1.GetUserRatingSummaryResponse).summary;
-      final gigSummary =
-          (futures[3] as gigv1.GetUserGigSummaryResponse).summary;
+          (futures[2] as bookingv1.GetUserRatingSummaryResponse).summary;
       final postsCount = creatorFeed.hasPagination()
           ? creatorFeed.pagination.totalItems.toInt()
           : creatorFeed.items.length;
@@ -1119,7 +878,7 @@ class ProfileRepository {
         followersCount: user.followerCount.toString(),
         postsCount: postsCount.toString(),
         rating: ratingSummary.avgRating.toStringAsFixed(1),
-        gigsCount: gigSummary.gigsCount.toString(),
+        gigsCount: '0',
         totalRatings: ratingSummary.totalRatings.toString(),
         isFollowing: user.isFollowing,
       );

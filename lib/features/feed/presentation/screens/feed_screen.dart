@@ -47,42 +47,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     super.initState();
   }
 
-  Future<void> _retryPendingGigCreation({required FeedMode mode}) async {
-    final ok = await ref
-        .read(videoPostProvider.notifier)
-        .retryPendingGigCreation();
-    if (!mounted) return;
-
-    final latest = ref.read(videoPostProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final failureMessage = latest.gigFailureMessage == gigPostBlockedUnpaidSentinel
-        ? context.l10n.gigPostBlockedUnpaid
-        : latest.gigFailureMessage;
-    final message = ok
-        ? context.l10n.gigCreatedSuccessfully
-        : (failureMessage ?? latest.error ?? context.l10n.gigCreationRetryFailed);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: ok ? Colors.green : Colors.orange,
-        action: !ok && latest.pendingGigRetry != null
-            ? SnackBarAction(
-                label: context.l10n.retry,
-                onPressed: () {
-                  unawaited(_retryPendingGigCreation(mode: mode));
-                },
-              )
-            : null,
-      ),
-    );
-
-    if (ok) {
-      await ref.read(feedFeedNotifierProvider(mode).notifier).refresh();
-      if (!mounted) return;
-      ref.read(videoPostProvider.notifier).reset();
-    }
-  }
-
   Future<void> _retryPendingPublish({required FeedMode mode}) async {
     final ok = await ref.read(videoPostProvider.notifier).retryPendingPublish();
     if (!mounted) return;
@@ -282,7 +246,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final coachTargetKeys = ref.watch(firstUseCoachTargetKeysProvider);
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
-    final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
+    // FeedScreen lives on the Takes tab (branch 1, /takes).
+    final isFeedTabVisible = branchIndex == 1 && path == AppRoutes.takes;
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -302,28 +267,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       final isNowDone = !next.isPostInProgress;
       if (wasInProgress && isNowDone) {
         if (next.isSuccess) {
-          if (isFeedTabVisible &&
-              next.gigCreateFailed &&
-              next.gigFailureMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  next.gigFailureMessage == gigPostBlockedUnpaidSentinel
-                      ? context.l10n.gigPostBlockedUnpaid
-                      : next.gigFailureMessage!,
-                ),
-                backgroundColor: Colors.orange,
-                action: next.pendingGigRetry != null
-                    ? SnackBarAction(
-                        label: context.l10n.retry,
-                        onPressed: () {
-                          unawaited(_retryPendingGigCreation(mode: mode));
-                        },
-                      )
-                    : null,
-              ),
-            );
-          }
           unawaited(
             ref
                 .read(createPostDraftProvider.notifier)
@@ -440,7 +383,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     AppRoutes.newGigPost,
                     extra: PostDescriptionRouteArgs.editExisting(
                       content: result.data!.content,
-                      flowKind: PostFlowKind.fromIsGig(video.isGigPost),
+                      flowKind: PostFlowKind.normal,
                     ),
                   );
                   if (editResult?.updated == true && context.mounted) {
@@ -458,7 +401,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
-              coachQuoteCtaKey: coachTargetKeys.gigQuoteCta,
               coachTranslationToggleKey: coachTargetKeys.translationToggle,
               coachCcButtonKey: coachTargetKeys.ccButton,
             ),
@@ -491,7 +433,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               right: 0,
               child: _FeedUploadHeader(
                 username: authState?.username,
-                quotesCoachKey: coachTargetKeys.feedQuotes,
                 inboxCoachKey: coachTargetKeys.feedInbox,
               ),
             ),
@@ -508,12 +449,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 class _FeedUploadHeader extends ConsumerWidget {
   const _FeedUploadHeader({
     required this.username,
-    this.quotesCoachKey,
     this.inboxCoachKey,
   });
 
   final String? username;
-  final GlobalKey? quotesCoachKey;
   final GlobalKey? inboxCoachKey;
 
   @override
@@ -535,7 +474,6 @@ class _FeedUploadHeader extends ConsumerWidget {
                   draft.compositionThumbnails!.isNotEmpty
               ? draft.compositionThumbnails!.first.path
               : null),
-      quotesCoachKey: quotesCoachKey,
       inboxCoachKey: inboxCoachKey,
     );
   }

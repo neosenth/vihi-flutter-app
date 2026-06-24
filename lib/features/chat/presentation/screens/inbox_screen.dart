@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigpb;
 
 import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
@@ -18,11 +17,11 @@ import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
+import '../../domain/inbox_filter.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
 import '../../../../shared/widgets/vihi_avatar.dart';
-import '../../domain/inbox_workflow_summary_logic.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
@@ -270,29 +269,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         'avatarUrl': SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ?? '',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
-        ..._workflowSummaryFields(c),
       };
     }).toList();
-  }
-
-  Map<String, dynamic> _workflowSummaryFields(
-    chatpb.Conversation conversation,
-  ) {
-    if (!conversation.hasWorkflowSummary()) {
-      return const <String, dynamic>{};
-    }
-    final summary = conversation.workflowSummary;
-    if (summary.liveWorkflowCount <= 0) {
-      return const <String, dynamic>{};
-    }
-    return <String, dynamic>{
-      'workflowLiveCount': summary.liveWorkflowCount,
-      'workflowOngoingCount': summary.ongoingWorkflowCount,
-      'workflowAttentionCount': summary.attentionWorkflowCount,
-      'workflowTopState': summary.topWorkflowState.value,
-      'workflowTopRequiresAttention': summary.topRequiresAttention,
-      'workflowTopUpdatedAt': summary.topUpdatedAt.toInt(),
-    };
   }
 
   String _formatMessageTime(int? ms) {
@@ -438,16 +416,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                             .setFilter(InboxFilter.unread);
                       },
                     ),
-                    const SizedBox(width: 10),
-                    _InboxFilterChipButton(
-                      label: context.l10n.inboxFilterGigs,
-                      selected: filter == InboxFilter.gigs,
-                      onTap: () {
-                        ref
-                            .read(inboxStateNotifierProvider.notifier)
-                            .setFilter(InboxFilter.gigs);
-                      },
-                    ),
                   ],
                 ),
               ),
@@ -510,9 +478,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                   message: msg['message'] as String,
                                   time: msg['time'] as String,
                                   avatarUrl: msg['avatarUrl'] as String,
-                                  workflowPill: _InboxWorkflowPillData.fromMap(
-                                    msg,
-                                  ),
                                   otherUserId: otherUserId,
                                   conversationId: conversationId,
                                   unreadCount: unreadCount,
@@ -576,7 +541,6 @@ Widget _buildInboxMessageItem(
   required String message,
   required String time,
   required String avatarUrl,
-  _InboxWorkflowPillData? workflowPill,
   bool isOnline = false,
   bool isActive = false,
   String? conversationId,
@@ -741,14 +705,6 @@ Widget _buildInboxMessageItem(
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            if (workflowPill != null) ...[
-                              _InboxWorkflowPill(
-                                label: workflowPill.label(context),
-                                requiresAttention:
-                                    workflowPill.topRequiresAttention,
-                              ),
-                              const SizedBox(width: 8),
-                            ],
                             Expanded(
                               child: Text(
                                 message,
@@ -787,7 +743,6 @@ class _InboxMessageItem extends ConsumerWidget {
   final String message;
   final String time;
   final String avatarUrl;
-  final _InboxWorkflowPillData? workflowPill;
   final String otherUserId;
   final String? conversationId;
   final int unreadCount;
@@ -799,7 +754,6 @@ class _InboxMessageItem extends ConsumerWidget {
     required this.message,
     required this.time,
     required this.avatarUrl,
-    this.workflowPill,
     required this.otherUserId,
     this.conversationId,
     this.unreadCount = 0,
@@ -820,7 +774,6 @@ class _InboxMessageItem extends ConsumerWidget {
       message: message,
       time: time,
       avatarUrl: avatarUrl,
-      workflowPill: workflowPill,
       isOnline: isOnline,
       conversationId: conversationId,
       otherUserId: otherUserId.isNotEmpty ? otherUserId : null,
@@ -865,111 +818,6 @@ class _InboxFilterChipButton extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: selected ? Colors.white : AppColors.textSecondary,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InboxWorkflowPillData {
-  const _InboxWorkflowPillData({
-    required this.liveWorkflowCount,
-    required this.ongoingWorkflowCount,
-    required this.attentionWorkflowCount,
-    required this.topWorkflowState,
-    required this.topRequiresAttention,
-  });
-
-  final int liveWorkflowCount;
-  final int ongoingWorkflowCount;
-  final int attentionWorkflowCount;
-  final gigpb.GigWorkflowState topWorkflowState;
-  final bool topRequiresAttention;
-
-  static _InboxWorkflowPillData? fromMap(Map<String, dynamic> data) {
-    final liveWorkflowCount = (data['workflowLiveCount'] as num?)?.toInt() ?? 0;
-    if (liveWorkflowCount <= 0) {
-      return null;
-    }
-    final rawState = (data['workflowTopState'] as num?)?.toInt() ?? 0;
-    return _InboxWorkflowPillData(
-      liveWorkflowCount: liveWorkflowCount,
-      ongoingWorkflowCount:
-          (data['workflowOngoingCount'] as num?)?.toInt() ?? 0,
-      attentionWorkflowCount:
-          (data['workflowAttentionCount'] as num?)?.toInt() ?? 0,
-      topWorkflowState:
-          gigpb.GigWorkflowState.valueOf(rawState) ??
-          gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_UNSPECIFIED,
-      topRequiresAttention:
-          (data['workflowTopRequiresAttention'] as bool?) ?? false,
-    );
-  }
-
-  String label(BuildContext context) {
-    if (ongoingWorkflowCount > 1) {
-      return context.l10n.inboxWorkflowActiveGigs(ongoingWorkflowCount);
-    }
-    switch (topWorkflowState) {
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE:
-        return context.l10n.inboxWorkflowQuoteAccepted;
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START:
-        return context.l10n.inboxWorkflowHired;
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL:
-        return context.l10n.inboxWorkflowStartRequested;
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS:
-        return context.l10n.inboxWorkflowInProgress;
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED:
-        return context.l10n.inboxWorkflowCompletionRequested;
-      case gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED:
-        return context.l10n.inboxWorkflowReviewPending;
-      case gigpb
-          .GigWorkflowState
-          .GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_CLIENT:
-      case gigpb
-          .GigWorkflowState
-          .GIG_WORKFLOW_STATE_CANCELLATION_REQUESTED_BY_PRO:
-        return context.l10n.inboxWorkflowCancellationPending;
-      default:
-        return context.l10n.inboxWorkflowGigUpdate;
-    }
-  }
-}
-
-class _InboxWorkflowPill extends StatelessWidget {
-  const _InboxWorkflowPill({
-    required this.label,
-    required this.requiresAttention,
-  });
-
-  final String label;
-  final bool requiresAttention;
-
-  @override
-  Widget build(BuildContext context) {
-    final background = requiresAttention
-        ? AppColors.primary.withValues(alpha: 0.14)
-        : AppColors.backgroundSecondary;
-    final borderColor = requiresAttention
-        ? AppColors.primary.withValues(alpha: 0.32)
-        : AppColors.border;
-    final textColor = requiresAttention
-        ? AppColors.primaryDark
-        : AppColors.textSecondary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: borderColor),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

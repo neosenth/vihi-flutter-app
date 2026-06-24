@@ -11,8 +11,9 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
-import '../../shared/widgets/bottom_nav_bar.dart';
+import '../../shared/widgets/lume.dart';
 import '../../shared/widgets/offline_banner.dart';
+import '../constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../network/network_recovery_notifier.dart';
 import 'shell_branch_index_scope.dart';
@@ -29,7 +30,6 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import '../../features/first_use_assistance/domain/first_use_intent.dart';
 import '../../features/first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
-import '../../features/first_use_assistance/presentation/providers/first_use_coach_target_keys_provider.dart';
 import '../../features/first_use_assistance/presentation/screens/first_use_choice_screen.dart';
 import '../../features/first_use_assistance/presentation/screens/first_use_client_intro_screen.dart';
 import '../../features/first_use_assistance/presentation/screens/first_use_pro_intro_screen.dart';
@@ -57,8 +57,20 @@ import '../../features/verification/presentation/screens/identity_verification_s
 import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/provider_account/presentation/screens/become_provider_screen.dart';
-import '../../features/provider_account/presentation/screens/provider_dashboard_screen.dart';
 import '../../features/provider_account/presentation/screens/provider_storefront_screen.dart';
+import '../../features/shell/presentation/screens/lume_home_screen.dart';
+import '../../features/shell/presentation/screens/bookings_screen.dart';
+import '../../features/shell/presentation/screens/pro_shell.dart';
+import '../../features/catalog/presentation/screens/category_screen.dart';
+import '../../features/catalog/presentation/screens/pros_screen.dart';
+import '../../features/catalog/presentation/screens/pro_screen.dart';
+import '../../features/booking/domain/booking_draft.dart';
+import '../../features/booking/presentation/screens/booking_screen.dart';
+import '../../features/booking/presentation/screens/summary_screen.dart';
+import '../../features/booking/presentation/screens/confirmation_screen.dart';
+import '../../features/booking/presentation/screens/booking_detail_screen.dart';
+import '../../features/booking/presentation/screens/job_detail_screen.dart';
+import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 import '../../features/browse/presentation/screens/category_browse_screen.dart';
 import '../../features/client_account/presentation/screens/client_account_screen.dart';
 import '../../features/client_account/presentation/screens/saved_providers_screen.dart';
@@ -67,19 +79,11 @@ import '../../features/profile/presentation/screens/shared_profile_route_screen.
 import '../../features/profile/presentation/screens/account_deletion_pending_screen.dart';
 import '../../features/profile/presentation/screens/delete_account_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
-import '../../features/profile/presentation/screens/gig_history_screen.dart';
-import '../../features/profile/presentation/screens/quote_history_screen.dart';
-import '../../features/quotes/presentation/screens/quotes_hub_screen.dart';
-import '../../features/quotes/presentation/screens/received_quote_gig_screen.dart';
-import '../../features/gig/presentation/screens/gig_detail_screen.dart';
-import '../../features/gig/presentation/screens/view_quote_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/profile/presentation/providers/user_feed_contents_provider.dart'
     show ProfileFeedType;
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/profile/presentation/screens/profile_saved_video_player_screen.dart';
-import '../../features/profile/presentation/screens/profile_gigs_posted_video_player_screen.dart';
-import '../../features/profile/presentation/screens/profile_gigs_done_video_player_screen.dart';
 import '../../features/profile/presentation/screens/followers_following_screen.dart';
 import '../../features/profile/presentation/screens/help_and_support_screen.dart';
 import '../../features/profile/presentation/screens/contact_support_screen.dart';
@@ -186,7 +190,12 @@ class _InvalidRouteScreen extends StatelessWidget {
 }
 
 /// Shell root paths for back handling (must match [AppBackButtonDispatcher]).
-const _shellRootPaths = {'/feed', '/discover', '/notifications', '/profile'};
+const _shellRootPaths = {
+  AppRoutes.home,
+  AppRoutes.takes,
+  AppRoutes.bookings,
+  AppRoutes.account,
+};
 
 /// Wraps the shell UI in [PopScope] so back at tab roots is handled when the
 /// framework receives the back event (Android predictive back can bypass
@@ -241,19 +250,19 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
           return;
         }
 
-        if (path == '/feed') {
+        if (path == AppRoutes.home) {
           final now = DateTime.now();
           final withinWindow =
               _lastBackTime != null &&
               now.difference(_lastBackTime!).inMilliseconds <=
                   _exitTimeout.inMilliseconds;
           if (withinWindow) {
-            debugPrint('[Shell PopScope] feed: second tap -> exiting');
+            debugPrint('[Shell PopScope] home: second tap -> exiting');
             _exitTimer?.cancel();
             unawaited(widget.onRequestExit());
             return;
           }
-          debugPrint('[Shell PopScope] feed: first tap -> snackbar');
+          debugPrint('[Shell PopScope] home: first tap -> snackbar');
           _lastBackTime = now;
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -272,8 +281,8 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
             _lastBackTime = null;
           });
         } else {
-          debugPrint('[Shell PopScope] "$path" -> go(/feed)');
-          context.go(AppRoutes.feed);
+          debugPrint('[Shell PopScope] "$path" -> go(${AppRoutes.home})');
+          context.go(AppRoutes.home);
         }
       },
       child: widget.child,
@@ -288,79 +297,110 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
   }
 }
 
-/// The home (branch 0) content, role-aware: a live provider in provider mode
-/// sees the dashboard; everyone else (default) sees the client video feed. The
-/// effective mode auto-reverts to client for non-live providers (§5A.3).
-class _RoleAwareHome extends ConsumerWidget {
-  const _RoleAwareHome();
+/// Main app shell. Renders the Pro 5-tab shell when the effective app mode is
+/// `provider`, otherwise the client 4-tab shell (Home / Takes / Bookings /
+/// Account) with the floating Lumé glass tab bar. Shows [OfflineBanner] when
+/// connectivity is lost. The effective mode auto-reverts to client for
+/// non-live providers (§5A.3).
+class _MainShellWithBanner extends ConsumerWidget {
+  const _MainShellWithBanner({
+    required this.navigationShell,
+    required this.lifecycleCoordinator,
+  });
+
+  final StatefulNavigationShell navigationShell;
+  final PlaybackLifecycleCoordinator lifecycleCoordinator;
+
+  static const List<LumeTabItem> _clientTabs = [
+    LumeTabItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
+    LumeTabItem(
+      icon: Icons.play_circle_outline,
+      activeIcon: Icons.play_circle_fill_rounded,
+      label: 'Takes',
+    ),
+    LumeTabItem(
+      icon: Icons.calendar_today_outlined,
+      activeIcon: Icons.calendar_today_rounded,
+      label: 'Bookings',
+    ),
+    LumeTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Account'),
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(effectiveAppModeProvider);
-    return mode == AppMode.provider
-        ? const ProviderDashboardScreen()
-        : const FeedScreen();
-  }
-}
-
-/// Main shell with optional offline banner. Uses [networkRecoveryServiceProvider]
-/// to show [OfflineBanner] when connectivity is lost.
-class _MainShellWithBanner extends ConsumerWidget {
-  const _MainShellWithBanner({
-    required this.navigationShell,
-    required this.barIndex,
-    required this.lifecycleCoordinator,
-    required this.onTabTap,
-  });
-
-  final Widget navigationShell;
-  final int barIndex;
-  final PlaybackLifecycleCoordinator lifecycleCoordinator;
-  final void Function(int) onTabTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final networkRecovery = ref.watch(networkRecoveryServiceProvider);
-    final coachTargetKeys = ref.watch(firstUseCoachTargetKeysProvider);
     return ValueListenableBuilder<bool>(
       valueListenable: networkRecovery.isOfflineNotifier,
       builder: (context, isOffline, _) {
+        final content = mode == AppMode.provider
+            ? const ProShell()
+            : _clientShell(isOffline);
         return _ShellBackHandler(
           onRequestExit: () => AppShutdownCoordinator.instance.requestAppExit(),
           child: _FeedVisibilityPauseController(
             lifecycleCoordinator: lifecycleCoordinator,
             child: ValueListenableBuilder<int>(
               valueListenable: ShellPathHolder.currentBranchIndex,
-              builder: (_, index, child) {
-                return ShellBranchIndexScope(
-                  currentIndex: index,
-                  child: child!,
-                );
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              builder: (_, index, child) =>
+                  ShellBranchIndexScope(currentIndex: index, child: child!),
+              child: content,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _clientShell(bool isOffline) {
+    final branchIndex = navigationShell.currentIndex;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isOffline) const OfflineBanner(),
+        Expanded(
+          child: FeedFirstUseCoachHost(
+            // Takes (branch 1) is the video feed.
+            isFeedTabVisible: branchIndex == 1 && !isOffline,
+            child: Scaffold(
+              extendBody: true,
+              body: Stack(
                 children: [
-                  if (isOffline) const OfflineBanner(),
-                  Expanded(
-                    child: FeedFirstUseCoachHost(
-                      isFeedTabVisible: barIndex == 0 && !isOffline,
-                      child: Scaffold(
-                        body: navigationShell,
-                        bottomNavigationBar: BottomNavBar(
-                          currentIndex: barIndex,
-                          useLightStyle: barIndex != 0,
-                          addButtonKey: coachTargetKeys.bottomNavAdd,
-                          onTabTap: onTabTap,
-                        ),
-                      ),
-                    ),
+                  Positioned.fill(child: navigationShell),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _bottomBar(branchIndex),
                   ),
                 ],
               ),
             ),
           ),
-        );
-      },
+        ),
+      ],
+    );
+  }
+
+  Widget _bottomBar(int branchIndex) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+          stops: const [0.55, 1.0],
+        ),
+      ),
+      padding: const EdgeInsets.only(top: 22),
+      child: LumeTabBar(
+        items: _clientTabs,
+        currentIndex: branchIndex,
+        onTap: (i) {
+          ShellPathHolder.currentBranchIndex.value = i;
+          navigationShell.goBranch(i);
+        },
+      ),
     );
   }
 }
@@ -382,6 +422,25 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
   void refresh() {
     notifyListeners();
+  }
+}
+
+/// Shown if a booking-flow route is reached without its in-memory state
+/// (e.g. a cold deep link to /book-summary). The flow is always entered from a
+/// pro's page in-app.
+class _BookingFlowExpired extends StatelessWidget {
+  const _BookingFlowExpired();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: const LumePlaceholder(
+        icon: Icons.hourglass_empty_rounded,
+        title: 'Booking session expired',
+        message: "Start again from a pro's page.",
+      ),
+    );
   }
 }
 
@@ -642,10 +701,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           ShellPathHolder.currentBranchIndex.value = branchIndex;
 
           const tabPaths = [
-            AppRoutes.feed,
-            AppRoutes.discover,
-            AppRoutes.notifications,
-            AppRoutes.profile,
+            AppRoutes.home,
+            AppRoutes.takes,
+            AppRoutes.bookings,
+            AppRoutes.account,
           ];
           if (branchIndex >= 0 && branchIndex < tabPaths.length) {
             ShellPathHolder.currentPath = tabPaths[branchIndex];
@@ -655,53 +714,163 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             );
           }
 
-          // Bar index: 0=feed, 1=discover, 2=add, 3=notifications, 4=profile
-          final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
           return _MainShellWithBanner(
             navigationShell: navigationShell,
-            barIndex: barIndex,
             lifecycleCoordinator: playbackLifecycleCoordinator,
-            onTabTap: (navIndex) {
-              final branch = navIndex <= 1 ? navIndex : navIndex - 1;
-              ShellPathHolder.currentBranchIndex.value = branch;
-              navigationShell.goBranch(branch);
-            },
           );
         },
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.feed,
-                builder: (context, state) => const _RoleAwareHome(),
+                path: AppRoutes.home,
+                builder: (context, state) => const LumeHomeScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.discover,
-                builder: (context, state) => const DiscoverScreen(),
+                path: AppRoutes.takes,
+                builder: (context, state) => const FeedScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.notifications,
-                builder: (context, state) => const NotificationsScreen(),
+                path: AppRoutes.bookings,
+                builder: (context, state) => const BookingsScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.profile,
+                path: AppRoutes.account,
                 builder: (context, state) => const ClientAccountScreen(),
               ),
             ],
           ),
         ],
+      ),
+      // Discover and Notifications are no longer bottom-nav tabs: they are
+      // reached from the Home header (search field + bell). Kept as top-level
+      // routes so existing context.go/push calls still resolve.
+      GoRoute(
+        path: AppRoutes.discover,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const DiscoverScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const NotificationsScreen(),
+        ),
+      ),
+      // Lumé catalog browse: category → service (pros) → pro storefront.
+      GoRoute(
+        path: AppRoutes.categoryPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: CategoryScreen(
+            categoryId: state.pathParameters['categoryId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.serviceProsPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: ProsScreen(
+            subcategoryId: state.pathParameters['subcategoryId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.proStorefrontPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: ProScreen(
+            providerId: state.pathParameters['providerId'] ?? '',
+          ),
+        ),
+      ),
+      // Booking flow (escrow): flow → summary → confirmation; + detail.
+      GoRoute(
+        path: AppRoutes.bookingFlowPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: BookingScreen(
+            providerId: state.pathParameters['providerId'] ?? '',
+            packageId: state.extra is String ? state.extra as String : '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bookingSummary,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final draft = state.extra;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: draft is BookingDraft
+                ? SummaryScreen(draft: draft)
+                : const _BookingFlowExpired(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.bookingConfirm,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final booking = state.extra;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: booking is bookingv1.Booking
+                ? ConfirmationScreen(booking: booking)
+                : const _BookingFlowExpired(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.bookingDetailPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: BookingDetailScreen(
+            bookingId: state.pathParameters['bookingId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.jobDetailPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: JobDetailScreen(
+            bookingId: state.pathParameters['bookingId'] ?? '',
+          ),
+        ),
       ),
       // Full-screen routes outside the shell; bottom nav is hidden.
       // Use the root navigator so back returns to the previous screen.
@@ -846,46 +1015,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             extra: state.extra as Map<String, dynamic>?,
           ),
         ),
-      ),
-      GoRoute(
-        path: AppRoutes.gigHistory,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: GigHistoryScreen(returnTo: state.extra as String?),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.quotesHub,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const QuotesHubScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.quoteHistory,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const QuoteHistoryScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.receivedQuoteGigPath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final gigId = state.pathParameters['gigId'] ?? '';
-          final mediaUrl = state.extra is String ? state.extra as String : null;
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ReceivedQuoteGigScreen(gigId: gigId, gigMediaUrl: mediaUrl),
-          );
-        },
       ),
       GoRoute(
         path: AppRoutes.blockedAccounts,
@@ -1060,44 +1189,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
-        path: AppRoutes.gigsPostedVideosPath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final userId = state.pathParameters['userId'] ?? '';
-          final extra = state.extra as Map<String, dynamic>?;
-          final initialIndex = extra?['initialIndex'] as int? ?? 0;
-          final username = extra?['username'] as String? ?? '';
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ProfileGigsPostedVideoPlayerScreen(
-              creatorId: userId,
-              initialIndex: initialIndex,
-              username: username,
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.gigsDoneVideosPath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final userId = state.pathParameters['userId'] ?? '';
-          final extra = state.extra as Map<String, dynamic>?;
-          final initialIndex = extra?['initialIndex'] as int? ?? 0;
-          final username = extra?['username'] as String? ?? '';
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ProfileGigsDoneVideoPlayerScreen(
-              userId: userId,
-              initialIndex: initialIndex,
-              username: username,
-            ),
-          );
-        },
-      ),
       // Deep link: single content item from share link (/v/:contentId)
       GoRoute(
         path: AppRoutes.videoSharePath,
@@ -1132,31 +1223,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             context: context,
             state: state,
             child: SharedShortLinkRouteScreen(shortCode: shortCode),
-          );
-        },
-      ),
-      // Gig detail (view gig, place quote)
-      GoRoute(
-        path: AppRoutes.gigDetailPath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final gigId = state.pathParameters['gigId'] ?? '';
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: GigDetailScreen(gigId: gigId),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.viewQuotePath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final quoteId = state.pathParameters['quoteId'] ?? '';
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ViewQuoteScreen(quoteId: quoteId),
           );
         },
       ),
@@ -1390,7 +1456,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             final map = state.extra as Map;
             args = AddPostRouteArgs(
               isPicker: map['isPicker'] ?? false,
-              flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
+              flowKind: PostFlowKind.normal,
               allowMultiSelect: map['allowMultiSelect'] ?? false,
               title: map['title'] as String?,
               initialSelectedIds:
@@ -1433,7 +1499,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostEditorRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
+                flowKind: PostFlowKind.normal,
               );
             }
           }
@@ -1466,7 +1532,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostThumbnailRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
+                flowKind: PostFlowKind.normal,
                 fromDescription: map['fromDescription'] == true,
               );
             }
@@ -1496,7 +1562,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostExportAndAnalysisRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
+                flowKind: PostFlowKind.normal,
               );
             }
           } else if (state.extra is AssetEntity) {
@@ -1537,7 +1603,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             args = state.extra as PostDescriptionRouteArgs;
           } else if (state.extra is Map) {
             final map = state.extra as Map;
-            final flowKind = PostFlowKind.fromIsGig(map['isTask'] ?? false);
+            const flowKind = PostFlowKind.normal;
             final extra = map['extra'] ?? map;
             if (extra is VideoEditMetadata) {
               args = PostDescriptionRouteArgs.submit(
@@ -1547,12 +1613,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             } else if (extra is contentv1.Content) {
               args = PostDescriptionRouteArgs.editExisting(
                 content: extra,
-                flowKind:
-                    flowKind == PostFlowKind.gig &&
-                        extra.contentType !=
-                            contentv1.ContentType.CONTENT_TYPE_GIG_POST
-                    ? PostFlowKind.normal
-                    : flowKind,
+                flowKind: flowKind,
               );
             } else if (map['asset'] is AssetEntity) {
               args = PostDescriptionRouteArgs.descriptionFirst(
@@ -1640,7 +1701,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       pool: pool,
       ownerId: 'feed',
       currentPath: topPath,
-      ownerPath: AppRoutes.feed,
+      ownerPath: AppRoutes.takes,
       previousPath: lastPath,
       isCommentSheetOpen: isContentCommentSheetOpen,
       seekToStartOnOwnerResume: true,
@@ -1707,7 +1768,7 @@ class _FeedContentPauseObserver extends NavigatorObserver {
           pool: ref.read(globalVideoPlayerPoolProvider),
           ownerId: 'feed',
           currentPath: p,
-          ownerPath: AppRoutes.feed,
+          ownerPath: AppRoutes.takes,
           isCommentSheetOpen: isContentCommentSheetOpen,
         );
       });
@@ -1717,7 +1778,7 @@ class _FeedContentPauseObserver extends NavigatorObserver {
       pool: ref.read(globalVideoPlayerPoolProvider),
       ownerId: 'feed',
       currentPath: path,
-      ownerPath: AppRoutes.feed,
+      ownerPath: AppRoutes.takes,
       isCommentSheetOpen: isContentCommentSheetOpen,
     );
   }
@@ -1731,7 +1792,7 @@ class _FeedContentPauseObserver extends NavigatorObserver {
       pool: ref.read(globalVideoPlayerPoolProvider),
       ownerId: 'feed',
       currentPath: topPath,
-      ownerPath: AppRoutes.feed,
+      ownerPath: AppRoutes.takes,
       previousPath: _pathFromPushedRoute(route),
       isCommentSheetOpen: isContentCommentSheetOpen,
       seekToStartOnOwnerResume: true,
@@ -1841,7 +1902,8 @@ class _FeedVisibilityPauseControllerState
   }
 
   static bool _computeFeedVisible(int branchIndex, String path) {
-    return branchIndex == 0 && path == AppRoutes.feed;
+    // The video feed (FeedScreen) lives on the Takes tab (branch 1, /takes).
+    return branchIndex == 1 && path == AppRoutes.takes;
   }
 
   @override

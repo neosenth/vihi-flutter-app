@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
@@ -16,13 +15,12 @@ import '../../data/repositories/notification_hydration_repository.dart';
 import '../../data/repositories/notification_repository.dart';
 import 'notification_realtime_provider.dart';
 
-enum NotificationsFilter { all, quotes, likes, comments }
+enum NotificationsFilter { all, likes, comments }
 
 class NotificationsState {
   const NotificationsState({
     this.filter = NotificationsFilter.all,
     this.alerts = const [],
-    this.quoteViews = const {},
     this.actorViews = const {},
     this.contentViews = const {},
     this.nextCursor = '',
@@ -36,7 +34,6 @@ class NotificationsState {
 
   final NotificationsFilter filter;
   final List<notification.NotificationThread> alerts;
-  final Map<String, gigv1.QuoteNotificationView> quoteViews;
   final Map<String, userv1.NotificationActorView> actorViews;
   final Map<String, contentv1.NotificationContentView> contentViews;
   final String nextCursor;
@@ -50,7 +47,6 @@ class NotificationsState {
   NotificationsState copyWith({
     NotificationsFilter? filter,
     List<notification.NotificationThread>? alerts,
-    Map<String, gigv1.QuoteNotificationView>? quoteViews,
     Map<String, userv1.NotificationActorView>? actorViews,
     Map<String, contentv1.NotificationContentView>? contentViews,
     String? nextCursor,
@@ -65,7 +61,6 @@ class NotificationsState {
     return NotificationsState(
       filter: filter ?? this.filter,
       alerts: alerts ?? this.alerts,
-      quoteViews: quoteViews ?? this.quoteViews,
       actorViews: actorViews ?? this.actorViews,
       contentViews: contentViews ?? this.contentViews,
       nextCursor: nextCursor ?? this.nextCursor,
@@ -83,7 +78,6 @@ class _NotificationsFilterSnapshot {
   const _NotificationsFilterSnapshot({
     required this.filter,
     required this.alerts,
-    required this.quoteViews,
     required this.actorViews,
     required this.contentViews,
     required this.nextCursor,
@@ -93,7 +87,6 @@ class _NotificationsFilterSnapshot {
 
   final NotificationsFilter filter;
   final List<notification.NotificationThread> alerts;
-  final Map<String, gigv1.QuoteNotificationView> quoteViews;
   final Map<String, userv1.NotificationActorView> actorViews;
   final Map<String, contentv1.NotificationContentView> contentViews;
   final String nextCursor;
@@ -111,7 +104,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   int _sessionGeneration = 0;
   final List<notification.NotificationStreamEvent> _queuedRealtimeEvents =
       <notification.NotificationStreamEvent>[];
-  final Set<String> _queuedQuoteHydrationIds = <String>{};
   final Set<String> _queuedActorHydrationIds = <String>{};
   final Set<String> _queuedContentHydrationIds = <String>{};
   final Map<NotificationsFilter, _NotificationsFilterSnapshot>
@@ -202,7 +194,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _bootstrapped = true;
     _bootstrapInFlight = true;
     _queuedRealtimeEvents.clear();
-    _queuedQuoteHydrationIds.clear();
     _queuedActorHydrationIds.clear();
     _queuedContentHydrationIds.clear();
     _filterSnapshots.clear();
@@ -229,7 +220,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _bootstrapped = false;
     _bootstrapInFlight = false;
     _queuedRealtimeEvents.clear();
-    _queuedQuoteHydrationIds.clear();
     _queuedActorHydrationIds.clear();
     _queuedContentHydrationIds.clear();
     _filterSnapshots.clear();
@@ -343,9 +333,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
                 .map(decodeNotificationFromCache)
                 .where((thread) => _matchesFilter(thread, filter))
                 .toList(growable: false);
-            final quoteViews = _decodeQuoteViews(
-              json['quoteViews'] as List<dynamic>?,
-            );
             final actorViews = _decodeActorViews(
               json['actorViews'] as List<dynamic>?,
             );
@@ -355,10 +342,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             return _NotificationsFilterSnapshot(
               filter: filter,
               alerts: alerts,
-              quoteViews: _prunedQuoteViewsForAlerts(
-                alerts,
-                current: quoteViews,
-              ),
               actorViews: _prunedActorViewsForAlerts(
                 alerts,
                 current: actorViews,
@@ -366,7 +349,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
               contentViews: _prunedContentViewsForAlerts(
                 alerts,
                 current: contentViews,
-                quoteViews: quoteViews,
               ),
               nextCursor: (json['nextCursor'] as String?) ?? '',
               hasMore: (json['nextCursor'] as String?)?.isNotEmpty ?? false,
@@ -381,7 +363,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       state.copyWith(
         filter: filter,
         alerts: snapshot.alerts,
-        quoteViews: snapshot.quoteViews,
         actorViews: snapshot.actorViews,
         contentViews: snapshot.contentViews,
         nextCursor: snapshot.nextCursor,
@@ -403,7 +384,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       state.copyWith(
         filter: filter,
         alerts: snapshot?.alerts ?? const [],
-        quoteViews: snapshot?.quoteViews ?? const {},
         actorViews: snapshot?.actorViews ?? const {},
         contentViews: snapshot?.contentViews ?? const {},
         nextCursor: snapshot?.nextCursor ?? '',
@@ -606,10 +586,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       args: {'filter': state.filter.name},
     );
     final cachedAlerts = state.alerts.take(120).toList(growable: false);
-    final cachedQuoteViews = _prunedQuoteViewsForAlerts(
-      cachedAlerts,
-      current: state.quoteViews,
-    );
     final cachedActorViews = _prunedActorViewsForAlerts(
       cachedAlerts,
       current: state.actorViews,
@@ -617,7 +593,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final cachedContentViews = _prunedContentViewsForAlerts(
       cachedAlerts,
       current: state.contentViews,
-      quoteViews: cachedQuoteViews,
     );
     await ref
         .read(sqliteApiCacheServiceProvider)
@@ -630,9 +605,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           payload: {
             'alerts': cachedAlerts
                 .map(encodeNotificationForCache)
-                .toList(growable: false),
-            'quoteViews': cachedQuoteViews.values
-                .map(encodeQuoteNotificationViewForCache)
                 .toList(growable: false),
             'actorViews': cachedActorViews.values
                 .map(encodeNotificationActorViewForCache)
@@ -658,10 +630,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           _replaceState(
             state.copyWith(
               alerts: remaining,
-              quoteViews: _prunedQuoteViewsForAlerts(
-                remaining,
-                current: state.quoteViews,
-              ),
               actorViews: _prunedActorViewsForAlerts(
                 remaining,
                 current: state.actorViews,
@@ -669,7 +637,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
               contentViews: _prunedContentViewsForAlerts(
                 remaining,
                 current: state.contentViews,
-                quoteViews: state.quoteViews,
               ),
             ),
           );
@@ -687,10 +654,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         _replaceState(
           state.copyWith(
             alerts: remaining,
-            quoteViews: _prunedQuoteViewsForAlerts(
-              remaining,
-              current: state.quoteViews,
-            ),
             actorViews: _prunedActorViewsForAlerts(
               remaining,
               current: state.actorViews,
@@ -698,7 +661,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             contentViews: _prunedContentViewsForAlerts(
               remaining,
               current: state.contentViews,
-              quoteViews: state.quoteViews,
             ),
           ),
         );
@@ -737,10 +699,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _replaceState(
       state.copyWith(
         alerts: sorted,
-        quoteViews: _prunedQuoteViewsForAlerts(
-          sorted,
-          current: state.quoteViews,
-        ),
         actorViews: _prunedActorViewsForAlerts(
           sorted,
           current: state.actorViews,
@@ -748,7 +706,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         contentViews: _prunedContentViewsForAlerts(
           sorted,
           current: state.contentViews,
-          quoteViews: state.quoteViews,
         ),
       ),
     );
@@ -765,12 +722,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (thread.id == trimmed) return thread;
     }
     return null;
-  }
-
-  gigv1.QuoteNotificationView? getQuoteView(String quoteId) {
-    final trimmed = quoteId.trim();
-    if (trimmed.isEmpty) return null;
-    return state.quoteViews[trimmed];
   }
 
   userv1.NotificationActorView? getActorView(String userId) {
@@ -813,15 +764,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     );
   }
 
-  Future<void> refreshQuoteHydration(Iterable<String> quoteIds) async {
-    await _hydrateQuoteIds(
-      quoteIds,
-      userId: _currentUserId,
-      generation: _sessionGeneration,
-      pruneToCurrentState: true,
-    );
-  }
-
   Future<void> refreshActorHydration(Iterable<String> actorIds) async {
     await _hydrateActorIds(
       actorIds,
@@ -835,10 +777,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     Iterable<notification.NotificationThread> threads,
   ) {
     for (final thread in threads) {
-      final quoteId = _quoteIdForThread(thread);
-      if (quoteId.isNotEmpty) {
-        _queuedQuoteHydrationIds.add(quoteId);
-      }
       for (final actorId in _missingActorHydrationIdsForThread(thread)) {
         _queuedActorHydrationIds.add(actorId);
       }
@@ -856,26 +794,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final userId = _currentUserId;
     final generation = _sessionGeneration;
     if (!_isSessionActive(userId: userId, generation: generation)) {
-      _queuedQuoteHydrationIds.clear();
       _queuedActorHydrationIds.clear();
       _queuedContentHydrationIds.clear();
       return;
     }
 
-    final quoteIds = Set<String>.from(_queuedQuoteHydrationIds);
     final actorIds = Set<String>.from(_queuedActorHydrationIds);
     final contentIds = Set<String>.from(_queuedContentHydrationIds);
-    _queuedQuoteHydrationIds.clear();
     _queuedActorHydrationIds.clear();
     _queuedContentHydrationIds.clear();
 
     await Future.wait([
-      _hydrateQuoteIds(
-        quoteIds,
-        userId: userId,
-        generation: generation,
-        pruneToCurrentState: false,
-      ),
       _hydrateActorIds(
         actorIds,
         userId: userId,
@@ -899,12 +828,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }) async {
     if (!_isSessionActive(userId: userId, generation: generation)) return;
     await Future.wait([
-      _hydrateQuoteIds(
-        threads.map(_quoteIdForThread),
-        userId: userId,
-        generation: generation,
-        pruneToCurrentState: pruneToCurrentState,
-      ),
       _hydrateActorIds(
         threads.expand(_missingActorHydrationIdsForThread),
         userId: userId,
@@ -918,85 +841,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         pruneToCurrentState: pruneToCurrentState,
       ),
     ]);
-  }
-
-  Future<void> _hydrateQuoteIds(
-    Iterable<String> quoteIds, {
-    required String userId,
-    required int generation,
-    required bool pruneToCurrentState,
-  }) async {
-    final ids = quoteIds
-        .map((id) => id.trim())
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
-    if (ids.isEmpty ||
-        !_isSessionActive(userId: userId, generation: generation)) {
-      if (pruneToCurrentState) {
-        _replaceState(
-          state.copyWith(
-            quoteViews: _prunedQuoteViewsForAlerts(
-              state.alerts,
-              current: state.quoteViews,
-            ),
-          ),
-        );
-      }
-      return;
-    }
-
-    final result = await _hydrationRepo.batchGetQuoteNotificationViews(ids);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (!result.isSuccess || result.data == null) {
-      if (kDebugMode) {
-        debugPrint(
-          '[NotificationsScreen] quote hydration failed: ${result.error}',
-        );
-      }
-      return;
-    }
-
-    final nextViews = Map<String, gigv1.QuoteNotificationView>.from(
-      state.quoteViews,
-    );
-    final missingContentIds = <String>{};
-    for (final view in result.data!) {
-      final quoteId = view.quoteId.trim();
-      if (quoteId.isEmpty) continue;
-      nextViews[quoteId] = view;
-      final mediaUrl = view.mediaUrl.trim();
-      final contentId = view.contentId.trim();
-      if (mediaUrl.isEmpty && contentId.isNotEmpty) {
-        missingContentIds.add(contentId);
-      }
-    }
-    final resolvedQuoteViews = pruneToCurrentState
-        ? _prunedQuoteViewsForAlerts(state.alerts, current: nextViews)
-        : nextViews;
-    _replaceState(
-      state.copyWith(
-        quoteViews: resolvedQuoteViews,
-        contentViews: pruneToCurrentState
-            ? _prunedContentViewsForAlerts(
-                state.alerts,
-                current: state.contentViews,
-                quoteViews: resolvedQuoteViews,
-              )
-            : state.contentViews,
-      ),
-    );
-    _schedulePersistCurrentPage(userId: userId, generation: generation);
-    if (missingContentIds.isNotEmpty) {
-      unawaited(
-        _hydrateContentIds(
-          missingContentIds,
-          userId: userId,
-          generation: generation,
-          pruneToCurrentState: false,
-        ),
-      );
-    }
   }
 
   Future<void> _hydrateActorIds(
@@ -1073,7 +917,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             contentViews: _prunedContentViewsForAlerts(
               state.alerts,
               current: state.contentViews,
-              quoteViews: state.quoteViews,
             ),
           ),
         );
@@ -1106,7 +949,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             ? _prunedContentViewsForAlerts(
                 state.alerts,
                 current: nextViews,
-                quoteViews: state.quoteViews,
               )
             : nextViews,
       ),
@@ -1128,7 +970,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return _snapshotForFilter(
       value.filter,
       alerts: value.alerts,
-      quoteViews: value.quoteViews,
       actorViews: value.actorViews,
       contentViews: value.contentViews,
       nextCursor: value.nextCursor,
@@ -1140,7 +981,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   _NotificationsFilterSnapshot _snapshotForFilter(
     NotificationsFilter filter, {
     required Iterable<notification.NotificationThread> alerts,
-    required Map<String, gigv1.QuoteNotificationView> quoteViews,
     required Map<String, userv1.NotificationActorView> actorViews,
     required Map<String, contentv1.NotificationContentView> contentViews,
     required String nextCursor,
@@ -1150,10 +990,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final filteredAlerts = alerts
         .where((thread) => _matchesFilter(thread, filter))
         .toList(growable: false);
-    final filteredQuoteViews = _prunedQuoteViewsForAlerts(
-      filteredAlerts,
-      current: quoteViews,
-    );
     final filteredActorViews = _prunedActorViewsForAlerts(
       filteredAlerts,
       current: actorViews,
@@ -1161,12 +997,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final filteredContentViews = _prunedContentViewsForAlerts(
       filteredAlerts,
       current: contentViews,
-      quoteViews: filteredQuoteViews,
     );
     return _NotificationsFilterSnapshot(
       filter: filter,
       alerts: filteredAlerts,
-      quoteViews: filteredQuoteViews,
       actorViews: filteredActorViews,
       contentViews: filteredContentViews,
       nextCursor: nextCursor,
@@ -1210,7 +1044,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return _snapshotForFilter(
       filter,
       alerts: source.alerts,
-      quoteViews: source.quoteViews,
       actorViews: source.actorViews,
       contentViews: source.contentViews,
       nextCursor: '',
@@ -1235,24 +1068,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       }
       await _persistCurrentPage(userId: userId, generation: generation);
     });
-  }
-
-  static Map<String, gigv1.QuoteNotificationView> _decodeQuoteViews(
-    List<dynamic>? raw,
-  ) {
-    final next = <String, gigv1.QuoteNotificationView>{};
-    for (final encoded in raw ?? const <dynamic>[]) {
-      if (encoded is! String || encoded.isEmpty) {
-        continue;
-      }
-      final view = decodeQuoteNotificationViewFromCache(encoded);
-      final quoteId = view.quoteId.trim();
-      if (quoteId.isEmpty) {
-        continue;
-      }
-      next[quoteId] = view;
-    }
-    return next;
   }
 
   static Map<String, userv1.NotificationActorView> _decodeActorViews(
@@ -1297,10 +1112,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     switch (filter) {
       case NotificationsFilter.all:
         return null;
-      case NotificationsFilter.quotes:
-        return notification
-            .NotificationKind
-            .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED;
       case NotificationsFilter.likes:
         return notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
       case NotificationsFilter.comments:
@@ -1337,15 +1148,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           thread.kind ==
               notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION;
     }
-    return thread.kind ==
-            notification
-                .NotificationKind
-                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
-        thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
-        thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED ||
-        _isPaymentKind(thread.kind);
+    return false;
   }
 
   static bool _isPaymentKind(notification.NotificationKind kind) {
@@ -1394,16 +1197,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return sorted;
   }
 
-  static bool _isQuoteThread(notification.NotificationThread thread) {
-    return thread.kind ==
-            notification
-                .NotificationKind
-                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
-        thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
-        thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
-  }
+  // The gig/quote notification kinds were retired with the gig→booking pivot,
+  // so no thread can be a quote thread anymore.
+  static bool _isQuoteThread(notification.NotificationThread thread) => false;
 
   static bool _isIdentityVerificationThread(
     notification.NotificationThread thread,
@@ -1420,9 +1216,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
       case notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED:
         return true;
       default:
         return _isPaymentKind(kind);
@@ -1445,27 +1238,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
   }
 
-  static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) {
-    return kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED ||
-        kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED ||
-        kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED ||
-        kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING ||
-        kind == notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG;
-  }
-
-  static String _quoteIdForThread(notification.NotificationThread thread) {
-    if (!_isQuoteThread(thread)) {
-      return '';
-    }
-    if (thread.hasQuoteCard()) {
-      final quoteId = thread.quoteCard.quoteId.trim();
-      if (quoteId.isNotEmpty) return quoteId;
-    }
-    if (thread.hasNavigationTarget()) {
-      return thread.navigationTarget.quoteId.trim();
-    }
-    return '';
-  }
+  // The retired gig lifecycle notification kinds no longer exist post-pivot.
+  static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) =>
+      false;
 
   static String _actorIdForThread(notification.NotificationThread thread) {
     if (thread.hasPresentation() &&
@@ -1480,13 +1255,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   static String _contentIdForThread(
-    notification.NotificationThread thread, {
-    gigv1.QuoteNotificationView? quoteView,
-  }) {
-    final quoteContentId = quoteView?.contentId.trim() ?? '';
-    if (quoteContentId.isNotEmpty) {
-      return quoteContentId;
-    }
+    notification.NotificationThread thread,
+  ) {
     if (!thread.hasNavigationTarget()) return '';
     final contentId = thread.navigationTarget.contentId.trim();
     if (contentId.isEmpty) {
@@ -1548,12 +1318,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   Iterable<String> _missingContentHydrationIdsForThread(
     notification.NotificationThread thread,
   ) sync* {
-    final quoteView = state.quoteViews[_quoteIdForThread(thread)];
-    final contentId = _contentIdForThread(thread, quoteView: quoteView);
+    final contentId = _contentIdForThread(thread);
     if (contentId.isEmpty) return;
-    if (quoteView?.mediaUrl.trim().isNotEmpty == true) {
-      return;
-    }
     if (thread.hasMedia() && thread.media.thumbnailUrl.trim().isNotEmpty) {
       return;
     }
@@ -1582,21 +1348,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return '';
   }
 
-  static Map<String, gigv1.QuoteNotificationView> _prunedQuoteViewsForAlerts(
-    Iterable<notification.NotificationThread> alerts, {
-    required Map<String, gigv1.QuoteNotificationView> current,
-  }) {
-    final activeIds = alerts
-        .where(_isQuoteThread)
-        .map(_quoteIdForThread)
-        .where((id) => id.isNotEmpty)
-        .toSet();
-    if (activeIds.isEmpty) return const {};
-    return Map<String, gigv1.QuoteNotificationView>.fromEntries(
-      current.entries.where((entry) => activeIds.contains(entry.key)),
-    );
-  }
-
   static Map<String, userv1.NotificationActorView> _prunedActorViewsForAlerts(
     Iterable<notification.NotificationThread> alerts, {
     required Map<String, userv1.NotificationActorView> current,
@@ -1615,15 +1366,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   _prunedContentViewsForAlerts(
     Iterable<notification.NotificationThread> alerts, {
     required Map<String, contentv1.NotificationContentView> current,
-    required Map<String, gigv1.QuoteNotificationView> quoteViews,
   }) {
     final activeIds = alerts
-        .map(
-          (thread) => _contentIdForThread(
-            thread,
-            quoteView: quoteViews[_quoteIdForThread(thread)],
-          ),
-        )
+        .map(_contentIdForThread)
         .where((id) => id.isNotEmpty)
         .toSet();
     if (activeIds.isEmpty) return const {};

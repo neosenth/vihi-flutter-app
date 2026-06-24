@@ -92,8 +92,5 @@ bool isNetworkReadyFeedContent(FeedContent video) {
   if (!video.hasPlayableUrl) {
     return false;
   }
-  if (video.isGigPost && video.gigSummary == null) {
-    return false;
-  }
   return true;
 }

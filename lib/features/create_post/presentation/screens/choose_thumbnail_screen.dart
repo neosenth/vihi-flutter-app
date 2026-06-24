@@ -28,7 +28,6 @@ class ChooseThumbnailScreen extends ConsumerStatefulWidget {
 
   AssetEntity get asset => args.asset;
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isGig;
 
   /// When true, opened from description page "Change cover"; primary action is Done (pop) not Next (go to submit).
   bool get fromDescription => args.fromDescription;

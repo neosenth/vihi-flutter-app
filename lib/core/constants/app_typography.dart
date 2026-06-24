@@ -7,6 +7,12 @@ import 'app_colors.dart';
 class AppFontFamilies {
   AppFontFamilies._();
 
+  /// Lumé display serif — used for headings / titles (Latin scripts).
+  static const String cormorantGaramond = 'Cormorant Garamond';
+
+  /// Lumé UI grotesk — used for body / labels / buttons (Latin scripts).
+  static const String hankenGrotesk = 'Hanken Grotesk';
+
   static const String poppins = 'Poppins';
   static const String nunitoSans = 'Nunito Sans';
   static const String notoSansDevanagari = 'Noto Sans Devanagari';
@@ -33,9 +39,13 @@ class AppFontScheme extends ThemeExtension<AppFontScheme> {
 
   const AppFontScheme.english()
     : this(
-        headingFontFamily: AppFontFamilies.poppins,
-        bodyFontFamily: AppFontFamilies.nunitoSans,
-        fontFamilyFallback: const [AppFontFamilies.nunitoSans],
+        headingFontFamily: AppFontFamilies.cormorantGaramond,
+        bodyFontFamily: AppFontFamilies.hankenGrotesk,
+        // Nunito Sans backs glyphs the Lumé fonts lack (e.g. the ₹ sign).
+        fontFamilyFallback: const [
+          AppFontFamilies.hankenGrotesk,
+          AppFontFamilies.nunitoSans,
+        ],
       );
 
   static const AppFontScheme hindi = AppFontScheme(
@@ -212,21 +222,21 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
       fontScheme: fontScheme,
       h1: headingStyle(
         fontSize: 40,
-        fontWeight: FontWeight.w700,
-        height: 1.2,
-        letterSpacing: -0.2,
+        fontWeight: FontWeight.w600,
+        height: 1.15,
+        letterSpacing: 0.2,
       ),
       h2: headingStyle(
         fontSize: 32,
-        fontWeight: FontWeight.w700,
-        height: 1.3,
-        letterSpacing: -0.1,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        letterSpacing: 0.2,
       ),
       h3: headingStyle(
         fontSize: 28,
-        fontWeight: FontWeight.w700,
-        height: 1.4,
-        letterSpacing: 0,
+        fontWeight: FontWeight.w600,
+        height: 1.25,
+        letterSpacing: 0.2,
       ),
       h4: headingStyle(
         fontSize: 24,
@@ -236,15 +246,15 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
       ),
       h5: headingStyle(
         fontSize: 20,
-        fontWeight: FontWeight.w700,
-        height: 1.5,
-        letterSpacing: 0.1,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        letterSpacing: 0.2,
       ),
       h6: headingStyle(
         fontSize: 18,
-        fontWeight: FontWeight.w700,
-        height: 1.5,
-        letterSpacing: 0.1,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        letterSpacing: 0.2,
       ),
       topBarTitle: TextStyle(
         fontFamily: fontScheme.bodyFontFamily,
@@ -292,18 +302,18 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
         height: 1.4,
         color: AppColors.textSecondary,
       ),
-      buttonLarge: headingStyle(
+      buttonLarge: bodyStyle(
         fontSize: 16,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         height: 1.25,
-        letterSpacing: 0,
+        letterSpacing: 0.2,
         color: AppColors.textOnPrimary,
       ),
-      buttonMedium: headingStyle(
+      buttonMedium: bodyStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.3,
-        letterSpacing: 0,
+        letterSpacing: 0.2,
         color: AppColors.textOnPrimary,
       ),
       caption: bodyStyle(

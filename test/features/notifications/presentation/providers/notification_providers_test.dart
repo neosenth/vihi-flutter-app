@@ -1,11 +1,9 @@
-import 'dart:async';
 
 import 'package:connectrpc/connect.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi/features/notifications/data/repositories/notification_hydration_repository.dart';
 import 'package:vihi/features/notifications/data/repositories/notification_repository.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
@@ -93,61 +91,17 @@ class _FakeNotificationRepository extends NotificationRepository {
   }
 }
 
-class _DelayedNotificationRepository extends NotificationRepository {
-  _DelayedNotificationRepository({
-    required List<notification.ListNotificationsResponse> immediateResponses,
-    required this.delayedResponse,
-  }) : _immediateResponses = List<notification.ListNotificationsResponse>.from(
-         immediateResponses,
-       ),
-       super(_NoopTransport());
-
-  final List<notification.ListNotificationsResponse> _immediateResponses;
-  final Completer<notification.ListNotificationsResponse> delayedResponse;
-  int listCalls = 0;
-
-  @override
-  Future<NotificationResult<notification.ListNotificationsResponse>>
-  listNotifications({
-    int pageSize = 20,
-    String cursor = '',
-    bool unreadOnly = false,
-    notification.NotificationKind? kindFilter,
-  }) async {
-    listCalls++;
-    if (_immediateResponses.isNotEmpty) {
-      return NotificationResult.success(_immediateResponses.removeAt(0));
-    }
-    return NotificationResult.success(await delayedResponse.future);
-  }
-}
-
 class _FakeNotificationHydrationRepository
     extends NotificationHydrationRepository {
   _FakeNotificationHydrationRepository({
-    this.quoteViews = const <gigv1.QuoteNotificationView>[],
     this.actorViews = const <NotificationActorView>[],
-    this.contentViews = const <contentv1.NotificationContentView>[],
   }) : super(_NoopTransport());
 
-  final List<gigv1.QuoteNotificationView> quoteViews;
   final List<NotificationActorView> actorViews;
-  final List<contentv1.NotificationContentView> contentViews;
+  final List<contentv1.NotificationContentView> contentViews =
+      const <contentv1.NotificationContentView>[];
   final List<List<String>> actorRequests = <List<String>>[];
-  final List<List<String>> quoteRequests = <List<String>>[];
   final List<List<String>> contentRequests = <List<String>>[];
-
-  @override
-  Future<NotificationHydrationResult<List<gigv1.QuoteNotificationView>>>
-  batchGetQuoteNotificationViews(Iterable<String> quoteIds) async {
-    quoteRequests.add(
-      quoteIds
-          .map((id) => id.trim())
-          .where((id) => id.isNotEmpty)
-          .toList(growable: false),
-    );
-    return NotificationHydrationResult.success(quoteViews);
-  }
 
   @override
   Future<NotificationHydrationResult<List<NotificationActorView>>>
@@ -300,7 +254,6 @@ void main() {
               notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
           userId: 'actor-1',
           contentId: 'content-1',
-          quoteId: 'not-a-quote',
         ),
       );
 
@@ -342,115 +295,9 @@ void main() {
       container.read(notificationsNotifierProvider);
       await _pumpAsync(10);
 
-      expect(hydrationRepo.quoteRequests, everyElement(isEmpty));
       expect(
         hydrationRepo.contentRequests,
         contains(equals(<String>['content-1'])),
-      );
-    },
-  );
-
-  test(
-    'quote notifications request content hydration when quote media is missing',
-    () async {
-      final thread = notification.NotificationThread(
-        id: 'quote-1',
-        kind:
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
-        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-        isRead: false,
-        createdAt: Int64(1730000000),
-        updatedAt: Int64(1730000001),
-        presentation: notification.NotificationPresentation(
-          messageKey: 'quote_received',
-          actorPreviews: [
-            notification.NotificationActor(
-              userId: 'worker-1',
-              username: 'savinay',
-              displayName: 'Savinay',
-            ),
-          ],
-          groupedCount: 1,
-          lastActivityAt: Int64(1730000001),
-        ),
-        navigationTarget: notification.AlertNavigationTarget(
-          routeType: notification
-              .AlertRouteTargetType
-              .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL,
-          userId: 'worker-1',
-          gigId: 'gig-1',
-          quoteId: 'quote-1',
-        ),
-        quoteCard: notification.AlertQuoteCard(
-          quoteId: 'quote-1',
-          gigId: 'gig-1',
-          price: Int64(10000),
-          currency: 'INR',
-          canOpenQuoteDetail: true,
-        ),
-      );
-
-      final repo = _FakeNotificationRepository(
-        listResponses: [
-          notification.ListNotificationsResponse(
-            notifications: [thread],
-            unreadCount: 1,
-          ),
-        ],
-      );
-      final hydrationRepo = _FakeNotificationHydrationRepository(
-        quoteViews: [
-          gigv1.QuoteNotificationView(
-            quoteId: 'quote-1',
-            gigId: 'gig-1',
-            viewerId: 'viewer-1',
-            state: gigv1
-                .QuoteNotificationViewState
-                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
-            price: Int64(10000),
-            currency: 'INR',
-            contentId: 'content-quote-1',
-            canOpenQuoteDetail: true,
-          ),
-        ],
-        contentViews: const <contentv1.NotificationContentView>[],
-      );
-      final container = ProviderContainer(
-        overrides: [
-          notificationRepositoryProvider.overrideWithValue(repo),
-          notificationHydrationRepositoryProvider.overrideWithValue(
-            hydrationRepo,
-          ),
-          notificationsRealtimeSessionProvider.overrideWith(
-            () => _TestNotificationsRealtimeNotifier(
-              const NotificationsRealtimeState(
-                streamConnected: true,
-                unreadCount: 1,
-              ),
-            ),
-          ),
-          authStateProvider.overrideWith(
-            () => _StaticAuthNotifier(
-              AuthState(
-                status: AuthStatus.authenticated,
-                user: User(id: 'viewer-1'),
-              ),
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      container.read(notificationsNotifierProvider);
-      await _pumpAsync(12);
-
-      expect(
-        hydrationRepo.quoteRequests,
-        contains(equals(<String>['quote-1'])),
-      );
-      expect(
-        hydrationRepo.contentRequests,
-        contains(equals(<String>['content-quote-1'])),
       );
     },
   );
@@ -834,136 +681,6 @@ void main() {
         ['fresh-1'],
       );
       expect(container.read(notificationsNotifierProvider).unreadCount, 1);
-    },
-  );
-
-  test(
-    'filter switch keeps hydrated quote and content data while refresh is pending',
-    () async {
-      final quoteThread = notification.NotificationThread(
-        id: 'quote-alert-1',
-        kind:
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
-        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-        isRead: false,
-        createdAt: Int64(1730000000),
-        updatedAt: Int64(1730000001),
-        presentation: notification.NotificationPresentation(
-          messageKey: 'quote_received',
-          actorPreviews: [
-            notification.NotificationActor(
-              userId: 'worker-1',
-              username: 'anuj',
-              displayName: 'Anuj',
-            ),
-          ],
-          groupedCount: 1,
-          lastActivityAt: Int64(1730000001),
-        ),
-        navigationTarget: notification.AlertNavigationTarget(
-          routeType: notification
-              .AlertRouteTargetType
-              .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL,
-          userId: 'worker-1',
-          gigId: 'gig-1',
-          quoteId: 'quote-1',
-        ),
-        quoteCard: notification.AlertQuoteCard(
-          quoteId: 'quote-1',
-          gigId: 'gig-1',
-          canOpenQuoteDetail: true,
-        ),
-      );
-      final delayedResponse =
-          Completer<notification.ListNotificationsResponse>();
-      final repository = _DelayedNotificationRepository(
-        immediateResponses: [
-          notification.ListNotificationsResponse(
-            notifications: [quoteThread],
-            unreadCount: 1,
-          ),
-        ],
-        delayedResponse: delayedResponse,
-      );
-      final hydrationRepository = _FakeNotificationHydrationRepository(
-        quoteViews: [
-          gigv1.QuoteNotificationView(
-            quoteId: 'quote-1',
-            gigId: 'gig-1',
-            viewerId: 'viewer-1',
-            state: gigv1
-                .QuoteNotificationViewState
-                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
-            price: Int64(10000),
-            currency: 'INR',
-            contentId: 'content-1',
-            canOpenQuoteDetail: true,
-          ),
-        ],
-        contentViews: [
-          contentv1.NotificationContentView(
-            contentId: 'content-1',
-            thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
-          ),
-        ],
-      );
-      final container = ProviderContainer(
-        overrides: [
-          authStateProvider.overrideWith(
-            () => _StaticAuthNotifier(
-              AuthState(
-                status: AuthStatus.authenticated,
-                user: User(id: 'viewer-1', username: 'viewer'),
-              ),
-            ),
-          ),
-          notificationRepositoryProvider.overrideWith((ref) => repository),
-          notificationHydrationRepositoryProvider.overrideWith(
-            (ref) => hydrationRepository,
-          ),
-          notificationsRealtimeSessionProvider.overrideWith(
-            () => _TestNotificationsRealtimeNotifier(
-              const NotificationsRealtimeState(unreadCount: 0),
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      container.listen(notificationsNotifierProvider, (_, _) {});
-      container.read(notificationsNotifierProvider);
-      await _pumpAsync(12);
-
-      expect(
-        container.read(notificationsNotifierProvider).quoteViews['quote-1'],
-        isNotNull,
-      );
-      expect(
-        container.read(notificationsNotifierProvider).contentViews['content-1'],
-        isNotNull,
-      );
-
-      final filterFuture = container
-          .read(notificationsNotifierProvider.notifier)
-          .setFilter(NotificationsFilter.quotes);
-      await Future<void>.delayed(Duration.zero);
-
-      final interim = container.read(notificationsNotifierProvider);
-      expect(interim.filter, NotificationsFilter.quotes);
-      expect(interim.alerts.map((item) => item.id), ['quote-alert-1']);
-      expect(interim.quoteViews['quote-1']?.price.toInt(), 10000);
-      expect(
-        interim.contentViews['content-1']?.thumbnailUrl,
-        'https://cdn.example.com/thumb.jpg',
-      );
-
-      delayedResponse.complete(
-        notification.ListNotificationsResponse(
-          notifications: [quoteThread],
-          unreadCount: 1,
-        ),
-      );
-      await filterFuture;
     },
   );
 }

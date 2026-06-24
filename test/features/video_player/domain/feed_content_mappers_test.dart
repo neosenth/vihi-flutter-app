@@ -103,18 +103,4 @@ void main() {
 
     expect(video.distanceKm, isNull);
   });
-
-  test('feedProtoToDomain preserves gig distance', () {
-    final proto = feedv1.FeedItem(
-      contentId: 'gig-distance',
-      heroMediaAssetId: 'video-gig-distance',
-      contentType: 'gig_post',
-      distanceKm: 4.2,
-      gig: feedv1.GigSummary(gigId: 'gig-1'),
-    );
-
-    final video = feedProtoToDomain(proto);
-
-    expect(video.distanceKm, 4.2);
-  });
 }

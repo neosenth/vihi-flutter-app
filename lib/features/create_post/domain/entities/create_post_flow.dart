@@ -4,16 +4,9 @@ import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 import 'post_metadata.dart';
 
-enum PostFlowKind {
-  normal,
-  gig;
-
-  bool get isGig => this == PostFlowKind.gig;
-
-  static PostFlowKind fromIsGig(bool isGig) {
-    return isGig ? PostFlowKind.gig : PostFlowKind.normal;
-  }
-}
+/// Create-post flow kind. The gig/task post type was removed with the
+/// gig→booking migration, leaving a single normal video-post flow.
+enum PostFlowKind { normal }
 
 enum CreatePostEntryMode { newUpload, descriptionFirst, editExisting, submit }
 
@@ -33,7 +26,6 @@ class AddPostRouteArgs {
   final String? title;
   final List<String> initialSelectedIds;
 
-  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -43,7 +35,6 @@ class PostEditorRouteArgs {
   final AssetEntity asset;
   final PostFlowKind flowKind;
 
-  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -58,7 +49,6 @@ class PostThumbnailRouteArgs {
   final PostFlowKind flowKind;
   final bool fromDescription;
 
-  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -71,7 +61,6 @@ class PostExportAndAnalysisRouteArgs {
   final AssetEntity asset;
   final PostFlowKind flowKind;
 
-  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -102,16 +91,11 @@ class PostDescriptionRouteArgs {
          metadata: metadata,
        );
 
-  PostDescriptionRouteArgs.editExisting({
+  const PostDescriptionRouteArgs.editExisting({
     required contentv1.Content content,
     PostFlowKind? flowKind,
   }) : this._(
-         flowKind:
-             flowKind ??
-             PostFlowKind.fromIsGig(
-               content.contentType ==
-                   contentv1.ContentType.CONTENT_TYPE_GIG_POST,
-             ),
+         flowKind: flowKind ?? PostFlowKind.normal,
          entryMode: CreatePostEntryMode.editExisting,
          content: content,
        );
@@ -122,7 +106,6 @@ class PostDescriptionRouteArgs {
   final contentv1.Content? content;
   final VideoEditMetadata? metadata;
 
-  bool get isTask => flowKind.isGig;
 }
 
 @immutable

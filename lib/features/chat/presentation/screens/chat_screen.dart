@@ -14,7 +14,6 @@ import '../../../../l10n/app_localizations.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
@@ -29,7 +28,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
@@ -42,19 +40,11 @@ import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/off_platform_detection.dart';
 import '../../domain/entities/chat_message.dart';
-import '../../../quotes/data/quotes_cache.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_input_widgets.dart';
 import '../widgets/chat_safety_bottom_sheets.dart';
 import 'media_preview_screen.dart';
-import '../widgets/gig_ribbon.dart';
-import '../widgets/escrow_booking_sheet.dart';
-import '../widgets/finish_gig_sheet.dart';
-import '../widgets/mock_hosted_checkout_sheet.dart';
-import '../widgets/dialogs/gig_offer_dialog.dart';
-import '../widgets/dialogs/workflow_details_dialog.dart';
-import '../widgets/dialogs/schedule_dialog.dart';
 
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
@@ -62,43 +52,27 @@ import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
-import '../providers/chat_gig_ribbon_provider.dart';
 import '../providers/chat_outbox_provider.dart';
 import '../providers/chat_peer_resolver.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_session_notifier.dart';
-import '../providers/accepted_chat_safety_primer_provider.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
-import '../review_auto_prompt.dart';
 import '../../domain/presence_state.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/profile_share_message_bubble.dart';
-import '../widgets/smart_message_renderer.dart';
-import '../widgets/workflow_surface_presentation.dart';
-import '../widgets/accepted_chat_safety_primer_sheet.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
 import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../widgets/message_bubbles/video_share_message_bubble.dart';
 import '../../data/repositories/chat_repository.dart';
-import '../../../gig/data/repositories/gig_repository.dart';
-import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
-import '../../../profile/presentation/providers/user_gig_done_videos_list_provider.dart';
-import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
-import '../../../reviews/data/repositories/reviews_repository.dart';
-import '../../../reviews/domain/entities/review_models.dart';
-import '../../../reviews/presentation/providers/reviews_providers.dart';
-import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
 import '../../../../shared/widgets/vihi_avatar.dart';
 
-// Workflow card/action and media/attachment logic are extracted into controllers
-// defined in these part files (same library, so they retain private
-// _ChatScreenState access).
-part 'chat_workflow_controller.dart';
+// Media/attachment logic is extracted into a controller defined in this part
+// file (same library, so it retains private _ChatScreenState access).
 part 'chat_media_controller.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -390,19 +364,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return 'User';
   }
 
-  String get _peerFirstName =>
-      workflowPeerFirstName(context.l10n, _peerDisplayName);
+  String get _peerFirstName {
+    final trimmed = _peerDisplayName.trim();
+    if (trimmed.isEmpty) return 'User';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
 
   bool _showAttributes = false;
   bool _isTyping = false;
-  final bool _isProvider = false;
   bool _isPickerOpen = false;
   UserBlockStatus? _blockStatus;
   String _blockStatusPeerId = '';
   bool _isRefreshingBlockStatus = false;
-
-  /// Index for gig ribbon carousel when multiple items.
-  int _ribbonIndex = 0;
 
   /// True while one or more media uploads are in progress.
   bool _isSendingMedia = false;
@@ -410,9 +383,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   int _sendingMediaTotal = 0;
   final Set<String> _preloadedContentIds = <String>{};
   bool _offPlatformNudgeShown = false;
-  bool _autoReviewPromptArmed = false;
-  late final ChatWorkflowController _workflowController =
-      ChatWorkflowController._(this);
   late final ChatMediaController _mediaController = ChatMediaController._(this);
 
   /// Lets the extracted controllers drive a rebuild without exposing the
@@ -1073,7 +1043,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     _maybeShowOffPlatformNudge(text, type);
 
-    final isFirstMessageSent = !_msg.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
     final otherUserId = widget.args.otherUserId?.trim();
     final normalizedMediaUrl = _normalizeMediaUrl(mediaUrl);
@@ -1127,10 +1096,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     if (!mounted) return;
     _scheduleAppendAutoScrollToBottom();
-
-    if (conversationId == null && isFirstMessageSent && _isProvider) {
-      _workflowController._showAcceptOfferDialog();
-    }
   }
 
   /// [animated] false: jump to bottom immediately (use when opening chat so list doesn't scroll from top).
@@ -1172,22 +1137,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  chatpb.ConversationWorkflowView? _workflowViewFor(String workflowInstanceId) =>
-      _chatSn.workflowViewFor(workflowInstanceId);
-
-  /// One-time, on-device safety nudge when contact/payment details are shared
-  /// before anyone is hired (the highest off-platform-diversion risk window).
+  /// One-time, on-device safety nudge when contact/payment details are shared.
   /// Never blocks the send; the text is only inspected locally.
   void _maybeShowOffPlatformNudge(String text, MessageType type) {
     if (_offPlatformNudgeShown || type != MessageType.text) return;
-    final session = ref.read(chatSessionNotifierProvider(_sessionKey));
-    final preHire = session.activeWorkflowViews.any(
-      (view) =>
-          view.hasRibbonItem() &&
-          view.ribbonItem.workflowState ==
-              gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE,
-    );
-    if (!preHire) return;
     if (!looksLikeContactExchange(text)) return;
     _offPlatformNudgeShown = true;
     AppSnackbar.show(context, message: context.l10n.chatOffPlatformWarning);
@@ -1518,16 +1471,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
 
     final session = ref.watch(chatSessionNotifierProvider(_sessionKey));
-    final activeWorkflowViews = session.activeWorkflowViews;
 
     ref.listen<ChatSessionState>(chatSessionNotifierProvider(_sessionKey), (
       prev,
       next,
     ) {
       if (!mounted) return;
-      final wasAutoReviewPromptArmed = _autoReviewPromptArmed;
       final wasAtBottom = _isAtBottom(messages: prev?.messages);
-      var messagesAppendedAtTail = false;
       _pruneAutoRevealedUnreadMessages(next.messages);
       if (prev?.resolvedConversationId == null &&
           next.resolvedConversationId != null) {
@@ -1544,15 +1494,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             next.messages.isNotEmpty &&
             !_listInitialized;
         if (isInitialMessagePresentation) {
-          messagesAppendedAtTail = false;
           _pendingEntranceMessageKeys.clear();
         } else if (prev.messages.isNotEmpty &&
             next.messages.isNotEmpty &&
             prev.messages.last.id != null &&
             prev.messages.last.id == next.messages.last.id) {
-          messagesAppendedAtTail = false;
+          // Latest message unchanged (in-place update); no tail append.
         } else {
-          messagesAppendedAtTail = true;
           final nNew = next.messages.length - prev.messages.length;
           final appendedMessages = next.messages
               .skip(prev.messages.length)
@@ -1586,22 +1534,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (nl.isMe && pl.isMe && pl.id != nl.id) {
           _scheduleScrollToBottom();
         }
-      }
-      final maxRibbonIndex = next.activeWorkflowViews.isEmpty
-          ? 0
-          : next.activeWorkflowViews.length - 1;
-      if (_ribbonIndex > maxRibbonIndex) {
-        setState(() => _ribbonIndex = maxRibbonIndex);
-      }
-      _workflowController._maybeShowAcceptedJobSafetyPrimer(next);
-      if (prev != null && wasAutoReviewPromptArmed && messagesAppendedAtTail) {
-        _workflowController._maybeAutoPromptForCompletedReview(prev, next);
-      }
-      if (!wasAutoReviewPromptArmed &&
-          next.loadedFromApi &&
-          !next.isLoadingMessagesInBackground) {
-        _autoReviewPromptArmed = true;
-        _workflowController._maybeAutoPromptForUnreadCompletedReview(next);
       }
     });
 
@@ -1745,25 +1677,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
                 ),
-              Builder(
-                builder: (context) {
-                  final items = activeWorkflowViews
-                      .where((view) => view.hasRibbonItem())
-                      .map((view) => view.ribbonItem)
-                      .toList(growable: false);
-                  if (items.isEmpty) return const SizedBox.shrink();
-                  final ribbonIndex = _ribbonIndex.clamp(0, items.length - 1);
-                  return GigRibbon(
-                    items: items,
-                    currentIndex: ribbonIndex,
-                    peerFirstName: _peerFirstName,
-                    onIndexChanged: (i) => setState(() => _ribbonIndex = i),
-                    onViewDetails: (item) => _workflowController._showGigDetailsDialog(item),
-                    onActionPressed: (item, action) => _workflowController
-                        ._handleWorkflowRibbonAction(item, action),
-                  );
-                },
-              ),
               Expanded(
                 child: Stack(
                   children: [
@@ -2454,23 +2367,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           onConfirm: () => ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(context.l10n.confirmed))),
-          onChangeTime: _workflowController._showScheduleDialog,
+          onChangeTime: () {},
         );
       case MessageType.workflowEvent:
-        return SmartMessageRenderer(
-          message: msg,
-          activeView: msg.workflowInstanceId == null
-              ? null
-              : _workflowViewFor(msg.workflowInstanceId!),
-          actionsLocked:
-              msg.workflowInstanceId != null &&
-              _workflowController._isWorkflowActionLocked(msg.workflowInstanceId!),
-          peerFirstName: _peerFirstName,
-          onWorkflowActionPressed: (card, action) {
-            _workflowController._handleWorkflowCardAction(card, action);
-          },
-          onGigTitlePressed: _workflowController._showGigDetailsDialogForCard,
-        );
+        return const SizedBox.shrink();
       default:
         return const SizedBox.shrink();
     }

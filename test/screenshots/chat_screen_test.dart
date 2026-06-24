@@ -3,10 +3,7 @@
 // renders it with a mock peer + mock message list by overriding the chat
 // session notifier and peer resolver. The in-chat gig workflow ribbon needs
 // populated ConversationWorkflowViews and is left empty here.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
@@ -79,7 +76,6 @@ class _StubChatSessionNotifier extends ChatSessionNotifier {
     resolvedConversationId: 'conv1',
     loadedFromApi: true,
     hasMoreOlder: false,
-    workflowViewsLoaded: true,
     messages: [
       _msg('Hi! Saw your gig for the kitchen sink leak.', isMe: false, minsAgo: 40),
       _msg('Yes! When can you come take a look?', isMe: true, minsAgo: 38),

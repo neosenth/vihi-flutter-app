@@ -4,12 +4,10 @@ import 'dart:io';
 
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fixnum/fixnum.dart';
 import 'package:vihi/features/ai_post_analysis/data/repositories/ai_post_analysis_repository.dart';
 import 'package:vihi/features/ai_post_analysis/domain/ai_analysis_contract.dart';
 import 'package:vihi/features/create_post/domain/entities/create_post_flow.dart';
 import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
-import 'package:vihi_api/gig/v1/gig.pbenum.dart' as gigv1;
 
 class _RecordingTransport implements connect.Transport {
   _RecordingTransport(Object outcome) : outcomes = Queue<Object>.of([outcome]);
@@ -78,7 +76,7 @@ aiv1.AnalyzePostMediaPreviewResponse _previewResponse({
     job: aiv1.PostMediaAnalysisJob(
       id: jobId,
       jobType:
-          aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST,
+          aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST,
       status: aiv1
           .PostMediaAnalysisJobStatus
           .POST_MEDIA_ANALYSIS_JOB_STATUS_SUCCEEDED,
@@ -94,16 +92,11 @@ aiv1.AnalyzePostMediaPreviewResponse _previewResponse({
           speechPresent: true,
           isMixedLanguage: true,
         ),
-        gigPost: aiv1.GigPostAnalysisResult(
-          title: 'MacBook Performance Repair',
-          description: 'Diagnose and improve a slow MacBook.',
-          estimatedPrice: Int64(1200),
-          currency: 'INR',
+        normalPost: aiv1.NormalPostAnalysisResult(
+          suggestedDescription: 'Diagnose and improve a slow MacBook.',
           hashtags: ['macbook', 'repair'],
-          gigType: gigv1.GigType.GIG_TYPE_ONSITE,
-          estimatedDuration: '3 hours',
-          category: 'repair',
-          urgency: gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY,
+          topics: ['tech'],
+          category: 'lifestyle',
         ),
       ),
     ),
@@ -119,7 +112,7 @@ void main() {
 
     final result = await AiPostAnalysisRepository(transport).analyzeVideo(
       file: file,
-      flowKind: PostFlowKind.gig,
+      flowKind: PostFlowKind.normal,
       latitude: 12.34,
       longitude: 56.78,
       clientRequestId: 'client-123',
@@ -139,7 +132,7 @@ void main() {
     final request = transport.requests.single;
     expect(
       request.jobType,
-      aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST,
+      aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST,
     );
     expect(request.filename, 'preview.mp4');
     expect(request.contentType, 'video/mp4');
@@ -200,7 +193,7 @@ void main() {
           analysisRetryDelays: const [Duration.zero],
         ).analyzeVideo(
           file: file,
-          flowKind: PostFlowKind.gig,
+          flowKind: PostFlowKind.normal,
           clientRequestId: 'client-retry',
           onRetryScheduled: (delay, attempt) {
             retryDelays.add(delay);
@@ -217,72 +210,6 @@ void main() {
     expect(retryDelays, [Duration.zero]);
     expect(retryAttempts, [1]);
   });
-
-  test('aiAnalysisDataFromProto preserves canonical whole-unit values', () {
-    final result = aiv1.PostMediaAnalysisResult(
-      audioLanguage: aiv1.AudioLanguageAnalysis(
-        primaryLocale: 'hi-IN',
-        confidence: 0.86,
-        alternatives: ['en-IN'],
-        speechPresent: true,
-        isMixedLanguage: true,
-      ),
-      gigPost: aiv1.GigPostAnalysisResult(
-        title: 'MacBook Performance Repair',
-        description: 'Diagnose and improve a slow MacBook.',
-        estimatedPrice: Int64(1200),
-        currency: 'INR',
-        hashtags: ['macbook', 'repair'],
-        gigType: gigv1.GigType.GIG_TYPE_ONSITE,
-        estimatedDuration: '3 hours',
-        category: 'repair',
-        urgency: gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY,
-      ),
-    );
-
-    final data = aiAnalysisDataFromProto(
-      result,
-      flowKind: PostFlowKind.gig,
-      analysisJobId: 'job-1',
-    );
-
-    expect(data.analysisJobId, 'job-1');
-    expect(data.audioPrimaryLocale, 'hi-IN');
-    expect(data.audioLanguageConfidence, closeTo(0.86, 0.001));
-    expect(data.speechPresent, isTrue);
-    expect(data.isMixedLanguage, isTrue);
-    expect(data.audioAlternatives, ['en-IN']);
-    expect(data.estimatedAmount, '1200');
-    expect(data.currency, 'INR');
-    expect(data.urgency, 'high_priority');
-    expect(data.hashtags, ['macbook', 'repair']);
-    expect(data.gigType, 'onsite');
-  });
-
-  test(
-    'aiAnalysisDataFromProto does not invent fallback urgency or currency',
-    () {
-      final result = aiv1.PostMediaAnalysisResult(
-        gigPost: aiv1.GigPostAnalysisResult(
-          title: 'MacBook Performance Repair',
-          description: 'Diagnose and improve a slow MacBook.',
-          estimatedPrice: Int64(900),
-          currency: '',
-          urgency: gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
-        ),
-      );
-
-      final data = aiAnalysisDataFromProto(
-        result,
-        flowKind: PostFlowKind.gig,
-        analysisJobId: 'job-2',
-      );
-
-      expect(data.estimatedAmount, '900');
-      expect(data.currency, isEmpty);
-      expect(data.urgency, isEmpty);
-    },
-  );
 
   test('aiAnalysisDataFromProto maps normal post suggestions separately', () {
     final result = aiv1.PostMediaAnalysisResult(
@@ -301,7 +228,6 @@ void main() {
 
     final data = aiAnalysisDataFromProto(
       result,
-      flowKind: PostFlowKind.normal,
       analysisJobId: 'job-normal',
     );
 

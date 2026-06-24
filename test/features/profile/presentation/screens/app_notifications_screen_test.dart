@@ -17,8 +17,6 @@ void main() {
     final repository = _FakeProfileRepository(
       initialPreferences: const NotificationPreferences(
         pauseAll: false,
-        newGigPostings: true,
-        quoteStatusUpdates: true,
         directMessages: true,
         comments: true,
         mentions: true,
@@ -73,8 +71,6 @@ void main() {
       final repository = _FakeProfileRepository(
         initialPreferences: const NotificationPreferences(
           pauseAll: false,
-          newGigPostings: true,
-          quoteStatusUpdates: true,
           directMessages: true,
           comments: true,
           mentions: true,

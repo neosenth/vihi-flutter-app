@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:world_countries/world_countries.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/search/v1/search.pbenum.dart';
@@ -21,10 +20,7 @@ import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/l10n/localized_text_value.dart';
 import '../../../../core/services/video_controller.dart';
 import '../../../../core/util/server_convergence.dart';
-import '../../../../core/util/currency_catalog.dart';
-import '../../../../core/util/currency_format.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
-import '../../../ai_post_analysis/domain/ai_analysis_contract.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
@@ -32,15 +28,11 @@ import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_presentation_override.dart';
 import '../../../feed/presentation/providers/content_presentation_overrides.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
-import '../../../first_use_assistance/domain/first_use_intent.dart';
-import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
-import '../../../../shared/widgets/currency_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../gig/data/repositories/gig_repository.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -57,9 +49,7 @@ import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../../video_player/domain/feed_content_mappers.dart';
 import '../widgets/post_input_widgets.dart';
 import '../widgets/post_location_confirmation_sheet.dart';
-import '../widgets/urgency_selection_widgets.dart';
 import '../../../profile/presentation/providers/profile_feed_list_providers.dart';
-import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../../search/data/repositories/search_repository.dart';
 import '../../../search/domain/entities/hashtag_search_result.dart';
@@ -94,7 +84,6 @@ class NewPostScreen extends ConsumerStatefulWidget {
   AssetEntity? get asset => args.asset ?? args.metadata?.asset;
 
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isGig;
 
   /// True when this screen is the description step (Edit → Description → Cover → Submit).
   bool get isDescriptionFirstMode =>
@@ -210,34 +199,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .toList(growable: false);
   }
 
-  static int _parseEstimatedPriceWholeUnits(String? estimatedAmount) {
-    if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
-      return 0;
-    }
-    return int.tryParse(
-          estimatedAmount.trim().replaceAll(RegExp(r'[^\d]'), ''),
-        ) ??
-        0;
-  }
 
   ContentPresentationOverride _buildContentPresentationOverride({
     required String caption,
-    required String? gigTitle,
-    required int estimatedPrice,
-    required String currency,
-    required String? gigType,
   }) {
-    if (!widget.isTask) {
-      return ContentPresentationOverride(caption: caption);
-    }
-    return ContentPresentationOverride(
-      caption: caption,
-      gigTitle: gigTitle,
-      estimatedPrice: estimatedPrice,
-      currency: currency,
-      gigType: gigType,
-      locationName: _selectedLocation?.displayLabel,
-    );
+    return ContentPresentationOverride(caption: caption);
   }
 
   String _editedContentOwnerId() {
@@ -286,15 +252,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             .read(userVideosListProvider(creatorId).notifier)
             .loadInitial(),
         container
-            .read(userGigPostedVideosListProvider(creatorId).notifier)
-            .loadInitial(),
-        container
-            .read(gigPostedFeedListProvider(creatorId).notifier)
-            .loadInitial(),
-        container
-            .read(gigDoneFeedListProvider(creatorId).notifier)
-            .loadInitial(),
-        container
             .read(bookmarkFeedListProvider(creatorId).notifier)
             .loadInitial(),
       ]);
@@ -305,41 +262,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .clearOverride(contentId);
   }
 
-  /// Normalize an AI-suggested category token to one of the supported
-  /// [kEventRequestCategories] ids, or null if it does not match.
-  static String? _normalizeCategoryId(String? category) {
-    final trimmed = (category ?? '').trim().toLowerCase();
-    if (trimmed.isEmpty) return null;
-    for (final cat in kEventRequestCategories) {
-      if (cat.id == trimmed) return cat.id;
-    }
-    return null;
-  }
-
-  String _eventCategoryLabel(AppLocalizations l10n, String id) {
-    switch (id) {
-      case 'makeup':
-        return l10n.eventCategoryMakeup;
-      case 'decor':
-        return l10n.eventCategoryDecor;
-      default:
-        return id;
-    }
-  }
-
   late final MentionTextEditingController _descriptionController;
   late final ScrollController _descriptionScrollController;
-  final TextEditingController _titleController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _budgetMinController = TextEditingController();
-  final TextEditingController _budgetMaxController = TextEditingController();
-  final TextEditingController _eventTypeController = TextEditingController();
-  final TextEditingController _currencyController = TextEditingController(
-    text: 'INR',
-  );
   final TextEditingController _tagsController = TextEditingController();
-  final TextEditingController _estimatedDurationController =
-      TextEditingController();
   final FocusNode _descriptionFocusNode = FocusNode();
   final FocusNode _tagsFocusNode = FocusNode();
 
@@ -355,8 +281,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   PostLocation? _selectedLocation;
 
   // Event-request fields (celebrations pivot).
-  String? _selectedCategoryId;
-  DateTime? _selectedEventDate;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
   bool _isExitingScreen = false;
@@ -369,9 +293,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   String _screenTitle(AppLocalizations l10n) {
     if (_isEditingExistingPost) {
-      return widget.isTask ? l10n.editGigPost : l10n.editPostLabel;
+      return l10n.editPostLabel;
     }
-    return widget.isTask ? l10n.newGigPost : l10n.newPost;
+    return l10n.newPost;
   }
 
   Future<void> _backCleanupIfExporting() async {
@@ -459,12 +383,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _tagsFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
-    _titleController.addListener(() => _markEdited('title'));
-    _budgetMinController.addListener(() => _markEdited('budgetMin'));
-    _budgetMaxController.addListener(() => _markEdited('budgetMax'));
-    _eventTypeController.addListener(() => _markEdited('eventType'));
-    _currencyController.addListener(() => _markEdited('currency'));
-    _estimatedDurationController.addListener(() => _markEdited('duration'));
 
     // Hydrate from draft session or existing video (if editing).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -491,26 +409,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         }
         if (_selectedMentions.isEmpty && v.mentions.isNotEmpty) {
           _selectedMentions.addAll(v.mentions);
-        }
-        if (widget.isTask && v.hasGig()) {
-          if (_titleController.text.isEmpty) {
-            _titleController.text = v.gig.hasTitle()
-                ? localizedDisplayText(v.gig.title)
-                : '';
-          }
-          // Seed the budget range from the legacy single price for back-compat;
-          // the full-gig hydration below refines it with budget_min/budget_max.
-          if (_budgetMinController.text.isEmpty && v.gig.estimatedPrice > 0) {
-            _budgetMinController.text = minorUnitsToWholeUnitsString(
-              v.gig.estimatedPrice.toInt(),
-              currency: v.gig.currency,
-            );
-          }
-          if (v.gig.currency.isNotEmpty &&
-              !_editedFields.contains('currency')) {
-            _currencyController.text = v.gig.currency;
-          }
-          unawaited(_hydrateGigDraftFromFullGig(v.gig.gigId));
         }
       }
 
@@ -549,14 +447,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   void dispose() {
     _descriptionController.dispose();
     _descriptionScrollController.dispose();
-    _titleController.dispose();
     _locationController.dispose();
-    _budgetMinController.dispose();
-    _budgetMaxController.dispose();
-    _eventTypeController.dispose();
-    _currencyController.dispose();
     _tagsController.dispose();
-    _estimatedDurationController.dispose();
     _descriptionFocusNode.dispose();
     _tagsFocusNode.dispose();
     _cancelSuggestionWork(clearSuggestions: false);
@@ -644,157 +536,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       await Future.delayed(const Duration(milliseconds: 180));
     }
 
-    await applyField('title', data.title, _titleController);
     await applyField('description', data.description, _descriptionController);
-    // The AI suggests a single estimate; seed both ends of the budget range
-    // from it so the user can widen/narrow it.
-    await applyField('budgetMin', data.estimatedAmount, _budgetMinController);
-    await applyField('budgetMax', data.estimatedAmount, _budgetMaxController);
-    await applyField('currency', data.currency, _currencyController);
-    await applyField(
-      'duration',
-      data.estimatedDuration,
-      _estimatedDurationController,
-    );
-
-    if (!_editedFields.contains('category')) {
-      final normalized = _normalizeCategoryId(data.category);
-      if (normalized != null) {
-        setState(() {
-          _selectedCategoryId = normalized;
-        });
-        await Future.delayed(const Duration(milliseconds: 180));
-      }
-    }
 
     if (!_editedFields.contains('tags') && data.hashtags.isNotEmpty) {
       _tagsController.text = data.hashtags.map((t) => '#${t.trim()}').join(' ');
     }
-  }
-
-  CurrencyCatalogEntry? get _selectedCurrencyEntry =>
-      currencyCatalogEntryForCode(_currencyController.text);
-
-  Future<void> _pickCurrency() async {
-    final selected = await showCurrencyPickerBottomSheet(
-      context,
-      selectedCode: _currencyController.text,
-    );
-    if (!mounted || selected == null || selected.isEmpty) {
-      return;
-    }
-    setState(() {
-      _currencyController.text = selected;
-    });
-    _markEdited('currency');
-  }
-
-  Future<void> _pickEventDate() async {
-    final now = DateTime.now();
-    final initial = _selectedEventDate ?? now.add(const Duration(days: 7));
-    final firstDate = DateTime(now.year, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial.isBefore(firstDate) ? firstDate : initial,
-      firstDate: firstDate,
-      lastDate: firstDate.add(const Duration(days: 365 * 2)),
-    );
-    if (!mounted || picked == null) {
-      return;
-    }
-    setState(() {
-      _selectedEventDate = picked;
-    });
-    _markEdited('eventDate');
-  }
-
-  String _formatEventDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
-
-  Future<void> _hydrateGigDraftFromFullGig(String gigId) async {
-    if (!widget.isTask || gigId.trim().isEmpty) {
-      return;
-    }
-    final result = await ref.read(gigRepositoryProvider).getGig(gigId);
-    if (!mounted ||
-        _isExitingScreen ||
-        !result.isSuccess ||
-        result.data == null) {
-      return;
-    }
-    final gig = result.data!.gig;
-    setState(() {
-      if (!_editedFields.contains('title') &&
-          _titleController.text.trim().isEmpty) {
-        _titleController.text = gig.hasTitle()
-            ? localizedDisplayText(gig.title)
-            : '';
-      }
-      // Budget range: prefer the explicit budget_min/budget_max, falling back
-      // to the legacy single estimated_price for back-compat.
-      final budgetMinMinor = gig.budgetMin.toInt() > 0
-          ? gig.budgetMin.toInt()
-          : gig.estimatedPrice.toInt();
-      if (!_editedFields.contains('budgetMin') &&
-          _budgetMinController.text.trim().isEmpty &&
-          budgetMinMinor > 0) {
-        _budgetMinController.text = minorUnitsToWholeUnitsString(
-          budgetMinMinor,
-          currency: gig.currency,
-        );
-      }
-      final budgetMaxMinor = gig.budgetMax.toInt() > 0
-          ? gig.budgetMax.toInt()
-          : budgetMinMinor;
-      if (!_editedFields.contains('budgetMax') &&
-          _budgetMaxController.text.trim().isEmpty &&
-          budgetMaxMinor > 0) {
-        _budgetMaxController.text = minorUnitsToWholeUnitsString(
-          budgetMaxMinor,
-          currency: gig.currency,
-        );
-      }
-      if (!_editedFields.contains('currency') &&
-          gig.currency.trim().isNotEmpty) {
-        _currencyController.text = gig.currency.trim();
-      }
-      if (_selectedCategoryId == null) {
-        final categoryId = _normalizeCategoryId(gig.categoryId);
-        if (categoryId != null) {
-          _selectedCategoryId = categoryId;
-        }
-      }
-      if (!_editedFields.contains('eventType') &&
-          _eventTypeController.text.trim().isEmpty &&
-          gig.eventType.trim().isNotEmpty) {
-        _eventTypeController.text = gig.eventType.trim();
-      }
-      if (_selectedEventDate == null && gig.eventStart.toInt() > 0) {
-        _selectedEventDate = DateTime.fromMillisecondsSinceEpoch(
-          gig.eventStart.toInt(),
-        );
-      }
-      if (!_editedFields.contains('duration') &&
-          _estimatedDurationController.text.trim().isEmpty &&
-          gig.estimatedDuration.trim().isNotEmpty) {
-        _estimatedDurationController.text = gig.estimatedDuration.trim();
-      }
-    });
   }
 
   void _handleMentions() {
@@ -1156,55 +902,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     )) {
       return l10n.hashtagMaxLengthError(CreatePostConstraints.maxHashtagLength);
     }
-    if (!widget.isTask) {
-      return null;
-    }
-
-    final title = _titleController.text.trim();
-    if (title.isEmpty) {
-      return l10n.pleaseAddGigTitle;
-    }
-    if (title.length > CreatePostConstraints.maxGigTitleLength) {
-      return l10n.gigTitleMaxLengthError(
-        CreatePostConstraints.maxGigTitleLength,
-      );
-    }
-
-    if (_selectedCategoryId == null) {
-      return l10n.eventCategoryRequired;
-    }
-
-    if (_selectedEventDate == null) {
-      return l10n.eventDateRequired;
-    }
-
-    final budgetMin = _parseEstimatedPriceWholeUnits(
-      _budgetMinController.text.trim(),
-    );
-    if (budgetMin <= 0) {
-      return l10n.budgetMinInvalid;
-    }
-    final budgetMax = _parseEstimatedPriceWholeUnits(
-      _budgetMaxController.text.trim(),
-    );
-    if (budgetMax < budgetMin) {
-      return l10n.budgetMaxInvalid;
-    }
-
-    final currencyCode = canonicalCurrencyCode(_currencyController.text.trim());
-    if (currencyCode.isEmpty) {
-      return l10n.gigCurrencyCodeInvalid;
-    }
-
-    final estimatedDuration = _estimatedDurationController.text.trim();
-    if (estimatedDuration.isNotEmpty &&
-        estimatedDuration.length >
-            CreatePostConstraints.maxEstimatedDurationLength) {
-      return l10n.gigEstimatedDurationMaxLengthError(
-        CreatePostConstraints.maxEstimatedDurationLength,
-      );
-    }
-
     return null;
   }
 
@@ -1611,9 +1308,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             aiState.phase == AiAnalysisPhase.succeeded
                                 ? l10n.aiSuggestionsApplied
                                 : (aiState.warning ??
-                                      (widget.isTask
-                                          ? l10n.aiPreparingGigPostSuggestions
-                                          : l10n.aiPreparingPostSuggestions)),
+                                      l10n.aiPreparingPostSuggestions),
                             style: TextStyle(
                               fontSize: 12,
                               color: aiState.phase == AiAnalysisPhase.succeeded
@@ -1621,18 +1316,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   : Colors.black87,
                             ),
                           ),
-                        ),
-                      ),
-                    if (widget.content == null && widget.isTask)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: FirstUseNudge(
-                          surfaceId: 'client_post_details_review',
-                          icon: Iconsax.document_text_copy,
-                          title: l10n.firstUsePostDetailsNudgeTitle,
-                          body: l10n.firstUsePostDetailsNudgeBody,
-                          onlyForIntent: FirstUseIntent.getHelp,
-                          showWhenSkipped: false,
                         ),
                       ),
                     // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
@@ -1764,42 +1447,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           ),
                                         ),
 
-                                      // "AI analysed" Badge (top-left)
-                                      if (widget.isTask)
-                                        Positioned(
-                                          top: 8,
-                                          left: 8,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(
-                                                  Icons.auto_awesome,
-                                                  size: 14,
-                                                  color: Color(0xFFF16D34),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  l10n.aiAnalysed,
-                                                  style: const TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
                                     ],
                                   ),
                                 ),
@@ -1842,71 +1489,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 24),
 
-                    if (widget.isTask) ...[
-                      if (aiState.phase == AiAnalysisPhase.succeeded) ...[
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF763B),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome,
-                                  size: 14,
-                                  color: Colors.white,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  l10n.generatedWithAi,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      VihiLabeledField(
-                        label: l10n.gigTitleLabel,
-                        leftInset: 0,
-                        labelStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          letterSpacing: 0.5,
-                        ),
-                        field: VihiTextField(
-                          controller: _titleController,
-                          enabled: !isUploading,
-                          decoration: InputDecoration(
-                            hintText: l10n.gigTitleHint,
-                            enabledBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(color: Color(0xFFEEEEEE)),
-                            ),
-                            focusedBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(color: Color(0xFFF16D34)),
-                            ),
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
 
                     // Description
                     CompositedTransformTarget(
@@ -2030,132 +1612,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 24),
 
-                    // Budget range (Only for event requests)
-                    if (widget.isTask) ...[
-                      Row(
-                        children: [
-                          const Icon(
-                            Iconsax.empty_wallet_copy,
-                            color: Colors.black87,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              l10n.budgetRangeLabel,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _pickCurrency,
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: _CurrencySelectorValue(
-                                entry: _selectedCurrencyEntry,
-                                fallbackLabel: currencyPickerLabel(
-                                  _currencyController.text,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _BudgetAmountField(
-                              controller: _budgetMinController,
-                              hintText: l10n.budgetMinHint,
-                              enabled: !isUploading,
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              '—',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.black54,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: _BudgetAmountField(
-                              controller: _budgetMaxController,
-                              hintText: l10n.budgetMaxHint,
-                              enabled: !isUploading,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (aiState.data?.estimatedAmount != null &&
-                          aiState.data!.estimatedAmount.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _budgetMinController.text =
-                                    aiState.data!.estimatedAmount;
-                                _budgetMaxController.text =
-                                    aiState.data!.estimatedAmount;
-                                if (aiState.data!.currency.isNotEmpty) {
-                                  _currencyController.text =
-                                      aiState.data!.currency;
-                                }
-                              });
-                              _markEdited('budgetMin');
-                              _markEdited('budgetMax');
-                              _markEdited('currency');
-                            },
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.auto_awesome,
-                                  size: 14,
-                                  color: Color(0xFFFF763B),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  l10n.aiSuggestsAmount(
-                                    formatAiSuggestedAmount(
-                                      currency: aiState.data!.currency,
-                                      amount: aiState.data!.estimatedAmount,
-                                    ),
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFF763B),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                    ],
 
                     // Location
                     GestureDetector(
@@ -2232,162 +1688,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         ),
                       ),
 
-                    if (widget.isTask) ...[
-                      const SizedBox(height: 24),
-
-                      VihiLabeledField(
-                        label: l10n.estimatedDurationLabel,
-                        leftInset: 0,
-                        labelStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          letterSpacing: 0.5,
-                        ),
-                        field: VihiTextField(
-                          controller: _estimatedDurationController,
-                          enabled: !isUploading,
-                          decoration: InputDecoration(
-                            hintText: l10n.gigTimelineHint,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Event category (Makeup / Décor)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          l10n.eventCategoryLabel,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          for (
-                            var i = 0;
-                            i < kEventRequestCategories.length;
-                            i++
-                          ) ...[
-                            if (i > 0) const SizedBox(width: 12),
-                            UrgencyButton(
-                              label: _eventCategoryLabel(
-                                l10n,
-                                kEventRequestCategories[i].id,
-                              ),
-                              value: kEventRequestCategories[i].id,
-                              baseColor: kEventRequestCategories[i].color,
-                              isSelected:
-                                  _selectedCategoryId ==
-                                  kEventRequestCategories[i].id,
-                              onTap: () {
-                                _markEdited('category');
-                                setState(
-                                  () => _selectedCategoryId =
-                                      kEventRequestCategories[i].id,
-                                );
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Event type (free text, e.g. "Wedding", "Birthday")
-                      VihiLabeledField(
-                        label: l10n.eventTypeLabel,
-                        leftInset: 0,
-                        labelStyle: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          letterSpacing: 0.5,
-                        ),
-                        field: VihiTextField(
-                          controller: _eventTypeController,
-                          enabled: !isUploading,
-                          decoration: InputDecoration(
-                            hintText: l10n.eventTypeHint,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Event date
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          l10n.eventDateLabel,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      GestureDetector(
-                        onTap: isUploading ? null : _pickEventDate,
-                        behavior: HitTestBehavior.opaque,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Iconsax.calendar_copy,
-                                color: Colors.black87,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _selectedEventDate == null
-                                      ? l10n.eventDateHint
-                                      : _formatEventDate(_selectedEventDate!),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: _selectedEventDate == null
-                                        ? Colors.black54
-                                        : Colors.black87,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.chevron_right,
-                                color: Colors.grey,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
 
                     const SizedBox(height: 24),
                   ],
@@ -2522,7 +1822,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _handlePost() async {
-    final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
     if (description.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2551,28 +1850,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (resolvedMentionIds == null || !mounted) {
       return;
     }
-    final selectedCurrency = canonicalCurrencyCode(_currencyController.text);
-    final budgetMinWholeUnits = _parseEstimatedPriceWholeUnits(
-      _budgetMinController.text.trim(),
-    );
-    final budgetMaxWholeUnits = _parseEstimatedPriceWholeUnits(
-      _budgetMaxController.text.trim(),
-    );
-    final budgetMinMinorUnits = widget.isTask
-        ? wholeUnitsToMinorUnits(
-            budgetMinWholeUnits,
-            currency: selectedCurrency,
-          )
-        : 0;
-    final budgetMaxMinorUnits = widget.isTask
-        ? wholeUnitsToMinorUnits(
-            budgetMaxWholeUnits,
-            currency: selectedCurrency,
-          )
-        : 0;
-    // Keep estimated_price populated (= budget min) for back-compat.
-    final estimatedPriceMinorUnits = budgetMinMinorUnits;
-    final eventStartMillis = _selectedEventDate?.millisecondsSinceEpoch;
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
@@ -2611,52 +1888,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         return;
       }
 
-      if (widget.isTask && widget.content!.hasGig()) {
-        final gigRepo = ref.read(gigRepositoryProvider);
-        final gigResult = await gigRepo.updateGig(
-          gigId: widget.content!.gig.gigId,
-          title: title,
-          description: description,
-          estimatedPrice: estimatedPriceMinorUnits,
-          currency: selectedCurrency,
-          categoryId: _selectedCategoryId,
-          eventType: _eventTypeController.text.trim().isEmpty
-              ? null
-              : _eventTypeController.text.trim(),
-          eventStart: eventStartMillis,
-          budgetMin: budgetMinMinorUnits,
-          budgetMax: budgetMaxMinorUnits,
-          locationLat: _selectedLocation?.latitude,
-          locationLng: _selectedLocation?.longitude,
-          locationName: _selectedLocation?.displayLabel,
-          estimatedDuration: _estimatedDurationController.text.trim(),
-        );
-        if (!gigResult.isSuccess) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppLocalizations.of(
-                    context,
-                  )!.updateFailedWithError(gigResult.error ?? ''),
-                ),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-          return;
-        }
-      }
-
       if (mounted) {
         final contentId = widget.content!.contentId;
         final creatorId = _editedContentOwnerId();
         final presentationOverride = _buildContentPresentationOverride(
           caption: description,
-          gigTitle: title.isEmpty ? null : title,
-          estimatedPrice: estimatedPriceMinorUnits,
-          currency: selectedCurrency,
-          gigType: null,
         );
         final container = ProviderScope.containerOf(context, listen: false);
         container
@@ -2766,7 +2002,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .createPost(
           file: fileToUpload,
           thumbnailFile: thumbToUpload,
-          title: widget.isTask ? title : null,
           description: description,
           locationName: locationName,
           latitude: latitude,
@@ -2774,18 +2009,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           placeId: placeId,
           hashtags: allTags,
           mentions: resolvedMentionIds,
-          budgetMin: widget.isTask ? budgetMinWholeUnits : null,
-          budgetMax: widget.isTask ? budgetMaxWholeUnits : null,
-          currency: widget.isTask ? selectedCurrency : null,
-          categoryId: widget.isTask ? _selectedCategoryId : null,
-          eventType: widget.isTask && _eventTypeController.text.trim().isNotEmpty
-              ? _eventTypeController.text.trim()
-              : null,
-          eventStart: widget.isTask ? eventStartMillis : null,
-          estimatedDuration: widget.isTask
-              ? _estimatedDurationController.text.trim()
-              : null,
-          isGig: widget.isTask,
           aiAnalysisJobId: draft.analysisJobId,
           audioLocaleHint: draft.audioLocaleHint,
           audioLocaleConfidence: draft.audioLocaleConfidence,
@@ -2880,112 +2103,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CurrencySelectorValue extends StatelessWidget {
-  const _CurrencySelectorValue({
-    required this.entry,
-    required this.fallbackLabel,
-  });
-
-  final CurrencyCatalogEntry? entry;
-  final String fallbackLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final displayLabel = entry?.inlineLabel ?? fallbackLabel;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (entry?.primaryCountry != null) ...[
-          ClipOval(
-            child: CountryFlag.simplified(
-              entry!.primaryCountry!,
-              width: 18,
-              height: 18,
-            ),
-          ),
-          const SizedBox(width: 6),
-        ],
-        Text(
-          displayLabel,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
-        ),
-        const SizedBox(width: 2),
-        const Icon(
-          Icons.keyboard_arrow_down_rounded,
-          size: 18,
-          color: Colors.black54,
-        ),
-      ],
-    );
-  }
-}
-
-/// A single rounded amount field used for the event-request budget range
-/// (one for the minimum, one for the maximum). Both share the currency picker
-/// rendered alongside the [budgetRangeLabel] above.
-class _BudgetAmountField extends StatelessWidget {
-  const _BudgetAmountField({
-    required this.controller,
-    required this.hintText,
-    required this.enabled,
-  });
-
-  final TextEditingController controller;
-  final String hintText;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: controller,
-        enabled: enabled,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        decoration: InputDecoration(
-          hintText: hintText,
-          hintStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black38,
-          ),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          filled: false,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-        ),
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF2D3135),
         ),
       ),
     );

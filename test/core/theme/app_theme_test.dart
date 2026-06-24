@@ -6,11 +6,14 @@ import 'package:vihi/core/theme/app_theme.dart';
 
 void main() {
   group('AppTheme ripple styling', () {
-    test('buttons and icon buttons share ripple overlay styling', () {
+    test('buttons and icon buttons use Lumé ripple overlay styling', () {
       final theme = AppTheme.lightTheme(const Locale('en', 'IN'));
-      final pressedOverlay = AppColors.primary.withValues(alpha: 0.14);
-      final hoverOverlay = AppColors.primary.withValues(alpha: 0.08);
-      final focusOverlay = AppColors.primary.withValues(alpha: 0.10);
+      // Gold-filled buttons ripple dark (on-gold) so the press reads on gold;
+      // transparent buttons (outlined/text/icon) ripple gold on the dark bg.
+      final pressedOverlay = AppColors.gold.withValues(alpha: 0.14);
+      final hoverOverlay = AppColors.gold.withValues(alpha: 0.08);
+      final focusOverlay = AppColors.gold.withValues(alpha: 0.10);
+      final filledPressedOverlay = AppColors.onGold.withValues(alpha: 0.14);
 
       expect(theme.splashFactory, InkRipple.splashFactory);
       expect(theme.splashColor, pressedOverlay);
@@ -21,7 +24,13 @@ void main() {
         theme.elevatedButtonTheme.style?.overlayColor?.resolve({
           WidgetState.pressed,
         }),
-        pressedOverlay,
+        filledPressedOverlay,
+      );
+      expect(
+        theme.filledButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        filledPressedOverlay,
       );
       expect(
         theme.outlinedButtonTheme.style?.overlayColor?.resolve({
@@ -31,12 +40,6 @@ void main() {
       );
       expect(
         theme.textButtonTheme.style?.overlayColor?.resolve({
-          WidgetState.pressed,
-        }),
-        pressedOverlay,
-      );
-      expect(
-        theme.filledButtonTheme.style?.overlayColor?.resolve({
           WidgetState.pressed,
         }),
         pressedOverlay,
@@ -81,8 +84,8 @@ void main() {
 
       expect(englishFonts, isNotNull);
       expect(hindiFonts, isNotNull);
-      expect(englishFonts!.headingFontFamily, AppFontFamilies.poppins);
-      expect(englishFonts.bodyFontFamily, AppFontFamilies.nunitoSans);
+      expect(englishFonts!.headingFontFamily, AppFontFamilies.cormorantGaramond);
+      expect(englishFonts.bodyFontFamily, AppFontFamilies.hankenGrotesk);
       expect(hindiFonts!.headingFontFamily, AppFontFamilies.notoSansDevanagari);
       expect(hindiFonts.bodyFontFamily, AppFontFamilies.notoSansDevanagari);
     });

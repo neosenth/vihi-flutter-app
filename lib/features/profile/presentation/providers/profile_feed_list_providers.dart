@@ -146,72 +146,6 @@ abstract class ProfileFeedListNotifier extends Notifier<ProfileFeedListState> {
   }
 }
 
-/// Gigs Posted feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
-class GigPostedFeedListNotifier extends ProfileFeedListNotifier {
-  GigPostedFeedListNotifier(super.userId);
-
-  @override
-  Future<ProfileFeedPageResult> loadPage(
-    String userId,
-    int page,
-    int pageSize,
-  ) async {
-    final result = await _repo.getGigPostedFeed(
-      userId: userId,
-      page: page,
-      pageSize: pageSize,
-    );
-    if (!result.isSuccess || result.data == null) {
-      if (_canUseRef) {
-        state = state.copyWith(
-          isLoading: false,
-          isLoadingMore: false,
-          error: result.error ?? 'Failed to load',
-        );
-      }
-      return const ProfileFeedPageResult(videos: [], hasNext: false);
-    }
-    final res = result.data!;
-    final list = (res.items as Iterable)
-        .map((e) => e as feedv1.FeedItem)
-        .toList();
-    return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
-  }
-}
-
-/// Gigs Done feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
-class GigDoneFeedListNotifier extends ProfileFeedListNotifier {
-  GigDoneFeedListNotifier(super.userId);
-
-  @override
-  Future<ProfileFeedPageResult> loadPage(
-    String userId,
-    int page,
-    int pageSize,
-  ) async {
-    final result = await _repo.getGigDoneFeed(
-      userId: userId,
-      page: page,
-      pageSize: pageSize,
-    );
-    if (!result.isSuccess || result.data == null) {
-      if (_canUseRef) {
-        state = state.copyWith(
-          isLoading: false,
-          isLoadingMore: false,
-          error: result.error ?? 'Failed to load',
-        );
-      }
-      return const ProfileFeedPageResult(videos: [], hasNext: false);
-    }
-    final res = result.data!;
-    final list = (res.items as Iterable)
-        .map((e) => e as feedv1.FeedItem)
-        .toList();
-    return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
-  }
-}
-
 /// Bookmark/Saved feed (profile Saved tab). Only shown on own profile; [userId] for consistency.
 class BookmarkFeedListNotifier extends ProfileFeedListNotifier {
   BookmarkFeedListNotifier(super.userId);
@@ -244,16 +178,6 @@ class BookmarkFeedListNotifier extends ProfileFeedListNotifier {
     return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
   }
 }
-
-final gigPostedFeedListProvider = NotifierProvider.autoDispose
-    .family<GigPostedFeedListNotifier, ProfileFeedListState, String>(
-      GigPostedFeedListNotifier.new,
-    );
-
-final gigDoneFeedListProvider = NotifierProvider.autoDispose
-    .family<GigDoneFeedListNotifier, ProfileFeedListState, String>(
-      GigDoneFeedListNotifier.new,
-    );
 
 final bookmarkFeedListProvider = NotifierProvider.autoDispose
     .family<BookmarkFeedListNotifier, ProfileFeedListState, String>(

@@ -1,15 +1,10 @@
 import 'dart:async';
 
-import 'package:fixnum/fixnum.dart';
-import 'package:protobuf/protobuf.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigpb;
 
-import '../../../../core/util/server_convergence.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../gig/data/repositories/gig_repository.dart';
 import '../../data/chat_snapshot_cache.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
@@ -37,38 +32,6 @@ String chatSessionFamilyKey(ChatRouteArgs args) {
   throw ArgumentError('Invalid chat session key: $key');
 }
 
-List<chatpb.ConversationWorkflowView> _sortWorkflowViews(
-  Iterable<chatpb.ConversationWorkflowView> views,
-) {
-  final sorted = views.toList(growable: false);
-  sorted.sort((a, b) {
-    final attentionCompare =
-        (b.ribbonItem.requiresAttention ? 1 : 0) -
-        (a.ribbonItem.requiresAttention ? 1 : 0);
-    if (attentionCompare != 0) return attentionCompare;
-
-    final updatedCompare = b.updatedAt.toInt().compareTo(a.updatedAt.toInt());
-    if (updatedCompare != 0) return updatedCompare;
-
-    final versionCompare = b.workflowVersion.toInt().compareTo(
-      a.workflowVersion.toInt(),
-    );
-    if (versionCompare != 0) return versionCompare;
-
-    return a.workflowInstanceId.compareTo(b.workflowInstanceId);
-  });
-  return sorted;
-}
-
-bool _isActiveWorkflowView(chatpb.ConversationWorkflowView view) {
-  if (!view.hasRibbonItem() || !view.hasDetailCard()) return false;
-  final hasActions =
-      view.detailCard.actions.isNotEmpty ||
-      view.ribbonItem.hasPrimaryAction() ||
-      view.ribbonItem.secondaryActions.isNotEmpty;
-  return !view.ribbonItem.isTerminal || hasActions;
-}
-
 /// Message list + load/resolve/stream state for one chat session (per [chatSessionFamilyKey]).
 class ChatSessionState {
   static const int kMaxMessagesInView = 500;
@@ -85,10 +48,6 @@ class ChatSessionState {
   final int olderPageLoaded;
   final bool hasMoreOlder;
   final bool isLoadingOlder;
-  final List<chatpb.ConversationWorkflowView> workflowViews;
-  final Set<String> workflowActionLocks;
-  final bool workflowViewsLoaded;
-  final bool isLoadingWorkflowViews;
 
   const ChatSessionState({
     this.messages = const [],
@@ -102,10 +61,6 @@ class ChatSessionState {
     this.olderPageLoaded = 1,
     this.hasMoreOlder = true,
     this.isLoadingOlder = false,
-    this.workflowViews = const [],
-    this.workflowActionLocks = const <String>{},
-    this.workflowViewsLoaded = false,
-    this.isLoadingWorkflowViews = false,
   });
 
   String? get effectiveConversationId =>
@@ -118,9 +73,6 @@ class ChatSessionState {
     if (uid != null && uid.isNotEmpty) return 'user:$uid';
     return null;
   }
-
-  List<chatpb.ConversationWorkflowView> get activeWorkflowViews =>
-      workflowViews.where(_isActiveWorkflowView).toList(growable: false);
 
   ChatSessionState copyWith({
     List<ChatMessage>? messages,
@@ -135,10 +87,6 @@ class ChatSessionState {
     int? olderPageLoaded,
     bool? hasMoreOlder,
     bool? isLoadingOlder,
-    List<chatpb.ConversationWorkflowView>? workflowViews,
-    Set<String>? workflowActionLocks,
-    bool? workflowViewsLoaded,
-    bool? isLoadingWorkflowViews,
   }) {
     return ChatSessionState(
       messages: messages ?? this.messages,
@@ -158,12 +106,6 @@ class ChatSessionState {
       olderPageLoaded: olderPageLoaded ?? this.olderPageLoaded,
       hasMoreOlder: hasMoreOlder ?? this.hasMoreOlder,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
-      workflowViews: workflowViews ?? this.workflowViews,
-      workflowActionLocks:
-          workflowActionLocks ?? Set<String>.from(this.workflowActionLocks),
-      workflowViewsLoaded: workflowViewsLoaded ?? this.workflowViewsLoaded,
-      isLoadingWorkflowViews:
-          isLoadingWorkflowViews ?? this.isLoadingWorkflowViews,
     );
   }
 }
@@ -179,42 +121,17 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     maxSize: 64,
   );
   StreamSubscription<ChatStreamMessageEvent>? _streamSub;
-  StreamSubscription<ChatStreamWorkflowViewEvent>? _workflowViewSub;
   StreamSubscription<ChatStreamReceiptEvent>? _receiptSub;
   StreamSubscription<void>? _reconnectSub;
   bool _bootstrapped = false;
-  final Set<String> _workflowSnapshotRepairInFlight = <String>{};
 
   bool get _mounted => ref.mounted;
-
-  void _persistWorkflowViewsCache(
-    List<chatpb.ConversationWorkflowView> workflowViews,
-  ) {
-    final cid = state.effectiveConversationId?.trim() ?? '';
-    if (cid.isEmpty) return;
-    ref
-        .read(chatWorkflowViewsCacheProvider.notifier)
-        .setViews(cid, workflowViews);
-  }
-
-  void _setWorkflowViews(
-    List<chatpb.ConversationWorkflowView> workflowViews, {
-    bool markLoaded = true,
-  }) {
-    final sortedViews = _sortWorkflowViews(workflowViews);
-    state = state.copyWith(
-      workflowViewsLoaded: markLoaded,
-      workflowViews: sortedViews,
-    );
-    _persistWorkflowViewsCache(sortedViews);
-  }
 
   @override
   ChatSessionState build() {
     final parts = _parseFamilyKey(_familyKey);
     ref.onDispose(() {
       _streamSub?.cancel();
-      _workflowViewSub?.cancel();
       _receiptSub?.cancel();
       _reconnectSub?.cancel();
     });
@@ -261,13 +178,11 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     }
 
     final initialMessages = _initialMessagesFromMemory(parts);
-    final initialWorkflowViews = _initialWorkflowViewsFromMemory(parts);
 
     return ChatSessionState(
       messages: initialMessages,
       conversationIdFromArgs: parts.conversationId,
       otherUserIdFromArgs: parts.otherUserId,
-      workflowViews: initialWorkflowViews,
     );
   }
 
@@ -390,37 +305,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         .copyKey(normalizedFromKey, normalizedToKey);
   }
 
-  String? _initialWorkflowConversationIdFromMemory(
-    ({String? conversationId, String? otherUserId}) parts,
-  ) {
-    final conversationId = parts.conversationId?.trim();
-    if (conversationId != null && conversationId.isNotEmpty) {
-      return conversationId;
-    }
-    final otherUserId = parts.otherUserId?.trim();
-    if (otherUserId == null || otherUserId.isEmpty) {
-      return null;
-    }
-    return _existingDirectConversationIdForUser(otherUserId);
-  }
-
-  List<chatpb.ConversationWorkflowView> _initialWorkflowViewsFromMemory(
-    ({String? conversationId, String? otherUserId}) parts,
-  ) {
-    final conversationId = _initialWorkflowConversationIdFromMemory(parts);
-    if (conversationId == null || conversationId.isEmpty) {
-      return const <chatpb.ConversationWorkflowView>[];
-    }
-
-    final workflowViews = ref.read(
-      chatWorkflowViewsCacheProvider,
-    )[conversationId];
-    if (workflowViews == null || workflowViews.isEmpty) {
-      return const <chatpb.ConversationWorkflowView>[];
-    }
-    return _sortWorkflowViews(workflowViews);
-  }
-
   Future<void> _hydrateFromCacheThenLoad() async {
     final viewerId = await _currentViewerIdForCache();
     if (!_mounted) {
@@ -443,32 +327,10 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         _setMessagesCacheIfMissing(key, cachedMessages);
       }
     }
-    final conversationId = state.effectiveConversationId;
-    if (conversationId != null &&
-        conversationId.trim().isNotEmpty &&
-        viewerId.isNotEmpty) {
-      final cachedWorkflowViews = await ref
-          .read(chatSnapshotCacheProvider)
-          .getWorkflowViews(viewerId: viewerId, conversationId: conversationId);
-      if (!_mounted) {
-        return;
-      }
-      if (cachedWorkflowViews.isNotEmpty) {
-        if (state.workflowViews.isEmpty) {
-          state = state.copyWith(
-            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-          );
-        }
-        ref
-            .read(chatWorkflowViewsCacheProvider.notifier)
-            .setViews(conversationId, cachedWorkflowViews);
-      }
-    }
     if (!_mounted) {
       return;
     }
     loadMessagesFromApi();
-    unawaited(loadWorkflowViews());
   }
 
   Future<void> resolveConversationAndLoadMessages() async {
@@ -524,29 +386,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
           resolveConversationInProgress: false,
           clearResolveConversationError: true,
         );
-        final cachedWorkflowViews = viewerId.isEmpty
-            ? const <chatpb.ConversationWorkflowView>[]
-            : await ref
-                  .read(chatSnapshotCacheProvider)
-                  .getWorkflowViews(
-                    viewerId: viewerId,
-                    conversationId: existingConversation.id,
-                  );
-        if (!_mounted) {
-          return;
-        }
-        if (cachedWorkflowViews.isNotEmpty) {
-          if (state.workflowViews.isEmpty) {
-            state = state.copyWith(
-              workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-            );
-          }
-          ref
-              .read(chatWorkflowViewsCacheProvider.notifier)
-              .setViews(existingConversation.id, cachedWorkflowViews);
-        }
         loadMessagesFromApi();
-        unawaited(loadWorkflowViews());
         return;
       }
     }
@@ -563,26 +403,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         resolveConversationInProgress: false,
         clearResolveConversationError: true,
       );
-      final cachedWorkflowViews = viewerId.isEmpty
-          ? const <chatpb.ConversationWorkflowView>[]
-          : await ref
-                .read(chatSnapshotCacheProvider)
-                .getWorkflowViews(viewerId: viewerId, conversationId: cid);
-      if (!_mounted) {
-        return;
-      }
-      if (cachedWorkflowViews.isNotEmpty) {
-        if (state.workflowViews.isEmpty) {
-          state = state.copyWith(
-            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
-          );
-        }
-        ref
-            .read(chatWorkflowViewsCacheProvider.notifier)
-            .setViews(cid, cachedWorkflowViews);
-      }
       loadMessagesFromApi();
-      unawaited(loadWorkflowViews());
     } else {
       state = state.copyWith(
         resolveConversationInProgress: false,
@@ -627,7 +448,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
             hasMoreOlder: ordered.length >= ChatSessionState.kInitialPageSize,
           );
           _replayPendingStreamBuffer(cid);
-          unawaited(_selfHealWorkflowViewsFromMessages(state.messages));
         });
   }
 
@@ -635,7 +455,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     if (state.effectiveConversationId == null) return;
     state = state.copyWith(loadedFromApi: false);
     loadMessagesFromApi();
-    unawaited(loadWorkflowViews(force: true));
   }
 
   void revalidateMessagesInBackground() {
@@ -655,183 +474,9 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     loadMessagesFromApi();
   }
 
-  Future<void> loadWorkflowViews({bool force = false}) async {
-    final cid = state.effectiveConversationId;
-    if (cid == null) return;
-    if (state.isLoadingWorkflowViews) return;
-    if (state.workflowViewsLoaded && !force) return;
-
-    state = state.copyWith(isLoadingWorkflowViews: true);
-    final repo = ref.read(chatRepositoryProvider);
-    final result = await repo.getConversationWorkflowViews(cid);
-    if (!_mounted) return;
-
-    state = state.copyWith(
-      isLoadingWorkflowViews: false,
-      workflowViewsLoaded: true,
-    );
-    if (!result.isSuccess || result.data == null) {
-      unawaited(_selfHealWorkflowViewsFromMessages(state.messages));
-      return;
-    }
-
-    final fetchedViews = result.data!.views;
-    if (fetchedViews.isEmpty) {
-      unawaited(_selfHealWorkflowViewsFromMessages(state.messages));
-      return;
-    }
-
-    _setWorkflowViews(_reconcileFetchedWorkflowViews(fetchedViews));
-    unawaited(_selfHealWorkflowViewsFromMessages(state.messages));
-  }
-
-  Future<void> refreshWorkflowViews() => loadWorkflowViews(force: true);
-
-  Future<ServerConvergenceResult<chatpb.ConversationWorkflowView>>
-  waitForWorkflowViewConvergence({
-    required String workflowInstanceId,
-    required int previousVersion,
-    Duration timeout = const Duration(seconds: 5),
-  }) async {
-    final cid = state.effectiveConversationId;
-    if (cid == null || workflowInstanceId.trim().isEmpty) {
-      return const ServerConvergenceResult<chatpb.ConversationWorkflowView>(
-        value: null,
-        converged: false,
-        attempts: 0,
-      );
-    }
-
-    return waitForServerConvergence<chatpb.ConversationWorkflowView>(
-      timeout: timeout,
-      fetch: () async {
-        final result = await ref
-            .read(chatRepositoryProvider)
-            .getConversationWorkflowViews(cid);
-        if (!result.isSuccess || result.data == null) {
-          return null;
-        }
-        final views = result.data!.views.isEmpty
-            ? state.workflowViews
-            : _reconcileFetchedWorkflowViews(result.data!.views);
-        if (_mounted) {
-          _setWorkflowViews(views);
-        }
-        for (final view in views) {
-          if (view.workflowInstanceId == workflowInstanceId) {
-            return view;
-          }
-        }
-        return null;
-      },
-      isConverged: (view) => view.workflowVersion.toInt() > previousVersion,
-    );
-  }
-
-  chatpb.ConversationWorkflowView? workflowViewFor(String workflowInstanceId) {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return null;
-    for (final view in state.workflowViews) {
-      if (view.workflowInstanceId == workflowId) {
-        return view;
-      }
-    }
-    return null;
-  }
-
-  List<chatpb.ConversationWorkflowView> _reconcileFetchedWorkflowViews(
-    Iterable<chatpb.ConversationWorkflowView> fetchedViews,
-  ) {
-    final next = List<chatpb.ConversationWorkflowView>.from(
-      state.workflowViews,
-    );
-    for (final view in fetchedViews) {
-      final index = next.indexWhere(
-        (candidate) =>
-            candidate.workflowInstanceId == view.workflowInstanceId &&
-            candidate.viewerId == view.viewerId,
-      );
-      if (index >= 0) {
-        if (_shouldApplyWorkflowView(
-          next[index],
-          view,
-          allowSameVersionReplacement: true,
-        )) {
-          next[index] = view;
-        }
-      } else {
-        next.add(view);
-      }
-    }
-    return _sortWorkflowViews(next);
-  }
-
-  void mergeWorkflowView(chatpb.ConversationWorkflowView view) {
-    _applyWorkflowViewToState(view, allowSameVersionReplacement: true);
-  }
-
-  void setWorkflowActionLocked(String workflowInstanceId, bool locked) {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return;
-    final next = <String>{...state.workflowActionLocks};
-    if (locked) {
-      next.add(workflowId);
-    } else {
-      next.remove(workflowId);
-    }
-    state = state.copyWith(workflowActionLocks: next);
-  }
-
-  void mergeWorkflowViewFromSnapshot({
-    required String workflowInstanceId,
-    required gigpb.WorkflowSnapshot snapshot,
-    String? conversationId,
-    String? gigId,
-    String? quoteId,
-  }) {
-    final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty || !snapshot.hasRibbonItem()) return;
-
-    final existing = workflowViewFor(workflowId);
-    final detailCard = snapshot.cards.isNotEmpty
-        ? snapshot.cards.first.deepCopy()
-        : (existing?.hasDetailCard() == true
-              ? existing!.detailCard.deepCopy()
-              : gigpb.WorkflowCard());
-
-    mergeWorkflowView(
-      chatpb.ConversationWorkflowView(
-        conversationId: _preferNonEmpty(
-          conversationId,
-          existing?.conversationId,
-          state.effectiveConversationId,
-          snapshot.ribbonItem.conversationId,
-        ),
-        workflowInstanceId: workflowId,
-        gigId: _preferNonEmpty(
-          snapshot.ribbonItem.gigId,
-          gigId,
-          existing?.gigId,
-        ),
-        quoteId: _preferNonEmpty(
-          snapshot.ribbonItem.quoteId,
-          quoteId,
-          existing?.quoteId,
-        ),
-        viewerId: _preferNonEmpty(existing?.viewerId, _currentUserId()),
-        workflowVersion: Int64(snapshot.ribbonItem.version.toInt()),
-        sourceEventId: '',
-        ribbonItem: snapshot.ribbonItem.deepCopy(),
-        detailCard: detailCard,
-        updatedAt: Int64(0),
-      ),
-    );
-  }
-
   Future<void> syncAfterForegroundGap() async {
     if (state.effectiveConversationId != null) {
       reloadMessages();
-      await refreshWorkflowViews();
       return;
     }
     final otherUserId = state.otherUserIdFromArgs?.trim() ?? '';
@@ -849,7 +494,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       } else {
         loadMessagesFromApi();
       }
-      await refreshWorkflowViews();
       return;
     }
 
@@ -857,26 +501,17 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     if (otherUserId.isEmpty) return;
 
     await resolveConversationAndLoadMessages();
-    if (!_mounted) return;
-    if (state.effectiveConversationId != null) {
-      await refreshWorkflowViews();
-    }
   }
 
   void _syncStreamConnection(ChatStreamConnection? connection) {
     _streamSub?.cancel();
     _streamSub = null;
-    _workflowViewSub?.cancel();
-    _workflowViewSub = null;
     _receiptSub?.cancel();
     _receiptSub = null;
     _reconnectSub?.cancel();
     _reconnectSub = null;
     if (connection == null) return;
     _streamSub = connection.events.listen(_dispatchStreamMessage);
-    _workflowViewSub = connection.workflowViewEvents.listen(
-      _dispatchWorkflowView,
-    );
     _receiptSub = connection.receiptEvents.listen(_dispatchReceiptEvent);
     _reconnectSub = connection.reconnected.listen((_) {
       refetchMessagesAfterReconnect();
@@ -915,14 +550,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
     if (event.conversationId != cid) return;
     _applyStreamMessageToChat(event);
-  }
-
-  void _dispatchWorkflowView(ChatStreamWorkflowViewEvent event) {
-    if (!_mounted) return;
-    final cid = state.effectiveConversationId;
-    if (cid == null) return;
-    if (event.view.conversationId != cid) return;
-    _applyWorkflowViewToState(event.view);
   }
 
   void _dispatchReceiptEvent(ChatStreamReceiptEvent event) {
@@ -1152,9 +779,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         final list = List<ChatMessage>.from(state.messages);
         list[idx] = updated;
         _setMessagesAndPersist(list);
-        if (_isWorkflowMessage(updated)) {
-          unawaited(_selfHealWorkflowViewsFromMessages([updated]));
-        }
       }
       return;
     }
@@ -1190,95 +814,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       event.conversationId,
       List<ChatMessage>.from(next),
     );
-    if (_isWorkflowMessage(msg)) {
-      unawaited(_selfHealWorkflowViewsFromMessages([msg]));
-    }
-  }
-
-  bool _isWorkflowMessage(ChatMessage message) {
-    return message.type == MessageType.workflowEvent;
-  }
-
-  Future<void> _selfHealWorkflowViewsFromMessages(
-    Iterable<ChatMessage> messages,
-  ) async {
-    final workflowIds = <String>{};
-    for (final message in messages) {
-      if (!_isWorkflowMessage(message)) continue;
-      final workflowId = message.workflowInstanceId?.trim() ?? '';
-      if (workflowId.isEmpty) continue;
-      if (workflowViewFor(workflowId) != null) continue;
-      if (_workflowSnapshotRepairInFlight.contains(workflowId)) continue;
-      workflowIds.add(workflowId);
-    }
-    for (final workflowId in workflowIds) {
-      _workflowSnapshotRepairInFlight.add(workflowId);
-      unawaited(_repairWorkflowViewFromSnapshot(workflowId));
-    }
-  }
-
-  Future<void> _repairWorkflowViewFromSnapshot(
-    String workflowInstanceId,
-  ) async {
-    try {
-      final result = await ref
-          .read(gigRepositoryProvider)
-          .getWorkflowSnapshot(workflowInstanceId);
-      if (!_mounted || !result.isSuccess || result.data == null) {
-        return;
-      }
-      mergeWorkflowViewFromSnapshot(
-        workflowInstanceId: workflowInstanceId,
-        snapshot: result.data!.snapshot,
-        conversationId: state.effectiveConversationId,
-      );
-    } finally {
-      _workflowSnapshotRepairInFlight.remove(workflowInstanceId);
-    }
-  }
-
-  bool _shouldApplyWorkflowView(
-    chatpb.ConversationWorkflowView current,
-    chatpb.ConversationWorkflowView incoming, {
-    bool allowSameVersionReplacement = false,
-  }) {
-    final currentVersion = current.workflowVersion.toInt();
-    final incomingVersion = incoming.workflowVersion.toInt();
-    if (incomingVersion > currentVersion) return true;
-    if (incomingVersion < currentVersion) return false;
-    if (allowSameVersionReplacement) return true;
-
-    final currentUpdatedAt = current.updatedAt.toInt();
-    final incomingUpdatedAt = incoming.updatedAt.toInt();
-    if (incomingUpdatedAt > currentUpdatedAt) return true;
-    if (incomingUpdatedAt < currentUpdatedAt) return false;
-    return true;
-  }
-
-  void _applyWorkflowViewToState(
-    chatpb.ConversationWorkflowView view, {
-    bool allowSameVersionReplacement = false,
-  }) {
-    final next = List<chatpb.ConversationWorkflowView>.from(
-      state.workflowViews,
-    );
-    final index = next.indexWhere(
-      (candidate) =>
-          candidate.workflowInstanceId == view.workflowInstanceId &&
-          candidate.viewerId == view.viewerId,
-    );
-    if (index >= 0) {
-      if (_shouldApplyWorkflowView(
-        next[index],
-        view,
-        allowSameVersionReplacement: allowSameVersionReplacement,
-      )) {
-        next[index] = _mergeWorkflowViewForReplacement(next[index], view);
-      }
-    } else {
-      next.add(view);
-    }
-    _setWorkflowViews(next);
   }
 
   void _applyReceiptEvent(ChatStreamReceiptEvent event) {
@@ -1367,7 +902,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       hasMoreOlder: hasMore,
     );
     ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, merged);
-    unawaited(_selfHealWorkflowViewsFromMessages(merged));
   }
 
   void appendOutgoingMessage(ChatMessage message) {
@@ -1414,121 +948,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     _setMessagesAndPersist(next);
     return true;
   }
-}
-
-chatpb.ConversationWorkflowView _mergeWorkflowViewForReplacement(
-  chatpb.ConversationWorkflowView current,
-  chatpb.ConversationWorkflowView incoming,
-) {
-  final merged = incoming.deepCopy();
-  merged.conversationId = _preferNonEmpty(
-    incoming.conversationId,
-    current.conversationId,
-  );
-  merged.gigId = _preferNonEmpty(incoming.gigId, current.gigId);
-  merged.quoteId = _preferNonEmpty(incoming.quoteId, current.quoteId);
-  merged.viewerId = _preferNonEmpty(incoming.viewerId, current.viewerId);
-
-  if (incoming.hasRibbonItem() || current.hasRibbonItem()) {
-    merged.ribbonItem = _mergeWorkflowRibbonItem(
-      current.hasRibbonItem() ? current.ribbonItem : null,
-      incoming.hasRibbonItem() ? incoming.ribbonItem : null,
-    );
-  }
-  if (incoming.hasDetailCard() || current.hasDetailCard()) {
-    merged.detailCard = _mergeWorkflowCard(
-      current.hasDetailCard() ? current.detailCard : null,
-      incoming.hasDetailCard() ? incoming.detailCard : null,
-    );
-  }
-  return merged;
-}
-
-gigpb.WorkflowRibbonItem _mergeWorkflowRibbonItem(
-  gigpb.WorkflowRibbonItem? current,
-  gigpb.WorkflowRibbonItem? incoming,
-) {
-  final merged = (incoming ?? current ?? gigpb.WorkflowRibbonItem()).deepCopy();
-  if (current == null) return merged;
-
-  merged.workflowInstanceId = _preferNonEmpty(
-    incoming?.workflowInstanceId,
-    current.workflowInstanceId,
-  );
-  merged.gigId = _preferNonEmpty(incoming?.gigId, current.gigId);
-  merged.quoteId = _preferNonEmpty(incoming?.quoteId, current.quoteId);
-  merged.conversationId = _preferNonEmpty(
-    incoming?.conversationId,
-    current.conversationId,
-  );
-  merged.title = _preferNonEmpty(incoming?.title, current.title);
-  merged.description = _preferNonEmpty(
-    incoming?.description,
-    current.description,
-  );
-  merged.truncatedDescription = _preferNonEmpty(
-    incoming?.truncatedDescription,
-    current.truncatedDescription,
-    current.description,
-  );
-  merged.stateLabel = _preferNonEmpty(incoming?.stateLabel, current.stateLabel);
-  merged.currency = _preferNonEmpty(incoming?.currency, current.currency);
-  merged.mediaUrl = _preferNonEmpty(incoming?.mediaUrl, current.mediaUrl);
-  merged.contentId = _preferNonEmpty(incoming?.contentId, current.contentId);
-  merged.locationName = _preferNonEmpty(
-    incoming?.locationName,
-    current.locationName,
-  );
-  if (merged.price.toInt() <= 0 && current.price.toInt() > 0) {
-    merged.price = current.price;
-  }
-  if (merged.scheduledTime.toInt() <= 0 && current.scheduledTime.toInt() > 0) {
-    merged.scheduledTime = current.scheduledTime;
-  }
-  return merged;
-}
-
-gigpb.WorkflowCard _mergeWorkflowCard(
-  gigpb.WorkflowCard? current,
-  gigpb.WorkflowCard? incoming,
-) {
-  final merged = (incoming ?? current ?? gigpb.WorkflowCard()).deepCopy();
-  if (current == null) return merged;
-
-  merged.workflowInstanceId = _preferNonEmpty(
-    incoming?.workflowInstanceId,
-    current.workflowInstanceId,
-  );
-  merged.gigId = _preferNonEmpty(incoming?.gigId, current.gigId);
-  merged.quoteId = _preferNonEmpty(incoming?.quoteId, current.quoteId);
-  merged.conversationId = _preferNonEmpty(
-    incoming?.conversationId,
-    current.conversationId,
-  );
-  merged.gigTitle = _preferNonEmpty(incoming?.gigTitle, current.gigTitle);
-  merged.title = _preferNonEmpty(incoming?.title, current.title);
-  merged.body = _preferNonEmpty(incoming?.body, current.body);
-  merged.stateLabel = _preferNonEmpty(incoming?.stateLabel, current.stateLabel);
-  merged.currency = _preferNonEmpty(incoming?.currency, current.currency);
-  merged.mediaUrl = _preferNonEmpty(incoming?.mediaUrl, current.mediaUrl);
-  merged.contentId = _preferNonEmpty(incoming?.contentId, current.contentId);
-  if (merged.price.toInt() <= 0 && current.price.toInt() > 0) {
-    merged.price = current.price;
-  }
-  return merged;
-}
-
-String _preferNonEmpty(
-  String? first, [
-  String? second,
-  String? third,
-  String? fourth,
-]) {
-  for (final candidate in [first, second, third, fourth]) {
-    final trimmed = candidate?.trim() ?? '';
-    if (trimmed.isNotEmpty) return trimmed;
-  }
-  return '';
 }
 
 final chatSessionNotifierProvider = NotifierProvider.autoDispose

@@ -150,8 +150,6 @@ class _FeedFirstUseCoachHostState extends ConsumerState<FeedFirstUseCoachHost>
       intent: intent,
       hasBottomNavAdd: _hasUsableTarget(keys.bottomNavAdd),
       hasFeedInbox: _hasUsableTarget(keys.feedInbox),
-      hasFeedQuotes: _hasUsableTarget(keys.feedQuotes),
-      hasGigQuoteCta: _hasUsableTarget(keys.gigQuoteCta),
       hasTranslationToggle: _hasUsableTarget(keys.translationToggle),
       hasCcButton: _hasUsableTarget(keys.ccButton),
     );
@@ -179,14 +177,6 @@ class _FeedFirstUseCoachHostState extends ConsumerState<FeedFirstUseCoachHost>
         title: l10n.firstUseCoachClientInboxTitle,
         body: l10n.firstUseCoachClientInboxBody,
       ),
-      FirstUseFeedCoachCopy.clientQuotes => (
-        title: l10n.firstUseCoachClientQuotesTitle,
-        body: l10n.firstUseCoachClientQuotesBody,
-      ),
-      FirstUseFeedCoachCopy.proQuote => (
-        title: l10n.firstUseCoachProQuoteTitle,
-        body: l10n.firstUseCoachProQuoteBody,
-      ),
       FirstUseFeedCoachCopy.proLanguage => (
         title: l10n.firstUseCoachProLanguageTitle,
         body: l10n.firstUseCoachProLanguageBody,
@@ -194,10 +184,6 @@ class _FeedFirstUseCoachHostState extends ConsumerState<FeedFirstUseCoachHost>
       FirstUseFeedCoachCopy.proInbox => (
         title: l10n.firstUseCoachProInboxTitle,
         body: l10n.firstUseCoachProInboxBody,
-      ),
-      FirstUseFeedCoachCopy.proQuotes => (
-        title: l10n.firstUseCoachProQuotesTitle,
-        body: l10n.firstUseCoachProQuotesBody,
       ),
     };
   }
@@ -209,8 +195,6 @@ class _FeedFirstUseCoachHostState extends ConsumerState<FeedFirstUseCoachHost>
     return switch (target) {
       FirstUseFeedCoachTarget.bottomNavAdd => keys.bottomNavAdd,
       FirstUseFeedCoachTarget.feedInbox => keys.feedInbox,
-      FirstUseFeedCoachTarget.feedQuotes => keys.feedQuotes,
-      FirstUseFeedCoachTarget.gigQuoteCta => keys.gigQuoteCta,
       FirstUseFeedCoachTarget.translationToggle => keys.translationToggle,
       FirstUseFeedCoachTarget.ccButton => keys.ccButton,
     };

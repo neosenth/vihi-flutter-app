@@ -49,7 +49,7 @@ void main() {
 
   test('analysis screen copy adapts for gig posts', () {
     final copy = aiAnalysisScreenCopyFor(
-      PostFlowKind.gig,
+      PostFlowKind.normal,
       export: const VideoExportState(),
       ai: const AiPostAnalysisState(phase: AiAnalysisPhase.polling),
       hasError: false,
@@ -65,7 +65,7 @@ void main() {
 
   test('retry copy stays calm and non-technical', () {
     final copy = aiAnalysisScreenCopyFor(
-      PostFlowKind.gig,
+      PostFlowKind.normal,
       export: const VideoExportState(),
       ai: const AiPostAnalysisState(phase: AiAnalysisPhase.retrying),
       hasError: false,
@@ -87,13 +87,13 @@ void main() {
         hasError: false,
       ),
       aiAnalysisScreenCopyFor(
-        PostFlowKind.gig,
+        PostFlowKind.normal,
         export: const VideoExportState(),
         ai: const AiPostAnalysisState(phase: AiAnalysisPhase.polling),
         hasError: false,
       ),
       aiAnalysisScreenCopyFor(
-        PostFlowKind.gig,
+        PostFlowKind.normal,
         export: const VideoExportState(),
         ai: const AiPostAnalysisState(phase: AiAnalysisPhase.retrying),
         hasError: false,
@@ -117,7 +117,7 @@ void main() {
           hasError: false,
         ),
         aiAnalysisScreenCopyFor(
-          PostFlowKind.gig,
+          PostFlowKind.normal,
           export: const VideoExportState(),
           ai: const AiPostAnalysisState(phase: AiAnalysisPhase.polling),
           hasError: false,

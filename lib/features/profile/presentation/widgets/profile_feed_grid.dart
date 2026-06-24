@@ -14,11 +14,10 @@ import '../providers/profile_feed_list_providers.dart';
 import '../providers/user_feed_contents_provider.dart';
 import 'profile_videos_grid.dart';
 
-/// Type of profile feed tab (Gigs Posted, Gigs Done, Saved).
-enum ProfileFeedGridType { gigPosted, gigDone, bookmark }
+/// Type of profile feed tab (Saved).
+enum ProfileFeedGridType { bookmark }
 
-/// Grid of videos for profile Gigs Posted / Gigs Done / Saved tabs. Uses
-/// GetGigPostedFeed, GetGigDoneFeed, or GetBookmarkFeed per [feedType].
+/// Grid of videos for the profile Saved tab. Uses GetBookmarkFeed.
 /// [userId] = current user for own profile, or viewed user for viewer.
 /// Tapping a cell opens the full-screen profile video player for that feed.
 class ProfileFeedGrid extends ConsumerWidget {
@@ -40,8 +39,6 @@ class ProfileFeedGrid extends ConsumerWidget {
   }
 
   ProfileFeedType get _profileFeedType => switch (feedType) {
-    ProfileFeedGridType.gigPosted => ProfileFeedType.gigPosted,
-    ProfileFeedGridType.gigDone => ProfileFeedType.gigDone,
     ProfileFeedGridType.bookmark => ProfileFeedType.bookmark,
   };
 
@@ -51,49 +48,15 @@ class ProfileFeedGrid extends ConsumerWidget {
       return Center(child: Text(context.l10n.noUserFound));
     }
     Future<void> refresh() async {
-      switch (feedType) {
-        case ProfileFeedGridType.gigPosted:
-          await ref
-              .read(gigPostedFeedListProvider(userId).notifier)
-              .loadInitial();
-          break;
-        case ProfileFeedGridType.gigDone:
-          await ref
-              .read(gigDoneFeedListProvider(userId).notifier)
-              .loadInitial();
-          break;
-        case ProfileFeedGridType.bookmark:
-          await ref
-              .read(bookmarkFeedListProvider(userId).notifier)
-              .loadInitial();
-          break;
-      }
+      await ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
     }
 
-    final (emptyTitle, emptyMessage) = switch (feedType) {
-      ProfileFeedGridType.gigPosted => (
-        context.l10n.profileNoGigsPostedTitle,
-        context.l10n.profileNoGigsPostedSubtitle,
-      ),
-      ProfileFeedGridType.gigDone => (
-        context.l10n.profileNoGigsDoneTitle,
-        context.l10n.profileNoGigsDoneSubtitle,
-      ),
-      ProfileFeedGridType.bookmark => (
-        context.l10n.profileNoSavedVideosTitle,
-        context.l10n.profileNoSavedVideosSubtitle,
-      ),
-    };
+    final (emptyTitle, emptyMessage) = (
+      context.l10n.profileNoSavedVideosTitle,
+      context.l10n.profileNoSavedVideosSubtitle,
+    );
 
-    final listState = switch (feedType) {
-      ProfileFeedGridType.gigPosted => ref.watch(
-        gigPostedFeedListProvider(userId),
-      ),
-      ProfileFeedGridType.gigDone => ref.watch(gigDoneFeedListProvider(userId)),
-      ProfileFeedGridType.bookmark => ref.watch(
-        bookmarkFeedListProvider(userId),
-      ),
-    };
+    final listState = ref.watch(bookmarkFeedListProvider(userId));
     final videosAsync = ref.watch(
       profileFeedContentsProvider((userId: userId, feedType: _profileFeedType)),
     );
@@ -117,23 +80,9 @@ class ProfileFeedGrid extends ConsumerWidget {
             const SizedBox(height: 12),
             TextButton(
               onPressed: () {
-                switch (feedType) {
-                  case ProfileFeedGridType.gigPosted:
-                    ref
-                        .read(gigPostedFeedListProvider(userId).notifier)
-                        .loadInitial();
-                    break;
-                  case ProfileFeedGridType.gigDone:
-                    ref
-                        .read(gigDoneFeedListProvider(userId).notifier)
-                        .loadInitial();
-                    break;
-                  case ProfileFeedGridType.bookmark:
-                    ref
-                        .read(bookmarkFeedListProvider(userId).notifier)
-                        .loadInitial();
-                    break;
-                }
+                ref
+                    .read(bookmarkFeedListProvider(userId).notifier)
+                    .loadInitial();
               },
               child: Text(context.l10n.retry),
             ),
@@ -171,7 +120,6 @@ class ProfileFeedGrid extends ConsumerWidget {
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
             viewCountLabel: _formatViewCount(video.viewCount),
-            showGigPill: video.isGigPost,
             onTap: () {
               if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
                 unawaited(

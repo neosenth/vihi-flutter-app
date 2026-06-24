@@ -17,7 +17,7 @@ dependencies:
   vihi_api:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
-      ref: v0.0.189
+      ref: v0.0.194
 
   # State Management (Riverpod 3, no code gen)
   flutter_riverpod: ^3.2.1
@@ -202,6 +202,34 @@ flutter:
         - asset: assets/fonts/NunitoSans-Italic-Variable.ttf
           weight: 900
           style: italic
+    # Lumé display serif (Latin) — headings / titles
+    - family: Cormorant Garamond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+          weight: 700
+    # Lumé UI grotesk (Latin) — body / labels / buttons
+    - family: Hanken Grotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/HankenGrotesk-Variable.ttf
+          weight: 800
     - family: Noto Sans Devanagari
       fonts:
         - asset: assets/fonts/NotoSansDevanagari-Variable.ttf

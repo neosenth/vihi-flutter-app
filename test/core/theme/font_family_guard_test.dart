@@ -9,6 +9,8 @@ void main() {
       'lib/features/video_editor/presentation/utils/video_editor_text_style.dart',
     };
     const forbiddenFontStrings = [
+      "'Cormorant Garamond'",
+      "'Hanken Grotesk'",
       "'Poppins'",
       "'Nunito Sans'",
       "'Noto Sans Devanagari'",

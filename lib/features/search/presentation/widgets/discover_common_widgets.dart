@@ -8,10 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/permission/subtle_permission_banner.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../../shared/widgets/vihi_gig_pill.dart';
 import '../../../feed/domain/feed_content.dart';
-import '../../../gig/domain/gig_type.dart';
-import '../../../video_player/presentation/feed_distance_badge.dart';
 import '../../domain/entities/content_search_result.dart';
 import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/trending_search_query.dart';
@@ -21,43 +18,22 @@ String? discoverDistanceLabelForFeedContent(
   BuildContext context,
   FeedContent video,
 ) {
-  final badge = buildFeedDistanceBadge(video);
-  return _discoverDistanceLabel(context, badge);
+  return _distanceLabelFromKm(context, video.distanceKm);
 }
 
 String? discoverDistanceLabelForSearchResult(
   BuildContext context,
   ContentSearchResult video,
 ) {
-  if (gigTypeIsRemote(video.gigType)) {
-    return AppLocalizations.of(context)!.remoteLabel;
-  }
-  if (video.gigType.trim().isEmpty) {
-    return null;
-  }
-  final distanceKm = video.distanceKm;
+  return _distanceLabelFromKm(context, video.distanceKm);
+}
+
+String? _distanceLabelFromKm(BuildContext context, double? distanceKm) {
   if (distanceKm == null || distanceKm <= 0) {
     return null;
   }
   final rounded = distanceKm.round() <= 0 ? 1 : distanceKm.round();
   return AppLocalizations.of(context)!.kmAwayLabel(rounded);
-}
-
-String? _discoverDistanceLabel(BuildContext context, FeedDistanceBadge? badge) {
-  if (badge == null) {
-    return null;
-  }
-  final l10n = AppLocalizations.of(context)!;
-  switch (badge.kind) {
-    case FeedDistanceBadgeKind.remote:
-      return l10n.remoteLabel;
-    case FeedDistanceBadgeKind.distance:
-      final roundedKm = badge.roundedKm;
-      if (roundedKm == null) {
-        return null;
-      }
-      return l10n.kmAwayLabel(roundedKm);
-  }
 }
 
 String discoverCompactCount(num value) {
@@ -379,13 +355,6 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                           ),
                   ),
                 ),
-                if (_isGigContentType(video.contentType))
-                  const Positioned.fill(
-                    child: VihiGigPillOverlay(
-                      thumbnailWidth: _thumbnailWidth,
-                      thumbnailHeight: _thumbnailHeight,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -504,13 +473,6 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                           ),
                   ),
                 ),
-                if (video.isGigPost)
-                  const Positioned.fill(
-                    child: VihiGigPillOverlay(
-                      thumbnailWidth: _thumbnailWidth,
-                      thumbnailHeight: _thumbnailHeight,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -528,11 +490,9 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                   ),
                 if (badgeText != null) const SizedBox(height: 8),
                 Text(
-                  video.gigSummary?.title.trim().isNotEmpty == true
-                      ? video.gigSummary!.title
-                      : (video.caption.trim().isNotEmpty
-                            ? video.caption
-                            : video.username),
+                  video.caption.trim().isNotEmpty
+                      ? video.caption
+                      : video.username,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -636,16 +596,7 @@ class DiscoverRailCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (video.isGigPost)
-              Positioned.fill(
-                child: VihiGigPillOverlay(
-                  thumbnailWidth: width,
-                  thumbnailHeight: height,
-                ),
-              ),
-            // Distance badge sits with the title at the bottom-left so it can
-            // never collide with the top-right "Gig" pill, regardless of how
-            // long the distance label is or how narrow the card gets.
+            // Distance badge sits with the title at the bottom-left.
             Positioned(
               left: 12,
               right: 12,
@@ -666,11 +617,9 @@ class DiscoverRailCard extends StatelessWidget {
                     const SizedBox(height: 8),
                   ],
                   Text(
-                    video.gigSummary?.title.trim().isNotEmpty == true
-                        ? video.gigSummary!.title
-                        : (video.caption.trim().isNotEmpty
-                              ? video.caption
-                              : video.username),
+                    video.caption.trim().isNotEmpty
+                        ? video.caption
+                        : video.username,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -704,13 +653,11 @@ class _DiscoverVideoThumb extends StatelessWidget {
   const _DiscoverVideoThumb({
     required this.thumbnailUrl,
     required this.viewCount,
-    this.isGigPost = false,
     this.distanceLabel,
   });
 
   final String? thumbnailUrl;
   final int viewCount;
-  final bool isGigPost;
   final String? distanceLabel;
 
   @override
@@ -743,7 +690,6 @@ class _DiscoverVideoThumb extends StatelessWidget {
             ),
           ),
         ),
-        if (isGigPost) const Positioned.fill(child: VihiGigPillOverlay()),
         if (distanceLabel != null)
           Positioned(
             top: 6,
@@ -800,7 +746,6 @@ class DiscoverGridVideoTile extends StatelessWidget {
       child: _DiscoverVideoThumb(
         thumbnailUrl: video.thumbnailUrl,
         viewCount: video.viewCount,
-        isGigPost: video.isGigPost,
         distanceLabel: showDistanceBadge
             ? discoverDistanceLabelForFeedContent(context, video)
             : null,
@@ -829,7 +774,6 @@ class DiscoverSearchGridVideoTile extends StatelessWidget {
       child: _DiscoverVideoThumb(
         thumbnailUrl: video.thumbnailUrl,
         viewCount: video.viewCount,
-        isGigPost: _isGigContentType(video.contentType),
         distanceLabel: discoverDistanceLabelForSearchResult(context, video),
       ),
     );
@@ -999,6 +943,3 @@ class _DiscoverUserActionButton extends StatelessWidget {
   }
 }
 
-bool _isGigContentType(String contentType) {
-  return contentType.trim().toLowerCase() == 'gig_post';
-}

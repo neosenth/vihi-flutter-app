@@ -10,14 +10,10 @@ import 'package:vihi/features/create_post/presentation/widgets/urgency_selection
 import 'package:vihi/features/feed/presentation/providers/feed_providers.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/feed/presentation/widgets/inbox_icon_badge.dart';
-import 'package:vihi/features/feed/presentation/widgets/quotes_icon_badge.dart';
-import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
-import 'package:vihi/features/gig/presentation/providers/gig_providers.dart';
 import 'package:vihi/features/video_player/presentation/widgets/video_actions_column.dart';
 import 'package:vihi/features/video_player/presentation/widgets/content_comment_bar.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/widgets/bottom_nav_bar.dart';
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(Widget child) {
   return MaterialApp(
@@ -220,32 +216,6 @@ void main() {
       ProviderScope(
         overrides: [inboxTotalUnreadProvider.overrideWith((ref) => 123)],
         child: _harness(const Center(child: InboxIconBadge())),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final badgeFinder = find.text('99+');
-    final buttonRect = _inkRectFor(tester, badgeFinder);
-    final badgeRect = tester.getRect(badgeFinder);
-
-    _expectRectWithin(badgeRect, buttonRect);
-  });
-
-  testWidgets('QuotesIconBadge keeps the quota badge inside the tap target', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          quoteQuotaProvider.overrideWith(
-            (ref) async => GigResult.success(
-              gigv1.GetMyQuoteQuotaResponse(
-                quota: gigv1.QuoteQuota(usedToday: 123),
-              ),
-            ),
-          ),
-        ],
-        child: _harness(const Center(child: QuotesIconBadge())),
       ),
     );
     await tester.pumpAndSettle();

@@ -168,60 +168,6 @@ class FeedRepository {
     }
   }
 
-  /// Get gig posted feed (Gigs Posted tab). Auth required.
-  /// [creatorId] = whose gigs to show (own or viewed user).
-  Future<FeedResult<feedv1.GetGigPostedFeedResponse>> getGigPostedFeed({
-    required String creatorId,
-    int page = 1,
-    int pageSize = 20,
-    String? statusFilter,
-  }) async {
-    if (creatorId.isEmpty) {
-      return FeedResult.failure('creator_id is required');
-    }
-    try {
-      final request = feedv1.GetGigPostedFeedRequest(
-        creatorId: creatorId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-        statusFilter: statusFilter,
-        localeContext: _localeContext,
-      );
-      final response = await _client.getGigPostedFeed(request);
-      return FeedResult.success(response);
-    } on ConnectException catch (e) {
-      return FeedResult.failure(e.message);
-    } catch (e) {
-      return FeedResult.failure(e.toString());
-    }
-  }
-
-  /// Get gig done feed (Gigs Done tab). Auth required.
-  /// [userId] = whose completed gigs as the hired pro to show (own or viewed user).
-  Future<FeedResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
-    required String userId,
-    int page = 1,
-    int pageSize = 20,
-    String? statusFilter,
-  }) async {
-    if (userId.isEmpty) {
-      return FeedResult.failure('user_id is required');
-    }
-    try {
-      final request = feedv1.GetGigDoneFeedRequest(
-        userId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-        statusFilter: statusFilter,
-        localeContext: _localeContext,
-      );
-      final response = await _client.getGigDoneFeed(request);
-      return FeedResult.success(response);
-    } on ConnectException catch (e) {
-      return FeedResult.failure(e.message);
-    } catch (e) {
-      return FeedResult.failure(e.toString());
-    }
-  }
-
   Future<FeedResult<feedv1.GetFeedItemResponse>> getFeedItem(
     String contentId,
   ) async {

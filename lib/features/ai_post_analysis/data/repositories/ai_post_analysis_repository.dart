@@ -7,7 +7,6 @@ import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
 
 import '../../../../core/network/api_client.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
-import '../../domain/ai_analysis_contract.dart';
 import '../../domain/entities/ai_post_analysis.dart';
 
 const int aiInlinePreviewMaxBytes = 20 * 1024 * 1024;
@@ -94,7 +93,8 @@ class AiPostAnalysisRepository {
         );
       }
 
-      final jobType = _jobTypeForFlow(flowKind);
+      const jobType =
+          aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST;
       final request = aiv1.AnalyzePostMediaPreviewRequest(
         jobType: jobType,
         filename: filename,
@@ -141,7 +141,6 @@ class AiPostAnalysisRepository {
           deduplicated: response.deduplicated,
           analysis: aiAnalysisDataFromProto(
             job.result,
-            flowKind: flowKind,
             analysisJobId: job.id,
           ),
         ),
@@ -208,48 +207,23 @@ String aiAnalysisVideoContentTypeForFilename(String filename) {
 
 AiPostAnalysisData aiAnalysisDataFromProto(
   aiv1.PostMediaAnalysisResult result, {
-  required PostFlowKind flowKind,
   required String analysisJobId,
 }) {
   final audio = result.hasAudioLanguage()
       ? result.audioLanguage
       : aiv1.AudioLanguageAnalysis();
 
-  if (!flowKind.isGig && result.hasNormalPost()) {
-    final normal = result.normalPost;
-    final hashtags = normal.hashtags
-        .map((t) => t.trim())
-        .where((t) => t.isNotEmpty)
-        .toList(growable: false);
-    final topics = normal.topics
-        .map((t) => t.trim())
-        .where((t) => t.isNotEmpty)
-        .toList(growable: false);
-    return AiPostAnalysisData(
-      analysisJobId: analysisJobId,
-      audioPrimaryLocale: audio.primaryLocale.trim(),
-      audioLanguageConfidence: audio.confidence,
-      speechPresent: audio.speechPresent,
-      isMixedLanguage: audio.isMixedLanguage,
-      audioAlternatives: audio.alternatives
-          .map((t) => t.trim())
-          .where((t) => t.isNotEmpty)
-          .toList(growable: false),
-      description: normal.suggestedDescription.trim(),
-      hashtags: hashtags,
-      topics: topics,
-      category: normal.category.trim(),
-    );
-  }
-
-  final gig = result.hasGigPost()
-      ? result.gigPost
-      : aiv1.GigPostAnalysisResult();
-  final hashtags = gig.hashtags
+  final normal = result.hasNormalPost()
+      ? result.normalPost
+      : aiv1.NormalPostAnalysisResult();
+  final hashtags = normal.hashtags
       .map((t) => t.trim())
       .where((t) => t.isNotEmpty)
       .toList(growable: false);
-
+  final topics = normal.topics
+      .map((t) => t.trim())
+      .where((t) => t.isNotEmpty)
+      .toList(growable: false);
   return AiPostAnalysisData(
     analysisJobId: analysisJobId,
     audioPrimaryLocale: audio.primaryLocale.trim(),
@@ -260,24 +234,11 @@ AiPostAnalysisData aiAnalysisDataFromProto(
         .map((t) => t.trim())
         .where((t) => t.isNotEmpty)
         .toList(growable: false),
-    title: gig.title.trim(),
-    description: gig.description.trim(),
+    description: normal.suggestedDescription.trim(),
     hashtags: hashtags,
-    estimatedAmount: aiAnalysisDisplayAmountFromWholeUnits(
-      gig.estimatedPrice.toInt(),
-    ),
-    currency: canonicalAiCurrencyCode(gig.currency),
-    urgency: aiAnalysisUrgencyFromProto(gig.urgency),
-    gigType: aiAnalysisGigTypeFromProto(gig.gigType),
-    estimatedDuration: gig.estimatedDuration.trim(),
-    category: gig.category.trim(),
+    topics: topics,
+    category: normal.category.trim(),
   );
-}
-
-aiv1.PostMediaAnalysisJobType _jobTypeForFlow(PostFlowKind flowKind) {
-  return flowKind.isGig
-      ? aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_GIG_POST
-      : aiv1.PostMediaAnalysisJobType.POST_MEDIA_ANALYSIS_JOB_TYPE_NORMAL_POST;
 }
 
 final aiPostAnalysisRepositoryProvider = Provider<AiPostAnalysisRepository>((

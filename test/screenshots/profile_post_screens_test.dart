@@ -2,19 +2,10 @@
 // details form. Data-bound screens rendered by overriding their async providers
 // with mock domain/protobuf objects. The video player pool is overridden with a
 // network-free pool so profile grids don't initialise connectivity plugins.
-import 'package:fixnum/fixnum.dart' as fixnum;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vihi_api/common/v1/localization.pb.dart' as locv1;
-import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
 
-import 'package:vihi/features/create_post/domain/entities/create_post_flow.dart';
-import 'package:vihi/features/create_post/presentation/screens/new_post_screen.dart';
 import 'package:vihi/features/profile/domain/entities/viewer_profile_data.dart';
 import 'package:vihi/features/profile/presentation/providers/profile_reviews_provider.dart';
 import 'package:vihi/features/profile/presentation/providers/user_videos_list_provider.dart';
@@ -129,52 +120,4 @@ void main() {
     );
   });
 
-  // 02 — post-a-gig details form. Rendered via editExisting mode so the form
-  // hydrates from a gig Content (title/description/location/amount/urgency)
-  // without needing a real picked media asset or video export pipeline.
-  testWidgets('02 post gig step1', (tester) async {
-    final content = contentv1.Content(
-      contentId: 'c_gig1',
-      creatorId: 'me',
-      contentType: contentv1.ContentType.CONTENT_TYPE_GIG_POST,
-      title: locv1.LocalizedText(
-        sourceText: 'Fix leaking kitchen sink & tap',
-        displayText: 'Fix leaking kitchen sink & tap',
-      ),
-      body: locv1.LocalizedText(
-        sourceText:
-            'Kitchen sink leaking under the cabinet for a week. Need a plumber '
-            'to replace the pipe seal and check the tap washer.',
-        displayText:
-            'Kitchen sink leaking under the cabinet for a week. Need a plumber '
-            'to replace the pipe seal and check the tap washer.',
-      ),
-      location: contentv1.ContentLocation(
-        placeName: 'Koramangala, Bengaluru',
-        latitude: 12.9352,
-        longitude: 77.6245,
-      ),
-      gig: contentv1.GigExtensionSummary(
-        // gigId intentionally empty so the screen does not fetch a full gig.
-        title: locv1.LocalizedText(
-          sourceText: 'Fix leaking kitchen sink & tap',
-          displayText: 'Fix leaking kitchen sink & tap',
-        ),
-        currency: 'INR',
-        estimatedPrice: fixnum.Int64(50000),
-        urgency: gigv1.GigUrgency.GIG_URGENCY_URGENT,
-        locationName: 'Koramangala, Bengaluru',
-      ),
-    );
-    await captureScreen(
-      tester,
-      name: '02_post_gig_step1',
-      overrides: [
-        authStateProvider.overrideWith(() => _FakeAuthNotifier('me')),
-      ],
-      child: NewPostScreen(
-        args: PostDescriptionRouteArgs.editExisting(content: content),
-      ),
-    );
-  });
 }

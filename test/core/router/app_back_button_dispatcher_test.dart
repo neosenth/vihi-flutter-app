@@ -8,31 +8,33 @@ import 'package:vihi/core/router/shell_path_holder.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('second back press on feed requests app exit', (tester) async {
-    ShellPathHolder.currentPath = AppRoutes.feed;
+  GoRouter buildShellRouter(String initial) => GoRouter(
+    initialLocation: initial,
+    routes: <RouteBase>[
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const SizedBox.shrink(),
+      ),
+      GoRoute(
+        path: AppRoutes.takes,
+        builder: (context, state) => const SizedBox.shrink(),
+      ),
+      GoRoute(
+        path: AppRoutes.bookings,
+        builder: (context, state) => const SizedBox.shrink(),
+      ),
+      GoRoute(
+        path: AppRoutes.account,
+        builder: (context, state) => const SizedBox.shrink(),
+      ),
+    ],
+  );
+
+  testWidgets('second back press on home requests app exit', (tester) async {
+    ShellPathHolder.currentPath = AppRoutes.home;
     addTearDown(() => ShellPathHolder.currentPath = null);
 
-    final router = GoRouter(
-      initialLocation: AppRoutes.feed,
-      routes: <RouteBase>[
-        GoRoute(
-          path: AppRoutes.feed,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.discover,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.notifications,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.profile,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-      ],
-    );
+    final router = buildShellRouter(AppRoutes.home);
     addTearDown(router.dispose);
 
     var snackbarCalls = 0;
@@ -55,31 +57,13 @@ void main() {
     expect(exitCalls, 1);
   });
 
-  testWidgets('back press on discover root navigates to feed', (tester) async {
-    ShellPathHolder.currentPath = AppRoutes.discover;
+  testWidgets('back press on a secondary tab root navigates to home', (
+    tester,
+  ) async {
+    ShellPathHolder.currentPath = AppRoutes.account;
     addTearDown(() => ShellPathHolder.currentPath = null);
 
-    final router = GoRouter(
-      initialLocation: AppRoutes.discover,
-      routes: <RouteBase>[
-        GoRoute(
-          path: AppRoutes.feed,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.discover,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.notifications,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: AppRoutes.profile,
-          builder: (context, state) => const SizedBox.shrink(),
-        ),
-      ],
-    );
+    final router = buildShellRouter(AppRoutes.account);
     addTearDown(router.dispose);
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -94,6 +78,6 @@ void main() {
 
     expect(await dispatcher.didPopRoute(), isTrue);
     await tester.pumpAndSettle();
-    expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.feed);
+    expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.home);
   });
 }

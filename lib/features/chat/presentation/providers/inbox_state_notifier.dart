@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -10,7 +9,7 @@ import '../../data/repositories/chat_repository.dart';
 import '../../domain/chat_participant_helpers.dart';
 import '../../domain/direct_conversation_dedupe.dart';
 import '../../domain/inbox_unread_logic.dart';
-import '../../domain/inbox_workflow_summary_logic.dart';
+import '../../domain/inbox_filter.dart';
 import 'in_app_chat_notification_provider.dart';
 import '../../domain/chat_user_display.dart';
 
@@ -179,54 +178,11 @@ int mergedInboxTotalUnreadFromState({
 
 /// Max delta keys to keep so long-running sessions don't grow unbounded.
 const int _kMaxDeltaKeys = 100;
-const Duration _kWorkflowInboxRefreshDebounce = Duration(milliseconds: 350);
-
-ConversationWorkflowSummary? _conversationWorkflowSummaryOrNull(
-  Conversation conversation,
-) {
-  if (!conversation.hasWorkflowSummary()) {
-    return null;
-  }
-  final summary = conversation.workflowSummary;
-  if (summary.liveWorkflowCount <= 0) {
-    return null;
-  }
-  return summary;
-}
-
-Conversation _conversationWithWorkflowSummary(
-  Conversation conversation,
-  ConversationWorkflowSummary? summary,
-) {
-  if (summary == null) {
-    return conversation;
-  }
-  final clone = Conversation()..mergeFromMessage(conversation);
-  clone.workflowSummary = summary.deepCopy();
-  return clone;
-}
-
-Map<String, dynamic> _workflowSummarySnapshotFields(
-  ConversationWorkflowSummary? summary,
-) {
-  if (summary == null || summary.liveWorkflowCount <= 0) {
-    return const <String, dynamic>{};
-  }
-  return <String, dynamic>{
-    'workflowLiveCount': summary.liveWorkflowCount,
-    'workflowOngoingCount': summary.ongoingWorkflowCount,
-    'workflowAttentionCount': summary.attentionWorkflowCount,
-    'workflowTopState': summary.topWorkflowState.value,
-    'workflowTopRequiresAttention': summary.topRequiresAttention,
-    'workflowTopUpdatedAt': summary.topUpdatedAt.toInt(),
-  };
-}
 
 /// Notifier that holds base inbox data (from API) and applies stream deltas in place
 /// so the inbox updates without refetching on every message (Approach B).
 class InboxStateNotifier extends AsyncNotifier<InboxState> {
   final List<String> _deltaKeyOrder = [];
-  Timer? _workflowRefreshDebounce;
 
   String _currentUserId = '';
   int _generation = 0;
@@ -239,10 +195,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
 
   @override
   Future<InboxState> build() async {
-    ref.onDispose(() {
-      _workflowRefreshDebounce?.cancel();
-      _workflowRefreshDebounce = null;
-    });
     ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
       final nextAuth = next.whenOrNull(data: (value) => value);
       if (nextAuth == null) return;
@@ -286,8 +238,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   void reset() {
     _generation++;
     _deltaKeyOrder.clear();
-    _workflowRefreshDebounce?.cancel();
-    _workflowRefreshDebounce = null;
     _currentUserId = '';
     state = const AsyncValue.data(InboxState());
   }
@@ -499,7 +449,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
 
     final mergedUnreadCounts = <String, int>{};
-    final mergedWorkflowSummaries = <String, ConversationWorkflowSummary?>{};
     for (final conversation in s.baseConversations!) {
       final canonicalId = canonicalIds[conversation.id] ?? conversation.id;
       mergedUnreadCounts[canonicalId] =
@@ -511,10 +460,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
             unreadDelta: unreadDeltas[conversation.id] ?? 0,
             optimisticClearedUnreadIds: s.optimisticClearedUnreadIds,
           );
-      mergedWorkflowSummaries[canonicalId] = mergeInboxWorkflowSummaries(
-        mergedWorkflowSummaries[canonicalId],
-        _conversationWorkflowSummaryOrNull(conversation),
-      );
     }
 
     int lastCreatedAt(Conversation c) {
@@ -523,16 +468,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       return c.lastMessage.createdAt.toInt();
     }
 
-    final canonicalBase = base
-        .map(
-          (conversation) => _conversationWithWorkflowSummary(
-            conversation,
-            mergedWorkflowSummaries[conversation.id],
-          ),
-        )
-        .toList(growable: false);
-
-    final sorted = List<Conversation>.from(canonicalBase)
+    final sorted = List<Conversation>.from(base)
       ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
     return sorted.map((c) {
       // Safe: returns null instead of crashing on empty or self-only lists.
@@ -559,9 +495,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
         'unreadCount': unread,
-        ..._workflowSummarySnapshotFields(
-          _conversationWorkflowSummaryOrNull(c),
-        ),
       };
     }).toList();
   }
@@ -813,20 +746,6 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
     await refresh();
   }
-
-  void scheduleRefreshFromWorkflowViewEvent() {
-    if (_currentUserId.trim().isEmpty) {
-      return;
-    }
-    _workflowRefreshDebounce?.cancel();
-    _workflowRefreshDebounce = Timer(_kWorkflowInboxRefreshDebounce, () {
-      _workflowRefreshDebounce = null;
-      if (_currentUserId.trim().isEmpty) {
-        return;
-      }
-      unawaited(refresh());
-    });
-  }
 }
 
 /// Kept without autoDispose so list survives navigation (instant UI when returning to inbox).
@@ -877,7 +796,6 @@ final inboxMergedProvider = Provider<AsyncValue<MergedInboxData>>((ref) {
         conversations: combined,
       );
       final canonicalIds = deduped.canonicalConversationIdByConversationId;
-      final mergedWorkflowSummaries = <String, ConversationWorkflowSummary?>{};
 
       final unreadCounts = <String, int>{};
       for (final c in base) {
@@ -891,10 +809,6 @@ final inboxMergedProvider = Provider<AsyncValue<MergedInboxData>>((ref) {
               unreadDelta: unreadDeltas[c.id] ?? 0,
               optimisticClearedUnreadIds: optimisticClear,
             );
-        mergedWorkflowSummaries[canonicalId] = mergeInboxWorkflowSummaries(
-          mergedWorkflowSummaries[canonicalId],
-          _conversationWorkflowSummaryOrNull(c),
-        );
       }
       for (final c in streamOnly) {
         final canonicalId = canonicalIds[c.id] ?? c.id;
@@ -907,10 +821,6 @@ final inboxMergedProvider = Provider<AsyncValue<MergedInboxData>>((ref) {
               unreadDelta: unreadDeltas[c.id] ?? 0,
               optimisticClearedUnreadIds: optimisticClear,
             );
-        mergedWorkflowSummaries[canonicalId] = mergeInboxWorkflowSummaries(
-          mergedWorkflowSummaries[canonicalId],
-          _conversationWorkflowSummaryOrNull(c),
-        );
       }
 
       final mergedOverrides = <String, LastMessageDelta>{};
@@ -929,15 +839,7 @@ final inboxMergedProvider = Provider<AsyncValue<MergedInboxData>>((ref) {
         return msg.createdAt.toInt();
       }
 
-      final canonicalConversations = deduped.conversations
-          .map(
-            (conversation) => _conversationWithWorkflowSummary(
-              conversation,
-              mergedWorkflowSummaries[conversation.id],
-            ),
-          )
-          .toList(growable: false);
-      final sorted = List<Conversation>.from(canonicalConversations)
+      final sorted = List<Conversation>.from(deduped.conversations)
         ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
       final filtered = sorted
           .where(

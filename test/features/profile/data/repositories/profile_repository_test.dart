@@ -4,9 +4,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/storage/auth_storage.dart';
 import 'package:vihi/features/profile/data/repositories/profile_repository.dart';
-import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
-import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
@@ -20,8 +17,6 @@ void main() {
           (message) => notif.GetPreferencesResponse(
             preferences: notif.NotificationPreferences(
               pauseAll: true,
-              newGigPostings: false,
-              quoteStatusUpdates: true,
               messages: false,
               comments: true,
               mentions: false,
@@ -42,8 +37,7 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(result.data, isNotNull);
       expect(result.data!.pauseAll, isTrue);
-      expect(result.data!.newGigPostings, isFalse);
-      expect(result.data!.quoteStatusUpdates, isTrue);
+      // gig/quote notification prefs are inert after the gig→booking migration.
       expect(result.data!.directMessages, isFalse);
       expect(result.data!.comments, isTrue);
       expect(result.data!.mentions, isFalse);
@@ -70,8 +64,6 @@ void main() {
         quietHoursEnd: '07:00',
         locale: 'hi-IN',
         pauseAll: false,
-        newGigPostings: true,
-        quoteStatusUpdates: true,
         newsletter: false,
       );
 
@@ -95,8 +87,6 @@ void main() {
       final result = await repository.updateNotificationPreferences(
         const NotificationPreferences(
           pauseAll: true,
-          newGigPostings: false,
-          quoteStatusUpdates: false,
           directMessages: false,
           comments: true,
           mentions: true,
@@ -119,8 +109,6 @@ void main() {
       expect(request.preferences.quietHoursEnd, '07:00');
       expect(request.preferences.locale, 'hi-IN');
       expect(request.preferences.pauseAll, isTrue);
-      expect(request.preferences.newGigPostings, isFalse);
-      expect(request.preferences.quoteStatusUpdates, isFalse);
       expect(request.preferences.messages, isFalse);
       expect(request.preferences.marketing, isTrue);
       expect(request.preferences.newsletter, isTrue);
@@ -234,124 +222,6 @@ void main() {
       expect(request!.requesterId, 'user-1');
       expect(request.targetUserId, 'target-user-1');
     });
-  });
-
-  group('ProfileRepository gig summaries', () {
-    test('getUserProfile maps creator feed total into posts count', () async {
-      final transport = _FakeTransport()
-        ..registerUnary(
-          '/user.v1.UserService/GetUser',
-          (message) => userv1.GetUserResponse(
-            user: userv1.PublicUser(
-              id: 'user-1',
-              username: 'worker1',
-              followerCount: Int64(42),
-            ),
-          ),
-        )
-        ..registerUnary(
-          '/feed.v1.FeedService/GetCreatorFeed',
-          (message) => feedv1.GetCreatorFeedResponse(
-            pagination: common.PaginationResponse(totalItems: Int64(7)),
-          ),
-        )
-        ..registerUnary(
-          '/gig.v1.GigService/GetUserRatingSummary',
-          (message) => gigv1.GetUserRatingSummaryResponse(
-            summary: gigv1.UserRatingSummary(),
-          ),
-        )
-        ..registerUnary(
-          '/gig.v1.GigService/GetUserGigSummary',
-          (message) =>
-              gigv1.GetUserGigSummaryResponse(summary: gigv1.UserGigSummary()),
-        );
-
-      final repository = ProfileRepository(transport, _FakeAuthStorage());
-      final result = await repository.getUserProfile('user-1');
-
-      expect(result.isSuccess, isTrue);
-      expect(result.data?.postsCount, '7');
-
-      final request = transport.lastRequestFor<feedv1.GetCreatorFeedRequest>(
-        '/feed.v1.FeedService/GetCreatorFeed',
-      );
-      expect(request, isNotNull);
-      expect(request!.creatorId, 'user-1');
-      expect(request.pagination.page, 1);
-      expect(request.pagination.pageSize, 1);
-    });
-
-    test('maps get user gig summary response', () async {
-      final transport = _FakeTransport()
-        ..registerUnary(
-          '/gig.v1.GigService/GetUserGigSummary',
-          (message) => gigv1.GetUserGigSummaryResponse(
-            summary: gigv1.UserGigSummary(
-              userId: 'user-1',
-              postedGigsCount: 7,
-              completedGigsAsProCount: 4,
-              gigsCount: 11,
-            ),
-          ),
-        );
-
-      final repository = ProfileRepository(transport, _FakeAuthStorage());
-      final result = await repository.getUserGigSummary('user-1');
-
-      expect(result.isSuccess, isTrue);
-      expect(result.data, isNotNull);
-      expect(result.data!.postedGigsCount, 7);
-      expect(result.data!.completedGigsAsProCount, 4);
-      expect(result.data!.gigsCount, 11);
-    });
-
-    test(
-      'getUserProfile falls back to zeroed gig stats when summary RPCs fail',
-      () async {
-        final transport = _FakeTransport()
-          ..registerUnary(
-            '/user.v1.UserService/GetUser',
-            (message) => userv1.GetUserResponse(
-              user: userv1.PublicUser(
-                id: 'user-1',
-                username: 'worker1',
-                firstName: 'Worker',
-                lastName: 'One',
-                followerCount: Int64(42),
-                isFollowing: true,
-              ),
-            ),
-          )
-          ..registerUnary(
-            '/gig.v1.GigService/GetUserRatingSummary',
-            (message) => throw ConnectException(
-              Code.unavailable,
-              'rating service unavailable',
-            ),
-          )
-          ..registerUnary(
-            '/gig.v1.GigService/GetUserGigSummary',
-            (message) => throw ConnectException(
-              Code.unavailable,
-              'gig summary unavailable',
-            ),
-          );
-
-        final repository = ProfileRepository(transport, _FakeAuthStorage());
-        final result = await repository.getUserProfile('user-1');
-
-        expect(result.isSuccess, isTrue);
-        expect(result.data, isNotNull);
-        expect(result.data!.username, 'worker1');
-        expect(result.data!.displayName, 'Worker One');
-        expect(result.data!.followersCount, '42');
-        expect(result.data!.rating, '0.0');
-        expect(result.data!.gigsCount, '0');
-        expect(result.data!.totalRatings, '0');
-        expect(result.data!.isFollowing, isTrue);
-      },
-    );
   });
 
   group('ProfileRepository feed discovery settings', () {

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db/app_database.dart';
 import '../db/daos/offline_actions_dao.dart';
 import '../../features/interaction/data/repositories/interaction_repository.dart';
-import '../../features/gig/data/repositories/gig_repository.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
 import '../../features/feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
@@ -16,13 +15,11 @@ class SyncManager {
   SyncManager({
     required OfflineActionsDao offlineActionsDao,
     required InteractionRepository interactionRepo,
-    required GigRepository gigRepo,
     required ProfileRepository profileRepo,
     required FeedRepository feedRepo,
     Connectivity? connectivity,
   }) : _offlineActionsDao = offlineActionsDao,
        _interactionRepo = interactionRepo,
-       _gigRepo = gigRepo,
        _profileRepo = profileRepo,
        _feedRepo = feedRepo,
        _connectivity = connectivity ?? Connectivity() {
@@ -31,7 +28,6 @@ class SyncManager {
 
   final OfflineActionsDao _offlineActionsDao;
   final InteractionRepository _interactionRepo;
-  final GigRepository _gigRepo;
   final ProfileRepository _profileRepo;
   final FeedRepository _feedRepo;
   final Connectivity _connectivity;
@@ -119,17 +115,6 @@ class SyncManager {
           final payload = jsonDecode(action.payload ?? '{}');
           final commentId = payload['commentId'] as String? ?? '';
           final res = await _interactionRepo.deleteComment(commentId);
-          return res.isSuccess;
-        case 'place_quote':
-          final payload = jsonDecode(action.payload ?? '{}');
-          final gigId = payload['gigId'] as String? ?? '';
-          final amount = payload['amount'] as int? ?? 0;
-          final pitch = payload['pitch'] as String?;
-          final res = await _gigRepo.placeQuote(
-            gigId: gigId,
-            amount: amount,
-            pitch: pitch,
-          );
           return res.isSuccess;
         case 'report_content':
           final payload = jsonDecode(action.payload ?? '{}');
@@ -231,13 +216,11 @@ class SyncManager {
 final syncManagerProvider = Provider<SyncManager>((ref) {
   final dao = ref.watch(appDatabaseProvider).offlineActionsDao;
   final interactionRepo = ref.watch(interactionRepositoryProvider);
-  final gigRepo = ref.watch(gigRepositoryProvider);
   final profileRepo = ref.watch(profileRepositoryProvider);
   final feedRepo = ref.watch(feedRepositoryProvider);
   final manager = SyncManager(
     offlineActionsDao: dao,
     interactionRepo: interactionRepo,
-    gigRepo: gigRepo,
     profileRepo: profileRepo,
     feedRepo: feedRepo,
   );

@@ -1,0 +1,248 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/lume.dart';
+import '../../../booking/presentation/booking_status.dart';
+import '../../../booking/presentation/providers/booking_providers.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
+
+/// Client Bookings tab — upcoming/past list from the booking-service. Tapping a
+/// row opens the booking detail (status, completion code, actions). No chat.
+class BookingsScreen extends ConsumerStatefulWidget {
+  const BookingsScreen({super.key});
+
+  @override
+  ConsumerState<BookingsScreen> createState() => _BookingsScreenState();
+}
+
+class _BookingsScreenState extends ConsumerState<BookingsScreen> {
+  bool _upcoming = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.appFontScheme;
+    final filter = _upcoming
+        ? bookingv1.BookingListFilter.BOOKING_LIST_FILTER_UPCOMING
+        : bookingv1.BookingListFilter.BOOKING_LIST_FILTER_PAST;
+    final async = ref.watch(myBookingsProvider(filter));
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Text(
+                'Bookings',
+                style: TextStyle(
+                  fontFamily: scheme.headingFontFamily,
+                  fontFamilyFallback: scheme.fontFamilyFallback,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 32,
+                  color: AppColors.text,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Row(
+                children: [
+                  LumeChip(
+                    label: 'Upcoming',
+                    active: _upcoming,
+                    onTap: () => setState(() => _upcoming = true),
+                  ),
+                  const SizedBox(width: 8),
+                  LumeChip(
+                    label: 'Past',
+                    active: !_upcoming,
+                    onTap: () => setState(() => _upcoming = false),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: async.when(
+                loading: () => const _Loading(),
+                error: (_, _) => const LumePlaceholder(
+                  icon: Icons.error_outline_rounded,
+                  title: 'Could not load bookings',
+                  message: 'Pull to refresh and try again.',
+                ),
+                data: (bookings) {
+                  if (bookings.isEmpty) {
+                    return _Empty(upcoming: _upcoming);
+                  }
+                  return RefreshIndicator(
+                    onRefresh: () async => ref.invalidate(myBookingsProvider(filter)),
+                    color: AppColors.gold,
+                    backgroundColor: AppColors.surface,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
+                      itemCount: bookings.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 13),
+                      itemBuilder: (_, i) => _BookingCard(booking: bookings[i]),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.upcoming});
+  final bool upcoming;
+  @override
+  Widget build(BuildContext context) {
+    return LumePlaceholder(
+      icon: Icons.event_available_rounded,
+      title: upcoming ? 'No upcoming bookings' : 'No past bookings',
+      message: upcoming
+          ? 'Find a pro you love and book your\nfirst at-home session.'
+          : 'Your completed appointments will\nappear here.',
+    );
+  }
+}
+
+class _BookingCard extends StatelessWidget {
+  const _BookingCard({required this.booking});
+  final bookingv1.Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.appFontScheme;
+    final proName =
+        booking.hasProvider() ? publicUserName(booking.provider) : 'Your pro';
+    final color = bookingStatusColor(booking.status);
+    final when = booking.scheduledStart.toInt() > 0
+        ? DateFormat('EEE d MMM · h:mm a').format(
+            DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
+          )
+        : '—';
+    return GestureDetector(
+      onTap: () => context.push(AppRoutes.bookingDetailWith(booking.id)),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          border: Border.all(color: AppColors.line, width: 1),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                LumeProAvatar(
+                  name: proName,
+                  imageUrl: booking.hasProvider() ? booking.provider.avatarUrl : '',
+                  size: 48,
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        booking.serviceTitle,
+                        style: TextStyle(
+                          fontFamily: scheme.bodyFontFamily,
+                          fontFamilyFallback: scheme.fontFamilyFallback,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: AppColors.text,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        proName,
+                        style: TextStyle(
+                          fontFamily: scheme.bodyFontFamily,
+                          fontFamilyFallback: scheme.fontFamilyFallback,
+                          fontSize: 12.5,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+                  ),
+                  child: Text(
+                    bookingStatusLabel(booking.status),
+                    style: TextStyle(
+                      fontFamily: scheme.bodyFontFamily,
+                      fontFamilyFallback: scheme.fontFamilyFallback,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 13),
+              child: Divider(height: 1, color: AppColors.line),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.gold),
+                    const SizedBox(width: 7),
+                    Text(
+                      when,
+                      style: TextStyle(
+                        fontFamily: scheme.bodyFontFamily,
+                        fontFamilyFallback: scheme.fontFamilyFallback,
+                        fontSize: 13,
+                        color: AppColors.text,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  lumeFmtMinor(booking.totalMinor.toInt()),
+                  style: TextStyle(
+                    fontFamily: scheme.headingFontFamily,
+                    fontFamilyFallback: scheme.fontFamilyFallback,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 17,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

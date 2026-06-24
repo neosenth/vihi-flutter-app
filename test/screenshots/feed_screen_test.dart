@@ -3,10 +3,7 @@
 // empty (already-loaded) feed so it shows the feed scaffold + empty state
 // without initialising real video playback. A network-free video pool and the
 // connectivity stub keep the test off platform channels.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;

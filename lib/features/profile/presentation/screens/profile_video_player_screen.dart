@@ -50,12 +50,6 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         ref.read(userVideosListProvider(userId).notifier).loadMore();
       } else {
         switch (feedType!) {
-          case ProfileFeedType.gigPosted:
-            ref.read(gigPostedFeedListProvider(userId).notifier).loadMore();
-            break;
-          case ProfileFeedType.gigDone:
-            ref.read(gigDoneFeedListProvider(userId).notifier).loadMore();
-            break;
           case ProfileFeedType.bookmark:
             ref.read(bookmarkFeedListProvider(userId).notifier).loadMore();
             break;
@@ -68,12 +62,6 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         ref.read(userVideosListProvider(userId).notifier).loadInitial();
       } else {
         switch (feedType!) {
-          case ProfileFeedType.gigPosted:
-            ref.read(gigPostedFeedListProvider(userId).notifier).loadInitial();
-            break;
-          case ProfileFeedType.gigDone:
-            ref.read(gigDoneFeedListProvider(userId).notifier).loadInitial();
-            break;
           case ProfileFeedType.bookmark:
             ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
             break;

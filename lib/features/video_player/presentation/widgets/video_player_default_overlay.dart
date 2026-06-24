@@ -6,9 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../feed/domain/feed_content.dart';
-import '../feed_distance_badge.dart';
 import '../../../../app.dart';
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedContent].
@@ -63,7 +61,6 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
-    final distanceBadge = buildFeedDistanceBadge(video);
     final avatarUrl = video.creatorAvatarUrl;
     final creatorId = video.creatorId;
     final username = video.username.isEmpty
@@ -75,133 +72,6 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (video.isGigPost || distanceBadge != null) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (video.isGigPost)
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.45),
-                          Colors.white.withValues(alpha: 0.18),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          offset: const Offset(0, 2),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                    child: VihiPressable(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: video.gigSummary?.gigId != null
-                          ? () => GigDetailScreen.showSheet(
-                              context,
-                              video.gigSummary!.gigId,
-                              forceDarkMode: true,
-                            )
-                          : null,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      child: Text(
-                        video.gigSummary != null &&
-                                video.gigSummary!.quoteCount > 0
-                            ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
-                            : context.l10n.gigLabel,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              shadows: [
-                                Shadow(
-                                  color: Colors.black.withValues(alpha: 0.8),
-                                  offset: const Offset(0, 1),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                      ),
-                    ),
-                  ),
-                if (distanceBadge != null) ...[
-                  if (video.isGigPost) const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.45),
-                          Colors.white.withValues(alpha: 0.18),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          offset: const Offset(0, 2),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (distanceBadge.kind ==
-                            FeedDistanceBadgeKind.distance) ...[
-                          const Text('📍', style: TextStyle(fontSize: 12)),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          distanceBadge.kind == FeedDistanceBadgeKind.remote
-                              ? context.l10n.remoteLabel
-                              : context.l10n.distanceAwayLabel(
-                                  distanceBadge.roundedKm!,
-                                ),
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.8),
-                                    offset: const Offset(0, 1),
-                                    blurRadius: 4,
-                                  ),
-                                ],
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -314,15 +184,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     FeedContent video, {
     required bool showOriginal,
   }) {
-    final title = video.isGigPost
-        ? video.gigTitleFor(showOriginal: showOriginal).trim()
-        : '';
     final caption = video.captionFor(showOriginal: showOriginal).trim();
-    String combinedText = caption;
-
-    if (title.isNotEmpty) {
-      combinedText = '$title\n$caption';
-    }
 
     final toggleSpan = TextSpan(
       text: _captionExpanded
@@ -336,24 +198,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         },
     );
 
-    if (!_captionExpanded && combinedText.length > 55) {
-      final truncated = combinedText.substring(0, 50);
+    if (!_captionExpanded && caption.length > 55) {
       final spans = <InlineSpan>[];
-
-      if (title.isNotEmpty && truncated.startsWith(title)) {
-        spans.add(
-          TextSpan(
-            text: title,
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-        );
-        _appendHashtagAwareText(
-          spans,
-          '${combinedText.substring(title.length, 50)}...',
-        );
-      } else {
-        _appendHashtagAwareText(spans, '$truncated...');
-      }
+      _appendHashtagAwareText(spans, '${caption.substring(0, 50)}...');
       spans.add(
         TextSpan(
           text: ' ${context.l10n.moreLabel}',
@@ -371,25 +218,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       return TextSpan(children: spans);
     }
 
-    if (!video.isGigPost || video.gigSummary == null || title.isEmpty) {
-      final spans = <InlineSpan>[];
-      _appendHashtagAwareText(spans, caption);
-      if (caption.length > 55 || _captionExpanded) {
-        spans.add(toggleSpan);
-      }
-      return TextSpan(children: spans);
-    }
-
-    final spans = <InlineSpan>[
-      TextSpan(
-        text: title,
-        style: const TextStyle(fontWeight: FontWeight.w900),
-      ),
-    ];
-    if (caption.isNotEmpty) {
-      _appendHashtagAwareText(spans, '\n$caption');
-    }
-    if (combinedText.length > 55 || _captionExpanded) {
+    final spans = <InlineSpan>[];
+    _appendHashtagAwareText(spans, caption);
+    if (caption.length > 55 || _captionExpanded) {
       spans.add(toggleSpan);
     }
     return TextSpan(children: spans);

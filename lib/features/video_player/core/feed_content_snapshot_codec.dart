@@ -1,5 +1,4 @@
 import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../feed/domain/feed_content.dart';
 
@@ -36,64 +35,10 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
     'visibility': v.visibility,
     'videoStatus': v.videoStatus,
     'captionTracks': v.captionTracks.map((track) => track.toJson()).toList(),
-    'gigSummary': v.gigSummary == null
-        ? null
-        : {
-            'gigId': v.gigSummary!.gigId,
-            'title': v.gigSummary!.title,
-            'sourceTitle': v.gigSummary!.sourceTitle,
-            'isTitleTranslated': v.gigSummary!.isTitleTranslated,
-            'titleSourceLocale': v.gigSummary!.titleSourceLocale,
-            'titleDisplayLocale': v.gigSummary!.titleDisplayLocale,
-            'titleAvailability': v.gigSummary!.titleAvailability.value,
-            'estimatedPrice': v.gigSummary!.estimatedPrice,
-            'acceptedPrice': v.gigSummary!.acceptedPrice,
-            'currency': v.gigSummary!.currency,
-            'gigStatus': v.gigSummary!.gigStatus,
-            'quoteCount': v.gigSummary!.quoteCount,
-            'gigType': v.gigSummary!.gigType,
-            'locationName': v.gigSummary!.locationName,
-            'urgency': v.gigSummary!.urgency.value,
-            'hasQuote': v.gigSummary!.hasQuote,
-            'myQuoteId': v.gigSummary!.myQuoteId,
-            'canQuote': v.gigSummary!.canQuote,
-          },
   };
 }
 
 FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
-  final gigJson = json['gigSummary'] as Map<String, dynamic>?;
-  final gig = gigJson == null
-      ? null
-      : FeedGigSummary(
-          gigId: (gigJson['gigId'] as String?) ?? '',
-          title: (gigJson['title'] as String?) ?? '',
-          sourceTitle:
-              (gigJson['sourceTitle'] as String?) ??
-              (gigJson['title'] as String?) ??
-              '',
-          isTitleTranslated: (gigJson['isTitleTranslated'] as bool?) ?? false,
-          titleSourceLocale: (gigJson['titleSourceLocale'] as String?) ?? '',
-          titleDisplayLocale: (gigJson['titleDisplayLocale'] as String?) ?? '',
-          titleAvailability: _translationAvailabilityFromJson(
-            gigJson['titleAvailability'],
-          ),
-          estimatedPrice: (gigJson['estimatedPrice'] as num?)?.toInt() ?? 0,
-          acceptedPrice: (gigJson['acceptedPrice'] as num?)?.toInt() ?? 0,
-          currency: (gigJson['currency'] as String?) ?? '',
-          gigStatus: (gigJson['gigStatus'] as String?) ?? '',
-          quoteCount: (gigJson['quoteCount'] as num?)?.toInt() ?? 0,
-          gigType: (gigJson['gigType'] as String?) ?? '',
-          locationName: (gigJson['locationName'] as String?) ?? '',
-          urgency:
-              gigv1.GigUrgency.valueOf(
-                (gigJson['urgency'] as num?)?.toInt() ?? 0,
-              ) ??
-              gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
-          hasQuote: (gigJson['hasQuote'] as bool?) ?? false,
-          myQuoteId: (gigJson['myQuoteId'] as String?) ?? '',
-          canQuote: (gigJson['canQuote'] as bool?) ?? true,
-        );
   return FeedContent(
     id: (json['id'] as String?) ?? '',
     contentId: (json['contentId'] as String?) ?? (json['id'] as String?) ?? '',
@@ -137,7 +82,6 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
         )
         .whereType<VideoCaptionTrack>()
         .toList(growable: false),
-    gigSummary: gig,
   );
 }
 

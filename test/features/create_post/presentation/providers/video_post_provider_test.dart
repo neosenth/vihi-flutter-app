@@ -7,10 +7,8 @@ import 'package:vihi/core/services/server_processing_hold.dart';
 import 'package:vihi/features/create_post/data/repositories/content_repository.dart';
 import 'package:vihi/features/create_post/data/repositories/video_repository.dart';
 import 'package:vihi/features/create_post/presentation/providers/video_post_provider.dart';
-import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
 import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 const _analysisJobId = 'analysis-job-1';
@@ -18,75 +16,6 @@ const _analysisJobId = 'analysis-job-1';
 class _NoopTransport implements connect.Transport {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeGigRepository extends GigRepository {
-  _FakeGigRepository() : super(_NoopTransport());
-}
-
-class _TrackingGigRepository extends GigRepository {
-  _TrackingGigRepository({this.createGigShouldSucceed = true})
-    : super(_NoopTransport());
-
-  bool createGigShouldSucceed;
-  int reserveCount = 0;
-  int releaseCount = 0;
-  final List<String> releasedReservationIds = [];
-  String? lastCreateGigTitle;
-  String? lastCreateGigDescription;
-  String? lastCreateGigUrgency;
-
-  @override
-  Future<GigResult<gigv1.ReserveGigPostSlotResponse>>
-  reserveGigPostSlot() async {
-    reserveCount += 1;
-    return GigResult.success(
-      gigv1.ReserveGigPostSlotResponse(
-        allowed: true,
-        reservationId: 'reservation-1',
-      ),
-    );
-  }
-
-  @override
-  Future<GigResult<gigv1.ReleaseGigPostSlotResponse>> releaseGigPostSlot(
-    String reservationId,
-  ) async {
-    releaseCount += 1;
-    releasedReservationIds.add(reservationId);
-    return GigResult.success(gigv1.ReleaseGigPostSlotResponse());
-  }
-
-  @override
-  Future<GigResult<gigv1.CreateGigResponse>> createGig({
-    required String contentId,
-    required String title,
-    String? description,
-    String? gigType,
-    String? urgency,
-    int? estimatedPrice,
-    String? currency,
-    required double locationLat,
-    required double locationLng,
-    String? locationName,
-    String? estimatedDuration,
-    String? reservationId,
-    String? categoryId,
-    String? subcategoryId,
-    String? eventType,
-    int? eventStart,
-    int? eventEnd,
-    int? budgetMin,
-    int? budgetMax,
-  }) async {
-    lastCreateGigTitle = title;
-    lastCreateGigDescription = description;
-    lastCreateGigUrgency = urgency;
-    if (!createGigShouldSucceed) {
-      return GigResult.failure('createGig failed');
-    }
-    return GigResult.success(gigv1.CreateGigResponse());
-  }
 }
 
 class _FakeHoldCoordinator implements ServerProcessingHoldCoordinator {
@@ -270,9 +199,6 @@ void main() {
         contentRepositoryProvider.overrideWith((ref) {
           return contentRepository;
         }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return _FakeGigRepository();
-        }),
         serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
           return const _FakeHoldCoordinator();
         }),
@@ -319,9 +245,6 @@ void main() {
         contentRepositoryProvider.overrideWith((ref) {
           return _FakeContentRepository();
         }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return _FakeGigRepository();
-        }),
         serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
           return const _FakeHoldCoordinator();
         }),
@@ -354,9 +277,6 @@ void main() {
           }),
           contentRepositoryProvider.overrideWith((ref) {
             return _AlreadyLiveContentRepository();
-          }),
-          gigRepositoryProvider.overrideWith((ref) {
-            return _FakeGigRepository();
           }),
           serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
             return const _FakeHoldCoordinator();
@@ -392,9 +312,6 @@ void main() {
         contentRepositoryProvider.overrideWith((ref) {
           return _FakeContentRepository();
         }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return _FakeGigRepository();
-        }),
         serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
           return const _FakeHoldCoordinator();
         }),
@@ -429,9 +346,6 @@ void main() {
           contentRepositoryProvider.overrideWith((ref) {
             return _FakeContentRepository();
           }),
-          gigRepositoryProvider.overrideWith((ref) {
-            return _FakeGigRepository();
-          }),
           serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
             return const _FakeHoldCoordinator(returnLease: false);
           }),
@@ -456,256 +370,4 @@ void main() {
       expect(state.hlsUrl, contains('/master.m3u8'));
     },
   );
-
-  test(
-    'gig post releases reservation when estimated amount is invalid',
-    () async {
-      final gigRepository = _TrackingGigRepository();
-      final container = ProviderContainer(
-        overrides: [
-          videoRepositoryProvider.overrideWith((ref) {
-            return _ReadyPlaybackVideoRepository();
-          }),
-          contentRepositoryProvider.overrideWith((ref) {
-            return _FakeContentRepository();
-          }),
-          gigRepositoryProvider.overrideWith((ref) {
-            return gigRepository;
-          }),
-          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-            return const _FakeHoldCoordinator();
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final ok = await container
-          .read(videoPostProvider.notifier)
-          .createPost(
-            file: io.File('/tmp/fake.mp4'),
-            title: 'Need help with sink repair',
-            description: 'Need help with sink repair',
-            latitude: 12.9,
-            longitude: 77.6,
-            budgetMin: 0,
-            budgetMax: 0,
-            currency: 'USD',
-            categoryId: 'makeup',
-            aiAnalysisJobId: _analysisJobId,
-            isGig: true,
-          );
-
-      expect(ok, isTrue);
-      expect(gigRepository.releaseCount, 1);
-      expect(gigRepository.releasedReservationIds, ['reservation-1']);
-      final state = container.read(videoPostProvider);
-      expect(state.isSuccess, isTrue);
-      expect(state.gigCreateFailed, isTrue);
-      expect(
-        state.gigFailureMessage,
-        contains('A minimum budget is required and must be greater than 0'),
-      );
-    },
-  );
-
-  test(
-    'gig post releases reservation when createGig fails after upload',
-    () async {
-      final gigRepository = _TrackingGigRepository(
-        createGigShouldSucceed: false,
-      );
-      final container = ProviderContainer(
-        overrides: [
-          videoRepositoryProvider.overrideWith((ref) {
-            return _ReadyPlaybackVideoRepository();
-          }),
-          contentRepositoryProvider.overrideWith((ref) {
-            return _FakeContentRepository();
-          }),
-          gigRepositoryProvider.overrideWith((ref) {
-            return gigRepository;
-          }),
-          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-            return const _FakeHoldCoordinator();
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final ok = await container
-          .read(videoPostProvider.notifier)
-          .createPost(
-            file: io.File('/tmp/fake.mp4'),
-            title: 'Need help with sink repair',
-            description: 'Need help with sink repair',
-            latitude: 12.9,
-            longitude: 77.6,
-            budgetMin: 1200,
-            budgetMax: 1500,
-            currency: 'USD',
-            categoryId: 'makeup',
-            aiAnalysisJobId: _analysisJobId,
-            isGig: true,
-          );
-
-      expect(ok, isTrue);
-      expect(gigRepository.releaseCount, 1);
-      expect(gigRepository.releasedReservationIds, ['reservation-1']);
-      final state = container.read(videoPostProvider);
-      expect(state.gigCreateFailed, isTrue);
-      expect(
-        state.gigFailureMessage,
-        'Video is live but gig creation failed. Retry now.',
-      );
-      expect(state.isSuccess, isTrue);
-    },
-  );
-
-  test('gig post retry recreates gig without re-uploading media', () async {
-    final gigRepository = _TrackingGigRepository(createGigShouldSucceed: false);
-    final container = ProviderContainer(
-      overrides: [
-        videoRepositoryProvider.overrideWith((ref) {
-          return _ReadyPlaybackVideoRepository();
-        }),
-        contentRepositoryProvider.overrideWith((ref) {
-          return _FakeContentRepository();
-        }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return gigRepository;
-        }),
-        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-          return const _FakeHoldCoordinator();
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    final initialOk = await container
-        .read(videoPostProvider.notifier)
-        .createPost(
-          file: io.File('/tmp/fake.mp4'),
-          title: 'Need help with sink repair',
-          description: 'Need help with sink repair',
-          latitude: 12.9,
-          longitude: 77.6,
-          budgetMin: 1200,
-          budgetMax: 1500,
-          currency: 'USD',
-          categoryId: 'makeup',
-          aiAnalysisJobId: _analysisJobId,
-          isGig: true,
-        );
-
-    expect(initialOk, isTrue);
-    expect(container.read(videoPostProvider).pendingGigRetry, isNotNull);
-    expect(gigRepository.reserveCount, 1);
-
-    gigRepository.createGigShouldSucceed = true;
-    final retryOk = await container
-        .read(videoPostProvider.notifier)
-        .retryPendingGigCreation();
-
-    expect(retryOk, isTrue);
-    final state = container.read(videoPostProvider);
-    expect(state.gigCreateFailed, isFalse);
-    expect(state.pendingGigRetry, isNull);
-    expect(state.processingMessage, 'Request posted successfully.');
-    expect(gigRepository.reserveCount, 2);
-    expect(gigRepository.lastCreateGigTitle, 'Need help with sink repair');
-  });
-
-  test('request post requires a title before reserving or uploading', () async {
-    final gigRepository = _TrackingGigRepository();
-    final container = ProviderContainer(
-      overrides: [
-        videoRepositoryProvider.overrideWith((ref) {
-          return _ReadyPlaybackVideoRepository();
-        }),
-        contentRepositoryProvider.overrideWith((ref) {
-          return _FakeContentRepository();
-        }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return gigRepository;
-        }),
-        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-          return const _FakeHoldCoordinator();
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    final ok = await container
-        .read(videoPostProvider.notifier)
-        .createPost(
-          file: io.File('/tmp/fake.mp4'),
-          title: '   ',
-          description: 'Need help with sink repair',
-          latitude: 12.9,
-          longitude: 77.6,
-          budgetMin: 1200,
-          budgetMax: 1500,
-          currency: 'USD',
-          categoryId: 'makeup',
-          isGig: true,
-        );
-
-    expect(ok, isFalse);
-    expect(gigRepository.reserveCount, 0);
-    expect(gigRepository.lastCreateGigTitle, isNull);
-    expect(
-      container.read(videoPostProvider).error,
-      contains('request title is required'),
-    );
-  });
-
-  test('event request rejects a budget max below the minimum', () async {
-    final gigRepository = _TrackingGigRepository();
-    final container = ProviderContainer(
-      overrides: [
-        videoRepositoryProvider.overrideWith((ref) {
-          return _ReadyPlaybackVideoRepository();
-        }),
-        contentRepositoryProvider.overrideWith((ref) {
-          return _FakeContentRepository();
-        }),
-        gigRepositoryProvider.overrideWith((ref) {
-          return gigRepository;
-        }),
-        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
-          return const _FakeHoldCoordinator();
-        }),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    final ok = await container
-        .read(videoPostProvider.notifier)
-        .createPost(
-          file: io.File('/tmp/fake.mp4'),
-          title: 'Bridal makeup',
-          description: 'Body only description',
-          latitude: 12.9,
-          longitude: 77.6,
-          budgetMin: 1500,
-          budgetMax: 1200,
-          currency: 'USD',
-          categoryId: 'makeup',
-          aiAnalysisJobId: _analysisJobId,
-          isGig: true,
-        );
-
-    // Budget validation happens after upload, so the create call is reached
-    // but the gig is never persisted and the reservation is released.
-    expect(ok, isTrue);
-    expect(gigRepository.lastCreateGigTitle, isNull);
-    final state = container.read(videoPostProvider);
-    expect(state.gigCreateFailed, isTrue);
-    expect(
-      state.gigFailureMessage,
-      contains(
-        'Maximum budget must be greater than or equal to the minimum',
-      ),
-    );
-  });
 }

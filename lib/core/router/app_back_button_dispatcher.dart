@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'shell_path_holder.dart';
 
 /// Custom back button dispatcher that implements shell navigation behavior:
-/// - On feed: double-tap to exit
-/// - On other shell roots (search, notifications, profile): navigate to feed
+/// - On home: double-tap to exit
+/// - On other shell roots (takes, bookings, account): navigate to home
 /// - On nested routes: normal pop behavior
 class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   AppBackButtonDispatcher({
@@ -30,12 +30,12 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   Timer? _exitTimer;
   static const Duration _exitTimeout = Duration(seconds: 2);
 
-  // Shell root paths
+  // Shell root paths (Lumé client tabs)
   static const Set<String> _shellRootPaths = {
-    '/feed',
-    '/discover',
-    '/notifications',
-    '/profile',
+    '/home',
+    '/takes',
+    '/bookings',
+    '/account',
   };
 
   @override
@@ -120,8 +120,8 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       return super.didPopRoute();
     }
 
-    // On feed root: double-tap to exit
-    if (path == '/feed') {
+    // On home root: double-tap to exit
+    if (path == '/home') {
       final now = DateTime.now();
       final withinWindow =
           _lastBackTime != null &&
@@ -129,13 +129,13 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
               _exitTimeout.inMilliseconds;
 
       if (withinWindow) {
-        debugPrint('[Back] feed root: second tap within window -> exiting');
+        debugPrint('[Back] home root: second tap within window -> exiting');
         _exitTimer?.cancel();
         unawaited(onRequestExit());
         return true;
       }
 
-      debugPrint('[Back] feed root: first tap -> showing exit snackbar');
+      debugPrint('[Back] home root: first tap -> showing exit snackbar');
       _lastBackTime = now;
       onShowExitSnackbar();
 
@@ -146,9 +146,9 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       return true;
     }
 
-    // On discover/notifications/profile root: go to feed
-    debugPrint('[Back] shell root "$path" -> router.go(/feed)');
-    router.go('/feed');
+    // On takes/bookings/account root: go to home
+    debugPrint('[Back] shell root "$path" -> router.go(/home)');
+    router.go('/home');
     return true;
   }
 

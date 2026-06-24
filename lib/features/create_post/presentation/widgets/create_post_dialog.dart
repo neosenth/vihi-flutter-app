@@ -48,18 +48,16 @@ class CreatePostDialog extends StatelessWidget {
         );
         return;
       }
-      final isTask = result['isTask'] ?? false;
-      final flowKind = PostFlowKind.fromIsGig(isTask);
       context.push(
         AppRoutes.addPost,
-        extra: AddPostRouteArgs(isPicker: true, flowKind: flowKind),
+        extra: const AddPostRouteArgs(isPicker: true),
       );
     }
   }
 
-  Future<void> _handlePostSelection(BuildContext context, bool isTask) async {
+  Future<void> _handlePostSelection(BuildContext context) async {
     if (context.mounted) {
-      Navigator.pop(context, {'isTask': isTask});
+      Navigator.pop(context, {'create': true});
     }
   }
 
@@ -126,16 +124,7 @@ class CreatePostDialog extends StatelessWidget {
                       color: _createPostVideoBlue,
                       title: l10n.createPostNormalOptionTitle,
                       subtitle: l10n.createPostNormalOptionSubtitle,
-                      onTap: () => _handlePostSelection(context, false),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildOption(
-                      context: context,
-                      icon: Iconsax.briefcase_copy,
-                      color: AppColors.primary,
-                      title: l10n.createPostGigOptionTitle,
-                      subtitle: l10n.createPostGigOptionSubtitle,
-                      onTap: () => _handlePostSelection(context, true),
+                      onTap: () => _handlePostSelection(context),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Align(
@@ -324,15 +313,6 @@ class _CreatePostHelpDialog extends StatelessWidget {
                             body: l10n.createPostHelpShareVideoBody,
                             examplesLabel: l10n.createPostHelpExamplesLabel,
                             examples: l10n.createPostHelpShareVideoExamples,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          _HelpChoiceCard(
-                            icon: Iconsax.briefcase_copy,
-                            color: AppColors.primary,
-                            title: l10n.createPostHelpRequestHelpTitle,
-                            body: l10n.createPostHelpRequestHelpBody,
-                            examplesLabel: l10n.createPostHelpExamplesLabel,
-                            examples: l10n.createPostHelpRequestHelpExamples,
                           ),
                         ],
                       ),

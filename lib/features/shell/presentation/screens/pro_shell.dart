@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/lume.dart';
+import '../../../booking/presentation/screens/pro_jobs_screen.dart';
+import '../../../provider_account/presentation/screens/provider_dashboard_screen.dart';
+
+/// The Pro-mode shell: a self-contained 5-tab surface
+/// (Today / Jobs / Studio / Earnings / Profile) shown when the effective app
+/// mode is `provider`. The tabs are internal IndexedStack state (not GoRouter
+/// branches), mirroring how the dashboard was previously mode-swapped.
+///
+/// Phase 0: Today reuses the existing [ProviderDashboardScreen]; the other
+/// tabs are placeholders filled in across later phases.
+class ProShell extends StatefulWidget {
+  const ProShell({super.key});
+
+  @override
+  State<ProShell> createState() => _ProShellState();
+}
+
+class _ProShellState extends State<ProShell> {
+  int _index = 0;
+
+  static const List<LumeTabItem> _items = [
+    LumeTabItem(icon: Icons.today_outlined, activeIcon: Icons.today, label: 'Today'),
+    LumeTabItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Jobs'),
+    LumeTabItem(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Studio'),
+    LumeTabItem(
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet_rounded,
+      label: 'Earnings',
+    ),
+    LumeTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+  ];
+
+  static const List<Widget> _pages = [
+    ProviderDashboardScreen(),
+    ProJobsScreen(),
+    LumePlaceholder(
+      icon: Icons.grid_view_rounded,
+      title: 'Studio',
+      message: 'Your Takes, portfolio and\nservices & pricing.',
+    ),
+    LumePlaceholder(
+      icon: Icons.account_balance_wallet_rounded,
+      title: 'Earnings',
+      message: 'Balance, withdrawals and your\nweekly earnings.',
+    ),
+    LumePlaceholder(
+      icon: Icons.person_rounded,
+      title: 'Profile',
+      message: 'Public profile, working hours\nand settings.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        children: [
+          Positioned.fill(child: IndexedStack(index: _index, children: _pages)),
+          Positioned(left: 0, right: 0, bottom: 0, child: _bar()),
+        ],
+      ),
+    );
+  }
+
+  Widget _bar() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+          stops: const [0.55, 1.0],
+        ),
+      ),
+      padding: const EdgeInsets.only(top: 22),
+      child: LumeTabBar(
+        items: _items,
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+      ),
+    );
+  }
+}

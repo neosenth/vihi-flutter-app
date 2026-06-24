@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
@@ -12,7 +11,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
 import '../../domain/entities/post_location.dart';
@@ -20,7 +18,6 @@ import '../../domain/entities/create_post_flow.dart';
 import '../providers/create_post_draft_provider.dart';
 import '../providers/post_location_capture_provider.dart';
 import '../providers/video_export_provider.dart';
-import '../widgets/post_location_confirmation_sheet.dart';
 
 /// Shows export + AI analysis progress for normal and gig posts.
 ///
@@ -39,7 +36,6 @@ class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
 
   AssetEntity get asset => args.asset;
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isGig;
 
   @override
   ConsumerState<ExportAndAnalysisProgressScreen> createState() =>
@@ -276,9 +272,6 @@ class _ExportAndAnalysisProgressScreenState
   }
 
   Future<PostLocation?> _locationForAiAnalysis() {
-    if (widget.flowKind.isGig) {
-      return _ensureLocationReadyForAi();
-    }
     return _bestEffortLocationForNormalPostAi();
   }
 
@@ -291,100 +284,6 @@ class _ExportAndAnalysisProgressScreenState
       return null;
     }
     return captureState.location;
-  }
-
-  bool _isApproximatePermission(PostLocationCaptureState captureState) {
-    return captureState.permissionAccuracyStatus ==
-        LocationAccuracyStatus.reduced;
-  }
-
-  Future<PostLocation?> _ensureLocationReadyForAi() async {
-    final notifier = ref.read(postLocationCaptureProvider.notifier);
-    await notifier.refreshIfNeeded();
-    if (!mounted) return null;
-
-    final captureState = ref.read(postLocationCaptureProvider);
-    final location = captureState.location;
-    if (captureState.isReadyForAutomaticUse) {
-      return location;
-    }
-    if (location == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.locationDetectAreaAdjustOnMap)),
-      );
-      final picked = await context.push<SharedLocationPickerResult>(
-        AppRoutes.postLocationPicker,
-        extra: SharedLocationPickerArgs.post(
-          initialSelection: _toPickerSeed(location),
-          initialCameraLocation: _toPickerSeed(captureState.location),
-        ),
-      );
-      if (picked == null) return null;
-      notifier.setManualLocation(_toPostLocation(picked));
-      return ref.read(postLocationCaptureProvider).location;
-    }
-
-    final l10n = context.l10n;
-    final locationLabel = location.displayLabel.isNotEmpty
-        ? location.displayLabel
-        : l10n.detectedAreaLabel;
-    final decision = await PostLocationConfirmationSheet.show(
-      context,
-      isDismissible: false,
-      locationLabel: locationLabel,
-      accuracyMeters: location.accuracyMeters,
-      isApproximatePermission: _isApproximatePermission(captureState),
-      title: location.quality == PostLocationQuality.stale
-          ? l10n.detectedAreaOldTitle
-          : l10n.locationMayBeBroadTitle,
-      message: location.quality == PostLocationQuality.stale
-          ? l10n.detectedAreaOldMessage(locationLabel)
-          : l10n.locationMayBeBroadMessage(locationLabel),
-    );
-    if (!mounted) return null;
-    if (decision == PostLocationConfirmationDecision.useDetectedArea) {
-      notifier.confirmCurrentLocation();
-      return ref.read(postLocationCaptureProvider).location;
-    }
-    if (decision == PostLocationConfirmationDecision.adjustOnMap) {
-      final picked = await context.push<SharedLocationPickerResult>(
-        AppRoutes.postLocationPicker,
-        extra: SharedLocationPickerArgs.post(
-          initialSelection: _toPickerSeed(location),
-          initialCameraLocation: _toPickerSeed(location),
-        ),
-      );
-      if (picked == null) return null;
-      notifier.setManualLocation(_toPostLocation(picked));
-      return ref.read(postLocationCaptureProvider).location;
-    }
-    return null;
-  }
-
-  SharedLocationPickerSeed? _toPickerSeed(PostLocation? location) {
-    if (location == null) return null;
-    return SharedLocationPickerSeed(
-      latitude: location.latitude,
-      longitude: location.longitude,
-      placeId: location.placeId,
-      localityLabel: location.localityLabel,
-      fullAddress: location.fullAddress,
-      displayLabel: location.displayLabel,
-    );
-  }
-
-  PostLocation _toPostLocation(SharedLocationPickerResult result) {
-    return PostLocation(
-      placeName: result.displayLabel,
-      latitude: result.latitude,
-      longitude: result.longitude,
-      placeId: result.placeId,
-      fullAddress: result.fullAddress,
-      localityLabel: result.localityLabel,
-      capturedAt: DateTime.now(),
-      source: PostLocationSource.manualPick,
-      quality: PostLocationQuality.goodEnough,
-    );
   }
 
   /// Best-effort cleanup of the AI preview file after upload.
@@ -671,36 +570,6 @@ AiAnalysisScreenCopy aiAnalysisScreenCopyFor(
       tipBody:
           l10n?.aiRetryTipBody ??
           "Keep the app open and we'll continue for you.",
-    );
-  }
-
-  if (flowKind.isGig) {
-    return AiAnalysisScreenCopy(
-      title: l10n?.aiGigTitle ?? 'Understanding your task',
-      subtitle: export.aiPreviewExporting
-          ? l10n?.aiGigSubtitleExporting ??
-                "We're preparing your video so we can understand the job clearly."
-          : l10n?.aiGigSubtitleAnalysing ??
-                "We're looking at the details so your gig is easier to describe.",
-      overlayMessages: [
-        l10n?.aiGigOverlayUnderstanding ?? 'Understanding your task...',
-        l10n?.aiGigOverlaySpottingDetails ?? 'Spotting service details...',
-        l10n?.aiGigOverlayPreparingDraft ?? 'Preparing a clear gig draft...',
-        l10n?.aiGigOverlayCheckingContext ??
-            'Checking useful service context...',
-      ],
-      overlayIcons: const [
-        Icons.manage_search_rounded,
-        Icons.construction_rounded,
-        Icons.description_rounded,
-        Icons.lightbulb_outline_rounded,
-      ],
-      overlaySubtitle:
-          l10n?.aiAnalysisMayTakeMoments ?? 'This may take a few moments.',
-      tipTitle: l10n?.aiGigTipTitle ?? 'Tip: Clear details help.',
-      tipBody:
-          l10n?.aiGigTipBody ??
-          "We'll suggest a title, description, and useful service info.",
     );
   }
 

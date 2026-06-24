@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
 import '../../../../app.dart';
@@ -17,7 +16,6 @@ import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/router/shell_branch_index_scope.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/util/compact_time_formatter.dart';
-import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -121,12 +119,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                     label: context.l10n.alertsFilterAll,
                     selected: state.filter == NotificationsFilter.all,
                     onTap: () => notifier.setFilter(NotificationsFilter.all),
-                  ),
-                  const SizedBox(width: 10),
-                  _FilterChipButton(
-                    label: context.l10n.alertsFilterQuotes,
-                    selected: state.filter == NotificationsFilter.quotes,
-                    onTap: () => notifier.setFilter(NotificationsFilter.quotes),
                   ),
                   const SizedBox(width: 10),
                   _FilterChipButton(
@@ -240,9 +232,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         final item = entry.item!;
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _isQuoteThread(item)
-              ? _buildQuoteCard(context, state, item)
-              : _buildActivityCard(context, state, item),
+          child: _buildActivityCard(context, state, item),
         );
       },
     );
@@ -263,159 +253,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       entries.add(_NotificationListEntry.item(item));
     }
     return entries;
-  }
-
-  Widget _buildQuoteCard(
-    BuildContext context,
-    NotificationsState state,
-    notification.NotificationThread item,
-  ) {
-    final quoteView = _quoteViewFor(state, item);
-    final quoteViewPrice = quoteView?.price.toInt() ?? 0;
-    final fallbackPrice = item.hasQuoteCard()
-        ? item.quoteCard.price.toInt()
-        : 0;
-    final resolvedPrice = quoteViewPrice > 0 ? quoteViewPrice : fallbackPrice;
-    final resolvedCurrency = _firstNonEmpty(
-      quoteView?.currency,
-      item.hasQuoteCard() ? item.quoteCard.currency : '',
-    );
-    final priceLabel = _priceLabel(resolvedPrice, resolvedCurrency);
-    final isPricePending =
-        resolvedPrice <= 0 && _isQuotePricePending(item, quoteView);
-    final badgeLabels = _quoteBadgeLabels(context, quoteView, item);
-
-    final thumbnail = _thumbnail(state, item, quoteView: quoteView);
-
-    return VihiPressable(
-      borderRadius: BorderRadius.circular(24),
-      onTap: () => _openQuoteDetail(item),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: _cardDecoration(),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _openPrimaryActorProfile(item),
-              child: _leadingAvatar(state, item, radius: 29, forceSingle: true),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        context.l10n.alertTitleQuoteAlert,
-                        style: context.appTypography.h6.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      for (final label in badgeLabels) _quoteBadgePill(label),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: _quoteSubtitle(context, state, item, quoteView),
-                          style: context.appTypography.bodyMedium.copyWith(
-                            fontSize: 14,
-                            height: 1.25,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 6, right: 6),
-                            child: _timeDot(),
-                          ),
-                        ),
-                        TextSpan(
-                          text: _timeLabel(context, item),
-                          style: context.appTypography.bodySmall.copyWith(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    style: context.appTypography.bodyMedium.copyWith(
-                      fontSize: 14,
-                      height: 1.25,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 196),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 34,
-                        child: FilledButton(
-                          style: _compactFilledButtonStyle(
-                            // Once the quote has been opened the button reads as
-                            // already-viewed: muted grey fill + secondary text.
-                            backgroundColor: item.isRead
-                                ? AppColors.border
-                                : AppColors.primary,
-                            foregroundColor: item.isRead
-                                ? AppColors.textSecondary
-                                : Colors.white,
-                            height: 34,
-                            padding: EdgeInsets.zero,
-                          ),
-                          onPressed: () => _openQuoteDetail(item),
-                          child: Text(
-                            context.l10n.viewQuoteTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.appTypography.buttonMedium.copyWith(
-                              color: item.isRead
-                                  ? AppColors.textSecondary
-                                  : Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 60),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _pricePill(priceLabel, isSkeleton: isPricePending),
-                  if (thumbnail != null) ...[
-                    const SizedBox(height: 8),
-                    thumbnail,
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildActivityCard(
@@ -467,7 +304,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               trailing = _thumbnail(
                 state,
                 item,
-                quoteView: null,
                 compact: true,
               );
             } else {
@@ -676,16 +512,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       case notification
           .AlertRouteTargetType
           .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL:
-        await _openQuoteDetail(item);
+        // Quote detail screens were removed with the gig→booking migration.
         return;
       case notification
           .AlertRouteTargetType
           .ALERT_ROUTE_TARGET_TYPE_PAYMENT_DETAIL:
         // No dedicated payment screen exists yet. Route to the booking
-        // context the payment belongs to: the in-chat workflow ribbon (where
-        // advance/escrow/payout/refund state surfaces) is the closest
-        // payment surface. Fall back to the related quote detail, then the
-        // payer/payee profile, so the alert is never a dead tap.
+        // context the payment belongs to: the conversation it surfaced in,
+        // then the payer/payee profile, so the alert is never a dead tap.
         // (target.paymentId is carried for the future PaymentDetail screen.)
         if (target.conversationId.trim().isNotEmpty ||
             target.userId.trim().isNotEmpty) {
@@ -694,10 +528,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             otherUserId: target.userId.trim(),
             item: item,
           );
-          return;
-        }
-        if (_quoteId(item).isNotEmpty) {
-          await _openQuoteDetail(item);
           return;
         }
         if (target.userId.trim().isNotEmpty) {
@@ -715,14 +545,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     return item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_SYSTEM &&
         item.presentation.messageKey == 'identity_verification';
-  }
-
-  Future<void> _openQuoteDetail(notification.NotificationThread item) async {
-    final quoteId = _quoteId(item);
-    if (quoteId.isEmpty || !mounted) return;
-    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
-    if (!mounted) return;
-    context.push(AppRoutes.viewQuoteWith(quoteId));
   }
 
   Future<void> _openPrimaryActorProfile(
@@ -915,16 +737,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   Widget? _thumbnail(
     NotificationsState state,
     notification.NotificationThread item, {
-    required gigv1.QuoteNotificationView? quoteView,
     bool compact = false,
   }) {
-    final contentThumbnailUrl = _contentThumbnailUrl(
-      state,
-      item,
-      quoteView: quoteView,
-    );
+    final contentThumbnailUrl = _contentThumbnailUrl(state, item);
     final rawUrl = _firstNonEmpty(
-      quoteView?.mediaUrl,
       item.hasMedia() ? item.media.thumbnailUrl : '',
       contentThumbnailUrl,
     );
@@ -934,7 +750,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final height = compact ? 60.0 : 68.0;
     final isPending = _isThumbnailPending(
       item,
-      quoteView,
       resolvedContentThumbnailUrl: contentThumbnailUrl,
     );
 
@@ -1026,32 +841,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
   }
 
-  Widget _pricePill(String label, {bool isSkeleton = false}) {
-    if (isSkeleton) {
-      return const _PricePillSkeleton();
-    }
-    return Container(
-      key: const ValueKey<String>('notification-quote-price-pill'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFF0D84FF), width: 1.2),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        style: const TextStyle(
-          color: Color(0xFF0D84FF),
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   Widget _thumbnailSkeleton(
     String itemId, {
     required double width,
@@ -1073,36 +862,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         width: radius * 2,
         height: radius * 2,
         shape: BoxShape.circle,
-      ),
-    );
-  }
-
-  Widget _quoteBadgePill(String label) {
-    final isBestMatch = label == context.l10n.alertQuoteBestMatch;
-    final decoration = isBestMatch
-        ? const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0xFFF22424), Color(0xFF5D7DFF)],
-            ),
-            borderRadius: BorderRadius.all(Radius.circular(999)),
-          )
-        : BoxDecoration(
-            color: const Color(0xFFFFF4D6),
-            borderRadius: BorderRadius.circular(999),
-          );
-    final textColor = isBestMatch ? Colors.white : const Color(0xFF7A5A00);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: decoration,
-      child: Text(
-        label,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }
@@ -1356,42 +1115,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
   }
 
-  String _quoteSubtitle(
-    BuildContext context,
-    NotificationsState state,
-    notification.NotificationThread item,
-    gigv1.QuoteNotificationView? quoteView,
-  ) {
-    switch (item.kind) {
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED:
-        final actorName =
-            _quoteActorName(state, item, quoteView) ??
-            context.l10n.chatUnknownUser;
-        return context.l10n.alertQuoteSubtitle(actorName);
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME:
-        final quoteState =
-            quoteView?.state ??
-            gigv1
-                .QuoteNotificationViewState
-                .QUOTE_NOTIFICATION_VIEW_STATE_UNSPECIFIED;
-        if (quoteState ==
-            gigv1
-                .QuoteNotificationViewState
-                .QUOTE_NOTIFICATION_VIEW_STATE_REJECTED) {
-          return context.l10n.alertQuoteOutcomeRejected;
-        }
-        return context.l10n.alertQuoteOutcomeAccepted;
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED:
-        return context.l10n.alertQuoteQuotaRefunded;
-      default:
-        final actorName = _quoteActorName(state, item, quoteView);
-        if (actorName == null || actorName.isEmpty) {
-          return context.l10n.alertQuoteSubtitleFallback;
-        }
-        return context.l10n.alertQuoteSubtitle(actorName);
-    }
-  }
-
   String _actorPhrase(
     BuildContext context,
     NotificationsState state,
@@ -1511,25 +1234,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     );
   }
 
-  String? _quoteActorName(
-    NotificationsState state,
-    notification.NotificationThread item,
-    gigv1.QuoteNotificationView? quoteView,
-  ) {
-    final quoter = quoteView?.quoter;
-    if (quoter != null) {
-      final name = userFirstNameOrUsername(
-        displayName: quoter.displayName,
-        username: quoter.username,
-        fallback: 'User',
-      );
-      if (name.isNotEmpty) {
-        return name;
-      }
-    }
-    return _primaryActor(state, item)?.name;
-  }
-
   String _timeLabel(
     BuildContext context,
     notification.NotificationThread item,
@@ -1579,16 +1283,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     return context.l10n.alertSectionOlder;
   }
 
-  bool _isQuoteThread(notification.NotificationThread item) {
-    return item.kind ==
-            notification
-                .NotificationKind
-                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
-        item.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
-        item.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
-  }
+  // Quote notification kinds were retired with the gig→booking pivot.
+  bool _isQuoteThread(notification.NotificationThread item) => false;
 
   bool _isSystem(notification.NotificationThread item) {
     return item.kind == notification.NotificationKind.NOTIFICATION_KIND_SYSTEM;
@@ -1620,19 +1316,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         : 0;
   }
 
-  String _quoteId(notification.NotificationThread item) {
-    if (!_isQuoteThread(item)) {
-      return '';
-    }
-    if (item.hasQuoteCard() && item.quoteCard.quoteId.trim().isNotEmpty) {
-      return item.quoteCard.quoteId.trim();
-    }
-    if (item.hasNavigationTarget()) {
-      return item.navigationTarget.quoteId.trim();
-    }
-    return '';
-  }
-
   String _primaryActorId(notification.NotificationThread item) {
     if (item.hasPresentation() && item.presentation.actorPreviews.isNotEmpty) {
       final actorId = item.presentation.actorPreviews.first.userId.trim();
@@ -1644,65 +1327,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       return item.navigationTarget.userId.trim();
     }
     return '';
-  }
-
-  gigv1.QuoteNotificationView? _quoteViewFor(
-    NotificationsState state,
-    notification.NotificationThread item,
-  ) {
-    final quoteId = _quoteId(item);
-    if (quoteId.isEmpty) return null;
-    return state.quoteViews[quoteId];
-  }
-
-  String _priceLabel(int amount, String currency) {
-    if (amount <= 0) {
-      return '';
-    }
-    return formatMinorCurrencyAmount(amount, currency);
-  }
-
-  bool _isQuotePricePending(
-    notification.NotificationThread item,
-    gigv1.QuoteNotificationView? quoteView,
-  ) {
-    if (!_isQuoteThread(item)) {
-      return false;
-    }
-    if (item.hasQuoteCard() && item.quoteCard.price > 0) {
-      return false;
-    }
-    final quoteId = _quoteId(item);
-    if (quoteId.isEmpty) {
-      return false;
-    }
-    return quoteView == null || quoteView.price <= 0;
-  }
-
-  List<String> _quoteBadgeLabels(
-    BuildContext context,
-    gigv1.QuoteNotificationView? quoteView,
-    notification.NotificationThread item,
-  ) {
-    final source = quoteView?.badges.isNotEmpty == true
-        ? quoteView!.badges
-        : item.hasQuoteCard()
-        ? item.quoteCard.badges
-        : const <gigv1.QuoteBadge>[];
-    final labels = <String>[];
-    for (final badge in source) {
-      switch (badge) {
-        case gigv1.QuoteBadge.QUOTE_BADGE_BEST_MATCH:
-          labels.add(context.l10n.alertQuoteBestMatch);
-          break;
-        case gigv1.QuoteBadge.QUOTE_BADGE_HIGHLY_RATED:
-          labels.add(context.l10n.alertQuoteHighlyRated);
-          break;
-        case gigv1.QuoteBadge.QUOTE_BADGE_UNSPECIFIED:
-          break;
-      }
-    }
-    return labels;
   }
 
   String _firstNonEmpty(String? first, [String? second, String? third]) {
@@ -1741,13 +1365,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
   String _contentThumbnailUrl(
     NotificationsState state,
-    notification.NotificationThread item, {
-    gigv1.QuoteNotificationView? quoteView,
-  }) {
-    final quoteContentId = quoteView?.contentId.trim() ?? '';
-    if (quoteContentId.isNotEmpty) {
-      return state.contentViews[quoteContentId]?.thumbnailUrl.trim() ?? '';
-    }
+    notification.NotificationThread item,
+  ) {
     if (!item.hasNavigationTarget()) {
       return '';
     }
@@ -1764,23 +1383,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   bool _isThumbnailPending(
-    notification.NotificationThread item,
-    gigv1.QuoteNotificationView? quoteView, {
+    notification.NotificationThread item, {
     required String resolvedContentThumbnailUrl,
   }) {
-    final quoteMediaUrl = quoteView?.mediaUrl.trim() ?? '';
-    if (quoteMediaUrl.isNotEmpty) {
-      return false;
-    }
     if (item.hasMedia() && item.media.thumbnailUrl.trim().isNotEmpty) {
       return false;
     }
     if (resolvedContentThumbnailUrl.trim().isNotEmpty) {
       return false;
-    }
-    final quoteContentId = quoteView?.contentId.trim() ?? '';
-    if (quoteContentId.isNotEmpty) {
-      return true;
     }
     if (!item.hasNavigationTarget()) {
       return false;
@@ -1794,9 +1404,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             _isQuoteThread(item))) {
       return true;
     }
-    return _isQuoteThread(item) &&
-        _quoteId(item).isNotEmpty &&
-        quoteView == null;
+    return false;
   }
 }
 
@@ -1971,22 +1579,6 @@ class _NotificationTextSkeleton extends StatelessWidget {
       width: width,
       height: 16,
       borderRadius: BorderRadius.circular(999),
-    );
-  }
-}
-
-class _PricePillSkeleton extends StatelessWidget {
-  const _PricePillSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return VihiSkeletonGroup(
-      key: const ValueKey<String>('notification-quote-price-pill-skeleton'),
-      child: VihiSkeleton(
-        width: 78,
-        height: 32,
-        borderRadius: BorderRadius.circular(999),
-      ),
     );
   }
 }

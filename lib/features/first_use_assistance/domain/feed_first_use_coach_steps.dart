@@ -6,21 +6,11 @@ const String feedProCoachSurfaceId = 'feed_pro_coach_v2';
 enum FirstUseFeedCoachTarget {
   bottomNavAdd,
   feedInbox,
-  feedQuotes,
-  gigQuoteCta,
   translationToggle,
   ccButton,
 }
 
-enum FirstUseFeedCoachCopy {
-  clientPost,
-  clientInbox,
-  clientQuotes,
-  proQuote,
-  proLanguage,
-  proInbox,
-  proQuotes,
-}
+enum FirstUseFeedCoachCopy { clientPost, clientInbox, proLanguage, proInbox }
 
 class FirstUseFeedCoachStepSpec {
   const FirstUseFeedCoachStepSpec({required this.target, required this.copy});
@@ -41,8 +31,6 @@ List<FirstUseFeedCoachStepSpec> buildFeedFirstUseCoachStepSpecs({
   required FirstUseIntent intent,
   required bool hasBottomNavAdd,
   required bool hasFeedInbox,
-  required bool hasFeedQuotes,
-  required bool hasGigQuoteCta,
   required bool hasTranslationToggle,
   required bool hasCcButton,
 }) {
@@ -50,12 +38,9 @@ List<FirstUseFeedCoachStepSpec> buildFeedFirstUseCoachStepSpecs({
     FirstUseIntent.getHelp => _buildClientSteps(
       hasBottomNavAdd: hasBottomNavAdd,
       hasFeedInbox: hasFeedInbox,
-      hasFeedQuotes: hasFeedQuotes,
     ),
     FirstUseIntent.findWork => _buildProSteps(
       hasFeedInbox: hasFeedInbox,
-      hasFeedQuotes: hasFeedQuotes,
-      hasGigQuoteCta: hasGigQuoteCta,
       hasTranslationToggle: hasTranslationToggle,
       hasCcButton: hasCcButton,
     ),
@@ -67,9 +52,8 @@ List<FirstUseFeedCoachStepSpec> buildFeedFirstUseCoachStepSpecs({
 List<FirstUseFeedCoachStepSpec> _buildClientSteps({
   required bool hasBottomNavAdd,
   required bool hasFeedInbox,
-  required bool hasFeedQuotes,
 }) {
-  if (!hasBottomNavAdd || !hasFeedInbox || !hasFeedQuotes) {
+  if (!hasBottomNavAdd || !hasFeedInbox) {
     return const <FirstUseFeedCoachStepSpec>[];
   }
 
@@ -82,21 +66,15 @@ List<FirstUseFeedCoachStepSpec> _buildClientSteps({
       target: FirstUseFeedCoachTarget.feedInbox,
       copy: FirstUseFeedCoachCopy.clientInbox,
     ),
-    FirstUseFeedCoachStepSpec(
-      target: FirstUseFeedCoachTarget.feedQuotes,
-      copy: FirstUseFeedCoachCopy.clientQuotes,
-    ),
   ];
 }
 
 List<FirstUseFeedCoachStepSpec> _buildProSteps({
   required bool hasFeedInbox,
-  required bool hasFeedQuotes,
-  required bool hasGigQuoteCta,
   required bool hasTranslationToggle,
   required bool hasCcButton,
 }) {
-  if (!hasGigQuoteCta || !hasFeedInbox || !hasFeedQuotes) {
+  if (!hasFeedInbox) {
     return const <FirstUseFeedCoachStepSpec>[];
   }
 
@@ -105,10 +83,6 @@ List<FirstUseFeedCoachStepSpec> _buildProSteps({
       : (hasCcButton ? FirstUseFeedCoachTarget.ccButton : null);
 
   return <FirstUseFeedCoachStepSpec>[
-    const FirstUseFeedCoachStepSpec(
-      target: FirstUseFeedCoachTarget.gigQuoteCta,
-      copy: FirstUseFeedCoachCopy.proQuote,
-    ),
     if (languageTarget != null)
       FirstUseFeedCoachStepSpec(
         target: languageTarget,
@@ -117,10 +91,6 @@ List<FirstUseFeedCoachStepSpec> _buildProSteps({
     const FirstUseFeedCoachStepSpec(
       target: FirstUseFeedCoachTarget.feedInbox,
       copy: FirstUseFeedCoachCopy.proInbox,
-    ),
-    const FirstUseFeedCoachStepSpec(
-      target: FirstUseFeedCoachTarget.feedQuotes,
-      copy: FirstUseFeedCoachCopy.proQuotes,
     ),
   ];
 }

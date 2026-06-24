@@ -121,7 +121,7 @@ void main() {
 
     await container
         .read(aiPostAnalysisProvider.notifier)
-        .startAnalysis(file: File('/tmp/fake.mp4'), flowKind: PostFlowKind.gig);
+        .startAnalysis(file: File('/tmp/fake.mp4'), flowKind: PostFlowKind.normal);
 
     final state = container.read(aiPostAnalysisProvider);
     expect(state.phase, AiAnalysisPhase.succeeded);
@@ -140,7 +140,7 @@ void main() {
 
     final future = container
         .read(aiPostAnalysisProvider.notifier)
-        .startAnalysis(file: File('/tmp/fake.mp4'), flowKind: PostFlowKind.gig);
+        .startAnalysis(file: File('/tmp/fake.mp4'), flowKind: PostFlowKind.normal);
 
     await Future<void>.delayed(Duration.zero);
 

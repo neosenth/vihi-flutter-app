@@ -15,13 +15,43 @@ class AppRoutes {
   static const String firstUseClient = '/first-use/client';
   static const String firstUsePro = '/first-use/pro';
 
-  // Main tabs (shell)
-  static const String feed = '/feed';
+  // Main tabs — Lumé client shell: Home / Takes / Bookings / Account.
+  static const String home = '/home';
+  static const String takes = '/takes';
+  static const String bookings = '/bookings';
+  static const String account = '/account';
+
+  /// Back-compat aliases. Most callers say "go to feed/profile" meaning the
+  /// landing (Home) and account tabs; these resolve to the new Lumé tabs so
+  /// existing call sites keep working without churn.
+  static const String feed = home;
+  static const String profile = account;
+
+  // Reachable from the Home header (no longer bottom-nav tabs).
   static const String discover = '/discover';
   static const String search = '/search';
   static const String discoverSection = '/discover/section';
   static const String notifications = '/notifications';
-  static const String profile = '/profile';
+
+  // Catalog (Lumé browse): category → service → pros → storefront.
+  static const String categoryPath = '/category/:categoryId';
+  static String categoryWith(String categoryId) => '/category/$categoryId';
+  static const String serviceProsPath = '/service/:subcategoryId';
+  static String serviceProsWith(String subcategoryId) =>
+      '/service/$subcategoryId';
+  static const String proStorefrontPath = '/pro/:providerId';
+  static String proStorefrontWith(String providerId) => '/pro/$providerId';
+
+  // Booking flow (escrow): Book → flow → summary → confirmation; + detail.
+  static const String bookingFlowPath = '/book/:providerId'; // extra: packageId
+  static String bookingFlowWith(String providerId) => '/book/$providerId';
+  static const String bookingSummary = '/book-summary'; // extra: BookingDraft
+  static const String bookingConfirm = '/book-confirm'; // extra: Booking
+  static const String bookingDetailPath = '/booking/:bookingId';
+  static String bookingDetailWith(String bookingId) => '/booking/$bookingId';
+  // Pro side: job detail (en-route / start / completion-code → release).
+  static const String jobDetailPath = '/job/:bookingId';
+  static String jobDetailWith(String bookingId) => '/job/$bookingId';
 
   // Profile & settings
   static const String settings = '/settings';

@@ -5,13 +5,9 @@
 // api client / network-recovery service don't throw in the test environment.
 import 'dart:async';
 
-import 'package:fixnum/fixnum.dart' as fixnum;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
 import 'package:vihi_api/verification/v1/verification.pb.dart' as verv1;
 
@@ -20,8 +16,6 @@ import 'package:vihi/features/notifications/presentation/providers/notification_
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vihi/features/profile/presentation/screens/settings_screen.dart';
-import 'package:vihi/features/quotes/presentation/providers/quotes_hub_providers.dart';
-import 'package:vihi/features/quotes/presentation/screens/quotes_hub_screen.dart';
 import 'package:vihi/features/search/domain/entities/discover_home_data.dart';
 import 'package:vihi/features/search/presentation/providers/discover_home_provider.dart';
 import 'package:vihi/features/search/presentation/screens/discover_screen.dart';
@@ -81,47 +75,6 @@ class _StubVerificationNotifier extends IdentityVerificationNotifier {
   );
 }
 
-/// Quotes hub "received" tab populated with a couple of gigs that got quotes.
-class _StubReceivedQuoteGigsNotifier extends ReceivedQuoteGigsNotifier {
-  @override
-  ReceivedQuoteGigsState build() => ReceivedQuoteGigsState(
-    isLoading: false,
-    hasMore: false,
-    totalGigCount: 2,
-    pendingGigCount: 1,
-    gigs: [
-      gigv1.ReceivedQuoteGigSummary(
-        gigId: 'g1',
-        contentId: 'c1',
-        gigTitle: 'Fix leaking kitchen sink & tap',
-        state: gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_PENDING,
-        activeQuoteCount: 3,
-        bestQuoteAmount: fixnum.Int64(45000),
-        currency: 'INR',
-        latestQuoteAt: fixnum.Int64(
-          DateTime.now()
-              .subtract(const Duration(hours: 2))
-              .millisecondsSinceEpoch,
-        ),
-      ),
-      gigv1.ReceivedQuoteGigSummary(
-        gigId: 'g2',
-        contentId: 'c2',
-        gigTitle: 'Paint two bedroom walls',
-        state: gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED,
-        activeQuoteCount: 5,
-        bestQuoteAmount: fixnum.Int64(120000),
-        currency: 'INR',
-        latestQuoteAt: fixnum.Int64(
-          DateTime.now()
-              .subtract(const Duration(days: 1))
-              .millisecondsSinceEpoch,
-        ),
-      ),
-    ],
-  );
-}
-
 void main() {
   setUpAll(() async {
     await prepareTestEnv();
@@ -150,21 +103,6 @@ void main() {
         ),
       ],
       child: const IdentityVerificationScreen(),
-    );
-  });
-
-  // 11 — quotes hub (received quotes on your gigs).
-  testWidgets('11 quotes hub', (tester) async {
-    await captureScreen(
-      tester,
-      name: '11_quotes_hub',
-      overrides: [
-        _authOverride('me'),
-        receivedQuoteGigsProvider.overrideWith(
-          _StubReceivedQuoteGigsNotifier.new,
-        ),
-      ],
-      child: const QuotesHubScreen(),
     );
   });
 

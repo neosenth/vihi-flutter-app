@@ -14,7 +14,6 @@ import 'package:vihi/core/storage/auth_storage.dart';
 import 'package:vihi/features/feed/data/repositories/feed_repository.dart';
 import 'package:vihi/features/feed/domain/content_comment.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
-import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
 import 'package:vihi/features/interaction/data/repositories/interaction_repository.dart';
 import 'package:vihi/features/interaction/presentation/content_interaction_overrides.dart';
 import 'package:vihi/features/interaction/presentation/video_interaction_callbacks.dart';
@@ -133,7 +132,6 @@ void main() {
       final syncManager = SyncManager(
         offlineActionsDao: dao,
         interactionRepo: repo,
-        gigRepo: GigRepository(_NoopTransport()),
         profileRepo: ProfileRepository(_NoopTransport(), _FakeAuthStorage()),
         feedRepo: FeedRepository(_NoopTransport()),
         connectivity: connectivity,
@@ -192,7 +190,6 @@ void main() {
     final syncManager = SyncManager(
       offlineActionsDao: dao,
       interactionRepo: repo,
-      gigRepo: GigRepository(_NoopTransport()),
       profileRepo: ProfileRepository(_NoopTransport(), _FakeAuthStorage()),
       feedRepo: FeedRepository(_NoopTransport()),
       connectivity: connectivity,

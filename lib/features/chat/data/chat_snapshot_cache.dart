@@ -1,10 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
-import '../../../core/cache/proto_cache_codec.dart';
 import '../../../core/db/app_database.dart';
 import '../domain/entities/chat_message.dart';
 
@@ -12,9 +9,7 @@ class ChatSnapshotCache {
   ChatSnapshotCache(this._database);
 
   static const recentMessagesNamespace = 'chat.recent_messages';
-  static const workflowViewsNamespace = 'chat.workflow_views';
   static const Duration _messagesTtl = Duration(hours: 12);
-  static const Duration _workflowViewsTtl = Duration(hours: 12);
   static const int _maxMessageEntries = 120;
   static const int _maxConversationEntries = 48;
 
@@ -103,64 +98,6 @@ class ChatSnapshotCache {
     );
   }
 
-  Future<List<chatpb.ConversationWorkflowView>> getWorkflowViews({
-    required String viewerId,
-    required String conversationId,
-  }) async {
-    final row = await _getFreshEntry(
-      namespace: workflowViewsNamespace,
-      entryKey: _entryKey(viewerId, conversationId),
-    );
-    if (row == null) {
-      return const [];
-    }
-    try {
-      final payload = jsonDecode(row.payload) as Map<String, dynamic>;
-      return decodeProtoMessageListFromCache(
-        payload['views'] as List<dynamic>? ?? const <dynamic>[],
-        chatpb.ConversationWorkflowView.new,
-      );
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<void> putWorkflowViews({
-    required String viewerId,
-    required String conversationId,
-    required List<chatpb.ConversationWorkflowView> views,
-  }) async {
-    final entryKey = _entryKey(viewerId, conversationId);
-    if (entryKey.isEmpty) {
-      return;
-    }
-    await _database.featureCacheDao.putEntry(
-      namespace: workflowViewsNamespace,
-      entryKey: entryKey,
-      payload: jsonEncode({'views': encodeProtoMessageListForCache(views)}),
-      savedAtMs: DateTime.now().millisecondsSinceEpoch,
-      ttlMs: _workflowViewsTtl.inMilliseconds,
-    );
-    await _database.featureCacheDao.pruneNamespace(
-      namespace: workflowViewsNamespace,
-      maxEntries: _maxConversationEntries,
-    );
-  }
-
-  Future<void> deleteWorkflowViews({
-    required String viewerId,
-    required String conversationId,
-  }) async {
-    final entryKey = _entryKey(viewerId, conversationId);
-    if (entryKey.isEmpty) {
-      return;
-    }
-    await _database.featureCacheDao.deleteEntry(
-      namespace: workflowViewsNamespace,
-      entryKey: entryKey,
-    );
-  }
-
   Future<FeatureCacheEntry?> _getFreshEntry({
     required String namespace,
     required String entryKey,
@@ -214,9 +151,6 @@ Map<String, dynamic> _encodeChatMessage(ChatMessage message) {
     'readByMe': message.readByMe,
     'readByUserIds': message.readByUserIds,
     'deliveredByUserIds': message.deliveredByUserIds,
-    'workflowCardSnapshot': message.workflowCardSnapshot == null
-        ? null
-        : encodeProtoMessageForCache(message.workflowCardSnapshot!),
     'workflowInstanceId': message.workflowInstanceId,
     'workflowEventId': message.workflowEventId,
     'workflowVersion': message.workflowVersion,
@@ -251,10 +185,6 @@ ChatMessage? _decodeChatMessage(Map<String, dynamic> payload) {
         (payload['deliveredByUserIds'] as List<dynamic>? ?? const [])
             .whereType<String>()
             .toList(growable: false),
-    workflowCardSnapshot: decodeProtoMessageFromCache(
-      payload['workflowCardSnapshot'] as String?,
-      gigv1.WorkflowCard.new,
-    ),
     workflowInstanceId: payload['workflowInstanceId'] as String?,
     workflowEventId: payload['workflowEventId'] as String?,
     workflowVersion: (payload['workflowVersion'] as num?)?.toInt(),

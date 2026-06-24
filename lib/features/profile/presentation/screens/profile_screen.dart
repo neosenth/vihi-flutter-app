@@ -35,14 +35,10 @@ import '../../../reviews/presentation/widgets/review_rating_stars.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/profile_reviews_provider.dart';
 import '../providers/user_bookmark_videos_list_provider.dart';
-import '../providers/user_gig_done_videos_list_provider.dart';
-import '../providers/user_gig_posted_videos_list_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../providers/followers_following_provider.dart';
-import '../widgets/profile_gigs_done_grid.dart';
-import '../widgets/profile_gigs_posted_grid.dart';
 import '../widgets/profile_saved_grid.dart';
 import '../widgets/profile_verification_badge.dart';
 import '../widgets/profile_videos_grid.dart';
@@ -87,20 +83,12 @@ Future<void> _refreshOwnProfile(WidgetRef ref, String userId) async {
   ref.invalidate(currentUserProfileProvider);
   ref.invalidate(profileReviewSummaryProvider(trimmedUserId));
   ref.invalidate(profileReviewStripProvider(trimmedUserId));
-  ref.invalidate(profileGigSummaryProvider(trimmedUserId));
 
   final tasks = <Future<dynamic>>[
     ref.read(currentUserProfileProvider.future),
     ref.read(profileReviewSummaryProvider(trimmedUserId).future),
     ref.read(profileReviewStripProvider(trimmedUserId).future),
-    ref.read(profileGigSummaryProvider(trimmedUserId).future),
     ref.read(userVideosListProvider(trimmedUserId).notifier).loadInitial(),
-    ref
-        .read(userGigPostedVideosListProvider(trimmedUserId).notifier)
-        .loadInitial(),
-    ref
-        .read(userGigDoneVideosListProvider(trimmedUserId).notifier)
-        .loadInitial(),
     ref.read(userBookmarkVideosListProvider.notifier).loadInitial(),
   ];
 
@@ -127,20 +115,12 @@ Future<void> _refreshViewedProfile(WidgetRef ref, String userId) async {
   ref.invalidate(viewerProfileProvider(trimmedUserId));
   ref.invalidate(profileReviewSummaryProvider(trimmedUserId));
   ref.invalidate(profileReviewStripProvider(trimmedUserId));
-  ref.invalidate(profileGigSummaryProvider(trimmedUserId));
 
   final tasks = <Future<dynamic>>[
     ref.read(viewerProfileProvider(trimmedUserId).future),
     ref.read(profileReviewSummaryProvider(trimmedUserId).future),
     ref.read(profileReviewStripProvider(trimmedUserId).future),
-    ref.read(profileGigSummaryProvider(trimmedUserId).future),
     ref.read(userVideosListProvider(trimmedUserId).notifier).loadInitial(),
-    ref
-        .read(userGigPostedVideosListProvider(trimmedUserId).notifier)
-        .loadInitial(),
-    ref
-        .read(userGigDoneVideosListProvider(trimmedUserId).notifier)
-        .loadInitial(),
   ];
 
   await Future.wait(tasks.map(_ignoreRefreshError));
@@ -349,8 +329,6 @@ class _OwnProfileContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reviewSummaryAsync = ref.watch(profileReviewSummaryProvider(user.id));
     final reviewSummary = reviewSummaryAsync.asData?.value;
-    final gigSummaryAsync = ref.watch(profileGigSummaryProvider(user.id));
-    final gigSummary = gigSummaryAsync.asData?.value;
     final postsCount = ref.watch(
       userVideosListProvider(
         user.id,
@@ -371,10 +349,9 @@ class _OwnProfileContent extends ConsumerWidget {
         : (reviewSummary.averageRating == 0
               ? '0'
               : reviewSummary.averageRating.toStringAsFixed(1));
-    final gigsCountValue = gigSummary?.gigsCount.toString() ?? '0';
 
     return DefaultTabController(
-      length: 4,
+      length: 2,
       child: Column(
         children: [
           _PinnedOwnProfileIdentity(
@@ -446,13 +423,6 @@ class _OwnProfileContent extends ConsumerWidget {
                                         label: context.l10n.profileRatings,
                                         showStar: true,
                                       ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _ProfileStat(
-                                      value: gigsCountValue,
-                                      label: context.l10n.profileGigs,
-                                      showStar: false,
                                     ),
                                   ),
                                 ],
@@ -603,8 +573,6 @@ class _OwnProfileContent extends ConsumerWidget {
                       child: _ProfileScreenTabBar(
                         labels: [
                           context.l10n.profileTabVideos,
-                          context.l10n.profileTabGigsPosted,
-                          context.l10n.profileTabGigsDone,
                           context.l10n.profileTabSaved,
                         ],
                       ),
@@ -614,14 +582,6 @@ class _OwnProfileContent extends ConsumerWidget {
                 body: TabBarView(
                   children: [
                     ProfileVideosGrid(userId: user.id, username: user.username),
-                    ProfileGigsPostedGrid(
-                      creatorId: user.id,
-                      username: user.username,
-                    ),
-                    ProfileGigsDoneGrid(
-                      userId: user.id,
-                      username: user.username,
-                    ),
                     const ProfileSavedGrid(),
                   ],
                 ),
@@ -670,7 +630,7 @@ class _ViewerProfileContent extends ConsumerWidget {
     );
 
     return DefaultTabController(
-      length: 3,
+      length: 1,
       child: Column(
         children: [
           _ViewerPinnedProfileIdentity(
@@ -748,13 +708,6 @@ class _ViewerProfileContent extends ConsumerWidget {
                                         label: context.l10n.profileRatings,
                                         showStar: true,
                                       ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _ProfileStat(
-                                      value: profile.gigsCount,
-                                      label: context.l10n.profileGigs,
-                                      showStar: false,
                                     ),
                                   ),
                                 ],
@@ -934,11 +887,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                     pinned: true,
                     delegate: _PinnedTabBarDelegate(
                       child: _ProfileScreenTabBar(
-                        labels: [
-                          context.l10n.profileTabVideos,
-                          context.l10n.profileTabGigsPosted,
-                          context.l10n.profileTabGigsDone,
-                        ],
+                        labels: [context.l10n.profileTabVideos],
                       ),
                     ),
                   ),
@@ -946,14 +895,6 @@ class _ViewerProfileContent extends ConsumerWidget {
                 body: TabBarView(
                   children: [
                     ProfileVideosGrid(
-                      userId: profile.userId,
-                      username: profile.displayName,
-                    ),
-                    ProfileGigsPostedGrid(
-                      creatorId: profile.userId,
-                      username: profile.displayName,
-                    ),
-                    ProfileGigsDoneGrid(
                       userId: profile.userId,
                       username: profile.displayName,
                     ),

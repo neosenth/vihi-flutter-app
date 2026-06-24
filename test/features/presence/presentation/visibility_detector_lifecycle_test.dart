@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import 'package:vihi/features/chat/domain/inbox_workflow_summary_logic.dart';
+import 'package:vihi/features/chat/domain/inbox_filter.dart';
 import 'package:vihi/features/chat/presentation/providers/inbox_state_notifier.dart';
 import 'package:vihi/features/chat/presentation/screens/inbox_screen.dart';
 import 'package:vihi/features/search/presentation/providers/user_search_provider.dart';

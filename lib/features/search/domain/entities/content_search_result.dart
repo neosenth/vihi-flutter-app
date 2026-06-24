@@ -15,7 +15,6 @@ class ContentSearchResult {
   final String contentType;
   final String visibilityState;
   final double? distanceKm;
-  final String gigType;
 
   /// From feed-shaped search response (engagement + user state).
   final int commentCount;
@@ -38,7 +37,6 @@ class ContentSearchResult {
     this.contentType = '',
     this.visibilityState = '',
     this.distanceKm,
-    this.gigType = '',
     this.commentCount = 0,
     this.shareCount = 0,
     this.bookmarkCount = 0,
@@ -60,7 +58,6 @@ class ContentSearchResult {
     String? contentType,
     String? visibilityState,
     double? distanceKm,
-    String? gigType,
     int? commentCount,
     int? shareCount,
     int? bookmarkCount,
@@ -81,7 +78,6 @@ class ContentSearchResult {
       contentType: contentType ?? this.contentType,
       visibilityState: visibilityState ?? this.visibilityState,
       distanceKm: distanceKm ?? this.distanceKm,
-      gigType: gigType ?? this.gigType,
       commentCount: commentCount ?? this.commentCount,
       shareCount: shareCount ?? this.shareCount,
       bookmarkCount: bookmarkCount ?? this.bookmarkCount,

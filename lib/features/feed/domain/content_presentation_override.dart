@@ -1,5 +1,3 @@
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
-
 /// Local presentation-only metadata overrides for edited content while feed
 /// projections catch up.
 class ContentPresentationOverride {
@@ -19,7 +17,7 @@ class ContentPresentationOverride {
   final String? currency;
   final String? gigType;
   final String? locationName;
-  final gigv1.GigUrgency? urgency;
+  final int? urgency;
 
   ContentPresentationOverride copyWith({
     String? caption,
@@ -28,7 +26,7 @@ class ContentPresentationOverride {
     String? currency,
     String? gigType,
     String? locationName,
-    gigv1.GigUrgency? urgency,
+    int? urgency,
   }) {
     return ContentPresentationOverride(
       caption: caption ?? this.caption,

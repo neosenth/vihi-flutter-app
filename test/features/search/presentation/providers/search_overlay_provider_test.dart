@@ -268,7 +268,6 @@ class _ForYouSearchRepository extends SearchRepository {
                 userId: 'user-2',
                 contentType: 'gig_post',
                 distanceKm: 2.5,
-                gigType: 'onsite',
               ),
             ),
           ],
@@ -554,7 +553,6 @@ void main() {
       // (the search N+1 is gone; feedRepository is never even read here).
       final video = (videos.first as DiscoverResultVideo).video;
       expect(video.distanceKm, 2.5);
-      expect(video.gigType, 'onsite');
 
       // For You issues exactly one content + one users call (parallel), and the
       // content call drives analytics while the accounts fan-out skips it.

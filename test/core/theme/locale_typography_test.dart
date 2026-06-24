@@ -13,8 +13,8 @@ void main() {
     Text title = tester.widget(find.byKey(const Key('title')));
     Text body = tester.widget(find.byKey(const Key('body')));
 
-    expect(title.style?.fontFamily, AppFontFamilies.poppins);
-    expect(body.style?.fontFamily, AppFontFamilies.nunitoSans);
+    expect(title.style?.fontFamily, AppFontFamilies.cormorantGaramond);
+    expect(body.style?.fontFamily, AppFontFamilies.hankenGrotesk);
 
     await tester.tap(find.byKey(const Key('switch-locale')));
     await tester.pumpAndSettle();

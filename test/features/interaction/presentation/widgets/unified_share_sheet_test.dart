@@ -8,7 +8,7 @@ import 'package:vihi/core/config/app_config.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
 import 'package:vihi/features/chat/presentation/providers/inbox_state_notifier.dart';
-import 'package:vihi/features/chat/domain/inbox_workflow_summary_logic.dart';
+import 'package:vihi/features/chat/domain/inbox_filter.dart';
 import 'package:vihi/features/interaction/data/repositories/interaction_repository.dart';
 import 'package:vihi/features/interaction/data/repositories/share_link_repository.dart';
 import 'package:vihi/features/interaction/presentation/share/share_link_resolver.dart';

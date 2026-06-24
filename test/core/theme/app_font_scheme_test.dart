@@ -5,7 +5,7 @@ import 'package:vihi/core/constants/app_typography.dart';
 void main() {
   test('font scheme resolves correctly for every supported locale', () {
     const expectedFamilies = <String, String>{
-      'en': AppFontFamilies.poppins,
+      'en': AppFontFamilies.cormorantGaramond,
       'hi': AppFontFamilies.notoSansDevanagari,
       'mr': AppFontFamilies.notoSansDevanagari,
       'ta': AppFontFamilies.notoSansTamil,
@@ -25,7 +25,7 @@ void main() {
         reason: 'Unexpected heading font for ${entry.key}',
       );
       if (entry.key == 'en') {
-        expect(scheme.bodyFontFamily, AppFontFamilies.nunitoSans);
+        expect(scheme.bodyFontFamily, AppFontFamilies.hankenGrotesk);
       } else {
         expect(
           scheme.bodyFontFamily,
@@ -38,7 +38,7 @@ void main() {
     final regionalEnglish = AppTypography.resolveFontScheme(
       const Locale.fromSubtags(languageCode: 'en', countryCode: 'GB'),
     );
-    expect(regionalEnglish.headingFontFamily, AppFontFamilies.poppins);
-    expect(regionalEnglish.bodyFontFamily, AppFontFamilies.nunitoSans);
+    expect(regionalEnglish.headingFontFamily, AppFontFamilies.cormorantGaramond);
+    expect(regionalEnglish.bodyFontFamily, AppFontFamilies.hankenGrotesk);
   });
 }

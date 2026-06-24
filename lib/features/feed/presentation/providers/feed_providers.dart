@@ -572,7 +572,6 @@ FeedContent _preferRicherVideo(FeedContent current, FeedContent incoming) {
     if ((v.creatorAvatarUrl ?? '').isNotEmpty) score += 2;
     if (v.caption.isNotEmpty) score += 1;
     if (v.likeCount > 0 || v.commentCount > 0 || v.shareCount > 0) score += 2;
-    if (v.isGigPost) score += 2;
     if (v.hasPlayableUrl) score += 1;
     if (v.isResolved) score += 1;
     if ((v.error ?? '').isNotEmpty) score -= 2;

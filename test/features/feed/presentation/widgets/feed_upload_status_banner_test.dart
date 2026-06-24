@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/features/feed/presentation/providers/feed_providers.dart';
 import 'package:vihi/features/feed/presentation/widgets/feed_upload_status_banner.dart';
-import 'package:vihi/features/gig/presentation/providers/gig_providers.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 
 void main() {
@@ -124,7 +123,6 @@ void main() {
   testWidgets('FeedHeaderOverlay exposes coach targets for feed icons', (
     tester,
   ) async {
-    final quotesKey = GlobalKey(debugLabel: 'quotesCoach');
     final inboxKey = GlobalKey(debugLabel: 'inboxCoach');
 
     await tester.pumpWidget(
@@ -134,18 +132,14 @@ void main() {
           isUploading: false,
           isProcessing: false,
           username: null,
-          quotesCoachKey: quotesKey,
           inboxCoachKey: inboxKey,
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    final quotesRect = tester.getRect(find.byKey(quotesKey));
     final inboxRect = tester.getRect(find.byKey(inboxKey));
 
-    expect(quotesRect.width, greaterThan(0));
-    expect(quotesRect.height, greaterThan(0));
     expect(inboxRect.width, greaterThan(0));
     expect(inboxRect.height, greaterThan(0));
   });
@@ -177,7 +171,6 @@ Widget _buildTestApp({required Widget child, MediaQueryData? mediaQueryData}) {
   return ProviderScope(
     overrides: [
       inboxTotalUnreadProvider.overrideWith((ref) => 0),
-      quoteQuotaProvider.overrideWith((ref) async => null),
     ],
     child: MaterialApp(
       localizationsDelegates: const [

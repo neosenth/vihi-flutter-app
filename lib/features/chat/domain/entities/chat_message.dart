@@ -1,5 +1,3 @@
-import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
-
 enum MessageType {
   text,
   image,
@@ -24,7 +22,6 @@ class ChatMessage {
   final bool readByMe;
   final List<String> readByUserIds;
   final List<String> deliveredByUserIds;
-  final gigv1.WorkflowCard? workflowCardSnapshot;
   final String? workflowInstanceId;
   final String? workflowEventId;
   final int? workflowVersion;
@@ -42,7 +39,6 @@ class ChatMessage {
     this.readByMe = false,
     this.readByUserIds = const [],
     this.deliveredByUserIds = const [],
-    this.workflowCardSnapshot,
     this.workflowInstanceId,
     this.workflowEventId,
     this.workflowVersion,
@@ -72,7 +68,6 @@ class ChatMessage {
           (map['deliveredByUserIds'] as List<dynamic>? ?? const [])
               .map((value) => value.toString())
               .toList(growable: false),
-      workflowCardSnapshot: map['workflowCardSnapshot'] as gigv1.WorkflowCard?,
       workflowInstanceId: map['workflowInstanceId'] as String?,
       workflowEventId: map['workflowEventId'] as String?,
       workflowVersion: map['workflowVersion'] as int?,
@@ -96,8 +91,6 @@ class ChatMessage {
     bool clearReadByUserIds = false,
     List<String>? deliveredByUserIds,
     bool clearDeliveredByUserIds = false,
-    gigv1.WorkflowCard? workflowCardSnapshot,
-    bool clearWorkflowCardSnapshot = false,
     String? workflowInstanceId,
     bool clearWorkflowInstanceId = false,
     String? workflowEventId,
@@ -126,9 +119,6 @@ class ChatMessage {
       deliveredByUserIds: clearDeliveredByUserIds
           ? const []
           : List<String>.from(deliveredByUserIds ?? this.deliveredByUserIds),
-      workflowCardSnapshot: clearWorkflowCardSnapshot
-          ? null
-          : (workflowCardSnapshot ?? this.workflowCardSnapshot),
       workflowInstanceId: clearWorkflowInstanceId
           ? null
           : (workflowInstanceId ?? this.workflowInstanceId),

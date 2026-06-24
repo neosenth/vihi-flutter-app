@@ -95,8 +95,7 @@ void main() {
         const FeedContent(
           id: 'video-1',
           creatorId: 'creator-1',
-          contentType: 'gig_post',
-          gigSummary: FeedGigSummary(gigId: 'gig-1'),
+          contentType: 'video_post',
         ),
         resolveCreators: (_) async => const {
           'creator-1': CreatorSummary(id: 'creator-1', username: 'alice'),

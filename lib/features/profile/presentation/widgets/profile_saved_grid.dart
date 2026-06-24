@@ -76,7 +76,6 @@ class ProfileSavedGrid extends ConsumerWidget {
               ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
               : null,
           viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
-          showGigPill: video.isGigPost,
           onTap: () {
             if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
               unawaited(

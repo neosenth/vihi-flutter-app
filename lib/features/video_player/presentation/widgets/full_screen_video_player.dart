@@ -102,7 +102,6 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.resumeOnAppLifecycleResumed = true,
     this.isPoolOwnerVisible,
     this.startFromBeginningOnSurfaceOpen = true,
-    this.coachQuoteCtaKey,
     this.coachTranslationToggleKey,
     this.coachCcButtonKey,
   });
@@ -213,7 +212,6 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   /// current video seeks to start and plays. This keeps reopen behavior
   /// consistent across feed/profile/shared.
   final bool startFromBeginningOnSurfaceOpen;
-  final GlobalKey? coachQuoteCtaKey;
   final GlobalKey? coachTranslationToggleKey;
   final GlobalKey? coachCcButtonKey;
 
@@ -902,42 +900,6 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           ? fresh.captionTracks
           : base.captionTracks,
       isResolved: base.isResolved || fresh.isResolved,
-      gigSummary: _mergeGigReadinessMetadata(base.gigSummary, fresh.gigSummary),
-    );
-  }
-
-  FeedGigSummary? _mergeGigReadinessMetadata(
-    FeedGigSummary? base,
-    FeedGigSummary? fresh,
-  ) {
-    if (fresh == null) return base;
-    if (base == null) return fresh;
-    final hasFreshTitle =
-        fresh.title.trim().isNotEmpty ||
-        fresh.sourceTitle.trim().isNotEmpty ||
-        fresh.titleAvailability !=
-            localizationv1
-                .TranslationAvailability
-                .TRANSLATION_AVAILABILITY_UNSPECIFIED;
-    return base.copyWith(
-      title: hasFreshTitle && fresh.title.trim().isNotEmpty
-          ? fresh.title
-          : base.title,
-      sourceTitle: hasFreshTitle && fresh.sourceTitle.trim().isNotEmpty
-          ? fresh.sourceTitle
-          : base.sourceTitle,
-      isTitleTranslated: hasFreshTitle
-          ? fresh.isTitleTranslated
-          : base.isTitleTranslated,
-      titleSourceLocale: fresh.titleSourceLocale.trim().isNotEmpty
-          ? fresh.titleSourceLocale
-          : base.titleSourceLocale,
-      titleDisplayLocale: fresh.titleDisplayLocale.trim().isNotEmpty
-          ? fresh.titleDisplayLocale
-          : base.titleDisplayLocale,
-      titleAvailability: hasFreshTitle
-          ? fresh.titleAvailability
-          : base.titleAvailability,
     );
   }
 
@@ -948,17 +910,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         a.captionSourceLocale == b.captionSourceLocale &&
         a.captionDisplayLocale == b.captionDisplayLocale &&
         a.captionAvailability == b.captionAvailability &&
-        _captionTracksEquivalent(a.captionTracks, b.captionTracks) &&
-        (a.gigSummary?.title ?? '') == (b.gigSummary?.title ?? '') &&
-        (a.gigSummary?.sourceTitle ?? '') ==
-            (b.gigSummary?.sourceTitle ?? '') &&
-        (a.gigSummary?.isTitleTranslated ?? false) ==
-            (b.gigSummary?.isTitleTranslated ?? false) &&
-        (a.gigSummary?.titleSourceLocale ?? '') ==
-            (b.gigSummary?.titleSourceLocale ?? '') &&
-        (a.gigSummary?.titleDisplayLocale ?? '') ==
-            (b.gigSummary?.titleDisplayLocale ?? '') &&
-        (a.gigSummary?.titleAvailability) == (b.gigSummary?.titleAvailability);
+        _captionTracksEquivalent(a.captionTracks, b.captionTracks);
   }
 
   bool _captionTracksEquivalent(
@@ -2086,7 +2038,6 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           onSeekCommitted: (from, to) {
             unawaited(_handleSeekCommitted(from, to));
           },
-          coachQuoteCtaKey: useCoachKeys ? widget.coachQuoteCtaKey : null,
           coachTranslationToggleKey: useCoachKeys
               ? widget.coachTranslationToggleKey
               : null,
