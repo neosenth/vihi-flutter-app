@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/lume.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../data/repositories/booking_repository.dart';
@@ -46,13 +47,17 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: AppColors.lumeSurface,
-        title: const Text('Cancel booking?'),
-        content: const Text(
-          'Your escrow payment will be refunded per the cancellation policy.',
-        ),
+        title: Text(AppLocalizations.of(context)!.cancelBookingConfirmTitle),
+        content: Text(AppLocalizations.of(context)!.cancelBookingPolicyBody),
         actions: [
-          TextButton(onPressed: () => c.pop(false), child: const Text('Keep it')),
-          TextButton(onPressed: () => c.pop(true), child: const Text('Cancel booking')),
+          TextButton(
+            onPressed: () => c.pop(false),
+            child: Text(AppLocalizations.of(context)!.keepBookingAction),
+          ),
+          TextButton(
+            onPressed: () => c.pop(true),
+            child: Text(AppLocalizations.of(context)!.cancelBookingAction),
+          ),
         ],
       ),
     );
@@ -115,7 +120,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(bookingProvider(widget.bookingId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Booking')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.bookingScreenTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const LumePlaceholder(
@@ -540,8 +545,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           controller: _controller,
           maxLines: 3,
           style: const TextStyle(color: AppColors.text),
-          decoration: const InputDecoration(
-            hintText: 'Share how it went (optional)',
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context)!.reviewNoteHint,
           ),
         ),
         const SizedBox(height: 16),

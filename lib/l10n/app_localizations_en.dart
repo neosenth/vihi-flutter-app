@@ -3736,9 +3736,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bestQuoteLabel => 'Best quote';
-
-  @override
   String completedGigsCount(int count) {
     return '$count gigs completed';
   }
@@ -4154,15 +4151,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortByNewest => 'Sort by: Newest';
-
-  @override
-  String get sortByLabel => 'Sort by';
-
-  @override
-  String get quoteSortLowestPrice => 'Lowest price';
-
-  @override
-  String get quoteSortHighestPrice => 'Highest price';
 
   @override
   String get noActiveQuotesYet => 'No active quotes yet';
@@ -5159,17 +5147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String quotesCountShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count quotes',
-      one: '1 quote',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get quoteActionShortlist => 'Shortlist & chat';
 
   @override
@@ -5395,4 +5372,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get workflowProofUploadFailed =>
       'Could not upload the photos. Try again, or remove them and finish without photos.';
+
+  @override
+  String get cancelBookingConfirmTitle => 'Cancel booking?';
+
+  @override
+  String get keepBookingAction => 'Keep it';
+
+  @override
+  String get cancelBookingAction => 'Cancel booking';
+
+  @override
+  String get bookingScreenTitle => 'Booking';
+
+  @override
+  String get reviewNoteHint => 'Share how it went (optional)';
+
+  @override
+  String get jobScreenTitle => 'Job';
+
+  @override
+  String get completionCodeHint => '0000';
+
+  @override
+  String get fromPriceLabel => 'from';
+
+  @override
+  String get cancelBookingPolicyBody =>
+      'Your escrow payment will be refunded per the cancellation policy.';
 }

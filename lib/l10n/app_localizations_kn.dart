@@ -1089,7 +1089,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get send => 'ಕಳುಹಿಸಿ';
 
   @override
-  String get writeAMessageHint => 'ಸಂದೇಶ ಬರೆಯಿರಿ…';
+  String get writeAMessageHint => 'message ಬರೆಯಿರಿ…';
 
   @override
   String get linkCopied => 'ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ';
@@ -3788,9 +3788,6 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get bestQuoteLabel => 'ಅತ್ಯುತ್ತಮ ಕ್ವೋಟ್';
-
-  @override
   String completedGigsCount(int count) {
     return '$count ಗಿಗ್ ಪೂರ್ಣಗೊಂಡಿದೆ';
   }
@@ -4218,15 +4215,6 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get sortByNewest => 'ವಿಂಗಡಿಸಿ: ಹೊಸದು';
-
-  @override
-  String get sortByLabel => 'ವಿಂಗಡಿಸಿ';
-
-  @override
-  String get quoteSortLowestPrice => 'ಕಡಿಮೆ ಬೆಲೆ';
-
-  @override
-  String get quoteSortHighestPrice => 'ಹೆಚ್ಚಿನ ಬೆಲೆ';
 
   @override
   String get noActiveQuotesYet => 'ಇನ್ನೂ ಯಾವುದೇ ಸಕ್ರಿಯ ಕ್ವೋಟ್ ಇಲ್ಲ';
@@ -5042,7 +5030,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get becomeProviderSubtitle =>
-      'ಕಾರ್ಯಕ್ರಮ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಹೊಂದಿಸಿ. ಎಲ್ಲವನ್ನೂ ನೀವು ನಂತರ ಸಂಪಾದಿಸಬಹುದು.';
+      'ಕಾರ್ಯಕ್ರಮ ಬುಕಿಂಗ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಸೇವಾದಾತ profile ಅನ್ನು ಹೊಂದಿಸಿ. ಎಲ್ಲವನ್ನೂ ನೀವು ನಂತರ ಸಂಪಾದಿಸಬಹುದು.';
 
   @override
   String get becomeProviderCategoriesLabel => 'ನೀವು ಏನು ನೀಡುತ್ತೀರಿ?';
@@ -5068,7 +5056,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get becomeProviderError =>
-      'ನಿಮ್ಮ ಸೇವಾದಾತ ಪ್ರೊಫೈಲ್ ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+      'ನಿಮ್ಮ ಸೇವಾದಾತ profile ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get becomeProviderSuccess =>
@@ -5137,7 +5125,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಸಕ್ರಿಯ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಬುಕಿಂಗ್‌ಗಳು';
 
   @override
-  String get providerDashboardEditProfile => 'ನನ್ನ ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ';
+  String get providerDashboardEditProfile => 'ನನ್ನ profile ಸಂಪಾದಿಸಿ';
 
   @override
   String get providerDashboardEditProfileHint => 'ಶೀರ್ಷಿಕೆ, ಫೋಟೋ ಮತ್ತು ವಿವರಗಳು';
@@ -5198,7 +5186,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get clientAccountMyReviews => 'ನಾನು ಬಿಟ್ಟ ವಿಮರ್ಶೆಗಳು';
 
   @override
-  String get clientAccountEditProfile => 'ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ';
+  String get clientAccountEditProfile => 'profile ಸಂಪಾದಿಸಿ';
 
   @override
   String get clientAccountMyStorefront => 'ನನ್ನ ಸ್ಟೋರ್‌ಫ್ರಂಟ್';
@@ -5227,17 +5215,6 @@ class AppLocalizationsKn extends AppLocalizations {
       locale: localeName,
       other: '$count ಕ್ವೋಟ್ ಬಂದಿವೆ',
       one: '1 ಕ್ವೋಟ್ ಬಂದಿದೆ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String quotesCountShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ಕ್ವೋಟ್',
-      one: '1 ಕ್ವೋಟ್',
     );
     return '$_temp0';
   }
@@ -5471,4 +5448,32 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get workflowProofUploadFailed =>
       'ಫೋಟೋ ಅಪ್ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅವನ್ನು ತೆಗೆದು ಫೋಟೋ ಇಲ್ಲದೆ ಮುಗಿಸಿ.';
+
+  @override
+  String get cancelBookingConfirmTitle => 'ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಬೇಕೆ?';
+
+  @override
+  String get keepBookingAction => 'ಬೇಡ';
+
+  @override
+  String get cancelBookingAction => 'ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಿ';
+
+  @override
+  String get bookingScreenTitle => 'ಬುಕಿಂಗ್';
+
+  @override
+  String get reviewNoteHint => 'ಹೇಗಿತ್ತು ಎಂದು ಹಂಚಿಕೊಳ್ಳಿ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get jobScreenTitle => 'ಕೆಲಸ';
+
+  @override
+  String get completionCodeHint => '0000';
+
+  @override
+  String get fromPriceLabel => 'ಇಂದ';
+
+  @override
+  String get cancelBookingPolicyBody =>
+      'ರದ್ದತಿ ನೀತಿಯ ಪ್ರಕಾರ ನಿಮ್ಮ ಎಸ್ಕ್ರೋ ಪಾವತಿ ಮರುಪಾವತಿಸಲಾಗುತ್ತದೆ.';
 }

@@ -1095,7 +1095,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get send => 'അയയ്ക്കുക';
 
   @override
-  String get writeAMessageHint => 'ഒരു സന്ദേശം എഴുതുക…';
+  String get writeAMessageHint => 'ഒരു message എഴുതുക…';
 
   @override
   String get linkCopied => 'ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി';
@@ -3799,9 +3799,6 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get bestQuoteLabel => 'മികച്ച ക്വോട്ട്';
-
-  @override
   String completedGigsCount(int count) {
     return '$count ഗിഗ് പൂർത്തിയായി';
   }
@@ -4225,15 +4222,6 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get sortByNewest => 'ഇപ്രകാരം അടുക്കുക: ഏറ്റവും പുതിയത്';
-
-  @override
-  String get sortByLabel => 'അടുക്കുക';
-
-  @override
-  String get quoteSortLowestPrice => 'ഏറ്റവും കുറഞ്ഞ വില';
-
-  @override
-  String get quoteSortHighestPrice => 'ഏറ്റവും ഉയർന്ന വില';
 
   @override
   String get noActiveQuotesYet => 'ഇതുവരെ സജീവമായ ക്വോട്ട് ഒന്നുമില്ല';
@@ -5055,7 +5043,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get becomeProviderSubtitle =>
-      'ഇവന്റ് ബുക്കിംഗുകൾ ലഭിച്ചുതുടങ്ങാൻ നിങ്ങളുടെ പ്രൊവൈഡർ പ്രൊഫൈൽ സജ്ജമാക്കുക. എല്ലാം പിന്നീട് എഡിറ്റ് ചെയ്യാം.';
+      'ഇവന്റ് ബുക്കിംഗുകൾ ലഭിച്ചുതുടങ്ങാൻ നിങ്ങളുടെ പ്രൊവൈഡർ profile സജ്ജമാക്കുക. എല്ലാം പിന്നീട് എഡിറ്റ് ചെയ്യാം.';
 
   @override
   String get becomeProviderCategoriesLabel =>
@@ -5082,7 +5070,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get becomeProviderError =>
-      'നിങ്ങളുടെ പ്രൊവൈഡർ പ്രൊഫൈൽ സജ്ജമാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
+      'നിങ്ങളുടെ പ്രൊവൈഡർ profile സജ്ജമാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
 
   @override
   String get becomeProviderSuccess =>
@@ -5151,7 +5139,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'സജീവവും പൂർത്തിയായതുമായ ബുക്കിംഗുകൾ';
 
   @override
-  String get providerDashboardEditProfile => 'എന്റെ പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക';
+  String get providerDashboardEditProfile => 'എന്റെ profile എഡിറ്റ് ചെയ്യുക';
 
   @override
   String get providerDashboardEditProfileHint =>
@@ -5213,7 +5201,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get clientAccountMyReviews => 'ഞാൻ നൽകിയ റിവ്യൂകൾ';
 
   @override
-  String get clientAccountEditProfile => 'പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക';
+  String get clientAccountEditProfile => 'profile എഡിറ്റ് ചെയ്യുക';
 
   @override
   String get clientAccountMyStorefront => 'എന്റെ സ്റ്റോർഫ്രണ്ട്';
@@ -5242,17 +5230,6 @@ class AppLocalizationsMl extends AppLocalizations {
       locale: localeName,
       other: '$count ക്വോട്ട് ലഭിച്ചു',
       one: '1 ക്വോട്ട് ലഭിച്ചു',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String quotesCountShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ക്വോട്ട്',
-      one: '1 ക്വോട്ട്',
     );
     return '$_temp0';
   }
@@ -5484,4 +5461,32 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get workflowProofUploadFailed =>
       'ഫോട്ടോകൾ അപ്‌ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ അവ നീക്കി ഫോട്ടോ ഇല്ലാതെ പൂർത്തിയാക്കുക.';
+
+  @override
+  String get cancelBookingConfirmTitle => 'ബുക്കിംഗ് റദ്ദാക്കണോ?';
+
+  @override
+  String get keepBookingAction => 'വേണ്ട';
+
+  @override
+  String get cancelBookingAction => 'ബുക്കിംഗ് റദ്ദാക്കുക';
+
+  @override
+  String get bookingScreenTitle => 'ബുക്കിംഗ്';
+
+  @override
+  String get reviewNoteHint => 'എങ്ങനെയുണ്ടായിരുന്നു എന്ന് പങ്കിടുക (ഓപ്ഷണൽ)';
+
+  @override
+  String get jobScreenTitle => 'ജോലി';
+
+  @override
+  String get completionCodeHint => '0000';
+
+  @override
+  String get fromPriceLabel => 'മുതൽ';
+
+  @override
+  String get cancelBookingPolicyBody =>
+      'റദ്ദാക്കൽ നയം അനുസരിച്ച് നിങ്ങളുടെ എസ്ക്രോ പേയ്മെന്റ് തിരികെ നൽകും.';
 }

@@ -1731,8 +1731,6 @@
       }
     }
   },
-  "bestQuoteLabel": "Best quote",
-  "@bestQuoteLabel": {},
   "completedGigsCount": "{count} gigs completed",
   "@completedGigsCount": {
     "placeholders": {
@@ -1953,12 +1951,6 @@
   "quotesFromProfessionalsMessage": "Quotes from professionals will show up here when they come in.",
   "unableToLoadGig": "Unable to load gig",
   "sortByNewest": "Sort by: Newest",
-  "sortByLabel": "Sort by",
-  "@sortByLabel": {},
-  "quoteSortLowestPrice": "Lowest price",
-  "@quoteSortLowestPrice": {},
-  "quoteSortHighestPrice": "Highest price",
-  "@quoteSortHighestPrice": {},
   "noActiveQuotesYet": "No active quotes yet",
   "couldNotOpenEditor": "Could not open editor. Please choose a video again.",
   "couldNotOpenPostDetails": "Could not open post details. Please try again.",
@@ -2543,14 +2535,6 @@
       }
     }
   },
-  "quotesCountShort": "{count, plural, =1{1 quote} other{{count} quotes}}",
-  "@quotesCountShort": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "Shortlist & chat",
   "declineQuoteConfirmTitle": "Decline this quote?",
   "declineQuoteConfirmBody": "This closes this quote.",
@@ -2758,5 +2742,14 @@
     }
   },
   "workflowProofAddPhotos": "Add photos",
-  "workflowProofUploadFailed": "Could not upload the photos. Try again, or remove them and finish without photos."
+  "workflowProofUploadFailed": "Could not upload the photos. Try again, or remove them and finish without photos.",
+  "cancelBookingConfirmTitle": "Cancel booking?",
+  "keepBookingAction": "Keep it",
+  "cancelBookingAction": "Cancel booking",
+  "bookingScreenTitle": "Booking",
+  "reviewNoteHint": "Share how it went (optional)",
+  "jobScreenTitle": "Job",
+  "completionCodeHint": "0000",
+  "fromPriceLabel": "from",
+  "cancelBookingPolicyBody": "Your escrow payment will be refunded per the cancellation policy."
 }

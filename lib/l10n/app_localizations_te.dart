@@ -1086,7 +1086,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get send => 'పంపండి';
 
   @override
-  String get writeAMessageHint => 'సందేశం రాయండి…';
+  String get writeAMessageHint => 'message రాయండి…';
 
   @override
   String get linkCopied => 'లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది';
@@ -3770,9 +3770,6 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get bestQuoteLabel => 'ఉత్తమ క్వోట్';
-
-  @override
   String completedGigsCount(int count) {
     return '$count గిగ్ పూర్తయింది';
   }
@@ -4196,15 +4193,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get sortByNewest => 'దీని ద్వారా క్రమబద్ధీకరించు: సరికొత్త';
-
-  @override
-  String get sortByLabel => 'క్రమబద్ధీకరించు';
-
-  @override
-  String get quoteSortLowestPrice => 'అత్యల్ప ధర';
-
-  @override
-  String get quoteSortHighestPrice => 'అత్యధిక ధర';
 
   @override
   String get noActiveQuotesYet => 'ఇంకా సక్రియ క్వోట్ లేదు';
@@ -5022,7 +5010,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get becomeProviderSubtitle =>
-      'ఈవెంట్ బుకింగ్‌లు అందుకోవడం ప్రారంభించడానికి మీ ప్రొవైడర్ ప్రొఫైల్‌ను సెటప్ చేయండి. ప్రతిదాన్ని మీరు తర్వాత మార్చుకోవచ్చు.';
+      'ఈవెంట్ బుకింగ్‌లు అందుకోవడం ప్రారంభించడానికి మీ ప్రొవైడర్ profile‌ను సెటప్ చేయండి. ప్రతిదాన్ని మీరు తర్వాత మార్చుకోవచ్చు.';
 
   @override
   String get becomeProviderCategoriesLabel => 'మీరు ఏం అందిస్తారు?';
@@ -5048,7 +5036,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get becomeProviderError =>
-      'మీ ప్రొవైడర్ ప్రొఫైల్‌ను సెటప్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
+      'మీ ప్రొవైడర్ profile‌ను సెటప్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
   String get becomeProviderSuccess =>
@@ -5116,7 +5104,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get providerDashboardMyJobsHint => 'యాక్టివ్ మరియు పూర్తైన బుకింగ్‌లు';
 
   @override
-  String get providerDashboardEditProfile => 'నా ప్రొఫైల్‌ను సవరించండి';
+  String get providerDashboardEditProfile => 'నా profile‌ను సవరించండి';
 
   @override
   String get providerDashboardEditProfileHint =>
@@ -5178,7 +5166,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get clientAccountMyReviews => 'నేను ఇచ్చిన సమీక్షలు';
 
   @override
-  String get clientAccountEditProfile => 'ప్రొఫైల్‌ను సవరించండి';
+  String get clientAccountEditProfile => 'profile‌ను సవరించండి';
 
   @override
   String get clientAccountMyStorefront => 'నా స్టోర్‌ఫ్రంట్';
@@ -5207,17 +5195,6 @@ class AppLocalizationsTe extends AppLocalizations {
       locale: localeName,
       other: '$count క్వోట్‌లు వచ్చాయి',
       one: '1 క్వోట్ వచ్చింది',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String quotesCountShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count క్వోట్‌లు',
-      one: '1 క్వోట్',
     );
     return '$_temp0';
   }
@@ -5447,4 +5424,32 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get workflowProofUploadFailed =>
       'ఫోటోలు అప్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి, లేదా వాటిని తీసేసి ఫోటోలు లేకుండా పూర్తి చేయండి.';
+
+  @override
+  String get cancelBookingConfirmTitle => 'బుకింగ్ రద్దు చేయాలా?';
+
+  @override
+  String get keepBookingAction => 'ఉంచండి';
+
+  @override
+  String get cancelBookingAction => 'బుకింగ్ రద్దు చేయండి';
+
+  @override
+  String get bookingScreenTitle => 'బుకింగ్';
+
+  @override
+  String get reviewNoteHint => 'ఎలా జరిగిందో పంచుకోండి (ఐచ్ఛికం)';
+
+  @override
+  String get jobScreenTitle => 'పని';
+
+  @override
+  String get completionCodeHint => '0000';
+
+  @override
+  String get fromPriceLabel => 'నుండి';
+
+  @override
+  String get cancelBookingPolicyBody =>
+      'రద్దు విధానం ప్రకారం మీ ఎస్క్రో చెల్లింపు తిరిగి చెల్లించబడుతుంది.';
 }

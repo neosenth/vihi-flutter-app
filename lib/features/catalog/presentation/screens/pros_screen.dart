@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/lume.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
@@ -258,7 +259,11 @@ class _ProCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text('from  ', style: _muted(scheme)),
+                      Text(
+                        AppLocalizations.of(context)!.fromPriceLabel,
+                        style: _muted(scheme),
+                      ),
+                      const SizedBox(width: 6),
                       Text(
                         price,
                         style: TextStyle(

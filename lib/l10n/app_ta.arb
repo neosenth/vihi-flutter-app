@@ -336,7 +336,7 @@
   "copyLink": "இணைப்பை நகலெடு",
   "share": "பகிர்",
   "send": "அனுப்பு",
-  "writeAMessageHint": "ஒரு செய்தியை எழுதுங்கள்…",
+  "writeAMessageHint": "ஒரு message எழுதுங்கள்…",
   "linkCopied": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது",
   "gigRibbonView": "காண்க",
   "gigDetailsUrgent": "அவசரம்",
@@ -1148,9 +1148,6 @@
   "reviewDeletedMessage": "ரிவ்யூ நீக்கப்பட்டது",
   "reviewsLoadError": "ரிவ்யூ ஐ ஏற்ற முடியவில்லை.",
   "reviewsSortNewest": "புதியது",
-  "sortByLabel": "வரிசைப்படுத்து",
-  "quoteSortLowestPrice": "குறைந்த விலை",
-  "quoteSortHighestPrice": "அதிக விலை",
   "reviewsSortOldest": "பழமையானது",
   "reviewAttachmentLimitReached": "இணைப்பு வரம்பை அடைந்துவிட்டது",
   "reviewUnsupportedAttachmentSingle": "ஒரு இணைப்பைப் பயன்படுத்த முடியவில்லை. தயவுசெய்து JPG, PNG, WEBP, HEIC, MP4, MOV, அல்லது WEBM கோப்பைத் தேர்ந்தெடுக்கவும்.",
@@ -1596,8 +1593,6 @@
   },
   "approximateLocationWarning": "உங்கள் ஃபோன் தற்போது தோராயமான இருப்பிடத்தைப் பகிர்கிறது, எனவே இந்தப் பகுதி வழக்கத்தை விட அகலமாக இருக்கலாம்.",
   "bestQuoteAmount": "சிறந்த குவோட்: {amount}",
-  "bestQuoteLabel": "சிறந்த குவோட்",
-  "quotesCountShort": "{count, plural, =1{1 குவோட்} other{{count} குவோட்}}",
   "@bestQuoteAmount": {
     "placeholders": {
       "amount": {
@@ -2750,5 +2745,14 @@
   "workflowPayOnline": "UPI / ஆன்லைன் மூலம் செலுத்து",
   "workflowPayOnlineHint": "UPI, கார்டு அல்லது வாலெட் மூலம் செலுத்தப்பட்டது",
   "workflowPayCash": "ரொக்கமாக செலுத்து",
-  "workflowPayCashHint": "நேரில் ரொக்கமாக செலுத்தப்பட்டது"
+  "workflowPayCashHint": "நேரில் ரொக்கமாக செலுத்தப்பட்டது",
+  "cancelBookingConfirmTitle": "முன்பதிவை ரத்து செய்யவா?",
+  "keepBookingAction": "வேண்டாம்",
+  "cancelBookingAction": "முன்பதிவை ரத்து செய்",
+  "bookingScreenTitle": "முன்பதிவு",
+  "reviewNoteHint": "எப்படி இருந்தது என்று பகிருங்கள் (விருப்பம்)",
+  "jobScreenTitle": "வேலை",
+  "completionCodeHint": "0000",
+  "fromPriceLabel": "முதல்",
+  "cancelBookingPolicyBody": "ரத்துக் கொள்கையின்படி உங்கள் எஸ்க்ரோ கட்டணம் திருப்பித் தரப்படும்."
 }

@@ -6744,12 +6744,6 @@ abstract class AppLocalizations {
   /// **'Best quote: {amount}'**
   String bestQuoteAmount(String amount);
 
-  /// No description provided for @bestQuoteLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Best quote'**
-  String get bestQuoteLabel;
-
   /// No description provided for @completedGigsCount.
   ///
   /// In en, this message translates to:
@@ -7511,24 +7505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort by: Newest'**
   String get sortByNewest;
-
-  /// No description provided for @sortByLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort by'**
-  String get sortByLabel;
-
-  /// No description provided for @quoteSortLowestPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Lowest price'**
-  String get quoteSortLowestPrice;
-
-  /// No description provided for @quoteSortHighestPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Highest price'**
-  String get quoteSortHighestPrice;
 
   /// No description provided for @noActiveQuotesYet.
   ///
@@ -9216,12 +9192,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 quote received} other{{count} quotes received}}'**
   String quotesReceivedCount(int count);
 
-  /// No description provided for @quotesCountShort.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
-  String quotesCountShort(int count);
-
   /// No description provided for @quoteActionShortlist.
   ///
   /// In en, this message translates to:
@@ -9569,6 +9539,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not upload the photos. Try again, or remove them and finish without photos.'**
   String get workflowProofUploadFailed;
+
+  /// No description provided for @cancelBookingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking?'**
+  String get cancelBookingConfirmTitle;
+
+  /// No description provided for @keepBookingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepBookingAction;
+
+  /// No description provided for @cancelBookingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking'**
+  String get cancelBookingAction;
+
+  /// No description provided for @bookingScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking'**
+  String get bookingScreenTitle;
+
+  /// No description provided for @reviewNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share how it went (optional)'**
+  String get reviewNoteHint;
+
+  /// No description provided for @jobScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobScreenTitle;
+
+  /// No description provided for @completionCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0000'**
+  String get completionCodeHint;
+
+  /// No description provided for @fromPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'from'**
+  String get fromPriceLabel;
+
+  /// No description provided for @cancelBookingPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your escrow payment will be refunded per the cancellation policy.'**
+  String get cancelBookingPolicyBody;
 }
 
 class _AppLocalizationsDelegate

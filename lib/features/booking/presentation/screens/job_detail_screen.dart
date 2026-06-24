@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/lume.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../booking_status.dart';
@@ -79,7 +80,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(bookingProvider(widget.bookingId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Job')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.jobScreenTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const LumePlaceholder(
@@ -429,7 +430,10 @@ class _CompletionCodeSheetState extends State<_CompletionCodeSheet> {
             letterSpacing: 8,
             color: AppColors.text,
           ),
-          decoration: const InputDecoration(hintText: '0000', counterText: ''),
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context)!.completionCodeHint,
+            counterText: '',
+          ),
         ),
         const SizedBox(height: 16),
         LumeButton(

@@ -733,14 +733,20 @@ class _DiscoverTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        border: Border(
-          bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
+    // Always fill the declared extent so the painted height matches
+    // layoutExtent — a shorter child (e.g. the skeleton tabs) would otherwise
+    // produce paintExtent < layoutExtent and trip a SliverGeometry assertion.
+    return SizedBox(
+      height: maxExtent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          border: Border(
+            bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
+          ),
         ),
+        child: child,
       ),
-      child: child,
     );
   }
 

@@ -370,7 +370,7 @@ void main() {
     expect(find.text('Rakesh Rao'), findsOneWidget);
   });
 
-  testWidgets('send button stays disabled until a recipient is selected', (
+  testWidgets('send button appears only after a recipient is selected', (
     tester,
   ) async {
     final chatRepository = _FakeChatRepository();
@@ -390,10 +390,9 @@ void main() {
     await tester.tap(find.text('Open share'));
     await tester.pumpAndSettle();
 
-    final sendButtonBefore = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Send'),
-    );
-    expect(sendButtonBefore.onPressed, isNull);
+    // No recipient selected yet: the Send action bar is not shown at all,
+    // so there is nothing to send.
+    expect(find.widgetWithText(FilledButton, 'Send'), findsNothing);
 
     await tester.tap(find.text('Rahul Singh'));
     await tester.pump();

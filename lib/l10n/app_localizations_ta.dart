@@ -1093,7 +1093,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get send => 'அனுப்பு';
 
   @override
-  String get writeAMessageHint => 'ஒரு செய்தியை எழுதுங்கள்…';
+  String get writeAMessageHint => 'ஒரு message எழுதுங்கள்…';
 
   @override
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
@@ -3797,9 +3797,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get bestQuoteLabel => 'சிறந்த குவோட்';
-
-  @override
   String completedGigsCount(int count) {
     return '$count கிக் முடிந்தது';
   }
@@ -4226,15 +4223,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get sortByNewest => 'வரிசைப்படுத்து: புதியது';
-
-  @override
-  String get sortByLabel => 'வரிசைப்படுத்து';
-
-  @override
-  String get quoteSortLowestPrice => 'குறைந்த விலை';
-
-  @override
-  String get quoteSortHighestPrice => 'அதிக விலை';
 
   @override
   String get noActiveQuotesYet => 'இதுவரை செயலில் குவோட் இல்லை';
@@ -5252,17 +5240,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String quotesCountShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count குவோட்',
-      one: '1 குவோட்',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get quoteActionShortlist => 'ஷார்ட்லிஸ்ட் செய்து சாட் செய்யுங்கள்';
 
   @override
@@ -5494,4 +5471,32 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get workflowProofUploadFailed =>
       'புகைப்படங்களை பதிவேற்ற முடியவில்லை. மீண்டும் முயலுங்கள், அல்லது அவற்றை நீக்கி புகைப்படங்கள் இன்றி முடியுங்கள்.';
+
+  @override
+  String get cancelBookingConfirmTitle => 'முன்பதிவை ரத்து செய்யவா?';
+
+  @override
+  String get keepBookingAction => 'வேண்டாம்';
+
+  @override
+  String get cancelBookingAction => 'முன்பதிவை ரத்து செய்';
+
+  @override
+  String get bookingScreenTitle => 'முன்பதிவு';
+
+  @override
+  String get reviewNoteHint => 'எப்படி இருந்தது என்று பகிருங்கள் (விருப்பம்)';
+
+  @override
+  String get jobScreenTitle => 'வேலை';
+
+  @override
+  String get completionCodeHint => '0000';
+
+  @override
+  String get fromPriceLabel => 'முதல்';
+
+  @override
+  String get cancelBookingPolicyBody =>
+      'ரத்துக் கொள்கையின்படி உங்கள் எஸ்க்ரோ கட்டணம் திருப்பித் தரப்படும்.';
 }
