@@ -569,7 +569,7 @@ class _ComboBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
     return SizedBox(
-      height: 116,
+      height: 132,
       child: VihiImageFill(
         gradient: categoryGradient('spa'),
         radius: 22,
@@ -579,6 +579,7 @@ class _ComboBanner extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 'MONSOON COMBO',
