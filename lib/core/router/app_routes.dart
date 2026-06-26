@@ -46,6 +46,10 @@ class AppRoutes {
   static const String proStorefrontPath = '/pro/:providerId';
   static String proStorefrontWith(String providerId) => '/pro/$providerId';
 
+  // Multi-provider cart: add services from storefronts → cart → checkout.
+  static const String cart = '/cart';
+  static const String cartConfirm = '/cart-confirm'; // extra: List<CartConfirmEntry>
+
   // Booking flow (escrow): Book → flow → summary → confirmation; + detail.
   static const String bookingFlowPath = '/book/:providerId'; // extra: packageId
   static String bookingFlowWith(String providerId) => '/book/$providerId';

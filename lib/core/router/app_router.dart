@@ -71,6 +71,8 @@ import '../../features/booking/presentation/screens/summary_screen.dart';
 import '../../features/booking/presentation/screens/confirmation_screen.dart';
 import '../../features/booking/presentation/screens/booking_detail_screen.dart';
 import '../../features/booking/presentation/screens/job_detail_screen.dart';
+import '../../features/cart/presentation/screens/cart_screen.dart';
+import '../../features/cart/presentation/screens/cart_confirmation_screen.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 import '../../features/browse/presentation/screens/category_browse_screen.dart';
 import '../../features/client_account/presentation/screens/client_account_screen.dart';
@@ -821,6 +823,30 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             providerId: state.pathParameters['providerId'] ?? '',
           ),
         ),
+      ),
+      // Multi-provider cart → checkout → confirmation.
+      GoRoute(
+        path: AppRoutes.cart,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const CartScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.cartConfirm,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final summary = state.extra;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: CartConfirmationScreen(
+              summary: summary is List<CartConfirmEntry> ? summary : const [],
+            ),
+          );
+        },
       ),
       // Booking flow (escrow): flow → summary → confirmation; + detail.
       GoRoute(

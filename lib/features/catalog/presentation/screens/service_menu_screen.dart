@@ -15,8 +15,10 @@ import '../providers/catalog_providers.dart';
 
 /// The curated "menu" for a subcategory: the admin-defined standardized
 /// package-types + combos. Sits between the subcategory grid and the providers
-/// list. Degrades to a direct "browse providers" CTA when nothing is curated.
-class ServiceMenuScreen extends ConsumerWidget {
+/// list. When nothing is curated for the subcategory it forwards straight to
+/// the providers who offer it (provider packages belong to the subcategory
+/// directly), so browsing a subcategory always lands on its pros.
+class ServiceMenuScreen extends ConsumerStatefulWidget {
   const ServiceMenuScreen({
     super.key,
     required this.subcategoryId,
@@ -26,37 +28,82 @@ class ServiceMenuScreen extends ConsumerWidget {
   final String subcategoryId;
   final String subcategoryName;
 
-  void _browsePros(BuildContext context) {
-    context.push(AppRoutes.serviceProsWith(subcategoryId));
+  @override
+  ConsumerState<ServiceMenuScreen> createState() => _ServiceMenuScreenState();
+}
+
+class _ServiceMenuScreenState extends ConsumerState<ServiceMenuScreen> {
+  // Guards the one-shot auto-forward to the providers list so we don't push it
+  // repeatedly across rebuilds.
+  bool _forwarded = false;
+
+  void _browsePros() {
+    context.push(AppRoutes.serviceProsWith(widget.subcategoryId));
+  }
+
+  /// Replace this menu route with the providers list — used when there are no
+  /// curated catalog items, so the user never sees a dead-end and back returns
+  /// to the subcategory grid.
+  void _forwardToPros() {
+    if (_forwarded) return;
+    _forwarded = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.pushReplacement(AppRoutes.serviceProsWith(widget.subcategoryId));
+    });
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final async = ref.watch(catalogItemsForServiceProvider(subcategoryId));
+    final async = ref.watch(catalogItemsForServiceProvider(widget.subcategoryId));
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          subcategoryName.isEmpty ? l10n.catalogMenuHeading : subcategoryName,
+          widget.subcategoryName.isEmpty
+              ? l10n.catalogMenuHeading
+              : widget.subcategoryName,
         ),
       ),
       body: SafeArea(
         top: false,
         child: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
+          // On error keep the manual fallback (the providers list may still
+          // load on its own screen); don't trap the user.
           error: (_, _) => _BrowseFallback(
             message: l10n.catalogItemsError,
-            onBrowse: () => _browsePros(context),
+            onBrowse: _browsePros,
             l10n: l10n,
           ),
           data: (items) {
             final active = items.where((it) => it.active).toList()
               ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
             if (active.isEmpty) {
-              return _BrowseFallback(
-                message: l10n.catalogNoItems,
-                onBrowse: () => _browsePros(context),
-                l10n: l10n,
+              // No curated standardized packages. Provider packages bind to the
+              // subcategory directly, so forward to the providers offering it —
+              // unless none exist, in which case keep the browse-button
+              // fallback (edge case: subcategory with no offered packages).
+              final prosAsync =
+                  ref.watch(prosForServiceProvider(widget.subcategoryId));
+              return prosAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => _BrowseFallback(
+                  message: l10n.catalogItemsError,
+                  onBrowse: _browsePros,
+                  l10n: l10n,
+                ),
+                data: (offers) {
+                  if (offers.isEmpty) {
+                    return _BrowseFallback(
+                      message: l10n.catalogNoItems,
+                      onBrowse: _browsePros,
+                      l10n: l10n,
+                    );
+                  }
+                  _forwardToPros();
+                  return const Center(child: CircularProgressIndicator());
+                },
               );
             }
             return Column(
@@ -72,7 +119,7 @@ class ServiceMenuScreen extends ConsumerWidget {
                           item: active[i],
                           index: i,
                           l10n: l10n,
-                          onTap: () => _browsePros(context),
+                          onTap: _browsePros,
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -84,7 +131,7 @@ class ServiceMenuScreen extends ConsumerWidget {
                   child: VihiButton(
                     text: l10n.catalogBrowseProviders,
                     variant: VihiButtonVariant.outlined,
-                    onPressed: () => _browsePros(context),
+                    onPressed: _browsePros,
                   ),
                 ),
               ],

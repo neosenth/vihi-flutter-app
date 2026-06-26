@@ -61,7 +61,20 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         elevation: 0,
         shadowColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        titleSpacing: AppSpacing.pagePaddingHorizontal,
+        leading: context.canPop()
+            ? Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(
+                    Iconsax.arrow_left_2_copy,
+                    color: AppColors.iconPrimary,
+                  ),
+                  onPressed: () => context.pop(),
+                ),
+              )
+            : null,
+        titleSpacing: context.canPop() ? 0 : AppSpacing.pagePaddingHorizontal,
         toolbarHeight: 76,
         title: Padding(
           padding: const EdgeInsets.only(top: 14, bottom: 2),
