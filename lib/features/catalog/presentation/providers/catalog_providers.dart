@@ -30,6 +30,19 @@ final servicesInCategoryProvider = FutureProvider.autoDispose
       return r.data ?? bookingv1.ListServicesInCategoryResponse();
     });
 
+/// Admin-curated standardized package-types + combos under a subcategory.
+/// Empty when none curated; the browse flow degrades to the providers list.
+final catalogItemsForServiceProvider = FutureProvider.autoDispose
+    .family<List<bookingv1.CatalogItem>, String>((ref, subcategoryId) async {
+      final r = await ref
+          .read(catalogRepositoryProvider)
+          .listCatalogItems(subcategoryId);
+      if (!r.isSuccess) {
+        throw Exception(r.error ?? 'Failed to load catalog items');
+      }
+      return r.data ?? const [];
+    });
+
 /// Pros offering a given service, with their own price (pro-set pricing).
 final prosForServiceProvider = FutureProvider.autoDispose
     .family<List<bookingv1.ProServiceOffer>, String>((
@@ -87,6 +100,30 @@ class HomeTake {
 final homeTakesProvider = FutureProvider.autoDispose<List<HomeTake>>(
   (ref) async => const [],
 );
+
+/// Backend-controlled home banners + dynamic home config (search hints +
+/// fallback city). One fetch hydrates the whole dynamic home surface. Errors
+/// surface to the UI, which degrades to the static gradient/copy fallback.
+final homeBannersProvider =
+    FutureProvider.autoDispose<bookingv1.ListHomeBannersResponse>((ref) async {
+      final r = await ref.read(catalogRepositoryProvider).listHomeBanners();
+      if (!r.isSuccess) {
+        throw Exception(r.error ?? 'Failed to load home banners');
+      }
+      return r.data ?? bookingv1.ListHomeBannersResponse();
+    });
+
+/// The first active banner for a slot (e.g. 'HERO', 'PROMO'), or null if none.
+/// Banners arrive ordered by (placement, sort_order), so the first match wins.
+bookingv1.HomeBanner? bannerForPlacement(
+  bookingv1.ListHomeBannersResponse res,
+  String placement,
+) {
+  for (final b in res.banners) {
+    if (b.placement.toUpperCase() == placement.toUpperCase()) return b;
+  }
+  return null;
+}
 
 /// Best display name for a public user (first+last, else username).
 String publicUserName(userv1.PublicUser u) {

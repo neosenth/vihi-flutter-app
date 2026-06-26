@@ -62,6 +62,7 @@ import '../../features/shell/presentation/screens/vihi_home_screen.dart';
 import '../../features/shell/presentation/screens/bookings_screen.dart';
 import '../../features/shell/presentation/screens/pro_shell.dart';
 import '../../features/catalog/presentation/screens/category_screen.dart';
+import '../../features/catalog/presentation/screens/service_menu_screen.dart';
 import '../../features/catalog/presentation/screens/pros_screen.dart';
 import '../../features/catalog/presentation/screens/pro_screen.dart';
 import '../../features/booking/domain/booking_draft.dart';
@@ -784,6 +785,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: CategoryScreen(
             categoryId: state.pathParameters['categoryId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.serviceMenuPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: ServiceMenuScreen(
+            subcategoryId: state.pathParameters['subcategoryId'] ?? '',
+            subcategoryName: state.extra is String ? state.extra as String : '',
           ),
         ),
       ),

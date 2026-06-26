@@ -33,9 +33,13 @@ class AppRoutes {
   static const String discoverSection = '/discover/section';
   static const String notifications = '/notifications';
 
-  // Catalog (ViHi browse): category → service → pros → storefront.
+  // Catalog (ViHi browse): category → service menu → pros → storefront.
   static const String categoryPath = '/category/:categoryId';
   static String categoryWith(String categoryId) => '/category/$categoryId';
+  // The curated standardized package-types + combos for a subcategory.
+  static const String serviceMenuPath = '/service/:subcategoryId/menu';
+  static String serviceMenuWith(String subcategoryId) =>
+      '/service/$subcategoryId/menu';
   static const String serviceProsPath = '/service/:subcategoryId';
   static String serviceProsWith(String subcategoryId) =>
       '/service/$subcategoryId';

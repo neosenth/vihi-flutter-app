@@ -8484,6 +8484,12 @@ abstract class AppLocalizations {
   /// **'Setting up'**
   String get providerStatusOnboarding;
 
+  /// No description provided for @providerStatusPendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get providerStatusPendingReview;
+
   /// No description provided for @providerDashboardTitle.
   ///
   /// In en, this message translates to:
@@ -9077,6 +9083,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your escrow payment will be refunded per the cancellation policy.'**
   String get cancelBookingPolicyBody;
+
+  /// No description provided for @catalogMenuHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a package'**
+  String get catalogMenuHeading;
+
+  /// No description provided for @catalogBrowseProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse all providers'**
+  String get catalogBrowseProviders;
+
+  /// No description provided for @catalogComboBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo'**
+  String get catalogComboBadge;
+
+  /// No description provided for @catalogNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No standard packages here yet — browse providers directly.'**
+  String get catalogNoItems;
+
+  /// No description provided for @catalogItemsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load packages. Browse providers directly.'**
+  String get catalogItemsError;
 }
 
 class _AppLocalizationsDelegate

@@ -4758,6 +4758,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get providerStatusOnboarding => 'सेट करत आहे';
 
   @override
+  String get providerStatusPendingReview => 'Under review';
+
+  @override
   String get providerDashboardTitle => 'डॅशबोर्ड';
 
   @override
@@ -5130,4 +5133,21 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get cancelBookingPolicyBody =>
       'रद्दीकरण धोरणानुसार तुमचे एस्क्रो पेमेंट परत केले जाईल.';
+
+  @override
+  String get catalogMenuHeading => 'Choose a package';
+
+  @override
+  String get catalogBrowseProviders => 'Browse all providers';
+
+  @override
+  String get catalogComboBadge => 'Combo';
+
+  @override
+  String get catalogNoItems =>
+      'No standard packages here yet — browse providers directly.';
+
+  @override
+  String get catalogItemsError =>
+      'Couldn\'t load packages. Browse providers directly.';
 }

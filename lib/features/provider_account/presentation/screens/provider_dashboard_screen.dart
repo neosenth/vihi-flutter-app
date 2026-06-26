@@ -139,8 +139,22 @@ class _GreetingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headline = profile?.headline.trim() ?? '';
-    final isLive =
-        profile?.status == userv1.ProviderStatus.PROVIDER_STATUS_LIVE;
+    final status = profile?.status;
+    final isLive = status == userv1.ProviderStatus.PROVIDER_STATUS_LIVE;
+    final isPendingReview =
+        status == userv1.ProviderStatus.PROVIDER_STATUS_PENDING_REVIEW;
+    // Status pill: live (green), under review (amber), still setting up (amber).
+    final IconData statusIcon = isLive
+        ? Icons.circle
+        : isPendingReview
+            ? Icons.verified_outlined
+            : Icons.hourglass_top_rounded;
+    final Color statusColor = isLive ? AppColors.success : AppColors.warning;
+    final String statusLabel = isLive
+        ? l10n.providerStatusLive
+        : isPendingReview
+            ? l10n.providerStatusPendingReview
+            : l10n.providerStatusOnboarding;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -189,17 +203,13 @@ class _GreetingCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  isLive
-                      ? Icons.circle
-                      : Icons.hourglass_top_rounded,
+                  statusIcon,
                   size: 10,
-                  color: isLive ? AppColors.success : AppColors.warning,
+                  color: statusColor,
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isLive
-                      ? l10n.providerStatusLive
-                      : l10n.providerStatusOnboarding,
+                  statusLabel,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,

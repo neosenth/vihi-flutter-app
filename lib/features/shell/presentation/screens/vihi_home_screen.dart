@@ -11,6 +11,37 @@ import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/catalog_visuals.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
+import '../providers/home_providers.dart';
+
+/// Routes a backend banner CTA deeplink to an app route. Unknown deeplinks are
+/// no-ops (never a dead-end navigation). Supported: `takes`, `discover`/`search`,
+/// and `category:<id>`.
+void _routeBannerDeeplink(BuildContext context, String deeplink) {
+  final d = deeplink.trim();
+  switch (d.toLowerCase()) {
+    case 'takes':
+      context.go(AppRoutes.takes);
+      return;
+    case 'discover':
+    case 'search':
+      context.push(AppRoutes.discover);
+      return;
+    case '':
+      return;
+  }
+  final lower = d.toLowerCase();
+  if (lower.startsWith('category:')) {
+    final id = d.substring('category:'.length).trim();
+    if (id.isNotEmpty) context.push(AppRoutes.categoryWith(id));
+    return;
+  }
+  // A combo / catalog deep-link lands on the subcategory's curated menu, where
+  // the combo catalog item is surfaced (e.g. "service:<subId>" / "catalog:<subId>").
+  if (lower.startsWith('service:') || lower.startsWith('catalog:')) {
+    final id = d.substring(d.indexOf(':') + 1).trim();
+    if (id.isNotEmpty) context.push(AppRoutes.serviceMenuWith(id));
+  }
+}
 
 /// Client Home tab — ViHi editorial browse: location header + bell + search,
 /// a featured Takes hero, category tiles (live catalog), top pros, a Takes
@@ -24,6 +55,17 @@ class VihiHomeScreen extends ConsumerWidget {
     final categories = ref.watch(serviceCategoriesProvider);
     final topPros = ref.watch(topProsProvider);
     final takes = ref.watch(homeTakesProvider);
+    final homeContent = ref.watch(homeBannersProvider).asData?.value;
+    final city = ref.watch(headerCityProvider).asData?.value ?? 'Bengaluru';
+
+    final heroBanner =
+        homeContent == null ? null : bannerForPlacement(homeContent, 'HERO');
+    final promoBanner =
+        homeContent == null ? null : bannerForPlacement(homeContent, 'PROMO');
+    final searchHints = homeContent?.config.searchHints ?? const <String>[];
+    final searchHint = searchHints.isNotEmpty
+        ? "Search '${searchHints.first}', a pro…"
+        : "Search 'hair botox', 'bridal', a pro…";
 
     return Scaffold(
       body: SafeArea(
@@ -33,17 +75,30 @@ class VihiHomeScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: _Header(unread: unread),
+              child: _Header(unread: unread, city: city),
             ),
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _SearchField(onTap: () => context.push(AppRoutes.discover)),
+              child: _SearchField(
+                hint: searchHint,
+                onTap: () => context.push(AppRoutes.discover),
+              ),
             ),
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _FeaturedHero(onTap: () => context.go(AppRoutes.takes)),
+              child: _FeaturedHero(
+                banner: heroBanner,
+                onTap: () {
+                  if (heroBanner != null &&
+                      heroBanner.ctaDeeplink.isNotEmpty) {
+                    _routeBannerDeeplink(context, heroBanner.ctaDeeplink);
+                  } else {
+                    context.go(AppRoutes.takes);
+                  }
+                },
+              ),
             ),
             const SizedBox(height: 26),
             const Padding(
@@ -67,9 +122,9 @@ class VihiHomeScreen extends ConsumerWidget {
               orElse: () => const SizedBox.shrink(),
             ),
             const SizedBox(height: 26),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: _ComboBanner(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _ComboBanner(banner: promoBanner),
             ),
           ],
         ),
@@ -79,9 +134,10 @@ class VihiHomeScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.unread});
+  const _Header({required this.unread, required this.city});
 
   final int unread;
+  final String city;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +166,7 @@ class _Header extends StatelessWidget {
                   const Icon(Icons.location_on, size: 16, color: AppColors.gold),
                   const SizedBox(width: 4),
                   Text(
-                    'Bengaluru',
+                    city,
                     style: TextStyle(
                       fontFamily: scheme.bodyFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
@@ -136,9 +192,10 @@ class _Header extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onTap});
+  const _SearchField({required this.onTap, required this.hint});
 
   final VoidCallback onTap;
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -157,13 +214,17 @@ class _SearchField extends StatelessWidget {
           children: [
             const Icon(Icons.search_rounded, size: 20, color: AppColors.muted),
             const SizedBox(width: 11),
-            Text(
-              "Search 'hair botox', 'bridal', a pro…",
-              style: TextStyle(
-                fontFamily: scheme.bodyFontFamily,
-                fontFamilyFallback: scheme.fontFamilyFallback,
-                fontSize: 15,
-                color: AppColors.muted,
+            Expanded(
+              child: Text(
+                hint,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: scheme.bodyFontFamily,
+                  fontFamilyFallback: scheme.fontFamilyFallback,
+                  fontSize: 15,
+                  color: AppColors.muted,
+                ),
               ),
             ),
           ],
@@ -174,19 +235,33 @@ class _SearchField extends StatelessWidget {
 }
 
 class _FeaturedHero extends StatelessWidget {
-  const _FeaturedHero({required this.onTap});
+  const _FeaturedHero({required this.onTap, this.banner});
 
   final VoidCallback onTap;
+
+  /// Backend hero banner; when null (or fields empty) the static design copy is
+  /// used, so the home screen always renders even if the backend is unavailable.
+  final bookingv1.HomeBanner? banner;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final badge = (banner?.badge.isNotEmpty ?? false)
+        ? banner!.badge
+        : 'TRENDING ON TAKES';
+    final title = (banner?.title.isNotEmpty ?? false)
+        ? banner!.title
+        : 'Watch pros at work,\nthen book the look.';
+    final cta = (banner?.ctaLabel.isNotEmpty ?? false)
+        ? banner!.ctaLabel
+        : 'Explore Takes';
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
         height: 280,
         child: VihiImageFill(
           gradient: categoryGradient('makeup'),
+          imageUrl: banner?.imageUrl,
           radius: 26,
           child: Stack(
             children: [
@@ -212,7 +287,7 @@ class _FeaturedHero extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'TRENDING ON TAKES',
+                        badge,
                         style: TextStyle(
                           fontFamily: scheme.bodyFontFamily,
                           fontFamilyFallback: scheme.fontFamilyFallback,
@@ -235,7 +310,7 @@ class _FeaturedHero extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Watch pros at work,\nthen book the look.',
+                      title,
                       style: TextStyle(
                         fontFamily: scheme.headingFontFamily,
                         fontFamilyFallback: scheme.fontFamilyFallback,
@@ -254,7 +329,7 @@ class _FeaturedHero extends StatelessWidget {
                         const Icon(Icons.play_circle_fill_rounded, size: 22, color: Colors.white),
                         const SizedBox(width: 7),
                         Text(
-                          'Explore Takes',
+                          cta,
                           style: TextStyle(
                             fontFamily: scheme.bodyFontFamily,
                             fontFamilyFallback: scheme.fontFamilyFallback,
@@ -563,15 +638,28 @@ class _TakesStrip extends StatelessWidget {
 }
 
 class _ComboBanner extends StatelessWidget {
-  const _ComboBanner();
+  const _ComboBanner({this.banner});
+
+  /// Backend promo banner; when null (or fields empty) the static design copy is
+  /// used. Tappable only when the banner carries a CTA deeplink.
+  final bookingv1.HomeBanner? banner;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
-    return SizedBox(
+    final badge = (banner?.badge.isNotEmpty ?? false)
+        ? banner!.badge
+        : 'MONSOON COMBO';
+    final title = (banner?.title.isNotEmpty ?? false)
+        ? banner!.title
+        : 'Spa + Botox · save 25%';
+    final detail = _comboDetail();
+
+    Widget card = SizedBox(
       height: 132,
       child: VihiImageFill(
         gradient: categoryGradient('spa'),
+        imageUrl: banner?.imageUrl,
         radius: 22,
         dim: 0.2,
         child: Padding(
@@ -582,7 +670,7 @@ class _ComboBanner extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'MONSOON COMBO',
+                badge,
                 style: TextStyle(
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
@@ -594,7 +682,7 @@ class _ComboBanner extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'Spa + Botox · save 25%',
+                title,
                 style: TextStyle(
                   fontFamily: scheme.headingFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
@@ -605,7 +693,7 @@ class _ComboBanner extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                'Two services, one visit. From ${vihiFmt(2999)}.',
+                detail,
                 style: TextStyle(
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
@@ -618,6 +706,28 @@ class _ComboBanner extends StatelessWidget {
         ),
       ),
     );
+
+    final deeplink = banner?.ctaDeeplink ?? '';
+    if (deeplink.isNotEmpty) {
+      card = GestureDetector(
+        onTap: () => _routeBannerDeeplink(context, deeplink),
+        child: card,
+      );
+    }
+    return card;
+  }
+
+  /// Detail line: backend subtitle + price hint when present, else the static
+  /// "Two services, one visit. From ₹2,999." copy.
+  String _comboDetail() {
+    if (banner != null) {
+      final parts = [
+        banner!.subtitle.trim(),
+        banner!.priceHint.trim(),
+      ].where((s) => s.isNotEmpty).toList();
+      if (parts.isNotEmpty) return parts.join(' ');
+    }
+    return 'Two services, one visit. From ${vihiFmt(2999)}.';
   }
 }
 

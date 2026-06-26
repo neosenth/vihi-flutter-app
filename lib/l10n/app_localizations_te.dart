@@ -4782,6 +4782,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get providerStatusOnboarding => 'సెటప్ చేస్తున్నారు';
 
   @override
+  String get providerStatusPendingReview => 'Under review';
+
+  @override
   String get providerDashboardTitle => 'డ్యాష్‌బోర్డ్';
 
   @override
@@ -5156,4 +5159,21 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get cancelBookingPolicyBody =>
       'రద్దు విధానం ప్రకారం మీ ఎస్క్రో చెల్లింపు తిరిగి చెల్లించబడుతుంది.';
+
+  @override
+  String get catalogMenuHeading => 'Choose a package';
+
+  @override
+  String get catalogBrowseProviders => 'Browse all providers';
+
+  @override
+  String get catalogComboBadge => 'Combo';
+
+  @override
+  String get catalogNoItems =>
+      'No standard packages here yet — browse providers directly.';
+
+  @override
+  String get catalogItemsError =>
+      'Couldn\'t load packages. Browse providers directly.';
 }

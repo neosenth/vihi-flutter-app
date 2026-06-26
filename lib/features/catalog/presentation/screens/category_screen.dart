@@ -55,7 +55,8 @@ class CategoryScreen extends ConsumerWidget {
                             sub: subs[i],
                             index: i,
                             onTap: () => context.push(
-                              AppRoutes.serviceProsWith(subs[i].id),
+                              AppRoutes.serviceMenuWith(subs[i].id),
+                              extra: subs[i].name,
                             ),
                           ),
                       ],

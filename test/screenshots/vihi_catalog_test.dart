@@ -23,6 +23,7 @@ void main() {
         serviceCategoriesProvider.overrideWith((ref) => sampleCategories),
         topProsProvider.overrideWith((ref) => sampleOffers),
         homeTakesProvider.overrideWith((ref) => sampleTakes),
+        homeBannersProvider.overrideWith((ref) => sampleHomeBanners),
       ],
       child: const VihiHomeScreen(),
     );

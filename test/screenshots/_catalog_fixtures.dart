@@ -189,3 +189,34 @@ final List<HomeTake> sampleTakes = [
     duration: '0:18',
   ),
 ];
+
+/// Backend-controlled home banners + config (HERO + PROMO) for the home
+/// screenshot. Image URLs are empty so the gradient fallback renders offline.
+final bookingv1.ListHomeBannersResponse sampleHomeBanners =
+    bookingv1.ListHomeBannersResponse(
+      banners: [
+        bookingv1.HomeBanner(
+          id: 'hero',
+          placement: 'HERO',
+          badge: 'TRENDING ON TAKES',
+          title: 'Watch pros at work,\nthen book the look.',
+          ctaLabel: 'Explore Takes',
+          ctaDeeplink: 'takes',
+          sortOrder: 1,
+        ),
+        bookingv1.HomeBanner(
+          id: 'promo',
+          placement: 'PROMO',
+          badge: 'MONSOON COMBO',
+          title: 'Spa + Botox · save 25%',
+          subtitle: 'Two services, one visit.',
+          priceHint: 'From ₹2,999',
+          ctaDeeplink: 'discover',
+          sortOrder: 1,
+        ),
+      ],
+      config: bookingv1.HomeConfig(
+        searchHints: ['hair botox', 'bridal', 'facial'],
+        defaultCity: 'Bengaluru',
+      ),
+    );

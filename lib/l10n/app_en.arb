@@ -2339,6 +2339,7 @@
   "modeSwitchToClient": "Client view",
   "providerStatusLive": "Live",
   "providerStatusOnboarding": "Setting up",
+  "providerStatusPendingReview": "Under review",
   "providerDashboardTitle": "Dashboard",
   "providerDashboardGreeting": "Hi {name} 👋",
   "@providerDashboardGreeting": {
@@ -2608,5 +2609,10 @@
   "jobScreenTitle": "Job",
   "completionCodeHint": "0000",
   "fromPriceLabel": "from",
-  "cancelBookingPolicyBody": "Your escrow payment will be refunded per the cancellation policy."
+  "cancelBookingPolicyBody": "Your escrow payment will be refunded per the cancellation policy.",
+  "catalogMenuHeading": "Choose a package",
+  "catalogBrowseProviders": "Browse all providers",
+  "catalogComboBadge": "Combo",
+  "catalogNoItems": "No standard packages here yet — browse providers directly.",
+  "catalogItemsError": "Couldn't load packages. Browse providers directly."
 }

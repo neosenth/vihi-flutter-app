@@ -53,6 +53,23 @@ class CatalogRepository {
     }
   }
 
+  /// The admin-curated standardized package-types + combos under a subcategory.
+  /// Empty when none are curated yet (browse degrades to the providers list).
+  Future<CatalogResult<List<bookingv1.CatalogItem>>> listCatalogItems(
+    String subcategoryId,
+  ) async {
+    try {
+      final res = await _client.listCatalogItems(
+        bookingv1.ListCatalogItemsRequest(subcategoryId: subcategoryId),
+      );
+      return CatalogResult.success(res.items);
+    } on ConnectException catch (e) {
+      return CatalogResult.failure(e.message);
+    } catch (e) {
+      return CatalogResult.failure(e.toString());
+    }
+  }
+
   Future<CatalogResult<List<bookingv1.ProServiceOffer>>> listProsForService({
     required String subcategoryId,
     double lat = 0,
@@ -74,6 +91,23 @@ class CatalogRepository {
         ),
       );
       return CatalogResult.success(res.offers);
+    } on ConnectException catch (e) {
+      return CatalogResult.failure(e.message);
+    } catch (e) {
+      return CatalogResult.failure(e.toString());
+    }
+  }
+
+  /// Backend-controlled home banners + dynamic home config (search hints +
+  /// fallback city). Unauthenticated; one round trip hydrates the whole dynamic
+  /// home surface.
+  Future<CatalogResult<bookingv1.ListHomeBannersResponse>>
+  listHomeBanners() async {
+    try {
+      final res = await _client.listHomeBanners(
+        bookingv1.ListHomeBannersRequest(),
+      );
+      return CatalogResult.success(res);
     } on ConnectException catch (e) {
       return CatalogResult.failure(e.message);
     } catch (e) {

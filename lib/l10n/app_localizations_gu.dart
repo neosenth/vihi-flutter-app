@@ -4758,6 +4758,9 @@ class AppLocalizationsGu extends AppLocalizations {
   String get providerStatusOnboarding => 'સેટ થઈ રહ્યું છે';
 
   @override
+  String get providerStatusPendingReview => 'Under review';
+
+  @override
   String get providerDashboardTitle => 'ડેશબોર્ડ';
 
   @override
@@ -5128,4 +5131,21 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get cancelBookingPolicyBody =>
       'રદ કરવાની નીતિ મુજબ તમારી એસ્ક્રો ચુકવણી પરત કરવામાં આવશે.';
+
+  @override
+  String get catalogMenuHeading => 'Choose a package';
+
+  @override
+  String get catalogBrowseProviders => 'Browse all providers';
+
+  @override
+  String get catalogComboBadge => 'Combo';
+
+  @override
+  String get catalogNoItems =>
+      'No standard packages here yet — browse providers directly.';
+
+  @override
+  String get catalogItemsError =>
+      'Couldn\'t load packages. Browse providers directly.';
 }
