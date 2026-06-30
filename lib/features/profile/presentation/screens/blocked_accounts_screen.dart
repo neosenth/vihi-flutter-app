@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -38,11 +38,6 @@ class BlockedAccountsScreen extends ConsumerStatefulWidget {
 }
 
 class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
-  static const Color _orangeAccent = Color(0xFFF16D34);
-  static const Color _appBarTitle = Color(0xFF49454F);
-  static const Color _cardText = Color(0xFF212529);
-  static const Color _dividerColor = Color(0xFFE9ECEF);
-
   List<BlockedAccountEntry> _blocked = [];
   bool _isLoading = true;
   String? _error;
@@ -102,20 +97,20 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
+          icon: Icon(Iconsax.arrow_left_2_copy, color: colors.iconPrimary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         centerTitle: true,
         title: Text(
           context.l10n.blockedAccounts,
           style: context.appTypography.topBarTitle.copyWith(
-            color: _appBarTitle,
+            color: colors.text,
           ),
         ),
       ),
@@ -144,7 +139,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                       _error!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ),
@@ -171,13 +166,13 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                   ),
                   itemCount: _blocked.length,
                   separatorBuilder: (_, _) =>
-                      Divider(height: 1, thickness: 1, color: _dividerColor),
+                      Divider(height: 1, thickness: 1, color: colors.line),
                   itemBuilder: (context, index) {
                     final entry = _blocked[index];
                     return _BlockedAccountCard(
                       entry: entry,
-                      orangeAccent: _orangeAccent,
-                      cardText: _cardText,
+                      orangeAccent: colors.gold,
+                      cardText: colors.text,
                       onUnblock: () async {
                         final repo = ref.read(profileRepositoryProvider);
                         final result = await repo.unblockUser(entry.id);
@@ -244,11 +239,12 @@ class _BlockedAccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final safeAvatarUrl = SafeUrl.sanitizeNetworkUrl(entry.avatarUrl);
+    final colors = context.colors;
     // Row height ~80px to match design (380 x 80)
     return Container(
       height: 80,
       width: double.infinity,
-      decoration: const BoxDecoration(color: Colors.white),
+      decoration: BoxDecoration(color: colors.surface),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 0),
       child: Row(
         children: [
@@ -258,7 +254,7 @@ class _BlockedAccountCard extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              color: AppColors.backgroundSecondary,
+              color: colors.backgroundSecondary,
             ),
             child: safeAvatarUrl != null
                 ? ClipRRect(
@@ -268,7 +264,7 @@ class _BlockedAccountCard extends StatelessWidget {
                 : Icon(
                     Iconsax.user_copy,
                     size: 32,
-                    color: AppColors.textTertiary,
+                    color: colors.textTertiary,
                   ),
           ),
           const SizedBox(width: 10),
@@ -313,10 +309,10 @@ class _BlockedAccountCard extends StatelessWidget {
               height: 46,
               padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color.fromRGBO(255, 255, 255, 1),
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: const Color.fromRGBO(241, 109, 52, 1),
+                  color: colors.gold,
                   width: 1,
                 ),
               ),
@@ -325,7 +321,7 @@ class _BlockedAccountCard extends StatelessWidget {
                 context.l10n.unblock,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: const Color.fromRGBO(241, 109, 52, 1),
+                  color: colors.gold,
                   fontFamily: context.appFontScheme.bodyFontFamily,
                   fontSize: 16,
                   letterSpacing: 0,

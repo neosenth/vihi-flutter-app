@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/vihi_colors.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Slim banner shown at the top of the shell when the device is offline.
@@ -14,13 +14,14 @@ class OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      color: AppColors.warning,
+      color: colors.warning,
       child: SafeArea(
         top: true,
         bottom: false,
@@ -29,14 +30,14 @@ class OfflineBanner extends StatelessWidget {
             Icon(
               Iconsax.cloud_cross,
               size: AppSpacing.iconMd,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 l10n.offlineBannerMessage,
                 style: context.appTypography.bodySmall.copyWith(
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),

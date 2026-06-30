@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/feed_providers.dart';
 
@@ -49,14 +49,14 @@ class InboxIconBadge extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   display,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.textOnPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),

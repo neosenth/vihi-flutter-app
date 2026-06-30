@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import 'feed_top_toggle.dart';
 import 'inbox_icon_badge.dart';
@@ -319,7 +319,7 @@ class _BannerStatusIndicator extends StatelessWidget {
         strokeWidth: 3.5,
         strokeCap: StrokeCap.round,
         backgroundColor: Colors.white.withValues(alpha: 0.14),
-        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+        valueColor: AlwaysStoppedAnimation<Color>(context.colors.primary),
       ),
     );
   }

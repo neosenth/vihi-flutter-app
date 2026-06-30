@@ -5,9 +5,19 @@ import 'package:intl_phone_field/countries.dart';
 
 import '../../app.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_typography.dart';
+import '../../core/theme/vihi_colors.dart';
 import 'vihi_search_field.dart';
 import 'vihi_pressable.dart';
 import 'vihi_text_field.dart' hide VihiSearchField;
+
+/// Visual treatment for [VihiPhoneField].
+///
+/// - [boxed] (default): rounded country chip + filled input (the standard form
+///   look used across the app).
+/// - [underline]: borderless `+CC` + underlined input on a transparent ground —
+///   the dark-luxury auth treatment.
+enum VihiPhoneFieldStyle { boxed, underline }
 
 class VihiPhoneFieldValue {
   final Country country;
@@ -109,6 +119,7 @@ class VihiPhoneField extends StatefulWidget {
   final String? hintText;
   final String? labelText;
   final bool showLengthHint;
+  final VihiPhoneFieldStyle style;
 
   const VihiPhoneField({
     super.key,
@@ -119,6 +130,7 @@ class VihiPhoneField extends StatefulWidget {
     this.hintText,
     this.labelText,
     this.showLengthHint = true,
+    this.style = VihiPhoneFieldStyle.boxed,
   });
 
   @override
@@ -274,77 +286,9 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            VihiPressable(
-              onTap: _showCountryPicker,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                border: Border.all(
-                  color: showError
-                      ? colorScheme.error
-                      : colorScheme.outline.withValues(alpha: 0.5),
-                ),
-              ),
-              child: SizedBox(
-                height: 54,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _selectedCountry.flag,
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '+${_selectedCountry.displayCC}',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Icon(
-                        Iconsax.arrow_down_1_copy,
-                        size: 16,
-                        color: colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: VihiTextField(
-                controller: _numberController,
-                hint: widget.hintText ?? 'Enter your mobile number',
-                label: widget.labelText,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                maxLength: _selectedCountry.maxLength,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: _onChanged,
-                decoration: VihiInputDecorations.standard(
-                  context,
-                  labelText: widget.labelText,
-                  hintText:
-                      widget.hintText ?? context.l10n.phoneEnterMobileNumber,
-                  counterText: '',
-                  enabledBorderColor: showError ? colorScheme.error : null,
-                  focusedBorderColor: showError ? colorScheme.error : null,
-                  errorBorderColor: colorScheme.error,
-                ),
-              ),
-            ),
-          ],
-        ),
+        widget.style == VihiPhoneFieldStyle.underline
+            ? _underlineInputRow(context, showError)
+            : _boxedInputRow(context, theme, colorScheme, showError),
         if (widget.showLengthHint) ...[
           const SizedBox(height: AppSpacing.xs),
           Padding(
@@ -358,6 +302,167 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _boxedInputRow(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    bool showError,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        VihiPressable(
+          onTap: _showCountryPicker,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            border: Border.all(
+              color: showError
+                  ? colorScheme.error
+                  : colorScheme.outline.withValues(alpha: 0.5),
+            ),
+          ),
+          child: SizedBox(
+            height: 54,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _selectedCountry.flag,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    '+${_selectedCountry.displayCC}',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Iconsax.arrow_down_1_copy,
+                    size: 16,
+                    color: colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: VihiTextField(
+            controller: _numberController,
+            hint: widget.hintText ?? 'Enter your mobile number',
+            label: widget.labelText,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            maxLength: _selectedCountry.maxLength,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: _onChanged,
+            decoration: VihiInputDecorations.standard(
+              context,
+              labelText: widget.labelText,
+              hintText: widget.hintText ?? context.l10n.phoneEnterMobileNumber,
+              counterText: '',
+              enabledBorderColor: showError ? colorScheme.error : null,
+              focusedBorderColor: showError ? colorScheme.error : null,
+              errorBorderColor: colorScheme.error,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _underlineInputRow(BuildContext context, bool showError) {
+    final colors = context.colors;
+    final scheme = context.appFontScheme;
+    final TextStyle digitStyle = TextStyle(
+      fontFamily: scheme.bodyFontFamily,
+      fontFamilyFallback: scheme.fontFamilyFallback,
+      fontSize: 21,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.5,
+      color: colors.text,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        VihiPressable(
+          onTap: _showCountryPicker,
+          semanticLabel: context.l10n.selectCountryCode,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            // Extra top padding lifts the hit target to >=44px while the visible
+            // `+CC` stays baseline-aligned with the underlined number field.
+            padding: const EdgeInsets.only(bottom: 10, right: 2, top: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '+${_selectedCountry.displayCC}',
+                  style: digitStyle.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(width: 3),
+                Icon(
+                  Iconsax.arrow_down_1_copy,
+                  size: 15,
+                  color: colors.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: VihiTextField(
+            controller: _numberController,
+            hint: widget.hintText ?? context.l10n.phoneEnterMobileNumber,
+            keyboardType: TextInputType.phone,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            maxLength: _selectedCountry.maxLength,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: _onChanged,
+            style: digitStyle,
+            decoration: InputDecoration(
+              isDense: true,
+              filled: false,
+              counterText: '',
+              contentPadding: const EdgeInsets.only(bottom: 9, top: 4),
+              hintText: widget.hintText ?? context.l10n.phoneEnterMobileNumber,
+              hintStyle: TextStyle(
+                fontFamily: scheme.bodyFontFamily,
+                fontFamilyFallback: scheme.fontFamilyFallback,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: colors.muted,
+              ),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: showError ? colors.error : colors.lineStrong,
+                  width: 1.5,
+                ),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  color: showError ? colors.error : colors.gold,
+                  width: 2,
+                ),
+              ),
+              errorBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: colors.error, width: 1.5),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

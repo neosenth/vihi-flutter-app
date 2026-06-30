@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../app.dart';
-import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
 
@@ -20,6 +20,7 @@ class ScheduleMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final data = message.data;
     final String time = data?['time'] ?? '';
     final String date = data?['date'] ?? '';
@@ -28,7 +29,7 @@ class ScheduleMessageBubble extends StatelessWidget {
       width: 250,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -44,8 +45,8 @@ class ScheduleMessageBubble extends StatelessWidget {
           Container(
             width: 60,
             height: 60,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
+            decoration: BoxDecoration(
+              color: colors.primary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -57,23 +58,23 @@ class ScheduleMessageBubble extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             time,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             context.l10n.scheduledArrival,
-            style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 16, color: colors.textPrimary),
           ),
           const SizedBox(height: 4),
           Text(
             date,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: 20),
@@ -82,7 +83,7 @@ class ScheduleMessageBubble extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onConfirm,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: colors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -100,8 +101,8 @@ class ScheduleMessageBubble extends StatelessWidget {
             onTap: onChangeTime,
             child: Text(
               context.l10n.changeTime,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),

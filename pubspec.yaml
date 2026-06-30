@@ -1,7 +1,7 @@
 name: vihi
 description: "ViHi - Short Video Social App"
 publish_to: "none"
-version: 1.1.6+26
+version: 2.0.0+27
 
 environment:
   sdk: ^3.11.0
@@ -17,7 +17,7 @@ dependencies:
   vihi_api:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
-      ref: v0.0.200
+      ref: v0.0.209
 
   # State Management (Riverpod 3, no code gen)
   flutter_riverpod: ^3.2.1
@@ -127,6 +127,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/auth/
+    - assets/images/opening/
     - assets/icons/
     - assets/stickers/
     - assets/animations/

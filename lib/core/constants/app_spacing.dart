@@ -78,4 +78,16 @@ class AppSpacing {
 
   /// Floating glass tab-bar height (inner pill, without bottom inset).
   static const double tabBarHeight = 62.0;
+
+  /// Icon-only tab-bar height used on immersive surfaces (the Takes feed), where
+  /// the bar floats over full-bleed video. Labels are hidden in this mode and
+  /// the icons are enlarged ([tabBarCompactIconSize]); the pill is sized to give
+  /// those bigger icons room to breathe.
+  static const double tabBarHeightCompact = 52.0;
+
+  /// Enlarged icon size for the icon-only (compact) tab bar.
+  static const double tabBarCompactIconSize = 27.0;
+
+  /// Default tab-bar icon size (with a label beneath).
+  static const double tabBarIconSize = 23.0;
 }

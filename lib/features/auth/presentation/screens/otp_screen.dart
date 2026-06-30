@@ -10,13 +10,15 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../core/constants/app_typography.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi/vihi_pill_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/services/otp_sms_parser.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/auth_step_scaffold.dart';
-
-const _otpIllustrationAsset = 'assets/images/auth/otp_verification_female_mascot.png';
+import '../widgets/auth_hero_scaffold.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
@@ -146,10 +148,42 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         ref.read(phoneAuthProvider.notifier).clearError();
       }
 
-      await ref.read(phoneAuthProvider.notifier).verifyOtp(code);
+      final ok = await ref.read(phoneAuthProvider.notifier).verifyOtp(code);
+      if (ok && mounted) {
+        _navigateAfterLogin();
+      }
     } finally {
       _otpSubmitInProgress = false;
     }
+  }
+
+  /// Closes the auth flow after a successful OTP verification.
+  ///
+  /// The login wall reaches `/phone` + `/otp` via `context.push` (so backing out
+  /// returns the guest to whatever they were browsing). On success
+  /// `setAuthenticated` flips the auth status and the router's refresh-driven
+  /// redirect recomputes — but go_router cannot pop those imperatively pushed
+  /// pages from a refresh, so the OTP screen would just sit there. Resetting the
+  /// stack with a single `go` clears them; the redirect then routes onward
+  /// (onboarding for new accounts, the one-time location gate, etc.) and the
+  /// shell's pending-resume gate restores any wall origin. We do NOT touch the
+  /// resume route here: clearing/pushing it from a screen that is about to be
+  /// disposed races the location gate and drops the target — that is the resume
+  /// gate's job, which runs once the shell is settled.
+  void _navigateAfterLogin() {
+    if (!mounted) return;
+    // A widget test may pump OtpScreen without a router — nothing to dismiss.
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final status = ref.read(authStateProvider).value?.status;
+    // Send new accounts straight to onboarding (avoids a Home flash); everyone
+    // else to the shell, where the redirect applies the location gate / routes
+    // any other status onward.
+    router.go(
+      status == AuthStatus.onboarding
+          ? AppRoutes.onboardingName
+          : AppRoutes.feed,
+    );
   }
 
   Future<void> _startOtpUserConsentFallbackAfterStoppingRetriever(
@@ -249,9 +283,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final colors = context.colors;
+    final scheme = context.appFontScheme;
     final phoneAuthState = ref.watch(phoneAuthProvider);
     if (phoneAuthState.error != null) {
       _pinInputController.triggerError();
@@ -273,22 +306,44 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       _startResendTimer(initialSeconds: seconds);
     }
 
-    return AuthStepScaffold(
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy),
-          onPressed: () => context.pop(),
+    String prettyPhone(String e164) {
+      final digits = e164.replaceAll(RegExp(r'\D'), '');
+      if (e164.startsWith('+91') && digits.length == 12) {
+        final n = digits.substring(2);
+        return '+91 ${n.substring(0, 5)} ${n.substring(5)}';
+      }
+      return e164;
+    }
+
+    return AuthHeroScaffold(
+      headline: context.l10n.otpTitle,
+      wordmarkTagline: context.l10n.authWordmarkTagline,
+      leadingControl: VihiPressable(
+        onTap: () => context.pop(),
+        semanticLabel: context.l10n.otpChangeNumber,
+        borderRadius: BorderRadius.circular(8),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Iconsax.arrow_left_2_copy, size: 15, color: colors.muted),
+            const SizedBox(width: 5),
+            Text(
+              context.l10n.otpChangeNumber,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: colors.muted,
+              ),
+            ),
+          ],
         ),
       ),
-      title: context.l10n.otpTitle,
-      subtitle: context.l10n.otpSubtitle,
-      illustrationAsset: _otpIllustrationAsset,
-      illustrationHeightCompact: 167,
-      illustrationHeightRegular: 334,
-      bottomAction: VihiButton(
-        text: context.l10n.continueButton,
-        isLoading: phoneAuthState.isLoading,
+      primary: VihiPillButton(
+        label: context.l10n.continueButton,
+        size: VihiPillButtonSize.lg,
+        full: true,
+        loading: phoneAuthState.isLoading,
         onPressed: _otpController.text.length == neosenthOtpLength
             ? () => unawaited(
                 _submitOtp(
@@ -298,158 +353,145 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               )
             : null,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            physics: const ClampingScrollPhysics(),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      const spacing = 8.0;
-                      const cellCount = 6;
-                      const minCellWidth = 36.0;
-                      const maxCellWidth = 48.0;
-                      final availableWidth = constraints.maxWidth;
-                      final totalSpacing = (cellCount - 1) * spacing;
-                      final cellWidth =
-                          ((availableWidth - totalSpacing) / cellCount).clamp(
-                            minCellWidth,
-                            maxCellWidth,
-                          );
-                      final fieldWidth = (cellWidth * cellCount) + totalSpacing;
-                      return Form(
-                        key: _formKey,
-                        child: Center(
-                          child: SizedBox(
-                            width: fieldWidth,
-                            child: MaterialPinField(
-                              length: 6,
-                              pinController: _pinInputController,
-                              obscureText: false,
-                              autofillHints: const [AutofillHints.oneTimeCode],
-                              theme: MaterialPinTheme(
-                                shape: MaterialPinShape.outlined,
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.radiusMd,
-                                ),
-                                cellSize: Size(cellWidth, 56),
-                                spacing: spacing,
-                                fillColor: colorScheme.surface,
-                                focusedFillColor: colorScheme.surface,
-                                filledFillColor: colorScheme.surface,
-                                borderColor: colorScheme.outline,
-                                focusedBorderColor: colorScheme.primary,
-                                filledBorderColor: phoneAuthState.error != null
-                                    ? colorScheme.error
-                                    : colorScheme.primary,
-                                errorColor: colorScheme.error,
-                                entryAnimation: MaterialPinAnimation.fade,
-                                animationDuration: const Duration(
-                                  milliseconds: 300,
-                                ),
-                                textStyle:
-                                    (textTheme.headlineMedium ??
-                                            const TextStyle())
-                                        .copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: phoneAuthState.error != null
-                                              ? colorScheme.error
-                                              : colorScheme.onSurface,
-                                        ),
-                                cursorColor: colorScheme.primary,
-                              ),
-                              keyboardType: TextInputType.number,
-                              onCompleted: (code) {
-                                if (_smsAutofillCodeBeingApplied == code) {
-                                  return;
-                                }
-                                unawaited(
-                                  _submitOtp(
-                                    code,
-                                    source: _OtpSubmitSource.fieldCompleted,
-                                  ),
-                                );
-                              },
-                              onChanged: (value) {
-                                if (phoneAuthState.error != null) {
-                                  ref
-                                      .read(phoneAuthProvider.notifier)
-                                      .clearError();
-                                }
-                              },
-                            ),
-                          ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.otpSentTo(prettyPhone(widget.phoneNumber)),
+            style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.muted),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 8.0;
+              const cellCount = 6;
+              const minCellWidth = 38.0;
+              const maxCellWidth = 50.0;
+              final availableWidth = constraints.maxWidth;
+              final totalSpacing = (cellCount - 1) * spacing;
+              final cellWidth =
+                  ((availableWidth - totalSpacing) / cellCount).clamp(
+                    minCellWidth,
+                    maxCellWidth,
+                  );
+              final fieldWidth = (cellWidth * cellCount) + totalSpacing;
+              return Form(
+                key: _formKey,
+                child: Center(
+                  child: SizedBox(
+                    width: fieldWidth,
+                    child: MaterialPinField(
+                      length: 6,
+                      pinController: _pinInputController,
+                      obscureText: false,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      theme: MaterialPinTheme(
+                        shape: MaterialPinShape.outlined,
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                        cellSize: Size(cellWidth, 60),
+                        spacing: spacing,
+                        fillColor: colors.surface2,
+                        focusedFillColor: colors.surface2,
+                        filledFillColor: colors.surface2,
+                        borderColor: colors.line,
+                        focusedBorderColor: colors.gold,
+                        filledBorderColor: phoneAuthState.error != null
+                            ? colors.error
+                            : colors.line,
+                        errorColor: colors.error,
+                        entryAnimation: MaterialPinAnimation.fade,
+                        animationDuration: const Duration(milliseconds: 300),
+                        textStyle: TextStyle(
+                          fontFamily: scheme.bodyFontFamily,
+                          fontFamilyFallback: scheme.fontFamilyFallback,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: phoneAuthState.error != null
+                              ? colors.error
+                              : colors.text,
                         ),
-                      );
-                    },
-                  ),
-                  if (phoneAuthState.error != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      phoneAuthState.error!,
-                      style: (textTheme.bodySmall ?? const TextStyle())
-                          .copyWith(color: colorScheme.error),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        '${context.l10n.didNotReceiveCode} ',
-                        style: textTheme.bodySmall,
+                        cursorColor: colors.gold,
                       ),
-                      if (_canResend)
-                        VihiPressable(
-                          onTap: () async {
-                            _lastSmsSubmittedOtp = null;
-                            if (Platform.isAndroid) {
-                              await _stopOtpAutoFetchListener(reason: 'resend');
-                              if (!mounted) return;
-                              _startOtpAutoFetchListener();
-                            }
-                            await ref
-                                .read(phoneAuthProvider.notifier)
-                                .sendOtp(widget.phoneNumber);
-                            if (!mounted) return;
-                            final seconds =
-                                ref.read(phoneAuthProvider).retryAfterSeconds ??
-                                30;
-                            _startResendTimer(initialSeconds: seconds);
-                          },
-                          borderRadius: BorderRadius.circular(8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
+                      keyboardType: TextInputType.number,
+                      onCompleted: (code) {
+                        if (_smsAutofillCodeBeingApplied == code) {
+                          return;
+                        }
+                        unawaited(
+                          _submitOtp(
+                            code,
+                            source: _OtpSubmitSource.fieldCompleted,
                           ),
-                          child: Text(
-                            context.l10n.resendCode,
-                            style: (textTheme.bodySmall ?? const TextStyle())
-                                .copyWith(
-                                  color: colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          ),
-                        )
-                      else
-                        Text(
-                          context.l10n.resendCodeIn(_resendSeconds),
-                          style: (textTheme.bodySmall ?? const TextStyle())
-                              .copyWith(color: colorScheme.outline),
-                        ),
-                    ],
+                        );
+                      },
+                      onChanged: (value) {
+                        if (phoneAuthState.error != null) {
+                          ref.read(phoneAuthProvider.notifier).clearError();
+                        }
+                      },
+                    ),
                   ),
-                ],
-              ),
+                ),
+              );
+            },
+          ),
+          if (phoneAuthState.error != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              phoneAuthState.error!,
+              style: TextStyle(fontSize: 12.5, color: colors.error),
+              textAlign: TextAlign.center,
             ),
-          );
-        },
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          Wrap(
+            alignment: WrapAlignment.start,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${context.l10n.didNotReceiveCode} ',
+                style: TextStyle(fontSize: 13, color: colors.muted),
+              ),
+              if (_canResend)
+                VihiPressable(
+                  onTap: () async {
+                    _lastSmsSubmittedOtp = null;
+                    if (Platform.isAndroid) {
+                      await _stopOtpAutoFetchListener(reason: 'resend');
+                      if (!mounted) return;
+                      _startOtpAutoFetchListener();
+                    }
+                    await ref
+                        .read(phoneAuthProvider.notifier)
+                        .sendOtp(widget.phoneNumber);
+                    if (!mounted) return;
+                    final seconds =
+                        ref.read(phoneAuthProvider).retryAfterSeconds ?? 30;
+                    _startResendTimer(initialSeconds: seconds);
+                  },
+                  semanticLabel: context.l10n.resendCode,
+                  borderRadius: BorderRadius.circular(8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 11,
+                  ),
+                  child: Text(
+                    context.l10n.resendCode,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.gold,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  context.l10n.resendCodeIn(_resendSeconds),
+                  style: TextStyle(fontSize: 13, color: colors.muted),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

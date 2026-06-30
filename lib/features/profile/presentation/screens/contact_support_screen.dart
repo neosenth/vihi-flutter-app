@@ -6,6 +6,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 class ContactSupportScreen extends StatelessWidget {
@@ -14,15 +15,16 @@ class ContactSupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: colors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Color(0xFF494D4F)),
+          icon: Icon(Iconsax.arrow_left_2_copy, color: colors.text),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -35,7 +37,7 @@ class ContactSupportScreen extends StatelessWidget {
         title: Text(
           context.l10n.helpSupport,
           style: context.appTypography.topBarTitle.copyWith(
-            color: const Color(0xFF494D4F),
+            color: colors.text,
           ),
         ),
       ),
@@ -52,7 +54,7 @@ class ContactSupportScreen extends StatelessWidget {
               Text(
                 context.l10n.contactSupportIntro,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF1F2121),
+                  color: colors.text,
                   fontSize: 14,
                   height: 1.5,
                 ),
@@ -62,9 +64,9 @@ class ContactSupportScreen extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
+                  border: Border.all(color: colors.line, width: 1),
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -83,7 +85,7 @@ class ContactSupportScreen extends StatelessWidget {
                         context.l10n.contactSupportSectionCustomerSupport,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
-                              color: const Color(0xFF343A40),
+                              color: colors.text,
                               fontFamily: Theme.of(
                                 context,
                               ).textTheme.titleLarge?.fontFamily,
@@ -118,7 +120,7 @@ class ContactSupportScreen extends StatelessWidget {
                     //         Text(
                     //           'Contact number',
                     //           style: TextStyle(
-                    //             color: Color(0xFF6F7680),
+                    //             color: colors.muted,
                     //             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                     //             fontSize: 14,
                     //             height: 1.5,
@@ -128,7 +130,7 @@ class ContactSupportScreen extends StatelessWidget {
                     //         Text(
                     //           '+1 (999) 123-4567',
                     //           style: TextStyle(
-                    //             color: Color(0xFF212529),
+                    //             color: colors.text,
                     //             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                     //             fontSize: 14,
                     //             height: 1.5,
@@ -164,7 +166,7 @@ class ContactSupportScreen extends StatelessWidget {
                             Text(
                               context.l10n.contactSupportEmailLabel,
                               style: TextStyle(
-                                color: Color(0xFF6F7680),
+                                color: colors.muted,
                                 fontFamily: Theme.of(
                                   context,
                                 ).textTheme.bodyMedium?.fontFamily,
@@ -176,7 +178,7 @@ class ContactSupportScreen extends StatelessWidget {
                             Text(
                               context.l10n.contactSupportEmailValue,
                               style: TextStyle(
-                                color: Color(0xFF212529),
+                                color: colors.text,
                                 fontFamily: Theme.of(
                                   context,
                                 ).textTheme.bodyMedium?.fontFamily,
@@ -195,9 +197,9 @@ class ContactSupportScreen extends StatelessWidget {
               // Report a problem card (clickable)
               VihiPressable(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
+                  border: Border.all(color: colors.line, width: 1),
                 ),
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => context.push(AppRoutes.reportProblem),
@@ -230,7 +232,7 @@ class ContactSupportScreen extends StatelessWidget {
                           Text(
                             context.l10n.reportProblem,
                             style: TextStyle(
-                              color: Color(0xFF212529),
+                              color: colors.text,
                               fontFamily: Theme.of(
                                 context,
                               ).textTheme.bodyMedium?.fontFamily,
@@ -242,7 +244,7 @@ class ContactSupportScreen extends StatelessWidget {
                           Text(
                             context.l10n.contactSupportReportProblemSubtitle,
                             style: TextStyle(
-                              color: Color(0xFF6F7680),
+                              color: colors.muted,
                               fontFamily: Theme.of(
                                 context,
                               ).textTheme.bodyMedium?.fontFamily,

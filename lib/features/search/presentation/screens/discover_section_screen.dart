@@ -6,8 +6,8 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/util/user_display_name.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../domain/entities/discover_home_data.dart';
@@ -22,15 +22,16 @@ class DiscoverSectionScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final sectionState = ref.watch(discoverSectionProvider(args.sectionType));
     final sectionNotifier = ref.read(
       discoverSectionProvider(args.sectionType).notifier,
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(args.title),
         leading: IconButton(
@@ -66,7 +67,7 @@ class DiscoverSectionScreen extends ConsumerWidget {
               feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED;
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: colors.primary,
             onRefresh: sectionNotifier.refresh,
             child: NotificationListener<ScrollNotification>(
               onNotification: (notification) {
@@ -118,10 +119,10 @@ class DiscoverSectionScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text(
                         context.l10n.trendingHashtags,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),
@@ -144,10 +145,10 @@ class DiscoverSectionScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                       child: Text(
                         context.l10n.trendingSearches,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),
@@ -295,9 +296,9 @@ class _SectionErrorState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),

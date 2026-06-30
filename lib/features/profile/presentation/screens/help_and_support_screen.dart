@@ -3,22 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-
-/// Design colors for Help and Support screen
-class _HelpSupportColors {
-  static const Color title = Color(0xFF494D4F);
-  static const Color sectionHeader = Color(0xFF6F7680);
-  static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color iconCircleBg = Color(0xFFFFE7DB);
-  static const Color questionText = Color(0xFF1F2121);
-  static const Color answerText = Color(0xFF6F7680);
-  static const Color faqBorder = Color(0xFFE9ECEF);
-}
 
 class HelpAndSupportScreen extends StatefulWidget {
   const HelpAndSupportScreen({super.key});
@@ -33,23 +22,28 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: _HelpSupportColors.title,
+            color: colors.text,
           ),
-          onPressed: () => context.go(AppRoutes.settings),
+          // Now reached from the Account screen — return to the true caller,
+          // falling back to the Account tab.
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(AppRoutes.account),
         ),
         title: Text(
           l10n.helpSupport,
           style: context.appTypography.topBarTitle.copyWith(
-            color: _HelpSupportColors.title,
+            color: colors.text,
           ),
         ),
         centerTitle: true,
@@ -66,8 +60,8 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
               // CONTACT US
               Text(
                 l10n.helpSupportSectionContactUs,
-                style: const TextStyle(
-                  color: _HelpSupportColors.sectionHeader,
+                style: TextStyle(
+                  color: colors.muted,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
@@ -89,8 +83,8 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
               // FREQUENTLY ASKED QUESTIONS
               Text(
                 l10n.helpSupportSectionFaq,
-                style: const TextStyle(
-                  color: _HelpSupportColors.sectionHeader,
+                style: TextStyle(
+                  color: colors.muted,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   height: 1.5,
@@ -153,9 +147,10 @@ class _ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       decoration: BoxDecoration(
-        color: _HelpSupportColors.cardBg,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       borderRadius: BorderRadius.circular(20),
@@ -168,16 +163,16 @@ class _ContactCard extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: _HelpSupportColors.iconCircleBg,
+              color: colors.goldTint,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Icon(icon, color: AppColors.primary, size: 28),
+            child: Icon(icon, color: colors.primary, size: 28),
           ),
           const SizedBox(height: 12),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.black,
+            style: TextStyle(
+              color: colors.text,
               fontSize: 18,
               fontWeight: FontWeight.w500,
               height: 1.5,
@@ -205,12 +200,13 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: _HelpSupportColors.faqBorder),
+      side: BorderSide(color: colors.line),
     );
     return VihiPressable(
-      color: Colors.white,
+      color: colors.surface,
       customBorder: shape,
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -222,8 +218,8 @@ class _FaqTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   question,
-                  style: const TextStyle(
-                    color: _HelpSupportColors.questionText,
+                  style: TextStyle(
+                    color: colors.text,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     height: 1.5,
@@ -233,7 +229,7 @@ class _FaqTile extends StatelessWidget {
               Icon(
                 isExpanded ? Iconsax.arrow_up_2 : Iconsax.arrow_down_2,
                 size: 24,
-                color: _HelpSupportColors.sectionHeader,
+                color: colors.muted,
               ),
             ],
           ),
@@ -241,8 +237,8 @@ class _FaqTile extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               answer,
-              style: const TextStyle(
-                color: _HelpSupportColors.answerText,
+              style: TextStyle(
+                color: colors.muted,
                 fontSize: 14,
                 height: 1.5,
               ),

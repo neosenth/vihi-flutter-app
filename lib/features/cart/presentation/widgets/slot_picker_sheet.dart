@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
+import '../../application/cart_controller.dart';
 
 /// The slot the user picked for a service unit.
 class SlotSelection {
@@ -29,9 +30,11 @@ Future<SlotSelection?> showSlotPickerSheet(
   return showModalBottomSheet<SlotSelection>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.bg,
+    backgroundColor: context.colors.bg,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppSpacing.radiusXl),
+      ),
     ),
     builder: (_) => _SlotPickerSheet(
       providerId: providerId,
@@ -83,7 +86,9 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
       final date = DateTime.tryParse(d.date) ?? now;
       out.add(
         _DayChoice(
-          out.isEmpty && _isSameDay(date, now) ? 'Today' : DateFormat.E().format(date),
+          out.isEmpty && _isSameDay(date, now)
+              ? 'Today'
+              : DateFormat.E().format(date),
           DateFormat.d().format(date),
           d.slots
               .map(
@@ -104,6 +109,7 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final today = DateTime.now();
     final fmtDate = DateFormat('yyyy-MM-dd');
     final availAsync = ref.watch(
@@ -117,7 +123,21 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
     final days = _buildDays(availAsync.asData?.value ?? const []);
     final dayIndex = _dayIndex.clamp(0, days.isEmpty ? 0 : days.length - 1);
     final slots = days.isEmpty ? const <_SlotChoice>[] : days[dayIndex].slots;
-    final slotIndex = _slotIndex.clamp(0, slots.isEmpty ? 0 : slots.length - 1);
+
+    // Slots this pro is already committed to in the cart can't be picked again
+    // (a pro does one service at a time). Booked slots are already removed
+    // server-side; these are the in-cart-but-not-yet-checked-out collisions.
+    final takenStarts = <int>{
+      for (final item in ref.watch(cartProvider))
+        if (item.providerId == widget.providerId) item.scheduledStart.toInt(),
+    };
+    bool isTaken(_SlotChoice s) => takenStarts.contains(s.start.toInt());
+
+    // Default the selection to a free slot — never land on a disabled one.
+    var slotIndex = _slotIndex.clamp(0, slots.isEmpty ? 0 : slots.length - 1);
+    if (slots.isNotEmpty && isTaken(slots[slotIndex])) {
+      slotIndex = slots.indexWhere((s) => !isTaken(s)); // -1 when all taken
+    }
 
     // Cap the sheet at 85% of the screen and let the slots scroll inside, so a
     // pro with many open slots never overflows the sheet (top or bottom).
@@ -138,7 +158,7 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.lineStrong,
+                    color: colors.lineStrong,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -151,7 +171,7 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 22,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
               const SizedBox(height: 2),
@@ -161,7 +181,7 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontSize: 13.5,
-                  color: AppColors.muted,
+                  color: colors.muted,
                 ),
               ),
               const SizedBox(height: 18),
@@ -198,22 +218,29 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // Scrollable slot grid — pills wrap and scroll within the
-                // remaining sheet height so the CTA below stays pinned.
+                // Uniform 3-column grid so every slot pill is the same width
+                // and the columns line up; scrolls within the remaining sheet
+                // height so the CTA below stays pinned.
                 Flexible(
-                  child: SingleChildScrollView(
-                    child: Wrap(
-                      spacing: 9,
-                      runSpacing: 9,
-                      children: [
-                        for (var i = 0; i < slots.length; i++)
-                          _SlotPill(
-                            label: slots[i].label,
-                            active: i == slotIndex,
-                            onTap: () => setState(() => _slotIndex = i),
-                          ),
-                      ],
-                    ),
+                  child: GridView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: slots.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: 46,
+                        ),
+                    itemBuilder: (_, i) {
+                      final taken = isTaken(slots[i]);
+                      return _SlotPill(
+                        label: slots[i].label,
+                        active: i == slotIndex && !taken,
+                        enabled: !taken,
+                        onTap: () => setState(() => _slotIndex = i),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -222,7 +249,7 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
                   full: true,
                   size: VihiPillButtonSize.lg,
                   icon: Icons.add_shopping_cart_rounded,
-                  onPressed: slots.isEmpty
+                  onPressed: slots.isEmpty || slotIndex < 0
                       ? null
                       : () {
                           final slot = slots[slotIndex];
@@ -244,45 +271,65 @@ class _SlotPickerSheetState extends ConsumerState<_SlotPickerSheet> {
   }
 }
 
-/// A stadium-shaped time-slot pill (auto-sized to its label).
+/// A stadium-shaped time-slot pill that fills its grid cell so all pills are
+/// the same width and the columns align. A disabled pill (already in the cart)
+/// is dimmed, struck through and non-tappable.
 class _SlotPill extends StatelessWidget {
-  const _SlotPill({required this.label, required this.active, required this.onTap});
+  const _SlotPill({
+    required this.label,
+    required this.active,
+    required this.onTap,
+    this.enabled = true,
+  });
 
   final String label;
   final bool active;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
-    return Material(
-      color: active ? AppColors.gold : AppColors.surface,
+    final colors = context.colors;
+    final pill = Material(
+      color: active ? colors.gold : colors.surface,
       shape: StadiumBorder(
-        side: active ? BorderSide.none : const BorderSide(color: AppColors.line),
+        side: active ? BorderSide.none : BorderSide(color: colors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: scheme.bodyFontFamily,
-              fontFamilyFallback: scheme.fontFamilyFallback,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-              color: active ? AppColors.onGold : AppColors.text,
+        onTap: enabled ? onTap : null,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: scheme.bodyFontFamily,
+                fontFamilyFallback: scheme.fontFamilyFallback,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: active ? colors.onGold : colors.text,
+                decoration: enabled ? null : TextDecoration.lineThrough,
+                decorationColor: colors.muted,
+              ),
             ),
           ),
         ),
       ),
     );
+    return enabled ? pill : Opacity(opacity: 0.45, child: pill);
   }
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({required this.day, required this.active, required this.onTap});
+  const _DayCell({
+    required this.day,
+    required this.active,
+    required this.onTap,
+  });
 
   final _DayChoice day;
   final bool active;
@@ -291,14 +338,15 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 58,
         decoration: BoxDecoration(
-          color: active ? AppColors.gold : AppColors.surface,
+          color: active ? colors.gold : colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: active ? null : Border.all(color: AppColors.line, width: 1),
+          border: active ? null : Border.all(color: colors.line, width: 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -310,18 +358,18 @@ class _DayCell extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 11.5,
-                color: active ? AppColors.onGold : AppColors.muted,
+                color: active ? colors.onGold : colors.muted,
               ),
             ),
             const SizedBox(height: 3),
             Text(
               day.dayNum,
               style: TextStyle(
-                fontFamily: scheme.headingFontFamily,
+                fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
-                fontWeight: FontWeight.w600,
-                fontSize: 21,
-                color: active ? AppColors.onGold : AppColors.text,
+                fontWeight: FontWeight.w700,
+                fontSize: 19,
+                color: active ? colors.onGold : colors.text,
               ),
             ),
           ],

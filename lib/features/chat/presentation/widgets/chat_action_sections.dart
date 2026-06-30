@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 class QuickChatSection extends StatelessWidget {
@@ -36,7 +36,7 @@ class QuickChatSection extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.cardPadding),
         decoration: BoxDecoration(
-          color: AppColors.backgroundSecondary,
+          color: context.colors.backgroundSecondary,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         child: Column(
@@ -47,12 +47,12 @@ class QuickChatSection extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: context.colors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.electricity_copy,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                     size: AppSpacing.iconSm,
                   ),
                 ),
@@ -70,7 +70,7 @@ class QuickChatSection extends StatelessWidget {
             ...questions.map(
               (q) => Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: _buildQuickQuestion(q),
+                child: _buildQuickQuestion(context, q),
               ),
             ),
           ],
@@ -79,13 +79,14 @@ class QuickChatSection extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickQuestion(String text) {
+  Widget _buildQuickQuestion(BuildContext context, String text) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: () => onSendMessage(text),
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: colors.surface,
+        border: Border.all(color: colors.border),
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       ),
       padding: const EdgeInsets.symmetric(
@@ -98,17 +99,17 @@ class QuickChatSection extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          const Icon(
+          Icon(
             Iconsax.send_2_copy,
-            color: AppColors.iconSecondary,
+            color: colors.iconSecondary,
             size: 18,
           ),
         ],
@@ -141,41 +142,53 @@ class ActionChipsSection extends StatelessWidget {
         children: isProvider
             ? [
                 _buildActionChip(
+                  context,
                   l10n.quickChatWhenShouldArrive,
                   onTap: () => onSendMessage(l10n.quickChatWhenShouldArrive),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _buildActionChip(
+                  context,
                   l10n.quickChatShareExactAddress,
                   onTap: () => onSendMessage(l10n.quickChatShareExactAddress),
                 ),
               ]
             : [
                 _buildActionChip(
+                  context,
                   l10n.sendCurrentLocation,
                   onTap: onSendLocation,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                _buildActionChip(l10n.scheduleTiming, onTap: onScheduleTiming),
+                _buildActionChip(
+                  context,
+                  l10n.scheduleTiming,
+                  onTap: onScheduleTiming,
+                ),
               ],
       ),
     );
   }
 
-  Widget _buildActionChip(String label, {VoidCallback? onTap}) {
+  Widget _buildActionChip(
+    BuildContext context,
+    String label, {
+    VoidCallback? onTap,
+  }) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: colors.surface,
+        border: Border.all(color: colors.border),
         borderRadius: BorderRadius.circular(20),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Text(
         label,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
+        style: TextStyle(
+          color: colors.textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),

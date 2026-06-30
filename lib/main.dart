@@ -29,15 +29,23 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
 
+  // No usable/refreshable session resolves to guest IF the user explicitly
+  // opted into browsing, else unauthenticated. Precedence: a valid or
+  // refreshable token always wins over the guest opt-in.
+  Future<AuthStatus> loggedOut() async {
+    final guest = await storage.read(key: 'guest_opt_in');
+    return guest == 'true' ? AuthStatus.guest : AuthStatus.unauthenticated;
+  }
+
   // Check if logged in (has valid token)
   final accessToken = await storage.read(key: 'access_token');
   if (accessToken == null) {
-    return AuthStatus.unauthenticated;
+    return loggedOut();
   }
 
   final expiresAtStr = await storage.read(key: 'expires_at');
   if (expiresAtStr == null) {
-    return AuthStatus.unauthenticated;
+    return loggedOut();
   }
 
   final expiresAt = DateTime.fromMillisecondsSinceEpoch(
@@ -49,7 +57,7 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
     if (refreshToken != null && refreshToken.isNotEmpty) {
       return AuthStatus.initial;
     }
-    return AuthStatus.unauthenticated;
+    return loggedOut();
   }
 
   final deletionPending = await storage.read(key: 'deletion_pending');
@@ -132,7 +140,9 @@ void main() async {
     await _runReleaseValidationChecks(enforceChecks: _enforceReleaseChecks());
   }
 
-  // Pre-load auth status so router can skip splash for authenticated users
+  // Pre-load auth status so the router's redirect can resolve the destination
+  // immediately (without awaiting async auth). Every launch now plays the
+  // opening splash; the SplashScreen navigates onward once auth resolves.
   final initialAuthStatus = await _determineInitialAuthStatus();
 
   // Eagerly hydrate media CDN token so images can auth before Riverpod inits

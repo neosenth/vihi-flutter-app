@@ -7,9 +7,11 @@ import 'package:intl/intl.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/age_policy.dart';
-import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi/vihi_pill_button.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
+import '../../../auth/presentation/widgets/auth_hero_scaffold.dart';
 import '../providers/onboarding_provider.dart';
 
 class OnboardingFlowScreen extends ConsumerStatefulWidget {
@@ -99,6 +101,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   Widget _buildDisplayNameField(BuildContext context) {
+    final colors = context.colors;
     return VihiLabeledField(
       label: context.l10n.accountSetupDisplayNameLabel,
       helperText: context.l10n.accountSetupDisplayNameHelper,
@@ -109,10 +112,31 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         keyboardType: TextInputType.name,
         textInputAction: TextInputAction.next,
         autofocus: true,
-        decoration: VihiInputDecorations.standard(
-          context,
+        decoration: InputDecoration(
           hintText: context.l10n.accountSetupDisplayNameHint,
-          prefixIcon: const Icon(Iconsax.user_copy),
+          hintStyle: TextStyle(
+            color: colors.muted,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+          filled: true,
+          fillColor: colors.surface2,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 16,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            borderSide: BorderSide(color: colors.line),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            borderSide: BorderSide(color: colors.line),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            borderSide: BorderSide(color: colors.gold, width: 2),
+          ),
         ),
         onChanged: (_) => setState(() {}),
       ),
@@ -120,9 +144,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   Widget _buildBirthdayField(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final colors = context.colors;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final showError = _hasPickedDate && !_isDobValid;
 
@@ -139,25 +161,21 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               _openBirthdayPicker(context);
             },
             child: Container(
-              height: 57,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              height: 54,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(20),
+                color: colors.surface2,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 border: Border.all(
-                  color: showError
-                      ? colorScheme.error.withValues(alpha: 0.7)
-                      : colorScheme.outline.withValues(alpha: 0.5),
+                  color: showError ? colors.error : colors.line,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     Iconsax.calendar_1_copy,
-                    size: 22,
-                    color: _hasPickedDate
-                        ? null
-                        : colorScheme.onSurface.withValues(alpha: 0.5),
+                    size: 20,
+                    color: _hasPickedDate ? colors.gold : colors.muted,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -167,21 +185,19 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                           : context.l10n.selectDate,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: TextStyle(
                         fontWeight: _hasPickedDate
-                            ? FontWeight.bold
+                            ? FontWeight.w600
                             : FontWeight.w500,
-                        fontSize: 18,
-                        color: _hasPickedDate
-                            ? colorScheme.onSurface
-                            : colorScheme.onSurface.withValues(alpha: 0.5),
+                        fontSize: 16,
+                        color: _hasPickedDate ? colors.text : colors.muted,
                       ),
                     ),
                   ),
                   Icon(
                     Iconsax.arrow_down_1_copy,
                     size: 18,
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: colors.muted,
                   ),
                 ],
               ),
@@ -193,13 +209,14 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Iconsax.info_circle_copy, size: 18, color: colorScheme.error),
+              Icon(Iconsax.info_circle_copy, size: 18, color: colors.error),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   context.l10n.minimumAgeRequirement,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.error,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: colors.error,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -238,10 +255,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
+    final colors = context.colors;
     final onboardingState = ref.watch(onboardingProvider);
-    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     ref.listen<OnboardingState>(onboardingProvider, (previous, next) {
       if (!mounted) return;
@@ -252,66 +267,31 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       }
     });
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePaddingHorizontal,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: isKeyboardVisible
-                          ? AppSpacing.xl
-                          : AppSpacing.xxxl,
-                    ),
-                    Text(
-                      context.l10n.accountSetupTitle,
-                      style: textTheme.displayLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      context.l10n.accountSetupSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.72,
-                        ),
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xxl),
-                    _buildDisplayNameField(context),
-                    const SizedBox(height: AppSpacing.xl),
-                    _buildBirthdayField(context),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pagePaddingHorizontal,
-                AppSpacing.md,
-                AppSpacing.pagePaddingHorizontal,
-                AppSpacing.xxl,
-              ),
-              child: VihiButton(
-                text: context.l10n.continueButton,
-                isLoading: onboardingState.isLoading,
-                onPressed: _canContinue && !onboardingState.isLoading
-                    ? _onContinuePressed
-                    : null,
-              ),
-            ),
-          ],
-        ),
+    return AuthHeroScaffold(
+      eyebrow: context.l10n.authEyebrowAlmostThere,
+      headline: context.l10n.accountSetupTitle,
+      wordmarkTagline: context.l10n.authWordmarkTagline,
+      primary: VihiPillButton(
+        label: context.l10n.continueButton,
+        size: VihiPillButtonSize.lg,
+        full: true,
+        loading: onboardingState.isLoading,
+        onPressed: _canContinue && !onboardingState.isLoading
+            ? _onContinuePressed
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.accountSetupSubtitle,
+            style: TextStyle(fontSize: 13, height: 1.5, color: colors.muted),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          _buildDisplayNameField(context),
+          const SizedBox(height: AppSpacing.xl),
+          _buildBirthdayField(context),
+        ],
       ),
     );
   }
@@ -540,8 +520,10 @@ class _BirthdayPickerSheetState extends State<_BirthdayPickerSheet> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            VihiButton(
-              text: context.l10n.done,
+            VihiPillButton(
+              label: context.l10n.done,
+              size: VihiPillButtonSize.lg,
+              full: true,
               onPressed: () =>
                   Navigator.of(context).pop(DateTime(_year, _month, _day)),
             ),

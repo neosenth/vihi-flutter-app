@@ -2,7 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
+import '../theme/vihi_colors.dart';
 
 class AppFontFamilies {
   AppFontFamilies._();
@@ -181,13 +181,16 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
     required this.caption,
   });
 
-  factory AppTypographyData.fromFontScheme(AppFontScheme fontScheme) {
+  factory AppTypographyData.fromFontScheme(
+    AppFontScheme fontScheme, {
+    VihiColors colors = const VihiColors.dark(),
+  }) {
     TextStyle headingStyle({
       required double fontSize,
       required FontWeight fontWeight,
       required double height,
       required double letterSpacing,
-      Color color = AppColors.textPrimary,
+      Color? color,
     }) {
       return TextStyle(
         fontFamily: fontScheme.headingFontFamily,
@@ -196,7 +199,7 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
         fontWeight: fontWeight,
         height: height,
         letterSpacing: letterSpacing,
-        color: color,
+        color: color ?? colors.textPrimary,
       );
     }
 
@@ -261,66 +264,66 @@ class AppTypographyData extends ThemeExtension<AppTypographyData> {
         fontFamilyFallback: fontScheme.fontFamilyFallback,
         fontSize: 18,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+        color: colors.textPrimary,
       ),
       bodyLarge: bodyStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         height: 1.6,
         letterSpacing: 0.2,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       bodyMedium: bodyStyle(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.6,
         letterSpacing: 0.2,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       bodySmall: bodyStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.5,
         letterSpacing: 0.3,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       labelLarge: bodyStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.4,
-        color: AppColors.textPrimary,
+        color: colors.textPrimary,
       ),
       labelMedium: bodyStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.4,
-        color: AppColors.textPrimary,
+        color: colors.textPrimary,
       ),
       labelSmall: bodyStyle(
         fontSize: 10,
         fontWeight: FontWeight.w600,
         height: 1.4,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       buttonLarge: bodyStyle(
         fontSize: 16,
         fontWeight: FontWeight.w700,
         height: 1.25,
         letterSpacing: 0.2,
-        color: AppColors.textOnPrimary,
+        color: colors.textOnPrimary,
       ),
       buttonMedium: bodyStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.3,
         letterSpacing: 0.2,
-        color: AppColors.textOnPrimary,
+        color: colors.textOnPrimary,
       ),
       caption: bodyStyle(
         fontSize: 12,
         fontWeight: FontWeight.w400,
         height: 1.4,
-        color: AppColors.textTertiary,
+        color: colors.textTertiary,
       ),
     );
   }
@@ -402,8 +405,14 @@ class AppTypography {
     return AppFontScheme.resolve(locale);
   }
 
-  static AppTypographyData forLocale(Locale locale) {
-    return AppTypographyData.fromFontScheme(resolveFontScheme(locale));
+  static AppTypographyData forLocale(
+    Locale locale, {
+    VihiColors colors = const VihiColors.dark(),
+  }) {
+    return AppTypographyData.fromFontScheme(
+      resolveFontScheme(locale),
+      colors: colors,
+    );
   }
 }
 

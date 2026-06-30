@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Presents [builder]'s content in a ViHi bottom sheet (rounded top, grab
 /// handle, optional title + close). Mirrors the design's `Sheet`.
@@ -15,12 +15,17 @@ Future<T?> showVihiSheet<T>({
   bool isScrollControlled = true,
   bool useSafeArea = true,
 }) {
+  final colors = context.colors;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    backgroundColor: AppColors.surface,
-    barrierColor: AppColors.overlay,
+    // Present above the shell (incl. the floating bottom nav) so the sheet and
+    // its scrim cover the nav — a modal sheet should own the screen, not let
+    // the tab bar float on top of it.
+    useRootNavigator: true,
+    backgroundColor: colors.surface,
+    barrierColor: colors.overlay,
     clipBehavior: Clip.antiAlias,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.of(context).size.height * 0.86,
@@ -45,6 +50,7 @@ class VihiSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -54,14 +60,14 @@ class VihiSheet extends StatelessWidget {
             width: 38,
             height: 5,
             decoration: BoxDecoration(
-              color: AppColors.lineStrong,
+              color: colors.lineStrong,
               borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
             ),
           ),
         ),
         if (title != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 6, 12, 4),
+            padding: const EdgeInsets.fromLTRB(22, 6, 22, 4),
             child: Row(
               children: [
                 Expanded(
@@ -72,26 +78,7 @@ class VihiSheet extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       fontSize: 22,
-                      color: AppColors.text,
-                    ),
-                  ),
-                ),
-                Material(
-                  color: AppColors.surface2,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: Center(
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: AppColors.muted,
-                        ),
-                      ),
+                      color: colors.text,
                     ),
                   ),
                 ),

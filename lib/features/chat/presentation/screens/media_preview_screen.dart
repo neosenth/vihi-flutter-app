@@ -19,6 +19,7 @@ import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/services/system_ui_styles.dart';
@@ -1145,8 +1146,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                                   child: Container(
                                     width: 54,
                                     height: 54,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.primary,
+                                    decoration: BoxDecoration(
+                                      color: context.colors.primary,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(

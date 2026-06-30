@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 import '../services/app_update_models.dart';
+import '../theme/vihi_colors.dart';
 import '../../l10n/app_localizations.dart';
 
 Future<RequiredStorePromptAction> showRequiredStoreUpdateDialog(
@@ -46,8 +46,9 @@ class _RequiredStoreUpdateDialogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return Material(
-      color: Colors.white,
+      color: colors.bg,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -59,14 +60,14 @@ class _RequiredStoreUpdateDialogContent extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: colors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: Icon(
                   Icons.system_update_alt_rounded,
                   size: 38,
-                  color: AppColors.primary,
+                  color: colors.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -76,7 +77,7 @@ class _RequiredStoreUpdateDialogContent extends StatelessWidget {
                     : l10n.appUpdateStoreRequiredTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -85,7 +86,7 @@ class _RequiredStoreUpdateDialogContent extends StatelessWidget {
                     ? l10n.appUpdateStoreInstallRequiredMessage
                     : l10n.appUpdateStoreRequiredMessage,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   height: 1.45,
                 ),
               ),

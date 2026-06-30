@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../app.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 class LimitedPhotoAccessBanner extends StatelessWidget {
   const LimitedPhotoAccessBanner({
@@ -19,14 +19,15 @@ class LimitedPhotoAccessBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = dark ? const Color(0xFF27272B) : const Color(0xFFFFF4ED);
+    final colors = context.colors;
+    final background = dark ? const Color(0xFF27272B) : colors.goldTint;
     final borderColor = dark
         ? Colors.white.withValues(alpha: 0.10)
-        : AppColors.primary.withValues(alpha: 0.18);
-    final titleColor = dark ? Colors.white : AppColors.textPrimary;
+        : colors.primary.withValues(alpha: 0.18);
+    final titleColor = dark ? Colors.white : colors.textPrimary;
     final bodyColor = dark
         ? Colors.white.withValues(alpha: 0.70)
-        : AppColors.textSecondary;
+        : colors.textSecondary;
 
     return Container(
       margin: margin,
@@ -43,12 +44,12 @@ class LimitedPhotoAccessBanner extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: dark ? 0.18 : 0.12),
+              color: colors.primary.withValues(alpha: dark ? 0.18 : 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Iconsax.gallery_add_copy,
-              color: AppColors.primary,
+              color: colors.primary,
               size: 21,
             ),
           ),

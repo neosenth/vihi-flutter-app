@@ -5,8 +5,8 @@ import 'package:vihi_api/verification/v1/verification.pb.dart'
     as verificationv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/dialogs/app_alert_dialog.dart';
 import '../../../verification/presentation/providers/public_verification_provider.dart';
 
@@ -81,10 +81,10 @@ class _GovernmentIdVerifiedBadge extends StatelessWidget {
             child: SizedBox(
               width: 20,
               height: 20,
-              child: const Icon(
+              child: Icon(
                 Iconsax.verify,
                 size: 20,
-                color: AppColors.success,
+                color: context.colors.success,
               ),
             ),
           ),

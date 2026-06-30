@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../booking/presentation/screens/pro_jobs_screen.dart';
 import '../../../provider_account/presentation/screens/provider_dashboard_screen.dart';
@@ -68,12 +68,13 @@ class _ProShellState extends State<ProShell> {
   }
 
   Widget _bar() {
+    final colors = context.colors;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
-          colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+          colors: [colors.bg, colors.bg.withValues(alpha: 0)],
           stops: const [0.55, 1.0],
         ),
       ),

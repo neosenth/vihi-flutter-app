@@ -1,19 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../shared/widgets/vihi_phone_field.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/storage/auth_storage.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../data/services/phone_number_hint_service.dart';
-import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi/vihi_pill_button.dart';
 import '../providers/auth_provider.dart';
 import '../providers/auth_phone_country_provider.dart';
-import '../widgets/auth_step_scaffold.dart';
-
-const _phoneIllustrationAsset = 'assets/images/auth/phone_login_female_mascot.png';
+import '../widgets/auth_hero_scaffold.dart';
 
 class PhoneScreen extends ConsumerStatefulWidget {
   const PhoneScreen({super.key});
@@ -106,8 +107,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+    final colors = context.colors;
     final phoneAuthState = ref.watch(phoneAuthProvider);
     final initialCountryCode = ref.watch(authInitialCountryCodeProvider);
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
@@ -133,49 +133,61 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       }
     });
 
-    return AuthStepScaffold(
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy),
-          onPressed: () => context.pop(),
+    // Phone is reached as a dismissable login wall from guest CTAs: back out to
+    // browsing, or Home if they arrived via a deep-link redirect with no back
+    // stack. Backing out abandons the login, so drop any "resume after login"
+    // target the wall stored — otherwise it would fire stale if the user later
+    // logs in via a different entry (the resume gate is the sole consumer).
+    void dismiss() {
+      unawaited(ref.read(authStorageProvider).clearPendingResumeRoute());
+      context.canPop() ? context.pop() : context.go(AppRoutes.home);
+    }
+
+    return PopScope(
+      // Route hardware/system back through the same dismiss as the visual back
+      // button — otherwise a single-page /phone stack (e.g. a guest cold
+      // deep-link to a blocked route) would pop the root route and background
+      // the app instead of returning Home.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        dismiss();
+      },
+      child: AuthHeroScaffold(
+        eyebrow: context.l10n.authEyebrowSecureSignIn,
+        headline: context.l10n.phoneScreenTitle,
+        wordmarkTagline: context.l10n.authWordmarkTagline,
+        onBack: dismiss,
+        primary: VihiPillButton(
+          label: context.l10n.continueButton,
+          size: VihiPillButtonSize.lg,
+          full: true,
+          loading: phoneAuthState.isLoading,
+          onPressed: _phoneFieldValue?.isValid == true
+              ? () => _sendOtp()
+              : null,
         ),
-      ),
-      title: context.l10n.phoneScreenTitle,
-      subtitle: context.l10n.phoneScreenSubtitle,
-      resizeToAvoidBottomInset: false,
-      illustrationAsset: isKeyboardVisible ? null : _phoneIllustrationAsset,
-      illustrationHeightCompact: 130,
-      illustrationHeightRegular: 260,
-      child: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: isKeyboardVisible
-                ? MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg
-                : 0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              VihiPhoneField(
-                key: ValueKey(initialCountryCode),
-                controller: _phoneFieldController,
-                initialCountryCode: initialCountryCode,
-                showLengthHint: false,
-                onChanged: _onPhoneFieldChanged,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            VihiPhoneField(
+              key: ValueKey(initialCountryCode),
+              controller: _phoneFieldController,
+              initialCountryCode: initialCountryCode,
+              showLengthHint: false,
+              style: VihiPhoneFieldStyle.underline,
+              onChanged: _onPhoneFieldChanged,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              context.l10n.phoneScreenSubtitle,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.5,
+                color: colors.muted,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              VihiButton(
-                text: context.l10n.continueButton,
-                isLoading: phoneAuthState.isLoading,
-                onPressed: _phoneFieldValue?.isValid == true
-                    ? () => _sendOtp()
-                    : null,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

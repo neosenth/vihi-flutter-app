@@ -5,11 +5,12 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/app_mode_provider.dart';
+import '../../../create_post/presentation/widgets/create_post_dialog.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 
 /// Provider-mode home (§5A.3). A dashboard surfacing the pro's status and the
@@ -21,6 +22,7 @@ class ProviderDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final l10n = context.l10n;
     final user = ref.watch(currentUserProfileProvider).asData?.value;
     final profile = user?.isProvider == true ? user!.providerProfile : null;
@@ -34,9 +36,9 @@ class ProviderDashboardScreen extends ConsumerWidget {
           );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         title: Text(l10n.providerDashboardTitle),
         actions: [
@@ -76,13 +78,20 @@ class ProviderDashboardScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(
               l10n.providerDashboardYourWork,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
+            _ActionCard(
+              icon: Iconsax.video_add_copy,
+              title: 'Post a Take',
+              subtitle: 'Share a video of your work — link a service to sell it',
+              onTap: () => CreatePostDialog.show(context),
+            ),
+            const SizedBox(height: 10),
             _ActionCard(
               icon: Iconsax.discover_1_copy,
               title: l10n.providerDashboardBrowseRequests,
@@ -138,6 +147,7 @@ class _GreetingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final headline = profile?.headline.trim() ?? '';
     final status = profile?.status;
     final isLive = status == userv1.ProviderStatus.PROVIDER_STATUS_LIVE;
@@ -149,7 +159,7 @@ class _GreetingCard extends StatelessWidget {
         : isPendingReview
             ? Icons.verified_outlined
             : Icons.hourglass_top_rounded;
-    final Color statusColor = isLive ? AppColors.success : AppColors.warning;
+    final Color statusColor = isLive ? colors.success : colors.warning;
     final String statusLabel = isLive
         ? l10n.providerStatusLive
         : isPendingReview
@@ -159,10 +169,10 @@ class _GreetingCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDark],
+          colors: [colors.primary, colors.primaryDark],
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -210,10 +220,10 @@ class _GreetingCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   statusLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primaryDark,
+                    color: colors.primaryDark,
                   ),
                 ),
               ],
@@ -238,31 +248,32 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
+        color: colors.backgroundSecondary,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Icon(icon, size: 20, color: colors.primary),
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w900,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
         ],
@@ -286,8 +297,9 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.backgroundSecondary,
+      color: colors.backgroundSecondary,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -300,10 +312,10 @@ class _ActionCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: colors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 22),
+                child: Icon(icon, color: colors.primary, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -312,26 +324,26 @@ class _ActionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ],
           ),

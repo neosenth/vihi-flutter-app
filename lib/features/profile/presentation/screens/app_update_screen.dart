@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/app_update_coordinator.dart';
 import '../../../../core/services/app_update_models.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 
@@ -63,18 +63,19 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
         : remainingCooldown > Duration.zero
         ? l10n.appUpdateCheckAgainCountdown(remainingCooldown.inSeconds)
         : l10n.appUpdateCheckAgain;
-    final presentation = _buildPresentation(state, notifier, l10n);
+    final presentation = _buildPresentation(context, state, notifier, l10n);
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: colors.iconPrimary,
           ),
           onPressed: () => context.go(AppRoutes.settings),
         ),
@@ -167,22 +168,24 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
   }
 
   _UpdatePresentation _buildPresentation(
+    BuildContext context,
     AppUpdateState state,
     AppUpdateCoordinator notifier,
     AppLocalizations l10n,
   ) {
+    final colors = context.colors;
     switch (state.resolvedDecision) {
       case AppResolvedUpdateDecision.checking:
         return _UpdatePresentation(
           icon: Icons.sync_rounded,
-          iconColor: AppColors.info,
+          iconColor: colors.info,
           title: l10n.appUpdateStatusChecking,
           message: l10n.appUpdateCheckingMessage,
         );
       case AppResolvedUpdateDecision.storeMandatory:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
-          iconColor: AppColors.primary,
+          iconColor: colors.primary,
           sourceLabel: l10n.appUpdateRequiredFromPlayStore,
           title: l10n.appUpdateStatusAvailable,
           message: l10n.appUpdateStoreRequiredCardMessage,
@@ -200,7 +203,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.storeOptional:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
-          iconColor: AppColors.primary,
+          iconColor: colors.primary,
           title: l10n.updateAvailableTitle,
           message: l10n.updateAvailableMessage,
           action: _UpdateAction(
@@ -216,7 +219,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.storeInProgress:
         return _UpdatePresentation(
           icon: Icons.downloading_rounded,
-          iconColor: AppColors.info,
+          iconColor: colors.info,
           sourceLabel: l10n.appUpdateRequiredFromPlayStore,
           title: l10n.appUpdateStatusInProgress,
           message: l10n.appUpdateStoreInProgressCardMessage,
@@ -224,7 +227,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.storeDownloaded:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
-          iconColor: AppColors.primary,
+          iconColor: colors.primary,
           sourceLabel: l10n.appUpdateRequiredFromPlayStore,
           title: l10n.appUpdateStatusDownloaded,
           message: l10n.appUpdateStoreInstallReadyCardMessage,
@@ -241,7 +244,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.patchAvailable:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
-          iconColor: AppColors.primary,
+          iconColor: colors.primary,
           sourceLabel: l10n.appUpdatePatchForCurrentVersion,
           title: l10n.appUpdateShorebirdOutdated,
           message: l10n.appUpdatePatchAvailableMessage,
@@ -260,7 +263,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
             state.patchRelaunchMode == AppPatchRelaunchMode.automatic;
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
-          iconColor: AppColors.primary,
+          iconColor: colors.primary,
           sourceLabel: l10n.appUpdatePatchForCurrentVersion,
           title: l10n.updateReadyTitle,
           message: isAutomatic
@@ -283,14 +286,14 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.upToDate:
         return _UpdatePresentation(
           icon: Icons.verified_rounded,
-          iconColor: AppColors.success,
+          iconColor: colors.success,
           title: l10n.appUpdateStatusUpToDate,
           message: l10n.appUpdateUpToDateMessage,
         );
       case AppResolvedUpdateDecision.unsupportedBuild:
         return _UpdatePresentation(
           icon: Icons.storefront_outlined,
-          iconColor: AppColors.warning,
+          iconColor: colors.warning,
           sourceLabel: l10n.appUpdateRequiredFromPlayStore,
           title: l10n.appUpdateUnsupportedBuildTitle,
           message: l10n.appUpdateUnsupportedBuildMessage,
@@ -307,14 +310,14 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       case AppResolvedUpdateDecision.iosStoreManaged:
         return _UpdatePresentation(
           icon: Icons.info_outline_rounded,
-          iconColor: AppColors.info,
+          iconColor: colors.info,
           title: l10n.appUpdateIosTitle,
           message: l10n.appUpdateIosPlaceholder,
         );
       case AppResolvedUpdateDecision.error:
         return _UpdatePresentation(
           icon: Icons.error_outline_rounded,
-          iconColor: AppColors.error,
+          iconColor: colors.error,
           title: l10n.appUpdateStatusError,
           message: state.latestError?.trim().isNotEmpty ?? false
               ? state.latestError!.trim()
@@ -339,10 +342,11 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -357,29 +361,29 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             versionLabel,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           if (patchLabel != null && patchLabel!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               patchLabel!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ],
@@ -387,10 +391,10 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               nextPatchLabel!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ],
@@ -419,10 +423,11 @@ class _UpdateStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -469,19 +474,19 @@ class _UpdateStatusCard extends StatelessWidget {
           ],
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
           if (action != null) ...[

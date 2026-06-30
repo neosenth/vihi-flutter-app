@@ -9,8 +9,6 @@ class VihiSystemUiStyles {
     systemNavigationBarIconBrightness: Brightness.dark,
   );
 
-  static const SystemUiOverlayStyle splash = lightSurface;
-
   /// Default chrome for the dark ViHi surfaces: light status-bar/nav icons so
   /// they stay legible against the dark background.
   static const SystemUiOverlayStyle darkSurface = SystemUiOverlayStyle(
@@ -24,4 +22,9 @@ class VihiSystemUiStyles {
     statusBarBrightness: Brightness.dark,
     systemNavigationBarIconBrightness: Brightness.light,
   );
+
+  /// System chrome that matches the active theme [brightness]: light status-bar
+  /// /nav icons over the dark surfaces, dark icons over the light surfaces.
+  static SystemUiOverlayStyle forBrightness(Brightness brightness) =>
+      brightness == Brightness.dark ? darkSurface : lightSurface;
 }

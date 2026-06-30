@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
-import '../../../booking/data/repositories/booking_repository.dart';
 import '../../../booking/presentation/providers/booking_providers.dart';
 import '../../application/cart_controller.dart';
 import '../../domain/cart_item.dart';
 
-/// Multi-provider cart: services grouped per pro, one shared address, then a
-/// single Checkout that creates a booking per line item (each into escrow).
+/// Multi-provider cart: services grouped per pro, one shared address. Checkout
+/// hands off to [CheckoutScreen], which holds the slots and takes payment.
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
@@ -24,80 +24,33 @@ class CartScreen extends ConsumerStatefulWidget {
 
 class _CartScreenState extends ConsumerState<CartScreen> {
   String? _addressId;
-  bool _busy = false;
 
-  Future<void> _checkout(List<CartItem> items) async {
-    final addressId = _addressId;
-    if (addressId == null || addressId.isEmpty) {
-      _toast('Choose an address first');
-      return;
-    }
-    setState(() => _busy = true);
-    final repo = ref.read(bookingRepositoryProvider);
-
-    final confirmedLineIds = <String>[];
-    final summary = <({String providerName, int count})>[];
-    final byProvider = cartItemsByProvider(items);
-    String? firstError;
-
-    for (final entry in byProvider.entries) {
-      var okForProvider = 0;
-      for (final item in entry.value) {
-        final created = await repo.createBooking(
-          subcategoryId: item.subcategoryId,
-          providerId: item.providerId,
-          packageId: item.packageId,
-          scheduledStart: item.scheduledStart,
-          addressId: addressId,
-        );
-        if (!created.isSuccess || created.data == null) {
-          firstError ??= created.error ?? 'Could not book ${item.title}';
-          continue;
-        }
-        final booking = created.data!.booking;
-        final confirmed = await repo.confirmBookingPayment(
-          bookingId: booking.id,
-          checkoutReturnToken: created.data!.paymentIntentId.isNotEmpty
-              ? created.data!.paymentIntentId
-              : 'mock-return',
-        );
-        if (!confirmed.isSuccess) {
-          firstError ??= confirmed.error ?? 'Payment failed for ${item.title}';
-          continue;
-        }
-        confirmedLineIds.add(item.lineId);
-        okForProvider++;
-      }
-      if (okForProvider > 0) {
-        summary.add((providerName: entry.value.first.providerName, count: okForProvider));
-      }
-    }
-
-    if (!mounted) return;
-    setState(() => _busy = false);
-
-    // Remove only the units that actually booked; the rest stay in the cart.
-    final controller = ref.read(cartProvider.notifier);
-    for (final id in confirmedLineIds) {
-      controller.removeLine(id);
-    }
-
-    if (confirmedLineIds.isEmpty) {
-      _toast(firstError ?? 'Could not place your bookings');
-      return;
-    }
-    if (firstError != null) {
-      _toast('Some services could not be booked — they\'re still in your cart.');
-    }
-    context.pushReplacement(AppRoutes.cartConfirm, extra: summary);
+  @override
+  void initState() {
+    super.initState();
+    // Reconcile against the server on entry so slot statuses and any cross-device
+    // changes are fresh before the user heads to checkout (single source of truth).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(cartProvider.notifier).refresh();
+    });
   }
 
-  void _toast(String m) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  /// Open the add-address flow and select the new address on return. The edit
+  /// screen returns the saved id and has already invalidated
+  /// [clientAddressesProvider], so the refreshed list shows the new entry.
+  Future<void> _addAddress() async {
+    final savedId = await context.push<String>(AppRoutes.addressEdit);
+    if (!mounted) return;
+    if (savedId != null && savedId.isNotEmpty) {
+      setState(() => _addressId = savedId);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
+    final l10n = AppLocalizations.of(context)!;
     final items = ref.watch(cartProvider);
     final total = ref.watch(cartTotalMinorProvider);
     final byProvider = cartItemsByProvider(items);
@@ -110,7 +63,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
@@ -120,18 +73,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             fontFamilyFallback: scheme.fontFamilyFallback,
             fontWeight: FontWeight.w600,
             fontSize: 22,
-            color: AppColors.text,
+            color: colors.text,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.text),
+          icon: Icon(Icons.arrow_back_rounded, color: colors.text),
           onPressed: () => context.pop(),
         ),
         actions: [
           if (items.isNotEmpty)
             TextButton(
               onPressed: () => ref.read(cartProvider.notifier).clear(),
-              child: const Text('Clear', style: TextStyle(color: AppColors.muted)),
+              child: Text(l10n.clear, style: TextStyle(color: colors.muted)),
             ),
         ],
       ),
@@ -157,11 +110,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                       child: VihiSectionHead(title: 'Where?'),
                     ),
                     if (addresses.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: _NoAddress(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: _NoAddress(onTap: _addAddress),
                       )
-                    else
+                    else ...[
                       ...addresses.map(
                         (a) => Padding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -172,13 +125,20 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           ),
                         ),
                       ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                        child: _AddAnotherAddress(onTap: _addAddress),
+                      ),
+                    ],
                   ],
                 ),
                 _CheckoutBar(
                   total: total,
-                  busy: _busy,
-                  enabled: !_busy && _addressId != null && _addressId!.isNotEmpty,
-                  onCheckout: () => _checkout(items),
+                  enabled: _addressId != null && _addressId!.isNotEmpty,
+                  onCheckout: () => context.push(
+                    AppRoutes.checkout,
+                    extra: (items: items, addressId: _addressId!),
+                  ),
                 ),
               ],
             ),
@@ -194,15 +154,16 @@ class _ProviderGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
     final subtotal = items.fold<int>(0, (s, e) => s + e.priceMinor);
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +184,7 @@ class _ProviderGroup extends StatelessWidget {
                     fontFamilyFallback: scheme.fontFamilyFallback,
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
-                    color: AppColors.text,
+                    color: colors.text,
                   ),
                 ),
               ),
@@ -234,14 +195,14 @@ class _ProviderGroup extends StatelessWidget {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: AppColors.line),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: colors.line),
           ),
           for (final item in items)
             Padding(
@@ -262,6 +223,7 @@ class _LineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -278,13 +240,13 @@ class _LineRow extends StatelessWidget {
                     fontFamilyFallback: scheme.fontFamilyFallback,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    color: AppColors.text,
+                    color: colors.text,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded, size: 12, color: AppColors.gold),
+                    Icon(Icons.calendar_today_rounded, size: 12, color: colors.gold),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
@@ -295,7 +257,7 @@ class _LineRow extends StatelessWidget {
                           fontFamily: scheme.bodyFontFamily,
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontSize: 12,
-                          color: AppColors.muted,
+                          color: colors.muted,
                         ),
                       ),
                     ),
@@ -312,12 +274,12 @@ class _LineRow extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontWeight: FontWeight.w700,
               fontSize: 14,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.muted),
+            icon: Icon(Icons.close_rounded, size: 18, color: colors.muted),
             onPressed: onRemove,
           ),
         ],
@@ -335,16 +297,17 @@ class _AddressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
-            color: selected ? AppColors.gold : AppColors.line,
+            color: selected ? colors.gold : colors.line,
             width: selected ? 2 : 1,
           ),
         ),
@@ -353,7 +316,7 @@ class _AddressRow extends StatelessWidget {
             Icon(
               Icons.location_on_outlined,
               size: 20,
-              color: selected ? AppColors.gold : AppColors.muted,
+              color: selected ? colors.gold : colors.muted,
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -367,7 +330,7 @@ class _AddressRow extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                   const SizedBox(height: 1),
@@ -379,14 +342,14 @@ class _AddressRow extends StatelessWidget {
                       fontFamily: scheme.bodyFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontSize: 12.5,
-                      color: AppColors.muted,
+                      color: colors.muted,
                     ),
                   ),
                 ],
               ),
             ),
             if (selected)
-              const Icon(Icons.check_rounded, size: 18, color: AppColors.gold),
+              Icon(Icons.check_rounded, size: 18, color: colors.gold),
           ],
         ),
       ),
@@ -395,35 +358,83 @@ class _AddressRow extends StatelessWidget {
 }
 
 class _NoAddress extends StatelessWidget {
-  const _NoAddress();
+  const _NoAddress({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.line, width: 1),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: colors.line, width: 1),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.add_location_alt_outlined, size: 20, color: colors.gold),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Add an address to continue',
+                style: TextStyle(
+                  fontFamily: scheme.bodyFontFamily,
+                  fontFamilyFallback: scheme.fontFamilyFallback,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: colors.text,
+                ),
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 20, color: colors.muted),
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.add_location_alt_outlined, size: 20, color: AppColors.gold),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Add an address to continue',
+    );
+  }
+}
+
+/// A compact "add another" affordance shown beneath existing saved addresses so
+/// the cart isn't a dead end when the wanted address isn't saved yet.
+class _AddAnotherAddress extends StatelessWidget {
+  const _AddAnotherAddress({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final scheme = context.appFontScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: colors.line, width: 1),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.add_rounded, size: 20, color: colors.gold),
+            const SizedBox(width: 13),
+            Text(
+              'Add another address',
               style: TextStyle(
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
-                color: AppColors.text,
+                color: colors.gold,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -432,18 +443,17 @@ class _NoAddress extends StatelessWidget {
 class _CheckoutBar extends StatelessWidget {
   const _CheckoutBar({
     required this.total,
-    required this.busy,
     required this.enabled,
     required this.onCheckout,
   });
 
   final int total;
-  final bool busy;
   final bool enabled;
   final VoidCallback onCheckout;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Positioned(
       left: 0,
       right: 0,
@@ -454,12 +464,12 @@ class _CheckoutBar extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+            colors: [colors.bg, colors.bg.withValues(alpha: 0)],
             stops: const [0.65, 1.0],
           ),
         ),
         child: VihiPillButton(
-          label: busy ? 'Booking…' : 'Checkout · ${vihiFmtMinor(total)}',
+          label: 'Checkout · ${vihiFmtMinor(total)}',
           full: true,
           size: VihiPillButtonSize.lg,
           icon: Icons.lock_rounded,

@@ -48,6 +48,7 @@ class ContentRepository {
     bool audioIsMixedLanguage = false,
     List<String>? audioLocaleAlternatives,
     String? clientRequestId,
+    String? linkedPackageId,
   }) async {
     try {
       final request = contentv1.CreateContentDraftRequest(
@@ -55,6 +56,7 @@ class ContentRepository {
         visibility: contentv1.ContentVisibility.CONTENT_VISIBILITY_PUBLIC,
         bodyText: caption,
         clientRequestId: (clientRequestId ?? '').trim(),
+        linkedPackageId: (linkedPackageId ?? '').trim(),
         sourceLocale: _sourceLocale,
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],

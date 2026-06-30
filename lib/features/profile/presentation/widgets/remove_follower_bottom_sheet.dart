@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 
@@ -72,6 +73,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final title = widget.isFollowing ? 'Unfollow?' : 'Remove Follower?';
     final message = widget.isFollowing
         ? 'Are you sure you want to unfollow ${widget.username}?'
@@ -79,13 +81,13 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
     final buttonText = widget.isFollowing ? 'Unfollow' : 'Remove';
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(28),
           topRight: Radius.circular(28),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color(0x33000000),
             blurRadius: 11.60,
@@ -114,7 +116,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFE0E0E0),
+                        color: colors.surface2,
                         image: () {
                           final url = SafeUrl.sanitizeNetworkUrl(
                             widget.avatarUrl,
@@ -143,7 +145,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w500,
-                              color: Colors.grey,
+                              color: colors.muted,
                             ),
                           ),
                         );
@@ -157,7 +159,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                           Text(
                             title,
                             style: TextStyle(
-                              color: Colors.black,
+                              color: colors.text,
                               fontSize: 14,
                               fontFamily: Theme.of(
                                 context,
@@ -171,7 +173,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                           Text(
                             message,
                             style: TextStyle(
-                              color: Color(0xFF495057),
+                              color: colors.muted,
                               fontSize: 12,
                               fontFamily: Theme.of(
                                 context,
@@ -187,7 +189,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const Divider(color: Color(0xFFE9ECEF), thickness: 1),
+                Divider(color: colors.line, thickness: 1),
                 const SizedBox(height: AppSpacing.sm),
                 Align(
                   alignment: Alignment.centerRight,
@@ -196,18 +198,18 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: _loading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFFDC3545),
+                                color: colors.error,
                               ),
                             )
                           : Text(
                               buttonText,
                               style: TextStyle(
-                                color: Color(0xFFDC3545),
+                                color: colors.error,
                                 fontSize: 16,
                                 fontFamily: Theme.of(
                                   context,
@@ -238,7 +240,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
         width: 32,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFF495057),
+          color: context.colors.muted,
           borderRadius: BorderRadius.circular(100),
         ),
       ),

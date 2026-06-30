@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
 import '../services/app_update_models.dart';
+import '../theme/vihi_colors.dart';
 import '../../l10n/app_localizations.dart';
 
 Future<UpdateAvailablePromptAction> showUpdateAvailableBottomSheet(
@@ -24,13 +25,14 @@ class _UpdateAvailableSheetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.15),
             offset: Offset(0, -2),
@@ -51,7 +53,7 @@ class _UpdateAvailableSheetContent extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: AppSpacing.md),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
-                color: Colors.grey.shade400,
+                color: colors.lineStrong,
               ),
             ),
             Text(

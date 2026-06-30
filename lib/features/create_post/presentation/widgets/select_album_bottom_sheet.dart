@@ -2,8 +2,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:photo_manager/photo_manager.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
@@ -67,13 +67,14 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return Material(
       color: Colors.transparent,
       child: Container(
         height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusXl),
           ),
         ),
@@ -85,7 +86,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: colors.lineStrong,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -104,13 +105,13 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                     l10n.mediaPickerSelectAlbum,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Iconsax.close_circle_copy),
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ],
               ),
@@ -207,6 +208,7 @@ class _AlbumTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -221,7 +223,7 @@ class _AlbumTile extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              color: Colors.grey.shade100,
+              color: colors.surface2,
             ),
             clipBehavior: Clip.antiAlias,
             child: FutureBuilder<Uint8List?>(
@@ -239,9 +241,9 @@ class _AlbumTile extends StatelessWidget {
                     snapshot.data != null) {
                   return Image.memory(snapshot.data!, fit: BoxFit.cover);
                 }
-                return const Icon(
+                return Icon(
                   Iconsax.gallery_copy,
-                  color: Colors.grey,
+                  color: colors.iconSecondary,
                   size: 28,
                 );
               },
@@ -255,10 +257,10 @@ class _AlbumTile extends StatelessWidget {
               children: [
                 Text(
                   album.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -271,7 +273,7 @@ class _AlbumTile extends StatelessWidget {
                       '$count',
                       style: TextStyle(
                         fontSize: 14,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     );
                   },
@@ -279,7 +281,7 @@ class _AlbumTile extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
+          Icon(Icons.chevron_right, color: colors.iconSecondary, size: 20),
         ],
       ),
     );

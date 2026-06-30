@@ -19,6 +19,14 @@ class AuthStorageKeys {
   static const String mediaToken = 'media_token';
   static const String notificationDeviceId = 'notification_device_id';
   static const String installDeviceId = 'install_device_id';
+  // Set ONLY when the user explicitly taps "Browse without logging in"; cleared
+  // on login AND on logout/clearAll. Drives AuthStatus.guest, but a usable
+  // session always wins (see AuthStateNotifier precedence).
+  static const String guestOptIn = 'guest_opt_in';
+  // A single-consume in-app route to resume after the guest logs in (the login
+  // wall fires at add-to-cart, then we bring the user back to finish). Stored as
+  // a go_router location string (path + query); read-then-cleared exactly once.
+  static const String pendingResumeRoute = 'pending_resume_route';
 }
 
 /// Secure storage for auth tokens and user data
@@ -194,6 +202,50 @@ class AuthStorage {
     );
   }
 
+  // "Browse without logging in" opt-in. Persisted so a guest stays a guest
+  // across restarts; cleared on login and on logout (clearAll).
+  Future<bool> getGuestOptIn() async {
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.guestOptIn),
+    );
+    return value == 'true';
+  }
+
+  Future<void> setGuestOptIn(bool optedIn) async {
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.guestOptIn,
+        value: optedIn.toString(),
+      ),
+    );
+  }
+
+  // Single-consume "resume after login" route. The guest login wall persists the
+  // route to come back to (e.g. re-open a pro's slot picker); the shell consumes
+  // it once after the user authenticates and lands on Home.
+  Future<String?> getPendingResumeRoute() async {
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.pendingResumeRoute),
+    );
+  }
+
+  Future<void> setPendingResumeRoute(String route) async {
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.pendingResumeRoute,
+        value: route,
+      ),
+    );
+  }
+
+  Future<void> clearPendingResumeRoute() async {
+    await _writeGuarded(
+      () => _storage.delete(key: AuthStorageKeys.pendingResumeRoute),
+    );
+  }
+
   // Account deletion grace-period state
   Future<bool> getDeletionPending() async {
     final value = await _readGuarded(
@@ -350,6 +402,11 @@ class AuthStorage {
         _storage.delete(key: AuthStorageKeys.deletionScheduledAt),
         _storage.delete(key: AuthStorageKeys.mediaToken),
         _storage.delete(key: AuthStorageKeys.notificationDeviceId),
+        // Explicit logout drops guest mode too — a returning user lands on the
+        // login screen, not silently back in guest browsing.
+        _storage.delete(key: AuthStorageKeys.guestOptIn),
+        // Never resume a stale deferred action across a full logout.
+        _storage.delete(key: AuthStorageKeys.pendingResumeRoute),
       ]),
     );
   }

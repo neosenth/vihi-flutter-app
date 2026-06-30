@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/vihi_colors.dart';
 
 enum VihiPressableTone { surface, inverse, custom }
 
@@ -55,7 +55,7 @@ class VihiPressable extends StatelessWidget {
       onLongPress: onLongPress,
       customBorder: customBorder,
       borderRadius: customBorder == null ? borderRadius : null,
-      overlayColor: AppTheme.overlayColorFor(_baseOverlayColor()),
+      overlayColor: AppTheme.overlayColorFor(_baseOverlayColor(context)),
       enableFeedback: enableFeedback,
       excludeFromSemantics: semanticLabel != null,
       child: overlayAboveChild ? const SizedBox.expand() : content,
@@ -123,11 +123,12 @@ class VihiPressable extends StatelessWidget {
     );
   }
 
-  Color _baseOverlayColor() {
+  Color _baseOverlayColor(BuildContext context) {
+    final colors = context.colors;
     return switch (tone) {
       VihiPressableTone.inverse => Colors.white,
-      VihiPressableTone.custom => overlayBaseColor ?? AppColors.primary,
-      VihiPressableTone.surface => AppColors.primary,
+      VihiPressableTone.custom => overlayBaseColor ?? colors.primary,
+      VihiPressableTone.surface => colors.primary,
     };
   }
 

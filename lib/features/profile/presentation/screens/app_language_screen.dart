@@ -5,20 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-
-/// Design colors from App Language screen (Figma)
-class _AppLanguageColors {
-  static const Color title = Color(0xFF494D4F); // 73, 69, 79
-  static const Color listText = Color(0xFF1F2121); // 31, 33, 33
-  static const Color divider = Color(0xFFE9ECEF);
-}
 
 class LanguageScreen extends ConsumerStatefulWidget {
   /// When true, opened from profile/settings: back goes to profile, no Continue button.
@@ -41,19 +34,20 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final filtered = supportedLanguages;
     final effectiveSelected = _effectiveSelectedCode(ref);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: _AppLanguageColors.title,
+            color: colors.text,
           ),
           onPressed: () {
             if (widget.fromProfile) {
@@ -68,7 +62,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         title: Text(
           context.l10n.language,
           style: context.appTypography.topBarTitle.copyWith(
-            color: _AppLanguageColors.title,
+            color: colors.text,
           ),
         ),
         centerTitle: true,
@@ -86,7 +80,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                 ),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: const [
                       BoxShadow(
@@ -102,17 +96,17 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: List.generate(filtered.length * 2 - 1, (i) {
                         if (i.isOdd) {
-                          return const Divider(
+                          return Divider(
                             height: 1,
                             thickness: 1,
-                            color: _AppLanguageColors.divider,
+                            color: colors.line,
                           );
                         }
                         final index = i ~/ 2;
                         final lang = filtered[index];
                         final isSelected = effectiveSelected == lang.code;
                         return VihiPressable(
-                          color: Colors.white,
+                          color: colors.surface,
                           onTap: () {
                             setState(() => _selectedCode = lang.code);
                             if (supportedLocales.any(
@@ -156,8 +150,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                   children: [
                                     Text(
                                       lang.name,
-                                      style: const TextStyle(
-                                        color: _AppLanguageColors.listText,
+                                      style: TextStyle(
+                                        color: colors.text,
                                         fontSize: 16,
                                         fontWeight: FontWeight.normal,
                                         height: 1.5,
@@ -166,7 +160,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                     Text(
                                       lang.nativeName,
                                       style: TextStyle(
-                                        color: _AppLanguageColors.listText
+                                        color: colors.text
                                             .withValues(alpha: 0.5),
                                         fontSize: 12,
                                       ),
@@ -177,7 +171,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                               if (isSelected)
                                 Icon(
                                   Iconsax.tick_circle,
-                                  color: AppColors.primary,
+                                  color: colors.primary,
                                   size: 24,
                                 ),
                             ],

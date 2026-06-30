@@ -114,6 +114,90 @@ abstract class AppLocalizations {
     Locale('ml'),
   ];
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get backToHome;
+
+  /// No description provided for @addNewAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new address'**
+  String get addNewAddress;
+
+  /// No description provided for @addAnotherAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another address'**
+  String get addAnotherAddress;
+
+  /// No description provided for @addressDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete address?'**
+  String get addressDeleteTitle;
+
+  /// No description provided for @addressDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the address.'**
+  String get addressDeleteError;
+
+  /// No description provided for @addressesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load addresses.'**
+  String get addressesLoadError;
+
+  /// No description provided for @addressesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet.'**
+  String get addressesEmpty;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @appearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred theme'**
+  String get appearanceSubtitle;
+
+  /// No description provided for @themeSystemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get themeSystemDefault;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
@@ -125,6 +209,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get continueButton;
+
+  /// No description provided for @browseWithoutLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse without logging in'**
+  String get browseWithoutLogin;
+
+  /// No description provided for @logInOrSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get logInOrSignUp;
+
+  /// No description provided for @guestBookingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your bookings'**
+  String get guestBookingsTitle;
+
+  /// No description provided for @guestBookingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booked services and their status appear here once you\'re signed in.'**
+  String get guestBookingsMessage;
+
+  /// No description provided for @guestAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to ViHi'**
+  String get guestAccountTitle;
+
+  /// No description provided for @guestAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to manage your profile, addresses, and bookings.'**
+  String get guestAccountMessage;
+
+  /// No description provided for @guestTakesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to watch Takes'**
+  String get guestTakesTitle;
+
+  /// No description provided for @guestTakesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to watch pros at work and shop their featured services.'**
+  String get guestTakesMessage;
+
+  /// No description provided for @guestTakesPreviewHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch pros at work'**
+  String get guestTakesPreviewHeader;
+
+  /// No description provided for @guestTakesPreviewSubhead.
+  ///
+  /// In en, this message translates to:
+  /// **'A peek at top pros. Sign in to watch and book.'**
+  String get guestTakesPreviewSubhead;
+
+  /// No description provided for @guestTakesWatchCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to watch & book'**
+  String get guestTakesWatchCta;
+
+  /// No description provided for @guestVideoLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to keep watching'**
+  String get guestVideoLimitTitle;
+
+  /// No description provided for @guestVideoLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up or log in to like, comment, and watch more pros at work.'**
+  String get guestVideoLimitMessage;
 
   /// No description provided for @cancel.
   ///
@@ -227,6 +389,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You would\'ve received a 6 digit code on your phone'**
   String get otpSubtitle;
+
+  /// No description provided for @otpSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {number}'**
+  String otpSentTo(String number);
+
+  /// No description provided for @otpChangeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get otpChangeNumber;
+
+  /// No description provided for @selectCountryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Select country code'**
+  String get selectCountryCode;
+
+  /// No description provided for @authEyebrowSecureSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure sign-in'**
+  String get authEyebrowSecureSignIn;
+
+  /// No description provided for @authEyebrowAlmostThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get authEyebrowAlmostThere;
+
+  /// No description provided for @authWordmarkTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Book beauty, anywhere'**
+  String get authWordmarkTagline;
 
   /// No description provided for @resendCode.
   ///
@@ -6468,12 +6666,6 @@ abstract class AppLocalizations {
   /// **'Cool'**
   String get filterPresetCool;
 
-  /// No description provided for @splashHeroTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Got a task?\nShoot a video'**
-  String get splashHeroTitle;
-
   /// No description provided for @splashStartupSlowTitle.
   ///
   /// In en, this message translates to:
@@ -8627,6 +8819,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your bookings and saved providers'**
   String get clientAccountSubtitle;
+
+  /// No description provided for @clientAccountMyCart.
+  ///
+  /// In en, this message translates to:
+  /// **'My cart'**
+  String get clientAccountMyCart;
 
   /// No description provided for @clientAccountBookings.
   ///

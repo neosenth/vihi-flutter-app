@@ -14,6 +14,7 @@ import 'core/cache/app_media_cache_manager.dart';
 import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
 import 'core/network/media_token_provider.dart';
+import 'core/storage/auth_storage.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/app_realtime_supervisor.dart';
@@ -27,12 +28,13 @@ import 'core/services/foreground_sync_coordinator.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
 import 'core/services/permission_service.dart';
+import 'core/services/system_ui_styles.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import 'features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
-import 'features/first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
 import 'features/notifications/presentation/providers/notification_permission_provider.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
@@ -54,6 +56,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   ProviderSubscription<AppLifecycleState>? _notificationPromptLifecycleSub;
   ProviderSubscription<AppLifecycleState>? _updateCheckLifecycleSub;
   Timer? _updateCheckTimer;
+  // Dedupes a burst of concurrent guest media-token mints (a gallery of
+  // thumbnails can 401 together) into a single IssueGuestMediaToken call.
+  Future<void>? _guestMediaMint;
   DateTime? _lastUpdateCheckAt;
   Timer? _notificationPromptTimer;
 
@@ -97,6 +102,18 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     MediaTokenAccessor.onTokenExpired = () async {
       if (AppShutdownCoordinator.instance.isShuttingDown ||
           ref.read(sessionTeardownProvider).inProgress) {
+        return;
+      }
+      // A guest has no session to refresh via GetMe — mint a short-TTL anonymous
+      // CDN token instead so public HLS/thumbnails (Takes preview, avatars) load.
+      final status = ref.read(authStateProvider).asData?.value.status;
+      if (status == AuthStatus.guest) {
+        final pending = _guestMediaMint ??= _mintGuestMediaToken();
+        try {
+          await pending;
+        } finally {
+          if (identical(_guestMediaMint, pending)) _guestMediaMint = null;
+        }
         return;
       }
       try {
@@ -290,13 +307,8 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     final AsyncValue<AuthState> authValue =
         authState ?? ref.read(authStateProvider);
     final state = authValue.value;
-    final firstUseValue = ref.read(firstUseAssistanceProvider);
-    final firstUsePending =
-        firstUseValue.isLoading ||
-        firstUseValue.asData?.value.isPending == true;
     return state?.status == AuthStatus.authenticated &&
-        state?.onboardingCompleted == true &&
-        !firstUsePending;
+        state?.onboardingCompleted == true;
   }
 
   void _scheduleNotificationPermissionPrompt() {
@@ -413,15 +425,46 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     );
   }
 
+  /// Mints an anonymous CDN media token (IssueGuestMediaToken) and pushes it to
+  /// the in-memory provider + secure storage, so guest media requests retry with
+  /// a valid token. Best-effort; failures just leave media unauthenticated.
+  Future<void> _mintGuestMediaToken() async {
+    try {
+      final transport = ref.read(transportProvider);
+      final storage = ref.read(authStorageProvider);
+      final deviceId = await storage.getInstallDeviceId() ?? '';
+      final res = await UserServiceClient(transport).issueGuestMediaToken(
+        IssueGuestMediaTokenRequest(deviceId: deviceId),
+      );
+      if (res.token.isNotEmpty) {
+        await storage.setMediaToken(res.token);
+        ref.read(mediaTokenProvider.notifier).setToken(res.token);
+      }
+    } catch (_) {
+      // Best-effort; a failed mint just means media stays unauthenticated.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
     final activeLocale = localeState?.locale ?? const Locale('en', 'IN');
-    final theme = AppTheme.lightTheme(activeLocale);
+    final lightTheme = AppTheme.light(activeLocale);
+    final darkTheme = AppTheme.dark(activeLocale);
+    final themeMode = ref.watch(currentThemeModeProvider);
+    // Resolve the theme actually shown so the overlay banner + system chrome
+    // match it (MaterialApp resolves themeMode internally for its own subtree).
+    final effectiveBrightness = switch (themeMode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system => MediaQuery.platformBrightnessOf(context),
+    };
+    final theme = effectiveBrightness == Brightness.dark
+        ? darkTheme
+        : lightTheme;
     final sessionResetState = ref.watch(sessionTeardownProvider);
     final isSessionTeardownInProgress = sessionResetState.inProgress;
-    ref.watch(firstUseAssistanceProvider);
     if (!isSessionTeardownInProgress) {
       ref.watch(appRealtimeSupervisorProvider);
     }
@@ -449,60 +492,65 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Use individual router parameters to inject custom backButtonDispatcher
     // textDirection so Stack has a Directionality (MaterialApp provides it only for its subtree).
-    return Stack(
-      textDirection: TextDirection.ltr,
-      children: [
-        MaterialApp.router(
-          title: 'ViHi',
-          debugShowCheckedModeBanner: false,
-          theme: theme,
-          routerDelegate: router.routerDelegate,
-          routeInformationParser: router.routeInformationParser,
-          routeInformationProvider: router.routeInformationProvider,
-          backButtonDispatcher: _backDispatcher,
-          locale: activeLocale,
-          supportedLocales: supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Theme(
-              data: theme,
-              child: const InAppChatNotificationBanner(),
-            ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: VihiSystemUiStyles.forBrightness(effectiveBrightness),
+      child: Stack(
+        textDirection: TextDirection.ltr,
+        children: [
+          MaterialApp.router(
+            title: 'ViHi',
+            debugShowCheckedModeBanner: false,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: themeMode,
+            routerDelegate: router.routerDelegate,
+            routeInformationParser: router.routeInformationParser,
+            routeInformationProvider: router.routeInformationProvider,
+            backButtonDispatcher: _backDispatcher,
+            locale: activeLocale,
+            supportedLocales: supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
           ),
-        ),
-        if (isSessionTeardownInProgress)
-          const Positioned.fill(
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
             child: Directionality(
               textDirection: TextDirection.ltr,
-              child: Stack(
-                children: [
-                  ModalBarrier(
-                    dismissible: false,
-                    color: Color.fromRGBO(0, 0, 0, 0.26),
-                  ),
-                  Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    ),
-                  ),
-                ],
+              child: Theme(
+                data: theme,
+                child: const InAppChatNotificationBanner(),
               ),
             ),
           ),
-      ],
+          if (isSessionTeardownInProgress)
+            const Positioned.fill(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Stack(
+                  children: [
+                    ModalBarrier(
+                      dismissible: false,
+                      color: Color.fromRGBO(0, 0, 0, 0.26),
+                    ),
+                    Center(
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: CircularProgressIndicator(strokeWidth: 3),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

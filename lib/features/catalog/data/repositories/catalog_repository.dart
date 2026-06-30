@@ -98,6 +98,33 @@ class CatalogRepository {
     }
   }
 
+  /// "Top pros near you" — a service-agnostic, ranked list of nearby LIVE
+  /// providers (rating, completed jobs, distance, top service names) for the Home
+  /// rail. Sends the user's active location so the backend can filter by each
+  /// provider's service area + compute distance.
+  Future<CatalogResult<List<bookingv1.HomeProCard>>> listTopPros({
+    double lat = 0,
+    double lng = 0,
+    int radiusKm = 0,
+    int limit = 0,
+  }) async {
+    try {
+      final res = await _client.listTopPros(
+        bookingv1.ListTopProsRequest(
+          lat: lat,
+          lng: lng,
+          radiusKm: radiusKm,
+          limit: limit,
+        ),
+      );
+      return CatalogResult.success(res.pros);
+    } on ConnectException catch (e) {
+      return CatalogResult.failure(e.message);
+    } catch (e) {
+      return CatalogResult.failure(e.toString());
+    }
+  }
+
   /// Backend-controlled home banners + dynamic home config (search hints +
   /// fallback city). Unauthenticated; one round trip hydrates the whole dynamic
   /// home surface.

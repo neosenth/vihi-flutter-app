@@ -5,10 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/theme_mode_provider.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/app_mode_provider.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../auth/presentation/widgets/guest_sign_in_panel.dart';
+import '../../../cart/application/cart_controller.dart';
+import '../../../../shared/widgets/language_picker.dart';
+import '../../../../shared/widgets/logout_card.dart';
+import '../../../../shared/widgets/theme_mode_picker.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 import '../../../profile/presentation/screens/ratings_reviews_screen.dart';
 
@@ -22,8 +31,66 @@ class ClientAccountScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // Guests get a logged-out state (D3) — a login prompt plus the preferences
+    // that need no account (Appearance + Language persist locally). We return
+    // BEFORE watching any auth-required provider (profile/provider-status), so a
+    // guest never triggers a wasted authenticated fetch on this tab; the theme +
+    // locale providers watched here are global and account-free.
+    if (ref.watch(authStateProvider).asData?.value.status == AuthStatus.guest) {
+      final currentThemeMode = ref.watch(currentThemeModeProvider);
+      final currentLocale = ref.watch(currentLocaleProvider);
+      final currentLanguage = getLanguageByCode(
+        canonicalLocaleTag(currentLocale),
+      ).displayName;
+      return Scaffold(
+        backgroundColor: context.colors.bg,
+        appBar: AppBar(title: Text(l10n.clientAccountTitle)),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 24),
+            children: [
+              GuestSignInPanel(
+                title: l10n.guestAccountTitle,
+                message: l10n.guestAccountMessage,
+              ),
+              const SizedBox(height: 28),
+              Padding(
+                // Match GuestSignInPanel's page gutter so the card edges align
+                // with the sign-in CTA above it.
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePaddingHorizontal,
+                ),
+                child: _AccountCard(
+                  children: [
+                    _AccountRow(
+                      icon: Iconsax.brush_1_copy,
+                      label: l10n.appearance,
+                      trailingText: themeModeLabel(l10n, currentThemeMode),
+                      onTap: () => showThemeModePicker(context, ref),
+                    ),
+                    const _RowDivider(),
+                    _AccountRow(
+                      icon: Iconsax.global_copy,
+                      label: l10n.language,
+                      trailingText: currentLanguage,
+                      onTap: () => showLanguagePicker(context, ref),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final user = ref.watch(currentUserProfileProvider).asData?.value;
     final isLiveProvider = ref.watch(isLiveProviderProvider);
+    final currentThemeMode = ref.watch(currentThemeModeProvider);
+    final currentLocale = ref.watch(currentLocaleProvider);
+    final currentLanguage = getLanguageByCode(
+      canonicalLocaleTag(currentLocale),
+    ).displayName;
+    final cartCount = ref.watch(cartItemCountProvider);
     final name = user == null
         ? ''
         : userFirstNameOrUsername(
@@ -32,12 +99,15 @@ class ClientAccountScreen extends ConsumerWidget {
             username: user.username,
             userId: user.id,
           );
+    // The bottom tab bar floats over the body (extendBody), so reserve space
+    // for it plus its top inset — otherwise the Logout card sits under the bar.
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final navClearance =
+        (bottomInset > 0 ? bottomInset : 16) + AppSpacing.tabBarHeight;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: context.colors.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
         title: Text(l10n.clientAccountTitle),
         actions: [
           IconButton(
@@ -48,11 +118,30 @@ class ClientAccountScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, navClearance + 28),
           children: [
             _IdentityHeader(name: name, avatarUrl: user?.avatarUrl ?? ''),
             const SizedBox(height: 20),
+            // Profile & identity — Edit Profile sits next to identity rows.
+            _AccountCard(
+              children: [
+                _AccountRow(
+                  icon: Iconsax.edit_copy,
+                  label: l10n.clientAccountEditProfile,
+                  onTap: () => context.push(AppRoutes.editProfile),
+                ),
+                const _RowDivider(),
+                _AccountRow(
+                  icon: Icons.verified_user_outlined,
+                  label: l10n.identityVerificationTitle,
+                  onTap: () => context.push(AppRoutes.identityVerification),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // Provider / role.
             _AccountCard(
               children: [
                 if (isLiveProvider)
@@ -72,8 +161,16 @@ class ClientAccountScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+            // Activity / shopping.
             _AccountCard(
               children: [
+                _AccountRow(
+                  icon: Iconsax.shopping_cart_copy,
+                  label: l10n.clientAccountMyCart,
+                  trailingText: cartCount > 0 ? '$cartCount' : null,
+                  onTap: () => context.push(AppRoutes.cart),
+                ),
+                const _RowDivider(),
                 _AccountRow(
                   icon: Iconsax.calendar_1_copy,
                   label: l10n.clientAccountBookings,
@@ -100,14 +197,34 @@ class ClientAccountScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+            // Preferences.
             _AccountCard(
               children: [
                 _AccountRow(
-                  icon: Iconsax.edit_copy,
-                  label: l10n.clientAccountEditProfile,
-                  onTap: () => context.push(AppRoutes.editProfile),
+                  icon: Iconsax.brush_1_copy,
+                  label: l10n.appearance,
+                  trailingText: themeModeLabel(l10n, currentThemeMode),
+                  onTap: () => showThemeModePicker(context, ref),
                 ),
                 const _RowDivider(),
+                _AccountRow(
+                  icon: Iconsax.global_copy,
+                  label: l10n.language,
+                  trailingText: currentLanguage,
+                  onTap: () => showLanguagePicker(context, ref),
+                ),
+                const _RowDivider(),
+                _AccountRow(
+                  icon: Iconsax.notification_copy,
+                  label: l10n.notification,
+                  onTap: () => context.push(AppRoutes.notificationSettings),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // Support.
+            _AccountCard(
+              children: [
                 _AccountRow(
                   icon: Iconsax.message_question_copy,
                   label: l10n.helpSupport,
@@ -115,6 +232,7 @@ class ClientAccountScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            LogoutCard(onTap: () => showLogoutConfirmation(context, ref)),
           ],
         ),
       ),
@@ -131,6 +249,7 @@ class _IdentityHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     return Row(
       children: [
@@ -140,14 +259,14 @@ class _IdentityHeader extends StatelessWidget {
             height: 60,
             child: avatarUrl.trim().isEmpty
                 ? Container(
-                    color: AppColors.primary.withValues(alpha: 0.14),
+                    color: colors.gold.withValues(alpha: 0.14),
                     alignment: Alignment.center,
                     child: Text(
                       initial,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: colors.gold,
                       ),
                     ),
                   )
@@ -161,19 +280,16 @@ class _IdentityHeader extends StatelessWidget {
             children: [
               Text(
                 name.isEmpty ? l10n.clientAccountTitle : name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: colors.text,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 l10n.clientAccountSubtitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 13, color: colors.muted),
               ),
             ],
           ),
@@ -191,8 +307,9 @@ class _AccountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: context.colors.line),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -207,14 +324,17 @@ class _AccountRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.trailingText,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final String? trailingText;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -225,26 +345,37 @@ class _AccountRow extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.10),
+                color: colors.gold.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(icon, size: 19, color: AppColors.primary),
+              child: Icon(icon, size: 19, color: colors.gold),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: colors.text,
                 ),
               ),
             ),
-            const Icon(
+            if (trailingText != null) ...[
+              Text(
+                trailingText!,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: colors.muted,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Icon(
               Iconsax.arrow_right_3_copy,
               size: 18,
-              color: AppColors.iconSecondary,
+              color: colors.iconSecondary,
             ),
           ],
         ),
@@ -258,9 +389,9 @@ class _RowDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14),
-      child: Divider(height: 1, thickness: 1, color: Color(0xFFEDEFF2)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Divider(height: 1, thickness: 1, color: context.colors.line),
     );
   }
 }

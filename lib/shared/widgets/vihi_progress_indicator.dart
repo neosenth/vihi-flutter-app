@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/vihi_colors.dart';
 
 /// Progress indicator for onboarding flow
 class VihiProgressIndicator extends StatelessWidget {
@@ -18,6 +18,7 @@ class VihiProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       children: List.generate(totalSteps, (index) {
         final isCompleted = index < currentStep;
@@ -29,8 +30,8 @@ class VihiProgressIndicator extends StatelessWidget {
             margin: EdgeInsets.only(right: index < totalSteps - 1 ? 4 : 0),
             decoration: BoxDecoration(
               color: isCompleted || isCurrent
-                  ? AppColors.textPrimary
-                  : AppColors.border,
+                  ? colors.textPrimary
+                  : colors.border,
               borderRadius: BorderRadius.circular(height / 2),
             ),
           ),
@@ -55,19 +56,20 @@ class VihiLoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Stack(
       children: [
         child,
         if (isLoading)
           Container(
-            color: AppColors.overlay,
+            color: colors.overlay,
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(
+                  CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
+                      colors.primary,
                     ),
                   ),
                   if (message != null) ...[
@@ -76,7 +78,7 @@ class VihiLoadingOverlay extends StatelessWidget {
                       message!,
                       style: TextStyle(
                         fontFamily: context.appFontScheme.bodyFontFamily,
-                        color: AppColors.textOnPrimary,
+                        color: colors.textOnPrimary,
                         fontSize: 14,
                       ),
                     ),

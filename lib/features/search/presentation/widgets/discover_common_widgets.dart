@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/permission/subtle_permission_banner.dart';
@@ -54,10 +54,10 @@ class DiscoverSectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
         ),
@@ -115,6 +115,7 @@ class DiscoverUserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final fullName = user.displayName.trim().isNotEmpty
         ? user.displayName.trim()
         : [
@@ -134,9 +135,9 @@ class DiscoverUserTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+          border: Border.all(color: colors.border.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -160,18 +161,18 @@ class DiscoverUserTile extends StatelessWidget {
                     fullName.isNotEmpty ? fullName : '@${user.username}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '@${user.username}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -207,15 +208,16 @@ class DiscoverHashtagTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+          border: Border.all(color: colors.border.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
@@ -228,10 +230,10 @@ class DiscoverHashtagTile extends StatelessWidget {
             Expanded(
               child: Text(
                 '#${hashtag.name}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ),
@@ -259,24 +261,25 @@ class DiscoverTrendingSearchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+          border: Border.all(color: colors.border.withValues(alpha: 0.5)),
         ),
         child: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 24,
-              backgroundColor: Color(0xFFF3F4F6),
+              backgroundColor: colors.surface2,
               child: Icon(
                 Iconsax.search_normal_copy,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
                 size: 22,
               ),
             ),
@@ -284,10 +287,10 @@ class DiscoverTrendingSearchTile extends StatelessWidget {
             Expanded(
               child: Text(
                 query.query,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ),
@@ -319,6 +322,7 @@ class DiscoverSearchVideoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final badgeText = showDistanceBadge
         ? discoverDistanceLabelForSearchResult(context, video)
         : null;
@@ -347,10 +351,10 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                         : Container(
                             width: _thumbnailWidth,
                             height: _thumbnailHeight,
-                            color: AppColors.backgroundSecondary,
-                            child: const Icon(
+                            color: colors.surface,
+                            child: Icon(
                               Iconsax.video_circle_copy,
-                              color: AppColors.textSecondary,
+                              color: colors.textSecondary,
                             ),
                           ),
                   ),
@@ -377,19 +381,19 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                       : video.creatorUsername,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 if (video.creatorUsername.trim().isNotEmpty)
                   Text(
                     '@${video.creatorUsername.replaceFirst(RegExp(r'^@'), '')}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 if (showEngagementStats) ...[
@@ -403,9 +407,9 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                         context,
                       )!.likesCountLabel(discoverCompactCount(video.likeCount)),
                     ].join(' • '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -437,6 +441,7 @@ class DiscoverFeedVideoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final badgeText = showDistanceBadge
         ? discoverDistanceLabelForFeedContent(context, video)
         : null;
@@ -465,10 +470,10 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                         : Container(
                             width: _thumbnailWidth,
                             height: _thumbnailHeight,
-                            color: AppColors.backgroundSecondary,
-                            child: const Icon(
+                            color: colors.surface,
+                            child: Icon(
                               Iconsax.video_circle_copy,
-                              color: AppColors.textSecondary,
+                              color: colors.textSecondary,
                             ),
                           ),
                   ),
@@ -495,19 +500,19 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                       : video.username,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 if (video.username.trim().isNotEmpty)
                   Text(
                     '@${video.username.replaceFirst(RegExp(r'^@'), '')}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 if (showEngagementStats) ...[
@@ -521,9 +526,9 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                         context,
                       )!.likesCountLabel(discoverCompactCount(video.likeCount)),
                     ].join(' • '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -578,7 +583,7 @@ class DiscoverRailCard extends StatelessWidget {
                   : Container(
                       height: height,
                       width: width,
-                      color: AppColors.backgroundSecondary,
+                      color: context.colors.surface,
                     ),
             ),
             Positioned.fill(
@@ -671,7 +676,7 @@ class _DiscoverVideoThumb extends StatelessWidget {
             borderRadius: radius,
             child: thumbUrl != null
                 ? VihiImage(url: thumbUrl, fit: BoxFit.cover)
-                : Container(color: AppColors.backgroundSecondary),
+                : Container(color: context.colors.surface),
           ),
         ),
         Positioned.fill(
@@ -788,12 +793,13 @@ class _CircularAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final safeUrl = SafeUrl.sanitizeNetworkUrl(imageUrl);
     if (safeUrl == null) {
       return CircleAvatar(
         radius: 24,
-        backgroundColor: AppColors.backgroundSecondary,
-        child: Icon(fallbackIcon, color: AppColors.textSecondary),
+        backgroundColor: colors.surface,
+        child: Icon(fallbackIcon, color: colors.textSecondary),
       );
     }
     return Container(
@@ -801,7 +807,7 @@ class _CircularAvatar extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: VihiImage(url: safeUrl, fit: BoxFit.cover),
@@ -849,18 +855,19 @@ class _SoftStatPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1E8),
+        color: colors.goldTint,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
+          color: colors.textPrimary,
         ),
       ),
     );
@@ -892,6 +899,7 @@ class _DiscoverUserActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final label = switch (action) {
       _DiscoverUserPrimaryAction.follow => AppLocalizations.of(context)!.follow,
       _DiscoverUserPrimaryAction.followBack => AppLocalizations.of(
@@ -908,12 +916,12 @@ class _DiscoverUserActionButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: filled ? Colors.white : AppColors.textPrimary,
-          backgroundColor: filled ? AppColors.primary : Colors.white,
+          foregroundColor: filled ? colors.textOnPrimary : colors.textPrimary,
+          backgroundColor: filled ? colors.primary : colors.surface,
           side: BorderSide(
             color: filled
-                ? AppColors.primary
-                : AppColors.border.withValues(alpha: 0.9),
+                ? colors.primary
+                : colors.border.withValues(alpha: 0.9),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
@@ -927,7 +935,7 @@ class _DiscoverUserActionButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    filled ? Colors.white : AppColors.primary,
+                    filled ? colors.textOnPrimary : colors.primary,
                   ),
                 ),
               )

@@ -1,8 +1,10 @@
-import 'package:flutter/widgets.dart' show Gradient;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
+import '../../../feed/data/repositories/feed_repository.dart';
+import '../../../location/presentation/providers/active_location_provider.dart';
 import '../../data/repositories/catalog_repository.dart';
 
 /// Top-level service categories (parent_id empty).
@@ -44,14 +46,24 @@ final catalogItemsForServiceProvider = FutureProvider.autoDispose
     });
 
 /// Pros offering a given service, with their own price (pro-set pricing).
+///
+/// Sends the user's active location so the backend can (a) filter to providers
+/// whose own service-area radius covers the user and (b) populate `distance_km`
+/// (which drives the "Nearest" sort + distance pills). `radius_km` stays 0 — the
+/// server keys coverage off each PROVIDER's radius, not the caller's.
 final prosForServiceProvider = FutureProvider.autoDispose
     .family<List<bookingv1.ProServiceOffer>, String>((
       ref,
       subcategoryId,
     ) async {
+      final loc = ref.watch(activeLocationProvider).asData?.value.active;
       final r = await ref
           .read(catalogRepositoryProvider)
-          .listProsForService(subcategoryId: subcategoryId);
+          .listProsForService(
+            subcategoryId: subcategoryId,
+            lat: loc?.lat ?? 0,
+            lng: loc?.lng ?? 0,
+          );
       if (!r.isSuccess) {
         throw Exception(r.error ?? 'Failed to load pros');
       }
@@ -73,33 +85,34 @@ final proStorefrontProvider = FutureProvider.autoDispose
       return r.data ?? bookingv1.GetProStorefrontResponse();
     });
 
-/// "Top pros near you" on Home. No dedicated RPC yet (needs a default service /
-/// ranking), so this is empty in production and overridden with fixtures for
-/// screenshots; the Home section hides itself when empty.
+/// "Top pros near you" on Home — service-agnostic, ranked nearby LIVE providers
+/// (rating, completed jobs, distance, top service names). Threads the active
+/// location so the backend filters by service area + computes distance. The Home
+/// section hides itself when empty.
 final topProsProvider =
-    FutureProvider.autoDispose<List<bookingv1.ProServiceOffer>>(
-      (ref) async => const [],
-    );
+    FutureProvider.autoDispose<List<bookingv1.HomeProCard>>((ref) async {
+      final loc = ref.watch(activeLocationProvider).asData?.value.active;
+      final r = await ref
+          .read(catalogRepositoryProvider)
+          .listTopPros(lat: loc?.lat ?? 0, lng: loc?.lng ?? 0);
+      if (!r.isSuccess) {
+        throw Exception(r.error ?? 'Failed to load top pros');
+      }
+      return r.data ?? const [];
+    });
 
-/// A short service-video teaser for the Home "Takes" strip. Takes get a real
-/// service-tagged feed in Phase 3; empty in production for now.
-class HomeTake {
-  const HomeTake({
-    required this.caption,
-    required this.gradient,
-    this.proName,
-    this.duration,
-  });
-
-  final String caption;
-  final Gradient gradient;
-  final String? proName;
-  final String? duration;
-}
-
-final homeTakesProvider = FutureProvider.autoDispose<List<HomeTake>>(
-  (ref) async => const [],
-);
+/// The Home "Watch pros at work" rail — recent shoppable pro Takes across
+/// creators as feed items (thumbnail/caption/creator/linkedPackageId). Empty
+/// when none exist; the Home section hides itself.
+final homeTakesProvider = FutureProvider.autoDispose<List<feedv1.FeedItem>>((
+  ref,
+) async {
+  final r = await ref.read(feedRepositoryProvider).getWatchProsFeed();
+  if (!r.isSuccess) {
+    throw Exception(r.error ?? 'Failed to load takes');
+  }
+  return r.data?.items ?? const [];
+});
 
 /// Backend-controlled home banners + dynamic home config (search hints +
 /// fallback city). One fetch hydrates the whole dynamic home surface. Errors

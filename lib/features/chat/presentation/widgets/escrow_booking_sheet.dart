@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 /// Bottom sheet shown when the client taps "Pay advance to confirm". It reviews
 /// the escrow breakdown — the provider's price, the ViHi platform fee, and the
@@ -48,6 +48,7 @@ class _EscrowBookingSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final colors = context.colors;
     final hasFee = feeLabel.trim().isNotEmpty;
     return SafeArea(
       child: Padding(
@@ -70,7 +71,7 @@ class _EscrowBookingSheet extends StatelessWidget {
             const SizedBox(height: 18),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(16),
               ),
               padding: const EdgeInsets.all(14),
@@ -106,14 +107,14 @@ class _EscrowBookingSheet extends StatelessWidget {
                 Icon(
                   Icons.lock_rounded,
                   size: 18,
-                  color: AppColors.primary.withValues(alpha: 0.9),
+                  color: colors.primary.withValues(alpha: 0.9),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.escrowBookingProtection(peerFirstName),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ),
@@ -154,6 +155,7 @@ class _BreakdownRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final weight = emphasize ? FontWeight.w800 : FontWeight.w500;
     final size = emphasize ? 16.0 : 14.0;
     return Row(
@@ -164,7 +166,7 @@ class _BreakdownRow extends StatelessWidget {
           style: TextStyle(
             fontSize: size,
             fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
-            color: emphasize ? AppColors.textPrimary : AppColors.textSecondary,
+            color: emphasize ? colors.textPrimary : colors.textSecondary,
           ),
         ),
         Text(
@@ -172,7 +174,7 @@ class _BreakdownRow extends StatelessWidget {
           style: TextStyle(
             fontSize: size,
             fontWeight: weight,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
         ),
       ],

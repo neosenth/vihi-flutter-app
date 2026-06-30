@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/video_post_provider.dart';
 import '../../domain/entities/create_post_flow.dart';
@@ -72,6 +72,7 @@ class CreatePostDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final theme = Theme.of(context);
     final typography = theme.extension<AppTypographyData>();
     final maxDialogHeight = (MediaQuery.sizeOf(context).height - 48)
@@ -79,12 +80,12 @@ class CreatePostDialog extends StatelessWidget {
         .toDouble();
     final titleStyle =
         (typography?.h6 ?? theme.textTheme.titleLarge ?? const TextStyle())
-            .copyWith(color: AppColors.textPrimary);
+            .copyWith(color: colors.textPrimary);
     final secondaryActionStyle =
         (typography?.buttonMedium ??
                 theme.textTheme.labelLarge ??
                 const TextStyle())
-            .copyWith(color: AppColors.textSecondary);
+            .copyWith(color: colors.textSecondary);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
@@ -102,7 +103,7 @@ class CreatePostDialog extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             ),
             child: Padding(
@@ -133,7 +134,7 @@ class CreatePostDialog extends StatelessWidget {
                         onPressed: () => _showHelp(context),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Colors.transparent,
-                          foregroundColor: AppColors.textSecondary,
+                          foregroundColor: colors.textSecondary,
                           minimumSize: const Size(0, 42),
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.lg,
@@ -141,7 +142,7 @@ class CreatePostDialog extends StatelessWidget {
                           ),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           textStyle: secondaryActionStyle,
-                          side: BorderSide(color: AppColors.border),
+                          side: BorderSide(color: colors.border),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                               AppSpacing.radiusFull,
@@ -170,6 +171,7 @@ class CreatePostDialog extends StatelessWidget {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final colors = context.colors;
     final theme = Theme.of(context);
     final typography = theme.extension<AppTypographyData>();
     final titleStyle =
@@ -177,13 +179,13 @@ class CreatePostDialog extends StatelessWidget {
                 theme.textTheme.titleSmall ??
                 const TextStyle())
             .copyWith(
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w700,
             );
     final subtitleStyle =
         (typography?.caption ?? theme.textTheme.bodySmall ?? const TextStyle())
             .copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w600,
               height: 1.32,
             );
@@ -210,7 +212,7 @@ class CreatePostDialog extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               border: Border.all(color: color.withValues(alpha: 0.18)),
             ),
@@ -252,6 +254,7 @@ class _CreatePostHelpDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final theme = Theme.of(context);
     final typography = theme.extension<AppTypographyData>();
     final maxDialogHeight = (MediaQuery.sizeOf(context).height - 48)
@@ -259,12 +262,12 @@ class _CreatePostHelpDialog extends StatelessWidget {
         .toDouble();
     final titleStyle =
         (typography?.h6 ?? theme.textTheme.titleLarge ?? const TextStyle())
-            .copyWith(color: AppColors.textPrimary);
+            .copyWith(color: colors.textPrimary);
     final buttonStyle =
         (typography?.buttonMedium ??
                 theme.textTheme.labelLarge ??
                 const TextStyle())
-            .copyWith(color: AppColors.textOnPrimary);
+            .copyWith(color: colors.textOnPrimary);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
@@ -282,7 +285,7 @@ class _CreatePostHelpDialog extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             ),
             child: Padding(
@@ -324,8 +327,8 @@ class _CreatePostHelpDialog extends StatelessWidget {
                     child: FilledButton(
                       onPressed: () => Navigator.pop(context),
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.textOnPrimary,
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.textOnPrimary,
                         textStyle: buttonStyle,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -365,6 +368,7 @@ class _HelpChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final theme = Theme.of(context);
     final typography = theme.extension<AppTypographyData>();
     final titleStyle =
@@ -372,12 +376,12 @@ class _HelpChoiceCard extends StatelessWidget {
                 theme.textTheme.titleSmall ??
                 const TextStyle())
             .copyWith(
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w700,
             );
     final bodyStyle =
         (typography?.caption ?? theme.textTheme.bodySmall ?? const TextStyle())
-            .copyWith(color: AppColors.textSecondary, height: 1.38);
+            .copyWith(color: colors.textSecondary, height: 1.38);
     final examplesLabelStyle =
         (typography?.labelMedium ??
                 theme.textTheme.labelMedium ??
@@ -386,9 +390,9 @@ class _HelpChoiceCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),

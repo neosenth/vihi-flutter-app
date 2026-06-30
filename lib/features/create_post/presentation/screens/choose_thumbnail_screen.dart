@@ -9,11 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../../core/services/video_controller.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../video_editor/data/video_thumbnail_service.dart';
 import '../../domain/entities/post_metadata.dart';
@@ -503,6 +503,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   @override
   Widget build(BuildContext context) {
     final export = ref.watch(videoExportProvider);
+    final colors = context.colors;
     ref.listen(videoExportProvider, (previous, next) {
       // If a new export starts, immediately clear any stale cover choices.
       if ((previous?.isExporting ?? false) == false && next.isExporting) {
@@ -581,7 +582,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                             value: export.progress.clamp(0.0, 1.0),
                             minHeight: 6,
                             backgroundColor: Colors.white12,
-                            color: AppColors.primary,
+                            color: colors.primary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -604,8 +605,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                 Expanded(
                   child: Center(
                     child: _isGenerating
-                        ? const CircularProgressIndicator(
-                            color: AppColors.primary,
+                        ? CircularProgressIndicator(
+                            color: colors.primary,
                           )
                         : (!exportReady
                               ? Text(
@@ -690,8 +691,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                                             ),
                                                         border: Border.all(
                                                           color: selected
-                                                              ? AppColors
-                                                                    .primary
+                                                              ? colors.primary
                                                               : Colors.white12,
                                                           width: selected
                                                               ? 2.5
@@ -738,7 +738,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                 : null)
                           : (canContinue ? _next : null),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: colors.primary,
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: Colors.white12,
                         shape: RoundedRectangleBorder(

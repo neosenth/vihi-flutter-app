@@ -9,12 +9,12 @@ import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import '../../../../app.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/router/shell_branch_index_scope.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
@@ -82,6 +82,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final notifier = ref.read(notificationsNotifierProvider.notifier);
     final notificationStatus = ref.watch(notificationPermissionStatusProvider);
     final shouldMarkSeen = _isNotificationsSurfaceVisible(context);
+    final colors = context.colors;
 
     if (shouldMarkSeen &&
         !_markSeenQueued &&
@@ -97,9 +98,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -109,7 +110,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         children: [
           Container(
             width: double.infinity,
-            color: AppColors.backgroundSecondary,
+            color: colors.backgroundSecondary,
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -223,7 +224,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               style: context.appTypography.bodyMedium.copyWith(
                 fontSize: 15,
                 fontWeight: FontWeight.w400,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
           );
@@ -260,6 +261,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final colors = context.colors;
     final isGroupedFollow = _isGroupedFollow(item);
     final primaryActorId = _primaryActorId(item);
     final actorView = primaryActorId.isEmpty
@@ -281,7 +283,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       onTap: () => _handleAlertTap(item),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: _cardDecoration(),
+        decoration: _cardDecoration(context),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -320,10 +322,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => _openPrimaryActorProfile(item),
-                        child: _leadingVisual(state, item, radius: 27),
+                        child: _leadingVisual(context, state, item, radius: 27),
                       )
                     else
-                      _leadingVisual(state, item, radius: 27),
+                      _leadingVisual(context, state, item, radius: 27),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -335,7 +337,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             style: context.appTypography.bodyMedium.copyWith(
                               fontSize: 14,
                               height: 1.25,
-                              color: AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                             softWrap: true,
                           ),
@@ -346,7 +348,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                               style: context.appTypography.bodySmall.copyWith(
                                 fontSize: 14,
                                 height: 1.25,
-                                color: AppColors.textSecondary,
+                                color: colors.textSecondary,
                               ),
                               softWrap: true,
                             ),
@@ -400,7 +402,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           height: 36,
           child: FilledButton(
             style: _compactFilledButtonStyle(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.colors.primary,
               foregroundColor: Colors.white,
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -435,9 +437,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     );
   }
 
-  BoxDecoration _cardDecoration() {
+  BoxDecoration _cardDecoration(BuildContext context) {
     return BoxDecoration(
-      color: Colors.white,
+      color: context.colors.surface,
       borderRadius: BorderRadius.circular(20),
       boxShadow: [
         BoxShadow(
@@ -634,15 +636,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   Widget _leadingVisual(
+    BuildContext context,
     NotificationsState state,
     notification.NotificationThread item, {
     required double radius,
     bool forceSingle = false,
   }) {
     if (_isSystem(item)) {
-      return _systemAvatar(item, radius: radius);
+      return _systemAvatar(context, item, radius: radius);
     }
     return _leadingAvatar(
+      context,
       state,
       item,
       radius: radius,
@@ -651,6 +655,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   Widget _leadingAvatar(
+    BuildContext context,
     NotificationsState state,
     notification.NotificationThread item, {
     required double radius,
@@ -658,7 +663,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }) {
     final actors = _previewActors(state, item);
     if (forceSingle || actors.length <= 1) {
-      return _actorAvatar(actors.isEmpty ? null : actors.first, radius: radius);
+      return _actorAvatar(
+        context,
+        actors.isEmpty ? null : actors.first,
+        radius: radius,
+      );
     }
 
     final visibleActors = actors.take(3).toList(growable: false);
@@ -673,6 +682,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             Positioned(
               left: index * 16,
               child: _stackedAvatar(
+                context,
                 visibleActors[index],
                 radius: radius * 0.72,
               ),
@@ -683,13 +693,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   Widget _systemAvatar(
+    BuildContext context,
     notification.NotificationThread item, {
     required double radius,
   }) {
     final isIdentityVerification = _opensIdentityVerification(item);
     final color = isIdentityVerification
-        ? AppColors.success
-        : AppColors.primary;
+        ? context.colors.success
+        : context.colors.primary;
     return CircleAvatar(
       key: ValueKey<String>('notification-system-leading:${item.id}'),
       radius: radius,
@@ -704,15 +715,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     );
   }
 
-  Widget _stackedAvatar(_ResolvedActor? actor, {required double radius}) {
+  Widget _stackedAvatar(
+    BuildContext context,
+    _ResolvedActor? actor, {
+    required double radius,
+  }) {
     return CircleAvatar(
       radius: radius + 1.5,
-      backgroundColor: Colors.white,
-      child: _actorAvatar(actor, radius: radius),
+      backgroundColor: context.colors.surface,
+      child: _actorAvatar(context, actor, radius: radius),
     );
   }
 
-  Widget _actorAvatar(_ResolvedActor? actor, {required double radius}) {
+  Widget _actorAvatar(
+    BuildContext context,
+    _ResolvedActor? actor, {
+    required double radius,
+  }) {
     final shouldShowSkeleton =
         actor != null &&
         actor.userId.isNotEmpty &&
@@ -727,7 +746,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     return VihiAvatar(
       radius: radius,
       url: resolved,
-      backgroundColor: AppColors.border,
+      backgroundColor: context.colors.border,
       fallback: Icon(Icons.person_outline, color: Colors.white, size: radius),
     );
   }
@@ -775,7 +794,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             return _thumbnailSkeleton(item.id, width: width, height: height);
           },
           errorBuilder: (context, error, stackTrace) => Container(
-            color: AppColors.border,
+            color: context.colors.border,
             alignment: Alignment.center,
             child: const Icon(Icons.image_not_supported_outlined),
           ),
@@ -864,6 +883,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final colors = context.colors;
     final actorPhrase = _actorPhrase(context, state, item);
     final hasActorPhrase = actorPhrase.isNotEmpty;
     final timeLabel = _timeLabel(context, item);
@@ -873,15 +893,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final boldStyle = context.appTypography.bodyMedium.copyWith(
       fontSize: 14,
       fontWeight: FontWeight.w700,
-      color: AppColors.textPrimary,
+      color: colors.textPrimary,
     );
     final normalStyle = context.appTypography.bodyMedium.copyWith(
       fontSize: 14,
-      color: AppColors.textPrimary,
+      color: colors.textPrimary,
     );
     final secondaryStyle = context.appTypography.bodySmall.copyWith(
       fontSize: 14,
-      color: AppColors.textSecondary,
+      color: colors.textSecondary,
     );
     final timeSpan = TextSpan(
       children: [
@@ -889,7 +909,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           alignment: PlaceholderAlignment.middle,
           child: Padding(
             padding: const EdgeInsets.only(left: 6, right: 6),
-            child: _timeDot(),
+            child: _timeDot(context),
           ),
         ),
         TextSpan(text: timeLabel, style: secondaryStyle),
@@ -1237,13 +1257,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     );
   }
 
-  Widget _timeDot() {
+  Widget _timeDot(BuildContext context) {
     return Container(
       key: const ValueKey<String>('notification-time-dot'),
       width: 4,
       height: 4,
-      decoration: const BoxDecoration(
-        color: AppColors.textSecondary,
+      decoration: BoxDecoration(
+        color: context.colors.textSecondary,
         shape: BoxShape.circle,
       ),
     );
@@ -1443,6 +1463,7 @@ class _FilterChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
@@ -1451,10 +1472,10 @@ class _FilterChipButton extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? colors.primary : colors.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.primary : const Color(0xFFB8BEC6),
+            color: selected ? colors.primary : colors.line,
           ),
         ),
         child: Text(
@@ -1462,7 +1483,7 @@ class _FilterChipButton extends StatelessWidget {
           style: context.appTypography.bodyMedium.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: selected ? Colors.white : AppColors.textSecondary,
+            color: selected ? Colors.white : colors.textSecondary,
           ),
         ),
       ),
@@ -1499,7 +1520,7 @@ class _NotificationCardSkeleton extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(

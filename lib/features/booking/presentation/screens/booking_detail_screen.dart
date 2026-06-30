@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
@@ -46,7 +46,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         title: Text(AppLocalizations.of(context)!.cancelBookingConfirmTitle),
         content: Text(AppLocalizations.of(context)!.cancelBookingPolicyBody),
         actions: [
@@ -158,6 +158,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final status = booking.status;
     final proName =
         booking.hasProvider() ? publicUserName(booking.provider) : 'Your pro';
@@ -180,9 +181,9 @@ class _Body extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-            border: Border.all(color: AppColors.line, width: 1),
+            border: Border.all(color: colors.line, width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,7 +207,7 @@ class _Body extends StatelessWidget {
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
-                            color: AppColors.text,
+                            color: colors.text,
                           ),
                         ),
                         Text(
@@ -215,7 +216,7 @@ class _Body extends StatelessWidget {
                             fontFamily: scheme.bodyFontFamily,
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontSize: 12.5,
-                            color: AppColors.muted,
+                            color: colors.muted,
                           ),
                         ),
                       ],
@@ -223,9 +224,9 @@ class _Body extends StatelessWidget {
                   ),
                 ],
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Divider(height: 1, color: AppColors.line),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Divider(height: 1, color: colors.line),
               ),
               _Line(icon: Icons.calendar_today_rounded, text: when),
               if (booking.addressLabel.isNotEmpty)
@@ -296,14 +297,15 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
-    final color = bookingStatusColor(status);
+    final colors = context.colors;
+    final color = bookingStatusColor(colors, status);
     final step = bookingStep(status);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +355,7 @@ class _StatusCard extends StatelessWidget {
                         fontFamilyFallback: scheme.fontFamilyFallback,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.muted,
+                        color: colors.muted,
                       ),
                     ),
                   ),
@@ -370,18 +372,21 @@ class _Dot extends StatelessWidget {
   const _Dot({required this.active});
   final bool active;
   @override
-  Widget build(BuildContext context) => Container(
-    width: 14,
-    height: 14,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: active ? AppColors.gold : AppColors.surface2,
-      border: active ? null : Border.all(color: AppColors.lineStrong),
-    ),
-    child: active
-        ? const Icon(Icons.check, size: 9, color: AppColors.onGold)
-        : null,
-  );
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: active ? colors.gold : colors.surface2,
+        border: active ? null : Border.all(color: colors.lineStrong),
+      ),
+      child: active
+          ? Icon(Icons.check, size: 9, color: colors.onGold)
+          : null,
+    );
+  }
 }
 
 class _Bar extends StatelessWidget {
@@ -391,7 +396,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 2,
     margin: const EdgeInsets.symmetric(horizontal: 4),
-    color: active ? AppColors.gold : AppColors.lineStrong,
+    color: active ? context.colors.gold : context.colors.lineStrong,
   );
 }
 
@@ -402,12 +407,13 @@ class _CompletionCode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.goldTint,
+        color: colors.goldTint,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.gold, width: 1),
+        border: Border.all(color: colors.gold, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,7 +426,7 @@ class _CompletionCode extends StatelessWidget {
               fontWeight: FontWeight.w700,
               fontSize: 10.5,
               letterSpacing: 1.4,
-              color: AppColors.gold,
+              color: colors.gold,
             ),
           ),
           const SizedBox(height: 8),
@@ -432,7 +438,7 @@ class _CompletionCode extends StatelessWidget {
               fontWeight: FontWeight.w600,
               fontSize: 40,
               letterSpacing: 8,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
           const SizedBox(height: 4),
@@ -443,7 +449,7 @@ class _CompletionCode extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontSize: 12.5,
               height: 1.4,
-              color: AppColors.muted,
+              color: colors.muted,
             ),
           ),
         ],
@@ -459,11 +465,12 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.gold),
+          Icon(icon, size: 18, color: colors.gold),
           const SizedBox(width: 11),
           Expanded(
             child: Text(
@@ -472,7 +479,7 @@ class _Line extends StatelessWidget {
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontSize: 13.5,
-                color: AppColors.text.withValues(alpha: 0.9),
+                color: colors.text.withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -535,7 +542,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                 icon: Icon(
                   i <= _score ? Icons.star_rounded : Icons.star_outline_rounded,
                   size: 36,
-                  color: AppColors.gold,
+                  color: context.colors.gold,
                 ),
               ),
           ],
@@ -544,7 +551,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         TextField(
           controller: _controller,
           maxLines: 3,
-          style: const TextStyle(color: AppColors.text),
+          style: TextStyle(color: context.colors.text),
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context)!.reviewNoteHint,
           ),

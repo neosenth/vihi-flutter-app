@@ -6,8 +6,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../data/repositories/client_account_repository.dart';
 
@@ -19,10 +19,11 @@ class SavedProvidersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final saved = ref.watch(savedProvidersProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.bg,
       appBar: AppBar(title: Text(l10n.clientAccountSavedProviders)),
       body: SafeArea(
         child: saved.when(
@@ -39,7 +40,7 @@ class SavedProvidersScreen extends ConsumerWidget {
               );
             }
             return RefreshIndicator(
-              color: AppColors.primary,
+              color: colors.primary,
               onRefresh: () async => ref.invalidate(savedProvidersProvider),
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -63,6 +64,7 @@ class _SavedProviderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final name = userFirstNameOrUsername(
       firstName: provider.firstName,
       username: provider.username,
@@ -72,7 +74,7 @@ class _SavedProviderTile extends StatelessWidget {
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
     return Material(
-      color: AppColors.backgroundSecondary,
+      color: colors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -88,14 +90,14 @@ class _SavedProviderTile extends StatelessWidget {
                   height: 52,
                   child: provider.avatarUrl.trim().isEmpty
                       ? Container(
-                          color: AppColors.primary.withValues(alpha: 0.14),
+                          color: colors.primary.withValues(alpha: 0.14),
                           alignment: Alignment.center,
                           child: Text(
                             initial,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: colors.primary,
                             ),
                           ),
                         )
@@ -112,10 +114,10 @@ class _SavedProviderTile extends StatelessWidget {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     if (headline.isNotEmpty) ...[
@@ -124,18 +126,18 @@ class _SavedProviderTile extends StatelessWidget {
                         headline,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ],
           ),
@@ -152,20 +154,21 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.textSecondary),
+            Icon(icon, size: 48, color: colors.textSecondary),
             const SizedBox(height: 16),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ],

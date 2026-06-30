@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Centered ViHi empty / coming-soon state: a gold-tinted icon medallion, a
 /// display-serif title and an optional muted message. Used for placeholder
@@ -21,6 +21,7 @@ class VihiPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -30,11 +31,11 @@ class VihiPlaceholder extends StatelessWidget {
             Container(
               width: 76,
               height: 76,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.goldTint,
+                color: colors.goldTint,
               ),
-              child: Center(child: Icon(icon, size: 34, color: AppColors.gold)),
+              child: Center(child: Icon(icon, size: 34, color: colors.gold)),
             ),
             const SizedBox(height: 20),
             Text(
@@ -45,7 +46,7 @@ class VihiPlaceholder extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 26,
-                color: AppColors.text,
+                color: colors.text,
               ),
             ),
             if (message != null)
@@ -59,7 +60,7 @@ class VihiPlaceholder extends StatelessWidget {
                     fontFamilyFallback: scheme.fontFamilyFallback,
                     fontSize: 14.5,
                     height: 1.5,
-                    color: AppColors.muted,
+                    color: colors.muted,
                   ),
                 ),
               ),

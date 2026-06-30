@@ -6,8 +6,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -161,6 +161,7 @@ class _ReviewCardState extends State<ReviewCard> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final review = widget.review;
     final canOpenReviewerProfile = review.reviewerUserId.trim().isNotEmpty;
     final canManage =
@@ -174,9 +175,9 @@ class _ReviewCardState extends State<ReviewCard> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(widget.compact ? 20 : 22),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
+        border: Border.all(color: colors.line),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(15, 23, 42, 0.06),
@@ -222,7 +223,7 @@ class _ReviewCardState extends State<ReviewCard> {
                                   context,
                                 ).textTheme.titleLarge?.fontFamily,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: colors.textPrimary,
                               ),
                             ),
                           ),
@@ -235,13 +236,13 @@ class _ReviewCardState extends State<ReviewCard> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF2EA),
+                              color: colors.goldTint,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               context.l10n.reviewEditedLabel,
-                              style: const TextStyle(
-                                color: Color(0xFFF16D34),
+                              style: TextStyle(
+                                color: colors.gold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -259,7 +260,7 @@ class _ReviewCardState extends State<ReviewCard> {
                           context,
                         ).textTheme.bodyMedium?.fontFamily,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -277,10 +278,10 @@ class _ReviewCardState extends State<ReviewCard> {
                   if (!widget.compact && (canManage || canReport))
                     PopupMenuButton<String>(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(
+                      icon: Icon(
                         Iconsax.more_copy,
                         size: 18,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                       onSelected: (value) {
                         switch (value) {
@@ -335,7 +336,7 @@ class _ReviewCardState extends State<ReviewCard> {
               style: TextStyle(
                 fontSize: 14,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                color: const Color(0xFF343A40),
+                color: colors.text,
                 height: 1.55,
               ),
             ),
@@ -442,6 +443,7 @@ class _ReviewMediaTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final previewUrl = SafeUrl.sanitizeNetworkUrl(media.previewUrl);
     return GestureDetector(
       onTap: onTap,
@@ -451,7 +453,7 @@ class _ReviewMediaTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: const Color(0xFFF3F4F6),
+          color: colors.surface2,
         ),
         child: Stack(
           fit: StackFit.expand,
@@ -459,7 +461,7 @@ class _ReviewMediaTile extends StatelessWidget {
             if (previewUrl != null)
               VihiImage(url: previewUrl, fit: BoxFit.cover)
             else
-              const ColoredBox(color: Color(0xFFE9ECEF)),
+              ColoredBox(color: colors.surface2),
             if (overflowCount > 0)
               Container(
                 color: Colors.black.withValues(alpha: 0.4),
@@ -483,9 +485,11 @@ class _ReviewMediaTile extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
+                    // Dark glyph on the always-white play badge over the media
+                    // thumbnail (fixed in both themes).
                     Iconsax.play_copy,
                     size: 18,
-                    color: AppColors.textPrimary,
+                    color: Color(0xFF1A130A),
                   ),
                 ),
               ),
@@ -511,26 +515,23 @@ class _FeedbackActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFF2EA) : const Color(0xFFF8F9FA),
+          color: isSelected ? colors.goldTint : colors.surface2,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFFF6B08A)
-                : const Color(0xFFE9ECEF),
+            color: isSelected ? colors.gold : colors.line,
           ),
         ),
         child: Text(
           '$label${count > 0 ? ' ($count)' : ''}',
           style: TextStyle(
-            color: isSelected
-                ? const Color(0xFFF16D34)
-                : AppColors.textSecondary,
+            color: isSelected ? colors.gold : colors.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -548,6 +549,7 @@ class _ReviewerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final safeAvatar = SafeUrl.sanitizeNetworkUrl(review.reviewerAvatarUrl);
     final trimmedName = review.reviewerName.trim();
     final fallbackInitial = trimmedName.isEmpty
@@ -556,14 +558,14 @@ class _ReviewerAvatar extends StatelessWidget {
     return VihiAvatar(
       radius: radius,
       url: safeAvatar,
-      backgroundColor: const Color(0xFFDDEAFE),
+      backgroundColor: colors.surface2,
       fallback: Text(
         fallbackInitial,
         style: TextStyle(
           fontSize: radius * 0.72,
           fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
           fontWeight: FontWeight.w700,
-          color: const Color(0xFF1F2937),
+          color: colors.text,
         ),
       ),
     );

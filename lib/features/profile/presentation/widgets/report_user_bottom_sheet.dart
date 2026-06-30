@@ -3,8 +3,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 
@@ -108,9 +108,9 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.9,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(32),
             topRight: Radius.circular(32),
           ),
@@ -166,7 +166,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFFE9ECEF),
+          color: context.colors.line,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -175,6 +175,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
 
   /// Confirmation view after report: thanks icon, title, message, divider, Block row.
   Widget _buildConfirmationContent(BuildContext context) {
+    final colors = context.colors;
     final l10n = context.l10n;
     final username = widget.reportedUsername ?? '';
 
@@ -189,13 +190,13 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           height: 60,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFE7DB),
+            color: colors.goldTint,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Icon(
             Iconsax.tick_circle_copy,
             size: 32,
-            color: AppColors.primary,
+            color: colors.primary,
           ),
         ),
         SizedBox(height: AppSpacing.md),
@@ -203,7 +204,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           l10n.reportThanksTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Color(0xFF212529),
+            color: colors.text,
             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -217,7 +218,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
             l10n.reportThanksMessage,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF6C757D),
+              color: colors.muted,
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
               fontWeight: FontWeight.w400,
@@ -226,7 +227,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           ),
         ),
         SizedBox(height: AppSpacing.xl),
-        const Divider(color: Color(0xFFE9ECEF), thickness: 1),
+        Divider(color: colors.line, thickness: 1),
         SizedBox(height: AppSpacing.md),
         if (username.isNotEmpty && widget.onBlock != null)
           _buildBlockRow(context, username),
@@ -236,11 +237,12 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
   }
 
   Widget _buildBlockRow(BuildContext context, String username) {
+    final colors = context.colors;
     final l10n = context.l10n;
 
     return VihiPressable(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF3ED),
+        color: colors.goldTint,
         borderRadius: BorderRadius.circular(16),
       ),
       borderRadius: BorderRadius.circular(16),
@@ -251,13 +253,13 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.block, size: 24, color: Color(0xFFDC3545)),
+          Icon(Icons.block, size: 24, color: colors.error),
           SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               l10n.blockUsername(username),
               style: TextStyle(
-                color: Color(0xFFDC3545),
+                color: colors.error,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

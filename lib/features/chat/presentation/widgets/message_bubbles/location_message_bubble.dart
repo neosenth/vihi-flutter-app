@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -20,6 +20,7 @@ class LocationMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final data = message.data;
     final String address =
         (data?['address'] as String?) ?? (message.text ?? 'Location');
@@ -33,7 +34,7 @@ class LocationMessageBubble extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -52,7 +53,7 @@ class LocationMessageBubble extends StatelessWidget {
             Container(
               height: 150,
               decoration: BoxDecoration(
-                color: Colors.grey,
+                color: colors.surface2,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(16),
                 ),
@@ -65,14 +66,14 @@ class LocationMessageBubble extends StatelessWidget {
                     VihiImage(
                       url: thumb,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(color: AppColors.border),
+                      placeholder: (_, _) => Container(color: colors.border),
                       errorWidget: (_, _, _) =>
-                          Container(color: AppColors.border),
+                          Container(color: colors.border),
                     )
                   else if (isFile)
                     Image.file(File(thumb), fit: BoxFit.cover)
                   else
-                    Container(color: AppColors.border),
+                    Container(color: colors.border),
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(8),
@@ -101,10 +102,10 @@ class LocationMessageBubble extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Text(
                 address,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                   height: 1.3,
                 ),
               ),

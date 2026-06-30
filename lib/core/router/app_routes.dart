@@ -5,15 +5,20 @@ class AppRoutes {
 
   // Auth flow
   static const String splash = '/';
-  static const String language = '/language';
   static const String phone = '/phone';
   static const String otp = '/otp';
 
+  // Guest swipeable Takes player, anchored on a tapped "Watch pros at work" card
+  // (the Takes tab itself uses GuestTakesPlayerScreen with no anchor).
+  static const String guestTakesPlayerPath = '/guest-takes/:contentId';
+  static String guestTakesPlayerWith(String contentId) =>
+      '/guest-takes/$contentId';
+
   // Onboarding
   static const String onboardingName = '/onboarding';
-  static const String firstUse = '/first-use';
-  static const String firstUseClient = '/first-use/client';
-  static const String firstUsePro = '/first-use/pro';
+  static const String selectCity = '/select-city';
+  static const String addressEdit = '/address/edit';
+  static const String addresses = '/addresses';
 
   // Main tabs — ViHi client shell: Home / Takes / Bookings / Account.
   static const String home = '/home';
@@ -45,9 +50,16 @@ class AppRoutes {
       '/service/$subcategoryId';
   static const String proStorefrontPath = '/pro/:providerId';
   static String proStorefrontWith(String providerId) => '/pro/$providerId';
+  // Focused "Pro · Service" screen: a pro's packages in one subcategory, reached
+  // by tapping a pro on the Service screen. extra: subcategoryName (String).
+  static const String proServicePath = '/pro/:providerId/service/:subcategoryId';
+  static String proServiceWith(String providerId, String subcategoryId) =>
+      '/pro/$providerId/service/$subcategoryId';
 
   // Multi-provider cart: add services from storefronts → cart → checkout.
   static const String cart = '/cart';
+  // extra: ({List<CartItem> items, String addressId})
+  static const String checkout = '/checkout';
   static const String cartConfirm = '/cart-confirm'; // extra: List<CartConfirmEntry>
 
   // Booking flow (escrow): Book → flow → summary → confirmation; + detail.

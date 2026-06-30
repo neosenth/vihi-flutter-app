@@ -8,9 +8,9 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
@@ -49,6 +49,7 @@ class FollowersFollowingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final authState = ref.watch(authStateProvider).value;
     final currentUserId = authState?.status == AuthStatus.authenticated
         ? authState?.user?.id.trim() ?? ''
@@ -59,15 +60,14 @@ class FollowersFollowingScreen extends ConsumerWidget {
       length: 2,
       initialIndex: initialTab == FollowersTab.followers ? 0 : 1,
       child: Scaffold(
-        backgroundColor: AppColors.backgroundSecondary,
+        backgroundColor: colors.backgroundSecondary,
         appBar: AppBar(
-          backgroundColor: Colors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Iconsax.arrow_left_2_copy,
-              color: AppColors.iconPrimary,
+              color: colors.iconPrimary,
             ),
             onPressed: () => context.pop(),
           ),
@@ -75,7 +75,7 @@ class FollowersFollowingScreen extends ConsumerWidget {
           title: Text(
             username,
             style: context.appTypography.topBarTitle.copyWith(
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -84,7 +84,7 @@ class FollowersFollowingScreen extends ConsumerWidget {
           child: Column(
             children: [
               const _FollowersTabBar(),
-              const Divider(height: 1, color: AppColors.divider),
+              Divider(height: 1, color: colors.divider),
               Expanded(
                 child: TabBarView(
                   children: [
@@ -114,11 +114,12 @@ class _FollowersTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
-      color: Colors.white,
+      color: colors.surface,
       child: TabBar(
-        labelColor: AppColors.primary,
-        unselectedLabelColor: const Color(0xFF494D4F),
+        labelColor: colors.primary,
+        unselectedLabelColor: colors.muted,
         labelStyle: TextStyle(
           fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 14,
@@ -129,7 +130,7 @@ class _FollowersTabBar extends StatelessWidget {
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        indicatorColor: AppColors.primary,
+        indicatorColor: colors.primary,
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.label,
         tabs: [
@@ -408,7 +409,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             style: TextStyle(
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -541,9 +542,9 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     return Column(
       children: [
         if (listState.isRefreshing)
-          const LinearProgressIndicator(
+          LinearProgressIndicator(
             minHeight: 2,
-            color: AppColors.primary,
+            color: context.colors.primary,
             backgroundColor: Colors.transparent,
           ),
         Expanded(child: body),
@@ -577,6 +578,7 @@ class _SelfFollowerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       borderRadius: BorderRadius.circular(24),
       onTap: () {
@@ -591,7 +593,7 @@ class _SelfFollowerRow extends StatelessWidget {
             url: SafeUrl.sanitizeNetworkUrl(
               user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
             ),
-            backgroundColor: const Color(0xFFE0E0E0),
+            backgroundColor: colors.surface2,
             fallback: Text(
               () {
                 final name = [
@@ -607,7 +609,7 @@ class _SelfFollowerRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
-                color: Colors.grey,
+                color: colors.muted,
               ),
             ),
           ),
@@ -624,7 +626,7 @@ class _SelfFollowerRow extends StatelessWidget {
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Colors.black,
+                    color: colors.text,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -643,7 +645,7 @@ class _SelfFollowerRow extends StatelessWidget {
                       context,
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
-                    color: Colors.black,
+                    color: colors.text,
                   ),
                 ),
               ],
@@ -674,6 +676,7 @@ class _FollowerRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final presence = ref.watch(presenceForUserProvider(item.userId));
 
     return VihiPressable(
@@ -688,13 +691,13 @@ class _FollowerRow extends ConsumerWidget {
           VihiAvatar(
             radius: 24,
             url: SafeUrl.sanitizeNetworkUrl(item.avatarUrl),
-            backgroundColor: const Color(0xFFE0E0E0),
+            backgroundColor: colors.surface2,
             fallback: Text(
               item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
-                color: Colors.grey,
+                color: colors.muted,
               ),
             ),
           ),
@@ -711,7 +714,7 @@ class _FollowerRow extends ConsumerWidget {
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Colors.black,
+                    color: colors.text,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -722,7 +725,7 @@ class _FollowerRow extends ConsumerWidget {
                       context,
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
-                    color: Colors.black,
+                    color: colors.text,
                   ),
                 ),
                 if (PresenceStatusText.isVisible(presence)) ...[
@@ -736,8 +739,8 @@ class _FollowerRow extends ConsumerWidget {
                       ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 11,
                       color: presence is PresenceOnline
-                          ? AppColors.success
-                          : AppColors.textSecondary,
+                          ? colors.success
+                          : colors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -756,10 +759,10 @@ class _FollowerRow extends ConsumerWidget {
             const SizedBox(width: 8),
             GestureDetector(
               onTap: onRemove,
-              child: const Icon(
+              child: Icon(
                 Iconsax.close_circle_copy,
                 size: 18,
-                color: AppColors.iconSecondary,
+                color: colors.iconSecondary,
               ),
             ),
           ],
@@ -788,6 +791,7 @@ class _FollowerActionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final label = switch (item.status) {
       _FollowStatus.follow => context.l10n.follow,
       _FollowStatus.followBack => context.l10n.followBack,
@@ -801,9 +805,9 @@ class _FollowerActionChip extends StatelessWidget {
 
     return VihiPressable(
       decoration: BoxDecoration(
-        color: filled ? AppColors.primary : Colors.white,
+        color: filled ? colors.primary : colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary, width: filled ? 0 : 0.75),
+        border: Border.all(color: colors.primary, width: filled ? 0 : 0.75),
       ),
       borderRadius: BorderRadius.circular(20),
       onTap: isLoading ? null : onPressed,
@@ -818,7 +822,7 @@ class _FollowerActionChip extends StatelessWidget {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      filled ? Colors.white : AppColors.primary,
+                      filled ? colors.onGold : colors.primary,
                     ),
                   ),
                 )
@@ -834,7 +838,7 @@ class _FollowerActionChip extends StatelessWidget {
                           context,
                         ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 14,
-                        color: filled ? Colors.white : AppColors.primary,
+                        color: filled ? colors.onGold : colors.primary,
                       ),
                     ),
                   ),

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/network/media_url.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 import '../../../../../shared/widgets/skeletons.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
@@ -26,6 +26,7 @@ class VideoMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final data = message.data;
     final String? path = data?['path'];
     final String? thumbnailUrl = data?['thumbnail'];
@@ -103,8 +104,8 @@ class VideoMessageBubble extends StatelessWidget {
                                         value: uploadProgress,
                                         strokeWidth: 2.5,
                                         valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                              AppColors.primary,
+                                            AlwaysStoppedAnimation<Color>(
+                                              colors.primary,
                                             ),
                                         backgroundColor: Colors.white
                                             .withValues(alpha: 0.3),
@@ -119,10 +120,10 @@ class VideoMessageBubble extends StatelessWidget {
                                       ),
                                     ],
                                   )
-                                : const CircularProgressIndicator(
+                                : CircularProgressIndicator(
                                     strokeWidth: 2.5,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                      AppColors.primary,
+                                      colors.primary,
                                     ),
                                   ),
                           ),
@@ -169,13 +170,15 @@ class VideoMessageBubble extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: message.isMe ? AppColors.primary : Colors.white,
+                  color: message.isMe ? colors.primary : colors.surface,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
                   caption,
                   style: TextStyle(
-                    color: message.isMe ? Colors.white : AppColors.textPrimary,
+                    color: message.isMe
+                        ? colors.textOnPrimary
+                        : colors.textPrimary,
                     fontSize: 14,
                     height: 1.35,
                   ),

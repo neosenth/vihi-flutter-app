@@ -10,10 +10,10 @@ import 'package:intl/intl.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/age_policy.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
@@ -211,17 +211,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final userAsync = ref.watch(currentUserProfileProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
           onPressed: () => context.go(AppRoutes.profile),
         ),
@@ -237,7 +238,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             return Center(
               child: Text(
                 context.l10n.errorGeneric,
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(color: colors.muted),
               ),
             );
           }
@@ -251,7 +252,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             children: [
               Text(
                 context.l10n.errorGeneric,
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(color: colors.muted),
               ),
               const SizedBox(height: 16),
               TextButton(
@@ -266,6 +267,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Widget _buildBody(BuildContext context, User user) {
+    final colors = context.colors;
     final avatarUrl = SafeUrl.sanitizeNetworkUrl(
       user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
     );
@@ -282,7 +284,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Text(
               _errorMessage!,
-              style: TextStyle(color: AppColors.error),
+              style: TextStyle(color: colors.error),
             ),
           ),
         Expanded(
@@ -305,7 +307,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         height: 120,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.backgroundSecondary,
+                          color: colors.backgroundSecondary,
                           image: avatarUrl != null
                               ? DecorationImage(
                                   image: VihiImage.provider(avatarUrl),
@@ -318,10 +320,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               : null,
                         ),
                         child: avatarUrl == null && !_uploadingAvatar
-                            ? const Icon(
+                            ? Icon(
                                 Iconsax.user_copy,
                                 size: 60,
-                                color: AppColors.textSecondary,
+                                color: colors.textSecondary,
                               )
                             : _uploadingAvatar
                             ? const Padding(
@@ -337,9 +339,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           child: Container(
                             width: 36,
                             height: 36,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary,
+                              color: colors.primary,
                             ),
                             child: const Icon(
                               Iconsax.camera_copy,
@@ -357,7 +359,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   style: TextStyle(
                     fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 18,
-                    color: Color(0xFF0C1014),
+                    color: colors.text,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -420,7 +422,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             ),
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: colors.muted,
                             ),
                           ),
                         ),
@@ -432,16 +434,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 // Gender dropdown
                 DropdownButtonFormField<Gender>(
                   isExpanded: true,
-                  icon: const Icon(
+                  icon: Icon(
                     Iconsax.arrow_down_1_copy,
                     size: 16,
-                    color: AppColors.iconSecondary,
+                    color: colors.iconSecondary,
                   ),
                   style: TextStyle(
                     fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                   initialValue:
                       _selectedGender != null &&
@@ -528,7 +530,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     style: TextStyle(
                       fontFamily: context.appFontScheme.bodyFontFamily,
                       fontSize: 12,
-                      color: Color(0xFF495057),
+                      color: colors.muted,
                     ),
                   ),
                 ),
@@ -573,7 +575,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     onPressed: _saving ? null : () => context.pop(),
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: const Color(0xFFCED4DA),
+                      backgroundColor: colors.buttonDisabled,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(1000),
                       ),
@@ -583,7 +585,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       style: TextStyle(
                         fontFamily: context.appFontScheme.headingFontFamily,
                         fontSize: 16,
-                        color: Colors.white,
+                        color: colors.text,
                       ),
                     ),
                   ),
@@ -594,7 +596,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     onPressed: _saving ? null : _save,
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(28),
                       ),

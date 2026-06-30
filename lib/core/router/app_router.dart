@@ -10,10 +10,11 @@ import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../main.dart' show initialAuthStatusProvider;
+import '../storage/auth_storage.dart';
 import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/vihi_primitives.dart';
 import '../../shared/widgets/offline_banner.dart';
-import '../constants/app_colors.dart';
+import '../theme/vihi_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../network/network_recovery_notifier.dart';
 import 'shell_branch_index_scope.dart';
@@ -21,20 +22,18 @@ import '../../features/video_player/presentation/providers/global_video_player_p
 import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
 import '../../features/video_player/presentation/widgets/content_comments_bottom_sheet.dart';
 import '../services/app_shutdown_coordinator.dart';
+import '../services/guest_funnel_service.dart';
 import '../services/telemetry_service.dart';
-
-import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
-import '../../features/first_use_assistance/domain/first_use_intent.dart';
-import '../../features/first_use_assistance/presentation/providers/first_use_assistance_provider.dart';
-import '../../features/first_use_assistance/presentation/screens/first_use_choice_screen.dart';
-import '../../features/first_use_assistance/presentation/screens/first_use_client_intro_screen.dart';
-import '../../features/first_use_assistance/presentation/screens/first_use_pro_intro_screen.dart';
-import '../../features/first_use_assistance/presentation/widgets/feed_first_use_coach_host.dart';
+import '../../features/location/presentation/providers/active_location_provider.dart';
+import '../../features/location/presentation/screens/address_edit_screen.dart';
+import '../../features/location/presentation/screens/addresses_screen.dart';
+import '../../features/location/presentation/screens/select_city_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
+import '../../features/feed/presentation/screens/guest_takes_player_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
 import '../../features/feed/presentation/screens/post_ready_video_overlay_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -65,6 +64,7 @@ import '../../features/catalog/presentation/screens/category_screen.dart';
 import '../../features/catalog/presentation/screens/service_menu_screen.dart';
 import '../../features/catalog/presentation/screens/pros_screen.dart';
 import '../../features/catalog/presentation/screens/pro_screen.dart';
+import '../../features/catalog/presentation/screens/pro_service_screen.dart';
 import '../../features/booking/domain/booking_draft.dart';
 import '../../features/booking/presentation/screens/booking_screen.dart';
 import '../../features/booking/presentation/screens/summary_screen.dart';
@@ -72,8 +72,11 @@ import '../../features/booking/presentation/screens/confirmation_screen.dart';
 import '../../features/booking/presentation/screens/booking_detail_screen.dart';
 import '../../features/booking/presentation/screens/job_detail_screen.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
+import '../../features/cart/presentation/screens/checkout_screen.dart';
 import '../../features/cart/presentation/screens/cart_confirmation_screen.dart';
+import '../../features/cart/domain/cart_item.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
+import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 import '../../features/browse/presentation/screens/category_browse_screen.dart';
 import '../../features/client_account/presentation/screens/client_account_screen.dart';
 import '../../features/client_account/presentation/screens/saved_providers_screen.dart';
@@ -315,7 +318,11 @@ class _MainShellWithBanner extends ConsumerWidget {
   final PlaybackLifecycleCoordinator lifecycleCoordinator;
 
   static const List<VihiTabItem> _clientTabs = [
-    VihiTabItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
+    VihiTabItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
     VihiTabItem(
       icon: Icons.play_circle_outline,
       activeIcon: Icons.play_circle_fill_rounded,
@@ -326,7 +333,11 @@ class _MainShellWithBanner extends ConsumerWidget {
       activeIcon: Icons.calendar_today_rounded,
       label: 'Bookings',
     ),
-    VihiTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Account'),
+    VihiTabItem(
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      label: 'Account',
+    ),
   ];
 
   @override
@@ -338,7 +349,7 @@ class _MainShellWithBanner extends ConsumerWidget {
       builder: (context, isOffline, _) {
         final content = mode == AppMode.provider
             ? const ProShell()
-            : _clientShell(isOffline);
+            : _clientShell(context, isOffline);
         return _ShellBackHandler(
           onRequestExit: () => AppShutdownCoordinator.instance.requestAppExit(),
           child: _FeedVisibilityPauseController(
@@ -355,29 +366,25 @@ class _MainShellWithBanner extends ConsumerWidget {
     );
   }
 
-  Widget _clientShell(bool isOffline) {
+  Widget _clientShell(BuildContext context, bool isOffline) {
     final branchIndex = navigationShell.currentIndex;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isOffline) const OfflineBanner(),
         Expanded(
-          child: FeedFirstUseCoachHost(
-            // Takes (branch 1) is the video feed.
-            isFeedTabVisible: branchIndex == 1 && !isOffline,
-            child: Scaffold(
-              extendBody: true,
-              body: Stack(
-                children: [
-                  Positioned.fill(child: navigationShell),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _bottomBar(branchIndex),
-                  ),
-                ],
-              ),
+          child: Scaffold(
+            extendBody: true,
+            body: Stack(
+              children: [
+                Positioned.fill(child: navigationShell),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _bottomBar(context, branchIndex),
+                ),
+              ],
             ),
           ),
         ),
@@ -385,26 +392,141 @@ class _MainShellWithBanner extends ConsumerWidget {
     );
   }
 
-  Widget _bottomBar(int branchIndex) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
-          stops: const [0.55, 1.0],
+  Widget _bottomBar(BuildContext context, int branchIndex) {
+    final colors = context.colors;
+    // The Takes feed (branch 1) is full-bleed video. There, float a slim
+    // icon-only pill with no gradient band and a smaller top inset so the bar
+    // sits low and intrudes minimally; every other tab keeps the full labelled
+    // bar over its protective gradient. Toggling between the two animates.
+    final isImmersive = branchIndex == 1;
+    return Stack(
+      children: [
+        // Protective gradient behind the bar — fades away on the Takes feed.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              duration: kVihiTabBarAnim,
+              curve: kVihiTabBarCurve,
+              opacity: isImmersive ? 0.0 : 1.0,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [colors.bg, colors.bg.withValues(alpha: 0)],
+                    stops: const [0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
-      padding: const EdgeInsets.only(top: 22),
-      child: VihiTabBar(
-        items: _clientTabs,
-        currentIndex: branchIndex,
-        onTap: (i) {
-          ShellPathHolder.currentBranchIndex.value = i;
-          navigationShell.goBranch(i);
-        },
-      ),
+        AnimatedPadding(
+          duration: kVihiTabBarAnim,
+          curve: kVihiTabBarCurve,
+          padding: EdgeInsets.only(top: isImmersive ? 6 : 22),
+          child: VihiTabBar(
+            items: _clientTabs,
+            currentIndex: branchIndex,
+            compact: isImmersive,
+            onTap: (i) {
+              ShellPathHolder.currentBranchIndex.value = i;
+              navigationShell.goBranch(i);
+            },
+          ),
+        ),
+      ],
     );
+  }
+}
+
+/// Consumes the single-use "resume after login" route — the SOLE consumer.
+///
+/// The guest login wall (see `requireAccount`, the guest video player) persists
+/// where to come back to. This gate replays it exactly once (clearing first so
+/// it never fires twice), but ONLY once the app is settled on a real shell tab —
+/// never while the pushed `/otp` is still on top, and never on the `/select-city`
+/// location gate (a top-level route where the shell, and so this gate, isn't even
+/// mounted). It fires on two triggers so it works regardless of how the user got
+/// here:
+///  - `initState` — a FRESH shell mount (landing on Home after onboarding, or
+///    after picking a city on the location gate).
+///  - the auth-status flip to `authenticated` — a guest who was ALREADY inside
+///    the shell logs in; the shell never remounts, so `initState` won't re-fire.
+/// A guest who never logs in stays a guest, so the gate is a no-op for them.
+class _PendingResumeGate extends ConsumerStatefulWidget {
+  const _PendingResumeGate({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_PendingResumeGate> createState() => _PendingResumeGateState();
+}
+
+class _PendingResumeGateState extends ConsumerState<_PendingResumeGate> {
+  static const _tabRoots = {
+    AppRoutes.home,
+    AppRoutes.takes,
+    AppRoutes.bookings,
+    AppRoutes.account,
+  };
+  bool _consuming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleConsume();
+  }
+
+  void _scheduleConsume() {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _consume());
+  }
+
+  Future<void> _consume() async {
+    if (!mounted || _consuming) return;
+    if (ref.read(authStateProvider).value?.status != AuthStatus.authenticated) {
+      return;
+    }
+    // Only restore when settled on a real shell tab. While `/otp` is mid-dismiss
+    // (still on top) or the location gate parked us on `/select-city`, bail — a
+    // later trigger (the fresh remount, or the status flip) re-runs us.
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final config = router.routerDelegate.currentConfiguration;
+    final topPath = config.lastOrNull?.matchedLocation ?? config.uri.path;
+    if (!_tabRoots.contains(topPath)) return;
+
+    final storage = ref.read(authStorageProvider);
+    final route = await storage.getPendingResumeRoute();
+    if (route == null || route.isEmpty || !mounted) return;
+    _consuming = true;
+    await storage.clearPendingResumeRoute();
+    if (!mounted) {
+      _consuming = false;
+      return;
+    }
+    // A tab origin (e.g. the Takes feed) → switch tabs; an overlay origin (a
+    // pro's service screen for the cart wall, a shared video for the Takes
+    // player) → push it on top of the current tab so back returns here.
+    if (_tabRoots.contains(route)) {
+      router.go(route);
+    } else {
+      router.push(route);
+    }
+    _consuming = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Guest-already-in-shell path: the shell stays mounted across guest→auth, so
+    // initState won't re-fire — restore on the transition to authenticated.
+    ref.listen(authStateProvider, (prev, next) {
+      if (next.value?.status == AuthStatus.authenticated &&
+          prev?.value?.status != AuthStatus.authenticated) {
+        _scheduleConsume();
+      }
+    });
+    return widget.child;
   }
 }
 
@@ -447,6 +569,34 @@ class _BookingFlowExpired extends StatelessWidget {
   }
 }
 
+/// Routes a guest cannot use without an account (commit + account actions). The
+/// Bookings/Account TABS are intentionally NOT blocked — they render logged-out
+/// empty states with a login CTA (D3). The in-app action triggers (add-to-cart,
+/// checkout, add-address) also wall via `requireAuth`; this denylist is the
+/// deep-link / direct-navigation backstop. Viewing `/cart` is allowed (a guest
+/// can never have items, so it just shows empty).
+bool _isGuestBlockedRoute(String path) {
+  const blockedExact = <String>{
+    AppRoutes.checkout,
+    AppRoutes.cartConfirm,
+    AppRoutes.bookingSummary,
+    AppRoutes.bookingConfirm,
+    AppRoutes.becomeProvider,
+    AppRoutes.editProfile,
+    AppRoutes.savedProviders,
+    AppRoutes.notifications,
+  };
+  if (blockedExact.contains(path)) return true;
+  // Address book (add/edit/manage), settings + sub-screens, booking flow,
+  // booking/job detail — all need an account.
+  return path.startsWith('/address') ||
+      path.startsWith('/settings') ||
+      path.startsWith('/book/') ||
+      path.startsWith('/book-') ||
+      path.startsWith('/booking/') ||
+      path.startsWith('/job/');
+}
+
 /// App router provider
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final authAsync = ref.read(authStateProvider);
@@ -460,26 +610,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     final status = next.value?.status;
     if (status != null) refreshNotifier.updateStatus(status);
   });
-  ref.listen(firstUseAssistanceProvider, (_, _) {
+  ref.listen(activeLocationProvider, (_, _) {
     refreshNotifier.refresh();
   });
 
   // Ensure the notifier is disposed when the provider is disposed
   ref.onDispose(refreshNotifier.dispose);
 
-  // Determine initial location based on pre-loaded auth status
-  final String initialLocation;
-  switch (preloadedStatus) {
-    case AuthStatus.authenticated:
-      initialLocation = AppRoutes.feed;
-    case AuthStatus.onboarding:
-      initialLocation = AppRoutes.onboardingName;
-    case AuthStatus.deletionPending:
-      initialLocation = AppRoutes.accountDeletionPending;
-    case AuthStatus.unauthenticated:
-    case AuthStatus.initial:
-      initialLocation = AppRoutes.splash;
-  }
+  // Everyone starts on the opening splash so the Spotlight animation plays for
+  // a brief premium beat before landing — including returning/authenticated
+  // users. The SplashScreen reads [preloadedStatus] + the resolved auth state to
+  // navigate onward once the minimum dwell elapses. (Cold deep links override
+  // initialLocation with the platform route, so they bypass the splash.)
+  const String initialLocation = AppRoutes.splash;
 
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   const playbackLifecycleCoordinator = PlaybackLifecycleCoordinator();
@@ -498,6 +641,17 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       final config = router.routerDelegate.currentConfiguration;
       return config.lastOrNull?.matchedLocation ?? config.uri.path;
     },
+    onPath: (path) {
+      // Guest-only funnel stages. trackStageOnce dedupes per session, so this is
+      // bounded regardless of how much the guest navigates.
+      if (ref.read(authStateProvider).value?.status != AuthStatus.guest) return;
+      final funnel = ref.read(guestFunnelProvider);
+      if (path.startsWith(AppRoutes.takes) || path.startsWith('/v/')) {
+        funnel.trackStageOnce(GuestFunnelEvents.viewTake);
+      } else {
+        funnel.trackStageOnce(GuestFunnelEvents.viewCatalog);
+      }
+    },
   );
   router = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -513,10 +667,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
+      // The opening splash owns its own exit: never redirect away from it for
+      // any auth status. Once auth resolves and the minimum brand dwell elapses,
+      // [SplashScreen] navigates to the correct destination itself.
+      if (currentPath == AppRoutes.splash) {
+        return null;
+      }
+
       // Auth flow routes
       final isAuthRoute =
           currentPath == AppRoutes.splash ||
-          currentPath == AppRoutes.language ||
           currentPath == AppRoutes.phone ||
           currentPath == AppRoutes.otp;
 
@@ -525,10 +685,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           currentPath == AppRoutes.onboardingName ||
           currentPath.startsWith('${AppRoutes.onboardingName}/');
       final isOnboardingSupportRoute = currentPath == AppRoutes.camera;
-      final isFirstUseRoute =
-          currentPath == AppRoutes.firstUse ||
-          currentPath == AppRoutes.firstUseClient ||
-          currentPath == AppRoutes.firstUsePro;
       final isPublicShareRoute =
           currentPath.startsWith('/v/') ||
           currentPath.startsWith('/u/') ||
@@ -551,6 +707,41 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
+      // Guests browse the catalog without an account. They reach the shell tabs
+      // + all browse/catalog/cart/select-city routes; the Bookings/Account tabs
+      // render logged-out empty states (D3). Onboarding/first-use never apply to
+      // a guest. Auth routes (phone/otp) stay open — that is the path
+      // to log in. Commit/account routes (checkout, address edit, booking flow/
+      // detail, become-provider, settings, notifications) bounce to the login
+      // entry (the in-app action triggers also wall via requireAuth; this is the
+      // deep-link backstop). The one-time city-pick location gate still applies.
+      if (status == AuthStatus.guest) {
+        if (isOnboardingRoute) {
+          return AppRoutes.feed;
+        }
+        if (!isAuthRoute && !isPublicShareRoute) {
+          final locationValue = ref.read(activeLocationProvider);
+          final locationState = locationValue.asData?.value;
+          final needsLocation =
+              !locationValue.isLoading &&
+              (locationState == null || locationState.isPending);
+          if (needsLocation) {
+            if (currentPath != AppRoutes.selectCity) {
+              return AppRoutes.selectCity;
+            }
+            return null;
+          }
+          if (currentPath == AppRoutes.selectCity &&
+              state.uri.queryParameters['change'] != '1') {
+            return AppRoutes.feed;
+          }
+          if (_isGuestBlockedRoute(currentPath)) {
+            return AppRoutes.phone;
+          }
+        }
+        return null;
+      }
+
       // If in onboarding, only allow onboarding routes
       if (status == AuthStatus.onboarding) {
         if (!isOnboardingRoute &&
@@ -565,34 +756,43 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-      // If authenticated, redirect away from auth/onboarding routes
+      // If authenticated, redirect away from auth/onboarding routes and apply
+      // the one-time city/location gate before Home.
       if (status == AuthStatus.authenticated) {
-        final firstUseValue = ref.read(firstUseAssistanceProvider);
-        final firstUseState = firstUseValue.asData?.value;
-        if (firstUseValue.isLoading || firstUseState?.isPending == true) {
-          if (currentPath == AppRoutes.firstUse) {
-            return null;
-          }
-          if (isFirstUseRoute || isAuthRoute || isOnboardingRoute) {
-            return AppRoutes.firstUse;
-          }
-          if (currentPath == AppRoutes.feed || currentPath == '/') {
-            return AppRoutes.firstUse;
-          }
-        } else if (isFirstUseRoute && firstUseState != null) {
-          final nextFirstUsePath = switch (firstUseState.selectedIntent) {
-            FirstUseIntent.getHelp when !firstUseState.clientIntroSeen =>
-              AppRoutes.firstUseClient,
-            FirstUseIntent.findWork when !firstUseState.proIntroSeen =>
-              AppRoutes.firstUsePro,
-            _ => AppRoutes.feed,
-          };
-          if (currentPath != nextFirstUsePath) {
-            return nextFirstUsePath;
+        // The /guest-takes player runs in guest mode (no interactions, preview
+        // limit). A signed-in user who deep-links in must get the real
+        // shared-video feed for that Take instead.
+        if (currentPath.startsWith('/guest-takes/')) {
+          final cid =
+              state.pathParameters['contentId'] ??
+              currentPath.substring('/guest-takes/'.length);
+          if (cid.isNotEmpty) {
+            return AppRoutes.chatSharedVideoFeedWith(cid);
           }
         }
         if (isOnboardingRoute) {
-          return AppRoutes.firstUse;
+          return AppRoutes.feed;
+        }
+        // Location gate: require a one-time city/location choice before Home.
+        // Public-share routes bypass it.
+        if (!isPublicShareRoute) {
+          final locationValue = ref.read(activeLocationProvider);
+          final locationState = locationValue.asData?.value;
+          final needsLocation =
+              !locationValue.isLoading &&
+              (locationState == null || locationState.isPending);
+          if (needsLocation) {
+            if (currentPath != AppRoutes.selectCity) {
+              return AppRoutes.selectCity;
+            }
+            return null;
+          }
+          // Choice already made → don't linger on the forced picker, UNLESS the
+          // user opened it deliberately to change their city (?change=1).
+          if (currentPath == AppRoutes.selectCity &&
+              state.uri.queryParameters['change'] != '1') {
+            return AppRoutes.feed;
+          }
         }
         if (isAuthRoute) {
           return AppRoutes.feed;
@@ -624,14 +824,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
-        path: AppRoutes.language,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const LanguageScreen(),
-        ),
-      ),
-      GoRoute(
         path: AppRoutes.phone,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
@@ -658,30 +850,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const OnboardingFlowScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.firstUse,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const FirstUseChoiceScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.firstUseClient,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const FirstUseClientIntroScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.firstUsePro,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const FirstUseProIntroScreen(),
         ),
       ),
       GoRoute(
@@ -717,9 +885,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             );
           }
 
-          return _MainShellWithBanner(
-            navigationShell: navigationShell,
-            lifecycleCoordinator: playbackLifecycleCoordinator,
+          return _PendingResumeGate(
+            child: _MainShellWithBanner(
+              navigationShell: navigationShell,
+              lifecycleCoordinator: playbackLifecycleCoordinator,
+            ),
           );
         },
         branches: [
@@ -735,7 +905,22 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.takes,
-                builder: (context, state) => const FeedScreen(),
+                // Guests can't see the personalized Takes feed (it requires a
+                // user). They get the same swipeable player fed by the capped
+                // public watch-pros feed (in guest mode: no tracking,
+                // interactions + the preview limit wall to login); authenticated
+                // users get the real personalized feed.
+                builder: (context, state) => Consumer(
+                  builder: (context, ref, _) {
+                    final isGuest =
+                        ref.watch(authStateProvider).asData?.value.status ==
+                        AuthStatus.guest;
+                    if (isGuest) {
+                      return const GuestTakesPlayerScreen();
+                    }
+                    return const FeedScreen();
+                  },
+                ),
               ),
             ],
           ),
@@ -805,13 +990,22 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.serviceProsPath,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: ProsScreen(
-            subcategoryId: state.pathParameters['subcategoryId'] ?? '',
-          ),
-        ),
+        pageBuilder: (context, state) {
+          // From the category grid: a (name, imageUrl) record for the hero.
+          // Null when reached via deep link / browse fallback.
+          final svc = state.extra is ({String name, String imageUrl})
+              ? state.extra as ({String name, String imageUrl})
+              : null;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProsScreen(
+              subcategoryId: state.pathParameters['subcategoryId'] ?? '',
+              subcategoryName: svc?.name ?? '',
+              imageUrl: svc?.imageUrl ?? '',
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.proStorefrontPath,
@@ -824,6 +1018,21 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.proServicePath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: ProServiceScreen(
+            providerId: state.pathParameters['providerId'] ?? '',
+            subcategoryId: state.pathParameters['subcategoryId'] ?? '',
+            subcategoryName: state.extra is String ? state.extra as String : '',
+            // Post-login resume: re-open this package's slot picker once.
+            autoAddPackageId: state.uri.queryParameters['addPkg'],
+          ),
+        ),
+      ),
       // Multi-provider cart → checkout → confirmation.
       GoRoute(
         path: AppRoutes.cart,
@@ -833,6 +1042,22 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const CartScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.checkout,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          final hasExtra = extra is ({List<CartItem> items, String addressId});
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: CheckoutScreen(
+              items: hasExtra ? extra.items : const [],
+              addressId: hasExtra ? extra.addressId : '',
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.cartConfirm,
@@ -1163,6 +1388,39 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.selectCity,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: SelectCityScreen(
+            isChange: state.uri.queryParameters['change'] == '1',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.addressEdit,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: AddressEditScreen(
+            existing: state.extra is userv1.ClientAddress
+                ? state.extra as userv1.ClientAddress
+                : null,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.addresses,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const AddressesScreen(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.reportProblem,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
@@ -1376,6 +1634,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               contentId: contentId,
               conversationId: conversationId,
             ),
+          );
+        },
+      ),
+      // Guest swipeable Takes player anchored on a tapped "Watch pros at work"
+      // card (guests only; logged-in users use the chat-shared feed above).
+      GoRoute(
+        path: AppRoutes.guestTakesPlayerPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final contentId = state.pathParameters['contentId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: GuestTakesPlayerScreen(initialContentId: contentId),
           );
         },
       ),
@@ -1839,12 +2111,15 @@ class _FeedContentPauseObserver extends NavigatorObserver {
 }
 
 class _AnalyticsRouteObserver extends NavigatorObserver {
-  _AnalyticsRouteObserver({required this.getPath});
+  _AnalyticsRouteObserver({required this.getPath, this.onPath});
 
   final String Function() getPath;
+  final void Function(String path)? onPath;
 
   Future<void> _logCurrentRoute() async {
-    await TelemetryService.instance.logScreenView(getPath());
+    final path = getPath();
+    await TelemetryService.instance.logScreenView(path);
+    onPath?.call(path);
   }
 
   @override

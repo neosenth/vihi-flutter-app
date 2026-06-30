@@ -8,15 +8,14 @@ import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
 import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
-import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../domain/inbox_filter.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
@@ -161,15 +160,16 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     Object error,
     StackTrace? stackTrace,
   ) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
           onPressed: () => context.pop(),
         ),
@@ -187,8 +187,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             children: [
               Text(
                 context.l10n.couldNotLoadConversations,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: colors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
@@ -197,7 +197,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 kDebugMode ? error.toString() : context.l10n.errorGeneric,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                style: TextStyle(color: colors.textSecondary, fontSize: 14),
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -294,6 +294,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     Future<void> Function()? onRefresh,
     String? shareContentId,
   }) {
+    final colors = context.colors;
     final totalUnread = unreadCounts.values.fold<int>(
       0,
       (sum, count) => sum + count,
@@ -313,14 +314,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     _schedulePresenceDemandSync(watchedUserIds);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
           onPressed: () => context.pop(),
         ),
@@ -334,7 +335,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: colors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -361,17 +362,17 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
+                color: colors.backgroundSecondary,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
                   hintText: context.l10n.searchInbox,
-                  hintStyle: TextStyle(color: AppColors.textTertiary),
+                  hintStyle: TextStyle(color: colors.textTertiary),
                   prefixIcon: Icon(
                     Iconsax.search_normal_copy,
-                    color: AppColors.textTertiary,
+                    color: colors.textTertiary,
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -419,19 +420,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   ],
                 ),
               ),
-            ),
-          ),
-
-          FirstUseNudge(
-            surfaceId: 'inbox_work_tracking',
-            icon: Iconsax.message_copy,
-            title: context.l10n.firstUseInboxNudgeTitle,
-            body: context.l10n.firstUseInboxNudgeBody,
-            margin: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.sm,
             ),
           ),
 
@@ -549,6 +537,7 @@ Widget _buildInboxMessageItem(
   String? shareContentId,
   VoidCallback? onTap,
 }) {
+  final colors = context.colors;
   final hasUnread = unreadCount > 0;
   return VihiPressable(
     onTap:
@@ -571,9 +560,9 @@ Widget _buildInboxMessageItem(
         },
     decoration: BoxDecoration(
       color: hasUnread
-          ? AppColors.primary.withValues(alpha: 0.06)
+          ? colors.primary.withValues(alpha: 0.06)
           : (isActive
-                ? AppColors.primary.withValues(alpha: 0.08)
+                ? colors.primary.withValues(alpha: 0.08)
                 : Colors.transparent),
     ),
     child: IntrinsicHeight(
@@ -581,7 +570,7 @@ Widget _buildInboxMessageItem(
         children: [
           // Active Indicator Bar
           if (isActive)
-            Container(width: 4, color: AppColors.primary)
+            Container(width: 4, color: colors.primary)
           else
             const SizedBox(width: 4),
 
@@ -599,13 +588,13 @@ Widget _buildInboxMessageItem(
                       VihiAvatar(
                         radius: 28,
                         url: avatarUrl,
-                        backgroundColor: AppColors.divider,
+                        backgroundColor: colors.divider,
                         fallback: Text(
                           name.isNotEmpty ? name[0].toUpperCase() : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ),
@@ -617,10 +606,10 @@ Widget _buildInboxMessageItem(
                             width: 12,
                             height: 12,
                             decoration: BoxDecoration(
-                              color: AppColors.success,
+                              color: colors.success,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.surface,
+                                color: colors.surface,
                                 width: 2,
                               ),
                             ),
@@ -652,8 +641,8 @@ Widget _buildInboxMessageItem(
                                   time,
                                   style: TextStyle(
                                     color: (isActive || hasUnread)
-                                        ? AppColors.primary
-                                        : AppColors.textSecondary,
+                                        ? colors.primary
+                                        : colors.textSecondary,
                                     fontSize: 12,
                                     fontWeight: (isActive || hasUnread)
                                         ? FontWeight.bold
@@ -672,7 +661,7 @@ Widget _buildInboxMessageItem(
                                       minHeight: 20,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary,
+                                      color: colors.primary,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     alignment: Alignment.center,
@@ -692,8 +681,8 @@ Widget _buildInboxMessageItem(
                                   Container(
                                     width: 8,
                                     height: 8,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.primary,
+                                    decoration: BoxDecoration(
+                                      color: colors.primary,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -710,8 +699,8 @@ Widget _buildInboxMessageItem(
                                 message,
                                 style: TextStyle(
                                   color: (isActive || hasUnread)
-                                      ? AppColors.textPrimary
-                                      : AppColors.textSecondary,
+                                      ? colors.textPrimary
+                                      : colors.textSecondary,
                                   fontWeight: (isActive || hasUnread)
                                       ? FontWeight.w600
                                       : FontWeight.normal,
@@ -797,6 +786,7 @@ class _InboxFilterChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
@@ -805,10 +795,10 @@ class _InboxFilterChipButton extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? colors.primary : colors.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.primary : const Color(0xFFB8BEC6),
+            color: selected ? colors.primary : colors.line,
           ),
         ),
         child: Text(
@@ -816,7 +806,7 @@ class _InboxFilterChipButton extends StatelessWidget {
           style: context.appTypography.bodyMedium.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: selected ? Colors.white : AppColors.textSecondary,
+            color: selected ? Colors.white : colors.textSecondary,
           ),
         ),
       ),

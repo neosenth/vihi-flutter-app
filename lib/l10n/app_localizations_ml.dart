@@ -9,10 +9,96 @@ class AppLocalizationsMl extends AppLocalizations {
   AppLocalizationsMl([String locale = 'ml']) : super(locale);
 
   @override
+  String get edit => 'എഡിറ്റ് ചെയ്യുക';
+
+  @override
+  String get clear => 'മായ്‌ക്കുക';
+
+  @override
+  String get backToHome => 'ഹോമിലേക്ക് മടങ്ങുക';
+
+  @override
+  String get addNewAddress => 'പുതിയ വിലാസം ചേർക്കുക';
+
+  @override
+  String get addAnotherAddress => 'മറ്റൊരു വിലാസം ചേർക്കുക';
+
+  @override
+  String get addressDeleteTitle => 'വിലാസം ഇല്ലാതാക്കണോ?';
+
+  @override
+  String get addressDeleteError => 'വിലാസം ഇല്ലാതാക്കാനായില്ല.';
+
+  @override
+  String get addressesLoadError => 'വിലാസങ്ങൾ ലോഡ് ചെയ്യാനായില്ല.';
+
+  @override
+  String get addressesEmpty => 'ഇതുവരെ സംരക്ഷിച്ച വിലാസങ്ങളൊന്നുമില്ല.';
+
+  @override
+  String get appearance => 'രൂപം';
+
+  @override
+  String get appearanceSubtitle => 'നിങ്ങൾക്ക് ഇഷ്ടമുള്ള തീം തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get themeSystemDefault => 'സിസ്റ്റം ഡിഫോൾട്ട്';
+
+  @override
+  String get themeLight => 'ലൈറ്റ്';
+
+  @override
+  String get themeDark => 'ഡാർക്ക്';
+
+  @override
   String get appName => 'ViHi';
 
   @override
   String get continueButton => 'തുടരുക';
+
+  @override
+  String get browseWithoutLogin => 'Browse without logging in';
+
+  @override
+  String get logInOrSignUp => 'Log in or sign up';
+
+  @override
+  String get guestBookingsTitle => 'Sign in to see your bookings';
+
+  @override
+  String get guestBookingsMessage =>
+      'Your booked services and their status appear here once you\'re signed in.';
+
+  @override
+  String get guestAccountTitle => 'Sign in to ViHi';
+
+  @override
+  String get guestAccountMessage =>
+      'Log in to manage your profile, addresses, and bookings.';
+
+  @override
+  String get guestTakesTitle => 'Sign in to watch Takes';
+
+  @override
+  String get guestTakesMessage =>
+      'Log in to watch pros at work and shop their featured services.';
+
+  @override
+  String get guestTakesPreviewHeader => 'Watch pros at work';
+
+  @override
+  String get guestTakesPreviewSubhead =>
+      'A peek at top pros. Sign in to watch and book.';
+
+  @override
+  String get guestTakesWatchCta => 'Sign in to watch & book';
+
+  @override
+  String get guestVideoLimitTitle => 'Log in to keep watching';
+
+  @override
+  String get guestVideoLimitMessage =>
+      'Sign up or log in to like, comment, and watch more pros at work.';
 
   @override
   String get cancel => 'റദ്ദാക്കുക';
@@ -66,6 +152,26 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get otpSubtitle => 'നിങ്ങളുടെ ഫോണിൽ 6 അക്ക code ലഭിക്കുമായിരുന്നു';
+
+  @override
+  String otpSentTo(String number) {
+    return 'Sent to $number';
+  }
+
+  @override
+  String get otpChangeNumber => 'Change number';
+
+  @override
+  String get selectCountryCode => 'Select country code';
+
+  @override
+  String get authEyebrowSecureSignIn => 'Secure sign-in';
+
+  @override
+  String get authEyebrowAlmostThere => 'Almost there';
+
+  @override
+  String get authWordmarkTagline => 'Book beauty, anywhere';
 
   @override
   String get resendCode => 'വീണ്ടും അയയ്‌ക്കുക Code';
@@ -3636,10 +3742,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get filterPresetCool => 'കൂൾ';
 
   @override
-  String get splashHeroTitle =>
-      'ഒരു ടാസ്ക് കിട്ടിയോ?\nഒരു വീഡിയോ ഷൂട്ട് ചെയ്യുക';
-
-  @override
   String get splashStartupSlowTitle =>
       'ViHi ആരംഭിക്കാൻ വളരെയധികം സമയമെടുക്കുന്നു';
 
@@ -4817,7 +4919,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get providerStatusOnboarding => 'സജ്ജമാക്കുന്നു';
 
   @override
-  String get providerStatusPendingReview => 'Under review';
+  String get providerStatusPendingReview => 'അവലോകനത്തിലാണ്';
 
   @override
   String get providerDashboardTitle => 'ഡാഷ്ബോർഡ്';
@@ -4905,6 +5007,9 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get clientAccountSubtitle =>
       'നിങ്ങളുടെ ബുക്കിംഗുകളും സേവ് ചെയ്ത പ്രൊവൈഡർമാരും';
+
+  @override
+  String get clientAccountMyCart => 'എന്റെ കാർട്ട്';
 
   @override
   String get clientAccountBookings => 'എന്റെ ബുക്കിംഗുകൾ';
@@ -5199,19 +5304,19 @@ class AppLocalizationsMl extends AppLocalizations {
       'റദ്ദാക്കൽ നയം അനുസരിച്ച് നിങ്ങളുടെ എസ്ക്രോ പേയ്മെന്റ് തിരികെ നൽകും.';
 
   @override
-  String get catalogMenuHeading => 'Choose a package';
+  String get catalogMenuHeading => 'ഒരു പാക്കേജ് തിരഞ്ഞെടുക്കുക';
 
   @override
-  String get catalogBrowseProviders => 'Browse all providers';
+  String get catalogBrowseProviders => 'എല്ലാ ദാതാക്കളെയും കാണുക';
 
   @override
-  String get catalogComboBadge => 'Combo';
+  String get catalogComboBadge => 'കോംബോ';
 
   @override
   String get catalogNoItems =>
-      'No standard packages here yet — browse providers directly.';
+      'ഇവിടെ ഇതുവരെ സ്റ്റാൻഡേർഡ് പാക്കേജുകൾ ഇല്ല — ദാതാക്കളെ നേരിട്ട് കാണുക.';
 
   @override
   String get catalogItemsError =>
-      'Couldn\'t load packages. Browse providers directly.';
+      'പാക്കേജുകൾ ലോഡ് ചെയ്യാനായില്ല. ദാതാക്കളെ നേരിട്ട് കാണുക.';
 }

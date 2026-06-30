@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/constants/app_animations.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/router/app_router.dart';
+import '../../core/theme/vihi_colors.dart';
 import '../../features/notifications/presentation/providers/notification_providers.dart';
 import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
@@ -65,13 +65,14 @@ class BottomNavBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final isPostInProgress = ref.watch(videoPostProvider).isPostInProgress;
     final notificationsUnread = ref.watch(notificationsUnreadCountProvider);
     final decoration = useLightStyle
         ? BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.divider)),
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.divider)),
           )
         : const BoxDecoration(color: Colors.black);
     return Container(
@@ -177,12 +178,13 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final unselectedColor = useLightStyle
-        ? AppColors.iconSecondary
+        ? colors.iconSecondary
         : Colors.white54;
     final selectedColor = useLightStyle
-        ? AppColors.textPrimary
-        : AppColors.iconOnPrimary;
+        ? colors.textPrimary
+        : colors.iconOnPrimary;
     final icon = isSelected ? iconSelected : iconUnselected;
     final targetColor = isSelected ? selectedColor : unselectedColor;
     return VihiPressable(
@@ -233,7 +235,7 @@ class _BottomNavItem extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.error,
+                              color: colors.error,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -293,6 +295,7 @@ class _BottomNavAddItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       semanticLabel: semanticLabel,
       onTap: onTap,
@@ -316,12 +319,12 @@ class _BottomNavAddItem extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary, width: 1.5),
+                border: Border.all(color: colors.primary, width: 1.5),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Iconsax.add_copy,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 24,
                 ),
               ),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/services/guest_funnel_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/storage/auth_storage.dart';
 
@@ -13,6 +14,10 @@ import '../../core/storage/auth_storage.dart';
 enum AuthStatus {
   initial,
   unauthenticated,
+  // Explicitly chose "Browse without logging in" — no account, but allowed to
+  // browse the catalog. A usable session always outranks this (see precedence
+  // in [AuthStateNotifier.build] / main._determineInitialAuthStatus).
+  guest,
   authenticated,
   onboarding,
   deletionPending,
@@ -84,7 +89,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
       final tokenRefreshService = ref.read(tokenRefreshServiceProvider);
       final refreshed = await tokenRefreshService.refreshToken();
       if (!refreshed) {
-        return const AuthState(status: AuthStatus.unauthenticated);
+        return _loggedOutState();
       }
     }
 
@@ -92,7 +97,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     final isLoggedIn = await _storage.isLoggedIn();
 
     if (!isLoggedIn) {
-      return const AuthState(status: AuthStatus.unauthenticated);
+      return _loggedOutState();
     }
 
     final onboardingCompleted = await _storage.getOnboardingCompleted();
@@ -154,10 +159,39 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     }
   }
 
+  /// Resolves the no-usable-session state: guest if the user explicitly opted
+  /// into browsing, else unauthenticated. A usable/refreshable session is
+  /// resolved BEFORE this is ever called, so a real account always wins.
+  Future<AuthState> _loggedOutState() async {
+    final isGuest = await _storage.getGuestOptIn();
+    return AuthState(
+      status: isGuest ? AuthStatus.guest : AuthStatus.unauthenticated,
+    );
+  }
+
+  /// Enter "browse without logging in" — persists the opt-in so it survives
+  /// restarts, and flips to the guest state. Only call from the explicit
+  /// "Browse without logging in" action.
+  Future<void> enterGuestMode() async {
+    await _storage.setGuestOptIn(true);
+    state = const AsyncValue.data(AuthState(status: AuthStatus.guest));
+    ref.read(guestFunnelProvider).trackStageOnce(GuestFunnelEvents.enter);
+  }
+
   Future<void> setAuthenticated({
     required User user,
     required bool isNewUser,
   }) async {
+    // Capture guest status before clearing it: a guest who authenticates is a
+    // funnel conversion. Logging in always clears guest mode — account wins.
+    final wasGuest = await _storage.getGuestOptIn();
+    await _storage.setGuestOptIn(false);
+    if (wasGuest) {
+      // Fire-and-forget: stitch device->account + emit guest_signup. The auth
+      // token is already stored by the time setAuthenticated runs, so the
+      // authed LinkGuestDevice call is authorized.
+      unawaited(ref.read(guestFunnelProvider).trackConversion());
+    }
     final displayName = [
       user.firstName,
       user.lastName,
@@ -252,6 +286,12 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
 
   void setUnauthenticated() {
     debugPrint('DEBUG: AuthStateNotifier.setUnauthenticated called');
+    // Clear the persisted opt-in so this drop to logged-out (session death /
+    // logout) is a clean unauthenticated state, not a lingering guest session.
+    // The app's entry model then re-enters guest mode at the splash so the user
+    // still lands on Home (see SplashScreen._handleResolvedAuthState) — but only
+    // after the redirect routes through the splash, i.e. not silently here.
+    unawaited(_storage.setGuestOptIn(false));
     state = const AsyncValue.data(
       AuthState(status: AuthStatus.unauthenticated),
     );

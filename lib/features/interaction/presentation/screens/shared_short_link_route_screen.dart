@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../data/repositories/share_link_repository.dart';
 
@@ -51,15 +52,15 @@ class _SharedShortLinkRouteScreenState
         }
 
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            backgroundColor: Colors.white,
-            body: VihiSkeletonDetailPage(),
+          return Scaffold(
+            backgroundColor: context.colors.bg,
+            body: const VihiSkeletonDetailPage(),
           );
         }
 
         if (resolved == null) {
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: context.colors.bg,
             body: Center(
               child: Text(
                 context.l10n.linkNotFound,
@@ -72,9 +73,9 @@ class _SharedShortLinkRouteScreenState
           );
         }
 
-        return const Scaffold(
-          backgroundColor: Colors.white,
-          body: VihiSkeletonDetailPage(),
+        return Scaffold(
+          backgroundColor: context.colors.bg,
+          body: const VihiSkeletonDetailPage(),
         );
       },
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/post_metadata.dart';
 
@@ -17,6 +17,7 @@ class MusicLibraryBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
       color: Colors.transparent,
       child: Container(
@@ -30,7 +31,7 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: colors.line,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -64,9 +65,9 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(color: colors.line),
                       ),
                       child: Row(
                         children: [
@@ -74,12 +75,12 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
+                              color: colors.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Iconsax.musicnote_copy,
-                              color: AppColors.primary,
+                              color: colors.primary,
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -97,7 +98,7 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                                 Text(
                                   "${music.artist} • ${music.duration}",
                                   style: TextStyle(
-                                    color: Colors.grey.shade600,
+                                    color: colors.muted,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -110,13 +111,13 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primary,
+                              color: colors.primary,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               context.l10n.useAction,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: colors.textOnPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
@@ -154,10 +155,11 @@ class AudioOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: colors.line),
       ),
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
@@ -187,12 +189,12 @@ class AudioOptionTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  style: TextStyle(color: colors.muted, fontSize: 13),
                 ),
               ],
             ),
           ),
-          Icon(Iconsax.arrow_right_copy, color: Colors.grey.shade400),
+          Icon(Iconsax.arrow_right_copy, color: colors.iconSecondary),
         ],
       ),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../core/theme/vihi_colors.dart';
+
 class VihiEmptyState extends StatelessWidget {
   const VihiEmptyState({
     super.key,
@@ -11,8 +13,8 @@ class VihiEmptyState extends StatelessWidget {
     this.contentPadding = const EdgeInsets.symmetric(horizontal: 32),
     this.titleStyle,
     this.messageStyle,
-    this.iconColor = const Color(0xFFADB5BD),
-    this.iconBackgroundColor = const Color(0xFFF8F9FA),
+    this.iconColor,
+    this.iconBackgroundColor,
     this.iconSize = 48,
     this.iconPadding = const EdgeInsets.all(24),
     this.spacingAfterIcon = 20,
@@ -26,8 +28,8 @@ class VihiEmptyState extends StatelessWidget {
   final EdgeInsetsGeometry contentPadding;
   final TextStyle? titleStyle;
   final TextStyle? messageStyle;
-  final Color iconColor;
-  final Color iconBackgroundColor;
+  final Color? iconColor;
+  final Color? iconBackgroundColor;
   final double iconSize;
   final EdgeInsetsGeometry iconPadding;
   final double spacingAfterIcon;
@@ -35,6 +37,7 @@ class VihiEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final trimmedMessage = message?.trim();
 
     return Padding(
@@ -45,10 +48,14 @@ class VihiEmptyState extends StatelessWidget {
           Container(
             padding: iconPadding,
             decoration: BoxDecoration(
-              color: iconBackgroundColor,
+              color: iconBackgroundColor ?? colors.surface2,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: iconSize, color: iconColor),
+            child: Icon(
+              icon,
+              size: iconSize,
+              color: iconColor ?? colors.iconSecondary,
+            ),
           ),
           SizedBox(height: spacingAfterIcon),
           Text(
@@ -56,8 +63,8 @@ class VihiEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style:
                 titleStyle ??
-                const TextStyle(
-                  color: Color(0xFF212529),
+                TextStyle(
+                  color: colors.text,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -69,8 +76,8 @@ class VihiEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style:
                   messageStyle ??
-                  const TextStyle(
-                    color: Color(0xFF6C757D),
+                  TextStyle(
+                    color: colors.muted,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
@@ -97,8 +104,8 @@ class VihiScrollableEmptyState extends StatelessWidget {
     this.contentPadding = const EdgeInsets.symmetric(horizontal: 32),
     this.titleStyle,
     this.messageStyle,
-    this.iconColor = const Color(0xFFADB5BD),
-    this.iconBackgroundColor = const Color(0xFFF8F9FA),
+    this.iconColor,
+    this.iconBackgroundColor,
     this.iconSize = 48,
     this.iconPadding = const EdgeInsets.all(24),
     this.spacingAfterIcon = 20,
@@ -115,8 +122,8 @@ class VihiScrollableEmptyState extends StatelessWidget {
   final EdgeInsetsGeometry contentPadding;
   final TextStyle? titleStyle;
   final TextStyle? messageStyle;
-  final Color iconColor;
-  final Color iconBackgroundColor;
+  final Color? iconColor;
+  final Color? iconBackgroundColor;
   final double iconSize;
   final EdgeInsetsGeometry iconPadding;
   final double spacingAfterIcon;

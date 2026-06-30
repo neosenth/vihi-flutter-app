@@ -71,6 +71,10 @@ Future<void> prepareTestEnv() async {
 
 ThemeData _theme() => AppTheme.vihi(kLocale);
 
+/// Light variant, for theme-verification captures.
+ThemeData lightThemeForCapture() => AppTheme.light(kLocale);
+ThemeData darkThemeForCapture() => AppTheme.dark(kLocale);
+
 const List<LocalizationsDelegate<dynamic>> _delegates = [
   AppLocalizations.delegate,
   GlobalMaterialLocalizations.delegate,
@@ -93,6 +97,7 @@ Future<void> captureScreen(
   List<Override> overrides = const [],
   Size size = kPhoneLogical,
   Duration settle = const Duration(milliseconds: 700),
+  ThemeData? theme,
 }) async {
   final GlobalKey key = GlobalKey();
   tester.view.devicePixelRatio = kDpr;
@@ -107,7 +112,7 @@ Future<void> captureScreen(
       overrides: overrides,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: _theme(),
+        theme: theme ?? _theme(),
         locale: kLocale,
         supportedLocales: _supportedLocales,
         localizationsDelegates: _delegates,

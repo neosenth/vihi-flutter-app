@@ -11,9 +11,9 @@ import 'package:video_player/video_player.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/services/video_controller.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/audio_track.dart';
@@ -1886,7 +1886,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                     height: 40,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: AppColors.primary,
+                                      color: context.colors.primary,
                                       boxShadow: const [
                                         BoxShadow(
                                           color: Colors.black45,
@@ -1911,7 +1911,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                     ),
                                     icon: Icons.arrow_forward,
                                     backgroundColor: isExportAllowed
-                                        ? AppColors.primary
+                                        ? context.colors.primary
                                         : const Color(0xFF5B5B5F),
                                     foregroundColor: isExportAllowed
                                         ? Colors.white
@@ -2130,7 +2130,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                                 onPressed: _expandToEditMode,
                                                 style: FilledButton.styleFrom(
                                                   backgroundColor:
-                                                      AppColors.primary,
+                                                      context.colors.primary,
                                                   foregroundColor: Colors.white,
                                                   elevation: 0,
                                                   padding:

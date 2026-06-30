@@ -3,8 +3,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/services/video_controller.dart';
 
 class VideoControlBar extends StatelessWidget {
@@ -26,6 +26,7 @@ class VideoControlBar extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: controller!,
       builder: (context, value, child) {
+        final colors = context.colors;
         final isPlaying = value.isPlaying;
         final positionSec = value.position.inMilliseconds / 1000.0;
 
@@ -76,7 +77,7 @@ class VideoControlBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: editor.canUndo
-                              ? AppColors.primary.withValues(alpha: 0.6)
+                              ? colors.primary.withValues(alpha: 0.6)
                               : Colors.white10,
                         ),
                       ),
@@ -97,7 +98,7 @@ class VideoControlBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: editor.canRedo
-                              ? AppColors.primary.withValues(alpha: 0.6)
+                              ? colors.primary.withValues(alpha: 0.6)
                               : Colors.white10,
                         ),
                       ),

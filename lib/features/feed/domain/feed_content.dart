@@ -152,6 +152,10 @@ class FeedContent {
   /// Owner-only: from GetCreatorFeed when viewer == creator (processing/draft UI).
   final String? visibility;
   final String? videoStatus;
+
+  /// Shoppable Takes: linked service package id (booking.v1.ServicePackage.id),
+  /// or empty. When set, the player surfaces a "book this" overlay.
+  final String linkedPackageId;
   final List<VideoCaptionTrack> captionTracks;
 
   const FeedContent({
@@ -188,6 +192,7 @@ class FeedContent {
     this.error,
     this.visibility,
     this.videoStatus,
+    this.linkedPackageId = '',
     this.captionTracks = const [],
   });
 
@@ -223,6 +228,7 @@ class FeedContent {
     String? error,
     String? visibility,
     String? videoStatus,
+    String? linkedPackageId,
     List<VideoCaptionTrack>? captionTracks,
   }) {
     return FeedContent(
@@ -257,6 +263,7 @@ class FeedContent {
       error: error ?? this.error,
       visibility: visibility ?? this.visibility,
       videoStatus: videoStatus ?? this.videoStatus,
+      linkedPackageId: linkedPackageId ?? this.linkedPackageId,
       captionTracks: captionTracks ?? this.captionTracks,
     );
   }

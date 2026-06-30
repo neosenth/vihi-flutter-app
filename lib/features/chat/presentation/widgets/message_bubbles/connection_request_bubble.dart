@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../app.dart';
-import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 
 class ConnectionRequestBubble extends StatelessWidget {
   final VoidCallback onAllow;
@@ -17,6 +17,7 @@ class ConnectionRequestBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       margin: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -24,7 +25,7 @@ class ConnectionRequestBubble extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -39,8 +40,8 @@ class ConnectionRequestBubble extends StatelessWidget {
           Text(
             context.l10n.connectionRequestMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.textPrimary,
               fontSize: 14,
               height: 1.5,
             ),
@@ -53,12 +54,12 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onBlock,
                 child: Row(
                   children: [
-                    const Icon(Icons.block, color: AppColors.error, size: 20),
+                    Icon(Icons.block, color: colors.error, size: 20),
                     const SizedBox(width: 8),
                     Text(
                       context.l10n.blockUser,
-                      style: const TextStyle(
-                        color: AppColors.error,
+                      style: TextStyle(
+                        color: colors.error,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -71,16 +72,16 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onAllow,
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.tick_circle_copy,
-                      color: AppColors.success,
+                      color: colors.success,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       context.l10n.allow,
-                      style: const TextStyle(
-                        color: AppColors.success,
+                      style: TextStyle(
+                        color: colors.success,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),

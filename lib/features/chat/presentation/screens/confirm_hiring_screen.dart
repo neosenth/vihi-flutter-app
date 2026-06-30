@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 class ConfirmHiringScreen extends StatefulWidget {
   final String proName;
@@ -50,8 +50,9 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -73,12 +74,12 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       width: 140,
                       height: 140,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: colors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Iconsax.tick_circle_copy,
-                        color: AppColors.primary,
+                        color: colors.primary,
                         size: 70,
                       ),
                     ),
@@ -94,10 +95,10 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       widget.isProvider
                           ? 'Hired!'
                           : context.l10n.hiredExclamation,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF212529),
+                        color: colors.text,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -107,18 +108,18 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                           ? 'You are hired by ${widget.proName}!\nYou can now begin work as scheduled.'
                           : context.l10n.hiringOfConfirmed(widget.proName),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF495057),
+                        color: colors.muted,
                         height: 1.5,
                       ),
                     ),
                     const SizedBox(height: 24),
                     Text(
                       DateFormat('dd MMM yyyy').format(DateTime.now()),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: AppColors.textTertiary,
+                        color: colors.textTertiary,
                       ),
                     ),
                   ],
@@ -132,8 +133,8 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                   child: ElevatedButton(
                     onPressed: () => context.pop(true),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.textOnPrimary,
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.md,
                       ),
@@ -146,10 +147,10 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                     ),
                     child: Text(
                       context.l10n.chatAction,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: colors.textOnPrimary,
                       ),
                     ),
                   ),

@@ -50,5 +50,6 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
     isResolved: isResolved,
     visibility: p.hasVisibility() ? p.visibility : null,
     videoStatus: p.hasHeroMediaStatus() ? p.heroMediaStatus : null,
+    linkedPackageId: p.linkedPackageId,
   );
 }

@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 
@@ -62,6 +62,7 @@ class _InAppChatNotificationBannerState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final pending = ref.watch(inAppChatNotificationNotifierProvider);
     final lifecycle = ref.watch(appLifecycleStateProvider);
 
@@ -134,10 +135,10 @@ class _InAppChatNotificationBannerState
                 children: [
                   CircleAvatar(
                     radius: 22,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                    backgroundColor: colors.primary.withValues(alpha: 0.2),
                     child: Icon(
                       Icons.chat_bubble_outline,
-                      color: AppColors.primary,
+                      color: colors.primary,
                       size: 24,
                     ),
                   ),

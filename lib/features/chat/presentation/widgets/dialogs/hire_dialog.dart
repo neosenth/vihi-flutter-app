@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../app.dart';
-import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_router.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 
 class HireDialog extends StatelessWidget {
   final String proName;
@@ -17,9 +17,10 @@ class HireDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -28,32 +29,32 @@ class HireDialog extends StatelessWidget {
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: colors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Iconsax.tick_circle_copy,
-                color: Colors.white,
+                color: colors.iconOnPrimary,
                 size: 28,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               context.l10n.confirmHiringQuestion,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
             Text(
               context.l10n.areYouSureWantToHire(proName),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 height: 1.5,
               ),
             ),
@@ -73,8 +74,8 @@ class HireDialog extends StatelessWidget {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.textOnPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -91,7 +92,7 @@ class HireDialog extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.pop(context),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
+                foregroundColor: colors.textSecondary,
               ),
               child: Text(
                 context.l10n.cancel,

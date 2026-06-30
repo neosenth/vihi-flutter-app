@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Shared modal bottom sheet with consistent drag handle, corner radius, and styling.
 /// Wraps [showModalBottomSheet]; sheet animation uses platform default (tune via theme if needed).
@@ -34,15 +34,16 @@ class _SheetContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(AppSpacing.radiusXl),
           topRight: Radius.circular(AppSpacing.radiusXl),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.15),
             offset: Offset(0, -2),
@@ -62,7 +63,7 @@ class _SheetContainer extends StatelessWidget {
               height: 4,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
-                color: AppColors.textTertiary,
+                color: colors.textTertiary,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

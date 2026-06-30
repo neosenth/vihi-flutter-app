@@ -4,15 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
-import '../../../cart/application/cart_controller.dart';
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
+import '../../../cart/presentation/widgets/cart_bars.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
+import '../widgets/package_card.dart';
+import '../widgets/pro_takes_grid.dart';
+import '../widgets/pro_takes_rail.dart';
 
 /// Storefront tab labels. `Featured` is a mixed landing tab (packages/combos
 /// rail + videos); `Takes` holds the pro's service videos (placeholder until
@@ -64,6 +66,7 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final pro = res.provider;
     final name = publicUserName(pro);
     final profile = pro.providerProfile;
@@ -87,15 +90,15 @@ class _Content extends StatelessWidget {
                 imageUrl: pro.avatarUrl,
                 child: Stack(
                   children: [
-                    const DecoratedBox(
+                    DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x33141009), AppColors.bg],
+                          colors: [const Color(0x33141009), colors.bg],
                         ),
                       ),
-                      child: SizedBox.expand(),
+                      child: const SizedBox.expand(),
                     ),
                     SafeArea(
                       bottom: false,
@@ -123,7 +126,7 @@ class _Content extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const _CartIconButton(),
+                            const CartIconButton(),
                           ],
                         ),
                       ),
@@ -154,7 +157,7 @@ class _Content extends StatelessWidget {
                         fontFamilyFallback: scheme.fontFamilyFallback,
                         fontWeight: FontWeight.w600,
                         fontSize: 30,
-                        color: AppColors.text,
+                        color: colors.text,
                       ),
                     ),
                     if (tags.isNotEmpty)
@@ -166,7 +169,7 @@ class _Content extends StatelessWidget {
                             fontFamily: scheme.bodyFontFamily,
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontSize: 13.5,
-                            color: AppColors.muted,
+                            color: colors.muted,
                           ),
                         ),
                       ),
@@ -182,7 +185,7 @@ class _Content extends StatelessWidget {
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontSize: 14.5,
                             height: 1.55,
-                            color: AppColors.text.withValues(alpha: 0.85),
+                            color: colors.text.withValues(alpha: 0.85),
                           ),
                         ),
                       ),
@@ -227,105 +230,17 @@ class _Content extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+                colors: [colors.bg, colors.bg.withValues(alpha: 0)],
                 stops: const [0.6, 1.0],
               ),
             ),
-            child: _StorefrontBottomBar(
-              providerId: pro.id,
+            child: CartBottomBar(
               providerFirstName: name.split(' ').first,
               hasPackages: res.packages.isNotEmpty,
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Cart icon with an item-count badge (storefront hero). Routes to the cart.
-class _CartIconButton extends ConsumerWidget {
-  const _CartIconButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(cartItemCountProvider);
-    return Material(
-      color: const Color(0x7314110D),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(AppRoutes.cart),
-        child: SizedBox(
-          width: 42,
-          height: 42,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              const Icon(Icons.shopping_cart_outlined, size: 20, color: Colors.white),
-              if (count > 0)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                    decoration: const BoxDecoration(
-                      color: AppColors.gold,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '$count',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 9,
-                        height: 1,
-                        color: AppColors.onGold,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bottom CTA: when the cart has items, a "View cart" bar with the running
-/// total; otherwise a hint to add a service (the `+` on each card adds to cart).
-class _StorefrontBottomBar extends ConsumerWidget {
-  const _StorefrontBottomBar({
-    required this.providerId,
-    required this.providerFirstName,
-    required this.hasPackages,
-  });
-
-  final String providerId;
-  final String providerFirstName;
-  final bool hasPackages;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(cartItemCountProvider);
-    final total = ref.watch(cartTotalMinorProvider);
-    if (count > 0) {
-      return VihiPillButton(
-        label: 'View cart · $count ${count == 1 ? 'item' : 'items'} · ${vihiFmtMinor(total)}',
-        full: true,
-        size: VihiPillButtonSize.lg,
-        icon: Icons.shopping_cart_rounded,
-        onPressed: () => context.push(AppRoutes.cart),
-      );
-    }
-    return VihiPillButton(
-      label: hasPackages ? 'Add a service to book $providerFirstName' : 'No services yet',
-      full: true,
-      size: VihiPillButtonSize.lg,
-      icon: Icons.add_rounded,
-      onPressed: null,
     );
   }
 }
@@ -337,6 +252,7 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final stats = <(String, String)>[
       (summary.avgRating.toStringAsFixed(2), 'rating'),
       ('${summary.completedBookings}', 'jobs done'),
@@ -344,9 +260,9 @@ class _StatRow extends StatelessWidget {
     ];
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: Row(
         children: [
@@ -368,11 +284,12 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
       decoration: divider
-          ? const BoxDecoration(
-              border: Border(left: BorderSide(color: AppColors.line)),
+          ? BoxDecoration(
+              border: Border(left: BorderSide(color: colors.line)),
             )
           : null,
       child: Column(
@@ -384,7 +301,7 @@ class _Stat extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontWeight: FontWeight.w600,
               fontSize: 18,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
           const SizedBox(height: 2),
@@ -395,7 +312,7 @@ class _Stat extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.muted,
+              color: colors.muted,
             ),
           ),
         ],
@@ -430,13 +347,9 @@ class _TabBody extends StatelessWidget {
           providerAvatarUrl: providerAvatarUrl,
         );
       case 2:
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 24),
-          child: VihiPlaceholder(
-            icon: Icons.play_circle_outline_rounded,
-            title: 'Takes coming soon',
-            message: 'This pro\'s service videos arrive with Takes.',
-          ),
+        return ProTakesGrid(
+          providerId: providerId,
+          username: res.provider.username,
         );
       case 3:
         return _Reviews(reviews: res.recentReviews);
@@ -493,12 +406,11 @@ class _Featured extends StatelessWidget {
           ),
           const SizedBox(height: 26),
         ],
-        const _SectionHeader(title: 'Videos'),
-        const SizedBox(height: 8),
-        const VihiPlaceholder(
-          icon: Icons.play_circle_outline_rounded,
-          title: 'Takes coming soon',
-          message: 'This pro\'s service videos arrive with Takes.',
+        ProTakesRail(
+          providerId: providerId,
+          username: res.provider.username,
+          title: 'Videos',
+          shoppableFirst: true,
         ),
       ],
     );
@@ -520,7 +432,7 @@ class _SectionHeader extends StatelessWidget {
         fontFamilyFallback: scheme.fontFamilyFallback,
         fontWeight: FontWeight.w600,
         fontSize: 17,
-        color: AppColors.text,
+        color: context.colors.text,
       ),
     );
   }
@@ -543,13 +455,14 @@ class _FeaturedPackageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Container(
       width: 196,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,13 +477,13 @@ class _FeaturedPackageCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
               fontSize: 14.5,
               height: 1.25,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(Icons.schedule_rounded, size: 12, color: AppColors.muted),
+              Icon(Icons.schedule_rounded, size: 12, color: colors.muted),
               const SizedBox(width: 4),
               Text(
                 '${package.durationMinutes} min',
@@ -578,7 +491,7 @@ class _FeaturedPackageCard extends StatelessWidget {
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontSize: 12,
-                  color: AppColors.muted,
+                  color: colors.muted,
                 ),
               ),
             ],
@@ -594,7 +507,7 @@ class _FeaturedPackageCard extends StatelessWidget {
                     fontFamilyFallback: scheme.fontFamilyFallback,
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
-                    color: AppColors.text,
+                    color: colors.text,
                   ),
                 ),
               ),
@@ -627,7 +540,6 @@ class _Services extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.appFontScheme;
     if (packages.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
@@ -641,96 +553,13 @@ class _Services extends StatelessWidget {
     return Column(
       children: [
         for (final p in packages)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              border: Border.all(color: AppColors.line, width: 1),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.title,
-                            style: TextStyle(
-                              fontFamily: scheme.bodyFontFamily,
-                              fontFamilyFallback: scheme.fontFamilyFallback,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15.5,
-                              color: AppColors.text,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.schedule_rounded, size: 13, color: AppColors.muted),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${p.durationMinutes} min · ${vihiFmtMinor(p.priceMinor.toInt())}',
-                                style: TextStyle(
-                                  fontFamily: scheme.bodyFontFamily,
-                                  fontFamilyFallback: scheme.fontFamilyFallback,
-                                  fontSize: 12.5,
-                                  color: AppColors.muted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    AddToCartButton(
-                      providerId: providerId,
-                      providerName: providerName,
-                      providerAvatarUrl: providerAvatarUrl,
-                      package: p,
-                    ),
-                  ],
-                ),
-                if (p.perks.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final perk in p.perks)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface2,
-                              borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.check_rounded, size: 11, color: AppColors.gold),
-                                const SizedBox(width: 4),
-                                Text(
-                                  perk,
-                                  style: TextStyle(
-                                    fontFamily: scheme.bodyFontFamily,
-                                    fontFamilyFallback: scheme.fontFamilyFallback,
-                                    fontSize: 11.5,
-                                    color: AppColors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: PackageCard(
+              package: p,
+              providerId: providerId,
+              providerName: providerName,
+              providerAvatarUrl: providerAvatarUrl,
             ),
           ),
       ],
@@ -746,6 +575,7 @@ class _Reviews extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     if (reviews.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
@@ -763,9 +593,9 @@ class _Reviews extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              border: Border.all(color: AppColors.line, width: 1),
+              border: Border.all(color: colors.line, width: 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -780,14 +610,14 @@ class _Reviews extends StatelessWidget {
                         fontFamilyFallback: scheme.fontFamilyFallback,
                         fontWeight: FontWeight.w700,
                         fontSize: 14.5,
-                        color: AppColors.text,
+                        color: colors.text,
                       ),
                     ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         for (var i = 0; i < r.score; i++)
-                          const Icon(Icons.star_rounded, size: 13, color: AppColors.gold),
+                          Icon(Icons.star_rounded, size: 13, color: colors.gold),
                       ],
                     ),
                   ],
@@ -802,7 +632,7 @@ class _Reviews extends StatelessWidget {
                         fontFamilyFallback: scheme.fontFamilyFallback,
                         fontSize: 13.5,
                         height: 1.5,
-                        color: AppColors.muted,
+                        color: colors.muted,
                       ),
                     ),
                   ),

@@ -13,8 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/l10n/localized_text_value.dart';
@@ -33,6 +33,7 @@ import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../widgets/package_link_field.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -289,6 +290,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   String? _mentionValidationMessage;
   int _suggestionRequestGeneration = 0;
 
+  /// Shoppable Takes: the provider's service package this video showcases (null
+  /// = not shoppable). Only surfaced when the author is a provider.
+  String? _linkedPackageId;
+
   bool get _isEditingExistingPost => widget.content != null;
 
   String _screenTitle(AppLocalizations l10n) {
@@ -362,7 +367,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: context.colors.error),
             child: Text(copy.confirmLabel),
           ),
         ],
@@ -693,7 +698,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           showWhenUnlinked: false,
           offset: const Offset(0, 52),
           child: Material(
-            color: Colors.white,
+            color: context.colors.surface,
             elevation: 8,
             borderRadius: BorderRadius.circular(24),
             child: ClipRRect(
@@ -701,7 +706,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 320),
                 child: RawScrollbar(
-                  thumbColor: const Color(0xFFF16D34),
+                  thumbColor: context.colors.gold,
                   thickness: 4,
                   radius: const Radius.circular(10),
                   child: _hashtagSuggestions.isNotEmpty
@@ -718,18 +723,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               ),
                               title: Text(
                                 '#${tag.name}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14,
-                                  color: Colors.black,
+                                  color: context.colors.text,
                                 ),
                               ),
                               trailing: Text(
                                 AppLocalizations.of(
                                   context,
                                 )!.publicPostsCount(tag.useCount),
-                                style: const TextStyle(
-                                  color: Color(0xFF666666),
+                                style: TextStyle(
+                                  color: context.colors.muted,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -753,15 +758,14 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 horizontal: 24,
                               ),
                               leading: CircleAvatar(
-                                backgroundColor: AppColors.primary.withValues(
-                                  alpha: 0.1,
-                                ),
+                                backgroundColor: context.colors.primary
+                                    .withValues(alpha: 0.1),
                                 child: Text(
                                   user.username.isNotEmpty
                                       ? user.username[0].toUpperCase()
                                       : '?',
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
+                                  style: TextStyle(
+                                    color: context.colors.primary,
                                   ),
                                 ),
                               ),
@@ -1190,6 +1194,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     final postState = ref.watch(videoPostProvider);
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
@@ -1264,18 +1269,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         _backCleanupIfExporting();
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.bg,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: colors.surface,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
+            icon: Icon(Iconsax.arrow_left_2_copy, color: colors.text),
             onPressed: _backCleanupIfExporting,
           ),
           title: Text(
             _screenTitle(l10n),
             style: context.appTypography.topBarTitle.copyWith(
-              color: Colors.black,
+              color: colors.text,
             ),
           ),
           centerTitle: true,
@@ -1298,10 +1303,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: aiState.phase == AiAnalysisPhase.succeeded
-                                ? Colors.green.withValues(alpha: 0.12)
+                                ? colors.success.withValues(alpha: 0.12)
                                 : (aiState.warning != null
-                                      ? Colors.orange.withValues(alpha: 0.12)
-                                      : Colors.blue.withValues(alpha: 0.10)),
+                                      ? colors.warning.withValues(alpha: 0.12)
+                                      : colors.info.withValues(alpha: 0.10)),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -1312,8 +1317,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               color: aiState.phase == AiAnalysisPhase.succeeded
-                                  ? Colors.green.shade800
-                                  : Colors.black87,
+                                  ? colors.success
+                                  : colors.text,
                             ),
                           ),
                         ),
@@ -1355,7 +1360,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               ),
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: colors.surface,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: ClipRRect(
@@ -1480,7 +1485,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               icon: const Icon(Iconsax.gallery_edit, size: 20),
                               label: Text(l10n.changeCover),
                               style: TextButton.styleFrom(
-                                foregroundColor: AppColors.primary,
+                                foregroundColor: colors.primary,
                               ),
                             ),
                           );
@@ -1496,17 +1501,17 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       child: VihiLabeledField(
                         label: l10n.descriptionLabel,
                         leftInset: 0,
-                        labelStyle: const TextStyle(
+                        labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: colors.text,
                           letterSpacing: 0.5,
                         ),
                         field: SizedBox(
                           height: 120, // Give it a fixed height or constraint
                           child: RawScrollbar(
                             controller: _descriptionScrollController,
-                            thumbColor: AppColors.textSecondary.withValues(
+                            thumbColor: colors.textSecondary.withValues(
                               alpha: 0.3,
                             ),
                             thickness: 4,
@@ -1540,9 +1545,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _mentionValidationMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.error,
+                            color: colors.error,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -1557,10 +1562,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           controller: _tagsController,
                           focusNode: _tagsFocusNode,
                           enabled: !isUploading,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                            color: colors.text,
                           ),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
@@ -1576,8 +1581,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       const SizedBox(height: 4),
                     ],
 
+                    PackageLinkField(
+                      selectedPackageId: _linkedPackageId,
+                      enabled: !isUploading,
+                      onChanged: (id) =>
+                          setState(() => _linkedPackageId = id),
+                    ),
+
                     const SizedBox(height: 8),
-                    const Divider(height: 1, color: Color(0xFFF5F5F5)),
+                    Divider(height: 1, color: colors.line),
                     const SizedBox(height: 24),
 
                     // Hashtags / Rewrite AI Suggestion Buttons
@@ -1603,9 +1615,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             );
                             _tagsFocusNode.requestFocus();
                           },
-                          backgroundColor: Colors.grey.shade100,
-                          textColor: Colors.black54,
-                          iconColor: Colors.black54,
+                          backgroundColor: colors.surface2,
+                          textColor: colors.muted,
+                          iconColor: colors.muted,
                         ),
                       ],
                     ),
@@ -1620,9 +1632,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Iconsax.location_copy,
-                              color: Colors.black87,
+                              color: colors.iconPrimary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -1641,8 +1653,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: isPlaceholder
-                                          ? Colors.black54
-                                          : Colors.black87,
+                                          ? colors.muted
+                                          : colors.text,
                                     ),
                                   );
                                 },
@@ -1650,18 +1662,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             ),
                             if (captureState.isCapturing &&
                                 !captureState.hasLocation)
-                              const SizedBox(
+                              SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppColors.primary,
+                                  color: colors.primary,
                                 ),
                               )
                             else
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
-                                color: Colors.grey,
+                                color: colors.iconSecondary,
                               ),
                           ],
                         ),
@@ -1679,10 +1691,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               color:
                                   captureState.error != null &&
                                       !captureState.hasLocation
-                                  ? AppColors.error
+                                  ? colors.error
                                   : captureState.needsConfirmation
-                                  ? const Color(0xFF8A5A00)
-                                  : AppColors.textSecondary,
+                                  ? colors.warning
+                                  : colors.textSecondary,
                             ),
                           ),
                         ),
@@ -1698,7 +1710,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             Container(
               padding: EdgeInsets.only(left: 24, right: 24, top: 4, bottom: 4),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06),
@@ -1725,15 +1737,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   }
                                 }),
                           style: TextButton.styleFrom(
-                            backgroundColor: Colors.grey.shade200,
+                            backgroundColor: colors.surface2,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
                             ),
                           ),
                           child: Text(
                             l10n.cancel,
-                            style: const TextStyle(
-                              color: Colors.black54,
+                            style: TextStyle(
+                              color: colors.muted,
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1752,33 +1764,37 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               ? null
                               : _handlePost,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF16D34),
+                            backgroundColor: colors.gold,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
                             ),
                           ),
                           child: isUploading
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
+                              ? CircularProgressIndicator(
+                                  color: colors.onGold,
                                 )
                               : isExporting
                               ? Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
-                                        color: Colors.white70,
+                                        color: colors.onGold.withValues(
+                                          alpha: 0.7,
+                                        ),
                                         strokeWidth: 2,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
                                       l10n.exporting,
-                                      style: const TextStyle(
-                                        color: Colors.white70,
+                                      style: TextStyle(
+                                        color: colors.onGold.withValues(
+                                          alpha: 0.7,
+                                        ),
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -1789,8 +1805,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   widget.content != null
                                       ? l10n.update
                                       : l10n.postAction,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: colors.onGold,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1881,7 +1897,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                   context,
                 )!.updateFailedWithError(contentResult.error ?? ''),
               ),
-              backgroundColor: Colors.red,
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -2015,6 +2031,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           audioSpeechPresent: draft.audioSpeechPresent,
           audioIsMixedLanguage: draft.audioIsMixedLanguage,
           audioLocaleAlternatives: draft.audioLocaleAlternatives,
+          linkedPackageId: _linkedPackageId,
         );
 
     // Navigate to feed immediately

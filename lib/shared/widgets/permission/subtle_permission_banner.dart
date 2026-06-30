@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 class SubtlePermissionBanner extends StatelessWidget {
   const SubtlePermissionBanner({
@@ -23,6 +23,7 @@ class SubtlePermissionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Semantics(
       button: onTap != null,
       label: semanticsLabel ?? '$title. $message',
@@ -33,10 +34,10 @@ class SubtlePermissionBanner extends StatelessWidget {
           onTap: onTap,
           child: Ink(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.border.withValues(alpha: 0.72),
+                color: colors.border.withValues(alpha: 0.72),
               ),
             ),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -47,11 +48,11 @@ class SubtlePermissionBanner extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
+                    color: colors.primary.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(leadingIcon, size: 16, color: AppColors.primary),
+                  child: Icon(leadingIcon, size: 16, color: colors.primary),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -64,7 +65,7 @@ class SubtlePermissionBanner extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.appTypography.labelMedium.copyWith(
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -75,7 +76,7 @@ class SubtlePermissionBanner extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: context.appTypography.labelSmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: colors.textSecondary,
                             fontWeight: FontWeight.w500,
                             height: 1.25,
                           ),
@@ -85,7 +86,7 @@ class SubtlePermissionBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(trailingIcon, size: 17, color: AppColors.textSecondary),
+                Icon(trailingIcon, size: 17, color: colors.textSecondary),
               ],
             ),
           ),

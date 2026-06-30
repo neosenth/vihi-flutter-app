@@ -37,6 +37,24 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
     return null;
   }
 
+  /// The best supported locale for the device's preferred languages, or the
+  /// default ([_defaultLocale], en-IN) when none of them is supported. Used only
+  /// when the user has not made an explicit choice yet (no persisted
+  /// `app_locale`), so the app follows the system language until they pick one.
+  Locale _systemLocale() {
+    for (final locale in WidgetsBinding.instance.platformDispatcher.locales) {
+      // Gate on canonicalLocaleTagOrEmpty (returns '' for anything outside the
+      // supported set) rather than _normalizeLocale: the latter's canonicalizer
+      // collapses every unknown language to en-IN, so it could never reject an
+      // unsupported language and the loop would always stop on the first OS
+      // locale. This lets an unsupported primary fall through to a supported
+      // lower-preference language before we default to English.
+      final tag = canonicalLocaleTagOrEmpty(locale.toLanguageTag());
+      if (tag.isNotEmpty) return localeFromCanonicalTag(tag);
+    }
+    return _defaultLocale;
+  }
+
   @override
   Future<LocaleState> build() async {
     try {
@@ -51,7 +69,10 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
         }
       }
     } catch (_) {}
-    return const LocaleState(locale: _defaultLocale, isLoading: false);
+    // No explicit choice persisted yet → follow the system language (supported
+    // match, else English). Not persisted here, so it keeps following the OS
+    // until the user explicitly picks a language.
+    return LocaleState(locale: _systemLocale(), isLoading: false);
   }
 
   Future<void> setLocale(Locale locale) async {
@@ -74,9 +95,13 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
     setLocale(localeFromCanonicalTag(code));
   }
 
+  /// Drops back to the no-explicit-choice state (called on logout, after the
+  /// persisted `app_locale` is cleared). Re-detects the system language rather
+  /// than hard-pinning English, so it matches [build]'s no-choice path and the
+  /// post-logout UI doesn't flip to English then snap back on the next launch.
   void resetToDefault() {
-    state = const AsyncValue.data(
-      LocaleState(locale: _defaultLocale, isLoading: false),
+    state = AsyncValue.data(
+      LocaleState(locale: _systemLocale(), isLoading: false),
     );
   }
 }

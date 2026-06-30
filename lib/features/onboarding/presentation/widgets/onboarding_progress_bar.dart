@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 /// A progress bar for onboarding screens that shows orange line segments
 class OnboardingProgressBar extends StatelessWidget {
@@ -15,6 +15,7 @@ class OnboardingProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(totalSteps, (index) {
@@ -27,7 +28,7 @@ class OnboardingProgressBar extends StatelessWidget {
               right: index == totalSteps - 1 ? 0 : 4,
             ),
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : AppColors.border,
+              color: isActive ? colors.primary : colors.border,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

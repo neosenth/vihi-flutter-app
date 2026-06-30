@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../booking_status.dart';
 import '../providers/booking_providers.dart';
@@ -29,6 +29,7 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final async = ref.watch(myJobsProvider(_filter));
 
     return Scaffold(
@@ -46,7 +47,7 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 32,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
             ),
@@ -65,7 +66,7 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
             Expanded(
               child: async.when(
                 loading: () =>
-                    const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                    Center(child: CircularProgressIndicator(color: colors.gold)),
                 error: (_, _) => const VihiPlaceholder(
                   icon: Icons.error_outline_rounded,
                   title: 'Could not load jobs',
@@ -81,8 +82,8 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
                   }
                   return RefreshIndicator(
                     onRefresh: () async => ref.invalidate(myJobsProvider(_filter)),
-                    color: AppColors.gold,
-                    backgroundColor: AppColors.surface,
+                    color: colors.gold,
+                    backgroundColor: colors.surface,
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
                       itemCount: jobs.length,
@@ -125,10 +126,11 @@ class _JobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final clientName = booking.hasClient() && booking.client.displayName.isNotEmpty
         ? booking.client.displayName
         : 'Client';
-    final color = bookingStatusColor(booking.status);
+    final color = bookingStatusColor(colors, booking.status);
     final when = booking.scheduledStart.toInt() > 0
         ? DateFormat('EEE d MMM · h:mm a').format(
             DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
@@ -139,9 +141,9 @@ class _JobCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-          border: Border.all(color: AppColors.line, width: 1),
+          border: Border.all(color: colors.line, width: 1),
         ),
         child: Column(
           children: [
@@ -164,7 +166,7 @@ class _JobCard extends StatelessWidget {
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          color: AppColors.text,
+                          color: colors.text,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -174,7 +176,7 @@ class _JobCard extends StatelessWidget {
                           fontFamily: scheme.bodyFontFamily,
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontSize: 12.5,
-                          color: AppColors.muted,
+                          color: colors.muted,
                         ),
                       ),
                     ],
@@ -187,18 +189,18 @@ class _JobCard extends StatelessWidget {
                     fontFamilyFallback: scheme.fontFamilyFallback,
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
-                    color: AppColors.text,
+                    color: colors.text,
                   ),
                 ),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(height: 1, color: AppColors.line),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: colors.line),
             ),
             Row(
               children: [
-                const Icon(Icons.calendar_today_rounded, size: 15, color: AppColors.gold),
+                Icon(Icons.calendar_today_rounded, size: 15, color: colors.gold),
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
@@ -207,7 +209,7 @@ class _JobCard extends StatelessWidget {
                       fontFamily: scheme.bodyFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontSize: 13,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                 ),

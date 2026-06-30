@@ -5,6 +5,7 @@ import '../../../core/constants/app_animations.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 import '../vihi_button.dart';
 
 enum PermissionPrimerVariant { compact, spotlight }
@@ -43,7 +44,7 @@ class PermissionPrimerDialog extends StatelessWidget {
       context: context,
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: AppColors.overlay,
+      barrierColor: context.colors.overlay,
       transitionDuration: AppAnimations.dialogTransition,
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         final curveAnimation = CurvedAnimation(
@@ -81,7 +82,7 @@ class PermissionPrimerDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       ),
       elevation: 0,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 360, maxHeight: maxDialogHeight),
         child: Column(
@@ -110,7 +111,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                             config.title,
                             textAlign: TextAlign.center,
                             style: context.appTypography.h4.copyWith(
-                              color: AppColors.textPrimary,
+                              color: context.colors.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -119,7 +120,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                             config.message,
                             textAlign: TextAlign.center,
                             style: context.appTypography.bodyMedium.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.colors.textSecondary,
                               fontWeight: FontWeight.w600,
                               height: 1.5,
                             ),
@@ -153,7 +154,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                       config.footer!,
                       textAlign: TextAlign.center,
                       style: context.appTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w700,
                       ),
@@ -218,8 +219,8 @@ class _PermissionPrimerHero extends StatelessWidget {
             child: Container(
               width: badgeSize,
               height: badgeSize,
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
+              decoration: BoxDecoration(
+                color: context.colors.surface,
                 shape: BoxShape.circle,
               ),
               child: Icon(config.icon, color: accent, size: iconSize),
@@ -257,7 +258,7 @@ class _PermissionPulse extends StatelessWidget {
             width: width,
             height: heights[i],
             decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: 0.94),
+              color: context.colors.surface.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
             ),
           ),

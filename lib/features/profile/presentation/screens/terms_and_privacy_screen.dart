@@ -2,21 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/legal_strings.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
-
-/// Design colors for Terms and Privacy screen
-class _TermsPrivacyColors {
-  static const Color title = Color(0xFF494D4F);
-  static const Color tabSelected = Color(0xFFF16D34);
-  static const Color tabUnselected = Color(0xFF494D4F);
-  static const Color contentHeading = Color(0xFF000000);
-  static const Color contentBody = Color(0xFF000000);
-  static const Color divider = Color(0xFFCAC4D0);
-}
+import '../../../../core/theme/vihi_colors.dart';
 
 class TermsAndPrivacyScreen extends StatefulWidget {
   const TermsAndPrivacyScreen({super.key});
@@ -43,16 +33,16 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: _TermsPrivacyColors.title,
+            color: colors.text,
           ),
           onPressed: () {
             if (context.canPop()) {
@@ -66,7 +56,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
         title: Text(
           LegalStrings.termsAndPrivacyTitle,
           style: context.appTypography.topBarTitle.copyWith(
-            color: _TermsPrivacyColors.title,
+            color: colors.text,
           ),
         ),
         bottom: PreferredSize(
@@ -75,15 +65,15 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
             children: [
               TabBar(
                 controller: _tabController,
-                indicator: const UnderlineTabIndicator(
+                indicator: UnderlineTabIndicator(
                   borderSide: BorderSide(
-                    color: _TermsPrivacyColors.tabSelected,
+                    color: colors.gold,
                     width: 3,
                   ),
                 ),
                 indicatorSize: TabBarIndicatorSize.label,
-                labelColor: _TermsPrivacyColors.tabSelected,
-                unselectedLabelColor: _TermsPrivacyColors.tabUnselected,
+                labelColor: colors.gold,
+                unselectedLabelColor: colors.muted,
                 labelStyle: const TextStyle(
                   fontSize: 14,
                   height: 1.5,
@@ -99,10 +89,10 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
                   Tab(text: LegalStrings.privacyPolicyTab),
                 ],
               ),
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 1,
-                color: _TermsPrivacyColors.divider,
+                color: colors.divider,
               ),
             ],
           ),
@@ -116,7 +106,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
           ),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
                 BoxShadow(
@@ -298,6 +288,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(
@@ -306,8 +297,8 @@ class _Section extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: _TermsPrivacyColors.contentHeading,
+            style: TextStyle(
+              color: colors.text,
               fontSize: 18,
               height: 1.5,
               fontWeight: FontWeight.w500,
@@ -316,8 +307,8 @@ class _Section extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             body,
-            style: const TextStyle(
-              color: _TermsPrivacyColors.contentBody,
+            style: TextStyle(
+              color: colors.text,
               fontSize: 12,
               height: 1.5,
             ),

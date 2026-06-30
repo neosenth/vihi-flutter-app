@@ -8,9 +8,13 @@
 	<array>
 		<string>applinks:vihi.neosenth.com</string>
 		<string>applinks:dev.vihi.neosenth.com</string>
+		<string>applinks:vihi.now</string>
+		<string>applinks:dev.vihi.now</string>
 		<string>webcredentials:neosenth.com</string>
 		<string>webcredentials:vihi.neosenth.com</string>
 		<string>webcredentials:dev.vihi.neosenth.com</string>
+		<string>webcredentials:vihi.now</string>
+		<string>webcredentials:dev.vihi.now</string>
 	</array>
 </dict>
 </plist>

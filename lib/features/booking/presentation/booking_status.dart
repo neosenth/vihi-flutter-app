@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Presentation helpers mapping a [bookingv1.BookingStatus] to label/colour and
 /// which lifecycle affordances a screen should show. Keeps the booking screens
@@ -35,21 +35,21 @@ String bookingStatusLabel(bookingv1.BookingStatus s) {
   }
 }
 
-Color bookingStatusColor(bookingv1.BookingStatus s) {
+Color bookingStatusColor(VihiColors colors, bookingv1.BookingStatus s) {
   switch (s) {
     case bookingv1.BookingStatus.BOOKING_STATUS_COMPLETED:
     case bookingv1.BookingStatus.BOOKING_STATUS_RELEASED:
-      return AppColors.success;
+      return colors.success;
     case bookingv1.BookingStatus.BOOKING_STATUS_CANCELLED_BY_CLIENT:
     case bookingv1.BookingStatus.BOOKING_STATUS_CANCELLED_BY_PRO:
     case bookingv1.BookingStatus.BOOKING_STATUS_NO_SHOW:
     case bookingv1.BookingStatus.BOOKING_STATUS_DISPUTED:
     case bookingv1.BookingStatus.BOOKING_STATUS_REFUNDED:
-      return AppColors.error;
+      return colors.error;
     case bookingv1.BookingStatus.BOOKING_STATUS_PENDING_PAYMENT:
-      return AppColors.muted;
+      return colors.muted;
     default:
-      return AppColors.gold;
+      return colors.gold;
   }
 }
 

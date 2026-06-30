@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,22 +6,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_animations.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/services/app_update_coordinator.dart';
-import '../../../../core/services/app_update_models.dart';
 import '../../../../core/services/system_ui_styles.dart';
+import '../../../../core/theme/vihi_colors.dart';
+import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../widgets/spotlight_opening_scene.dart';
 
-/// Asset paths for splash screen.
-const _logoAsset = 'assets/images/vihi-logo-280px.png';
-const _clientProSplashAsset = 'assets/images/splash_welcome_client_pro_mascots.png';
 const _authBootstrapTimeout = Duration(seconds: 12);
-const _autoContinueDelay = Duration(milliseconds: 2300);
 
+/// Minimum time (from screen mount) the Spotlight animation plays before the
+/// splash hands off — a premium branded beat for EVERY launch, including
+/// returning users. If auth takes longer than this, the drifting spotlight just
+/// keeps looping (it is the loading indicator) until it resolves.
+const _minSplashDwell = Duration(milliseconds: 2500);
+
+/// Duration of the dissolve from the spotlight scene into the destination's
+/// background colour (theme-aware) before the actual navigation.
+const _exitDissolve = Duration(milliseconds: 600);
+
+/// The app's opening screen for every launch: the **Spotlight** scene
+/// ([SpotlightOpeningScene]) whose drifting light is the loading indicator while
+/// auth bootstraps. After a minimum dwell it dissolves into the resolved
+/// destination — Home for returning users, guest Home for new/logged-out users
+/// (auto-entered, no language/get-started gate), onboarding, or the
+/// deletion-pending screen.
+///
+/// The exit dissolves the dark scene into the *active theme's* background colour
+/// (ivory in light mode, near-black in dark mode) so the hand-off is seamless in
+/// both themes — the destination then renders on a matching background.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -31,71 +45,45 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   bool _startupFailed = false;
-  bool _autoContinueQueued = false;
+  bool _navigated = false;
   int _startupAttempt = 0;
+  late final DateTime _mountedAt;
+  late final AnimationController _exit;
 
-  late final AnimationController _bgFadeController;
-  late final Animation<double> _bgFadeAnimation;
-  late final AnimationController _contentController;
-  late final Animation<double> _contentOpacityAnimation;
-  late final Animation<Offset> _contentSlideAnimation;
-  late final AnimationController _loaderController;
+  /// Manual subscriptions that keep the warmed Home data providers alive across
+  /// the splash→Home hand-off. They are closed in [dispose]; see
+  /// [_warmHomeProviders].
+  final List<ProviderSubscription<Object?>> _warmSubs = [];
+  bool _warmedHome = false;
 
   @override
   void initState() {
     super.initState();
-
-    _bgFadeController = AnimationController(
-      vsync: this,
-      duration: AppAnimations.splashBgFade,
-    );
-    _bgFadeAnimation = CurvedAnimation(
-      parent: _bgFadeController,
-      curve: AppAnimations.splashCurve,
-    );
-
-    _contentController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 950),
-    );
-    _contentOpacityAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _contentController, curve: Curves.easeOutCubic),
-    );
-    _contentSlideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.035), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _contentController,
-            curve: Curves.easeOutCubic,
-          ),
-        );
-
-    _loaderController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1450),
-    )..repeat();
-
-    _bgFadeController.forward();
-    _contentController.forward();
+    _mountedAt = DateTime.now();
+    _exit = AnimationController(vsync: this, duration: _exitDissolve);
     _initialize();
   }
 
   @override
   void dispose() {
-    _bgFadeController.dispose();
-    _contentController.dispose();
-    _loaderController.dispose();
+    // Hand the warmed providers off to Home: closing these here removes the
+    // splash's hold, but Home's own watch has already taken over the
+    // subscription by now (Riverpod defers autoDispose teardown past the
+    // navigation frame), so the warmed state survives without a refetch.
+    for (final sub in _warmSubs) {
+      sub.close();
+    }
+    _warmSubs.clear();
+    _exit.dispose();
     super.dispose();
   }
 
   Future<void> _initialize() async {
     final attempt = ++_startupAttempt;
     if (mounted) {
-      setState(() {
-        _startupFailed = false;
-        _autoContinueQueued = false;
-      });
+      setState(() => _startupFailed = false);
     }
 
     // Wait for auth state to be determined, but never leave the user stuck
@@ -119,41 +107,112 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     }
   }
 
+  /// Destination for a resolved auth status.
+  ///
+  /// Authenticated users are sent to [AppRoutes.firstUse] rather than straight
+  /// to Home: the router's redirect resolves the first-use + location gates
+  /// deterministically from there (completed users redirect on to Home with no
+  /// intermediate render; users mid-first-use resume their choice/intro screen).
+  /// Targeting Home directly would rely on a first-use loading race that the
+  /// splash dwell defeats — dropping mid-flow users on Home instead.
+  static String _targetFor(AuthStatus status) => switch (status) {
+    // Authenticated + guest both land on Home; the router then applies the
+    // one-time city-pick gate if no location is set yet.
+    AuthStatus.authenticated => AppRoutes.home,
+    AuthStatus.guest => AppRoutes.home,
+    AuthStatus.onboarding => AppRoutes.onboardingName,
+    AuthStatus.deletionPending => AppRoutes.accountDeletionPending,
+    // unauthenticated / initial are converted to guest before we reach here
+    // (see _handleResolvedAuthState), so this is just a defensive fallback.
+    _ => AppRoutes.home,
+  };
+
   Future<void> _handleResolvedAuthState(
     AuthState authState,
     int attempt,
   ) async {
-    if (!mounted || attempt != _startupAttempt) return;
+    if (!mounted || attempt != _startupAttempt || _navigated) return;
 
-    if (authState.status == AuthStatus.authenticated ||
-        authState.status == AuthStatus.onboarding ||
-        authState.status == AuthStatus.deletionPending) {
-      _runStartupUpdateCheck();
-      return;
+    // Recovered from a slow start: clear the error and continue to hand off.
+    if (_startupFailed) setState(() => _startupFailed = false);
+    // The cold-start app-update check is owned by VihiApp (not the splash), so
+    // an update prompt never lands over the opening animation.
+
+    var status = authState.status;
+
+    // Fresh / logged-out users browse as guests — there is no language picker
+    // or get-started gate any more. Auto-enter guest mode (persists the opt-in
+    // and emits a funnel "enter" event) so they land directly on Home with the
+    // system language already applied; logging in is offered later via in-app
+    // CTAs. Mirrors the `_targetFor` default below.
+    if (status != AuthStatus.authenticated &&
+        status != AuthStatus.guest &&
+        status != AuthStatus.onboarding &&
+        status != AuthStatus.deletionPending) {
+      await ref.read(authStateProvider.notifier).enterGuestMode();
+      if (!mounted || attempt != _startupAttempt || _navigated) return;
+      status = AuthStatus.guest;
     }
 
-    setState(() => _startupFailed = false);
-    _runStartupUpdateCheck();
-    _queueAutoContinue(attempt);
+    // Overlap the Home data fetches with the dwell so Home lands populated
+    // instead of on skeletons after the dissolve. Both the authenticated and
+    // guest branches land on Home, so warm for either.
+    if (status == AuthStatus.authenticated || status == AuthStatus.guest) {
+      _warmHomeProviders();
+    }
+
+    // Hold the spotlight for at least the minimum dwell (measured from mount),
+    // so the animation always plays its premium beat before landing.
+    final remaining = _minSplashDwell - DateTime.now().difference(_mountedAt);
+    if (remaining > Duration.zero) {
+      await Future<void>.delayed(remaining);
+    }
+    if (!mounted || attempt != _startupAttempt || _navigated) return;
+
+    await _dissolveAndLeave(_targetFor(status));
   }
 
-  void _runStartupUpdateCheck() {
+  /// Begins fetching the Home screen's data providers during the splash dwell
+  /// so Home renders populated rather than landing on skeletons after the
+  /// dissolve. These are `autoDispose` providers that only start when first
+  /// watched; we kick them off here and hold subscriptions so their warmed
+  /// state survives the splash→Home gap (otherwise the splash's dispose tears
+  /// them down before Home subscribes, defeating the warm).
+  ///
+  /// Best-effort and fully guarded: warming is a pure optimization and must
+  /// never throw into the splash's navigation path. The providers carry their
+  /// own error/loading state, so the listener + onError simply swallow here and
+  /// Home renders whatever the fetch produced.
+  void _warmHomeProviders() {
+    if (_warmedHome) return;
+    _warmedHome = true;
+    try {
+      _warmSubs.addAll([
+        ref.listenManual(serviceCategoriesProvider, (_, _) {}, onError: _ignore),
+        ref.listenManual(topProsProvider, (_, _) {}, onError: _ignore),
+        ref.listenManual(homeTakesProvider, (_, _) {}, onError: _ignore),
+        ref.listenManual(homeBannersProvider, (_, _) {}, onError: _ignore),
+      ]);
+    } catch (_) {
+      // Swallow — a warm-path failure never blocks the launch hand-off.
+    }
+  }
+
+  /// No-op error sink for the warm subscriptions: the providers carry their own
+  /// error state for Home to render, so a failed warm must stay silent.
+  static void _ignore(Object _, StackTrace _) {}
+
+  /// Plays the theme-aware dissolve, then navigates to [target].
+  Future<void> _dissolveAndLeave(String target) async {
+    if (_navigated) return;
+    _navigated = true;
+    await _exit.forward();
     if (!mounted) return;
-    unawaited(
-      ref
-          .read(appUpdateCoordinatorProvider.notifier)
-          .refresh(
-            source: UpdateCheckSource.backgroundPrompt,
-            promptContext: context,
-          ),
-    );
+    context.go(target);
   }
 
   void _retryStartup() {
     ref.invalidate(authStateProvider);
-    _contentController
-      ..reset()
-      ..forward();
     _initialize();
   }
 
@@ -161,385 +220,110 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     SystemNavigator.pop();
   }
 
-  void _onGetStarted() {
-    context.go(AppRoutes.language);
-  }
-
-  void _queueAutoContinue(int attempt) {
-    if (_autoContinueQueued) return;
-    _autoContinueQueued = true;
-    unawaited(_autoContinueAfterSplash(attempt));
-  }
-
-  Future<void> _autoContinueAfterSplash(int attempt) async {
-    await Future<void>.delayed(_autoContinueDelay);
-    if (!mounted || attempt != _startupAttempt || _startupFailed) return;
-
-    final authStatus = ref.read(authStateProvider).value?.status;
-    if (authStatus != AuthStatus.unauthenticated) return;
-
-    _onGetStarted();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: VihiSystemUiStyles.splash,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFFFF1E9),
-        body: AnimatedBuilder(
-          animation: _bgFadeAnimation,
-          builder: (context, child) {
-            return Stack(
+    // The destination's background colour for the dissolve (ivory in light mode,
+    // near-black in dark mode) so the hand-off matches the active theme.
+    final destinationBg = context.colors.bg;
+    final destinationBrightness = Theme.of(context).brightness;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0805),
+      body: AnimatedBuilder(
+        animation: _exit,
+        builder: (context, _) {
+          final v = _exit.value;
+          // The destination background ramps to opaque FIRST (by ~60%) so light
+          // mode never holds a muddy half-dark/half-ivory blend; the scene then
+          // fades + gently pushes in underneath it.
+          final bgAlpha = Curves.easeOut.transform((v / 0.6).clamp(0.0, 1.0));
+          final sceneOpacity = 1 - Curves.easeIn.transform(v);
+          final scale = 1 + 0.06 * v;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            // Light status-bar icons over the dark scene; flip to the active
+            // theme's chrome once the destination bg has covered the screen, so
+            // a light-mode hand-off doesn't leave white icons over ivory.
+            value: v > 0.5
+                ? VihiSystemUiStyles.forBrightness(destinationBrightness)
+                : VihiSystemUiStyles.darkSurface,
+            child: Stack(
               fit: StackFit.expand,
               children: [
-                Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFFFFF7F1),
-                        Color(0xFFFFE4D5),
-                        Color(0xFFFFEFE6),
-                      ],
-                      stops: [0, 0.56, 1],
-                    ),
+                Transform.scale(
+                  scale: scale,
+                  child: Opacity(
+                    opacity: sceneOpacity,
+                    child: const SpotlightOpeningScene(animateIntro: false),
                   ),
                 ),
-                Opacity(
-                  opacity: _bgFadeAnimation.value,
-                  child: const _SplashSparkles(),
-                ),
-                _startupFailed
-                    ? SafeArea(child: _buildStartupErrorState(context))
-                    : _buildSplashScene(context),
+                if (bgAlpha > 0)
+                  IgnorePointer(
+                    child: ColoredBox(
+                      color: destinationBg.withValues(alpha: bgAlpha),
+                    ),
+                  ),
+                if (_startupFailed) _buildStartupErrorState(context),
               ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSplashScene(BuildContext context) {
-    return FadeTransition(
-      opacity: _contentOpacityAnimation,
-      child: SlideTransition(
-        position: _contentSlideAnimation,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final height = constraints.maxHeight;
-            final safePadding = MediaQuery.paddingOf(context);
-
-            final baseBottomPanelHeight = math.min(
-              math.max(300.0, height * 0.40),
-              height * 0.54,
-            );
-            final basePanelTop = height - baseBottomPanelHeight;
-            final baseLogoSize = width < 360 ? 104.0 : 112.0;
-            final logoSize = math.min(
-              baseLogoSize,
-              baseBottomPanelHeight * 0.34,
-            );
-            final logoCenterY = basePanelTop;
-            final logoTop = logoCenterY - logoSize / 2;
-            final panelTop = math.max(
-              logoTop + logoSize * 0.22,
-              safePadding.top + height * 0.38,
-            );
-            final bottomPanelHeight = height - panelTop;
-            final heroAvailableHeight =
-                logoTop - safePadding.top - AppSpacing.xl;
-            final artSize = math.min(
-              width * 0.80,
-              math.min(340.0, math.max(160.0, heroAvailableHeight * 0.90)),
-            );
-            final artTop = math.max(
-              safePadding.top + AppSpacing.xl,
-              math.min(height * 0.095, panelTop - artSize - AppSpacing.lg),
-            );
-            final titleGap = height < 700 ? 32.0 : 44.0;
-            final earliestTitleTop = logoTop + logoSize + 20;
-            final preferredTitleTop = logoTop + logoSize + titleGap;
-            final latestTitleTop =
-                height - safePadding.bottom - (height < 700 ? 150 : 184);
-            final titleTop = math.max(
-              earliestTitleTop,
-              math.min(preferredTitleTop, latestTitleTop),
-            );
-            final titleFontSize = height < 700 ? 38.0 : 44.0;
-
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: bottomPanelHeight,
-                  child: ClipPath(
-                    clipper: const _SplashBottomCurveClipper(),
-                    child: const ColoredBox(color: Colors.white),
-                  ),
-                ),
-                Positioned(
-                  top: artTop,
-                  left: (width - artSize) / 2,
-                  width: artSize,
-                  height: artSize,
-                  child: Image.asset(
-                    _clientProSplashAsset,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
-                Positioned(
-                  top: logoTop,
-                  left: (width - logoSize) / 2,
-                  width: logoSize,
-                  height: logoSize,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.22),
-                          offset: const Offset(0, 16),
-                          blurRadius: 26,
-                          spreadRadius: -6,
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(_logoAsset, fit: BoxFit.contain),
-                  ),
-                ),
-                Positioned(
-                  top: titleTop,
-                  left: AppSpacing.pagePaddingHorizontal,
-                  right: AppSpacing.pagePaddingHorizontal,
-                  child: Text(
-                    context.l10n.splashHeroTitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: titleFontSize,
-                      fontWeight: FontWeight.w500,
-                      height: 1.26,
-                      letterSpacing: 0,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: safePadding.bottom + 28,
-                  child: Center(
-                    child: _SplashProgressAnimation(
-                      animation: _loaderController,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _buildStartupErrorState(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingHorizontal,
-      ),
-      child: Column(
-        children: [
-          const Spacer(),
-          Image.asset(_logoAsset, width: 132, height: 132, fit: BoxFit.contain),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            context.l10n.splashStartupSlowTitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
+    return ColoredBox(
+      // Full-bleed scrim over the opening scene (incl. notch / home-indicator
+      // strips) so the recovery copy stays legible; inset only the content.
+      color: const Color(0xE60A0805),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l10n.splashStartupSlowMessage,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.45,
-            ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'ViHi',
+                style: TextStyle(
+                  fontFamily: 'Cormorant Garamond',
+                  fontVariations: [FontVariation('wght', 600)],
+                  fontWeight: FontWeight.w600,
+                  fontSize: 56,
+                  letterSpacing: 2.8,
+                  color: Color(0xFFF6EFE2),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                context.l10n.splashStartupSlowTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: const Color(0xFFF6EFE2),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                context.l10n.splashStartupSlowMessage,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFFA89B82),
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              VihiButton(text: context.l10n.tryAgain, onPressed: _retryStartup),
+              const SizedBox(height: AppSpacing.sm),
+              VihiButton(
+                text: context.l10n.closeApp,
+                onPressed: _closeApp,
+                variant: VihiButtonVariant.outlined,
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          VihiButton(text: context.l10n.tryAgain, onPressed: _retryStartup),
-          const SizedBox(height: AppSpacing.sm),
-          VihiButton(
-            text: context.l10n.closeApp,
-            onPressed: _closeApp,
-            variant: VihiButtonVariant.outlined,
-          ),
-          const Spacer(),
-        ],
-      ),
-    );
-  }
-}
-
-class _SplashBottomCurveClipper extends CustomClipper<Path> {
-  const _SplashBottomCurveClipper();
-
-  @override
-  Path getClip(Size size) {
-    final curveHeight = math.min(88.0, size.height * 0.26);
-    return Path()
-      ..moveTo(0, curveHeight)
-      ..quadraticBezierTo(size.width / 2, 0, size.width, curveHeight)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(_SplashBottomCurveClipper oldClipper) => false;
-}
-
-class _SplashProgressAnimation extends StatelessWidget {
-  const _SplashProgressAnimation({required this.animation});
-
-  final Animation<double> animation;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: context.l10n.loading,
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: animation,
-          builder: (context, child) {
-            final value = animation.value;
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var index = 0; index < 5; index++) ...[
-                  _AnimatedFrameMarker(value: value, index: index),
-                  if (index != 4) const SizedBox(width: 5),
-                ],
-              ],
-            );
-          },
         ),
       ),
     );
   }
-}
-
-class _AnimatedFrameMarker extends StatelessWidget {
-  const _AnimatedFrameMarker({required this.value, required this.index});
-
-  final double value;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final phase = (value + index * 0.16) % 1.0;
-    final lift = math.sin(phase * math.pi);
-    final height = 11.0 + lift * 12.0;
-    final opacity = 0.34 + lift * 0.66;
-
-    return Transform.translate(
-      offset: Offset(0, -lift * 4),
-      child: Container(
-        width: 9,
-        height: height,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: opacity),
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    );
-  }
-}
-
-class _SplashSparkles extends StatelessWidget {
-  const _SplashSparkles();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(painter: _SplashSparklesPainter());
-  }
-}
-
-class _SplashSparklesPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFF8B293).withValues(alpha: 0.34)
-      ..style = PaintingStyle.fill;
-
-    _drawSparkle(
-      canvas,
-      paint,
-      Offset(size.width * 0.13, size.height * 0.31),
-      18,
-    );
-    _drawSparkle(
-      canvas,
-      paint,
-      Offset(size.width * 0.82, size.height * 0.16),
-      22,
-    );
-    _drawSparkle(
-      canvas,
-      paint,
-      Offset(size.width * 0.88, size.height * 0.46),
-      12,
-    );
-    _drawSparkle(
-      canvas,
-      paint,
-      Offset(size.width * 0.78, size.height * 0.47),
-      6,
-    );
-  }
-
-  void _drawSparkle(Canvas canvas, Paint paint, Offset center, double radius) {
-    final path = Path()
-      ..moveTo(center.dx, center.dy - radius)
-      ..quadraticBezierTo(
-        center.dx + radius * 0.18,
-        center.dy - radius * 0.18,
-        center.dx + radius,
-        center.dy,
-      )
-      ..quadraticBezierTo(
-        center.dx + radius * 0.18,
-        center.dy + radius * 0.18,
-        center.dx,
-        center.dy + radius,
-      )
-      ..quadraticBezierTo(
-        center.dx - radius * 0.18,
-        center.dy + radius * 0.18,
-        center.dx - radius,
-        center.dy,
-      )
-      ..quadraticBezierTo(
-        center.dx - radius * 0.18,
-        center.dy - radius * 0.18,
-        center.dx,
-        center.dy - radius,
-      )
-      ..close();
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(_SplashSparklesPainter oldDelegate) => false;
 }

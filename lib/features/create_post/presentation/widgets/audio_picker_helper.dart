@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 // AUDIO PICKER HELPER - Shows bottom sheet with 3 options
@@ -13,11 +13,12 @@ void showAudioPickerMenu(
 ) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: context.colors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (context) {
+      final colors = context.colors;
       return Material(
         color: Colors.transparent,
         child: SafeArea(
@@ -30,7 +31,7 @@ void showAudioPickerMenu(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: colors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -46,10 +47,11 @@ void showAudioPickerMenu(
 
                 // Option 1: Royalty Free Music
                 _buildAudioOptionItem(
+                  context: context,
                   title: context.l10n.royaltyFreeMusic,
                   subtitle: context.l10n.browseBuiltInLibrary,
                   icon: Iconsax.music_square_copy,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   onTap: () {
                     Navigator.pop(context);
                     // Show music library (implement separately)
@@ -60,6 +62,7 @@ void showAudioPickerMenu(
 
                 // Option 2: Your Music
                 _buildAudioOptionItem(
+                  context: context,
                   title: context.l10n.yourMusic,
                   subtitle: context.l10n.pickFromDevice,
                   icon: Iconsax.document_upload_copy,
@@ -78,6 +81,7 @@ void showAudioPickerMenu(
 
                 // Option 3: Record Voice
                 _buildAudioOptionItem(
+                  context: context,
                   title: context.l10n.recordVoice,
                   subtitle: context.l10n.recordOwnNarration,
                   icon: Iconsax.microphone_copy,
@@ -101,16 +105,18 @@ void showAudioPickerMenu(
 }
 
 Widget _buildAudioOptionItem({
+  required BuildContext context,
   required String title,
   required String subtitle,
   required IconData icon,
   required Color color,
   required VoidCallback onTap,
 }) {
+  final colors = context.colors;
   return VihiPressable(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.grey.shade200),
+      border: Border.all(color: colors.line),
     ),
     borderRadius: BorderRadius.circular(16),
     onTap: onTap,
@@ -140,12 +146,12 @@ Widget _buildAudioOptionItem({
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                style: TextStyle(color: colors.muted, fontSize: 13),
               ),
             ],
           ),
         ),
-        Icon(Iconsax.arrow_right_copy, color: Colors.grey.shade400),
+        Icon(Iconsax.arrow_right_copy, color: colors.iconSecondary),
       ],
     ),
   );

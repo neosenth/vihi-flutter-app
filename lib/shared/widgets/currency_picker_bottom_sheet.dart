@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:world_countries/world_countries.dart';
 
 import '../../app.dart';
-import '../../core/constants/app_colors.dart';
+import '../../core/theme/vihi_colors.dart';
 import '../../core/util/currency_catalog.dart';
 import '../../core/util/currency_format.dart';
 import 'vihi_text_field.dart';
@@ -73,6 +73,7 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final media = MediaQuery.of(context);
     final keyboardInset = media.viewInsets.bottom;
     final safeBottom = media.padding.bottom;
@@ -92,10 +93,10 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
         child: Container(
           height: sheetHeight,
           width: double.infinity,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            boxShadow: [
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            boxShadow: const [
               BoxShadow(
                 color: Color.fromRGBO(0, 0, 0, 0.14),
                 blurRadius: 16,
@@ -112,7 +113,7 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -125,19 +126,19 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                     decoration: VihiInputDecorations.standard(
                       context,
                       hintText: context.l10n.searchCurrencyHint,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                         size: 20,
                       ),
-                      fillColor: Colors.white,
+                      fillColor: colors.surface,
                       floatingLabelBehavior: FloatingLabelBehavior.never,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 18,
                       ),
-                      enabledBorderColor: AppColors.primary,
-                      focusedBorderColor: AppColors.primary,
+                      enabledBorderColor: colors.primary,
+                      focusedBorderColor: colors.primary,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -151,8 +152,8 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
                             child: Text(
                               context.l10n.noCurrenciesMatchSearch,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: colors.textSecondary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -204,6 +205,7 @@ class _CurrencyPickerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -215,13 +217,13 @@ class _CurrencyPickerRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.05)
-                : Colors.white,
+                ? colors.primary.withValues(alpha: 0.05)
+                : colors.surface,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: isSelected
-                  ? AppColors.primary.withValues(alpha: 0.18)
-                  : AppColors.border.withValues(alpha: 0.12),
+                  ? colors.primary.withValues(alpha: 0.18)
+                  : colors.border.withValues(alpha: 0.12),
             ),
           ),
           child: Row(
@@ -231,8 +233,8 @@ class _CurrencyPickerRow extends StatelessWidget {
                 height: 46,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white
-                      : AppColors.backgroundSecondary,
+                      ? colors.surface
+                      : colors.backgroundSecondary,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -250,8 +252,8 @@ class _CurrencyPickerRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: isSelected
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
+                              ? colors.primary
+                              : colors.textSecondary,
                           fontSize: entry.leadingText.length > 2 ? 13 : 20,
                           fontWeight: FontWeight.w700,
                         ),
@@ -264,8 +266,8 @@ class _CurrencyPickerRow extends StatelessWidget {
                   children: [
                     Text(
                       entry.currencyName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -273,8 +275,8 @@ class _CurrencyPickerRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       entry.subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -299,13 +301,14 @@ class _CurrencySelectionIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: 28,
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+          color: isSelected ? colors.primary : colors.textSecondary,
           width: 2,
         ),
       ),
@@ -314,8 +317,8 @@ class _CurrencySelectionIndicator extends StatelessWidget {
           ? Container(
               width: 12,
               height: 12,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: colors.primary,
                 shape: BoxShape.circle,
               ),
             )

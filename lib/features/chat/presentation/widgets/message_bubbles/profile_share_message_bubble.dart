@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../core/util/user_display_name.dart';
 import '../../../../../shared/widgets/skeletons.dart';
@@ -19,6 +19,7 @@ class ProfileShareMessageBubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final userId =
         (message.data?['profile_share_user_id'] as String?)?.trim() ?? '';
     final hasValidId = userId.isNotEmpty;
@@ -48,15 +49,15 @@ class ProfileShareMessageBubble extends ConsumerWidget {
           ? () => context.push(AppRoutes.viewProfileWithUser(userId))
           : null,
       borderRadius: BorderRadius.circular(18),
-      color: Colors.white,
+      color: colors.surface,
       overlayAboveChild: true,
       child: Container(
         width: 240,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE9ECEF)),
+          border: Border.all(color: colors.line),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -77,9 +78,9 @@ class ProfileShareMessageBubble extends ConsumerWidget {
                         url: avatarUrl,
                         fit: BoxFit.cover,
                         errorWidget: (context, url, error) =>
-                            _placeholderAvatar(),
+                            _placeholderAvatar(context),
                       )
-                    : _placeholderAvatar(),
+                    : _placeholderAvatar(context),
               ),
             ),
             const SizedBox(width: 12),
@@ -91,10 +92,10 @@ class ProfileShareMessageBubble extends ConsumerWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -102,9 +103,9 @@ class ProfileShareMessageBubble extends ConsumerWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                   if (bio != null && bio.isNotEmpty) ...[
@@ -113,10 +114,10 @@ class ProfileShareMessageBubble extends ConsumerWidget {
                       bio,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.35,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -142,10 +143,11 @@ class ProfileShareMessageBubble extends ConsumerWidget {
     );
   }
 
-  Widget _placeholderAvatar() {
+  Widget _placeholderAvatar(BuildContext context) {
+    final colors = context.colors;
     return Container(
-      color: const Color(0xFFF1F3F5),
-      child: const Icon(Icons.person_outline, color: AppColors.textSecondary),
+      color: colors.surface2,
+      child: Icon(Icons.person_outline, color: colors.textSecondary),
     );
   }
 }

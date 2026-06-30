@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../reviews/data/repositories/reviews_repository.dart';
@@ -244,6 +244,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final summaryAsync = ref.watch(
       profileReviewSummaryProvider(widget.args.userId),
     );
@@ -270,15 +271,14 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
           onPressed: _handleBack,
         ),
@@ -312,7 +312,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                       fontFamily: Theme.of(
                         context,
                       ).textTheme.titleLarge?.fontFamily,
-                      color: const Color(0xFF212529),
+                      color: colors.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -354,14 +354,14 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                               context,
                             ).textTheme.bodyMedium?.fontFamily,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFFF16D34),
+                            color: colors.gold,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Iconsax.arrow_down_1,
                           size: 16,
-                          color: Color(0xFFF16D34),
+                          color: colors.gold,
                         ),
                       ],
                     ),
@@ -399,7 +399,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                 Text(
                   listState.error!,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     fontFamily: Theme.of(
                       context,
                     ).textTheme.bodyMedium?.fontFamily,
@@ -421,6 +421,7 @@ class _ReviewSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final maxCount = math.max(
       1,
       summary.distributionCounts.fold<int>(0, math.max),
@@ -429,7 +430,7 @@ class _ReviewSummaryCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -444,7 +445,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                   text: TextSpan(
                     text: summary.averageRating.toStringAsFixed(1),
                     style: TextStyle(
-                      color: const Color(0xFFF16D34),
+                      color: colors.gold,
                       fontSize: 28,
                       fontFamily: Theme.of(
                         context,
@@ -455,7 +456,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                       TextSpan(
                         text: ' out of 5',
                         style: TextStyle(
-                          color: const Color(0xFF625B71),
+                          color: colors.muted,
                           fontSize: 16,
                           fontFamily: Theme.of(
                             context,
@@ -471,7 +472,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                   score: summary.averageRating,
                   size: 18,
                   spacing: 2,
-                  inactiveColor: const Color(0xFFDDE2E7),
+                  inactiveColor: colors.line,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -480,7 +481,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                     summary.totalReviews,
                   ),
                   style: TextStyle(
-                    color: const Color(0xFF6C757D),
+                    color: colors.muted,
                     fontSize: 13,
                     fontFamily: Theme.of(
                       context,
@@ -503,7 +504,7 @@ class _ReviewSummaryCard extends StatelessWidget {
                 ) ...[
                   _DistributionBarRow(
                     fraction: distributionCounts[index] / maxCount,
-                    color: const Color(0xFFF16D34),
+                    color: colors.gold,
                   ),
                   if (index < distributionCounts.length - 1)
                     const SizedBox(height: 8),
@@ -577,21 +578,22 @@ class _SummaryCardError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         children: [
-          const Icon(Iconsax.warning_2_copy, color: Color(0xFFF16D34)),
+          Icon(Iconsax.warning_2_copy, color: colors.gold),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               context.l10n.ratingSummaryLoadError,
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontWeight: FontWeight.w500,
               ),
@@ -625,7 +627,7 @@ class _DistributionBarRow extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: fraction.clamp(0, 1),
                 minHeight: 5,
-                backgroundColor: const Color(0xFFE9ECEF),
+                backgroundColor: context.colors.line,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
@@ -647,31 +649,32 @@ class _EmptyReviewsState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       constraints: const BoxConstraints(minHeight: 136),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: VihiEmptyState(
         title: context.l10n.profileNoReviewsTitle,
         message: context.l10n.profileNoReviewsSubtitle,
         icon: Iconsax.star_copy,
-        iconColor: const Color(0xFFF16D34),
-        iconBackgroundColor: const Color(0xFFFFF3ED),
+        iconColor: colors.gold,
+        iconBackgroundColor: colors.goldTint,
         contentPadding: EdgeInsets.zero,
         iconSize: 20,
         iconPadding: const EdgeInsets.all(10),
         spacingAfterIcon: 10,
         spacingAfterTitle: 6,
-        titleStyle: const TextStyle(
-          color: AppColors.textPrimary,
+        titleStyle: TextStyle(
+          color: colors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
         messageStyle: TextStyle(
-          color: AppColors.textSecondary,
+          color: colors.textSecondary,
           fontSize: 13,
           fontWeight: FontWeight.w400,
           height: 1.35,

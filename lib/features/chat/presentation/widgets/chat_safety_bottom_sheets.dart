@@ -5,8 +5,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../profile/presentation/widgets/report_user_bottom_sheet.dart';
@@ -62,9 +62,10 @@ class ChatSafetyActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -80,18 +81,18 @@ class ChatSafetyActionSheet extends StatelessWidget {
                 _ActionTile(
                   icon: Iconsax.flag_copy,
                   label: l10n.report,
-                  color: AppColors.error,
+                  color: colors.error,
                   onTap: () {
                     Navigator.of(context).pop(ChatSafetyMenuAction.report);
                   },
                 ),
               if (allowReport && allowBlock)
-                const Divider(color: Color(0xFFE9ECEF), height: 1),
+                Divider(color: colors.line, height: 1),
               if (allowBlock)
                 _ActionTile(
                   icon: Icons.block,
                   label: l10n.block,
-                  color: AppColors.error,
+                  color: colors.error,
                   onTap: () {
                     Navigator.of(context).pop(ChatSafetyMenuAction.block);
                   },
@@ -132,6 +133,7 @@ class _ChatBlockBottomSheetState extends State<ChatBlockBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return _ChatSheetScaffold(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -144,12 +146,12 @@ class _ChatBlockBottomSheetState extends State<ChatBlockBottomSheet> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: const Color(0xFFF7F1EA),
+                color: colors.surface2,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.block,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
                 size: 30,
               ),
             ),
@@ -158,8 +160,8 @@ class _ChatBlockBottomSheetState extends State<ChatBlockBottomSheet> {
           Text(
             l10n.chatBlockTitle(widget.username),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.textPrimary,
               fontSize: 24,
               fontWeight: FontWeight.w700,
               height: 1.25,
@@ -169,8 +171,8 @@ class _ChatBlockBottomSheetState extends State<ChatBlockBottomSheet> {
           Text(
             l10n.chatBlockDescription,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: colors.textSecondary,
               fontSize: 15,
               fontWeight: FontWeight.w400,
               height: 1.45,
@@ -204,7 +206,7 @@ class _ChatBlockBottomSheetState extends State<ChatBlockBottomSheet> {
                     ).pop(ChatBlockSheetResult(alsoReport: _alsoReport));
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.error,
+                    backgroundColor: colors.error,
                   ),
                   child: Text(l10n.block),
                 ),
@@ -335,6 +337,7 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
     }
 
     final l10n = context.l10n;
+    final colors = context.colors;
     return _ChatSheetScaffold(
       bottomInset: MediaQuery.of(context).viewInsets.bottom,
       child: Column(
@@ -346,8 +349,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
           Text(
             l10n.reportWhyTitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               height: 1.3,
@@ -357,8 +360,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
           Text(
             l10n.reportWhySubtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: colors.textSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w400,
               height: 1.45,
@@ -383,8 +386,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
             const SizedBox(height: 14),
             Text(
               _errorMessage!,
-              style: const TextStyle(
-                color: AppColors.error,
+              style: TextStyle(
+                color: colors.error,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -396,8 +399,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
             child: FilledButton(
               onPressed: _submitting ? null : _handleSubmit,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                disabledBackgroundColor: AppColors.primary.withValues(
+                backgroundColor: colors.primary,
+                disabledBackgroundColor: colors.primary.withValues(
                   alpha: 0.5,
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 15),
@@ -442,6 +445,7 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
 
   Widget _buildOtherField(BuildContext context) {
     final enabled = _isOtherReason;
+    final colors = context.colors;
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 180),
       opacity: enabled ? 1 : 0.55,
@@ -453,19 +457,19 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
         decoration: InputDecoration(
           hintText: context.l10n.reportOtherPlaceholder,
           filled: true,
-          fillColor: const Color(0xFFF8F9FA),
+          fillColor: colors.surface2,
           contentPadding: const EdgeInsets.all(16),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xFFE9ECEF)),
+            borderSide: BorderSide(color: colors.line),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xFFE9ECEF)),
+            borderSide: BorderSide(color: colors.line),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: AppColors.primary),
+            borderSide: BorderSide(color: colors.primary),
           ),
         ),
       ),
@@ -474,6 +478,7 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
 
   Widget _buildThankYouState(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -483,12 +488,12 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFE7DB),
+            color: colors.goldTint,
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const Icon(
+          child: Icon(
             Iconsax.tick_circle_copy,
-            color: AppColors.primary,
+            color: colors.primary,
             size: 38,
           ),
         ),
@@ -496,8 +501,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
         Text(
           l10n.reportThanksTitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: colors.textPrimary,
             fontSize: 22,
             fontWeight: FontWeight.w700,
             height: 1.3,
@@ -507,8 +512,8 @@ class _ChatReportBottomSheetState extends State<ChatReportBottomSheet> {
         Text(
           l10n.reportThanksMessage,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: colors.textSecondary,
             fontSize: 14,
             fontWeight: FontWeight.w400,
             height: 1.5,
@@ -557,6 +562,7 @@ class ChatConfirmationBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return _ChatSheetScaffold(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -566,8 +572,8 @@ class ChatConfirmationBottomSheet extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               height: 1.3,
@@ -577,8 +583,8 @@ class ChatConfirmationBottomSheet extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: colors.textSecondary,
               fontSize: 15,
               fontWeight: FontWeight.w400,
               height: 1.45,
@@ -597,7 +603,7 @@ class ChatConfirmationBottomSheet extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(true),
                   style: FilledButton.styleFrom(
-                    backgroundColor: confirmColor ?? AppColors.primary,
+                    backgroundColor: confirmColor ?? colors.primary,
                   ),
                   child: Text(confirmLabel),
                 ),
@@ -618,12 +624,13 @@ class _ChatSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.92,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Padding(
@@ -654,12 +661,13 @@ class _ToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
+        color: colors.surface2,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: value ? AppColors.primary : const Color(0xFFE9ECEF),
+          color: value ? colors.primary : colors.line,
         ),
       ),
       borderRadius: BorderRadius.circular(18),
@@ -671,7 +679,7 @@ class _ToggleCard extends StatelessWidget {
           Checkbox(
             value: value,
             onChanged: (next) => onChanged(next ?? false),
-            activeColor: AppColors.primary,
+            activeColor: colors.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(6),
             ),
@@ -684,8 +692,8 @@ class _ToggleCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     height: 1.3,
@@ -694,8 +702,8 @@ class _ToggleCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                     height: 1.45,
@@ -723,6 +731,7 @@ class _ReasonOptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -739,8 +748,8 @@ class _ReasonOptionRow extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: selected
-                        ? AppColors.primary
-                        : const Color(0xFFC8CDD2),
+                        ? colors.primary
+                        : colors.lineStrong,
                     width: 2,
                   ),
                 ),
@@ -749,8 +758,8 @@ class _ReasonOptionRow extends StatelessWidget {
                         child: Container(
                           width: 10,
                           height: 10,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
+                          decoration: BoxDecoration(
+                            color: colors.primary,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -760,8 +769,8 @@ class _ReasonOptionRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     height: 1.35,
@@ -770,7 +779,7 @@ class _ReasonOptionRow extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(color: Color(0xFFE9ECEF), height: 1),
+          Divider(color: colors.line, height: 1),
         ],
       ),
     );
@@ -822,7 +831,7 @@ class _ChatSheetHandle extends StatelessWidget {
       width: 42,
       height: 4,
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.18),
+        color: context.colors.lineStrong.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(999),
       ),
     );

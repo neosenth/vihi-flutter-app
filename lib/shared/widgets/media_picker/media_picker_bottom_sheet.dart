@@ -9,11 +9,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../app.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/theme/vihi_colors.dart';
 import '../skeletons.dart';
 import 'camera_capture_result.dart';
 import 'limited_photo_access_banner.dart';
@@ -388,13 +388,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surface,
+      color: colors.surface,
       child: Container(
         height: MediaQuery.of(context).size.height * 0.8,
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SafeArea(
           top: false,
@@ -422,6 +423,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
 
   Widget _buildHeader() {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -438,27 +440,27 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               child: _isViewingAlbumContent
                   ? Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.arrow_back_ios,
                           size: 16,
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                         Text(
                           l10n.back,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ],
                     )
                   : Text(
                       l10n.cancel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
             ),
@@ -467,7 +469,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F2F2),
+              color: colors.surface2,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -505,8 +507,8 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                         decoration: BoxDecoration(
                           border: Border.all(
                             color: _isHd
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
+                                ? colors.primary
+                                : colors.textPrimary,
                             width: 1.5,
                           ),
                           borderRadius: BorderRadius.circular(4),
@@ -517,8 +519,8 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
                             color: _isHd
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
+                                ? colors.primary
+                                : colors.textPrimary,
                           ),
                         ),
                       ),
@@ -532,6 +534,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   }
 
   Widget _buildContent() {
+    final colors = context.colors;
     if (_isLoading) {
       return const VihiSkeletonVideoGrid(
         itemCount: 12,
@@ -576,7 +579,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
         child: Text(
           context.l10n.mediaPickerNoAlbumsFound,
           style: context.appTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+            color: colors.textSecondary,
           ),
           textAlign: TextAlign.center,
         ),
@@ -589,7 +592,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
         bottom: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       clipBehavior: Clip.antiAlias,
@@ -598,7 +601,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
         padding: EdgeInsets.zero,
         separatorBuilder: (context, index) => Padding(
           padding: const EdgeInsets.only(left: 88),
-          child: Divider(height: 1, color: Colors.grey[200]),
+          child: Divider(height: 1, color: colors.line),
         ),
         itemBuilder: (context, index) {
           final album = _albums[index];
@@ -612,7 +615,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                   height: 56,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: Colors.grey[100],
+                    color: colors.surface2,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: FutureBuilder<Uint8List?>(
@@ -630,9 +633,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                           snap.data != null) {
                         return Image.memory(snap.data!, fit: BoxFit.cover);
                       }
-                      return const Icon(
+                      return Icon(
                         Icons.image_outlined,
-                        color: Colors.grey,
+                        color: colors.muted,
                         size: 28,
                       );
                     },
@@ -642,14 +645,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                 Expanded(
                   child: Text(
                     album.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
+                Icon(Icons.chevron_right, color: colors.textTertiary, size: 20),
               ],
             ),
           );
@@ -660,6 +663,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
 
   Widget _buildPermissionState() {
     final l10n = context.l10n;
+    final colors = context.colors;
     final primaryLabel = _permissionStatus.isBlocked
         ? l10n.openSettings
         : l10n.continueButton;
@@ -680,12 +684,12 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: colors.primary.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Iconsax.gallery_copy,
-                color: AppColors.primary,
+                color: colors.primary,
                 size: 30,
               ),
             ),
@@ -694,7 +698,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               l10n.photoLibraryAccess,
               textAlign: TextAlign.center,
               style: context.appTypography.h6.copyWith(
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -703,7 +707,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               message,
               textAlign: TextAlign.center,
               style: context.appTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -721,7 +725,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                 child: Text(
                   l10n.useCamera,
                   style: context.appTypography.buttonMedium.copyWith(
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
                 ),
               ),
@@ -745,6 +749,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   }
 
   Widget _buildFooter() {
+    final colors = context.colors;
     return Container(
       padding: EdgeInsets.only(
         left: AppSpacing.md,
@@ -752,9 +757,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
         top: AppSpacing.md,
         bottom: AppSpacing.md,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.border)),
       ),
       child: Row(
         children: [
@@ -766,7 +771,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
                 margin: const EdgeInsets.only(right: AppSpacing.sm),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: colors.border),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _AssetThumbnail(
@@ -798,9 +803,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
             Expanded(
               child: Text(
                 context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                 ),
               ),
             ),
@@ -810,21 +815,21 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
             child: Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primary,
+                color: colors.primary,
               ),
               child: _isConverting
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: colors.iconOnPrimary,
                         strokeWidth: 2,
                       ),
                     )
                   : Icon(
                       _isSingleSelection ? Icons.check : Iconsax.send_1_copy,
-                      color: Colors.white,
+                      color: colors.iconOnPrimary,
                       size: 24,
                     ),
             ),
@@ -835,12 +840,13 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
   }
 
   Widget _buildToggleButton(String label, bool isSelected, VoidCallback onTap) {
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected ? colors.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           boxShadow: isSelected
               ? [
@@ -857,7 +863,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
           style: TextStyle(
             fontSize: 14,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? AppColors.textPrimary : AppColors.textTertiary,
+            color: isSelected ? colors.textPrimary : colors.textTertiary,
           ),
         ),
       ),
@@ -886,7 +892,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet>
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                color: isSelected ? context.colors.primary : Colors.transparent,
                 border: Border.all(color: Colors.white, width: 2),
               ),
               child: isSelected
@@ -971,6 +977,6 @@ class _AssetThumbnailState extends State<_AssetThumbnail> {
     if (_data != null) {
       return Image.memory(_data!, fit: widget.fit, gaplessPlayback: true);
     }
-    return Container(color: Colors.grey[200]);
+    return Container(color: context.colors.shimmer);
   }
 }

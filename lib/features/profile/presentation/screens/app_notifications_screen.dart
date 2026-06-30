@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_button.dart';
@@ -169,13 +169,14 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
     AppLocalizations l10n,
     PermissionAccessStatus status,
   ) {
+    final colors = context.colors;
     final blocked = status.isBlocked;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF3ED),
+        color: colors.goldTint,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.18)),
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -185,14 +186,14 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colors.surface,
                   shape: BoxShape.circle,
                 ),
                 padding: const EdgeInsets.all(7),
-                child: const Icon(
+                child: Icon(
                   Iconsax.notification_copy,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 18,
                 ),
               ),
@@ -209,7 +210,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                         ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -224,7 +225,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         height: 1.35,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -248,26 +249,27 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     final l10n = context.l10n;
     final notificationStatus = ref.watch(notificationPermissionStatusProvider);
 
     if (_loadingPrefs) {
-      return const Scaffold(
-        backgroundColor: AppColors.backgroundSecondary,
-        body: _NotificationSettingsSkeleton(),
+      return Scaffold(
+        backgroundColor: colors.surface,
+        body: const _NotificationSettingsSkeleton(),
       );
     }
 
     if (_loadError != null) {
       return Scaffold(
-        backgroundColor: AppColors.backgroundSecondary,
+        backgroundColor: colors.surface,
         body: Center(
           child: Text(
             _loadError!,
             style: TextStyle(
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
         ),
@@ -275,15 +277,14 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: colors.iconPrimary,
           ),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -316,7 +317,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
@@ -460,6 +461,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
   }
 
   Widget _buildPauseAllCard(ThemeData theme, AppLocalizations l10n) {
+    final colors = context.colors;
     return _buildCard(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -471,14 +473,14 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
           children: [
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF3ED),
+                color: colors.goldTint,
                 borderRadius: BorderRadius.circular(28),
               ),
               padding: const EdgeInsets.all(6),
-              child: const Icon(
+              child: Icon(
                 Iconsax.notification_copy,
                 size: 18,
-                color: AppColors.primary,
+                color: colors.primary,
               ),
             ),
             SizedBox(width: AppSpacing.md),
@@ -494,7 +496,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                       ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF212529),
+                      color: colors.text,
                     ),
                   ),
                   SizedBox(height: 2),
@@ -506,7 +508,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                       ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
-                      color: Color(0xFF757575),
+                      color: colors.muted,
                     ),
                   ),
                 ],
@@ -521,7 +523,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
                     _updatePreference(() => _pauseAll = v, enablesPush: !v),
                   );
                 },
-                activeThumbColor: AppColors.primary,
+                activeThumbColor: colors.primary,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
@@ -535,7 +537,7 @@ class _AppNotificationsScreenState extends ConsumerState<AppNotificationsScreen>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -618,7 +620,7 @@ class _SectionHeader extends StatelessWidget {
           fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 16,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF49454F),
+          color: context.colors.muted,
         ),
       ),
     );
@@ -630,9 +632,9 @@ class _SectionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24),
-      child: Divider(color: Color(0xFFCAC4D0), thickness: 1, height: 1),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Divider(color: context.colors.line, thickness: 1, height: 1),
     );
   }
 }
@@ -650,10 +652,11 @@ class _NotificationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final disabled = onChanged == null;
 
     return Container(
-      color: Colors.white,
+      color: colors.surface,
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.md,
@@ -662,14 +665,14 @@ class _NotificationRow extends StatelessWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF3ED),
+              color: colors.goldTint,
               borderRadius: BorderRadius.circular(28),
             ),
             padding: const EdgeInsets.all(3),
-            child: const Icon(
+            child: Icon(
               Iconsax.notification_copy,
               size: 16,
-              color: AppColors.primary,
+              color: colors.primary,
             ),
           ),
           SizedBox(width: AppSpacing.md),
@@ -680,9 +683,7 @@ class _NotificationRow extends StatelessWidget {
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
-                color: disabled
-                    ? AppColors.textSecondary
-                    : const Color(0xFF1F2121),
+                color: disabled ? colors.textSecondary : colors.text,
               ),
             ),
           ),
@@ -691,7 +692,7 @@ class _NotificationRow extends StatelessWidget {
             child: Switch(
               value: value && !disabled,
               onChanged: disabled ? null : onChanged,
-              activeThumbColor: AppColors.primary,
+              activeThumbColor: colors.primary,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),

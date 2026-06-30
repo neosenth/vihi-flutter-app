@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
 
@@ -19,6 +19,7 @@ class FileMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final data = message.data;
     final metadata = message.mediaMetadata;
     final String name = metadata?['original_filename'] ?? 'File';
@@ -35,9 +36,9 @@ class FileMessageBubble extends StatelessWidget {
       onTap: showRetry ? null : onTap,
       borderRadius: BorderRadius.circular(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       padding: const EdgeInsets.all(12),
       child: SizedBox(
@@ -49,12 +50,12 @@ class FileMessageBubble extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: colors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.document_copy,
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -64,18 +65,18 @@ class FileMessageBubble extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (size.isNotEmpty)
                         Text(
                           size,
-                          style: const TextStyle(
-                            color: AppColors.textTertiary,
+                          style: TextStyle(
+                            color: colors.textTertiary,
                             fontSize: 12,
                           ),
                         ),
@@ -83,8 +84,8 @@ class FileMessageBubble extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           caption,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: colors.textPrimary,
                             fontSize: 14,
                             height: 1.35,
                           ),
@@ -113,18 +114,17 @@ class FileMessageBubble extends StatelessWidget {
                                 CircularProgressIndicator(
                                   value: uploadProgress,
                                   strokeWidth: 2.5,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                        AppColors.primary,
-                                      ),
-                                  backgroundColor: AppColors.primary.withValues(
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    colors.primary,
+                                  ),
+                                  backgroundColor: colors.primary.withValues(
                                     alpha: 0.2,
                                   ),
                                 ),
                                 Text(
                                   '${(uploadProgress * 100).toInt()}',
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
+                                  style: TextStyle(
+                                    color: colors.textPrimary,
                                     fontSize: 9,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -146,14 +146,14 @@ class FileMessageBubble extends StatelessWidget {
                   child: Center(
                     child: TextButton.icon(
                       onPressed: onRetry,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh,
-                        color: Colors.black87,
+                        color: colors.text,
                         size: 20,
                       ),
                       label: Text(
                         uploadFailed ? 'Retry upload' : 'Retry send',
-                        style: const TextStyle(color: Colors.black87),
+                        style: TextStyle(color: colors.text),
                       ),
                     ),
                   ),

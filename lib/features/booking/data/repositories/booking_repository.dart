@@ -11,10 +11,18 @@ import '../../../../core/network/api_client.dart';
 class BookingResult<T> {
   final T? data;
   final String? error;
+
+  /// Connect error code on failure (null on success). Lets callers distinguish
+  /// a slot collision (`alreadyExists`) or an expired hold (`failedPrecondition`)
+  /// from a generic failure — checkout uses this to fail soft and let the user
+  /// re-pick a slot rather than aborting the whole order.
+  final Code? code;
   final bool isSuccess;
 
-  BookingResult.success(this.data) : error = null, isSuccess = true;
-  BookingResult.failure(this.error) : data = null, isSuccess = false;
+  BookingResult.success(this.data) : error = null, code = null, isSuccess = true;
+  BookingResult.failure(this.error, {this.code})
+    : data = null,
+      isSuccess = false;
 }
 
 /// Client over the booking-service lifecycle surface. Escrow-always: a booking
@@ -50,7 +58,7 @@ class BookingRepository {
       );
       return BookingResult.success(res);
     } on ConnectException catch (e) {
-      return BookingResult.failure(e.message);
+      return BookingResult.failure(e.message, code: e.code);
     } catch (e) {
       return BookingResult.failure(e.toString());
     }
@@ -69,7 +77,7 @@ class BookingRepository {
       );
       return BookingResult.success(res.booking);
     } on ConnectException catch (e) {
-      return BookingResult.failure(e.message);
+      return BookingResult.failure(e.message, code: e.code);
     } catch (e) {
       return BookingResult.failure(e.toString());
     }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/l10n/locale_provider.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../feed/domain/feed_content.dart';
@@ -47,6 +47,7 @@ class _ClosedCaptionSheetContentState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     final captionsState = ref.watch(videoCaptionsProvider);
     final captionsNotifier = ref.read(videoCaptionsProvider.notifier);
     final initialTracks = widget.tracks;
@@ -93,9 +94,9 @@ class _ClosedCaptionSheetContentState
     return Stack(
       children: [
         Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.only(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(28),
               topRight: Radius.circular(28),
             ),
@@ -123,7 +124,7 @@ class _ClosedCaptionSheetContentState
                             Text(
                               l10n.turnOnCaptions,
                               style: TextStyle(
-                                color: Colors.white,
+                                color: colors.text,
                                 fontFamily: Theme.of(
                                   context,
                                 ).textTheme.bodyMedium?.fontFamily,
@@ -135,7 +136,7 @@ class _ClosedCaptionSheetContentState
                             Text(
                               l10n.showCaptionsWhileWatchingVideos,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.6),
+                                color: colors.muted,
                                 fontFamily: Theme.of(
                                   context,
                                 ).textTheme.bodyMedium?.fontFamily,
@@ -152,7 +153,7 @@ class _ClosedCaptionSheetContentState
                             captionsNotifier.toggleEnabled(val);
                           },
                           activeThumbColor: Colors.white,
-                          activeTrackColor: AppColors.primary,
+                          activeTrackColor: colors.primary,
                         ),
                       ],
                     ),
@@ -223,7 +224,7 @@ class _ClosedCaptionSheetContentState
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.3),
+            color: context.colors.lineStrong,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -248,6 +249,7 @@ class _CaptionSizeSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     final selectedOption = captionFontSizeOptionFor(value);
     final selectedLabel = _labelFor(l10n, selectedOption);
     final textStyle = Theme.of(context).textTheme.bodyMedium;
@@ -261,7 +263,7 @@ class _CaptionSizeSlider extends StatelessWidget {
               Text(
                 l10n.captionSize.toUpperCase(),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: colors.muted,
                   fontFamily: textStyle?.fontFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
@@ -271,7 +273,7 @@ class _CaptionSizeSlider extends StatelessWidget {
               Text(
                 selectedLabel,
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: colors.primary,
                   fontFamily: textStyle?.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
@@ -283,10 +285,10 @@ class _CaptionSizeSlider extends StatelessWidget {
           const SizedBox(height: 10),
           SliderTheme(
             data: SliderThemeData(
-              activeTrackColor: AppColors.primary,
-              inactiveTrackColor: AppColors.primary.withValues(alpha: 0.22),
-              thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withValues(alpha: 0.12),
+              activeTrackColor: colors.primary,
+              inactiveTrackColor: colors.primary.withValues(alpha: 0.22),
+              thumbColor: colors.primary,
+              overlayColor: colors.primary.withValues(alpha: 0.12),
               trackHeight: 4,
             ),
             child: Slider(
@@ -305,7 +307,7 @@ class _CaptionSizeSlider extends StatelessWidget {
               Text(
                 _labelFor(l10n, captionFontSizeOptions.first),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.48),
+                  color: colors.textTertiary,
                   fontFamily: textStyle?.fontFamily,
                   fontSize: 12,
                   height: 1.5,
@@ -314,7 +316,7 @@ class _CaptionSizeSlider extends StatelessWidget {
               Text(
                 _labelFor(l10n, captionFontSizeOptions.last),
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.48),
+                  color: colors.textTertiary,
                   fontFamily: textStyle?.fontFamily,
                   fontSize: 12,
                   height: 1.5,
@@ -491,6 +493,7 @@ class _CaptionTrackSkeletonListState extends State<_CaptionTrackSkeletonList>
           padding: EdgeInsets.only(bottom: widget.bottomPadding),
           itemCount: 4,
           itemBuilder: (context, index) {
+            final colors = context.colors;
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: Row(
@@ -500,11 +503,11 @@ class _CaptionTrackSkeletonListState extends State<_CaptionTrackSkeletonList>
                     height: 22,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(
+                      color: colors.text.withValues(
                         alpha: 0.08 * _opacity.value,
                       ),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: colors.text.withValues(alpha: 0.12),
                         width: 1.2,
                       ),
                     ),
@@ -556,7 +559,7 @@ class _SkeletonBar extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.13 * opacity),
+          color: context.colors.text.withValues(alpha: 0.13 * opacity),
           borderRadius: BorderRadius.circular(999),
         ),
       ),
@@ -576,6 +579,7 @@ class _CaptionTrackPendingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return Center(
       key: const ValueKey('caption_track_pending_state'),
       child: Padding(
@@ -588,14 +592,14 @@ class _CaptionTrackPendingState extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: colors.surface2,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                border: Border.all(color: colors.line),
               ),
-              child: const Text(
+              child: Text(
                 'CC',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: colors.text,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),
@@ -606,7 +610,7 @@ class _CaptionTrackPendingState extends StatelessWidget {
               l10n.captionsPreparingTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: colors.text,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -618,7 +622,7 @@ class _CaptionTrackPendingState extends StatelessWidget {
               l10n.captionsPreparingMessage,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.56),
+                color: colors.muted,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
@@ -651,6 +655,7 @@ class _LanguageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       child: Column(
@@ -659,7 +664,7 @@ class _LanguageItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             child: Row(
               children: [
-                _buildRadio(isSelected),
+                _buildRadio(context, isSelected),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -668,9 +673,7 @@ class _LanguageItem extends StatelessWidget {
                       Text(
                         language,
                         style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.82),
+                          color: isSelected ? colors.text : colors.muted,
                           fontFamily: Theme.of(
                             context,
                           ).textTheme.bodyMedium?.fontFamily,
@@ -686,7 +689,7 @@ class _LanguageItem extends StatelessWidget {
                         Text(
                           detail,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.48),
+                            color: colors.textTertiary,
                             fontFamily: Theme.of(
                               context,
                             ).textTheme.bodyMedium?.fontFamily,
@@ -703,7 +706,7 @@ class _LanguageItem extends StatelessWidget {
             ),
           ),
           Divider(
-            color: Colors.white.withValues(alpha: 0.1),
+            color: colors.line,
             height: 1,
             indent: 24,
             endIndent: 24,
@@ -713,7 +716,8 @@ class _LanguageItem extends StatelessWidget {
     );
   }
 
-  Widget _buildRadio(bool isSelected) {
+  Widget _buildRadio(BuildContext context, bool isSelected) {
+    final colors = context.colors;
     if (!isSelected) {
       return Container(
         width: 22,
@@ -721,10 +725,10 @@ class _LanguageItem extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.2),
+            color: colors.lineStrong,
             width: 1.2,
           ),
-          color: Colors.white.withValues(alpha: 0.08),
+          color: colors.surface2,
         ),
       );
     }
@@ -733,16 +737,16 @@ class _LanguageItem extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary, width: 1.8),
-        color: Colors.white,
+        border: Border.all(color: colors.primary, width: 1.8),
+        color: colors.surface,
       ),
       child: Center(
         child: Container(
           width: 10,
           height: 10,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.primary,
+            color: colors.primary,
           ),
         ),
       ),

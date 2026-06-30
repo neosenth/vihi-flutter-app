@@ -24,8 +24,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/util/compact_time_formatter.dart';
@@ -129,6 +129,7 @@ class _ChatMessagesSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxBubbleWidth = (screenWidth * 0.72).clamp(190.0, 340.0);
 
@@ -162,8 +163,8 @@ class _ChatMessagesSkeleton extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
                           color: isMine
-                              ? AppColors.primary.withValues(alpha: 0.16)
-                              : Colors.white.withValues(alpha: 0.82),
+                              ? colors.primary.withValues(alpha: 0.16)
+                              : colors.surface.withValues(alpha: 0.82),
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(isMine ? 16 : 4),
                             topRight: const Radius.circular(16),
@@ -935,7 +936,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       title: context.l10n.chatDeleteChatTitle,
       message: context.l10n.chatDeleteChatMessage,
       confirmLabel: context.l10n.chatDeleteChat,
-      confirmColor: AppColors.error,
+      confirmColor: context.colors.error,
     );
     if (!mounted || confirmed != true) return;
 
@@ -978,7 +979,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       title: context.l10n.chatUnblockTitle(_peerTitleName),
       message: context.l10n.chatUnblockMessage,
       confirmLabel: context.l10n.unblock,
-      confirmColor: AppColors.success,
+      confirmColor: context.colors.success,
     );
     if (!mounted || confirmed != true) return;
 
@@ -1353,7 +1354,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         child: Text(
           _messageMetaLabel(message),
-          style: TextStyle(fontSize: 10, color: AppColors.textTertiary),
+          style: TextStyle(fontSize: 10, color: context.colors.textTertiary),
         ),
       ),
     );
@@ -1443,6 +1444,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     // Resolve peer identity — FutureProvider emits AsyncLoading then AsyncData.
     final resolverKey = ChatPeerResolverKey.fromArgs(widget.args);
     final peerAsync = ref.watch(chatPeerResolverProvider(resolverKey));
@@ -1553,11 +1555,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
         toolbarHeight: 68,
         titleSpacing: AppSpacing.topBarTitleSpacing,
-        backgroundColor: const Color(0xFFF5F1EB),
+        backgroundColor: colors.bg,
         elevation: 0,
         leadingWidth: AppSpacing.topBarSideWidth,
         leading: GestureDetector(
@@ -1569,9 +1571,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             width: 48,
             height: 48,
             padding: const EdgeInsets.all(12),
-            child: const Icon(
+            child: Icon(
               Iconsax.arrow_left_2_copy,
-              color: Color(0xFF292D32),
+              color: colors.iconPrimary,
               size: 24,
             ),
           ),
@@ -1590,7 +1592,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 VihiAvatar(
                   radius: 24,
                   url: _peerAvatarUrl,
-                  backgroundColor: AppColors.divider,
+                  backgroundColor: colors.divider,
                   fallback: Text(
                     _peerTitleName.isNotEmpty
                         ? _peerTitleName[0].toUpperCase()
@@ -1598,7 +1600,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ),
@@ -1613,7 +1615,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.appTypography.topBarTitle.copyWith(
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       _buildPresenceSubtitle(context, presence),
@@ -1627,9 +1629,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actions: [
           IconButton(
             onPressed: _showChatSafetyActions,
-            icon: const Icon(
+            icon: Icon(
               Icons.more_vert,
-              color: Color(0xFF292D32),
+              color: colors.iconPrimary,
               size: 24,
             ),
           ),
@@ -1642,7 +1644,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             children: [
               if (showResolveError)
                 Material(
-                  color: AppColors.error.withValues(alpha: 0.15),
+                  color: colors.error.withValues(alpha: 0.15),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
@@ -1654,7 +1656,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           child: Text(
                             session.resolveConversationError!,
                             style: TextStyle(
-                              color: AppColors.error,
+                              color: colors.error,
                               fontSize: 13,
                             ),
                           ),
@@ -1689,15 +1691,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         }
                       },
                       child: Container(
-                        color: AppColors.backgroundSecondary,
+                        color: colors.backgroundSecondary,
                         child: !hasMessages
                             ? isInitialMessageLoadPending
                                   ? const _ChatMessagesSkeleton()
                                   : Center(
                                       child: Text(
                                         context.l10n.startConversation,
-                                        style: const TextStyle(
-                                          color: AppColors.textTertiary,
+                                        style: TextStyle(
+                                          color: colors.textTertiary,
                                         ),
                                       ),
                                     )
@@ -1800,9 +1802,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                       ),
                                                   child: Text(
                                                     context.l10n.unreadMessages,
-                                                    style: const TextStyle(
-                                                      color: AppColors
-                                                          .textTertiary,
+                                                    style: TextStyle(
+                                                      color: colors.textTertiary,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -1920,7 +1921,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                       radius: 16,
                                                       url: _peerAvatarUrl,
                                                       backgroundColor:
-                                                          AppColors.divider,
+                                                          colors.divider,
                                                       fallback: Text(
                                                         _peerFirstName.isNotEmpty
                                                             ? _peerFirstName[0]
@@ -1930,8 +1931,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                           fontSize: 10,
                                                           fontWeight:
                                                               FontWeight.bold,
-                                                          color: AppColors
-                                                              .textPrimary,
+                                                          color:
+                                                              colors.textPrimary,
                                                         ),
                                                       ),
                                                     ),
@@ -2114,7 +2115,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       keyboardOpen ? 4 : 8,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F8F8),
+                      color: colors.surface,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(
@@ -2218,13 +2219,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// (so the caller can omit the row entirely via whereType[Widget]).
   Widget? _buildPresenceSubtitle(BuildContext context, PresenceState presence) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     switch (presence) {
       case PresenceOnline():
         return Text(
           l10n.chatPeerOnline,
           style: TextStyle(
             fontFamily: context.appFontScheme.bodyFontFamily,
-            color: AppColors.success,
+            color: colors.success,
             fontSize: 12,
             fontWeight: FontWeight.w300,
             height: 1.4,
@@ -2238,7 +2240,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           style: TextStyle(
             fontFamily: context.appFontScheme.bodyFontFamily,
-            color: AppColors.textSecondary,
+            color: colors.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w300,
             height: 1.4,
@@ -2269,12 +2271,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildMessageBubble(ChatMessage msg) {
+    final colors = context.colors;
     switch (msg.type) {
       case MessageType.text:
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: msg.isMe ? AppColors.primary : Colors.white,
+            color: msg.isMe ? colors.primary : colors.surface,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(msg.isMe ? 16 : 4),
               topRight: const Radius.circular(16),
@@ -2293,7 +2296,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: Text(
             msg.text ?? '',
             style: TextStyle(
-              color: msg.isMe ? Colors.white : AppColors.textPrimary,
+              color: msg.isMe ? colors.textOnPrimary : colors.textPrimary,
               fontSize: 15,
               height: 1.4,
             ),

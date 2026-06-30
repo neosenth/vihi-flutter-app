@@ -23,6 +23,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/app_wake_lock.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/services/video_controller.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../data/repositories/verification_repository.dart';
 import '../../data/services/native_selfie_capture_service.dart';
@@ -249,16 +250,17 @@ class _SelfieVerificationScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.bg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: colors.iconPrimary,
           ),
           onPressed: _isBusy
               ? null
@@ -292,8 +294,8 @@ class _SelfieVerificationScreenState
                     _InlineMessage(
                       icon: Icons.info_outline,
                       color: _stage == _SelfieStage.failed
-                          ? AppColors.error
-                          : AppColors.primary,
+                          ? colors.error
+                          : colors.primary,
                       message: _error!,
                     ),
                   if (_error != null) SizedBox(height: verticalGap),
@@ -320,10 +322,11 @@ class _SelfieVerificationScreenState
     required bool compact,
     required double verticalGap,
   }) {
+    final colors = context.colors;
     if (_stage == _SelfieStage.success) {
       return _ResultContent(
         icon: Icons.verified_user_outlined,
-        color: AppColors.success,
+        color: colors.success,
         title: context.l10n.selfieVerifiedTitle,
         message: context.l10n.selfieVerifiedMessage,
       );
@@ -334,7 +337,7 @@ class _SelfieVerificationScreenState
           : context.l10n.selfieFailedMessage;
       return _ResultContent(
         icon: Icons.error_outline,
-        color: AppColors.error,
+        color: colors.error,
         title: context.l10n.verificationFailedTitle,
         message: message,
       );
@@ -363,7 +366,7 @@ class _SelfieVerificationScreenState
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
             fontWeight: FontWeight.w800,
             height: 1.12,
           ),
@@ -375,7 +378,7 @@ class _SelfieVerificationScreenState
           maxLines: compact ? 2 : 3,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: AppColors.textSecondary,
+            color: colors.textSecondary,
             height: 1.35,
           ),
         ),
@@ -386,6 +389,7 @@ class _SelfieVerificationScreenState
 
   Widget _buildPreviewContent() {
     final l10n = context.l10n;
+    final colors = context.colors;
     final summary = PassiveSelfieLivenessPolicy.summarize(_recordingSamples);
     final metadata = _previewMetadata(summary);
     final prettyJson = const JsonEncoder.withIndent('  ').convert(metadata);
@@ -398,7 +402,7 @@ class _SelfieVerificationScreenState
             l10n.selfiePreviewTitle,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -407,7 +411,7 @@ class _SelfieVerificationScreenState
             l10n.selfiePreviewLocalOnly,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.35,
             ),
           ),
@@ -436,7 +440,7 @@ class _SelfieVerificationScreenState
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
             child: Container(
               height: 180,
-              color: AppColors.backgroundSecondary,
+              color: colors.backgroundSecondary,
               alignment: Alignment.center,
               child:
                   _stillImagePath != null && File(_stillImagePath!).existsSync()
@@ -448,7 +452,7 @@ class _SelfieVerificationScreenState
                   : Text(
                       l10n.selfieImageNotCaptured,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
             ),
@@ -483,9 +487,9 @@ class _SelfieVerificationScreenState
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.backgroundSecondary,
+              color: colors.backgroundSecondary,
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +497,7 @@ class _SelfieVerificationScreenState
                 Text(
                   l10n.selfiePreviewMetadataTitle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -501,7 +505,7 @@ class _SelfieVerificationScreenState
                 SelectableText(
                   prettyJson,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     fontFamily: 'monospace',
                     height: 1.25,
                   ),
@@ -584,13 +588,14 @@ class _SelfieVerificationScreenState
   }
 
   Color get _statusColor {
-    if (_stage == _SelfieStage.failed) return AppColors.error;
-    if (_stage == _SelfieStage.success) return AppColors.success;
-    if (_showFaceReadyCheck) return AppColors.success;
+    final colors = context.colors;
+    if (_stage == _SelfieStage.failed) return colors.error;
+    if (_stage == _SelfieStage.success) return colors.success;
+    if (_showFaceReadyCheck) return colors.success;
     if (_stage == _SelfieStage.recording && _latestSample != null) {
-      return AppColors.error;
+      return colors.error;
     }
-    return AppColors.primary;
+    return colors.primary;
   }
 
   bool get _showFaceReadyCheck {
@@ -1551,10 +1556,11 @@ class _SelfieVerificationScreenState
   }
 
   Color _localCheckColor(PassiveSelfieCaptureSummary summary) {
+    final colors = context.colors;
     if (!_isParallelCapture || _recordingSamples.isEmpty) {
-      return AppColors.textSecondary;
+      return colors.textSecondary;
     }
-    return summary.isLocalPass ? AppColors.success : AppColors.warning;
+    return summary.isLocalPass ? colors.success : colors.warning;
   }
 
   String _fileLabel(String? path) {
@@ -1606,6 +1612,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return SizedBox(
       width: size,
       height: size,
@@ -1620,7 +1627,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
               color: const Color(0xFFF4F5F6),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.08),
+                  color: colors.primary.withValues(alpha: 0.08),
                   blurRadius: 28,
                   offset: const Offset(0, 18),
                 ),
@@ -1663,8 +1670,8 @@ class _CircularNativeCameraPreview extends StatelessWidget {
               child: Container(
                 width: 24,
                 height: 24,
-                decoration: const BoxDecoration(
-                  color: AppColors.success,
+                decoration: BoxDecoration(
+                  color: colors.success,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.check, color: Colors.white, size: 16),
@@ -1693,7 +1700,7 @@ class _SelfiePreviewPlaceholder extends StatelessWidget {
             child: Icon(
               Icons.face_retouching_natural_outlined,
               size: 56,
-              color: AppColors.textSecondary.withValues(alpha: 0.28),
+              color: context.colors.textSecondary.withValues(alpha: 0.28),
             ),
           );
         },
@@ -1831,6 +1838,7 @@ class _ResultContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -1840,7 +1848,7 @@ class _ResultContent extends StatelessWidget {
           title,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -1849,7 +1857,7 @@ class _ResultContent extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: AppColors.textSecondary,
+            color: colors.textSecondary,
             height: 1.35,
           ),
         ),
@@ -1871,7 +1879,8 @@ class _PreviewSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final valueColor = color ?? AppColors.textPrimary;
+    final colors = context.colors;
+    final valueColor = color ?? colors.textPrimary;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1882,7 +1891,7 @@ class _PreviewSummaryRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),

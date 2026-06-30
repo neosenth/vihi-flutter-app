@@ -10,12 +10,12 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:photo_manager/photo_manager.dart' show RequestType;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/services/safe_camera_controller_disposal.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -973,7 +973,7 @@ class _CameraScreenState extends State<CameraScreen>
                                       shape: BoxShape.circle,
                                       color: _isPhotoMode
                                           ? Colors.white
-                                          : AppColors.primary,
+                                          : context.colors.primary,
                                     ),
                                     child:
                                         (_operationState ==
@@ -1086,6 +1086,7 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _buildCameraPermissionState() {
     final l10n = context.l10n;
+    final colors = context.colors;
     final primaryLabel = _cameraPermissionStatus.isBlocked
         ? l10n.openSettings
         : l10n.continueButton;
@@ -1109,12 +1110,12 @@ class _CameraScreenState extends State<CameraScreen>
                   width: 84,
                   height: 84,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.16),
+                    color: colors.primary.withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.camera_copy,
-                    color: AppColors.primary,
+                    color: colors.primary,
                     size: 34,
                   ),
                 ),

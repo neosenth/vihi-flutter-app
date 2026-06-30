@@ -10,7 +10,7 @@ import 'package:vihi_api/search/v1/search.pb.dart';
 
 import '../../../../app.dart';
 import '../../../../core/util/user_display_name.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
@@ -336,6 +336,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final currentUserId =
         ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
     final inboxAsync = ref.watch(inboxMergedProvider);
@@ -364,9 +365,9 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
             maxHeight: MediaQuery.sizeOf(context).height * 0.86,
           ),
           child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: Color(0xFF1E1E1E),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: SafeArea(
               top: false,
@@ -378,7 +379,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: colors.lineStrong,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -389,12 +390,12 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                   ),
                   if (_isResolvingLink) ...[
                     const SizedBox(height: 10),
-                    const SizedBox(
+                    SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white54,
+                        color: colors.muted,
                       ),
                     ),
                   ],
@@ -442,7 +443,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                       onSend: _sendToSelectedRecipients,
                     )
                   else ...[
-                    const Divider(color: Colors.white12, height: 1),
+                    Divider(color: colors.divider, height: 1),
                     _ExternalShareTargetsRow(
                       nativeTargets: _nativeTargets,
                       onCopyLink: _copyLink,
@@ -594,27 +595,28 @@ class _ShareSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return SizedBox(
       height: 48,
       child: TextField(
         controller: controller,
         textInputAction: TextInputAction.search,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Colors.white,
+          color: colors.text,
           fontWeight: FontWeight.w500,
         ),
         decoration: InputDecoration(
           hintText: context.l10n.searchHint,
           hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.white.withValues(alpha: 0.42),
+            color: colors.muted,
           ),
           prefixIcon: Icon(
             Iconsax.search_normal_copy,
-            color: Colors.white.withValues(alpha: 0.45),
+            color: colors.iconSecondary,
             size: 20,
           ),
           filled: true,
-          fillColor: const Color(0xFF2C2C2C),
+          fillColor: colors.surface2,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 12,
@@ -630,7 +632,7 @@ class _ShareSearchField extends StatelessWidget {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: colors.border,
               width: 1,
             ),
           ),
@@ -695,6 +697,7 @@ class _SearchResultsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     if (isSearching && recipients.isEmpty) {
       return const Padding(
         padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -708,15 +711,15 @@ class _SearchResultsSection extends StatelessWidget {
           title: context.l10n.noPeopleFound,
           message: context.l10n.tryDifferentNameOrUsername,
           icon: Iconsax.user_search_copy,
-          iconBackgroundColor: const Color(0x1AFFFFFF),
-          iconColor: const Color(0x66FFFFFF),
-          titleStyle: const TextStyle(
-            color: Colors.white,
+          iconBackgroundColor: colors.surface2,
+          iconColor: colors.muted,
+          titleStyle: TextStyle(
+            color: colors.text,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
-          messageStyle: const TextStyle(
-            color: Colors.white70,
+          messageStyle: TextStyle(
+            color: colors.muted,
             fontSize: 14,
             fontWeight: FontWeight.w400,
           ),
@@ -729,7 +732,7 @@ class _SearchResultsSection extends StatelessWidget {
         Text(
           context.l10n.peopleTabLabel,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: Colors.white,
+            color: colors.text,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -833,7 +836,7 @@ class _ShareRecipientChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -860,6 +863,7 @@ class _SearchRecipientTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       onTap: isDisabled ? null : () => onTap(recipient),
       borderRadius: BorderRadius.circular(18),
@@ -882,7 +886,7 @@ class _SearchRecipientTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
+                      color: colors.text,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -893,7 +897,7 @@ class _SearchRecipientTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      ).textTheme.bodySmall?.copyWith(color: colors.muted),
                     ),
                 ],
               ),
@@ -918,6 +922,7 @@ class _RecipientAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final safeUrl = SafeUrl.sanitizeNetworkUrl(recipient.avatarUrl);
     return SizedBox(
       width: radius * 2,
@@ -928,13 +933,13 @@ class _RecipientAvatar extends StatelessWidget {
           VihiAvatar(
             radius: radius,
             url: safeUrl,
-            backgroundColor: const Color(0xFF343A40),
+            backgroundColor: colors.surface2,
             fallback: Text(
               recipient.displayName.isNotEmpty
                   ? recipient.displayName.characters.first.toUpperCase()
                   : '?',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white70,
+                color: colors.muted,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -947,11 +952,11 @@ class _RecipientAvatar extends StatelessWidget {
                 width: radius <= 28 ? 18 : 20,
                 height: radius <= 28 ? 18 : 20,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: colors.primary,
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF1E1E1E), width: 2),
+                  border: Border.all(color: colors.surface, width: 2),
                 ),
-                child: const Icon(Icons.check, color: Colors.white, size: 12),
+                child: Icon(Icons.check, color: colors.iconOnPrimary, size: 12),
               ),
             ),
         ],
@@ -975,6 +980,7 @@ class _SendSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -992,16 +998,16 @@ class _SendSection extends StatelessWidget {
             maxLines: 3,
             textInputAction: TextInputAction.newline,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.white,
+              color: colors.text,
               fontWeight: FontWeight.w500,
             ),
             decoration: InputDecoration(
               hintText: context.l10n.writeAMessageHint,
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.42),
+                color: colors.muted,
               ),
               filled: true,
-              fillColor: const Color(0xFF2C2C2C),
+              fillColor: colors.surface2,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 12,
@@ -1017,7 +1023,7 @@ class _SendSection extends StatelessWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.18),
+                  color: colors.border,
                   width: 1,
                 ),
               ),
@@ -1030,21 +1036,21 @@ class _SendSection extends StatelessWidget {
             child: FilledButton(
               onPressed: isSending ? null : () => unawaited(onSend()),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                disabledBackgroundColor: const Color(0xFF3A3A3A),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white54,
+                backgroundColor: colors.primary,
+                disabledBackgroundColor: colors.buttonDisabled,
+                foregroundColor: colors.textOnPrimary,
+                disabledForegroundColor: colors.buttonTextDisabled,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
               child: isSending
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: colors.buttonTextDisabled,
                       ),
                     )
                   : Text(
@@ -1052,7 +1058,7 @@ class _SendSection extends StatelessWidget {
                           ? context.l10n.send
                           : 'Send Separately',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
+                        color: colors.textOnPrimary,
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                       ),
@@ -1183,7 +1189,7 @@ class _ShareAppButton extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontWeight: FontWeight.w500,
                   fontSize: 12,
                   height: 1.1,

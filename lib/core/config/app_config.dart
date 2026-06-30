@@ -135,10 +135,12 @@ final appConfigProvider = Provider<AppConfig>((ref) {
   if (kReleaseMode && shareLinkBaseUrl.startsWith('http://')) {
     throw StateError('Release SHARE_LINK_BASE_URL must use HTTPS');
   }
+  // Accept both the legacy host and the vihi.now brand domain (additive rollout).
+  const allowedShareHosts = {'vihi.neosenth.com', 'vihi.now'};
   if (kReleaseMode &&
-      Uri.tryParse(shareLinkBaseUrl)?.host != 'vihi.neosenth.com') {
+      !allowedShareHosts.contains(Uri.tryParse(shareLinkBaseUrl)?.host)) {
     throw StateError(
-      'Release SHARE_LINK_BASE_URL must point to vihi.neosenth.com',
+      'Release SHARE_LINK_BASE_URL must point to vihi.neosenth.com or vihi.now',
     );
   }
 

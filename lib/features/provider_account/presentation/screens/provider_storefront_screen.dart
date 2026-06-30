@@ -6,8 +6,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../profile/presentation/providers/profile_reviews_provider.dart';
 import '../../../profile/presentation/widgets/profile_verification_badge.dart';
@@ -29,13 +29,14 @@ class ProviderStorefrontScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final storefront = ref.watch(providerStorefrontProvider(userId));
     final user = storefront.asData?.value;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         actions: [
           if (user != null)
@@ -78,6 +79,7 @@ class _StorefrontBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final profile = user.providerProfile;
     final name = userFirstNameOrUsername(
       firstName: user.firstName,
@@ -113,28 +115,28 @@ class _StorefrontBody extends ConsumerWidget {
                         ProfileVerifiedName(
                           userId: user.id,
                           name: name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                         if (summary != null && summary.totalReviews > 0) ...[
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.star_rounded,
                                 size: 16,
-                                color: AppColors.warning,
+                                color: colors.warning,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 summary.averageRating.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -142,9 +144,9 @@ class _StorefrontBody extends ConsumerWidget {
                                 l10n.storefrontReviewCount(
                                   summary.totalReviews,
                                 ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
-                                  color: AppColors.textSecondary,
+                                  color: colors.textSecondary,
                                 ),
                               ),
                             ],
@@ -159,10 +161,10 @@ class _StorefrontBody extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Text(
                   profile.headline.trim(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
               ],
@@ -192,20 +194,20 @@ class _StorefrontBody extends ConsumerWidget {
                   profile.bioLong.trim(),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
               ],
               const SizedBox(height: 18),
               Text(
                 l10n.storefrontPortfolio,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ],
@@ -227,6 +229,7 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = 64.0;
+    final colors = context.colors;
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     return ClipOval(
       child: SizedBox(
@@ -234,14 +237,14 @@ class _Avatar extends StatelessWidget {
         height: size,
         child: url.trim().isEmpty
             ? Container(
-                color: AppColors.primary.withValues(alpha: 0.14),
+                color: colors.primary.withValues(alpha: 0.14),
                 alignment: Alignment.center,
                 child: Text(
                   initial,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
                 ),
               )
@@ -249,7 +252,7 @@ class _Avatar extends StatelessWidget {
                 imageUrl: url,
                 fit: BoxFit.cover,
                 errorWidget: (_, _, _) => Container(
-                  color: AppColors.primary.withValues(alpha: 0.14),
+                  color: colors.primary.withValues(alpha: 0.14),
                 ),
               ),
       ),
@@ -264,23 +267,24 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
+        color: colors.backgroundSecondary,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.primary),
+          Icon(icon, size: 14, color: colors.primary),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
         ],
@@ -316,20 +320,21 @@ class _StorefrontMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.textSecondary),
+            Icon(icon, size: 48, color: colors.textSecondary),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ],

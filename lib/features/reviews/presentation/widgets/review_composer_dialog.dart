@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -185,10 +185,11 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       child: Container(
         width: MediaQuery.of(context).size.width,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -200,10 +201,10 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 widget.existingReview == null
                     ? context.l10n.reviewRateExperienceTitle
                     : context.l10n.reviewEditTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -212,15 +213,15 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                    backgroundColor: colors.primary.withValues(alpha: 0.1),
                     child: Text(
                       widget.proName.isNotEmpty
                           ? widget.proName[0].toUpperCase()
                           : '?',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: colors.primary,
                       ),
                     ),
                   ),
@@ -232,10 +233,10 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                           : context.l10n.reviewProfessionalFallback,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ),
@@ -245,10 +246,10 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
               Text(
                 context.l10n.reviewExperiencePrompt,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -258,7 +259,7 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                   score: _rating,
                   size: 40,
                   spacing: 0,
-                  inactiveColor: const Color(0xFFE0E0E0),
+                  inactiveColor: colors.line,
                   tapPadding: const EdgeInsets.symmetric(horizontal: 4),
                   onChanged: (rating) => setState(() => _rating = rating),
                   semanticLabel: context.l10n.reviewSelectRatingSemantic,
@@ -270,24 +271,24 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 maxLines: 4,
                 decoration: InputDecoration(
                   hintText: context.l10n.reviewWriteHint,
-                  hintStyle: const TextStyle(
-                    color: Color(0xFFBDBDBD),
+                  hintStyle: TextStyle(
+                    color: colors.muted,
                     fontSize: 14,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFFFAFAFA),
+                  fillColor: colors.surface2,
                   contentPadding: const EdgeInsets.all(16),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFEEEEEE)),
+                    borderSide: BorderSide(color: colors.line),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFEEEEEE)),
+                    borderSide: BorderSide(color: colors.line),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.primary),
+                    borderSide: BorderSide(color: colors.primary),
                   ),
                 ),
               ),
@@ -330,15 +331,15 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 width: double.infinity,
                 child: TextButton.icon(
                   onPressed: _submitting ? null : _pickAttachments,
-                  icon: const Icon(
+                  icon: Icon(
                     Iconsax.gallery_add_copy,
                     size: 20,
-                    color: AppColors.primary,
+                    color: colors.primary,
                   ),
                   label: Text(
                     context.l10n.reviewAddPhotosVideos,
-                    style: const TextStyle(
-                      color: AppColors.primary,
+                    style: TextStyle(
+                      color: colors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -356,21 +357,21 @@ class _ReviewComposerDialogState extends ConsumerState<ReviewComposerDialog> {
                 child: ElevatedButton(
                   onPressed: _submitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: colors.primary,
                     elevation: 0,
-                    foregroundColor: Colors.white,
+                    foregroundColor: colors.textOnPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: _submitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 18,
                           width: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: colors.iconOnPrimary,
                           ),
                         )
                       : Text(
@@ -406,6 +407,7 @@ class _AttachmentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final preview = attachment.previewPathOrUrl;
     final isRemote = (preview ?? '').startsWith('http');
     final safePreview = isRemote && preview != null
@@ -422,11 +424,11 @@ class _AttachmentTile extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
                 child: preview == null
-                    ? const ColoredBox(color: Color(0xFFE9ECEF))
+                    ? ColoredBox(color: colors.surface2)
                     : isRemote
                     ? (safePreview != null
                           ? VihiImage(url: safePreview, fit: BoxFit.cover)
-                          : const ColoredBox(color: Color(0xFFE9ECEF)))
+                          : ColoredBox(color: colors.surface2))
                     : Image.file(File(preview), fit: BoxFit.cover),
               ),
             ),
@@ -437,7 +439,9 @@ class _AttachmentTile extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 18,
                   backgroundColor: Colors.white70,
-                  child: Icon(Iconsax.play_copy, color: AppColors.textPrimary),
+                  // Dark glyph on the fixed-white play badge over the video
+                  // thumbnail (fixed in both themes).
+                  child: Icon(Iconsax.play_copy, color: Color(0xFF1A130A)),
                 ),
               ),
             ),

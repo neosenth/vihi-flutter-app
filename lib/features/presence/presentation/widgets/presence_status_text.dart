@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/presence_state.dart';
@@ -23,13 +23,14 @@ class PresenceStatusText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     switch (presence) {
       case PresenceOnline():
         final textStyle =
             style ??
             TextStyle(
               fontFamily: context.appFontScheme.bodyFontFamily,
-              color: AppColors.success,
+              color: colors.success,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             );
@@ -42,8 +43,8 @@ class PresenceStatusText extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: AppColors.success,
+              decoration: BoxDecoration(
+                color: colors.success,
                 shape: BoxShape.circle,
               ),
             ),
@@ -60,7 +61,7 @@ class PresenceStatusText extends StatelessWidget {
               style ??
               TextStyle(
                 fontFamily: context.appFontScheme.bodyFontFamily,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
               ),

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
@@ -156,17 +156,18 @@ class _BrowseFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.menu_book_outlined, size: 48, color: AppColors.muted),
+          Icon(Icons.menu_book_outlined, size: 48, color: colors.muted),
           const SizedBox(height: 16),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: AppColors.muted),
+            style: TextStyle(fontSize: 14, color: colors.muted),
           ),
           const SizedBox(height: 20),
           VihiButton(
@@ -195,6 +196,7 @@ class _CatalogItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final isCombo = item.kind == 'combo';
     final hasCompare = item.compareAtMinor.toInt() > 0 &&
         item.compareAtMinor.toInt() > item.suggestedPriceMinor.toInt();
@@ -203,9 +205,9 @@ class _CatalogItemCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(color: AppColors.line, width: 1),
+          border: Border.all(color: colors.line, width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,7 +239,7 @@ class _CatalogItemCard extends StatelessWidget {
                               fontFamilyFallback: scheme.fontFamilyFallback,
                               fontWeight: FontWeight.w700,
                               fontSize: 15.5,
-                              color: AppColors.text,
+                              color: colors.text,
                             ),
                           ),
                         ),
@@ -248,15 +250,15 @@ class _CatalogItemCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.gold.withValues(alpha: 0.16),
+                              color: colors.gold.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               l10n.catalogComboBadge,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.gold,
+                                color: colors.gold,
                               ),
                             ),
                           ),
@@ -268,9 +270,9 @@ class _CatalogItemCard extends StatelessWidget {
                         item.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: AppColors.muted,
+                          color: colors.muted,
                         ),
                       ),
                     ],
@@ -284,16 +286,16 @@ class _CatalogItemCard extends StatelessWidget {
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
-                            color: AppColors.text,
+                            color: colors.text,
                           ),
                         ),
                         if (hasCompare) ...[
                           const SizedBox(width: 6),
                           Text(
                             vihiFmtMinor(item.compareAtMinor.toInt()),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.muted,
+                              color: colors.muted,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
@@ -303,14 +305,14 @@ class _CatalogItemCard extends StatelessWidget {
                           Icon(
                             Icons.schedule_rounded,
                             size: 14,
-                            color: AppColors.muted,
+                            color: colors.muted,
                           ),
                           const SizedBox(width: 3),
                           Text(
                             '${item.defaultDurationMinutes} min',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.muted,
+                              color: colors.muted,
                             ),
                           ),
                         ],

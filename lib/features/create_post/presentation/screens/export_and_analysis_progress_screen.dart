@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
@@ -293,6 +293,7 @@ class _ExportAndAnalysisProgressScreenState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     // Watch AI preview export completion -> kick off AI analysis.
     ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
       final wasExporting = prev?.aiPreviewExporting ?? true;
@@ -370,7 +371,7 @@ class _ExportAndAnalysisProgressScreenState
         _onClose();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF090B12),
+        backgroundColor: colors.bg,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -379,7 +380,7 @@ class _ExportAndAnalysisProgressScreenState
           leading: IconButton(
             icon: Icon(
               Icons.close,
-              color: Colors.white,
+              color: colors.iconPrimary,
               size: layoutMetrics.closeIconSize,
             ),
             onPressed: _onClose,
@@ -420,7 +421,7 @@ class _ExportAndAnalysisProgressScreenState
                     errorText,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.red,
+                      color: colors.error,
                       fontSize: layoutMetrics.errorFontSize,
                     ),
                     maxLines: 2,
@@ -433,7 +434,7 @@ class _ExportAndAnalysisProgressScreenState
                     ai.warning!,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColors.primaryLight.withValues(alpha: 0.9),
+                      color: colors.primaryLight.withValues(alpha: 0.9),
                       fontSize: layoutMetrics.errorFontSize,
                     ),
                     maxLines: 2,
@@ -451,8 +452,8 @@ class _ExportAndAnalysisProgressScreenState
                           child: OutlinedButton(
                             onPressed: _retryRequiredAiWorkflow,
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: AppColors.primary),
-                              foregroundColor: Colors.white,
+                              side: BorderSide(color: colors.primary),
+                              foregroundColor: colors.text,
                             ),
                             child: Text(context.l10n.tryAgain),
                           ),
@@ -463,8 +464,8 @@ class _ExportAndAnalysisProgressScreenState
                         child: OutlinedButton(
                           onPressed: _onClose,
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.white38),
-                            foregroundColor: Colors.white70,
+                            side: BorderSide(color: colors.line),
+                            foregroundColor: colors.muted,
                           ),
                           child: Text(context.l10n.goBack),
                         ),
@@ -791,18 +792,19 @@ class _AiAnalysisHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Column(
       children: [
         Container(
           width: metrics.headerIconSize,
           height: metrics.headerIconSize,
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.12),
+            color: colors.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(metrics.headerIconRadius),
-            border: Border.all(color: AppColors.primaryLight, width: 1.4),
+            border: Border.all(color: colors.primaryLight, width: 1.4),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.22),
+                color: colors.primary.withValues(alpha: 0.22),
                 blurRadius: metrics.headerGlowBlur,
                 spreadRadius: 1,
               ),
@@ -810,7 +812,7 @@ class _AiAnalysisHeader extends StatelessWidget {
           ),
           child: Icon(
             Icons.auto_awesome_rounded,
-            color: AppColors.primaryLight,
+            color: colors.primaryLight,
             size: metrics.headerIconSymbolSize,
           ),
         ),
@@ -821,7 +823,7 @@ class _AiAnalysisHeader extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: Colors.white,
+            color: colors.text,
             fontSize: metrics.titleFontSize,
             fontWeight: FontWeight.w800,
             height: 1.08,
@@ -835,7 +837,7 @@ class _AiAnalysisHeader extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.72),
+            color: colors.muted,
             fontSize: metrics.subtitleFontSize,
             fontWeight: FontWeight.w500,
             height: 1.45,
@@ -854,6 +856,7 @@ class _KeepOpenNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -861,9 +864,9 @@ class _KeepOpenNotice extends StatelessWidget {
         vertical: metrics.noticeVerticalPadding,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF111522),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: colors.line),
       ),
       child: Row(
         children: [
@@ -871,12 +874,12 @@ class _KeepOpenNotice extends StatelessWidget {
             width: metrics.noticeIconSize,
             height: metrics.noticeIconSize,
             decoration: BoxDecoration(
-              color: const Color(0xFF192844),
+              color: colors.surface2,
               borderRadius: BorderRadius.circular(metrics.noticeIconRadius),
             ),
             child: Icon(
               Icons.lock_outline_rounded,
-              color: const Color(0xFF77A7FF),
+              color: colors.info,
               size: metrics.noticeIconSymbolSize,
             ),
           ),
@@ -888,7 +891,7 @@ class _KeepOpenNotice extends StatelessWidget {
                 Text(
                   context.l10n.doNotCloseAppTitle,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colors.text,
                     fontSize: metrics.noticeTitleFontSize,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0,
@@ -898,7 +901,7 @@ class _KeepOpenNotice extends StatelessWidget {
                 Text(
                   context.l10n.doNotCloseAppSubtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.64),
+                    color: colors.muted,
                     fontSize: metrics.noticeBodyFontSize,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0,
@@ -936,6 +939,7 @@ class _AiAnalysisMediaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return LayoutBuilder(
       builder: (context, constraints) {
         final cardWidth = constraints.maxWidth;
@@ -962,12 +966,12 @@ class _AiAnalysisMediaCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(metrics.mediaBorderRadius),
                 border: Border.all(
-                  color: AppColors.primaryLight,
+                  color: colors.primaryLight,
                   width: metrics.mediaBorderWidth,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.28),
+                    color: colors.primary.withValues(alpha: 0.28),
                     blurRadius: 34,
                     spreadRadius: -8,
                   ),
@@ -1115,18 +1119,19 @@ class _AiGlowIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (disableAnimations) {
-      return _indicator(1);
+      return _indicator(context, 1);
     }
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => Transform.scale(
         scale: 0.96 + (controller.value * 0.08),
-        child: _indicator(controller.value),
+        child: _indicator(context, controller.value),
       ),
     );
   }
 
-  Widget _indicator(double value) {
+  Widget _indicator(BuildContext context, double value) {
+    final colors = context.colors;
     return Container(
       width: metrics.mediaGlowSize,
       height: metrics.mediaGlowSize,
@@ -1135,7 +1140,7 @@ class _AiGlowIndicator extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.46),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryLight.withValues(
+            color: colors.primaryLight.withValues(
               alpha: 0.26 + value * 0.24,
             ),
             blurRadius: 22 + (value * 18),
@@ -1152,14 +1157,14 @@ class _AiGlowIndicator extends StatelessWidget {
             borderRadius: BorderRadius.circular(metrics.mediaGlowInnerRadius),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.38),
+                color: colors.primary.withValues(alpha: 0.38),
                 blurRadius: 18,
               ),
             ],
           ),
           child: Icon(
             icon,
-            color: AppColors.primary,
+            color: colors.primary,
             size: metrics.mediaGlowIconSize,
           ),
         ),
@@ -1176,6 +1181,7 @@ class _AiTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -1183,7 +1189,7 @@ class _AiTipCard extends StatelessWidget {
         vertical: metrics.tipVerticalPadding,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF17223A),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -1192,12 +1198,12 @@ class _AiTipCard extends StatelessWidget {
             width: metrics.tipIconSize,
             height: metrics.tipIconSize,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: colors.surface2,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.lightbulb_outline_rounded,
-              color: const Color(0xFF9DBBFF),
+              color: colors.info,
               size: metrics.tipIconSymbolSize,
             ),
           ),
@@ -1211,7 +1217,7 @@ class _AiTipCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colors.text,
                     fontSize: metrics.tipTitleFontSize,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0,
@@ -1223,7 +1229,7 @@ class _AiTipCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.66),
+                    color: colors.muted,
                     fontSize: metrics.tipBodyFontSize,
                     fontWeight: FontWeight.w500,
                     height: 1.32,

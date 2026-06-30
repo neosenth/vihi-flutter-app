@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/vihi_colors.dart';
 import '../vihi_image.dart';
 
 /// Gradient stand-in OR network image with the ViHi sheen + vignette overlay,
@@ -50,7 +50,7 @@ class VihiImageFill extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: gradient,
-              color: gradient == null ? AppColors.surface2 : null,
+              color: gradient == null ? context.colors.surface2 : null,
             ),
           ),
           // Gated/cached media via VihiImage (auth cookie + disk cache). The

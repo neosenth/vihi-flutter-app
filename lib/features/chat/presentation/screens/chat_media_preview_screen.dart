@@ -8,8 +8,8 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/services/video_controller.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -410,6 +410,7 @@ class _VideoThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final url = thumbnailPath ?? path;
     final isUrl = url.startsWith('http://') || url.startsWith('https://');
     if (isUrl) {
@@ -417,7 +418,7 @@ class _VideoThumbnail extends StatelessWidget {
           thumbnailPath!.isEmpty ||
           looksLikeVideoUrl(url)) {
         return Container(
-          color: AppColors.border,
+          color: colors.border,
           child: const Center(
             child: Icon(Iconsax.video, color: Colors.white54, size: 64),
           ),
@@ -427,7 +428,7 @@ class _VideoThumbnail extends StatelessWidget {
         url: url,
         fit: BoxFit.contain,
         placeholder: (context, url) => Container(
-          color: AppColors.border,
+          color: colors.border,
           child: const Center(
             child: SizedBox(
               width: 28,
@@ -437,7 +438,7 @@ class _VideoThumbnail extends StatelessWidget {
           ),
         ),
         errorWidget: (context, url, error) => Container(
-          color: AppColors.border,
+          color: colors.border,
           child: const Center(
             child: Icon(Iconsax.video, color: Colors.white54, size: 64),
           ),
@@ -448,7 +449,7 @@ class _VideoThumbnail extends StatelessWidget {
       return Image.file(File(url), fit: BoxFit.contain);
     }
     return Container(
-      color: AppColors.border,
+      color: colors.border,
       child: const Center(
         child: Icon(Iconsax.video, color: Colors.white54, size: 64),
       ),

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 class AssetEntityImage extends StatelessWidget {
   final AssetEntity asset;
@@ -36,7 +36,7 @@ class AssetEntityImage extends StatelessWidget {
                 (context, error, stackTrace) => const SizedBox(),
           );
         }
-        return Container(color: Colors.grey.shade200);
+        return Container(color: context.colors.shimmer);
       },
     );
   }
@@ -50,6 +50,7 @@ class MentionTextEditingController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
+    final colors = context.colors;
     final text = this.text;
     final List<TextSpan> spans = [];
     // Combined regex for both mentions (@username) and hashtags (#tag)
@@ -72,8 +73,8 @@ class MentionTextEditingController extends TextEditingController {
         TextSpan(
           text: match.group(0),
           style: style?.copyWith(
-            backgroundColor: Colors.grey.shade200,
-            color: AppColors.primary,
+            backgroundColor: colors.surface2,
+            color: colors.primary,
             fontWeight: FontWeight.w600,
           ),
         ),

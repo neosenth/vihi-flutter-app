@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FDFDFD</color>
-    <color name="launch_background">#FDFDFD</color>
+    <!-- Dark Spotlight opening-scene background for the native launch screen -->
+    <color name="launch_background">#0A0805</color>
 </resources>

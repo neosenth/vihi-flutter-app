@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../app.dart';
-import '../../core/constants/app_colors.dart';
+import '../../core/theme/vihi_colors.dart';
 import 'vihi_pressable.dart';
 
 class ReportOption<T> {
@@ -244,6 +244,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
   }
 
   Widget _buildRadio(bool isSelected) {
+    final colors = context.colors;
     if (!isSelected) {
       return Container(
         width: 22,
@@ -267,16 +268,16 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.primary, width: 1.8),
+        border: Border.all(color: colors.primary, width: 1.8),
         color: widget.isLightMode ? Colors.transparent : Colors.white,
       ),
       child: Center(
         child: Container(
           width: 10,
           height: 10,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.primary,
+            color: colors.primary,
           ),
         ),
       ),
@@ -335,8 +336,8 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
               enabledBorder: InputBorder.none,
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
+                borderSide: BorderSide(
+                  color: context.colors.primary,
                   width: 1.5,
                 ),
               ),
@@ -352,6 +353,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
   }
 
   Widget _buildSubmitButton() {
+    final colors = context.colors;
     final canSubmit = _selectedOption != null;
     return SizedBox(
       width: double.infinity,
@@ -359,9 +361,9 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
       child: ElevatedButton(
         onPressed: canSubmit && !_submitting ? _handleReport : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: colors.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.5),
+          disabledBackgroundColor: colors.primary.withValues(alpha: 0.5),
           disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100),

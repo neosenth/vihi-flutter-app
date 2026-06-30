@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 class CameraModeSelector extends StatefulWidget {
   const CameraModeSelector({
@@ -100,7 +100,7 @@ class _CameraModeSelectorState extends State<CameraModeSelector> {
                   ),
                 ),
               ),
-              const Positioned(
+              Positioned(
                 bottom: -8,
                 left: 0,
                 right: 0,
@@ -110,7 +110,7 @@ class _CameraModeSelectorState extends State<CameraModeSelector> {
                     height: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -226,7 +226,7 @@ class _ModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactiveColor = Colors.white.withValues(alpha: 0.35);
-    final color = Color.lerp(inactiveColor, AppColors.primary, selectedAmount)!;
+    final color = Color.lerp(inactiveColor, context.colors.primary, selectedAmount)!;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

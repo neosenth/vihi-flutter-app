@@ -103,6 +103,28 @@ class FeedRepository {
     }
   }
 
+  /// Get the Home "Watch pros at work" rail: recent shoppable pro Takes across
+  /// creators, hydrated into FeedItems (thumbnail/caption/creator/linkedPackageId).
+  Future<FeedResult<feedv1.GetWatchProsFeedResponse>> getWatchProsFeed({
+    int page = 1,
+    int pageSize = 12,
+    feedv1.Location? userLocation,
+  }) async {
+    try {
+      final request = feedv1.GetWatchProsFeedRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        userLocation: userLocation,
+        localeContext: _localeContext,
+      );
+      final response = await _client.getWatchProsFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
   Future<FeedResult<feedv1.GetDiscoverHomeResponse>> getDiscoverHome({
     feedv1.Location? userLocation,
     int? page,

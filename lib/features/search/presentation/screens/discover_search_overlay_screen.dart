@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/skeletons.dart';
@@ -80,7 +80,7 @@ class _DiscoverSearchOverlayScreenState
     final filteredRecents = _filteredRecents(state);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -253,6 +253,7 @@ class _SearchSuggestionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final showSuggestions = query.trim().length >= 2;
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -262,10 +263,10 @@ class _SearchSuggestionsView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
               context.l10n.suggestionsTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -284,10 +285,10 @@ class _SearchSuggestionsView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
               context.l10n.peopleTabLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -303,10 +304,10 @@ class _SearchSuggestionsView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
               context.l10n.recentSearchesTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -330,9 +331,9 @@ class _SearchSuggestionsView extends StatelessWidget {
             child: Text(
               context.l10n.continueTypingPrompt,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -343,9 +344,9 @@ class _SearchSuggestionsView extends StatelessWidget {
             child: Text(
               context.l10n.searchOverlayEmptyMessage,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -492,7 +493,7 @@ class _TypeTabResultsBody extends StatelessWidget {
                 child: Text(
                   tabState.error!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: context.colors.textSecondary),
                 ),
               ),
             );
@@ -622,7 +623,7 @@ class _ForYouResultsBody extends StatelessWidget {
           child: Text(
             videos.error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.colors.textSecondary),
           ),
         ),
       );
@@ -675,10 +676,10 @@ class _ForYouResultsBody extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppColors.textSecondary,
+          color: context.colors.textSecondary,
         ),
       ),
     );
@@ -689,6 +690,7 @@ class _ForYouResultsBody extends StatelessWidget {
     List<DiscoverResultUser> accounts,
     bool loading,
   ) {
+    final colors = context.colors;
     final preview = accounts.take(_accountsPreview).toList(growable: false);
     final hasMore =
         state.tabCount(DiscoverTab.people) > preview.length ||
@@ -703,10 +705,10 @@ class _ForYouResultsBody extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.l10n.peopleTabLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
@@ -716,10 +718,10 @@ class _ForYouResultsBody extends StatelessWidget {
                   onTap: onSeeAllAccounts,
                   child: Text(
                     context.l10n.seeAllLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: colors.primary,
                     ),
                   ),
                 ),
@@ -750,6 +752,7 @@ class _CompactUserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final fullName = user.displayName.trim().isNotEmpty
         ? user.displayName.trim()
         : [
@@ -772,11 +775,11 @@ class _CompactUserTile extends StatelessWidget {
         child: ClipOval(
           child: safeAvatar == null
               ? Container(
-                  color: AppColors.backgroundSecondary,
-                  child: const Icon(
+                  color: colors.backgroundSecondary,
+                  child: Icon(
                     Iconsax.user_copy,
                     size: 20,
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 )
               : VihiImage(url: safeAvatar, fit: BoxFit.cover),
@@ -790,10 +793,10 @@ class _CompactUserTile extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               height: 1.1,
             ),
           ),
@@ -803,9 +806,9 @@ class _CompactUserTile extends StatelessWidget {
               '@${handle.replaceFirst(RegExp(r'^@'), '')}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: colors.textSecondary,
                 height: 1.1,
               ),
             ),
@@ -825,6 +828,7 @@ class _CompactHashtagTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return ListTile(
       onTap: onTap,
       visualDensity: const VisualDensity(vertical: -1),
@@ -847,10 +851,10 @@ class _CompactHashtagTile extends StatelessWidget {
             '#${hashtag.name}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               height: 1.1,
             ),
           ),
@@ -859,9 +863,9 @@ class _CompactHashtagTile extends StatelessWidget {
             context.l10n.postsCountLabel(discoverCompactCount(hashtag.useCount)),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.1,
             ),
           ),
@@ -1039,6 +1043,7 @@ class _SearchResultTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -1059,8 +1064,8 @@ class _SearchResultTabButton extends StatelessWidget {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: isSelected
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
+                          ? colors.primary
+                          : colors.textSecondary,
                     ),
                   ),
                 ),
@@ -1077,7 +1082,7 @@ class _SearchResultTabButton extends StatelessWidget {
             height: 2.5,
             width: isSelected ? 44 : 0,
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: colors.primary,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -1102,14 +1107,15 @@ class _RecentSearchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return ListTile(
       onTap: onTap,
-      leading: Icon(leadingIcon, color: AppColors.textSecondary),
+      leading: Icon(leadingIcon, color: colors.textSecondary),
       title: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+        style: TextStyle(fontSize: 15, color: colors.textPrimary),
       ),
       trailing: trailing,
     );

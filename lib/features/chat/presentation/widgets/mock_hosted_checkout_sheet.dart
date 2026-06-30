@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 /// Simulated PSP hosted-checkout page. In production the [checkoutHandle] is a
 /// server-hosted redirect URL the customer authorizes funds on; under the mock
@@ -64,6 +64,7 @@ class _MockHostedCheckoutSheetState extends State<_MockHostedCheckoutSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final colors = context.colors;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -73,9 +74,9 @@ class _MockHostedCheckoutSheetState extends State<_MockHostedCheckoutSheet> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.shield_rounded,
-                  color: AppColors.primary,
+                  color: colors.primary,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
@@ -92,15 +93,15 @@ class _MockHostedCheckoutSheetState extends State<_MockHostedCheckoutSheet> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.12),
+                color: colors.warning.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
                 l10n.mockCheckoutTestModeBanner,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.warning,
+                  color: colors.warning,
                 ),
               ),
             ),
@@ -111,7 +112,7 @@ class _MockHostedCheckoutSheetState extends State<_MockHostedCheckoutSheet> {
                   Text(
                     l10n.mockCheckoutAmountCaption,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),

@@ -9,10 +9,96 @@ class AppLocalizationsTe extends AppLocalizations {
   AppLocalizationsTe([String locale = 'te']) : super(locale);
 
   @override
+  String get edit => 'సవరించు';
+
+  @override
+  String get clear => 'క్లియర్ చేయి';
+
+  @override
+  String get backToHome => 'హోమ్‌కు తిరిగి వెళ్లు';
+
+  @override
+  String get addNewAddress => 'కొత్త చిరునామా జోడించు';
+
+  @override
+  String get addAnotherAddress => 'మరో చిరునామా జోడించు';
+
+  @override
+  String get addressDeleteTitle => 'చిరునామాను తొలగించాలా?';
+
+  @override
+  String get addressDeleteError => 'చిరునామాను తొలగించలేకపోయాం.';
+
+  @override
+  String get addressesLoadError => 'చిరునామాలను లోడ్ చేయలేకపోయాం.';
+
+  @override
+  String get addressesEmpty => 'ఇంకా సేవ్ చేసిన చిరునామాలు లేవు.';
+
+  @override
+  String get appearance => 'రూపం';
+
+  @override
+  String get appearanceSubtitle => 'మీకు నచ్చిన థీమ్‌ను ఎంచుకోండి';
+
+  @override
+  String get themeSystemDefault => 'సిస్టమ్ డిఫాల్ట్';
+
+  @override
+  String get themeLight => 'లైట్';
+
+  @override
+  String get themeDark => 'డార్క్';
+
+  @override
   String get appName => 'ViHi';
 
   @override
   String get continueButton => 'కొనసాగించు';
+
+  @override
+  String get browseWithoutLogin => 'Browse without logging in';
+
+  @override
+  String get logInOrSignUp => 'Log in or sign up';
+
+  @override
+  String get guestBookingsTitle => 'Sign in to see your bookings';
+
+  @override
+  String get guestBookingsMessage =>
+      'Your booked services and their status appear here once you\'re signed in.';
+
+  @override
+  String get guestAccountTitle => 'Sign in to ViHi';
+
+  @override
+  String get guestAccountMessage =>
+      'Log in to manage your profile, addresses, and bookings.';
+
+  @override
+  String get guestTakesTitle => 'Sign in to watch Takes';
+
+  @override
+  String get guestTakesMessage =>
+      'Log in to watch pros at work and shop their featured services.';
+
+  @override
+  String get guestTakesPreviewHeader => 'Watch pros at work';
+
+  @override
+  String get guestTakesPreviewSubhead =>
+      'A peek at top pros. Sign in to watch and book.';
+
+  @override
+  String get guestTakesWatchCta => 'Sign in to watch & book';
+
+  @override
+  String get guestVideoLimitTitle => 'Log in to keep watching';
+
+  @override
+  String get guestVideoLimitMessage =>
+      'Sign up or log in to like, comment, and watch more pros at work.';
 
   @override
   String get cancel => 'రద్దు చేయి';
@@ -65,6 +151,26 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get otpSubtitle => 'మీరు మీ ఫోన్‌లో 6 అంకెల codeని అందుకుంటారు';
+
+  @override
+  String otpSentTo(String number) {
+    return 'Sent to $number';
+  }
+
+  @override
+  String get otpChangeNumber => 'Change number';
+
+  @override
+  String get selectCountryCode => 'Select country code';
+
+  @override
+  String get authEyebrowSecureSignIn => 'Secure sign-in';
+
+  @override
+  String get authEyebrowAlmostThere => 'Almost there';
+
+  @override
+  String get authWordmarkTagline => 'Book beauty, anywhere';
 
   @override
   String get resendCode => 'Codeని మళ్లీ పంపు';
@@ -3608,9 +3714,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get filterPresetCool => 'కూల్';
 
   @override
-  String get splashHeroTitle => 'టాస్క్ ఉందా?\nవీడియో షూట్ చేయండి';
-
-  @override
   String get splashStartupSlowTitle =>
       'ViHi ప్రారంభించడానికి చాలా సమయం తీసుకుంటోంది';
 
@@ -4782,7 +4885,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get providerStatusOnboarding => 'సెటప్ చేస్తున్నారు';
 
   @override
-  String get providerStatusPendingReview => 'Under review';
+  String get providerStatusPendingReview => 'సమీక్షలో ఉంది';
 
   @override
   String get providerDashboardTitle => 'డ్యాష్‌బోర్డ్';
@@ -4869,6 +4972,9 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get clientAccountSubtitle =>
       'మీ బుకింగ్‌లు మరియు సేవ్ చేసిన ప్రొవైడర్‌లు';
+
+  @override
+  String get clientAccountMyCart => 'నా కార్ట్';
 
   @override
   String get clientAccountBookings => 'నా బుకింగ్‌లు';
@@ -5161,19 +5267,19 @@ class AppLocalizationsTe extends AppLocalizations {
       'రద్దు విధానం ప్రకారం మీ ఎస్క్రో చెల్లింపు తిరిగి చెల్లించబడుతుంది.';
 
   @override
-  String get catalogMenuHeading => 'Choose a package';
+  String get catalogMenuHeading => 'ఒక ప్యాకేజీని ఎంచుకోండి';
 
   @override
-  String get catalogBrowseProviders => 'Browse all providers';
+  String get catalogBrowseProviders => 'అన్ని ప్రొవైడర్‌లను చూడండి';
 
   @override
-  String get catalogComboBadge => 'Combo';
+  String get catalogComboBadge => 'కాంబో';
 
   @override
   String get catalogNoItems =>
-      'No standard packages here yet — browse providers directly.';
+      'ఇక్కడ ఇంకా ప్రామాణిక ప్యాకేజీలు లేవు — ప్రొవైడర్‌లను నేరుగా చూడండి.';
 
   @override
   String get catalogItemsError =>
-      'Couldn\'t load packages. Browse providers directly.';
+      'ప్యాకేజీలను లోడ్ చేయలేకపోయాం. ప్రొవైడర్‌లను నేరుగా చూడండి.';
 }

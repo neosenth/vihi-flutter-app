@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 class ReviewSubmittedDialog extends StatelessWidget {
   final String proName;
@@ -35,6 +36,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       elevation: 0,
@@ -44,7 +46,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
         width: 316,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -58,8 +60,8 @@ class ReviewSubmittedDialog extends StatelessWidget {
                 Container(
                   width: 124,
                   height: 124,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFFF7F2),
+                  decoration: BoxDecoration(
+                    color: colors.goldTint,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -73,7 +75,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
                     offset: offsets[index],
                     child: Icon(
                       Icons.star_rounded,
-                      color: const Color(0xFFFF6A2B).withValues(alpha: 0.9),
+                      color: colors.gold.withValues(alpha: 0.9),
                       size: 20,
                     ),
                   );
@@ -96,10 +98,10 @@ class ReviewSubmittedDialog extends StatelessWidget {
             Text(
               context.l10n.reviewSubmittedTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+                color: colors.text,
                 height: 32 / 24,
                 letterSpacing: 0,
               ),
@@ -108,10 +110,10 @@ class ReviewSubmittedDialog extends StatelessWidget {
             Text(
               context.l10n.reviewSubmittedMessage,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
-                color: Color(0xFF6B7280),
+                color: colors.muted,
                 height: 22.75 / 14,
                 letterSpacing: 0,
               ),
@@ -122,9 +124,9 @@ class ReviewSubmittedDialog extends StatelessWidget {
               width: 285,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
+                color: colors.surface2,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                border: Border.all(color: colors.line),
               ),
               child: Row(
                 children: [
@@ -133,11 +135,11 @@ class ReviewSubmittedDialog extends StatelessWidget {
                     backgroundImage: avatarUrl != null
                         ? NetworkImage(avatarUrl!)
                         : null,
-                    backgroundColor: Colors.grey.shade300,
+                    backgroundColor: colors.lineStrong,
                     child: avatarUrl == null
-                        ? const Icon(
+                        ? Icon(
                             Icons.person,
-                            color: Colors.white,
+                            color: colors.iconSecondary,
                             size: 20,
                           )
                         : null,
@@ -149,10 +151,10 @@ class ReviewSubmittedDialog extends StatelessWidget {
                       children: [
                         Text(
                           proName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF212529),
+                            color: colors.text,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -162,7 +164,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
                               index < rating.floor()
                                   ? Icons.star_rounded
                                   : Icons.star_outline_rounded,
-                              color: const Color(0xFFFF9800),
+                              color: colors.gold,
                               size: 14,
                             );
                           }),
@@ -177,16 +179,16 @@ class ReviewSubmittedDialog extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.grey.shade200),
+                      border: Border.all(color: colors.line),
                     ),
                     child: Text(
                       context.l10n.submittedStatus,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 8,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFADB5BD),
+                        color: colors.textTertiary,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -204,8 +206,8 @@ class ReviewSubmittedDialog extends StatelessWidget {
                   context.go(AppRoutes.feed); // Go to Home
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF16D34),
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.gold,
+                  foregroundColor: colors.onGold,
                   fixedSize: const Size(285, 42),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),

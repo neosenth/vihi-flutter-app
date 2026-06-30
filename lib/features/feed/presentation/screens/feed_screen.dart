@@ -14,12 +14,12 @@ import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../../create_post/data/repositories/content_repository.dart';
-import '../../../first_use_assistance/presentation/providers/first_use_coach_target_keys_provider.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../domain/feed_content.dart';
 import '../../data/repositories/feed_repository.dart';
@@ -243,7 +243,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final feedState = ref.watch(feedFeedNotifierProvider(mode));
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
-    final coachTargetKeys = ref.watch(firstUseCoachTargetKeysProvider);
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     // FeedScreen lives on the Takes tab (branch 1, /takes).
@@ -401,8 +400,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
-              coachTranslationToggleKey: coachTargetKeys.translationToggle,
-              coachCcButtonKey: coachTargetKeys.ccButton,
+              // Same bottom comment bar as the shared-video / profile players.
+              // (For now it sits under the slim Takes nav pill — acceptable.)
+              bottomCommentBarBuilder: (content, openComments) =>
+                  ContentCommentBar(
+                    content: content,
+                    username: content.username.isNotEmpty
+                        ? content.username
+                        : 'user',
+                    onTap: openComments,
+                  ),
             ),
             // Top Protection Gradient (Dynamic UI protection)
             Positioned(
@@ -433,7 +440,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               right: 0,
               child: _FeedUploadHeader(
                 username: authState?.username,
-                inboxCoachKey: coachTargetKeys.feedInbox,
               ),
             ),
           ],
@@ -449,11 +455,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 class _FeedUploadHeader extends ConsumerWidget {
   const _FeedUploadHeader({
     required this.username,
-    this.inboxCoachKey,
   });
 
   final String? username;
-  final GlobalKey? inboxCoachKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -474,7 +478,6 @@ class _FeedUploadHeader extends ConsumerWidget {
                   draft.compositionThumbnails!.isNotEmpty
               ? draft.compositionThumbnails!.first.path
               : null),
-      inboxCoachKey: inboxCoachKey,
     );
   }
 }

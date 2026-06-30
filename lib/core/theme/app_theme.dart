@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 
-import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_typography.dart';
+import 'vihi_colors.dart';
 
 /// App theme configuration — the **ViHi** visual system (dark-luxury, gold).
 ///
-/// ViHi is a single dark theme: there is no light variant. [vihi] is the
-/// canonical builder; [lightTheme] and [darkTheme] are retained as thin
-/// wrappers that return the same theme, so existing call sites keep compiling.
+/// ViHi ships a dark and a light variant of the same brand. Both are produced by
+/// the single private [_build] builder, parameterised by a [VihiColors] palette
+/// and a [Brightness], so every component style has exactly one definition.
+///
+/// [light] and [dark] are the canonical entrypoints. [vihi], [lightTheme] and
+/// [darkTheme] are retained as compatibility wrappers that return the dark
+/// theme (the historical default), so existing call sites and tests keep
+/// behaving exactly as before.
 class AppTheme {
   AppTheme._();
 
@@ -44,15 +49,104 @@ class AppTheme {
     return null;
   }
 
-  /// ViHi is a single dark theme; both legacy entrypoints return it.
-  static ThemeData lightTheme(Locale locale) => vihi(locale);
-  static ThemeData darkTheme(Locale locale) => vihi(locale);
+  /// The canonical dark (gold-on-charcoal) theme.
+  static ThemeData dark(Locale locale) =>
+      _build(locale: locale, colors: const VihiColors.dark());
 
-  /// The canonical ViHi (dark, gold) theme.
-  static ThemeData vihi(Locale locale) {
-    final goldOverlay = overlayColorFor(AppColors.gold);
+  /// The canonical light (gold-on-ivory) theme.
+  static ThemeData light(Locale locale) =>
+      _build(locale: locale, colors: const VihiColors.light());
+
+  /// Canonical builder, retained for callers/tests that referenced it directly.
+  /// Returns the dark theme (the historical default look).
+  static ThemeData vihi(Locale locale) => dark(locale);
+
+  /// Compatibility aliases — both historically returned the single dark theme,
+  /// and continue to, so existing tests and screenshot baselines are unchanged.
+  /// New code should use [light] / [dark] explicitly.
+  @Deprecated('Use AppTheme.dark or AppTheme.light')
+  static ThemeData lightTheme(Locale locale) => dark(locale);
+  @Deprecated('Use AppTheme.dark or AppTheme.light')
+  static ThemeData darkTheme(Locale locale) => dark(locale);
+
+  /// Builds a [ColorScheme] for [colors] / [colors.brightness].
+  static ColorScheme _colorScheme(VihiColors colors) {
+    if (colors.isDark) {
+      return ColorScheme.dark(
+        primary: colors.gold,
+        onPrimary: colors.onGold,
+        primaryContainer: colors.goldTint,
+        onPrimaryContainer: colors.gold,
+        secondary: colors.primaryLight,
+        onSecondary: colors.onGold,
+        secondaryContainer: colors.goldTint,
+        onSecondaryContainer: colors.text,
+        tertiary: colors.gold,
+        onTertiary: colors.onGold,
+        surface: colors.surface,
+        onSurface: colors.text,
+        onSurfaceVariant: colors.muted,
+        surfaceDim: colors.bg,
+        surfaceBright: const Color(0xFF2A2417),
+        surfaceContainerLowest: colors.bg,
+        surfaceContainerLow: const Color(0xFF1A150D),
+        surfaceContainer: colors.surface,
+        surfaceContainerHigh: const Color(0xFF241D12),
+        surfaceContainerHighest: const Color(0xFF2A2417),
+        outline: colors.lineStrong,
+        outlineVariant: colors.line,
+        error: colors.error,
+        onError: Colors.white,
+        errorContainer: const Color(0xFF53231F),
+        onErrorContainer: const Color(0xFFF6D6D3),
+        inverseSurface: colors.text,
+        onInverseSurface: colors.bg,
+        shadow: Colors.black,
+        scrim: Colors.black,
+      );
+    }
+    return ColorScheme.light(
+      primary: colors.gold,
+      onPrimary: colors.onGold,
+      primaryContainer: colors.goldTint,
+      onPrimaryContainer: colors.primaryDark,
+      secondary: colors.primaryDark,
+      onSecondary: Colors.white,
+      secondaryContainer: colors.goldTint,
+      onSecondaryContainer: colors.text,
+      tertiary: colors.gold,
+      onTertiary: colors.onGold,
+      surface: colors.surface,
+      onSurface: colors.text,
+      onSurfaceVariant: colors.muted,
+      surfaceDim: const Color(0xFFE7DFCF),
+      surfaceBright: Colors.white,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFFBF6EC),
+      surfaceContainer: colors.surface,
+      surfaceContainerHigh: const Color(0xFFF1E9DA),
+      surfaceContainerHighest: const Color(0xFFEBE2D1),
+      outline: colors.lineStrong,
+      outlineVariant: colors.line,
+      error: colors.error,
+      onError: Colors.white,
+      errorContainer: const Color(0xFFF7DCD9),
+      onErrorContainer: const Color(0xFF5C1A16),
+      inverseSurface: colors.text,
+      onInverseSurface: colors.bg,
+      shadow: Colors.black,
+      scrim: Colors.black,
+    );
+  }
+
+  /// Single source of truth for both themes.
+  static ThemeData _build({
+    required Locale locale,
+    required VihiColors colors,
+  }) {
+    final goldOverlay = overlayColorFor(colors.gold);
     final fontScheme = AppTypography.resolveFontScheme(locale);
-    final typography = AppTypography.forLocale(locale);
+    final typography = AppTypography.forLocale(locale, colors: colors);
     const buttonMinimumSize = Size(_buttonMinimumWidth, AppSpacing.buttonHeight);
     final pillShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
@@ -60,17 +154,17 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: colors.brightness,
       fontFamily: fontScheme.bodyFontFamily,
-      extensions: <ThemeExtension<dynamic>>[fontScheme, typography],
-      primaryColor: AppColors.gold,
-      scaffoldBackgroundColor: AppColors.bg,
-      canvasColor: AppColors.bg,
+      extensions: <ThemeExtension<dynamic>>[fontScheme, typography, colors],
+      primaryColor: colors.gold,
+      scaffoldBackgroundColor: colors.bg,
+      canvasColor: colors.bg,
       splashFactory: InkRipple.splashFactory,
-      splashColor: AppColors.gold.withValues(alpha: _pressedOverlayOpacity),
-      highlightColor: AppColors.gold.withValues(alpha: _focusedOverlayOpacity),
-      hoverColor: AppColors.gold.withValues(alpha: _hoveredOverlayOpacity),
-      focusColor: AppColors.gold.withValues(alpha: _focusedOverlayOpacity),
+      splashColor: colors.gold.withValues(alpha: _pressedOverlayOpacity),
+      highlightColor: colors.gold.withValues(alpha: _focusedOverlayOpacity),
+      hoverColor: colors.gold.withValues(alpha: _hoveredOverlayOpacity),
+      focusColor: colors.gold.withValues(alpha: _focusedOverlayOpacity),
       textTheme: TextTheme(
         displayLarge: typography.h1,
         displayMedium: typography.h2,
@@ -88,71 +182,40 @@ class AppTheme {
         labelMedium: typography.labelMedium,
         labelSmall: typography.labelSmall,
       ),
-      iconTheme: const IconThemeData(color: AppColors.iconPrimary),
+      iconTheme: IconThemeData(color: colors.iconPrimary),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surface,
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surface,
-        modalBackgroundColor: AppColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        modalBackgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusSheet),
           ),
         ),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.gold,
-        selectionColor: AppColors.gold.withValues(alpha: 0.30),
-        selectionHandleColor: AppColors.gold,
+        cursorColor: colors.gold,
+        selectionColor: colors.gold.withValues(alpha: 0.30),
+        selectionHandleColor: colors.gold,
       ),
-      pageTransitionsTheme: PageTransitionsTheme(
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.gold,
-        onPrimary: AppColors.onGold,
-        primaryContainer: AppColors.goldTint,
-        onPrimaryContainer: AppColors.gold,
-        secondary: AppColors.primaryLight,
-        onSecondary: AppColors.onGold,
-        secondaryContainer: AppColors.goldTint,
-        onSecondaryContainer: AppColors.text,
-        tertiary: AppColors.gold,
-        onTertiary: AppColors.onGold,
-        surface: AppColors.surface,
-        onSurface: AppColors.text,
-        onSurfaceVariant: AppColors.muted,
-        surfaceDim: AppColors.bg,
-        surfaceBright: Color(0xFF2A2417),
-        surfaceContainerLowest: AppColors.bg,
-        surfaceContainerLow: Color(0xFF1A150D),
-        surfaceContainer: AppColors.surface,
-        surfaceContainerHigh: Color(0xFF241D12),
-        surfaceContainerHighest: Color(0xFF2A2417),
-        outline: AppColors.lineStrong,
-        outlineVariant: AppColors.line,
-        error: AppColors.error,
-        onError: Colors.white,
-        errorContainer: Color(0xFF53231F),
-        onErrorContainer: Color(0xFFF6D6D3),
-        inverseSurface: AppColors.text,
-        onInverseSurface: AppColors.bg,
-        shadow: Colors.black,
-        scrim: Colors.black,
-      ),
+      colorScheme: _colorScheme(colors),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.bg,
-        foregroundColor: AppColors.text,
+        backgroundColor: colors.bg,
+        foregroundColor: colors.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -163,22 +226,22 @@ class AppTheme {
         actionsPadding: const EdgeInsetsDirectional.only(
           end: AppSpacing.topBarActionEndPadding,
         ),
-        iconTheme: const IconThemeData(color: AppColors.iconPrimary),
+        iconTheme: IconThemeData(color: colors.iconPrimary),
         titleTextStyle: typography.topBarTitle,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style:
             ElevatedButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.onGold,
-              disabledBackgroundColor: AppColors.buttonDisabled,
-              disabledForegroundColor: AppColors.buttonTextDisabled,
+              backgroundColor: colors.gold,
+              foregroundColor: colors.onGold,
+              disabledBackgroundColor: colors.buttonDisabled,
+              disabledForegroundColor: colors.buttonTextDisabled,
               minimumSize: buttonMinimumSize,
               shape: pillShape,
               textStyle: typography.buttonLarge,
               elevation: 0,
             ).copyWith(
-              overlayColor: overlayColorFor(AppColors.onGold),
+              overlayColor: overlayColorFor(colors.onGold),
               splashFactory: InkRipple.splashFactory,
               enableFeedback: true,
             ),
@@ -186,15 +249,15 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style:
             FilledButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.onGold,
-              disabledBackgroundColor: AppColors.buttonDisabled,
-              disabledForegroundColor: AppColors.buttonTextDisabled,
+              backgroundColor: colors.gold,
+              foregroundColor: colors.onGold,
+              disabledBackgroundColor: colors.buttonDisabled,
+              disabledForegroundColor: colors.buttonTextDisabled,
               minimumSize: buttonMinimumSize,
               shape: pillShape,
               textStyle: typography.buttonLarge,
             ).copyWith(
-              overlayColor: overlayColorFor(AppColors.onGold),
+              overlayColor: overlayColorFor(colors.onGold),
               splashFactory: InkRipple.splashFactory,
               enableFeedback: true,
             ),
@@ -202,11 +265,11 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style:
             OutlinedButton.styleFrom(
-              foregroundColor: AppColors.text,
-              side: const BorderSide(color: AppColors.lineStrong, width: 1.5),
+              foregroundColor: colors.text,
+              side: BorderSide(color: colors.lineStrong, width: 1.5),
               minimumSize: buttonMinimumSize,
               shape: pillShape,
-              textStyle: typography.buttonLarge.copyWith(color: AppColors.text),
+              textStyle: typography.buttonLarge.copyWith(color: colors.text),
             ).copyWith(
               overlayColor: goldOverlay,
               splashFactory: InkRipple.splashFactory,
@@ -216,8 +279,8 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style:
             TextButton.styleFrom(
-              foregroundColor: AppColors.gold,
-              textStyle: typography.buttonMedium.copyWith(color: AppColors.gold),
+              foregroundColor: colors.gold,
+              textStyle: typography.buttonMedium.copyWith(color: colors.gold),
             ).copyWith(
               overlayColor: goldOverlay,
               splashFactory: InkRipple.splashFactory,
@@ -225,18 +288,18 @@ class AppTheme {
             ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: AppColors.iconPrimary)
+        style: IconButton.styleFrom(foregroundColor: colors.iconPrimary)
             .copyWith(
               overlayColor: goldOverlay,
               splashFactory: InkRipple.splashFactory,
               enableFeedback: true,
             ),
       ),
-      listTileTheme: const ListTileThemeData(
+      listTileTheme: ListTileThemeData(
         enableFeedback: true,
-        iconColor: AppColors.iconSecondary,
-        textColor: AppColors.text,
-        selectedColor: AppColors.gold,
+        iconColor: colors.iconSecondary,
+        textColor: colors.text,
+        selectedColor: colors.gold,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: false,
@@ -246,75 +309,77 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.lineStrong),
+          borderSide: BorderSide(color: colors.lineStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.lineStrong),
+          borderSide: BorderSide(color: colors.lineStrong),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.borderFocused, width: 2),
+          borderSide: BorderSide(color: colors.borderFocused, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.error),
+          borderSide: BorderSide(color: colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
+          borderSide: BorderSide(color: colors.error, width: 2),
         ),
         labelStyle: TextStyle(
           fontFamily: fontScheme.bodyFontFamily,
           fontFamilyFallback: fontScheme.fontFamilyFallback,
-          color: AppColors.textSecondary,
+          color: colors.textSecondary,
           fontSize: 14,
         ),
         floatingLabelStyle: TextStyle(
           fontFamily: fontScheme.bodyFontFamily,
           fontFamilyFallback: fontScheme.fontFamilyFallback,
-          color: AppColors.borderFocused,
+          color: colors.borderFocused,
           fontSize: 12,
         ),
         hintStyle: TextStyle(
           fontFamily: fontScheme.bodyFontFamily,
           fontFamilyFallback: fontScheme.fontFamilyFallback,
-          color: AppColors.textTertiary,
+          color: colors.textTertiary,
           fontSize: 14,
         ),
         errorStyle: TextStyle(
           fontFamily: fontScheme.bodyFontFamily,
           fontFamilyFallback: fontScheme.fontFamilyFallback,
-          color: AppColors.error,
+          color: colors.error,
           fontSize: 12,
         ),
-        suffixIconColor: AppColors.iconSecondary,
-        prefixIconColor: AppColors.iconSecondary,
+        suffixIconColor: colors.iconSecondary,
+        prefixIconColor: colors.iconSecondary,
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.line,
+      dividerTheme: DividerThemeData(
+        color: colors.line,
         thickness: 1,
         space: 0,
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.gold,
-        unselectedItemColor: AppColors.muted,
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: colors.surface,
+        selectedItemColor: colors.gold,
+        unselectedItemColor: colors.muted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.gold,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.gold,
       ),
+      // The snackbar is a deliberately high-emphasis dark mini-surface in both
+      // themes (Material convention), so its colours stay fixed.
       snackBarTheme: SnackBarThemeData(
         backgroundColor: const Color(0xFF2A2417),
         contentTextStyle: TextStyle(
           fontFamily: fontScheme.bodyFontFamily,
           fontFamilyFallback: fontScheme.fontFamilyFallback,
-          color: AppColors.text,
+          color: const Color(0xFFF6EFE2),
           fontSize: 14,
         ),
-        actionTextColor: AppColors.gold,
+        actionTextColor: const Color(0xFFD9B68C),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),

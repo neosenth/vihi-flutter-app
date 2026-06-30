@@ -7,11 +7,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -128,6 +128,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final currentUsername = widget.extra?['currentUsername'] as String? ?? '';
     final canChange = widget.extra?['canChangeUsername'] == true;
     final nextChangeAt = widget.extra?['nextUsernameChangeAt'];
@@ -137,14 +138,14 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         : null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
           onPressed: () => context.pop(),
         ),
@@ -169,6 +170,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
   }
 
   Widget _buildAllowedForm(BuildContext context, String currentUsername) {
+    final colors = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -177,7 +179,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
               _errorMessage!,
-              style: TextStyle(color: AppColors.error),
+              style: TextStyle(color: colors.error),
             ),
           ),
         TextFormField(
@@ -217,8 +219,8 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
             style: TextStyle(
               fontSize: 13,
               color: _availabilityMessage == 'Available'
-                  ? AppColors.success
-                  : AppColors.error,
+                  ? colors.success
+                  : colors.error,
             ),
           ),
         ],
@@ -227,19 +229,19 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           onPressed: _saving ? null : _submit,
           style: ElevatedButton.styleFrom(
             elevation: 0,
-            backgroundColor: AppColors.primary,
+            backgroundColor: colors.primary,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
             ),
           ),
           child: _saving
-              ? const SizedBox(
+              ? SizedBox(
                   height: 22,
                   width: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: colors.iconOnPrimary,
                   ),
                 )
               : Text(
@@ -247,7 +249,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
                   style: TextStyle(
                     fontFamily: context.appFontScheme.headingFontFamily,
                     fontSize: 16,
-                    color: Colors.white,
+                    color: colors.textOnPrimary,
                   ),
                 ),
         ),
@@ -260,12 +262,13 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
     String currentUsername,
     DateTime? nextDate,
   ) {
+    final colors = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           context.l10n.usernameChangeLimitMessage,
-          style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+          style: TextStyle(fontSize: 16, color: colors.muted),
         ),
         if (nextDate != null) ...[
           const SizedBox(height: 16),
@@ -273,7 +276,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
             context.l10n.nextUsernameChangeAllowed(
               DateFormat.yMMMd().format(nextDate),
             ),
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 14, color: colors.muted),
           ),
         ],
         const SizedBox(height: 24),

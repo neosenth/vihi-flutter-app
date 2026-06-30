@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// A single gold star glyph followed by the numeric rating. Mirrors the
 /// design's `Stars` (one star + value, not a five-star row).
@@ -23,10 +23,11 @@ class VihiStars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.star_rounded, size: size + 4, color: AppColors.gold),
+        Icon(Icons.star_rounded, size: size + 4, color: colors.gold),
         if (showNumber) ...[
           const SizedBox(width: 3),
           Text(
@@ -36,7 +37,7 @@ class VihiStars extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontWeight: FontWeight.w700,
               fontSize: size + 0.5,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
         ],

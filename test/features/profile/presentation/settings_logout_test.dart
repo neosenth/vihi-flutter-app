@@ -12,6 +12,7 @@ import 'package:vihi/features/profile/presentation/screens/settings_screen.dart'
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi/shared/providers/session_teardown_provider.dart';
+import 'package:vihi/shared/widgets/logout_card.dart';
 
 class _StaticLocaleNotifier extends LocaleNotifier {
   _StaticLocaleNotifier(this.locale);
@@ -79,6 +80,31 @@ Widget _buildHarness(_FakeSessionTeardownNotifier notifier) {
   );
 }
 
+// Logout moved off Settings onto the Account screen (extracted to the shared
+// LogoutCard). The dialog-behaviour coverage now exercises that widget directly.
+Widget _buildLogoutCardHarness(_FakeSessionTeardownNotifier notifier) {
+  return ProviderScope(
+    overrides: [sessionTeardownProvider.overrideWith(() => notifier)],
+    child: MaterialApp(
+      theme: AppTheme.lightTheme(const Locale('en', 'IN')),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(
+        body: Consumer(
+          builder: (context, ref, _) => LogoutCard(
+            onTap: () => showLogoutConfirmation(context, ref),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   testWidgets('debug settings expose onboarding restart action', (
     tester,
@@ -96,7 +122,9 @@ void main() {
     logoutCompleter.complete();
   });
 
-  testWidgets('preferences link privacy before notification', (tester) async {
+  testWidgets('slim preferences: privacy before app update, no migrated rows', (
+    tester,
+  ) async {
     final logoutCompleter = Completer<void>();
     final notifier = _FakeSessionTeardownNotifier(logoutCompleter);
 
@@ -104,14 +132,17 @@ void main() {
     await tester.pump();
 
     expect(find.text('Privacy'), findsOneWidget);
-    expect(find.text('Notification'), findsOneWidget);
+    expect(find.text('App update'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Privacy')).dy,
-      lessThan(tester.getTopLeft(find.text('Notification')).dy),
+      lessThan(tester.getTopLeft(find.text('App update')).dy),
     );
-    expect(find.text('Notification Settings'), findsNothing);
-    expect(find.text('Notifications'), findsNothing);
-    expect(find.text('Show Activity Status'), findsNothing);
+    // These moved to the Account screen — no longer in Settings.
+    expect(find.text('Notification'), findsNothing);
+    expect(find.text('Language'), findsNothing);
+    expect(find.text('Appearance'), findsNothing);
+    expect(find.text('Help & Support'), findsNothing);
+    expect(find.text('Logout'), findsNothing);
 
     logoutCompleter.complete();
   });
@@ -122,10 +153,9 @@ void main() {
       final logoutCompleter = Completer<void>();
       final notifier = _FakeSessionTeardownNotifier(logoutCompleter);
 
-      await tester.pumpWidget(_buildHarness(notifier));
+      await tester.pumpWidget(_buildLogoutCardHarness(notifier));
       await tester.pump();
 
-      await tester.scrollUntilVisible(find.text('Logout').first, 200);
       await tester.tap(find.text('Logout').first);
       await tester.pumpAndSettle();
 

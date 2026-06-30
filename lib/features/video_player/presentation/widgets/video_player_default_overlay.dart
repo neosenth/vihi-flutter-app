@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_avatar.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../cart/presentation/widgets/package_booking_sheet.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../../app.dart';
 
@@ -72,6 +74,17 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Shoppable Takes: a "book this" pill linking to the showcased package.
+        if (video.linkedPackageId.isNotEmpty && creatorId.isNotEmpty) ...[
+          _ShoppablePill(
+            onTap: () => showPackageBookingSheet(
+              context,
+              providerId: creatorId,
+              packageId: video.linkedPackageId,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -266,5 +279,51 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     if (cursor < text.length) {
       spans.add(TextSpan(text: text.substring(cursor)));
     }
+  }
+}
+
+/// Gold "book this" pill shown over a shoppable Take, linking to its package.
+class _ShoppablePill extends StatelessWidget {
+  const _ShoppablePill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        decoration: BoxDecoration(
+          color: colors.gold,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.shopping_bag_outlined, size: 16, color: colors.onGold),
+            const SizedBox(width: 7),
+            Text(
+              'Book this service',
+              style: TextStyle(
+                color: colors.onGold,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 3),
+            Icon(Icons.chevron_right_rounded, size: 18, color: colors.onGold),
+          ],
+        ),
+      ),
+    );
   }
 }

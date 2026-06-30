@@ -1,9 +1,9 @@
 // Sample catalog data for backend-free screenshot rendering of the Lumé
 // browse flow. NOT used by app code — test fixtures only.
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/material.dart';
-import 'package:vihi/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
+import 'package:vihi_api/common/v1/localization.pb.dart' as localizationv1;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 bookingv1.ServiceCategory _cat(
@@ -58,6 +58,7 @@ userv1.PublicUser _pro(String id, String first, String last, String headline) {
     providerProfile: userv1.ProviderProfile(
       status: userv1.ProviderStatus.PROVIDER_STATUS_LIVE,
       headline: headline,
+      verified: true,
       bioLong:
           'A decade of at-home salon care. Calm hands, spotless kit, on time always.',
     ),
@@ -163,31 +164,85 @@ final bookingv1.GetProStorefrontResponse sampleStorefront =
       ],
     );
 
-LinearGradient _g(Color a, Color b) => LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [a, b],
-);
+bookingv1.HomeProCard _homePro(
+  userv1.PublicUser pro,
+  double dist,
+  double rating,
+  int reviews,
+  int jobs,
+  List<String> services,
+) {
+  return bookingv1.HomeProCard(
+    provider: pro,
+    distanceKm: dist,
+    avgRating: rating,
+    totalReviews: reviews,
+    completedJobs: jobs,
+    topServices: services,
+  );
+}
 
-final List<HomeTake> sampleTakes = [
-  HomeTake(
-    caption: 'Frizz → glass in 90 mins ✨',
-    gradient: _g(const Color(0xFF3B2A22), const Color(0xFF8C6A3C)),
-    proName: 'Rina Kapoor',
-    duration: '0:24',
+/// "Top pros near you" — service-agnostic ranked nearby pros (HomeProCard).
+final List<bookingv1.HomeProCard> sampleTopPros = [
+  _homePro(
+    _pro('rina', 'Rina', 'Kapoor', 'Smoothing specialist'),
+    1.2,
+    4.95,
+    320,
+    1240,
+    ['Hair Botox', 'Keratin', 'Colour'],
   ),
-  HomeTake(
-    caption: 'Soft glam for the sangeet',
-    gradient: _g(const Color(0xFF3A1F2A), const Color(0xFF9C5A6C)),
-    proName: 'Tina Sharma',
-    duration: '0:31',
+  _homePro(
+    _pro('mina', 'Mina', 'Iyer', 'At-home salon care'),
+    3.1,
+    4.91,
+    410,
+    1530,
+    ['Hair Spa', 'Botox', 'Gloss'],
   ),
-  HomeTake(
-    caption: 'The 6-step at-home ritual',
-    gradient: _g(const Color(0xFF1F2E2A), const Color(0xFF4F7A66)),
-    proName: 'Mina Iyer',
-    duration: '0:18',
+  _homePro(
+    _pro('tina', 'Tina', 'Sharma', 'Bridal & event hair'),
+    2.4,
+    4.88,
+    210,
+    870,
+    ['Bridal', 'Blow-dry', 'Styling'],
   ),
+];
+
+feedv1.FeedItem _take(
+  String id,
+  String caption,
+  userv1.PublicUser pro, {
+  bool shoppable = false,
+}) {
+  return feedv1.FeedItem(
+    contentId: id,
+    body: localizationv1.LocalizedText(
+      sourceText: caption,
+      displayText: caption,
+    ),
+    creator: feedv1.CreatorSummary(
+      id: pro.id,
+      username: pro.username,
+      displayName: '${pro.firstName} ${pro.lastName}'.trim(),
+      avatarUrl: pro.avatarUrl,
+    ),
+    linkedPackageId: shoppable ? 'pkg-$id' : '',
+  );
+}
+
+/// "Watch pros at work" — recent shoppable Takes as feed items. Thumbnails are
+/// empty so the surface-coloured placeholder renders offline.
+final List<feedv1.FeedItem> sampleTakes = [
+  _take('t1', 'Frizz → glass in 90 mins ✨',
+      _pro('rina', 'Rina', 'Kapoor', ''),
+      shoppable: true),
+  _take('t2', 'Soft glam for the sangeet',
+      _pro('tina', 'Tina', 'Sharma', '')),
+  _take('t3', 'The 6-step at-home ritual',
+      _pro('mina', 'Mina', 'Iyer', ''),
+      shoppable: true),
 ];
 
 /// Backend-controlled home banners + config (HERO + PROMO) for the home

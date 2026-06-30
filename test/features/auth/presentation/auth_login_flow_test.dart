@@ -7,13 +7,13 @@ import 'package:vihi/core/theme/app_theme.dart';
 import 'package:vihi/features/auth/data/services/phone_number_hint_service.dart';
 import 'package:vihi/features/auth/presentation/providers/auth_provider.dart';
 import 'package:vihi/features/auth/presentation/providers/auth_phone_country_provider.dart';
-import 'package:vihi/features/auth/presentation/screens/language_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/otp_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/phone_screen.dart';
 import 'package:vihi/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:vihi/features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
+import 'package:vihi/shared/widgets/vihi/vihi_pill_button.dart';
 import 'package:vihi/shared/widgets/vihi_phone_field.dart';
 
 class _StaticLocaleNotifier extends LocaleNotifier {
@@ -256,18 +256,18 @@ void main() {
       );
       await tester.pump();
 
-      final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+      final continueButton = find.widgetWithText(VihiPillButton, 'Continue');
       expect(find.text('Enter 10 digits'), findsNothing);
-      expect(tester.widget<ElevatedButton>(continueButton).onPressed, isNull);
+      expect(tester.widget<VihiPillButton>(continueButton).onPressed, isNull);
 
       await tester.enterText(find.byType(TextFormField).first, '123456');
       await tester.pump();
-      expect(tester.widget<ElevatedButton>(continueButton).onPressed, isNull);
+      expect(tester.widget<VihiPillButton>(continueButton).onPressed, isNull);
 
       await tester.enterText(find.byType(TextFormField).first, '9876543210');
       await tester.pump();
       expect(
-        tester.widget<ElevatedButton>(continueButton).onPressed,
+        tester.widget<VihiPillButton>(continueButton).onPressed,
         isNotNull,
       );
     },
@@ -299,9 +299,9 @@ void main() {
     );
     expect(hintService.requestCount, 1);
     expect(phoneField.controller?.text, '9876543210');
-    final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+    final continueButton = find.widgetWithText(VihiPillButton, 'Continue');
     expect(continueButton, findsOneWidget);
-    expect(tester.widget<ElevatedButton>(continueButton).onPressed, isNotNull);
+    expect(tester.widget<VihiPillButton>(continueButton).onPressed, isNotNull);
   });
 
   testWidgets('PhoneScreen keeps manual entry after cancelled phone hint', (
@@ -407,7 +407,7 @@ void main() {
     expect(phoneAuthNotifier.sendOtpCalls, 0);
   });
 
-  testWidgets('PhoneScreen hides the illustration when the keyboard opens', (
+  testWidgets('PhoneScreen collapses the hero when the keyboard opens', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 568);
@@ -427,26 +427,29 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    final continueButton = find.widgetWithText(ElevatedButton, 'Continue');
+    final continueButton = find.widgetWithText(VihiPillButton, 'Continue');
     expect(continueButton, findsOneWidget);
-    expect(find.text('Sign with Google'), findsNothing);
 
-    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
-    await tester.pump();
-
-    final phoneIllustration = find.byWidgetPredicate(
+    final heroImage = find.byWidgetPredicate(
       (widget) =>
           widget is Image &&
           widget.image is AssetImage &&
           (widget.image as AssetImage).assetName ==
-              'assets/images/auth/phone_login_female_mascot.png',
+              'assets/images/opening/wall_04.webp',
     );
+    // Hero is visible before the keyboard opens...
+    expect(heroImage, findsOneWidget);
 
-    expect(phoneIllustration, findsNothing);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.pump();
+
+    // ...and collapses (hidden) once the keyboard is up so the form has room.
+    expect(heroImage, findsNothing);
+    expect(continueButton, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Language and OTP screens stay responsive on compact screens', (
+  testWidgets('Phone and OTP screens stay responsive on compact screens', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 568);
@@ -456,7 +459,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
-    await tester.pumpWidget(_buildHarness(const LanguageScreen()));
+    await tester.pumpWidget(_buildHarness(const PhoneScreen()));
     await tester.pump();
     expect(tester.takeException(), isNull);
 
@@ -530,12 +533,13 @@ void main() {
       await tester.pump();
 
       // Birthday must be picked via the modal before Continue is enabled.
+      await tester.ensureVisible(find.text('Select Date'));
       await tester.tap(find.text('Select Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Done'));
+      await tester.tap(find.widgetWithText(VihiPillButton, 'Done'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
+      await tester.tap(find.widgetWithText(VihiPillButton, 'Continue'));
       await tester.pumpAndSettle();
 
       expect(onboardingNotifier.submitCalls, 1);

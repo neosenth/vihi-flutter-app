@@ -142,6 +142,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     bool audioSpeechPresent = false,
     bool audioIsMixedLanguage = false,
     List<String>? audioLocaleAlternatives,
+    String? linkedPackageId,
   }) async {
     state = state.copyWith(
       isUploading: true,
@@ -186,6 +187,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         audioSpeechPresent: audioSpeechPresent,
         audioIsMixedLanguage: audioIsMixedLanguage,
         audioLocaleAlternatives: audioLocaleAlternatives,
+        linkedPackageId: linkedPackageId,
       );
     } catch (e) {
       state = state.copyWith(
@@ -223,6 +225,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     bool audioSpeechPresent = false,
     bool audioIsMixedLanguage = false,
     List<String>? audioLocaleAlternatives,
+    String? linkedPackageId,
   }) async {
     final normalizedAiAnalysisJobId = (aiAnalysisJobId ?? '').trim();
 
@@ -266,6 +269,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       contentType: contentv1.ContentType.CONTENT_TYPE_VIDEO_POST,
       caption: contentCaption,
       clientRequestId: clientRequestId,
+      linkedPackageId: linkedPackageId,
       hashtags: hashtags,
       mentions: mentions,
       locationName: locationName,

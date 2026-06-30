@@ -4,6 +4,7 @@ import '../../../core/constants/app_animations.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Shared confirm/cancel alert with consistent styling and optional fade/scale animation.
 /// Use [AppAlert.show] for destructive actions (e.g. block, delete) with [isDestructive] true.
@@ -89,6 +90,7 @@ class AppAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final typography = context.appTypography;
+    final colors = context.colors;
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(
@@ -99,7 +101,7 @@ class AppAlertDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       ),
       elevation: 0,
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.bg,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _maxWidth),
         child: Padding(
@@ -116,7 +118,7 @@ class AppAlertDialog extends StatelessWidget {
               Text(
                 title,
                 style: typography.h5.copyWith(
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   height: 1.25,
@@ -126,7 +128,7 @@ class AppAlertDialog extends StatelessWidget {
               Text(
                 message,
                 style: typography.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   height: 1.45,
@@ -177,12 +179,13 @@ class AppAlertDialog extends StatelessWidget {
   }
 
   Widget _buildCancelButton(BuildContext context) {
+    final colors = context.colors;
     return TextButton(
       onPressed: onCancel,
       style: TextButton.styleFrom(
         minimumSize: const Size(0, AppSpacing.buttonHeight),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: AppColors.textSecondary,
+        foregroundColor: colors.textSecondary,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
@@ -191,7 +194,7 @@ class AppAlertDialog extends StatelessWidget {
       child: Text(
         cancelLabel!,
         style: context.appTypography.buttonMedium.copyWith(
-          color: AppColors.textSecondary,
+          color: colors.textSecondary,
           fontSize: 15,
           fontWeight: FontWeight.w700,
         ),
@@ -200,13 +203,14 @@ class AppAlertDialog extends StatelessWidget {
   }
 
   Widget _buildConfirmButton(BuildContext context) {
+    final colors = context.colors;
     return FilledButton(
       onPressed: onConfirm,
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, AppSpacing.buttonHeight),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: isDestructive ? AppColors.error : AppColors.primary,
-        foregroundColor: AppColors.textOnPrimary,
+        backgroundColor: isDestructive ? colors.error : colors.primary,
+        foregroundColor: colors.textOnPrimary,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),

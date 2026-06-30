@@ -9,10 +9,96 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
+  String get edit => 'संपादित करा';
+
+  @override
+  String get clear => 'साफ करा';
+
+  @override
+  String get backToHome => 'होमवर परत जा';
+
+  @override
+  String get addNewAddress => 'नवीन पत्ता जोडा';
+
+  @override
+  String get addAnotherAddress => 'आणखी एक पत्ता जोडा';
+
+  @override
+  String get addressDeleteTitle => 'पत्ता हटवायचा?';
+
+  @override
+  String get addressDeleteError => 'पत्ता हटवता आला नाही.';
+
+  @override
+  String get addressesLoadError => 'पत्ते लोड होऊ शकले नाहीत.';
+
+  @override
+  String get addressesEmpty => 'अजून कोणतेही जतन केलेले पत्ते नाहीत.';
+
+  @override
+  String get appearance => 'स्वरूप';
+
+  @override
+  String get appearanceSubtitle => 'तुमची आवडती थीम निवडा';
+
+  @override
+  String get themeSystemDefault => 'सिस्टम डीफॉल्ट';
+
+  @override
+  String get themeLight => 'लाइट';
+
+  @override
+  String get themeDark => 'डार्क';
+
+  @override
   String get appName => 'ViHi';
 
   @override
   String get continueButton => 'पुढे जा';
+
+  @override
+  String get browseWithoutLogin => 'Browse without logging in';
+
+  @override
+  String get logInOrSignUp => 'Log in or sign up';
+
+  @override
+  String get guestBookingsTitle => 'Sign in to see your bookings';
+
+  @override
+  String get guestBookingsMessage =>
+      'Your booked services and their status appear here once you\'re signed in.';
+
+  @override
+  String get guestAccountTitle => 'Sign in to ViHi';
+
+  @override
+  String get guestAccountMessage =>
+      'Log in to manage your profile, addresses, and bookings.';
+
+  @override
+  String get guestTakesTitle => 'Sign in to watch Takes';
+
+  @override
+  String get guestTakesMessage =>
+      'Log in to watch pros at work and shop their featured services.';
+
+  @override
+  String get guestTakesPreviewHeader => 'Watch pros at work';
+
+  @override
+  String get guestTakesPreviewSubhead =>
+      'A peek at top pros. Sign in to watch and book.';
+
+  @override
+  String get guestTakesWatchCta => 'Sign in to watch & book';
+
+  @override
+  String get guestVideoLimitTitle => 'Log in to keep watching';
+
+  @override
+  String get guestVideoLimitMessage =>
+      'Sign up or log in to like, comment, and watch more pros at work.';
 
   @override
   String get cancel => 'रद्द करा';
@@ -65,6 +151,26 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get otpSubtitle => 'तुम्हाला तुमच्या फोनवर 6 अंकी code मिळाला असेल';
+
+  @override
+  String otpSentTo(String number) {
+    return 'Sent to $number';
+  }
+
+  @override
+  String get otpChangeNumber => 'Change number';
+
+  @override
+  String get selectCountryCode => 'Select country code';
+
+  @override
+  String get authEyebrowSecureSignIn => 'Secure sign-in';
+
+  @override
+  String get authEyebrowAlmostThere => 'Almost there';
+
+  @override
+  String get authWordmarkTagline => 'Book beauty, anywhere';
 
   @override
   String get resendCode => 'Code पुन्हा पाठवा';
@@ -3590,9 +3696,6 @@ class AppLocalizationsMr extends AppLocalizations {
   String get filterPresetCool => 'कूल';
 
   @override
-  String get splashHeroTitle => 'एखादे कार्य मिळाले?\nव्हिडिओ शूट करा';
-
-  @override
   String get splashStartupSlowTitle => 'ViHi सुरू होण्यासाठी खूप वेळ घेत आहे';
 
   @override
@@ -4758,7 +4861,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get providerStatusOnboarding => 'सेट करत आहे';
 
   @override
-  String get providerStatusPendingReview => 'Under review';
+  String get providerStatusPendingReview => 'पुनरावलोकनाधीन';
 
   @override
   String get providerDashboardTitle => 'डॅशबोर्ड';
@@ -4843,6 +4946,9 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get clientAccountSubtitle =>
       'तुमच्या बुकिंग आणि जतन केलेले प्रोव्हायडर';
+
+  @override
+  String get clientAccountMyCart => 'माझी कार्ट';
 
   @override
   String get clientAccountBookings => 'माझ्या बुकिंग';
@@ -5135,19 +5241,19 @@ class AppLocalizationsMr extends AppLocalizations {
       'रद्दीकरण धोरणानुसार तुमचे एस्क्रो पेमेंट परत केले जाईल.';
 
   @override
-  String get catalogMenuHeading => 'Choose a package';
+  String get catalogMenuHeading => 'एक पॅकेज निवडा';
 
   @override
-  String get catalogBrowseProviders => 'Browse all providers';
+  String get catalogBrowseProviders => 'सर्व प्रदाते पाहा';
 
   @override
-  String get catalogComboBadge => 'Combo';
+  String get catalogComboBadge => 'कॉम्बो';
 
   @override
   String get catalogNoItems =>
-      'No standard packages here yet — browse providers directly.';
+      'इथे अजून कोणतीही मानक पॅकेजेस नाहीत — थेट प्रदाते पाहा.';
 
   @override
   String get catalogItemsError =>
-      'Couldn\'t load packages. Browse providers directly.';
+      'पॅकेजेस लोड होऊ शकली नाहीत. थेट प्रदाते पाहा.';
 }

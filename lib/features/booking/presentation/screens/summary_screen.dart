@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../../domain/booking_draft.dart';
@@ -83,6 +83,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final d = widget.draft;
     return Scaffold(
       body: Stack(
@@ -97,17 +98,17 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                   child: Row(
                     children: [
                       Material(
-                        color: AppColors.surface2,
+                        color: colors.surface2,
                         shape: const CircleBorder(),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () => context.pop(),
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 42,
                             height: 42,
                             child: Center(
                               child: Icon(Icons.arrow_back_rounded,
-                                  size: 20, color: AppColors.text),
+                                  size: 20, color: colors.text),
                             ),
                           ),
                         ),
@@ -120,7 +121,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontWeight: FontWeight.w600,
                           fontSize: 26,
-                          color: AppColors.text,
+                          color: colors.text,
                         ),
                       ),
                     ],
@@ -151,7 +152,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                                   fontFamilyFallback: scheme.fontFamilyFallback,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 15,
-                                  color: AppColors.text,
+                                  color: colors.text,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -161,7 +162,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                                   fontFamily: scheme.bodyFontFamily,
                                   fontFamilyFallback: scheme.fontFamilyFallback,
                                   fontSize: 12.5,
-                                  color: AppColors.muted,
+                                  color: colors.muted,
                                 ),
                               ),
                             ],
@@ -212,7 +213,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                 child: Row(
                   children: [
-                    const Icon(Icons.shield_outlined, size: 16, color: AppColors.gold),
+                    Icon(Icons.shield_outlined, size: 16, color: colors.gold),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -222,7 +223,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontSize: 12.5,
                           height: 1.4,
-                          color: AppColors.muted,
+                          color: colors.muted,
                         ),
                       ),
                     ),
@@ -241,7 +242,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+                  colors: [colors.bg, colors.bg.withValues(alpha: 0)],
                   stops: const [0.65, 1.0],
                 ),
               ),
@@ -267,13 +268,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       margin: margin,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: child,
     );
@@ -283,9 +285,9 @@ class _Card extends StatelessWidget {
 class _Divider extends StatelessWidget {
   const _Divider();
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: 12),
-    child: Divider(height: 1, color: AppColors.line),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Divider(height: 1, color: context.colors.line),
   );
 }
 
@@ -297,11 +299,12 @@ class _IconLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.gold),
+          Icon(icon, size: 18, color: colors.gold),
           const SizedBox(width: 11),
           Expanded(
             child: Text(
@@ -310,7 +313,7 @@ class _IconLine extends StatelessWidget {
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontSize: 13.5,
-                color: AppColors.text.withValues(alpha: 0.9),
+                color: colors.text.withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -335,22 +338,23 @@ class _PayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final s = _spec;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
-            color: selected ? AppColors.gold : AppColors.line,
+            color: selected ? colors.gold : colors.line,
             width: selected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(s.icon, size: 20, color: selected ? AppColors.gold : AppColors.muted),
+            Icon(s.icon, size: 20, color: selected ? colors.gold : colors.muted),
             const SizedBox(width: 13),
             Expanded(
               child: Column(
@@ -363,7 +367,7 @@ class _PayRow extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                   Text(
@@ -372,7 +376,7 @@ class _PayRow extends StatelessWidget {
                       fontFamily: scheme.bodyFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontSize: 12,
-                      color: AppColors.muted,
+                      color: colors.muted,
                     ),
                   ),
                 ],
@@ -383,11 +387,11 @@ class _PayRow extends StatelessWidget {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? AppColors.gold : Colors.transparent,
-                border: selected ? null : Border.all(color: AppColors.lineStrong, width: 2),
+                color: selected ? colors.gold : Colors.transparent,
+                border: selected ? null : Border.all(color: colors.lineStrong, width: 2),
               ),
               child: selected
-                  ? const Icon(Icons.check_rounded, size: 13, color: AppColors.onGold)
+                  ? Icon(Icons.check_rounded, size: 13, color: colors.onGold)
                   : null,
             ),
           ],
@@ -410,6 +414,7 @@ class _BillRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -422,7 +427,7 @@ class _BillRow extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
               fontSize: strong ? 16 : 13.5,
-              color: strong ? AppColors.text : AppColors.muted,
+              color: strong ? colors.text : colors.muted,
             ),
           ),
           Text(
@@ -432,7 +437,7 @@ class _BillRow extends StatelessWidget {
               fontFamilyFallback: scheme.fontFamilyFallback,
               fontWeight: FontWeight.w600,
               fontSize: strong ? 22 : 13.5,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
         ],

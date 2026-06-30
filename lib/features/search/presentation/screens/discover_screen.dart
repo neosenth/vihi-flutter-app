@@ -8,11 +8,11 @@ import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/util/user_display_name.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/services/viewer_location_coordinator.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -41,6 +41,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     // When the backend asks for a better location (coarse/missing notice) and
     // the OS permission is ALREADY granted, silently resolve+sync precise
     // location once and refresh — so the banner self-heals instead of nagging a
@@ -52,29 +53,33 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     );
 
     final homeAsync = ref.watch(discoverHomeProvider);
+    // Defensive: GoRouter.of (used by context.canPop) throws when no router is
+    // in the tree (e.g. widget tests that host this screen directly). In the
+    // real app a router is always present, so this is behaviour-identical.
+    final canPop = GoRouter.maybeOf(context)?.canPop() ?? false;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shadowColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        leading: context.canPop()
+        leading: canPop
             ? Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: IconButton(
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: const Icon(
+                  icon: Icon(
                     Iconsax.arrow_left_2_copy,
-                    color: AppColors.iconPrimary,
+                    color: colors.iconPrimary,
                   ),
                   onPressed: () => context.pop(),
                 ),
               )
             : null,
-        titleSpacing: context.canPop() ? 0 : AppSpacing.pagePaddingHorizontal,
+        titleSpacing: canPop ? 0 : AppSpacing.pagePaddingHorizontal,
         toolbarHeight: 76,
         title: Padding(
           padding: const EdgeInsets.only(top: 14, bottom: 2),
@@ -88,9 +93,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             padding: const EdgeInsets.only(top: 12, right: 4),
             child: IconButton(
               tooltip: context.l10n.categoryBrowseTitle,
-              icon: const Icon(
+              icon: Icon(
                 Iconsax.category_copy,
-                color: AppColors.iconPrimary,
+                color: colors.iconPrimary,
               ),
               onPressed: () => context.push(AppRoutes.categoryBrowse),
             ),
@@ -109,13 +114,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   Widget _buildLoadedBody(DiscoverHomeData home) {
+    final colors = context.colors;
     final notice = _effectiveNotice(home);
     final recommendedSection = home.sectionFor(
       feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_RECOMMENDED,
     );
 
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: colors.primary,
       onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -160,7 +166,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               minExtent: 52,
               maxExtent: 52,
               child: Container(
-                color: AppColors.background,
+                color: colors.background,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
                 child: _DiscoverTabs(
                   activeTab: _activeTab,
@@ -556,6 +562,7 @@ class _RailSeeMoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return SizedBox(
       width: width,
       height: height,
@@ -564,9 +571,9 @@ class _RailSeeMoreCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.backgroundSecondary,
+            color: colors.backgroundSecondary,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.8)),
+            border: Border.all(color: colors.border.withValues(alpha: 0.8)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -574,22 +581,22 @@ class _RailSeeMoreCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
+                decoration: BoxDecoration(
+                  color: colors.background,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.arrow_right_3_copy,
-                  color: AppColors.primary,
+                  color: colors.primary,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 context.l10n.seeAllLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ],
@@ -608,6 +615,7 @@ class _DiscoverSearchTrigger extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
@@ -615,24 +623,24 @@ class _DiscoverSearchTrigger extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F9FA),
+          color: colors.surface2,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+          border: Border.all(color: colors.line),
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 hintText,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: colors.textSecondary,
                   fontSize: 15,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Iconsax.search_normal_copy,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ],
         ),
@@ -690,6 +698,7 @@ class _DiscoverTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -702,7 +711,7 @@ class _DiscoverTabButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                color: isSelected ? colors.primary : colors.textSecondary,
               ),
             ),
           ),
@@ -712,7 +721,7 @@ class _DiscoverTabButton extends StatelessWidget {
             height: 2.5,
             width: isSelected ? 44 : 0,
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: colors.primary,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -746,13 +755,14 @@ class _DiscoverTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
     // Always fill the declared extent so the painted height matches
     // layoutExtent — a shorter child (e.g. the skeleton tabs) would otherwise
     // produce paintExtent < layoutExtent and trip a SliverGeometry assertion.
+    final colors = context.colors;
     return SizedBox(
       height: maxExtent,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: colors.background,
           border: Border(
-            bottom: BorderSide(color: AppColors.border.withValues(alpha: 0.8)),
+            bottom: BorderSide(color: colors.border.withValues(alpha: 0.8)),
           ),
         ),
         child: child,
@@ -777,10 +787,10 @@ class _InlineSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w700,
-        color: AppColors.textSecondary,
+        color: context.colors.textSecondary,
       ),
     );
   }
@@ -856,7 +866,7 @@ class _DiscoverHomeSkeleton extends StatelessWidget {
               minExtent: 52,
               maxExtent: 52,
               child: Container(
-                color: AppColors.background,
+                color: context.colors.background,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
                 child: const _DiscoverTabsSkeleton(),
               ),
@@ -940,9 +950,9 @@ class _DiscoverErrorState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),

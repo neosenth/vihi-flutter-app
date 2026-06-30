@@ -3,7 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../app.dart';
-import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/theme/vihi_colors.dart';
 
 class ScheduleDialog extends StatefulWidget {
   final Function(DateTime date, TimeOfDay time) onScheduleSet;
@@ -20,9 +20,10 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -33,27 +34,27 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
               children: [
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(
+                  child: Icon(
                     Iconsax.close_circle_copy,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
               ],
             ),
             Text(
               context.l10n.selectDateTime,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               context.l10n.scheduleDialogSubtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: colors.textSecondary,
                 fontSize: 14,
               ),
             ),
@@ -77,14 +78,14 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.primary),
+                  border: Border.all(color: colors.primary),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.calendar_1_copy,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                     const SizedBox(width: 12),
                     Column(
@@ -92,16 +93,16 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                       children: [
                         Text(
                           context.l10n.date,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: colors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
                         Text(
                           DateFormat('MMMM d, y').format(selectedDate),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ],
@@ -128,14 +129,14 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: colors.border),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Iconsax.clock_copy,
-                      color: AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                     const SizedBox(width: 12),
                     Column(
@@ -143,16 +144,16 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                       children: [
                         Text(
                           context.l10n.time,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: colors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
                         Text(
                           selectedTime.format(context),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ],
@@ -170,8 +171,8 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.textOnPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),

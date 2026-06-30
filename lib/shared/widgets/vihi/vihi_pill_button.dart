@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 enum VihiPillButtonVariant { primary, dark, outline, ghost }
 
@@ -25,6 +25,7 @@ class VihiPillButton extends StatefulWidget {
     this.full = false,
     this.icon,
     this.enabled,
+    this.loading = false,
   });
 
   final String label;
@@ -36,6 +37,10 @@ class VihiPillButton extends StatefulWidget {
 
   /// When null, the button is enabled iff [onPressed] is non-null.
   final bool? enabled;
+
+  /// When true, the label is replaced by a spinner and taps are ignored
+  /// (the fill stays at full opacity so it reads as "working", not disabled).
+  final bool loading;
 
   @override
   State<VihiPillButton> createState() => _VihiPillButtonState();
@@ -65,7 +70,9 @@ class _VihiPillButtonState extends State<VihiPillButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
-    final enabled = (widget.enabled ?? true) && widget.onPressed != null;
+    final colors = context.colors;
+    final isEnabled = (widget.enabled ?? true) && widget.onPressed != null;
+    final tappable = isEnabled && !widget.loading;
 
     final Color bg;
     final Color fg;
@@ -73,26 +80,26 @@ class _VihiPillButtonState extends State<VihiPillButton> {
     List<BoxShadow>? shadow;
     switch (widget.variant) {
       case VihiPillButtonVariant.primary:
-        bg = AppColors.gold;
-        fg = AppColors.onGold;
-        shadow = const [
+        bg = colors.gold;
+        fg = colors.onGold;
+        shadow = [
           BoxShadow(
-            color: AppColors.goldGlow,
+            color: colors.goldGlow,
             blurRadius: 24,
-            offset: Offset(0, 8),
+            offset: const Offset(0, 8),
             spreadRadius: -8,
           ),
         ];
       case VihiPillButtonVariant.dark:
-        bg = AppColors.text;
-        fg = AppColors.bg;
+        bg = colors.text;
+        fg = colors.bg;
       case VihiPillButtonVariant.outline:
         bg = Colors.transparent;
-        fg = AppColors.text;
-        border = Border.all(color: AppColors.lineStrong, width: 1.5);
+        fg = colors.text;
+        border = Border.all(color: colors.lineStrong, width: 1.5);
       case VihiPillButtonVariant.ghost:
-        bg = AppColors.surface2;
-        fg = AppColors.text;
+        bg = colors.surface2;
+        fg = colors.text;
     }
 
     final content = Row(
@@ -122,20 +129,31 @@ class _VihiPillButtonState extends State<VihiPillButton> {
       ],
     );
 
+    final Widget body = widget.loading
+        ? SizedBox(
+            height: _fontSize + 3,
+            width: _fontSize + 3,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              valueColor: AlwaysStoppedAnimation<Color>(fg),
+            ),
+          )
+        : content;
+
     return Semantics(
       button: true,
-      enabled: enabled,
+      enabled: tappable,
       label: widget.label,
       child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
-        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
-        onTap: enabled ? widget.onPressed : null,
+        onTapDown: tappable ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: tappable ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: tappable ? () => setState(() => _pressed = false) : null,
+        onTap: tappable ? widget.onPressed : null,
         child: AnimatedScale(
           scale: _pressed ? 0.97 : 1.0,
           duration: const Duration(milliseconds: 120),
           child: Opacity(
-            opacity: enabled ? 1 : 0.4,
+            opacity: isEnabled ? 1 : 0.4,
             child: Container(
               height: _height,
               width: widget.full ? double.infinity : null,
@@ -145,9 +163,9 @@ class _VihiPillButtonState extends State<VihiPillButton> {
                 color: bg,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                 border: border,
-                boxShadow: enabled ? shadow : null,
+                boxShadow: isEnabled ? shadow : null,
               ),
-              child: content,
+              child: body,
             ),
           ),
         ),

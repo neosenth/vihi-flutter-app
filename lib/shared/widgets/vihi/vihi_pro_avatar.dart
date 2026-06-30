@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 import '../vihi_image.dart';
 
 /// Circular pro/user avatar with an initials fallback, an optional gold ring
@@ -44,6 +44,7 @@ class VihiProAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
 
     Widget avatar = Container(
       width: size,
@@ -52,7 +53,7 @@ class VihiProAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: gradient,
-        color: gradient == null ? AppColors.surface2 : null,
+        color: gradient == null ? colors.surface2 : null,
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -86,8 +87,8 @@ class VihiProAvatar extends StatelessWidget {
       avatar = Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.bg,
-          border: Border.all(color: AppColors.gold, width: 1.5),
+          color: colors.bg,
+          border: Border.all(color: colors.gold, width: 1.5),
         ),
         padding: const EdgeInsets.all(2),
         child: avatar,
@@ -105,12 +106,12 @@ class VihiProAvatar extends StatelessWidget {
           right: -1,
           bottom: -1,
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.bg,
+              color: colors.bg,
             ),
             padding: const EdgeInsets.all(1),
-            child: Icon(Icons.verified_rounded, color: AppColors.gold, size: badge),
+            child: Icon(Icons.verified_rounded, color: colors.gold, size: badge),
           ),
         ),
       ],

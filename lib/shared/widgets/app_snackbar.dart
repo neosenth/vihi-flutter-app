@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/vihi_colors.dart';
 
 /// Shared snackbar helper with consistent style and optional action.
 class AppSnackbar {
@@ -18,17 +18,18 @@ class AppSnackbar {
     VoidCallback? onAction,
     Duration duration = _defaultDuration,
   }) {
+    final colors = context.colors;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
           style: TextStyle(
             fontFamily: context.appFontScheme.bodyFontFamily,
-            color: AppColors.textOnPrimary,
+            color: colors.textOnPrimary,
             fontSize: 14,
           ),
         ),
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: colors.textPrimary,
         duration: duration,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -37,7 +38,7 @@ class AppSnackbar {
         action: actionLabel != null && onAction != null
             ? SnackBarAction(
                 label: actionLabel,
-                textColor: AppColors.primaryLight,
+                textColor: colors.primaryLight,
                 onPressed: onAction,
               )
             : null,

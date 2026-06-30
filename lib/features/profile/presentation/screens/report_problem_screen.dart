@@ -5,30 +5,17 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/device/app_device_metadata.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
-
-/// Design colors for Report Problem screen
-class _ReportProblemColors {
-  static const Color sectionLabel = Color(0xFF6F7680);
-  static const Color border = Color(0xFFADB5BD);
-  static const Color borderMuted = Color(0xFFE9ECEF);
-  static const Color placeholder = Color(0xFF6C757D);
-  static const Color supportingText = Color(0xFF494D4F);
-  static const Color uploadCardBg = Color(0xFFFFFFFF);
-  static const Color uploadIconBg = Color(0xFFFFE7DB);
-  static const Color accent = Color(0xFFF16D34);
-  static const Color error = Color(0xFFD64545);
-}
 
 class ReportProblemScreen extends ConsumerStatefulWidget {
   const ReportProblemScreen({super.key});
@@ -180,15 +167,15 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
   @override
   Widget build(BuildContext context) {
     final hasAttachments = _attachments.isNotEmpty;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Color(0xFF494D4F)),
+          icon: Icon(Iconsax.arrow_left_2_copy, color: colors.iconPrimary),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -201,7 +188,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
         title: Text(
           context.l10n.reportProblem,
           style: context.appTypography.topBarTitle.copyWith(
-            color: const Color(0xFF494D4F),
+            color: colors.text,
           ),
         ),
       ),
@@ -223,7 +210,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     child: Text(
                       context.l10n.reportProblemIssueTitleLabel,
                       style: TextStyle(
-                        color: Color(0xFF212529),
+                        color: colors.text,
                         fontFamily: Theme.of(
                           context,
                         ).textTheme.bodyMedium?.fontFamily,
@@ -244,7 +231,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   Text(
                     context.l10n.reportProblemDescriptionLabel,
                     style: TextStyle(
-                      color: _ReportProblemColors.sectionLabel,
+                      color: colors.muted,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       height: 1.5,
@@ -256,7 +243,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   Text(
                     context.l10n.reportProblemUploadProofLabel,
                     style: TextStyle(
-                      color: _ReportProblemColors.sectionLabel,
+                      color: colors.muted,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       height: 1.5,
@@ -265,7 +252,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   const SizedBox(height: 20),
                   VihiPressable(
                     decoration: BoxDecoration(
-                      color: _ReportProblemColors.uploadCardBg,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     borderRadius: BorderRadius.circular(20),
@@ -281,12 +268,12 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                            color: _ReportProblemColors.uploadIconBg,
+                            color: colors.goldTint,
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Iconsax.add_copy,
-                            color: _ReportProblemColors.accent,
+                            color: colors.gold,
                             size: 28,
                           ),
                         ),
@@ -296,7 +283,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                               ? context.l10n.reportProblemUploadMoreButtonTitle
                               : context.l10n.reportProblemUploadButtonTitle,
                           style: TextStyle(
-                            color: Colors.black,
+                            color: colors.text,
                             fontSize: 18,
                             height: 1.5,
                           ),
@@ -306,7 +293,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         Text(
                           context.l10n.reportProblemUploadButtonSubtitle,
                           style: TextStyle(
-                            color: _ReportProblemColors.sectionLabel,
+                            color: colors.muted,
                             fontSize: 14,
                             height: 1.5,
                           ),
@@ -320,7 +307,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                               _maxAttachments,
                             ),
                             style: TextStyle(
-                              color: _ReportProblemColors.accent,
+                              color: colors.gold,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -355,7 +342,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         child: Text(
                           _errorMessage!,
                           style: TextStyle(
-                            color: _ReportProblemColors.error,
+                            color: colors.error,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -369,23 +356,23 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     child: ElevatedButton(
                       onPressed: _submitting ? null : _submit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _ReportProblemColors.accent,
-                        disabledBackgroundColor: _ReportProblemColors.accent
+                        backgroundColor: colors.gold,
+                        disabledBackgroundColor: colors.gold
                             .withValues(alpha: 0.55),
-                        foregroundColor: Colors.white,
+                        foregroundColor: colors.onGold,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(100),
                         ),
                       ),
                       child: _submitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
+                                  colors.onGold,
                                 ),
                               ),
                             )
@@ -415,17 +402,18 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
     required bool enabled,
     required int maxLines,
   }) {
+    final colors = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: errorText == null
-                  ? _ReportProblemColors.borderMuted
-                  : _ReportProblemColors.error,
+                  ? colors.line
+                  : colors.error,
               width: 1,
             ),
           ),
@@ -443,7 +431,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: TextStyle(
-                color: Color(0xFF6C757D),
+                color: colors.muted,
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 16,
                 height: 1.5,
@@ -455,7 +443,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
               contentPadding: EdgeInsets.zero,
             ),
             style: TextStyle(
-              color: Color(0xFF212529),
+              color: colors.text,
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 16,
               height: 1.5,
@@ -468,7 +456,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             child: Text(
               errorText,
               style: TextStyle(
-                color: _ReportProblemColors.error,
+                color: colors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -479,17 +467,18 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
   }
 
   Widget _buildDescriptionCard(BuildContext context) {
+    final colors = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: _descriptionError == null
-                  ? _ReportProblemColors.border
-                  : _ReportProblemColors.error,
+                  ? colors.lineStrong
+                  : colors.error,
               width: 1,
             ),
           ),
@@ -513,7 +502,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   decoration: InputDecoration(
                     hintText: context.l10n.reportProblemDescriptionHint,
                     hintStyle: TextStyle(
-                      color: _ReportProblemColors.placeholder,
+                      color: colors.muted,
                       fontSize: 16,
                       height: 1.5,
                     ),
@@ -526,7 +515,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     contentPadding: EdgeInsets.zero,
                   ),
                   style: TextStyle(
-                    color: Colors.black,
+                    color: colors.text,
                     fontSize: 16,
                     height: 1.5,
                   ),
@@ -537,7 +526,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                 child: Text(
                   context.l10n.reportProblemSupportingText,
                   style: TextStyle(
-                    color: _ReportProblemColors.supportingText,
+                    color: colors.muted,
                     fontSize: 12,
                     height: 1.33,
                     letterSpacing: 0.4,
@@ -553,7 +542,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             child: Text(
               _descriptionError!,
               style: TextStyle(
-                color: _ReportProblemColors.error,
+                color: colors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -566,14 +555,15 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
   Widget _buildAttachmentTile(XFile file) {
     final isVideo = _isVideoFile(file);
     final fileName = file.path.split('/').last;
+    final colors = context.colors;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _ReportProblemColors.borderMuted),
+          border: Border.all(color: colors.line),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
@@ -582,12 +572,12 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: _ReportProblemColors.uploadIconBg,
+                color: colors.goldTint,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 isVideo ? Iconsax.video_copy : Iconsax.gallery_copy,
-                color: _ReportProblemColors.accent,
+                color: colors.gold,
                 size: 20,
               ),
             ),
@@ -601,7 +591,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Color(0xFF212529),
+                      color: colors.text,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -612,7 +602,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         ? context.l10n.reportProblemVideoAttachment
                         : context.l10n.reportProblemImageAttachment,
                     style: TextStyle(
-                      color: _ReportProblemColors.sectionLabel,
+                      color: colors.muted,
                       fontSize: 12,
                     ),
                   ),
@@ -622,7 +612,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             IconButton(
               onPressed: _submitting ? null : () => _removeAttachment(file),
               icon: const Icon(Iconsax.trash_copy, size: 18),
-              color: _ReportProblemColors.sectionLabel,
+              color: colors.muted,
               tooltip: context.l10n.removeAttachmentTooltip,
             ),
           ],

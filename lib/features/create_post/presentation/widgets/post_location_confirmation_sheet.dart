@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 
 enum PostLocationConfirmationDecision { useDetectedArea, adjustOnMap }
@@ -47,6 +47,7 @@ class PostLocationConfirmationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final accuracyText = accuracyMeters != null && accuracyMeters!.isFinite
         ? context.l10n.approximateRadius(_formatAccuracy(accuracyMeters!))
         : null;
@@ -58,19 +59,19 @@ class PostLocationConfirmationSheet extends StatelessWidget {
         children: [
           Text(
             title ?? context.l10n.locationMayBeBroadTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             message ?? context.l10n.locationMayBeBroadMessage(locationLabel),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.45,
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: 16),
@@ -78,28 +79,28 @@ class PostLocationConfirmationSheet extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.backgroundSecondary,
+              color: colors.backgroundSecondary,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: colors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   locationLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 if (accuracyText != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     accuracyText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -107,9 +108,9 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     context.l10n.approximateLocationWarning,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -126,8 +127,8 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                 ).pop(PostLocationConfirmationDecision.useDetectedArea);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.textOnPrimary,
                 minimumSize: const Size(64, 50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -146,9 +147,9 @@ class PostLocationConfirmationSheet extends StatelessWidget {
                 ).pop(PostLocationConfirmationDecision.adjustOnMap);
               },
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
+                foregroundColor: colors.textPrimary,
                 minimumSize: const Size(64, 50),
-                side: const BorderSide(color: AppColors.border),
+                side: BorderSide(color: colors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

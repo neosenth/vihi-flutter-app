@@ -14,8 +14,8 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/user_display_name.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -28,8 +28,6 @@ import '../../domain/entities/viewer_profile_data.dart';
 import '../../domain/entities/profile_review.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
-import '../../../first_use_assistance/domain/first_use_intent.dart';
-import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../reviews/presentation/widgets/review_rating_stars.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -148,13 +146,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     final viewingUserId = widget.userId;
 
     // Own profile (tab in bottom nav)
     if (viewingUserId == null) {
       final userAsync = ref.watch(currentUserProfileProvider);
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.bg,
         body: SafeArea(
           child: userAsync.when(
             data: (user) {
@@ -163,7 +162,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Text(
                     context.l10n.errorGeneric,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey[600],
+                      color: colors.muted,
                     ),
                   ),
                 );
@@ -178,7 +177,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Text(
                     context.l10n.errorGeneric,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey[600],
+                      color: colors.muted,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -197,7 +196,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Viewing someone else's profile (full-screen, bottom nav hidden)
     final profileAsync = ref.watch(viewerProfileProvider(viewingUserId));
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colors.bg,
       body: SafeArea(
         child: profileAsync.when(
           loading: () => const _ProfileScreenSkeleton(),
@@ -327,6 +326,7 @@ class _OwnProfileContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final reviewSummaryAsync = ref.watch(profileReviewSummaryProvider(user.id));
     final reviewSummary = reviewSummaryAsync.asData?.value;
     final postsCount = ref.watch(
@@ -447,9 +447,7 @@ class _OwnProfileContent extends ConsumerWidget {
                                         onPressed: () =>
                                             context.push(AppRoutes.editProfile),
                                         style: OutlinedButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFE9ECEF,
-                                          ),
+                                          backgroundColor: colors.surface2,
                                           side: BorderSide.none,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -465,17 +463,17 @@ class _OwnProfileContent extends ConsumerWidget {
                                               MainAxisAlignment.center,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Iconsax.edit_copy,
                                               size: 18,
-                                              color: Colors.black,
+                                              color: colors.text,
                                             ),
                                             const SizedBox(width: 6),
                                             Flexible(
                                               child: Text(
                                                 context.l10n.editProfile,
                                                 style: TextStyle(
-                                                  color: Colors.black,
+                                                  color: colors.text,
                                                   fontSize: 14,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
@@ -499,9 +497,7 @@ class _OwnProfileContent extends ConsumerWidget {
                                           );
                                         },
                                         style: OutlinedButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFE9ECEF,
-                                          ),
+                                          backgroundColor: colors.surface2,
                                           side: BorderSide.none,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -517,17 +513,17 @@ class _OwnProfileContent extends ConsumerWidget {
                                               MainAxisAlignment.center,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Iconsax.share_copy,
                                               size: 18,
-                                              color: Colors.black,
+                                              color: colors.text,
                                             ),
                                             const SizedBox(width: 6),
                                             Flexible(
                                               child: Text(
                                                 context.l10n.shareProfile,
                                                 style: TextStyle(
-                                                  color: Colors.black,
+                                                  color: colors.text,
                                                   fontSize: 14,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
@@ -539,21 +535,6 @@ class _OwnProfileContent extends ConsumerWidget {
                                     ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                              FirstUseNudge(
-                                surfaceId: 'profile_pro_trust',
-                                icon: Iconsax.shield_tick_copy,
-                                title:
-                                    context.l10n.firstUseProfileTrustNudgeTitle,
-                                body:
-                                    context.l10n.firstUseProfileTrustNudgeBody,
-                                primaryLabel:
-                                    context.l10n.firstUseProfileTrustNudgeCta,
-                                onlyForIntent: FirstUseIntent.findWork,
-                                showWhenSkipped: false,
-                                onPrimaryPressed: () =>
-                                    context.push(AppRoutes.editProfile),
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               _ProfileReviewsStrip(
@@ -617,6 +598,7 @@ class _ViewerProfileContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     final headerUsername = profile.username.isNotEmpty
         ? profile.username
         : profile.displayName;
@@ -748,9 +730,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                                                 }
                                               },
                                         style: OutlinedButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFE9ECEF,
-                                          ),
+                                          backgroundColor: colors.surface2,
                                           side: BorderSide.none,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -762,13 +742,13 @@ class _ViewerProfileContent extends ConsumerWidget {
                                           ),
                                         ),
                                         child: followLoading
-                                            ? const SizedBox(
+                                            ? SizedBox(
                                                 width: 20,
                                                 height: 20,
                                                 child:
                                                     CircularProgressIndicator(
                                                       strokeWidth: 2,
-                                                      color: Colors.black54,
+                                                      color: colors.muted,
                                                     ),
                                               )
                                             : Row(
@@ -782,7 +762,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                                                               .tick_circle_copy
                                                         : Iconsax.user_add_copy,
                                                     size: 18,
-                                                    color: Colors.black,
+                                                    color: colors.text,
                                                   ),
                                                   const SizedBox(width: 6),
                                                   Flexible(
@@ -793,7 +773,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                                                                 .following
                                                           : context.l10n.follow,
                                                       style: TextStyle(
-                                                        color: Colors.black,
+                                                        color: colors.text,
                                                         fontSize: 14,
                                                       ),
                                                       overflow:
@@ -830,9 +810,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                                           );
                                         },
                                         style: OutlinedButton.styleFrom(
-                                          backgroundColor: const Color(
-                                            0xFFE9ECEF,
-                                          ),
+                                          backgroundColor: colors.surface2,
                                           side: BorderSide.none,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -848,17 +826,17 @@ class _ViewerProfileContent extends ConsumerWidget {
                                               MainAxisAlignment.center,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(
+                                            Icon(
                                               Iconsax.message_copy,
                                               size: 18,
-                                              color: Colors.black,
+                                              color: colors.text,
                                             ),
                                             const SizedBox(width: 6),
                                             Flexible(
                                               child: Text(
                                                 context.l10n.messageAction,
                                                 style: TextStyle(
-                                                  color: Colors.black,
+                                                  color: colors.text,
                                                   fontSize: 14,
                                                 ),
                                                 overflow: TextOverflow.ellipsis,
@@ -909,6 +887,7 @@ class _ViewerProfileContent extends ConsumerWidget {
   }
 
   void _showProfileActionsSheet(BuildContext context) {
+    final colors = context.colors;
     final container = ProviderScope.containerOf(context, listen: false);
     final repo = container.read(profileRepositoryProvider);
 
@@ -919,13 +898,13 @@ class _ViewerProfileContent extends ConsumerWidget {
       builder: (ctx) {
         return Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.only(
+          decoration: BoxDecoration(
+            color: colors.background,
+            borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(AppSpacing.radiusXl),
               topRight: Radius.circular(AppSpacing.radiusXl),
             ),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
                 color: Color.fromRGBO(0, 0, 0, 0.15),
                 offset: Offset(0, -2),
@@ -1000,7 +979,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                     },
                   ),
                   SizedBox(height: AppSpacing.sm),
-                  const Divider(color: Color(0xFFE9ECEF), thickness: 1),
+                  Divider(color: colors.line, thickness: 1),
                   SizedBox(height: AppSpacing.sm),
                   _ProfileActionItem(
                     label: context.l10n.block,
@@ -1033,7 +1012,7 @@ class _ViewerProfileContent extends ConsumerWidget {
                     },
                   ),
                   SizedBox(height: AppSpacing.sm),
-                  const Divider(color: Color(0xFFE9ECEF), thickness: 1),
+                  Divider(color: colors.line, thickness: 1),
                   SizedBox(height: AppSpacing.sm),
                   _ProfileActionItem(
                     label: context.l10n.shareProfile,
@@ -1183,7 +1162,7 @@ class _PinnedProfileIdentitySurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: Colors.white),
+      decoration: BoxDecoration(color: context.colors.surface),
       child: Column(
         children: [
           topBar,
@@ -1240,7 +1219,7 @@ class _PinnedProfileIdentityRow extends StatelessWidget {
                 Text(
                   bio!,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: context.colors.muted,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1265,14 +1244,19 @@ class _PinnedProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         VihiAvatar(
           radius: 40,
           url: avatarUrl,
-          backgroundColor: const Color(0xFFE0E0E0),
-          fallback: const Icon(Iconsax.user_copy, size: 40, color: Colors.white),
+          backgroundColor: colors.surface2,
+          fallback: Icon(
+            Iconsax.user_copy,
+            size: 40,
+            color: colors.iconSecondary,
+          ),
         ),
         if (showOnlineDot)
           Positioned(
@@ -1282,9 +1266,9 @@ class _PinnedProfileAvatar extends StatelessWidget {
               width: 17,
               height: 17,
               decoration: BoxDecoration(
-                color: AppColors.success,
+                color: colors.success,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
+                border: Border.all(color: colors.surface, width: 3),
               ),
             ),
           ),
@@ -1448,6 +1432,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final reviewsAsync = ref.watch(profileReviewStripProvider(widget.userId));
     // Respect the OS "reduce motion" / screen-reader navigation settings.
     final mediaQuery = MediaQuery.of(context);
@@ -1469,7 +1454,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip>
                     context,
                   ).textTheme.titleLarge?.fontFamily,
                   fontWeight: FontWeight.w500,
-                  color: Colors.black,
+                  color: colors.text,
                 ),
               ),
               const Spacer(),
@@ -1484,7 +1469,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip>
                   child: Text(
                     context.l10n.seeAllLabel,
                     style: TextStyle(
-                      color: const Color(0xFFF16D34),
+                      color: colors.gold,
                       fontFamily: Theme.of(
                         context,
                       ).textTheme.bodyMedium?.fontFamily,
@@ -1648,6 +1633,7 @@ class _CarouselDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(count, (index) {
@@ -1659,9 +1645,7 @@ class _CarouselDots extends StatelessWidget {
           width: isActive ? 18 : 6,
           height: 6,
           decoration: BoxDecoration(
-            color: isActive
-                ? const Color(0xFFF16D34)
-                : const Color(0xFFDADDE2),
+            color: isActive ? colors.gold : colors.lineStrong,
             borderRadius: BorderRadius.circular(999),
           ),
         );
@@ -1705,11 +1689,11 @@ class _ProfileScreenSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       children: [
-        VihiSkeletonProfileHeader(),
-        Divider(height: 1, color: Color(0xFFE9ECEF)),
-        Expanded(
+        const VihiSkeletonProfileHeader(),
+        Divider(height: 1, color: context.colors.line),
+        const Expanded(
           child: VihiSkeletonVideoGrid(
             itemCount: 9,
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -1727,22 +1711,23 @@ class _ReviewStripError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         height: _reviewStripHeight(context),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE9ECEF)),
+          border: Border.all(color: colors.line),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Iconsax.warning_2_copy,
               size: 18,
-              color: Color(0xFFF16D34),
+              color: colors.gold,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1753,7 +1738,7 @@ class _ReviewStripError extends StatelessWidget {
                   fontFamily: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.fontFamily,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ),
@@ -1771,6 +1756,7 @@ class _EmptyReviewStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SizedBox(
@@ -1779,23 +1765,23 @@ class _EmptyReviewStrip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE9ECEF)),
+            border: Border.all(color: colors.line),
           ),
           child: Row(
             children: [
               Container(
                 width: 38,
                 height: 38,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF3ED),
+                decoration: BoxDecoration(
+                  color: colors.goldTint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Iconsax.star_copy,
                   size: 19,
-                  color: Color(0xFFF16D34),
+                  color: colors.gold,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1807,7 +1793,7 @@ class _EmptyReviewStrip extends StatelessWidget {
                     Text(
                       context.l10n.profileNoReviewsTitle,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1818,7 +1804,7 @@ class _EmptyReviewStrip extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                         fontSize: 12,
                         height: 1.25,
                       ),
@@ -1848,6 +1834,7 @@ class _StripReviewCard extends StatelessWidget {
               : context.l10n.reviewFallbackRatingOnly);
     final media = review.primaryMedia;
     final theme = Theme.of(context);
+    final colors = context.colors;
     final reviewerUserId = review.reviewerUserId.trim();
     final canOpenReviewerProfile = reviewerUserId.isNotEmpty;
     void openReviewerProfile() {
@@ -1859,9 +1846,9 @@ class _StripReviewCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
+        border: Border.all(color: colors.line),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(15, 23, 42, 0.045),
@@ -1903,7 +1890,7 @@ class _StripReviewCard extends StatelessWidget {
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: colors.textPrimary,
                               ),
                             ),
                           ),
@@ -1922,7 +1909,7 @@ class _StripReviewCard extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -1943,7 +1930,7 @@ class _StripReviewCard extends StatelessWidget {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                     height: 1.25,
-                    color: const Color(0xFF343A40),
+                    color: colors.text,
                   ),
                 ),
               ),
@@ -1974,13 +1961,14 @@ class _StripReviewMediaPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final previewUrl = SafeUrl.sanitizeNetworkUrl(media.previewUrl);
+    final colors = context.colors;
     return Container(
       width: 44,
       height: 44,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: const Color(0xFFF3F4F6),
+        color: colors.surface2,
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -1988,7 +1976,7 @@ class _StripReviewMediaPreview extends StatelessWidget {
           if (previewUrl != null)
             VihiImage(url: previewUrl, fit: BoxFit.cover)
           else
-            const ColoredBox(color: Color(0xFFE9ECEF)),
+            ColoredBox(color: colors.surface2),
           if (media.isVideo)
             Center(
               child: Container(
@@ -1999,9 +1987,11 @@ class _StripReviewMediaPreview extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
+                  // Dark glyph on the always-white play badge over the media
+                  // thumbnail (fixed in both themes).
                   Iconsax.play_copy,
                   size: 13,
-                  color: AppColors.textPrimary,
+                  color: Color(0xFF1A130A),
                 ),
               ),
             ),
@@ -2091,6 +2081,7 @@ class _ProfileStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -2104,7 +2095,7 @@ class _ProfileStat extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 fontSize: 20,
-                color: Colors.black,
+                color: colors.text,
                 height: 1.5,
               ),
             ),
@@ -2113,7 +2104,7 @@ class _ProfileStat extends StatelessWidget {
               Icon(
                 Icons.star_rounded,
                 size: AppSpacing.iconMd,
-                color: const Color(0xFFFFB800),
+                color: colors.gold,
               ),
             ],
           ],
@@ -2125,7 +2116,7 @@ class _ProfileStat extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: Colors.grey[600],
+            color: colors.muted,
             fontSize: 12,
             height: 1.5,
           ),
@@ -2149,6 +2140,7 @@ class _ProfileActionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     return VihiPressable(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -2160,8 +2152,8 @@ class _ProfileActionItem extends StatelessWidget {
             fontSize: 16,
             fontWeight: isDestructive ? FontWeight.w600 : FontWeight.w500,
             color: isDestructive
-                ? const Color(0xFFDC3545) // red for Report / Block
-                : Colors.black, // black for Share profile
+                ? colors.error // red for Report / Block
+                : colors.text, // black for Share profile
           ),
         ),
       ),
@@ -2211,9 +2203,10 @@ class _ProfileScreenTabBar extends StatelessWidget {
     final baseStyle =
         theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500) ??
         const TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+    final colors = context.colors;
 
     return Material(
-      color: Colors.white,
+      color: colors.surface,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final shouldScroll = _shouldScroll(
@@ -2225,9 +2218,9 @@ class _ProfileScreenTabBar extends StatelessWidget {
 
           return TabBar(
             isScrollable: shouldScroll,
-            labelColor: Colors.orange,
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.orange,
+            labelColor: colors.gold,
+            unselectedLabelColor: colors.muted,
+            indicatorColor: colors.gold,
             tabAlignment: shouldScroll ? TabAlignment.start : TabAlignment.fill,
             labelPadding: shouldScroll ? _scrollLabelPadding : EdgeInsets.zero,
             tabs: [for (final label in labels) Tab(text: label)],

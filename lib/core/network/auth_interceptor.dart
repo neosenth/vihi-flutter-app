@@ -12,8 +12,9 @@ Interceptor createAuthInterceptor({
     return (Request<I, O> req) async {
       // Get access token from storage
       final accessToken = await getAccessToken();
+      final hadToken = accessToken != null && accessToken.isNotEmpty;
 
-      if (accessToken != null && accessToken.isNotEmpty) {
+      if (hadToken) {
         // Add Authorization header
         req.headers['Authorization'] = 'Bearer $accessToken';
       }
@@ -21,8 +22,11 @@ Interceptor createAuthInterceptor({
       try {
         return await next(req);
       } on ConnectException catch (e) {
-        // Handle 401 Unauthorized - try to refresh token
-        if (e.code == Code.unauthenticated) {
+        // Handle 401 Unauthorized - try to refresh token. Only when we actually
+        // sent a token: a guest (no token) calling a protected path legitimately
+        // gets 401 — refreshing would fail and force a spurious logout, dropping
+        // their guest session. Let the 401 propagate untouched instead.
+        if (e.code == Code.unauthenticated && hadToken) {
           final refreshed = await tokenRefreshService.refreshToken();
           if (refreshed) {
             // Retry with new token

@@ -3,20 +3,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
+import '../../../cart/presentation/widgets/cart_bars.dart';
 import '../catalog_visuals.dart';
 import '../providers/catalog_providers.dart';
 
-/// Pros offering a chosen service, each with their own price (pro-set pricing).
+/// The Service screen: a subcategory's hero (image + title) on top with the
+/// pros who offer it listed below, each at their own "from ₹X" (pro-set
+/// pricing). Tapping a pro opens the focused Pro · Service screen.
 class ProsScreen extends ConsumerStatefulWidget {
-  const ProsScreen({super.key, required this.subcategoryId});
+  const ProsScreen({
+    super.key,
+    required this.subcategoryId,
+    this.subcategoryName = '',
+    this.imageUrl = '',
+  });
 
   final String subcategoryId;
+
+  /// Subcategory display name + cover image, passed from the category grid so
+  /// the screen leads with "{Service}" rather than a generic header. Empty when
+  /// reached via deep link — the header falls back gracefully.
+  final String subcategoryName;
+  final String imageUrl;
 
   @override
   ConsumerState<ProsScreen> createState() => _ProsScreenState();
@@ -51,102 +65,169 @@ class _ProsScreenState extends ConsumerState<ProsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.appFontScheme;
     final async = ref.watch(prosForServiceProvider(widget.subcategoryId));
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Row(
-                children: [
-                  _circleBack(context),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Choose your pro',
-                          style: TextStyle(
-                            fontFamily: scheme.headingFontFamily,
-                            fontFamilyFallback: scheme.fontFamilyFallback,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 24,
-                            color: AppColors.text,
-                          ),
-                        ),
-                        async.maybeWhen(
-                          data: (offers) => Text(
-                            '${offers.length} available near you',
-                            style: TextStyle(
-                              fontFamily: scheme.bodyFontFamily,
-                              fontFamilyFallback: scheme.fontFamilyFallback,
-                              fontSize: 12.5,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                          orElse: () => const SizedBox.shrink(),
-                        ),
-                      ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SubcategoryHero(
+            name: widget.subcategoryName,
+            imageUrl: widget.imageUrl,
+            count: async.maybeWhen(
+              data: (offers) => offers.length,
+              orElse: () => null,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: _sorts.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 9),
+              itemBuilder: (context, i) {
+                final (value, label) = _sorts[i];
+                return VihiChip(
+                  label: label,
+                  active: _sort == value,
+                  onTap: () => setState(() => _sort = value),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: async.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => const VihiPlaceholder(
+                icon: Icons.error_outline_rounded,
+                title: 'Could not load pros',
+                message: 'Pull back and try again.',
+              ),
+              data: (offers) {
+                if (offers.isEmpty) {
+                  return const VihiPlaceholder(
+                    icon: Icons.person_search_rounded,
+                    title: 'No pros yet',
+                    message: 'No pros offer this service near you right now.',
+                  );
+                }
+                final sorted = _sorted(offers);
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+                  itemCount: sorted.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 15),
+                  itemBuilder: (context, i) => _ProCard(
+                    offer: sorted[i],
+                    index: i,
+                    // Open the focused Pro · Service screen (this pro's
+                    // packages in this subcategory), not the full storefront.
+                    onTap: () => context.push(
+                      AppRoutes.proServiceWith(
+                        sorted[i].provider.id,
+                        widget.subcategoryId,
+                      ),
+                      extra: widget.subcategoryName,
                     ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 38,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _sorts.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 9),
-                itemBuilder: (context, i) {
-                  final (value, label) = _sorts[i];
-                  return VihiChip(
-                    label: label,
-                    active: _sort == value,
-                    onTap: () => setState(() => _sort = value),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: async.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (_, _) => const VihiPlaceholder(
-                  icon: Icons.error_outline_rounded,
-                  title: 'Could not load pros',
-                  message: 'Pull back and try again.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Full-bleed subcategory banner: cover image (or gradient) with the service
+/// name + a live "{n} pros" count overlaid, and a back button up top.
+class _SubcategoryHero extends StatelessWidget {
+  const _SubcategoryHero({
+    required this.name,
+    required this.imageUrl,
+    required this.count,
+  });
+
+  final String name;
+  final String imageUrl;
+
+  /// Number of pros, or null while the list is still loading.
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.appFontScheme;
+    final title = name.isEmpty ? 'Choose your pro' : name;
+    return SizedBox(
+      // Notch-aware: a fixed content band below the safe area, so the column
+      // never overflows the hero regardless of the device's top inset.
+      height: MediaQuery.of(context).padding.top + 150,
+      child: VihiImageFill(
+        gradient: serviceGradient(name.hashCode),
+        imageUrl: imageUrl,
+        child: Stack(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [const Color(0x40141009), context.colors.bg],
                 ),
-                data: (offers) {
-                  if (offers.isEmpty) {
-                    return const VihiPlaceholder(
-                      icon: Icons.person_search_rounded,
-                      title: 'No pros yet',
-                      message: 'No pros offer this service near you right now.',
-                    );
-                  }
-                  final sorted = _sorted(offers);
-                  return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
-                    itemCount: sorted.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 15),
-                    itemBuilder: (context, i) => _ProCard(
-                      offer: sorted[i],
-                      index: i,
-                      onTap: () => context.push(
-                        AppRoutes.proStorefrontWith(sorted[i].provider.id),
+              ),
+              child: const SizedBox.expand(),
+            ),
+            // Back + cart (top) and title (bottom) flow vertically so the
+            // safe-area inset can never push the buttons onto the title.
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _CircleButton(
+                          icon: Icons.arrow_back_rounded,
+                          onTap: () => context.pop(),
+                        ),
+                        const CartIconButton(),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: scheme.headingFontFamily,
+                        fontFamilyFallback: scheme.fontFamilyFallback,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 32,
+                        color: Colors.white,
                       ),
                     ),
-                  );
-                },
+                    if (count != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        count == 1
+                            ? '1 pro available near you'
+                            : '$count pros available near you',
+                        style: TextStyle(
+                          fontFamily: scheme.bodyFontFamily,
+                          fontFamilyFallback: scheme.fontFamilyFallback,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xCCFFFFFF),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -154,22 +235,32 @@ class _ProsScreenState extends ConsumerState<ProsScreen> {
       ),
     );
   }
+}
 
-  Widget _circleBack(BuildContext context) => Material(
-    color: AppColors.surface2,
-    shape: const CircleBorder(),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => context.pop(),
-      child: const SizedBox(
-        width: 42,
-        height: 42,
-        child: Center(
-          child: Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.text),
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0x6B14110D),
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Center(
+            child: Icon(icon, size: 20, color: Colors.white),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ProCard extends StatelessWidget {
@@ -181,6 +272,7 @@ class _ProCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final scheme = context.appFontScheme;
     final name = publicUserName(offer.provider);
     final price = vihiFmtMinor(offer.package.priceMinor.toInt());
@@ -189,9 +281,9 @@ class _ProCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-          border: Border.all(color: AppColors.line, width: 1),
+          border: Border.all(color: colors.line, width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +313,7 @@ class _ProCard extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       fontSize: 21,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -231,18 +323,18 @@ class _ProCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         '${offer.totalReviews} reviews',
-                        style: _muted(scheme),
+                        style: _muted(context, scheme),
                       ),
                       if (offer.distanceKm > 0) ...[
                         const SizedBox(width: 10),
                         Icon(
                           Icons.location_on_outlined,
                           size: 13,
-                          color: AppColors.muted,
+                          color: colors.muted,
                         ),
                         Text(
                           ' ${offer.distanceKm.toStringAsFixed(1)} km',
-                          style: _muted(scheme),
+                          style: _muted(context, scheme),
                         ),
                       ],
                     ],
@@ -252,7 +344,7 @@ class _ProCard extends StatelessWidget {
                     offer.package.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _muted(scheme).copyWith(fontSize: 13),
+                    style: _muted(context, scheme).copyWith(fontSize: 13),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -261,7 +353,7 @@ class _ProCard extends StatelessWidget {
                     children: [
                       Text(
                         AppLocalizations.of(context)!.fromPriceLabel,
-                        style: _muted(scheme),
+                        style: _muted(context, scheme),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -271,7 +363,7 @@ class _ProCard extends StatelessWidget {
                           fontFamilyFallback: scheme.fontFamilyFallback,
                           fontWeight: FontWeight.w600,
                           fontSize: 23,
-                          color: AppColors.text,
+                          color: colors.text,
                         ),
                       ),
                     ],
@@ -285,10 +377,10 @@ class _ProCard extends StatelessWidget {
     );
   }
 
-  TextStyle _muted(AppFontScheme scheme) => TextStyle(
+  TextStyle _muted(BuildContext context, AppFontScheme scheme) => TextStyle(
     fontFamily: scheme.bodyFontFamily,
     fontFamilyFallback: scheme.fontFamilyFallback,
     fontSize: 12.5,
-    color: AppColors.muted,
+    color: context.colors.muted,
   );
 }

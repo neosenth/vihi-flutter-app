@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,10 +8,11 @@ import 'package:intl/intl.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 import '../../domain/booking_draft.dart';
@@ -159,6 +162,8 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
+    final l10n = AppLocalizations.of(context)!;
     final proName = publicUserName(pro);
     final today = DateTime.now();
     final fmtDate = DateFormat('yyyy-MM-dd');
@@ -198,6 +203,25 @@ class _Body extends ConsumerWidget {
               ?.value
         : null;
     final outOfArea = svc != null && !svc.serviced;
+    // Per-provider radius gate (hard constraint): even inside the served city,
+    // the address must fall within THIS pro's own service-area circle. Computed
+    // client-side from the storefront's service_area; CreateBooking re-checks
+    // authoritatively (passes provider_id to CheckBookingAddress).
+    final proArea =
+        pro.hasProviderProfile() && pro.providerProfile.hasServiceArea()
+            ? pro.providerProfile.serviceArea
+            : null;
+    final outOfProRange = hasCoords &&
+        proArea != null &&
+        proArea.radiusKm > 0 &&
+        (proArea.centerLat != 0 || proArea.centerLng != 0) &&
+        _haversineKm(
+              selectedAddrObj.lat,
+              selectedAddrObj.lng,
+              proArea.centerLat,
+              proArea.centerLng,
+            ) >
+            proArea.radiusKm;
 
     void review() {
       final slot = slots.isEmpty ? null : slots[slotIndex];
@@ -223,7 +247,10 @@ class _Body extends ConsumerWidget {
       context.push(AppRoutes.bookingSummary, extra: draft);
     }
 
-    final canReview = slots.isNotEmpty && selectedAddr != null && !outOfArea;
+    final canReview = slots.isNotEmpty &&
+        selectedAddr != null &&
+        !outOfArea &&
+        !outOfProRange;
 
     return Stack(
       children: [
@@ -245,7 +272,7 @@ class _Body extends ConsumerWidget {
                         fontFamilyFallback: scheme.fontFamilyFallback,
                         fontWeight: FontWeight.w600,
                         fontSize: 26,
-                        color: AppColors.text,
+                        color: colors.text,
                       ),
                     ),
                   ],
@@ -257,9 +284,9 @@ class _Body extends ConsumerWidget {
               margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                border: Border.all(color: AppColors.line, width: 1),
+                border: Border.all(color: colors.line, width: 1),
               ),
               child: Row(
                 children: [
@@ -276,7 +303,7 @@ class _Body extends ConsumerWidget {
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
-                            color: AppColors.text,
+                            color: colors.text,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -286,7 +313,7 @@ class _Body extends ConsumerWidget {
                             fontFamily: scheme.bodyFontFamily,
                             fontFamilyFallback: scheme.fontFamilyFallback,
                             fontSize: 12.5,
-                            color: AppColors.muted,
+                            color: colors.muted,
                           ),
                         ),
                       ],
@@ -299,7 +326,7 @@ class _Body extends ConsumerWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       fontSize: 19,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                 ],
@@ -362,9 +389,13 @@ class _Body extends ConsumerWidget {
             if (addresses.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _AddAddressHint(),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  onTap: () => context.push(AppRoutes.addressEdit),
+                  child: _AddAddressHint(),
+                ),
               )
-            else
+            else ...[
               ...addresses.map(
                 (a) => Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -375,10 +406,26 @@ class _Body extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (svc != null && !svc.serviced)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
-                child: _OutOfAreaBanner(message: svc.message),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => context.push(AppRoutes.addressEdit),
+                    icon: Icon(Icons.add_rounded, size: 18, color: colors.gold),
+                    label: Text(l10n.addAnotherAddress, style: TextStyle(color: colors.gold)),
+                  ),
+                ),
+              ),
+            ],
+            if (outOfArea || outOfProRange)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
+                child: _OutOfAreaBanner(
+                  message: outOfProRange
+                      ? "This pro doesn't cover this address"
+                      : (svc?.message ?? ''),
+                ),
               ),
           ],
         ),
@@ -399,17 +446,18 @@ class _Body extends ConsumerWidget {
 class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surface2,
+      color: colors.surface2,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.pop(),
-        child: const SizedBox(
+        child: SizedBox(
           width: 42,
           height: 42,
           child: Center(
-            child: Icon(Icons.arrow_back_rounded, size: 20, color: AppColors.text),
+            child: Icon(Icons.arrow_back_rounded, size: 20, color: colors.text),
           ),
         ),
       ),
@@ -427,15 +475,16 @@ class _AddonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
-            color: selected ? AppColors.gold : AppColors.line,
+            color: selected ? colors.gold : colors.line,
             width: selected ? 2 : 1,
           ),
         ),
@@ -451,7 +500,7 @@ class _AddonRow extends StatelessWidget {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 14.5,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
             ),
@@ -462,7 +511,7 @@ class _AddonRow extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
-                color: AppColors.text,
+                color: colors.text,
               ),
             ),
           ],
@@ -478,16 +527,17 @@ class _CheckBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        color: selected ? AppColors.gold : Colors.transparent,
+        color: selected ? colors.gold : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
-        border: selected ? null : Border.all(color: AppColors.lineStrong, width: 2),
+        border: selected ? null : Border.all(color: colors.lineStrong, width: 2),
       ),
       child: selected
-          ? const Icon(Icons.check_rounded, size: 15, color: AppColors.onGold)
+          ? Icon(Icons.check_rounded, size: 15, color: colors.onGold)
           : null,
     );
   }
@@ -503,14 +553,15 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 58,
         decoration: BoxDecoration(
-          color: active ? AppColors.gold : AppColors.surface,
+          color: active ? colors.gold : colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: active ? null : Border.all(color: AppColors.line, width: 1),
+          border: active ? null : Border.all(color: colors.line, width: 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -522,7 +573,7 @@ class _DayCell extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 11.5,
-                color: active ? AppColors.onGold : AppColors.muted,
+                color: active ? colors.onGold : colors.muted,
               ),
             ),
             const SizedBox(height: 3),
@@ -533,7 +584,7 @@ class _DayCell extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 21,
-                color: active ? AppColors.onGold : AppColors.text,
+                color: active ? colors.onGold : colors.text,
               ),
             ),
           ],
@@ -553,15 +604,16 @@ class _AddressRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
-            color: selected ? AppColors.gold : AppColors.line,
+            color: selected ? colors.gold : colors.line,
             width: selected ? 2 : 1,
           ),
         ),
@@ -570,7 +622,7 @@ class _AddressRow extends StatelessWidget {
             Icon(
               Icons.location_on_outlined,
               size: 20,
-              color: selected ? AppColors.gold : AppColors.muted,
+              color: selected ? colors.gold : colors.muted,
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -584,7 +636,7 @@ class _AddressRow extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
-                      color: AppColors.text,
+                      color: colors.text,
                     ),
                   ),
                   const SizedBox(height: 1),
@@ -596,14 +648,14 @@ class _AddressRow extends StatelessWidget {
                       fontFamily: scheme.bodyFontFamily,
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontSize: 12.5,
-                      color: AppColors.muted,
+                      color: colors.muted,
                     ),
                   ),
                 ],
               ),
             ),
             if (selected)
-              const Icon(Icons.check_rounded, size: 18, color: AppColors.gold),
+              Icon(Icons.check_rounded, size: 18, color: colors.gold),
           ],
         ),
       ),
@@ -615,16 +667,17 @@ class _AddAddressHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.line, width: 1),
+        border: Border.all(color: colors.line, width: 1),
       ),
       child: Row(
         children: [
-          const Icon(Icons.add_location_alt_outlined, size: 20, color: AppColors.gold),
+          Icon(Icons.add_location_alt_outlined, size: 20, color: colors.gold),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -634,7 +687,7 @@ class _AddAddressHint extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
-                color: AppColors.text,
+                color: colors.text,
               ),
             ),
           ),
@@ -644,6 +697,20 @@ class _AddAddressHint extends StatelessWidget {
   }
 }
 
+/// Great-circle distance (km) — mirrors the server's haversine for the
+/// client-side provider-radius gate.
+double _haversineKm(double lat1, double lng1, double lat2, double lng2) {
+  const earthRadiusKm = 6371.0;
+  final dLat = (lat2 - lat1) * math.pi / 180;
+  final dLng = (lng2 - lng1) * math.pi / 180;
+  final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(lat1 * math.pi / 180) *
+          math.cos(lat2 * math.pi / 180) *
+          math.sin(dLng / 2) *
+          math.sin(dLng / 2);
+  return earthRadiusKm * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+}
+
 class _OutOfAreaBanner extends StatelessWidget {
   const _OutOfAreaBanner({required this.message});
   final String message;
@@ -651,16 +718,17 @@ class _OutOfAreaBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.12),
+        color: colors.error.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.4), width: 1),
+        border: Border.all(color: colors.error.withValues(alpha: 0.4), width: 1),
       ),
       child: Row(
         children: [
-          const Icon(Icons.location_off_outlined, size: 20, color: AppColors.error),
+          Icon(Icons.location_off_outlined, size: 20, color: colors.error),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -670,7 +738,7 @@ class _OutOfAreaBanner extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w600,
                 fontSize: 13.5,
-                color: AppColors.text,
+                color: colors.text,
               ),
             ),
           ),
@@ -686,6 +754,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Positioned(
       left: 0,
       right: 0,
@@ -696,7 +765,7 @@ class _BottomBar extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [AppColors.bg, AppColors.bg.withValues(alpha: 0)],
+            colors: [colors.bg, colors.bg.withValues(alpha: 0)],
             stops: const [0.65, 1.0],
           ),
         ),

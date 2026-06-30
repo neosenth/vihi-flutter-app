@@ -11,13 +11,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app.dart';
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
 import '../../../core/services/image_compression_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../../../core/theme/vihi_colors.dart';
 import '../vihi_empty_state.dart';
 import '../vihi_button.dart';
 import '../dialogs/app_alert_dialog.dart';
@@ -46,6 +46,61 @@ class _SharedLocationPickerScreenState
   );
   static const double _mapLookupMinDistanceMeters = 35;
   static const int _nearbySearchRadiusMeters = 2000;
+
+  /// Dark map styling so the Google map matches the app's dark-luxury theme.
+  static const String _darkMapStyle = '''
+[
+  {"elementType":"geometry","stylers":[{"color":"#212121"}]},
+  {"elementType":"labels.icon","stylers":[{"visibility":"off"}]},
+  {"elementType":"labels.text.fill","stylers":[{"color":"#9e9e9e"}]},
+  {"elementType":"labels.text.stroke","stylers":[{"color":"#212121"}]},
+  {"featureType":"administrative","elementType":"geometry","stylers":[{"color":"#757575"}]},
+  {"featureType":"administrative.country","elementType":"labels.text.fill","stylers":[{"color":"#9e9e9e"}]},
+  {"featureType":"administrative.land_parcel","stylers":[{"visibility":"off"}]},
+  {"featureType":"administrative.locality","elementType":"labels.text.fill","stylers":[{"color":"#bdbdbd"}]},
+  {"featureType":"poi","elementType":"labels.text.fill","stylers":[{"color":"#757575"}]},
+  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#181818"}]},
+  {"featureType":"poi.park","elementType":"labels.text.fill","stylers":[{"color":"#616161"}]},
+  {"featureType":"poi.park","elementType":"labels.text.stroke","stylers":[{"color":"#1b1b1b"}]},
+  {"featureType":"road","elementType":"geometry.fill","stylers":[{"color":"#2c2c2c"}]},
+  {"featureType":"road","elementType":"labels.text.fill","stylers":[{"color":"#8a8a8a"}]},
+  {"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#373737"}]},
+  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#3c3c3c"}]},
+  {"featureType":"road.highway.controlled_access","elementType":"geometry","stylers":[{"color":"#4e4e4e"}]},
+  {"featureType":"road.local","elementType":"labels.text.fill","stylers":[{"color":"#616161"}]},
+  {"featureType":"transit","elementType":"labels.text.fill","stylers":[{"color":"#757575"}]},
+  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#000000"}]},
+  {"featureType":"water","elementType":"labels.text.fill","stylers":[{"color":"#3d3d3d"}]}
+]
+''';
+
+  /// Light map styling that mirrors the dark style's structure with warm,
+  /// ivory tones so the Google map matches the app's light theme.
+  static const String _lightMapStyle = '''
+[
+  {"elementType":"geometry","stylers":[{"color":"#f5f3ee"}]},
+  {"elementType":"labels.icon","stylers":[{"visibility":"off"}]},
+  {"elementType":"labels.text.fill","stylers":[{"color":"#6b6b6b"}]},
+  {"elementType":"labels.text.stroke","stylers":[{"color":"#f5f3ee"}]},
+  {"featureType":"administrative","elementType":"geometry","stylers":[{"color":"#cfcabd"}]},
+  {"featureType":"administrative.country","elementType":"labels.text.fill","stylers":[{"color":"#8a8576"}]},
+  {"featureType":"administrative.land_parcel","stylers":[{"visibility":"off"}]},
+  {"featureType":"administrative.locality","elementType":"labels.text.fill","stylers":[{"color":"#7a7567"}]},
+  {"featureType":"poi","elementType":"labels.text.fill","stylers":[{"color":"#9a9587"}]},
+  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#e3e7da"}]},
+  {"featureType":"poi.park","elementType":"labels.text.fill","stylers":[{"color":"#8a9577"}]},
+  {"featureType":"poi.park","elementType":"labels.text.stroke","stylers":[{"color":"#f5f3ee"}]},
+  {"featureType":"road","elementType":"geometry.fill","stylers":[{"color":"#ffffff"}]},
+  {"featureType":"road","elementType":"labels.text.fill","stylers":[{"color":"#8a8576"}]},
+  {"featureType":"road.arterial","elementType":"geometry","stylers":[{"color":"#efece4"}]},
+  {"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#e9e2d2"}]},
+  {"featureType":"road.highway.controlled_access","elementType":"geometry","stylers":[{"color":"#e1d8c2"}]},
+  {"featureType":"road.local","elementType":"labels.text.fill","stylers":[{"color":"#9a9587"}]},
+  {"featureType":"transit","elementType":"labels.text.fill","stylers":[{"color":"#9a9587"}]},
+  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#cdd9dd"}]},
+  {"featureType":"water","elementType":"labels.text.fill","stylers":[{"color":"#8fa0a4"}]}
+]
+''';
 
   GoogleMapController? _map;
   late final TextEditingController _searchController;
@@ -898,6 +953,7 @@ class _SharedLocationPickerScreenState
   }
 
   List<Widget> _buildExpandedRows() {
+    final colors = context.colors;
     if (_isSearchActive) {
       if (_isSearching) {
         return [
@@ -928,7 +984,7 @@ class _SharedLocationPickerScreenState
             icon: Iconsax.search_normal_1,
             onTap: () => _selectSearchSuggestion(suggestion),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: colors.line),
         ],
       ];
     }
@@ -940,10 +996,10 @@ class _SharedLocationPickerScreenState
             ? _currentLocationAddress!.trim()
             : context.l10n.useDeviceLocation,
         icon: Iconsax.record,
-        iconColor: AppColors.primary,
+        iconColor: colors.primary,
         onTap: _handleCurrentLocationAction,
       ),
-      const Divider(height: 1),
+      Divider(height: 1, color: colors.line),
       if (_isLoadingNearby)
         ...List.generate(3, (_) => const _LocationRowSkeleton())
       else if (_nearbyPlaces.isEmpty)
@@ -966,7 +1022,7 @@ class _SharedLocationPickerScreenState
             icon: Iconsax.location,
             onTap: () => _selectNearbyPlace(place),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: colors.line),
         ],
     ];
   }
@@ -976,21 +1032,26 @@ class _SharedLocationPickerScreenState
     required String subtitle,
     required IconData icon,
     required VoidCallback onTap,
-    Color iconColor = AppColors.primary,
+    Color? iconColor,
   }) {
+    final colors = context.colors;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: iconColor),
+      leading: Icon(icon, color: iconColor ?? colors.primary),
       title: Text(
         title,
-        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        style: TextStyle(
+          color: colors.text,
+          fontWeight: FontWeight.w500,
+          fontSize: 14,
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: subtitle.trim().isNotEmpty
           ? Text(
               subtitle,
-              style: const TextStyle(color: Colors.black45, fontSize: 12),
+              style: TextStyle(color: colors.muted, fontSize: 12),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             )
@@ -1048,8 +1109,8 @@ class _SharedLocationPickerScreenState
               const SizedBox(height: 6),
               Text(
                 _isSearchActive ? 'Search results' : 'Nearby places',
-                style: const TextStyle(
-                  color: Colors.black54,
+                style: TextStyle(
+                  color: context.colors.muted,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -1086,8 +1147,8 @@ class _SharedLocationPickerScreenState
           const SizedBox(height: 6),
           Text(
             _isSearchActive ? 'Search results' : 'Nearby places',
-            style: const TextStyle(
-              color: Colors.black54,
+            style: TextStyle(
+              color: context.colors.muted,
               fontWeight: FontWeight.w600,
               fontSize: 14,
             ),
@@ -1121,7 +1182,7 @@ class _SharedLocationPickerScreenState
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: context.colors.lineStrong,
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -1131,6 +1192,7 @@ class _SharedLocationPickerScreenState
   }
 
   Widget _buildSelectionFooter() {
+    final colors = context.colors;
     final result = _selectedResult;
     final selectedLabel = result?.labelForMode(widget.args.mode).trim() ?? '';
     final preciseLabel = result?.preciseDisplayLabel.trim() ?? '';
@@ -1163,15 +1225,15 @@ class _SharedLocationPickerScreenState
       top: false,
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       child: Material(
-        color: Colors.white,
+        color: colors.surface,
         elevation: 18,
-        shadowColor: Colors.black.withValues(alpha: 0.16),
+        shadowColor: Colors.black.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(
-              color: AppColors.divider.withValues(alpha: 0.85),
+              color: colors.lineStrong.withValues(alpha: 0.85),
             ),
             borderRadius: BorderRadius.circular(18),
           ),
@@ -1188,12 +1250,12 @@ class _SharedLocationPickerScreenState
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: colors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Iconsax.location,
-                        color: AppColors.primary,
+                        color: colors.primary,
                         size: 20,
                       ),
                     ),
@@ -1204,8 +1266,8 @@ class _SharedLocationPickerScreenState
                         children: [
                           Text(
                             context.l10n.selected,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
+                            style: TextStyle(
+                              color: colors.textSecondary,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1215,8 +1277,8 @@ class _SharedLocationPickerScreenState
                             footerTitle,
                             style: TextStyle(
                               color: _selectionError == null
-                                  ? AppColors.textPrimary
-                                  : AppColors.error,
+                                  ? colors.textPrimary
+                                  : colors.error,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1228,8 +1290,8 @@ class _SharedLocationPickerScreenState
                             footerSubtitle,
                             style: TextStyle(
                               color: _selectionError == null
-                                  ? AppColors.textSecondary
-                                  : AppColors.error,
+                                  ? colors.textSecondary
+                                  : colors.error,
                               fontSize: 12,
                               height: 1.25,
                             ),
@@ -1259,21 +1321,27 @@ class _SharedLocationPickerScreenState
   }
 
   Widget _buildMapsNotConfigured() {
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Iconsax.map, size: 44),
+          Icon(Iconsax.map, size: 44, color: colors.muted),
           const SizedBox(height: 12),
           Text(
             context.l10n.googleMapsNotConfigured,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: colors.text,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             context.l10n.googleMapsConfigInstructions,
+            style: TextStyle(color: colors.muted),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1283,22 +1351,24 @@ class _SharedLocationPickerScreenState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final isKeyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     _scheduleKeyboardSheetExpansion(isKeyboardVisible);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colors.bg,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
+          icon: Icon(Iconsax.arrow_left_2_copy, color: colors.text),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           widget.args.title,
           style: context.appTypography.topBarTitle.copyWith(
-            color: Colors.black,
+            color: colors.text,
           ),
         ),
         centerTitle: true,
@@ -1309,6 +1379,7 @@ class _SharedLocationPickerScreenState
               children: [
                 _mapsKeyOk
                     ? GoogleMap(
+                        style: colors.isDark ? _darkMapStyle : _lightMapStyle,
                         initialCameraPosition: CameraPosition(
                           target: _initialTarget,
                           zoom: _initialZoom,
@@ -1343,7 +1414,7 @@ class _SharedLocationPickerScreenState
                         padding: const EdgeInsets.only(bottom: 44),
                         child: Icon(
                           Iconsax.location,
-                          color: AppColors.primary,
+                          color: colors.primary,
                           size: 40,
                         ),
                       ),
@@ -1355,11 +1426,12 @@ class _SharedLocationPickerScreenState
                   right: 16,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.line),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: Colors.black.withValues(alpha: 0.25),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -1369,35 +1441,40 @@ class _SharedLocationPickerScreenState
                       controller: _searchController,
                       focusNode: _searchFocusNode,
                       enabled: _placesKeyOk,
+                      cursorColor: colors.gold,
+                      style: TextStyle(
+                        color: colors.text,
+                        fontSize: 14,
+                      ),
                       onTap: _expandSheetForSearch,
                       onChanged: _onSearchChanged,
                       decoration: InputDecoration(
                         hintText: context.l10n.searchAddressHint,
-                        hintStyle: const TextStyle(
-                          color: Colors.black38,
+                        hintStyle: TextStyle(
+                          color: colors.muted,
                           fontSize: 14,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Iconsax.search_normal_1,
-                          color: AppColors.primary,
+                          color: colors.primary,
                         ),
                         suffixIcon: _isSearching
-                            ? const Padding(
-                                padding: EdgeInsets.all(12),
+                            ? Padding(
+                                padding: const EdgeInsets.all(12),
                                 child: SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppColors.primary,
+                                    color: colors.primary,
                                   ),
                                 ),
                               )
                             : (_searchController.text.trim().isNotEmpty
                                   ? IconButton(
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.close,
-                                        color: Colors.black38,
+                                        color: colors.muted,
                                       ),
                                       onPressed: () {
                                         _searchController.clear();
@@ -1412,8 +1489,8 @@ class _SharedLocationPickerScreenState
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.primary,
+                          borderSide: BorderSide(
+                            color: colors.primary,
                             width: 1.5,
                           ),
                         ),
@@ -1437,19 +1514,20 @@ class _SharedLocationPickerScreenState
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: colors.surface,
                           shape: BoxShape.circle,
+                          border: Border.all(color: colors.line),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
+                              color: Colors.black.withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
                           ],
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Iconsax.gps,
-                          color: AppColors.primary,
+                          color: colors.primary,
                           size: 22,
                         ),
                       ),
@@ -1479,9 +1557,9 @@ class _SharedLocationPickerScreenState
                         ],
                         builder: (context, scrollController) {
                           return Material(
-                            color: Colors.white,
+                            color: colors.surface,
                             elevation: 10,
-                            shadowColor: Colors.black26,
+                            shadowColor: Colors.black54,
                             clipBehavior: Clip.antiAlias,
                             borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(24),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'profile_screen.dart';
@@ -44,14 +45,14 @@ class _SharedProfileRouteScreenState
       future: _userIdFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            backgroundColor: Colors.white,
+          return Scaffold(
+            backgroundColor: context.colors.bg,
             body: SafeArea(
               child: Column(
                 children: [
-                  VihiSkeletonProfileHeader(),
-                  Divider(height: 1, color: Color(0xFFE9ECEF)),
-                  Expanded(child: VihiSkeletonVideoGrid(itemCount: 9)),
+                  const VihiSkeletonProfileHeader(),
+                  Divider(height: 1, color: context.colors.line),
+                  const Expanded(child: VihiSkeletonVideoGrid(itemCount: 9)),
                 ],
               ),
             ),
@@ -60,7 +61,7 @@ class _SharedProfileRouteScreenState
         final userId = snapshot.data?.trim() ?? '';
         if (userId.isEmpty) {
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: context.colors.bg,
             body: Center(
               child: Text(
                 context.l10n.profileNotFound,

@@ -14,11 +14,11 @@ import 'package:vihi_api/verification/v1/verification.pb.dart'
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/device/app_device_metadata.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../data/repositories/verification_repository.dart';
 import '../providers/identity_verification_provider.dart';
@@ -55,18 +55,16 @@ class _GovernmentIdVerificationScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: _isWebFlow
-          ? Colors.white
-          : AppColors.backgroundSecondary,
+      backgroundColor: _isWebFlow ? colors.surface : colors.bg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: colors.iconPrimary,
           ),
           onPressed: _isBusy ? null : _closeToIdentityVerification,
         ),
@@ -87,7 +85,7 @@ class _GovernmentIdVerificationScreenState
                   if (_error != null) ...[
                     _InlineMessage(
                       icon: Icons.error_outline,
-                      color: AppColors.error,
+                      color: colors.error,
                       message: _error!,
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -107,6 +105,7 @@ class _GovernmentIdVerificationScreenState
 
   Widget _buildHero() {
     final l10n = context.l10n;
+    final colors = context.colors;
     final status = switch (_stage) {
       _GovernmentIdStage.success => l10n.verificationStatusVerified,
       _GovernmentIdStage.failed => l10n.verificationStatusFailed,
@@ -116,20 +115,20 @@ class _GovernmentIdVerificationScreenState
       _GovernmentIdStage.intro => l10n.identityAadhaarVerificationTitle,
     };
     final color = switch (_stage) {
-      _GovernmentIdStage.success => AppColors.success,
-      _GovernmentIdStage.failed => AppColors.error,
+      _GovernmentIdStage.success => colors.success,
+      _GovernmentIdStage.failed => colors.error,
       _GovernmentIdStage.checking ||
       _GovernmentIdStage.webview ||
-      _GovernmentIdStage.preparing => AppColors.info,
-      _GovernmentIdStage.intro => AppColors.primary,
+      _GovernmentIdStage.preparing => colors.info,
+      _GovernmentIdStage.intro => colors.primary,
     };
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
@@ -150,7 +149,7 @@ class _GovernmentIdVerificationScreenState
                 Text(
                   status,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -158,7 +157,7 @@ class _GovernmentIdVerificationScreenState
                 Text(
                   l10n.governmentIdHeroSubtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -172,6 +171,7 @@ class _GovernmentIdVerificationScreenState
 
   Widget _buildStageBody() {
     final l10n = context.l10n;
+    final colors = context.colors;
     return switch (_stage) {
       _GovernmentIdStage.intro => _buildIntro(),
       _GovernmentIdStage.preparing => _ProgressCard(
@@ -187,7 +187,7 @@ class _GovernmentIdVerificationScreenState
       ),
       _GovernmentIdStage.success => _ResultCard(
         icon: Icons.verified_user_outlined,
-        color: AppColors.success,
+        color: colors.success,
         title: l10n.aadhaarVerifiedTitle,
         message: l10n.aadhaarVerifiedMessage,
         primaryLabel: l10n.done,
@@ -195,7 +195,7 @@ class _GovernmentIdVerificationScreenState
       ),
       _GovernmentIdStage.failed => _ResultCard(
         icon: Icons.error_outline,
-        color: AppColors.error,
+        color: colors.error,
         title: l10n.verificationFailedTitle,
         message: l10n.aadhaarFailedMessage,
         primaryLabel: l10n.tryAgain,
@@ -208,6 +208,7 @@ class _GovernmentIdVerificationScreenState
 
   Widget _buildIntro() {
     final l10n = context.l10n;
+    final colors = context.colors;
     final verificationState = ref.watch(identityVerificationProvider);
     final selfieVerified = verificationState.selfieVerified;
     final waitingForStatus =
@@ -218,7 +219,7 @@ class _GovernmentIdVerificationScreenState
         if (!selfieVerified) ...[
           _InlineMessage(
             icon: Icons.lock_outline,
-            color: AppColors.primary,
+            color: colors.primary,
             message: waitingForStatus
                 ? l10n.verificationStatusChecking
                 : l10n.identityCompleteSelfieFirst,
@@ -228,14 +229,14 @@ class _GovernmentIdVerificationScreenState
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.info.withValues(alpha: 0.08),
+            color: colors.info.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-            border: Border.all(color: AppColors.info.withValues(alpha: 0.18)),
+            border: Border.all(color: colors.info.withValues(alpha: 0.18)),
           ),
           child: Text(
             l10n.aadhaarConsentText,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -532,12 +533,13 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
@@ -554,7 +556,7 @@ class _ProgressCard extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -562,7 +564,7 @@ class _ProgressCard extends StatelessWidget {
                 Text(
                   message,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: colors.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -598,12 +600,13 @@ class _ResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [
@@ -621,7 +624,7 @@ class _ResultCard extends StatelessWidget {
             title,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: colors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -630,7 +633,7 @@ class _ResultCard extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.35,
             ),
           ),

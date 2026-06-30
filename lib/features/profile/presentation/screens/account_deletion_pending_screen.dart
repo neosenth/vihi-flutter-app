@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../features/auth/data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
@@ -74,6 +74,7 @@ class _AccountDeletionPendingScreenState
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final user = ref.watch(authStateProvider).value?.user;
     final scheduledAt = user == null
         ? null
@@ -86,7 +87,10 @@ class _AccountDeletionPendingScreenState
         : MaterialLocalizations.of(context).formatMediumDate(scheduledAt);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      // Page background uses `bg` (not surface) so a cold launch's splash
+      // dissolve — which fades to `colors.bg` — lands on a matching colour. The
+      // inner card below uses `colors.surface` for contrast.
+      backgroundColor: colors.bg,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -100,7 +104,7 @@ class _AccountDeletionPendingScreenState
               Container(
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
@@ -109,12 +113,12 @@ class _AccountDeletionPendingScreenState
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3ED),
+                        color: colors.goldTint,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Iconsax.timer_1_copy,
-                        color: Color(0xFFDC3545),
+                        color: colors.error,
                         size: 30,
                       ),
                     ),
@@ -122,20 +126,20 @@ class _AccountDeletionPendingScreenState
                     Text(
                       context.l10n.accountDeletionPendingTitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       context.l10n.accountDeletionPendingMessage(scheduledText),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.45,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -147,7 +151,7 @@ class _AccountDeletionPendingScreenState
                     ? null
                     : _cancelDeletion,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: colors.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 class ChatInputField extends StatelessWidget {
@@ -27,6 +27,7 @@ class ChatInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -38,8 +39,8 @@ class ChatInputField extends StatelessWidget {
             onTap: onToggleAttachments,
             icon: Iconsax.paperclip_2_copy,
             iconColor: showAttachments
-                ? AppColors.primary
-                : const Color(0xFF292D32),
+                ? colors.primary
+                : colors.text,
             turns: showAttachments ? -0.05 : -0.125,
           ),
           const SizedBox(width: 8),
@@ -49,12 +50,12 @@ class ChatInputField extends StatelessWidget {
               curve: Curves.easeOutCubic,
               constraints: const BoxConstraints(minHeight: 40),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: showAttachments
-                      ? AppColors.primary.withValues(alpha: 0.22)
-                      : const Color(0xFFE4E4E4),
+                      ? colors.primary.withValues(alpha: 0.22)
+                      : colors.line,
                 ),
                 boxShadow: const [
                   BoxShadow(
@@ -73,8 +74,8 @@ class ChatInputField extends StatelessWidget {
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: context.l10n.typeMessageHint,
-                  hintStyle: const TextStyle(
-                    color: AppColors.textTertiary,
+                  hintStyle: TextStyle(
+                    color: colors.textTertiary,
                     fontSize: 14,
                   ),
                   border: InputBorder.none,
@@ -92,11 +93,11 @@ class ChatInputField extends StatelessWidget {
                   suffixIcon: AnimatedOpacity(
                     duration: const Duration(milliseconds: 160),
                     opacity: isTyping ? 0 : 1,
-                    child: const Padding(
-                      padding: EdgeInsets.only(right: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
                       child: Icon(
                         Iconsax.send_2_copy,
-                        color: AppColors.textTertiary,
+                        color: colors.textTertiary,
                         size: 20,
                       ),
                     ),
@@ -130,14 +131,14 @@ class ChatInputField extends StatelessWidget {
                     ? _ComposerActionButton(
                         key: const ValueKey('send_button'),
                         onTap: () => onSendMessage(controller.text),
-                        backgroundColor: AppColors.primary,
-                        borderColor: AppColors.primary,
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
                         size: 34,
                         child: Transform.rotate(
                           angle: 0.7854,
-                          child: const Icon(
+                          child: Icon(
                             Iconsax.send_2_copy,
-                            color: Colors.white,
+                            color: colors.onGold,
                             size: 20,
                           ),
                         ),
@@ -146,7 +147,7 @@ class ChatInputField extends StatelessWidget {
                         key: const ValueKey('camera_button'),
                         onTap: onCameraTap,
                         icon: Iconsax.camera_copy,
-                        iconColor: const Color(0xFF292D32),
+                        iconColor: colors.text,
                       ),
               ),
             ),
@@ -173,13 +174,14 @@ class AttachmentMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F4EE),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFFE6DED2)),
+        border: Border.all(color: colors.line),
         boxShadow: const [
           BoxShadow(
             color: Color(0x12000000),
@@ -193,7 +195,7 @@ class AttachmentMenu extends StatelessWidget {
           Expanded(
             child: _AttachmentOptionButton(
               icon: Iconsax.gallery,
-              color: AppColors.success,
+              color: colors.success,
               label: context.l10n.gallery,
               onTap: onGalleryTap,
             ),
@@ -201,7 +203,7 @@ class AttachmentMenu extends StatelessWidget {
           Expanded(
             child: _AttachmentOptionButton(
               icon: Iconsax.camera,
-              color: AppColors.iconSecondary,
+              color: colors.iconSecondary,
               label: context.l10n.camera,
               onTap: onCameraTap,
             ),
@@ -217,7 +219,7 @@ class AttachmentMenu extends StatelessWidget {
           Expanded(
             child: _AttachmentOptionButton(
               icon: Iconsax.document,
-              color: AppColors.info,
+              color: colors.info,
               label: context.l10n.file,
               onTap: onFileTap,
             ),
@@ -244,12 +246,13 @@ class ChatBlockedActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
+        border: Border.all(color: colors.line),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0C000000),
@@ -263,16 +266,16 @@ class ChatBlockedActionBar extends StatelessWidget {
           Expanded(
             child: _BlockedActionButton(
               icon: Iconsax.trash_copy,
-              color: AppColors.error,
+              color: colors.error,
               label: deleteLabel,
               onTap: onDeleteChat,
             ),
           ),
-          Container(width: 1, height: 38, color: const Color(0xFFE9ECEF)),
+          Container(width: 1, height: 38, color: colors.line),
           Expanded(
             child: _BlockedActionButton(
               icon: Icons.block,
-              color: AppColors.success,
+              color: colors.success,
               label: unblockLabel,
               onTap: onUnblock,
             ),
@@ -295,13 +298,14 @@ class ChatBlockedNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
+        border: Border.all(color: colors.line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -310,12 +314,12 @@ class ChatBlockedNotice extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF3ED),
+              color: colors.goldTint,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Iconsax.info_circle_copy,
-              color: AppColors.primary,
+              color: colors.primary,
               size: 22,
             ),
           ),
@@ -326,8 +330,8 @@ class ChatBlockedNotice extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     height: 1.35,
@@ -336,8 +340,8 @@ class ChatBlockedNotice extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   message,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
@@ -490,10 +494,10 @@ class _AttachmentOptionButton extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
           ),
         ],

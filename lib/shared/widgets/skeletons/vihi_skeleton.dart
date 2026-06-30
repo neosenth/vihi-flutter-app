@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 enum VihiSkeletonTone { light, dark }
 
@@ -161,7 +161,7 @@ class VihiSkeleton extends StatelessWidget {
 
     if (!shouldAnimate) {
       return buildBox(
-        decoration: BoxDecoration(color: _baseColor(effectiveTone)),
+        decoration: BoxDecoration(color: _baseColor(context, effectiveTone)),
       );
     }
 
@@ -175,9 +175,9 @@ class VihiSkeleton extends StatelessWidget {
               begin: Alignment(travel - 1.0, -0.35),
               end: Alignment(travel + 1.0, 0.35),
               colors: [
-                _baseColor(effectiveTone),
+                _baseColor(context, effectiveTone),
                 _highlightColor(effectiveTone),
-                _baseColor(effectiveTone),
+                _baseColor(context, effectiveTone),
               ],
               stops: const [0.18, 0.5, 0.82],
             ),
@@ -187,9 +187,9 @@ class VihiSkeleton extends StatelessWidget {
     );
   }
 
-  static Color _baseColor(VihiSkeletonTone tone) {
+  static Color _baseColor(BuildContext context, VihiSkeletonTone tone) {
     return switch (tone) {
-      VihiSkeletonTone.light => AppColors.shimmer.withValues(alpha: 0.72),
+      VihiSkeletonTone.light => context.colors.shimmer.withValues(alpha: 0.72),
       VihiSkeletonTone.dark => Colors.white.withValues(alpha: 0.10),
     };
   }
@@ -277,12 +277,14 @@ class VihiSkeletonCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : context.colors.surface,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : AppColors.border.withValues(alpha: 0.5),
+              : context.colors.border.withValues(alpha: 0.5),
         ),
       ),
       child: child,

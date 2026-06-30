@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
@@ -25,15 +25,15 @@ class PrivacyScreen extends ConsumerWidget {
     final canEditActivityStatus = authStatus == AuthStatus.authenticated;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: context.colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colors.surface,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: context.colors.iconPrimary,
           ),
           onPressed: () => context.go(AppRoutes.settings),
         ),
@@ -82,7 +82,7 @@ class _PrivacyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -127,12 +127,12 @@ class _ActivityStatusSwitchRow extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F6F8),
+              color: context.colors.surface2,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.visibility_outlined,
-              color: AppColors.iconPrimary,
+              color: context.colors.iconPrimary,
               size: 18,
             ),
           ),
@@ -151,7 +151,7 @@ class _ActivityStatusSwitchRow extends StatelessWidget {
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -164,7 +164,7 @@ class _ActivityStatusSwitchRow extends StatelessWidget {
                       context,
                     ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
               ],
@@ -174,7 +174,7 @@ class _ActivityStatusSwitchRow extends StatelessWidget {
           Switch.adaptive(
             value: value,
             onChanged: isLoading ? null : onChanged,
-            activeTrackColor: AppColors.primary,
+            activeTrackColor: context.colors.primary,
             activeThumbColor: Colors.white,
           ),
         ],

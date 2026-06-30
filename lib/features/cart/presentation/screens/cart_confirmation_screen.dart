@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 
 /// A booked provider group: how many services were confirmed for that pro.
@@ -20,6 +21,8 @@ class CartConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
+    final l10n = AppLocalizations.of(context)!;
     final totalServices = summary.fold<int>(0, (s, e) => s + e.count);
     final proCount = summary.length;
     return Scaffold(
@@ -32,11 +35,11 @@ class CartConfirmationScreen extends StatelessWidget {
               Container(
                 width: 84,
                 height: 84,
-                decoration: const BoxDecoration(
-                  color: AppColors.gold,
+                decoration: BoxDecoration(
+                  color: colors.gold,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_rounded, size: 44, color: AppColors.onGold),
+                child: Icon(Icons.check_rounded, size: 44, color: colors.onGold),
               ),
               const SizedBox(height: 24),
               Text(
@@ -46,7 +49,7 @@ class CartConfirmationScreen extends StatelessWidget {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 28,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
               const SizedBox(height: 8),
@@ -59,16 +62,16 @@ class CartConfirmationScreen extends StatelessWidget {
                   fontFamily: scheme.bodyFontFamily,
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontSize: 14.5,
-                  color: AppColors.muted,
+                  color: colors.muted,
                 ),
               ),
               const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                  border: Border.all(color: AppColors.line, width: 1),
+                  border: Border.all(color: colors.line, width: 1),
                 ),
                 child: Column(
                   children: [
@@ -85,7 +88,7 @@ class CartConfirmationScreen extends StatelessWidget {
                                 fontFamilyFallback: scheme.fontFamilyFallback,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
-                                color: AppColors.text,
+                                color: colors.text,
                               ),
                             ),
                             Text(
@@ -94,7 +97,7 @@ class CartConfirmationScreen extends StatelessWidget {
                                 fontFamily: scheme.bodyFontFamily,
                                 fontFamilyFallback: scheme.fontFamilyFallback,
                                 fontSize: 13.5,
-                                color: AppColors.muted,
+                                color: colors.muted,
                               ),
                             ),
                           ],
@@ -114,7 +117,7 @@ class CartConfirmationScreen extends StatelessWidget {
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => context.go(AppRoutes.home),
-                child: const Text('Back to home', style: TextStyle(color: AppColors.muted)),
+                child: Text(l10n.backToHome, style: TextStyle(color: colors.muted)),
               ),
             ],
           ),

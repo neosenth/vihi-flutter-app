@@ -6,9 +6,9 @@ import 'package:vihi_api/verification/v1/verification.pb.dart'
     as verificationv1;
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/identity_verification_provider.dart';
@@ -36,6 +36,7 @@ class _IdentityVerificationScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final state = ref.watch(identityVerificationProvider);
     final summary = state.summary;
     final selfieStatus =
@@ -57,17 +58,20 @@ class _IdentityVerificationScreenState
         selfieCooldownUntil > DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
+      backgroundColor: colors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.iconPrimary,
+            color: colors.iconPrimary,
           ),
-          onPressed: () => context.go(AppRoutes.settings),
+          // Reachable from Account, notifications, or Settings — return to the
+          // true caller, falling back to the Account tab for deep-links.
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go(AppRoutes.account),
         ),
         title: Text(l10n.identityVerificationTitle),
         centerTitle: true,
@@ -312,12 +316,13 @@ class _SkeletonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -346,7 +351,7 @@ class _SkeletonLine extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.border.withValues(alpha: 0.55),
+        color: context.colors.border.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
       ),
     );
@@ -377,6 +382,7 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final progress = governmentThreshold <= 0
         ? 0.0
         : (completedServices / governmentThreshold).clamp(0.0, 1.0).toDouble();
@@ -393,9 +399,9 @@ class _OverviewCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,7 +412,7 @@ class _OverviewCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.success.withValues(alpha: 0.12),
+                  color: colors.success.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                 ),
                 child: Icon(
@@ -414,8 +420,8 @@ class _OverviewCard extends StatelessWidget {
                       ? Icons.verified_user_outlined
                       : Icons.shield_outlined,
                   color: governmentIdVerified || selfieVerified
-                      ? AppColors.success
-                      : AppColors.primary,
+                      ? colors.success
+                      : colors.primary,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -425,7 +431,7 @@ class _OverviewCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w800,
                     height: 1.15,
                   ),
@@ -437,7 +443,7 @@ class _OverviewCard extends StatelessWidget {
           Text(
             copy.message,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.35,
             ),
           ),
@@ -470,6 +476,7 @@ class _AadhaarMilestone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final safeThreshold = governmentThreshold <= 0 ? 3 : governmentThreshold;
     final remaining = (safeThreshold - completedServices).clamp(0, safeThreshold);
     final reachedMilestone = completedServices >= safeThreshold;
@@ -491,7 +498,7 @@ class _AadhaarMilestone extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
+        color: colors.backgroundSecondary,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
       child: Column(
@@ -503,7 +510,7 @@ class _AadhaarMilestone extends StatelessWidget {
                 child: Text(
                   l10n.identityAadhaarMilestoneTitle,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -513,10 +520,10 @@ class _AadhaarMilestone extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: governmentIdVerified
-                      ? AppColors.success
+                      ? colors.success
                       : reachedMilestone
-                      ? AppColors.primary
-                      : AppColors.textSecondary,
+                      ? colors.primary
+                      : colors.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -528,9 +535,9 @@ class _AadhaarMilestone extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: const Color(0xFFE9ECEF),
+              backgroundColor: colors.line,
               valueColor: AlwaysStoppedAnimation<Color>(
-                governmentIdVerified ? AppColors.success : AppColors.primary,
+                governmentIdVerified ? colors.success : colors.primary,
               ),
             ),
           ),
@@ -538,7 +545,7 @@ class _AadhaarMilestone extends StatelessWidget {
           Text(
             description,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.3,
             ),
           ),
@@ -569,13 +576,14 @@ class _VerificationStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final presentation = _statusPresentation(context, status);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,7 +608,7 @@ class _VerificationStatusCard extends StatelessWidget {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -608,7 +616,7 @@ class _VerificationStatusCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -621,7 +629,7 @@ class _VerificationStatusCard extends StatelessWidget {
           ),
           if (badgeLabel != null) ...[
             const SizedBox(height: AppSpacing.md),
-            _StatusPill(label: badgeLabel!, color: AppColors.warning),
+            _StatusPill(label: badgeLabel!, color: colors.warning),
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
@@ -673,22 +681,23 @@ class _ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
+        color: colors.error.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.18)),
+        border: Border.all(color: colors.error.withValues(alpha: 0.18)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          Icon(Icons.error_outline, color: colors.error, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.error,
+                color: colors.error,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -705,26 +714,27 @@ class _ErrorBanner extends StatelessWidget {
   verificationv1.VerificationStatus status,
 ) {
   final l10n = context.l10n;
+  final colors = context.colors;
   switch (status) {
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED:
-      return (label: l10n.verificationStatusVerified, color: AppColors.success);
+      return (label: l10n.verificationStatusVerified, color: colors.success);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_PENDING:
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_PROCESSING:
-      return (label: l10n.verificationStatusChecking, color: AppColors.info);
+      return (label: l10n.verificationStatusChecking, color: colors.info);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_MANUAL_REVIEW:
-      return (label: l10n.verificationStatusReviewing, color: AppColors.info);
+      return (label: l10n.verificationStatusReviewing, color: colors.info);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED:
-      return (label: l10n.verificationStatusFailed, color: AppColors.error);
+      return (label: l10n.verificationStatusFailed, color: colors.error);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_EXPIRED:
-      return (label: l10n.verificationStatusExpired, color: AppColors.warning);
+      return (label: l10n.verificationStatusExpired, color: colors.warning);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_REVOKED:
-      return (label: l10n.verificationStatusRevoked, color: AppColors.error);
+      return (label: l10n.verificationStatusRevoked, color: colors.error);
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_NOT_STARTED:
     case verificationv1.VerificationStatus.VERIFICATION_STATUS_UNSPECIFIED:
     default:
       return (
         label: l10n.verificationStatusNotStarted,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       );
   }
 }

@@ -3,6 +3,7 @@ import 'package:lottie/lottie.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 
 /// Bottom sheet shown after a report is successfully submitted.
 class ReportSubmittedBottomSheet extends StatelessWidget {
@@ -20,10 +21,11 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: SafeArea(
         child: Padding(
@@ -38,7 +40,7 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
+                    color: colors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -52,8 +54,8 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                     Container(
                       width: 140,
                       height: 140,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFFF7F2),
+                      decoration: BoxDecoration(
+                        color: colors.goldTint,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -73,10 +75,10 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 context.l10n.reportThanksTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF111827),
+                  color: colors.text,
                   height: 1.2,
                 ),
                 textAlign: TextAlign.center,
@@ -84,9 +86,9 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 context.l10n.reportThanksMessage,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF6B7280),
+                  color: colors.muted,
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
@@ -97,35 +99,35 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9FAFB),
+                  color: colors.surface2,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: colors.line),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.info_outline,
-                          color: Color(0xFFF16D34),
+                          color: colors.gold,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Text(
                           context.l10n.whatHappensNext,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
+                            color: colors.text,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
-                    _buildStepRow(context.l10n.reportReviewStep),
+                    _buildStepRow(context, context.l10n.reportReviewStep),
                     const SizedBox(height: 12),
-                    _buildStepRow(context.l10n.reportActionStep),
+                    _buildStepRow(context, context.l10n.reportActionStep),
                   ],
                 ),
               ),
@@ -141,7 +143,7 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                     context.go(AppRoutes.feed);
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFF16D34),
+                    backgroundColor: colors.gold,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(26),
                     ),
@@ -149,10 +151,10 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
                   ),
                   child: Text(
                     context.l10n.reportThanksButton,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: colors.onGold,
                     ),
                   ),
                 ),
@@ -165,23 +167,24 @@ class ReportSubmittedBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildStepRow(String text) {
+  Widget _buildStepRow(BuildContext context, String text) {
+    final colors = context.colors;
     return Row(
       children: [
         Container(
           width: 6,
           height: 6,
-          decoration: const BoxDecoration(
-            color: Color(0xFFF16D34), // Changed to primary coral orange
+          decoration: BoxDecoration(
+            color: colors.gold, // Changed to primary coral orange
             shape: BoxShape.circle,
           ),
         ),
         const SizedBox(width: 14),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Color(0xFF495057),
+            color: colors.muted,
             fontWeight: FontWeight.w500,
           ),
         ),

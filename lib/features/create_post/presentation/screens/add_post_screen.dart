@@ -7,18 +7,16 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/limited_photo_access_banner.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/skeletons.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../first_use_assistance/domain/first_use_intent.dart';
-import '../../../first_use_assistance/presentation/widgets/first_use_nudge.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../widgets/select_album_bottom_sheet.dart';
@@ -483,6 +481,7 @@ class _AddPostScreenState extends State<AddPostScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final l10n = AppLocalizations.of(context)!;
     final recentsLabel = l10n.mediaPickerRecents;
     final photosLabel = l10n.mediaPickerPhotos;
@@ -494,7 +493,7 @@ class _AddPostScreenState extends State<AddPostScreen>
         colorScheme: ColorScheme.dark(
           surface: _darkSurface,
           onSurface: _darkText,
-          primary: AppColors.primary,
+          primary: colors.primary,
           onPrimary: _darkText,
         ),
         dropdownMenuTheme: DropdownMenuThemeData(
@@ -815,20 +814,6 @@ class _AddPostScreenState extends State<AddPostScreen>
                         },
                       ),
                     Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 96,
-                      child: FirstUseNudge(
-                        surfaceId: 'client_media_picker_clear_video',
-                        icon: Iconsax.camera_copy,
-                        title: l10n.firstUseMediaPickerNudgeTitle,
-                        body: l10n.firstUseMediaPickerNudgeBody,
-                        onlyForIntent: FirstUseIntent.getHelp,
-                        showWhenSkipped: false,
-                        tone: FirstUseNudgeTone.dark,
-                      ),
-                    ),
-                    Positioned(
                       bottom: 32,
                       right: 16,
                       child: SizedBox(
@@ -843,7 +828,7 @@ class _AddPostScreenState extends State<AddPostScreen>
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: colors.primary,
                             disabledBackgroundColor: _darkSurface,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
@@ -879,8 +864,8 @@ class _AddPostScreenState extends State<AddPostScreen>
         child: Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: context.colors.primary,
             shape: BoxShape.circle,
           ),
           child: const Icon(Iconsax.camera_copy, color: Colors.white, size: 20),
@@ -890,6 +875,7 @@ class _AddPostScreenState extends State<AddPostScreen>
   }
 
   Widget _buildPermissionState(AppLocalizations l10n) {
+    final colors = context.colors;
     final primaryLabel = _mediaPermissionStatus.isBlocked
         ? l10n.openSettings
         : l10n.continueButton;
@@ -908,12 +894,12 @@ class _AddPostScreenState extends State<AddPostScreen>
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.14),
+                color: colors.primary.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Iconsax.gallery_copy,
-                color: AppColors.primary,
+                color: colors.primary,
                 size: 32,
               ),
             ),
@@ -952,6 +938,7 @@ class _AddPostScreenState extends State<AddPostScreen>
   }
 
   Widget _buildMediaItem(int index) {
+    final colors = context.colors;
     final asset = _mediaList[index];
     final isSelected = _selectedMediaList.any((e) => e.id == asset.id);
     final selectedIndex = _selectedMediaList.indexWhere(
@@ -1018,8 +1005,8 @@ class _AddPostScreenState extends State<AddPostScreen>
               alignment: Alignment.center, // Center contents
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary, width: 2),
-                color: isSelected ? AppColors.primary : Colors.transparent,
+                border: Border.all(color: colors.primary, width: 2),
+                color: isSelected ? colors.primary : Colors.transparent,
               ),
               child: isSelected && !widget.allowMultiSelect
                   ? const Center(

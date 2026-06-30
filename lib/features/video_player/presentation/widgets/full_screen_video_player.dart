@@ -104,6 +104,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.startFromBeginningOnSurfaceOpen = true,
     this.coachTranslationToggleKey,
     this.coachCcButtonKey,
+    this.isGuest = false,
+    this.onGuestInteraction,
+    this.onReachedEnd,
   });
 
   final AsyncValue<List<FeedContent>> videos;
@@ -214,6 +217,19 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final bool startFromBeginningOnSurfaceOpen;
   final GlobalKey? coachTranslationToggleKey;
   final GlobalKey? coachCcButtonKey;
+
+  /// Guest (no-account) mode. Skips all view/behavioral tracking RPCs (which a
+  /// guest cannot make) and routes every interaction control
+  /// (like/comment/share/save/more/profile/double-tap) to [onGuestInteraction]
+  /// so the parent can show a login wall instead of hitting an authed endpoint.
+  final bool isGuest;
+
+  /// Called when a guest taps an interaction control (see [isGuest]).
+  final VoidCallback? onGuestInteraction;
+
+  /// Called when the viewer reaches the LAST item in [videos]. Used by the guest
+  /// preview to surface a "log in to keep watching" popup at the limit.
+  final VoidCallback? onReachedEnd;
 
   @override
   ConsumerState<FullScreenVideoPlayer> createState() =>
@@ -430,6 +446,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           index >= videos.length - _loadMoreThreshold) {
         widget.onLoadMore!();
       }
+      // Reached the last item (e.g. the guest preview limit) → let the parent
+      // surface a "log in to keep watching" popup.
+      if (widget.onReachedEnd != null && index >= videos.length - 1) {
+        widget.onReachedEnd!();
+      }
     }
   }
 
@@ -627,6 +648,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required String locale,
     bool immediateCurrent = false,
   }) {
+    // Guests have no user token: the readiness pipeline resolves localized
+    // captions / playback URLs via authed feed calls (getFeedItem,
+    // getPlaybackURLs). Guest Takes already arrive pre-resolved with inline HLS
+    // from the public watch-pros feed, so there is nothing to refresh — skip the
+    // whole machinery to avoid pointless 401s, retry storms, and timers.
+    if (widget.isGuest) return;
     _pendingReadinessVideos = videos;
     _pendingReadinessIndex = currentIndex;
     _pendingReadinessLocale = _normalizeLocaleCode(locale).isEmpty
@@ -1017,6 +1044,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   bool _shouldTrackContentView(FeedContent video) {
+    // Guests have no user session, so view-session RPCs (trackContentView /
+    // updateViewProgress / completeViewSession) would 401. Never start tracking.
+    if (widget.isGuest) return false;
     final contentId = video.contentId.trim();
     if (contentId.isEmpty) return false;
     if (video.isDraft || video.isProcessing) return false;
@@ -1270,6 +1300,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Duration? dedupeWindow,
     bool flushImmediately = false,
   }) async {
+    // Behavioral events (pause/resume/seek/share-intent/...) are authed RPCs.
+    if (widget.isGuest) return;
     _behavioralTracker.recordEvent(
       BufferedContentEvent(
         contentId: contentId,
@@ -1631,7 +1663,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       });
     }
 
-    final useBuiltIn = widget.onLike == null;
+    // Guests never use the built-in authed interaction provider — every control
+    // is gated to the login wall via [onGuestInteraction] at the chrome below.
+    final useBuiltIn = !widget.isGuest && widget.onLike == null;
     final interactionCallbacks = useBuiltIn
         ? ref.watch(videoInteractionCallbacksProvider)
         : null;
@@ -1976,11 +2010,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           pageIndex: pageIndex,
           uploadHlsUrl: widget.uploadHlsUrl,
           uploadLocalPath: widget.uploadLocalPath,
-          onDoubleTap: effectiveOnLike != null
-              ? () {
-                  if (video.isLiked != true) effectiveOnLike(video);
-                }
-              : null,
+          onDoubleTap: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : (effectiveOnLike != null
+                    ? () {
+                        if (video.isLiked != true) effectiveOnLike(video);
+                      }
+                    : null),
           onPlayPauseToggled: (wasPlaying) {
             unawaited(_handlePlayPauseToggle(wasPlaying));
           },
@@ -1995,43 +2031,59 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           includeBottomSafeAreaPadding: widget.bottomCommentBarBuilder == null,
           bottomLeadingOverlay: widget.bottomLeadingOverlay,
           bottomLeadingOverlayBuilder: widget.bottomLeadingOverlayBuilder,
-          onLike: effectiveOnLike != null ? () => effectiveOnLike(video) : null,
-          onComment: () {
-            unawaited(_handleCommentOpen());
-            _openCommentsSheet(
-              video,
-              fetchComments: effectiveFetchComments,
-              fetchReplies: effectiveFetchReplies,
-              fetchAuthoritativeCommentCount:
-                  effectiveFetchAuthoritativeCommentCount,
-              postComment: effectivePostComment,
-              updateComment: effectiveUpdateComment,
-              deleteComment: effectiveDeleteComment,
-              onLikeComment: effectiveOnLikeComment,
-              onReportComment: effectiveOnReportComment,
-              currentUsername: effectiveCurrentUsername,
-            );
-          },
-          onShare: effectiveOnShare != null
-              ? () async {
-                  await _handleShareIntent(video);
-                  if (!context.mounted) {
-                    return;
-                  }
-                  _showShareOptions(context, video);
-                }
-              : null,
-          onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
-          onMore: () => _showMoreOptions(
-            context,
-            video,
-            widget.onMore,
-            onReport: effectiveOnReport,
-            onNotInterested: effectiveOnNotInterested,
-          ),
-          onProfileTap: (_) {
-            unawaited(_handleProfileTap(context, video));
-          },
+          onLike: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : (effectiveOnLike != null
+                    ? () => effectiveOnLike(video)
+                    : null),
+          onComment: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : () {
+                  unawaited(_handleCommentOpen());
+                  _openCommentsSheet(
+                    video,
+                    fetchComments: effectiveFetchComments,
+                    fetchReplies: effectiveFetchReplies,
+                    fetchAuthoritativeCommentCount:
+                        effectiveFetchAuthoritativeCommentCount,
+                    postComment: effectivePostComment,
+                    updateComment: effectiveUpdateComment,
+                    deleteComment: effectiveDeleteComment,
+                    onLikeComment: effectiveOnLikeComment,
+                    onReportComment: effectiveOnReportComment,
+                    currentUsername: effectiveCurrentUsername,
+                  );
+                },
+          onShare: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : (effectiveOnShare != null
+                    ? () async {
+                        await _handleShareIntent(video);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        _showShareOptions(context, video);
+                      }
+                    : null),
+          onSave: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : (effectiveOnSave != null
+                    ? () => effectiveOnSave(video)
+                    : null),
+          onMore: widget.isGuest
+              ? () => widget.onGuestInteraction?.call()
+              : () => _showMoreOptions(
+                  context,
+                  video,
+                  widget.onMore,
+                  onReport: effectiveOnReport,
+                  onNotInterested: effectiveOnNotInterested,
+                ),
+          onProfileTap: widget.isGuest
+              ? (_) => widget.onGuestInteraction?.call()
+              : (_) {
+                  unawaited(_handleProfileTap(context, video));
+                },
           onHashtagTap: (hashtag) {
             unawaited(_handleHashtagTap(context, hashtag));
           },

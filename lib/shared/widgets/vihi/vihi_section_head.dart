@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Section heading: a display-serif title with an optional gold "action" link
 /// (text + chevron) on the trailing edge. Mirrors `SectionHead`.
@@ -20,6 +20,7 @@ class VihiSectionHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -32,7 +33,7 @@ class VihiSectionHead extends StatelessWidget {
               fontWeight: FontWeight.w600,
               fontSize: 23,
               letterSpacing: 0.2,
-              color: AppColors.text,
+              color: colors.text,
             ),
           ),
         ),
@@ -53,13 +54,13 @@ class VihiSectionHead extends StatelessWidget {
                       fontFamilyFallback: scheme.fontFamilyFallback,
                       fontWeight: FontWeight.w600,
                       fontSize: 13.5,
-                      color: AppColors.gold,
+                      color: colors.gold,
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 16,
-                    color: AppColors.gold,
+                    color: colors.gold,
                   ),
                 ],
               ),

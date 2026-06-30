@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_typography.dart';
+import '../../../core/theme/vihi_colors.dart';
 
 /// Quantity stepper: circular minus / value / plus. Mirrors `Stepper`.
 class VihiStepper extends StatelessWidget {
@@ -16,9 +16,10 @@ class VihiStepper extends StatelessWidget {
   final VoidCallback? onDecrement;
   final VoidCallback? onIncrement;
 
-  Widget _button(IconData icon, VoidCallback? onTap) {
+  Widget _button(BuildContext context, IconData icon, VoidCallback? onTap) {
+    final colors = context.colors;
     return Material(
-      color: AppColors.surface2,
+      color: colors.surface2,
       shape: const CircleBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -27,7 +28,7 @@ class VihiStepper extends StatelessWidget {
           width: 32,
           height: 32,
           child: Center(
-            child: Icon(icon, size: 16, color: AppColors.text),
+            child: Icon(icon, size: 16, color: colors.text),
           ),
         ),
       ),
@@ -40,7 +41,7 @@ class VihiStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _button(Icons.remove_rounded, onDecrement),
+        _button(context, Icons.remove_rounded, onDecrement),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: SizedBox(
@@ -53,12 +54,12 @@ class VihiStepper extends StatelessWidget {
                 fontFamilyFallback: scheme.fontFamilyFallback,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
-                color: AppColors.text,
+                color: context.colors.text,
               ),
             ),
           ),
         ),
-        _button(Icons.add_rounded, onIncrement),
+        _button(context, Icons.add_rounded, onIncrement),
       ],
     );
   }

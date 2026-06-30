@@ -9,10 +9,96 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get edit => 'Edit';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get backToHome => 'Back to home';
+
+  @override
+  String get addNewAddress => 'Add new address';
+
+  @override
+  String get addAnotherAddress => 'Add another address';
+
+  @override
+  String get addressDeleteTitle => 'Delete address?';
+
+  @override
+  String get addressDeleteError => 'Couldn\'t delete the address.';
+
+  @override
+  String get addressesLoadError => 'Could not load addresses.';
+
+  @override
+  String get addressesEmpty => 'No saved addresses yet.';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get appearanceSubtitle => 'Choose your preferred theme';
+
+  @override
+  String get themeSystemDefault => 'System default';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get appName => 'ViHi';
 
   @override
   String get continueButton => 'Continue';
+
+  @override
+  String get browseWithoutLogin => 'Browse without logging in';
+
+  @override
+  String get logInOrSignUp => 'Log in or sign up';
+
+  @override
+  String get guestBookingsTitle => 'Sign in to see your bookings';
+
+  @override
+  String get guestBookingsMessage =>
+      'Your booked services and their status appear here once you\'re signed in.';
+
+  @override
+  String get guestAccountTitle => 'Sign in to ViHi';
+
+  @override
+  String get guestAccountMessage =>
+      'Log in to manage your profile, addresses, and bookings.';
+
+  @override
+  String get guestTakesTitle => 'Sign in to watch Takes';
+
+  @override
+  String get guestTakesMessage =>
+      'Log in to watch pros at work and shop their featured services.';
+
+  @override
+  String get guestTakesPreviewHeader => 'Watch pros at work';
+
+  @override
+  String get guestTakesPreviewSubhead =>
+      'A peek at top pros. Sign in to watch and book.';
+
+  @override
+  String get guestTakesWatchCta => 'Sign in to watch & book';
+
+  @override
+  String get guestVideoLimitTitle => 'Log in to keep watching';
+
+  @override
+  String get guestVideoLimitMessage =>
+      'Sign up or log in to like, comment, and watch more pros at work.';
 
   @override
   String get cancel => 'Cancel';
@@ -66,6 +152,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otpSubtitle =>
       'You would\'ve received a 6 digit code on your phone';
+
+  @override
+  String otpSentTo(String number) {
+    return 'Sent to $number';
+  }
+
+  @override
+  String get otpChangeNumber => 'Change number';
+
+  @override
+  String get selectCountryCode => 'Select country code';
+
+  @override
+  String get authEyebrowSecureSignIn => 'Secure sign-in';
+
+  @override
+  String get authEyebrowAlmostThere => 'Almost there';
+
+  @override
+  String get authWordmarkTagline => 'Book beauty, anywhere';
 
   @override
   String get resendCode => 'Resend Code';
@@ -3577,9 +3683,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterPresetCool => 'Cool';
 
   @override
-  String get splashHeroTitle => 'Got a task?\nShoot a video';
-
-  @override
   String get splashStartupSlowTitle => 'ViHi is taking too long to start';
 
   @override
@@ -4820,6 +4923,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientAccountSubtitle => 'Your bookings and saved providers';
+
+  @override
+  String get clientAccountMyCart => 'My cart';
 
   @override
   String get clientAccountBookings => 'My bookings';

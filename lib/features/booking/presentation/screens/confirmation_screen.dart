@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../../catalog/presentation/providers/catalog_providers.dart';
 
@@ -20,6 +20,7 @@ class ConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
+    final colors = context.colors;
     final proName = booking.hasProvider()
         ? publicUserName(booking.provider)
         : 'Your pro';
@@ -42,13 +43,13 @@ class ConfirmationScreen extends StatelessWidget {
                   height: 96,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.goldTint,
-                    border: Border.all(color: AppColors.gold),
-                    boxShadow: const [
-                      BoxShadow(color: AppColors.goldGlow, blurRadius: 50, spreadRadius: -10),
+                    color: colors.goldTint,
+                    border: Border.all(color: colors.gold),
+                    boxShadow: [
+                      BoxShadow(color: colors.goldGlow, blurRadius: 50, spreadRadius: -10),
                     ],
                   ),
-                  child: const Icon(Icons.check_rounded, size: 48, color: AppColors.gold),
+                  child: Icon(Icons.check_rounded, size: 48, color: colors.gold),
                 ),
               ),
               const SizedBox(height: 26),
@@ -60,7 +61,7 @@ class ConfirmationScreen extends StatelessWidget {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontWeight: FontWeight.w600,
                   fontSize: 34,
-                  color: AppColors.text,
+                  color: colors.text,
                 ),
               ),
               const SizedBox(height: 10),
@@ -72,16 +73,16 @@ class ConfirmationScreen extends StatelessWidget {
                   fontFamilyFallback: scheme.fontFamilyFallback,
                   fontSize: 15,
                   height: 1.55,
-                  color: AppColors.muted,
+                  color: colors.muted,
                 ),
               ),
               const SizedBox(height: 26),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                  border: Border.all(color: AppColors.line, width: 1),
+                  border: Border.all(color: colors.line, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -102,7 +103,7 @@ class ConfirmationScreen extends StatelessWidget {
                               fontFamilyFallback: scheme.fontFamilyFallback,
                               fontWeight: FontWeight.w700,
                               fontSize: 14.5,
-                              color: AppColors.text,
+                              color: colors.text,
                             ),
                           ),
                           const SizedBox(height: 1),
@@ -112,7 +113,7 @@ class ConfirmationScreen extends StatelessWidget {
                               fontFamily: scheme.bodyFontFamily,
                               fontFamilyFallback: scheme.fontFamilyFallback,
                               fontSize: 12,
-                              color: AppColors.muted,
+                              color: colors.muted,
                             ),
                           ),
                         ],

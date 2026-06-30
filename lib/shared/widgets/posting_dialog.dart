@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/vihi_colors.dart';
 
 class PostingDialog extends StatelessWidget {
   final String username;
@@ -10,20 +11,21 @@ class PostingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 40,
               height: 40,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF16D34)),
+                valueColor: AlwaysStoppedAnimation<Color>(colors.gold),
               ),
             ),
             const SizedBox(height: 20),
@@ -33,7 +35,7 @@ class PostingDialog extends StatelessWidget {
                 fontFamily: context.appFontScheme.bodyFontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: Colors.black87,
+                color: colors.text,
               ),
             ),
           ],
