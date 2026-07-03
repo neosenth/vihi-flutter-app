@@ -18,16 +18,18 @@ String? resolveNotificationRoute(Map<String, String> data) {
       data['deepLink'],
     ),
   );
-  if (deepLinkRoute == AppRoutes.identityVerification ||
-      data['route'] == 'identity_verification') {
-    return AppRoutes.identityVerification;
+  // The standalone identity-verification overview screen was removed in the
+  // beauty pivot; verification now lives inside become-a-pro. Land these on the
+  // become-a-pro journey hub (which shows progress + the next step).
+  if (data['route'] == 'identity_verification') {
+    return AppRoutes.becomeProvider;
   }
   switch (type) {
     case 'selfie_verification':
     case 'identity_verification':
     case 'verification_selfie_verified':
     case 'verification_selfie_failed':
-      return AppRoutes.identityVerification;
+      return AppRoutes.becomeProvider;
     case 'chat':
     case 'message':
     case 'smart_message':
@@ -111,7 +113,7 @@ String? _routeFromDeepLink(String? rawLink) {
   if (uri.host == 'settings' &&
       uri.pathSegments.length == 1 &&
       uri.pathSegments.first == 'identity-verification') {
-    return AppRoutes.identityVerification;
+    return AppRoutes.becomeProvider;
   }
   return null;
 }

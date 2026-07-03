@@ -56,23 +56,6 @@ import '../../../search/data/repositories/search_repository.dart';
 import '../../../search/domain/entities/hashtag_search_result.dart';
 import '../../../search/domain/entities/discover_result_item.dart';
 
-/// A selectable service category for the event-request intake. Client-side
-/// constants for now (lead categories Makeup + Décor); the canonical taxonomy
-/// will move server-side later in the pivot.
-class EventRequestCategory {
-  const EventRequestCategory({required this.id, required this.color});
-
-  final String id;
-  final Color color;
-}
-
-/// Lead categories for the celebrations pivot. [id] doubles as the
-/// `category_id` sent to the backend and the AI-analysis category token.
-const List<EventRequestCategory> kEventRequestCategories = [
-  EventRequestCategory(id: 'makeup', color: Color(0xFFD81B60)),
-  EventRequestCategory(id: 'decor', color: Color(0xFF6A1B9A)),
-];
-
 class NewPostScreen extends ConsumerStatefulWidget {
   const NewPostScreen({super.key, required this.args});
 

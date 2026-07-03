@@ -170,6 +170,8 @@ class _PackageBookingSheet extends ConsumerWidget {
                         providerName: name,
                         providerAvatarUrl: pro.avatarUrl,
                         package: pkg,
+                        unavailable:
+                            !pro.providerProfile.acceptingBookings,
                       ),
                     ],
                   ),

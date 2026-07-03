@@ -17,16 +17,7 @@ void main() {
     'te',
   ];
   const requiredStringKeys = <String>[
-    'alertsFilterQuotes',
     'reject',
-    'alertTitleQuoteAlert',
-    'alertQuoteBestMatch',
-    'alertQuoteHighlyRated',
-    'alertQuoteSubtitle',
-    'alertQuoteSubtitleFallback',
-    'alertQuoteOutcomeAccepted',
-    'alertQuoteOutcomeRejected',
-    'alertQuoteQuotaRefunded',
     'alertSectionToday',
     'alertSectionYesterday',
     'alertSectionLast7Days',
@@ -41,7 +32,6 @@ void main() {
     'alertTailMentionedYouInComments',
     'alertTailRepliedToYourComment',
     'alertTailRepliedToYourCommentGrouped',
-    'alertTailSentAQuote',
     'alertTailSharedYourVideo',
     'alertGenericLikedYourVideo',
     'alertGenericStartedFollowingYou',
@@ -51,14 +41,9 @@ void main() {
     'alertGenericMentionedYouInComments',
     'alertGenericRepliedToYourComment',
     'alertGenericRepliedToYourCommentGrouped',
-    'alertGenericSentAQuote',
     'alertGenericSharedYourVideo',
-    'viewQuoteTitle',
-    'viewQuoteQuotedPrice',
-    'viewQuoteWithdrawn',
   ];
   const requiredMetadataKeys = <String>[
-    '@alertQuoteSubtitle',
     '@alertActorOthers',
   ];
 

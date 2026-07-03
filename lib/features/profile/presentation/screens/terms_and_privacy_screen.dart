@@ -147,12 +147,12 @@ class _TermsOfServiceContent extends StatelessWidget {
         _Section(
           title: '2. Description of Service',
           body:
-              'ViHi is a platform that enables freelancers (Talent) and clients (Hirers) to connect through video-based profiles and discovery tools.\n\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Talent discovery and service booking\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between Talent and Hirers. Neosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nTalent using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.',
+              'ViHi is a platform that enables clients to discover and book at-home beauty services from independent service providers (Providers) through video-based profiles and discovery tools.\n\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Provider discovery and service booking\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between clients and Providers. Neosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nProviders using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.',
         ),
         _Section(
           title: '3. User Accounts',
           body:
-              '3.1 Registration\nTo access certain features of ViHi, you must create an account. You agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Types\nViHi supports different account roles:\n• Talent Account – for freelancers seeking opportunities\n• Hirer Account – for individuals or organizations hiring talent\nUsers may operate as both Talent and Hirer within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.',
+              '3.1 Registration\nTo access certain features of ViHi, you must create an account. You agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Roles\nViHi supports different account roles:\n• Client – for individuals booking beauty services\n• Provider – for professionals offering beauty services\nUsers may operate as both Client and Provider within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.',
         ),
         _Section(
           title: '4. User Content and Video Profiles',
@@ -177,17 +177,17 @@ class _TermsOfServiceContent extends StatelessWidget {
         _Section(
           title: '8. AI Features and Recommendations',
           body:
-              'ViHi may use automated systems and algorithms to recommend Talent or opportunities based on profile data and platform activity. These recommendations are provided for convenience and do not guarantee outcomes, accuracy, or hiring decisions.',
+              'ViHi may use automated systems and algorithms to recommend Providers or services based on profile data and platform activity. These recommendations are provided for convenience and do not guarantee outcomes, accuracy, or booking decisions.',
         ),
         _Section(
           title: '9. Dispute Resolution',
           body:
-              '9.1 Disputes Between Users\nViHi is not responsible for disputes between Talent and Hirers. Users are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations. If unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India). The seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.',
+              '9.1 Disputes Between Users\nViHi is not responsible for disputes between clients and Providers. Users are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations. If unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India). The seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.',
         ),
         _Section(
           title: '10. Disclaimers',
           body:
-              'The Service is provided as is and as available. To the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\n\nWe do not guarantee:\n• The quality or accuracy of user content\n• The performance or reliability of Talent or Hirers\n• Uninterrupted or error-free platform operation\n• Results from AI-powered matching or recommendations',
+              'The Service is provided as is and as available. To the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\n\nWe do not guarantee:\n• The quality or accuracy of user content\n• The performance or reliability of clients or Providers\n• Uninterrupted or error-free platform operation\n• Results from AI-powered matching or recommendations',
         ),
         _Section(
           title: '11. Limitation of Liability',

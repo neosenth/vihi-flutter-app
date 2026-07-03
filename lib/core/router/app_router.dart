@@ -42,7 +42,6 @@ import '../../features/chat/presentation/screens/chat_media_preview_screen.dart'
 import '../../features/chat/presentation/screens/media_preview_screen.dart';
 import '../../features/chat/presentation/screens/chat_location_picker_screen.dart';
 import '../../features/chat/presentation/screens/camera_screen.dart';
-import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import 'chat_route_args.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
@@ -52,10 +51,16 @@ import '../../features/search/presentation/discover_route_args.dart';
 import '../../features/interaction/presentation/screens/shared_short_link_route_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/verification/presentation/screens/government_id_verification_screen.dart';
-import '../../features/verification/presentation/screens/identity_verification_screen.dart';
 import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
-import '../../features/provider_account/presentation/screens/become_provider_screen.dart';
+import '../../features/provider_account/presentation/screens/add_service_flow_screen.dart';
+import '../../features/provider_account/presentation/screens/pro_public_profile_edit_screen.dart';
+import '../../features/provider_account/presentation/screens/pro_service_area_screen.dart';
+import '../../features/provider_account/presentation/screens/pro_working_hours_screen.dart';
+import '../../features/provider_account/presentation/screens/become_pro_details_flow.dart';
+import '../../features/provider_account/presentation/screens/provider_journey_screen.dart';
+import '../../features/provider_account/presentation/screens/provider_review_screen.dart';
+import '../../features/provider_account/presentation/screens/provider_welcome_screen.dart';
 import '../../features/provider_account/presentation/screens/provider_storefront_screen.dart';
 import '../../features/shell/presentation/screens/vihi_home_screen.dart';
 import '../../features/shell/presentation/screens/bookings_screen.dart';
@@ -916,7 +921,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                         ref.watch(authStateProvider).asData?.value.status ==
                         AuthStatus.guest;
                     if (isGuest) {
-                      return const GuestTakesPlayerScreen();
+                      return const GuestTakesPlayerScreen(
+                        embeddedInTakesTab: true,
+                      );
                     }
                     return const FeedScreen();
                   },
@@ -1136,6 +1143,43 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      // Pro-mode tools (Studio add-a-service + Profile sub-screens).
+      GoRoute(
+        path: AppRoutes.proAddService,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const AddServiceFlowScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.proWorkingHours,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProWorkingHoursScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.proEditPublicProfile,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProPublicProfileEditScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.proServiceArea,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProServiceAreaScreen(),
+        ),
+      ),
       // Full-screen routes outside the shell; bottom nav is hidden.
       // Use the root navigator so back returns to the previous screen.
       GoRoute(
@@ -1163,15 +1207,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const DeleteAccountScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.identityVerification,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const IdentityVerificationScreen(),
         ),
       ),
       GoRoute(
@@ -1237,7 +1272,37 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const BecomeProviderScreen(),
+          child: const ProviderJourneyScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.becomeProviderDetails,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: BecomeProDetailsFlow(
+            initialPage:
+                int.tryParse(state.uri.queryParameters['page'] ?? '0') ?? 0,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.becomeProviderReview,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProviderReviewScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.providerWelcome,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProviderWelcomeScreen(),
         ),
       ),
       GoRoute(
@@ -1652,23 +1717,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.confirmHiring,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
-          final proName = extra['proName'] as String? ?? '';
-          final isProvider = extra['isProvider'] as bool? ?? false;
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ConfirmHiringScreen(
-              proName: proName,
-              isProvider: isProvider,
-            ),
-          );
-        },
-      ),
-      GoRoute(
         path: AppRoutes.postReadyOverlay,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
@@ -2027,6 +2075,17 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
+/// True while the Takes tab (shell branch 1, /takes) is the visible surface.
+/// This is the tab-visibility signal both Takes players (the authed feed and
+/// the guest preview) must feed into [FullScreenVideoPlayer.isPoolOwnerVisible]
+/// — an IndexedStack keeps hidden branches mounted with their route still
+/// "current", so without it a player keeps playing behind other tabs.
+final takesTabVisibleProvider = Provider<bool>((ref) {
+  final path = ref.watch(currentRoutePathProvider);
+  return ShellPathHolder.currentBranchIndex.value == 1 &&
+      path == AppRoutes.takes;
+});
+
 /// Current top-level route path (e.g. /feed, /inbox). Uses the leaf route's
 /// path so overlays pushed on the shell navigator are reflected.
 final Provider<String> currentRoutePathProvider = Provider<String>((ref) {
@@ -2214,16 +2273,10 @@ class _FeedVisibilityPauseControllerState
     });
   }
 
-  static bool _computeFeedVisible(int branchIndex, String path) {
-    // The video feed (FeedScreen) lives on the Takes tab (branch 1, /takes).
-    return branchIndex == 1 && path == AppRoutes.takes;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final branchIndex = ShellPathHolder.currentBranchIndex.value;
-    final path = ref.watch(currentRoutePathProvider);
-    final isFeedVisible = _computeFeedVisible(branchIndex, path);
+    // Single source of Takes-tab visibility, shared with both Takes players.
+    final isFeedVisible = ref.watch(takesTabVisibleProvider);
 
     final wasFeedVisible = _wasFeedVisible;
     if (wasFeedVisible == null) {

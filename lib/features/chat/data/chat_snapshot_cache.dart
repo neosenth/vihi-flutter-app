@@ -151,10 +151,6 @@ Map<String, dynamic> _encodeChatMessage(ChatMessage message) {
     'readByMe': message.readByMe,
     'readByUserIds': message.readByUserIds,
     'deliveredByUserIds': message.deliveredByUserIds,
-    'workflowInstanceId': message.workflowInstanceId,
-    'workflowEventId': message.workflowEventId,
-    'workflowVersion': message.workflowVersion,
-    'workflowEventType': message.workflowEventType,
     'conversationSeq': message.conversationSeq,
   };
 }
@@ -185,10 +181,6 @@ ChatMessage? _decodeChatMessage(Map<String, dynamic> payload) {
         (payload['deliveredByUserIds'] as List<dynamic>? ?? const [])
             .whereType<String>()
             .toList(growable: false),
-    workflowInstanceId: payload['workflowInstanceId'] as String?,
-    workflowEventId: payload['workflowEventId'] as String?,
-    workflowVersion: (payload['workflowVersion'] as num?)?.toInt(),
-    workflowEventType: payload['workflowEventType'] as String?,
     conversationSeq: (payload['conversationSeq'] as num?)?.toInt(),
   );
 }
@@ -230,8 +222,6 @@ MessageType _messageTypeFromCache(String? raw) {
       return MessageType.schedule;
     case 'connectionRequest':
       return MessageType.connectionRequest;
-    case 'workflowEvent':
-      return MessageType.workflowEvent;
     default:
       return MessageType.text;
   }

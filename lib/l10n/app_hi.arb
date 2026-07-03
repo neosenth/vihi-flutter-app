@@ -101,7 +101,6 @@
   "logoutConfirmMessage": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
   "feedForYou": "आपके लिए",
   "feedFollowing": "फॉलोइंग",
-  "quote": "क्वोट",
   "errorGeneric": "कुछ ग़लत हो गया. कृपया again आज़माएँ।",
   "errorNetwork": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।",
   "offlineBannerMessage": "आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।",
@@ -120,7 +119,6 @@
   "gender": "लिंग",
   "bioAbout": "बायो / के बारे में",
   "phoneNo": "फ़ोन नं.",
-  "quoteHistory": "क्वोट इतिहास",
   "profilePosts": "पोस्ट",
   "profileFollowers": "फॉलोअर",
   "profileRatings": "रेटिंग",
@@ -170,9 +168,6 @@
   "decline": "अस्वीकार करें",
   "connectionRequest": "कनेक्शन अनुरोध",
   "viewProfile": "देखेंProfile",
-  "hired": "नियुक्त",
-  "confirmHiring": "नियुक्ति की पुष्टि करें",
-  "confirmHiringTitle": "आप नियुक्त करने जा रहे हैं",
   "addPost": "पोस्ट जोड़ें",
   "newPost": "नया पोस्ट",
   "selectMedia": "मीडिया चुनें",
@@ -195,37 +190,9 @@
   "developerSettingsSectionTitle": "डेवलपर",
   "restartOnboardingFlow": "ऑनबोर्डिंग फ्लो फिर शुरू करें",
   "continueToChat": "चैट पर जारी रखें",
-  "youAreHired": "आप नियुक्त हैं!",
-  "hiredExclamation": "नियुक्त!",
-  "youHaveBeenHiredBy": "आपको {name} ने नियुक्त किया!\nकाम शुरू करने का समय।",
-  "@youHaveBeenHiredBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "hiringOfConfirmed": "{name} की नियुक्ति की पुष्टि!\nमदद रास्ते में है।",
-  "@hiringOfConfirmed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "yesHire": "हां, नियुक्त करें",
-  "confirmHiringQuestion": "नियुक्ति की पुष्टि करें?",
-  "areYouSureWantToHire": "क्या आप वाकई नियुक्त करना चाहते हैं\n{name}?",
-  "@areYouSureWantToHire": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsDisabled": "सूचनाएं अक्षम",
   "notificationsDisabledMessage": "सूचनाएं अक्षम हैं. सेटिंग्स खोलें, ViHi के लिए नोटिफिकेशन की अनुमति दें, फिर अपडेट प्राप्त करने के लिए यहां वापस आएं।",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, क्वोट, and activity updates.",
+  "notificationsDisabledInlineMessage": "message, बुकिंग और गतिविधि अपडेट के लिए इन्हें चालू करें।",
   "locationDisabled": "लोकेशन अक्षम",
   "locationDisabledMessage": "स्थान पहुंच अक्षम है. सेटिंग्स खोलें, ViHi के लिए स्थान की अनुमति दें, फिर इस सुविधा का उपयोग करने के लिए यहां वापस आएं।",
   "reportUser": "उपयोगकर्ता रिपोर्ट करें",
@@ -341,59 +308,24 @@
   "writeAMessageHint": "message लिखें…",
   "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
   "selectedDate": "चुनी गई तारीख",
-  "myQuotesTitle": "मेरा क्वोट",
   "quotesFilterAll": "सभी",
-  "quotesFilterHired": "नियुक्त",
   "quotesFilterPending": "लंबित",
   "quotesFilterRejected": "अस्वीकृत",
-  "quotesNoQuotes": "अभी तक कोई क्वोट नहीं.",
-  "quotesCancelConfirmTitle": "यह क्वोट रद्द करें?",
-  "quotesCancelConfirmMessage": "क्या आप वाकई इस क्वोट को रद्द करना चाहते हैं? इस एक्शन को वापस नहीं किया जा सकता।",
-  "quotesKeepQuote": "क्वोट रखें",
   "quotesConfirmCancel": "निरस्त करने की पुष्टि करें",
-  "quotesCancelSuccess": "क्वोट सफलतापूर्वक रद्द किया गया",
-  "quotesCancelError": "Faiने क्वोट को रद्द कर दिया",
   "quotesViewDetails": "Details देखें",
   "quotesCancelling": "रद्द किया जा रहा है...",
-  "quotesCancelQuote": "रद्द करें क्वोट",
   "quotesStatusPending": "लंबित",
   "quotesStatusAccepted": "स्वीकृत",
   "quotesStatusRejected": "अस्वीकृत",
   "quotesStatusWithdrawn": "वापस ले ली गई",
-  "quotesStatusHired": "नियुक्त",
-  "quotesSectionTitle": "क्वोट",
-  "couldNotLoadQuotes": "क्वोट लोड नहीं हो सका",
-  "quoteAcceptedMessage": "क्वोट शॉर्टलिस्ट हुआ। चैट में विवरण पक्का करें।",
-  "quoteRejectedMessage": "क्वोट अस्वीकृत हुआ",
-  "failedToAcceptQuote": "Faiने क्वोट को स्वीकार करने का नेतृत्व किया",
-  "failedToRejectQuote": "क्वोट अपडेट नहीं हो पाया",
-  "hiredSuccessMessage": "किराये पर लिया! आप बातचीत में चैट कर सकते हैं।",
-  "failedToHire": "Faiने नौकरी पर रखा",
   "quoterLabel": "प्रो",
   "chatAction": "चैट",
-  "quoteAlreadyPlacedNotice": "आपने इस गिग पर पहले ही क्वोट डाल दिया है।",
-  "quotesLeftToday": "क्वोट आज बचा: {count}",
-  "@quotesLeftToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noQuotesLeftToday": "आज आपके पास कोई क्वोट नहीं बचा है। कल again आज़माएँ।",
   "quoteAmountLabel": "राशि (INR)",
   "quotePitchLabel": "पिच (वैकल्पिक)",
-  "submitQuoteAction": "सबमिट करें क्वोट",
   "enterValidAmount": "एक मान्य राशि दर्ज करें",
   "pitchTooLong": "पिच बहुत लंबी है",
-  "quoteQueuedOffline": "ऑनलाइन होने पर क्वोट डाला जाएगा",
-  "quotePlacedSuccess": "क्वोट सफलतापूर्वक रखा गया",
-  "quoteSourceUnavailable": "स्रोत वीडियो अप्राप्यजीएल_0__योग्य है। यह गिग अब क्वोट को स्वीकार नहीं कर सकता.",
-  "quotePlaceError": "Faiने क्वोट को स्थान दिया",
   "quotesStatusUnknown": "अज्ञात",
-  "quoteDetailsYourAmount": "आपकी क्वोट राशि",
   "quoteDetailsSubmittedAt": "जमा किया गया {time}",
-  "quoteDetailsRejectedMessage": "यह क्वोट अस्वीकृत था. अन्य गिग का अन्वेषण करें और आवेदन करते रहें।",
   "quoteDetailsChatWithClient": "क्लाइंट के साथ चैट",
   "quotesQuotaUnavailable": "कोटा unavaiयोग्य",
   "quotesTimeJustNow": "अभी-अभी",
@@ -428,14 +360,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "quoteCountLabel": "{count, plural, =1{1 क्वोट} other{{count} क्वोट}}",
-  "@quoteCountLabel": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -516,7 +440,6 @@
   },
   "editingCommentLabel": "कमेंट संपादित कर रहे हैं",
   "alertsFilterAll": "सभी",
-  "alertsFilterQuotes": "क्वोट",
   "alertsFilterLikes": "पसंद",
   "alertsFilterComments": "टिप्पणियाँ",
   "alertsFilterFollowers": "फ़ॉलोअर्स",
@@ -529,21 +452,12 @@
   "alertTitleVideoReady": "वीडियो तैयार है",
   "alertTitleMilestone": "उपलब्धि",
   "alertTitleAlert": "अलर्ट",
-  "alertTitleQuoteAlert": "क्वोट चेतावनी",
   "alertSubtitleNewFollowerNoActor": "आपका एक नया फ़ॉलोअर है।",
   "alertSubtitleNewFollowerActor": "{actor} ने आपको फ़ॉलो करना शुरू किया।",
   "alertSubtitleDefaultNoActor": "आपके लिए एक नया अपडेट है।",
   "alertSubtitleDefaultActor": "{actor} ने एक अपडेट भेजा है।",
   "alertQuoteBestMatch": "सर्वश्रेष्ठ मिलान",
   "alertQuoteHighlyRated": "उच्च रेटिंग",
-  "alertQuoteSubtitle": "{actor} ने क्वोट भेजा.",
-  "@alertQuoteSubtitle": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      }
-    }
-  },
   "alertQuoteAccepted": "स्वीकृत",
   "alertQuoteCompleted": "पूर्ण",
   "alertActionAccept": "स्वीकार करें",
@@ -555,18 +469,15 @@
   "alertActionDefault": "कार्रवाई",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "फ़ॉलो बैक",
-  "viewQuoteTitle": "देखेंक्वोट",
   "viewQuoteQuotedPrice": "क्वोट की गई कीमत",
   "viewQuoteWithdrawn": "वापस लिया गया",
   "quoteHistoryAll": "सभी",
-  "quoteHistoryHired": "नियुक्त",
   "quoteHistoryPending": "लंबित",
   "quoteHistoryRejected": "अस्वीकृत",
   "notificationsTitle": "सूचनाएं",
   "notificationsPauseAllTitle": "सभी रोकें",
   "notificationsPauseAllSubtitle": "सभी सूचनाओं को अस्थायी रूप से रोकें",
   "notificationsSystemAlerts": "सिस्टम अलर्ट",
-  "notificationsQuoteStatusUpdates": "क्वोट स्थिति अद्यतन",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "प्रत्यक्ष Messages",
   "notificationsComments": "टिप्पणियाँ",
@@ -582,16 +493,16 @@
   "helpSupportSectionContactUs": "संपर्क करें",
   "helpSupportSectionFaq": "अक्सर पूछे जाने वाले सवाल",
   "helpSupportContactSupportButton": "सपोर्ट से संपर्क करें",
-  "helpSupportFaqQ1": "पोस्ट को गिग कैसे करें?",
-  "helpSupportFaqA1": "Feed टैब पर जाएं और + बटन पर टैप करें, या गिग अनुभाग खोलें और \"पोस्ट a गिग\" पर टैप करें। Details भरें और प्रकाशित करें।",
+  "helpSupportFaqQ1": "मैं सेवा कैसे बुक करूँ?",
+  "helpSupportFaqA1": "होम टैब से सेवाएँ ब्राउज़ करें, अपनी पसंद का प्रो चुनें, समय स्लॉट चुनें और सुरक्षित भुगतान करें — आपकी बुकिंग तुरंत कन्फ़र्म हो जाती है।",
   "helpSupportFaqQ2": "कौन से भुगतान तरीके समर्थित हैं?",
   "helpSupportFaqA2": "हम कार्ड, UPI और वॉलेट के ज़रिए भुगतान स्वीकार करते हैं। सेटिंग्स में जाकर भुगतान के तरीके जोड़े या बदल सकते हैं।",
   "helpSupportFaqQ3": "मैं अपना अकाउंट कैसे वेरिफाई करूं?",
   "helpSupportFaqA3": "अपना profile पूरा करें और एक फ़ोन नंबर जोड़ें। हम आपकी पहचान सत्यापित करने के लिए सत्यापन code या लिंक भेज सकते हैं।",
-  "helpSupportFaqQ4": "क्या मैं नियुक्त की गई सेवा रद्द कर सकता/सकती हूँ?",
-  "helpSupportFaqA4": "हाँ. गिग या क्वोट details खोलें और काम शुरू होने से पहले \"रद्द करें\" का उपयोग करें। रिफंड हमारी रद्दीकरण नीति का पालन करते हैं।",
+  "helpSupportFaqQ4": "क्या मैं बुकिंग रद्द कर सकता/सकती हूँ?",
+  "helpSupportFaqA4": "हाँ। बुकिंग खोलें और तय समय से पहले \"रद्द करें\" का उपयोग करें। रिफ़ंड हमारी रद्दीकरण नीति के अनुसार होगा।",
   "reportProblemIssueTitleLabel": "इश्यू टाइटल",
-  "reportProblemIssueTitleHint": "जैसे. गिग वीडियो अपलोड करने में असमर्थ",
+  "reportProblemIssueTitleHint": "जैसे: बुकिंग कन्फ़र्म नहीं हो पा रही",
   "reportProblemDescriptionLabel": "विवरण",
   "reportProblemDescriptionHint": "अपनी समस्या यहाँ लिखें",
   "reportProblemSupportingText": "सपोर्टिंग टेक्स्ट",
@@ -644,7 +555,7 @@
   "useGallery": "गैलरी इस्तेमाल करें",
   "photosTab": "फोटो",
   "albumsTab": "एल्बम",
-  "permissionNotificationPrimerMessage": "ViHi आपको messages, क्वोट और आपके लिए महत्वपूर्ण गतिविधि के बारे में अपडेट रखने के लिए सूचनाओं का उपयोग करता है।",
+  "permissionNotificationPrimerMessage": "ViHi आपको message, बुकिंग और आपके लिए महत्वपूर्ण गतिविधियों की जानकारी देने के लिए notification का उपयोग करता है।",
   "permissionNotificationPrimerFooter": "प्राइवेसी पहले: आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
   "permissionMicrophonePrimerMessage": "जब आप ध्वनि के साथ वॉयसओवर या वीडियो रिकॉर्ड करते हैं तो ViHi आपके माइक्रोफ़ोन का उपयोग करता है।",
   "permissionMicrophonePrimerFooter": "प्राइवेसी पहले: ऑडियो केवल तभी रिकॉर्ड होता है जब आप रिकॉर्ड करना चुनते हैं।",
@@ -675,10 +586,6 @@
   "createPostDialogTitle": "आप क्या चाहेंगे\nपोस्ट?",
   "createPostNormalOptionTitle": "वीडियो साझा करें",
   "createPostNormalOptionSubtitle": "अपडेट, काम का नमूना, टिप या सामान्य वीडियो पोस्ट करें।",
-  "alertQuoteSubtitleFallback": "किसी ने क्वोट भेजा।",
-  "alertQuoteOutcomeAccepted": "आपका क्वोट स्वीकार कर लिया गया.",
-  "alertQuoteOutcomeRejected": "आपका क्वोट अस्वीकृत किया गया.",
-  "alertQuoteQuotaRefunded": "आपका क्वोट कोटा वापस कर दिया गया है।",
   "alertSectionToday": "आज",
   "alertSectionYesterday": "कल",
   "alertSectionLast7Days": "पिछले 7 दिन",
@@ -700,7 +607,6 @@
   "alertTailMentionedYouInComments": "ने टिप्पणियों में आपका ज़िक्र किया",
   "alertTailRepliedToYourComment": "ने आपकी टिप्पणी का जवाब दिया।",
   "alertTailRepliedToYourCommentGrouped": "ने आपकी टिप्पणी का जवाब दिया",
-  "alertTailSentAQuote": "एक क्वोट भेजा।",
   "alertTailSharedYourVideo": "ने आपका वीडियो शेयर किया",
   "alertGenericLikedYourVideo": "आपका वीडियो पसंद किया गया",
   "alertGenericStartedFollowingYou": "आपका एक नया फ़ॉलोअर है",
@@ -710,7 +616,6 @@
   "alertGenericMentionedYouInComments": "टिप्पणियों में आपका ज़िक्र किया गया",
   "alertGenericRepliedToYourComment": "आपकी टिप्पणी पर नया जवाब आया है।",
   "alertGenericRepliedToYourCommentGrouped": "आपकी टिप्पणी पर नया जवाब आया है",
-  "alertGenericSentAQuote": "किसी ने क्वोट भेजा।",
   "alertGenericSharedYourVideo": "आपका वीडियो शेयर किया गया",
   "reportThanksButton": "होम",
   "notificationsPushOnlyInfo": "ये सेटिंग्स केवल पुश सूचनाओं को प्रभावित करती हैं। इन-ऐप अलर्ट और चैट बैनर अभी भी दिखाई देंगे।",
@@ -741,7 +646,7 @@
   },
   "chatAlsoBlockMessage": "वे आपसे again ViHi पर संपर्क नहीं कर पाएंगे।",
   "chatReportAndBlock": "रिपोर्ट करें और ब्लॉक करें",
-  "chatBlockRestrictedByWorkflow": "आप इस उपयोगकर्ता को तब तक ब्लॉक नहीं कर सकते जब तक आपके बीच सक्रिय रूप से नियुक्त गिग मौजूद हो।",
+  "chatBlockRestrictedByActiveBooking": "आप दोनों के बीच सक्रिय बुकिंग होने पर आप इस उपयोगकर्ता को block नहीं कर सकते।",
   "chatSafetyActionError": "यह कार्रवाई अभी पूरी नहीं की जा सकती।",
   "chatSafetyStatusError": "हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।",
   "chatDeleteChat": "चैट हटाएं",
@@ -805,7 +710,6 @@
   "discoverPeopleEmptyMessage": "अभी लोगों के सुझाव उपलब्ध नहीं हैं।",
   "discoverTopicsEmptyMessage": "अभी विषयों के सुझाव उपलब्ध नहीं हैं।",
   "locationPermissionNeededTitle": "आसपास की नौकरियों के लिए लोकेशन चालू करें",
-  "locationPermissionNeededMessage": "आस-पास की ऑन-साइट गिग और बेहतर स्थानीय सुझावों को अनलॉक करने के लिए स्थान पहुंच चालू करें।",
   "locationServiceOffTitle": "लोकेशन सेवाएं चालू करें",
   "locationServiceOffMessage": "लोकेशन सेवाएं अभी बंद हैं, इसलिए आसपास की नौकरी वाली सूचियां सीमित हो सकती हैं।",
   "kmAwayLabel": "{count} किमी दूर",
@@ -842,8 +746,6 @@
   },
   "seeOriginal": "मूल देखें",
   "seeTranslated": "अनुवादित देखें",
-  "inboxWorkflowQuoteAccepted": "क्वोट स्वीकृत",
-  "inboxWorkflowHired": "हायर किया गया",
   "inboxWorkflowStartRequested": "शुरू करने का अनुरोध किया गया",
   "inboxWorkflowInProgress": "प्रगति में",
   "inboxWorkflowCompletionRequested": "पूरा करने का अनुरोध किया गया",
@@ -882,27 +784,18 @@
   "verificationTimedOut": "सत्यापन समय पर पूरा नहीं हुआ. कृपया अपना कनेक्शन जांचें और again आज़माएं।",
   "verificationFailedTitle": "सत्यापन failed",
   "identitySelfieVerificationTitle": "सेल्फी सत्यापन",
-  "identitySelfieVerificationSubtitle": "क्वोट लगाने से पहले एक त्वरित वीडियो जांच।",
   "identityRetryAfterCooldown": "कूलडाउन के बाद again आज़माएँ।",
   "identityVerifySelfie": "सेल्फी सत्यापित करें",
   "identityAadhaarVerificationTitle": "Aadhaar सत्यापन",
   "identityCompleteSelfieFirst": "पहले सेल्फी सत्यापन पूरा करें।",
-  "identityAadhaarRequiredNowSubtitle": "क्वोटिंग को सुरक्षित रूप से रखने के लिए अब आवश्यक है।",
-  "identityAadhaarLaterSubtitle": "आपके पूरा होने के बाद सुरक्षित DigiLocker जांच-गिग मील का पत्थर।",
   "identityVerifyAadhaar": "सत्यापित करें Aadhaar",
   "identityRequiredBadge": "आवश्यक",
   "identityOverviewVerifiedTitle": "सत्यापित और तैयार",
-  "identityOverviewSelfieTitle": "क्वोट के लिए तैयार",
-  "identityOverviewRequiredTitle": "क्वोटिंग प्रारंभ करने के लिए सत्यापित करें",
   "identityOverviewVerifiedMessage": "आपकी पहचान की जांच पूरी हो गई है. आपका profile सत्यापित बैज दिखा सकता है।",
-  "identityOverviewSelfieMessage": "अब आप क्वोट लगा सकते हैं। आपके पूरा होने के बाद Aadhaar सत्यापन की आवश्यकता है-गिग मील का पत्थर।",
-  "identityOverviewRequiredMessage": "अपना पहला क्वोट रखने से पहले एक त्वरित सेल्फी जांच पूरी करें।",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar सत्यापन प्रगति पर है",
   "identityOverviewAadhaarProcessingMessage": "हम आपके Aadhaar सत्यापन परिणाम की जाँच कर रहे हैं।",
   "identityOverviewAadhaarFailedTitle": "Aadhaar सत्यापन failed",
-  "identityOverviewAadhaarFailedMessage": "क्वोटिंग को जारी रखने के लिए Aadhaar सत्यापन again आज़माएं।",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar सत्यापन आवश्यक है",
-  "identityOverviewAadhaarRequiredMessage": "क्वोटिंग बनाए रखने के लिए Aadhaar सत्यापन पूरा करें।",
   "identityOverviewSelfieProcessingTitle": "सेल्फी सत्यापन प्रगति पर है",
   "identityOverviewSelfieProcessingMessage": "हम आपके सेल्फी सत्यापन परिणाम की जांच कर रहे हैं।",
   "identityOverviewSelfieCooldownTitle": "सेल्फी पुनः प्रयास ठंडा हो गया",
@@ -921,35 +814,12 @@
   "identityAadhaarMilestoneVerified": "Aadhaar सत्यापित",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar की अब आवश्यकता है",
   "identityAadhaarMilestoneNoServices": "अभी तक कोई सेवा पूरी नहीं हुई",
-  "identityAadhaarMilestoneProgress": "{total} गिग में से {completed} पूरा हुआ",
-  "@identityAadhaarMilestoneProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "identityAadhaarMilestoneVerifiedDescription": "आपका Aadhaar चेक पूरा हो गया है.",
-  "identityAadhaarMilestoneRequiredDescription": "क्वोटिंग को जारी रखने के लिए Aadhaar को सत्यापित करें।",
-  "identityAadhaarMilestoneOneRemaining": "Aadhaar की आवश्यकता से पहले 1 और पूर्ण गिग।",
-  "identityAadhaarMilestoneDescription": "{count} द्वारा गिग पूर्ण करने के बाद, क्वोटिंग को बनाए रखने के लिए Aadhaar सत्यापन आवश्यक है।",
-  "@identityAadhaarMilestoneDescription": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selfieHeroSubtitle": "एक छोटा सेल्फी वीडियो पुष्टि करता है कि व्यक्ति क्वोटिंग असली है।",
   "selfieStageCheckingVideo": "वीडियो की जांच हो रही है",
   "selfieProcessingAsyncMessage": "जब तक हम आपकी सेल्फी सत्यापन की प्रक्रिया कर रहे हैं, तब तक आप इस स्क्रीन को छोड़ सकते हैं।",
   "selfieStageUploadingSecurely": "सुरक्षित रूप से अपलोड हो रहा है",
   "selfieStageRecordingChallenge": "सेल्फी रिकार्ड कर रहा हूँ",
   "selfieStageCheckingFace": "चेहरा जांच रहा है",
-  "selfieStageRequiredBeforeQuoting": "क्वोटिंग से पहले आवश्यक",
   "selfiePreparingTitle": "सत्यापन की तैयारी है",
   "selfiePreparingMessage": "अनुमतियाँ, स्थान और सुरक्षित अपलोड लक्ष्य की जाँच करना।",
   "selfieCheckingFaceMessage": "जब हम रिकॉर्डिंग तैयार करें तो अपना चेहरा स्पष्ट रूप से दृश्यमान रखें।",
@@ -970,7 +840,7 @@
     }
   },
   "selfieVerifiedTitle": "सेल्फी सत्यापित",
-  "selfieVerifiedMessage": "अब आप गिग पर क्वोट कर सकते हैं जिसके लिए सेल्फी सत्यापन की आवश्यकता होती है।",
+  "selfieVerifiedMessage": "आपकी selfie वेरिफ़ाई हो गई है — प्रो के रूप में लाइव होने की ओर एक कदम और।",
   "selfieFailedMessage": "सेल्फी जांच पास नहीं हुई. कृपया बेहतर रोशनी में again रिकॉर्ड करें।",
   "selfieRecordVideo": "सेल्फी वीडियो रिकॉर्ड करें",
   "selfieKeepFaceCentered": "अपना चेहरा केन्द्र में रखें",
@@ -1022,7 +892,7 @@
   "selfiePreviewRetake": "रिकॉर्ड again",
   "selfiePreviewYes": "हाँ",
   "selfiePreviewNo": "नहीं",
-  "governmentIdHeroSubtitle": "सरकार ID सत्यापन अनलॉक गिग पूरा होने के बाद क्वोटिंग जारी रहा।",
+  "governmentIdHeroSubtitle": "Aadhaar वेरिफ़िकेशन आपकी पहचान की पुष्टि करता है, ताकि क्लाइंट आपको भरोसे के साथ बुक कर सकें।",
   "aadhaarStartingTitle": "सत्यापन शुरू हो रहा है",
   "aadhaarStartingMessage": "एक सुरक्षित DigiLocker सत्र बनाना।",
   "aadhaarConfirmingTitle": "डिजीओ से पुष्टि की जा रही है",
@@ -1051,9 +921,6 @@
   "profileGovernmentIdVerifiedMessage": "इस व्यक्ति की पहचान सरकार ID द्वारा सत्यापित है।",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar सत्यापन आवश्यक है",
   "quoteSelfieVerificationRequiredTitle": "सेल्फी सत्यापन आवश्यक है",
-  "quoteAadhaarVerificationRequiredMessage": "क्वोटिंग again से पहले DigiLocker से Aadhaar सत्यापन पूरा करें।",
-  "quoteSelfieVerificationRequiredMessage": "इसे क्वोट रखने से पहले सेल्फी सत्यापन पूरा करें।",
-  "quoteSelfieVerificationPanelMessage": "क्वोट लगाने से पहले सेल्फी सत्यापन पूरा करें।",
   "identityCouldNotLoadVerificationStatus": "सत्यापन स्थिति लोड नहीं हो सकी.",
   "verificationStatusUnavailable": "सत्यापन स्थिति अभी तक available नहीं है।",
   "verificationFileUnavailable": "सत्यापन फ़ाइल unavailable है।",
@@ -1089,7 +956,7 @@
   "profileReviewsTitle": "रिव्यू",
   "profileReviewsLoadError": "अभी रिव्यू लोड करने में असमर्थ.",
   "profileNoReviewsTitle": "अभी तक कोई रिव्यू नहीं",
-  "profileNoReviewsSubtitle": "पूर्ण गिग रिव्यू यहां दिखाई देगा।",
+  "profileNoReviewsSubtitle": "पूरी हुई बुकिंग की समीक्षाएँ यहाँ दिखेंगी।",
   "reviewFallbackMedia": "साझा फ़ोटो/वीडियो feedवापस.",
   "reviewFallbackRatingOnly": "एक रेटिंग छोड़ा।",
   "reviewDeleteTitle": "रिव्यू हटाएं?",
@@ -1178,9 +1045,6 @@
     }
   },
   "couldNotLoadVideoForEditing": "संपादन के लिए वीडियो लोड नहीं किया जा सका",
-  "viewQuotesAction": "देखेंक्वोट",
-  "viewQuoteAction": "देखेंक्वोट",
-  "quoteActionsTooltip": "क्वोट क्रियाएं",
   "chooseCoverTitle": "कवर चुनें",
   "useDetectedArea": "पता लगाए गए क्षेत्र का उपयोग करें",
   "adjustOnMap": "मानचित्र पर समायोजित करें",
@@ -1519,15 +1383,6 @@
     }
   },
   "approximateLocationWarning": "आपका फ़ोन वर्तमान में अनुमानित स्थान साझा कर रहा है, इसलिए यह क्षेत्र सामान्य से अधिक व्यापक हो सकता है।",
-  "bestQuoteAmount": "सर्वश्रेष्ठ क्वोट: {amount}",
-  "@bestQuoteAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "uploadFailed": "अपलोड विफल रहा",
   "confirmContinueMessage": "क्या आप जारी रखना चाहते हैं?",
   "notNow": "अभी नहीं",
@@ -1626,13 +1481,13 @@
   "scheduleTiming": "समय निर्धारित करें",
   "chatBannerDetailsUnavailable": "विवरण उपलब्ध नहीं है",
   "view": "देखना",
-  "connectionRequestMessage": "आप और यह उपयोगकर्ता प्लेटफ़ॉर्म पर किसी सक्रिय गिग के माध्यम से जुड़े नहीं हैं।",
+  "connectionRequestMessage": "आप और यह उपयोगकर्ता प्लेटफ़ॉर्म पर किसी सक्रिय बुकिंग से जुड़े नहीं हैं।",
   "allow": "अनुमति दें",
   "scheduledArrival": "अनुसूचित आगमन",
   "yesConfirm": "हाँ, पुष्टि करें",
   "changeTime": "समय परिवर्तन करें",
   "selectDateTime": "दिनांक और समय चुनें",
-  "scheduleDialogSubtitle": "गिग के लिए उपयुक्त समय और तारीख चुनें",
+  "scheduleDialogSubtitle": "सेवा के लिए उपयुक्त समय और तारीख़ चुनें",
   "date": "तारीख",
   "time": "समय",
   "setScheduleAction": "तय करना",
@@ -1750,25 +1605,7 @@
   "filterTool": "फ़िल्टर",
   "addClipsTool": "क्लिप जोड़ें",
   "close": "बंद करना",
-  "quoteSentTitle": "आपका क्वोट भेज दिया गया है!",
-  "quoteSentMessage": "इस गिग के लिए आपका {amount} का क्वोट {recipientName} को भेज दिया गया है।",
-  "@quoteSentMessage": {
-    "description": "Confirmation that a quote was sent.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      },
-      "recipientName": {
-        "type": "String",
-        "example": "Aarav"
-      }
-    }
-  },
   "seePost": "पोस्ट देखें",
-  "confirmYourQuote": "अपने क्वोट की पुष्टि करें",
-  "quoteConfirmPrefix": "क्या आप वाकई क्वोट सबमिट करना चाहते हैं?",
-  "quoteConfirmSuffix": "इस गिग के लिए?",
   "whatHappensNext": "आगे क्या होता है?",
   "reportReviewStep": "हमारी टीम रिव्यू आपकी रिपोर्ट",
   "reportActionStep": "जरूरत पड़ने पर कार्रवाई की जाती है",
@@ -1792,7 +1629,6 @@
   "noBlockedAccounts": "कोई अवरुद्ध खाता नहीं",
   "noBlockedAccountsMessage": "आपके द्वारा ब्लॉक किए गए खाते यहां दिखाई देंगे.",
   "viewDetails": "विवरण देखें",
-  "quotesPlacedEmptyMessage": "आपने अभी तक कोई क्वोट नहीं डाला है. गिग का अन्वेषण करें और उद्धरण देना शुरू करें!",
   "chatWithUser": "{userName} के साथ चैट",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1830,12 +1666,7 @@
     }
   },
   "profileNotFound": "Profile नहीं मिला",
-  "quotesReceived": "क्वोट प्राप्त हुआ",
-  "quotesPlaced": "क्वोट रखा गया",
-  "noReceivedQuotesYet": "अभी तक कोई क्वोट प्राप्त नहीं हुआ",
-  "quotesFromProfessionalsMessage": "जब पेशेवर लोग आएंगे तो क्वोट उन्हें यहां दिखाई देगा।",
   "sortByNewest": "क्रमबद्ध करें: नवीनतम",
-  "noActiveQuotesYet": "अभी तक कोई सक्रिय क्वोट नहीं है",
   "couldNotOpenEditor": "संपादक नहीं खुल सका. कृपया फिर से एक वीडियो चुनें.",
   "couldNotOpenPostDetails": "पोस्ट विवरण नहीं खुल सका. कृपया पुन: प्रयास करें।",
   "reportReviewSubtitle": "हमें बताएं कि {reviewerName} के रिव्यू के बारे में क्या गलत लगता है।",
@@ -1922,10 +1753,8 @@
   "accountSetupUsernameError": "यूज़रनेम नहीं बनाया जा सका। कृपया फिर कोशिश करें।",
   "firstUseChoiceTitle": "ViHi रोज़मर्रा की मदद आसान बनाता है",
   "firstUseChoiceSubtitle": "जो काम करवाना है उसका छोटा वीडियो पोस्ट करें, या आस-पास ऐसा काम खोजें जो आप कर सकते हैं।",
-  "firstUseGetHelpTitle": "गिग पोस्ट करें",
   "firstUseGetHelpBody": "जो काम करवाना है उसे छोटे वीडियो में दिखाएँ। आस-पास के प्रो ऑफर भेज सकते हैं।",
   "firstUseFindWorkTitle": "आस-पास काम खोजें",
-  "firstUseFindWorkBody": "आस-पास के वीडियो task देखें, क्वोट भेजें और काम पाएँ।",
   "firstUseServiceAcRepair": "AC रिपेयर",
   "firstUseServiceHomeCleaning": "घर की सफ़ाई",
   "firstUseServiceWaterPurifier": "वॉटर प्यूरीफायर",
@@ -1935,13 +1764,9 @@
   "firstUseClientInfoBody": "पोस्ट करने से पहले जगह, जल्दी की ज़रूरत और बजट जैसी जानकारी जोड़ने में हम आपकी मदद करेंगे।",
   "firstUseClientCta": "मुझे ऐप दिखाएँ",
   "firstUseProIntroTitle": "आस-पास ऐसा काम खोजें जो आप कर सकते हैं",
-  "firstUseProIntroBody": "स्थानीय वीडियो अनुरोध देखें, साफ़ क्वोट भेजें और मदद चाहने वाले लोगों से चैट करें।",
-  "firstUseProTrustTitle": "जल्दी काम पाने के लिए भरोसा बनाएँ",
   "firstUseProTrustBody": "अपना profile पूरा करें और बाद में काम के वीडियो जोड़ें, ताकि लोग आपको चुन सकें।",
   "firstUseProCta": "अनुरोध देखें",
   "acceptedChatSafetyTitle": "काम शुरू होने से पहले",
-  "acceptedChatSafetyClientStep1Title": "जिसे आपने रखा है उसे जाँचें",
-  "acceptedChatSafetyClientStep1Body": "काम शुरू होने से पहले प्रो profile, क्वोट और चैट विवरण रिव्यू करें।",
   "acceptedChatSafetyClientStep2Title": "काम पूरा होने के बाद भुगतान करें",
   "acceptedChatSafetyClientStep2Body": "काम पूरा हो जाने और संतुष्ट होने के बाद ही पैसे भेजें।",
   "acceptedChatSafetyClientStep3Title": "संतुष्ट होने पर ही भुगतान करें",
@@ -1959,14 +1784,11 @@
   "createPostHelpShareVideoBody": "अपडेट, काम के नमूने, टिप्स या सामान्य वीडियो के लिए इसका उपयोग करें। लोग देख सकते हैं, लाइक, कमेंट और शेयर कर सकते हैं।",
   "createPostHelpShareVideoExamples": "एक छोटी repair tip, काम का sample, पहले-बाद का वीडियो, या नियमित update।",
   "createPostHelpRequestHelpTitle": "अपना इवेंट अनुरोध पोस्ट करें",
-  "createPostHelpRequestHelpBody": "जब आप कोई इवेंट प्लान कर रहे हों तब इसका उपयोग करें। आस-पास के प्रो क्वोट भेज सकते हैं, आपसे चैट कर सकते हैं, और आप चुन सकते हैं कि किसे बुक करना है।",
-  "createPostHelpRequestHelpExamples": "शादी के लिए ब्राइडल मेकअप, जन्मदिन के लिए स्टेज सजावट, मेहंदी सेटअप, या कोई भी आयोजन जो आप प्लान कर रहे हैं।",
   "createPostHelpExamplesLabel": "उदाहरण",
   "firstUseFeedClientNudgeTitle": "task पोस्ट करने के लिए तैयार हैं?",
   "firstUseFeedClientNudgeBody": "छोटा वीडियो task पोस्ट करने के लिए प्लस पर टैप करें। आस-पास के प्रो ऑफर भेज सकते हैं।",
   "firstUseFeedClientNudgeCta": "task पोस्ट करें",
   "firstUseFeedProNudgeTitle": "feed से काम खोजें",
-  "firstUseFeedProNudgeBody": "अनुरोध देखें, काम ठीक लगे तो क्वोट पर टैप करें, और भेजे गए क्वोट को My क्वोट से ट्रैक करें।",
   "firstUseCoachStepOf": "{total} में से चरण {current}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -1984,23 +1806,15 @@
   "firstUseCoachClientInboxTitle": "जवाब देखें",
   "firstUseCoachClientInboxBody": "messages और स्वीकार किए गए काम की चैट यहां दिखाई देंगी।",
   "firstUseCoachClientQuotesTitle": "ऑफर की तुलना करें",
-  "firstUseCoachClientQuotesBody": "अपने अनुरोधों पर आए ऑफर रिव्यू करने के लिए क्वोट खोलें।",
-  "firstUseCoachProQuoteTitle": "क्वोट भेजें",
-  "firstUseCoachProQuoteBody": "अगर अनुरोध आपके कौशल से मेल खाता है, तो अपना मूल्य और message भेजने के लिए क्वोट टैप करें।",
   "firstUseCoachProLanguageTitle": "भाषा सहायता इस्तेमाल करें",
   "firstUseCoachProLanguageBody": "अनुरोध को साफ समझने के लिए captions या मूल देखें इस्तेमाल करें।",
   "firstUseCoachProInboxTitle": "पोस्टर से चैट करें",
-  "firstUseCoachProInboxBody": "जब कोई जवाब देता है या आपका क्वोट स्वीकार करता है, तो बातचीत यहां दिखाई देती है।",
-  "firstUseCoachProQuotesTitle": "अपने क्वोट ट्रैक करें",
-  "firstUseCoachProQuotesBody": "भेजे गए क्वोट, स्वीकार किए गए काम और follow-up देखने के लिए My क्वोट खोलें।",
   "firstUseMediaPickerNudgeTitle": "साफ़ वीडियो से शुरू करें",
   "firstUseMediaPickerNudgeBody": "समस्या रिकॉर्ड करें या ऐसा छोटा वीडियो चुनें जो दिखाता हो कि क्या करना है।",
   "firstUsePostDetailsNudgeTitle": "पोस्ट करने से पहले रिव्यू करें",
   "firstUsePostDetailsNudgeBody": "शीर्षक, विवरण, जगह, जल्दी की ज़रूरत और बजट जाँचें। लाइव होने से पहले आप कुछ भी संपादित कर सकते हैं।",
   "firstUseInboxNudgeTitle": "काम की चैट यहाँ रखें",
   "firstUseInboxNudgeBody": "सवाल, प्रस्ताव और स्वीकार किए गए काम इनबॉक्स में रहते हैं, ताकि दोनों पक्ष बातचीत को ट्रैक कर सकें।",
-  "firstUseQuotesNudgeTitle": "प्रस्ताव और क्वोट ट्रैक करें",
-  "firstUseQuotesNudgeBody": "अपने अनुरोधों पर आए प्रस्तावों की तुलना करने के लिए प्राप्त अनुभाग का उपयोग करें। भेजे गए क्वोट संभालने के लिए भेजे गए अनुभाग का उपयोग करें।",
   "firstUseProfileTrustNudgeTitle": "जल्दी भरोसा बनाएँ",
   "firstUseProfileTrustNudgeBody": "फ़ोटो, profile विवरण और काम के वीडियो जोड़ें, ताकि लोग आपको चुनने में भरोसा महसूस करें।",
   "firstUseProfileTrustNudgeCta": "profile संपादित करें",
@@ -2017,50 +1831,11 @@
     }
   },
   "workflowActionLeaveReview": "रिव्यू लिखें",
-  "workflowActionDeclineQuote": "क्वोट अस्वीकारें",
   "workflowActionContinue": "जारी रखें",
-  "workflowHeadlineQuoteAccepted": "क्वोट स्वीकृत",
-  "workflowHeadlineHireConfirmed": "हायर की पुष्टि हुई",
   "workflowHeadlineStartRequested": "शुरुआत का अनुरोध",
   "workflowHeadlineInProgress": "काम जारी है",
   "workflowHeadlineWorkFinished": "काम पूरा हुआ",
-  "workflowHeadlineCompleted": "गिग पूर्ण हुआ",
-  "workflowHeadlineCancelled": "गिग रद्द हुआ",
   "workflowHeadlineCancellationRequested": "रद्द करने का अनुरोध",
-  "workflowHeadlineSuperseded": "दूसरे प्रो को हायर किया गया",
-  "workflowHeadlineUpdate": "गिग अपडेट",
-  "workflowBodyAwaitingHireClient": "आपने {name} का क्वोट शॉर्टलिस्ट किया। चैट में विवरण पक्का करें, फिर हायर करें या अस्वीकारें।",
-  "@workflowBodyAwaitingHireClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingHirePro": "{name} ने आपका क्वोट स्वीकार किया। उनके हायर करने का इंतज़ार है।",
-  "@workflowBodyAwaitingHirePro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartPro": "{name} ने आपको हायर किया। तैयार होने पर काम शुरू करें।",
-  "@workflowBodyAwaitingStartPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartClient": "{name} हायर हो गए हैं। उनके काम शुरू करने का इंतज़ार है।",
-  "@workflowBodyAwaitingStartClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowBodyStartApprovalClient": "{name} शुरू करने के लिए तैयार हैं। तैयार होने पर शुरुआत को मंज़ूरी दें।",
   "@workflowBodyStartApprovalClient": {
     "placeholders": {
@@ -2093,80 +1868,9 @@
       }
     }
   },
-  "workflowBodyFinishedClient": "{name} का कहना है कि काम पूरा हो गया है। जाँच करें, फिर भुगतान करके गिग पूर्ण करें।",
-  "@workflowBodyFinishedClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedClientWithPrice": "{name} का कहना है कि काम पूरा हो गया है। जाँच करें, फिर {price} का भुगतान करके गिग पूर्ण करें।",
-  "@workflowBodyFinishedClientWithPrice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedPro": "{name} के काम जाँचकर गिग पूर्ण करने का इंतज़ार है।",
-  "@workflowBodyFinishedPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyCompletedReview": "गिग पूर्ण हो गया। तैयार होने पर रिव्यू लिखें।",
-  "workflowBodyCompleted": "गिग पूर्ण हो गया।",
-  "workflowBodyCancelled": "यह गिग रद्द कर दिया गया।",
   "workflowBodyCancellationRequestedSelf": "रद्द करने का अनुरोध भेजा गया। सपोर्ट की समीक्षा का इंतज़ार है।",
-  "workflowBodyCancellationRequestedPeer": "{name} ने यह गिग रद्द करने का अनुरोध किया। सपोर्ट की समीक्षा का इंतज़ार है।",
-  "@workflowBodyCancellationRequestedPeer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodySuperseded": "{name} ने इस गिग के लिए दूसरे प्रो को हायर किया।",
-  "@workflowBodySuperseded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFallback": "नवीनतम अपडेट के लिए गिग खोलें।",
-  "workflowPriceQuote": "क्वोट कीमत: {price}",
-  "@workflowPriceQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceFinal": "अंतिम कीमत: {price}",
   "@workflowPriceFinal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceYourQuote": "आपका क्वोट: {price}",
-  "@workflowPriceYourQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceThisQuote": "यह क्वोट: {price}",
-  "@workflowPriceThisQuote": {
     "placeholders": {
       "price": {
         "type": "String"
@@ -2182,17 +1886,7 @@
     }
   },
   "workflowPeerFallbackName": "वे",
-  "workflowSnackbarHired": "{name} को हायर किया",
-  "@workflowSnackbarHired": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowSnackbarQuoteDeclined": "क्वोट अस्वीकृत",
   "workflowSnackbarStartRequested": "शुरुआत का अनुरोध भेजा गया",
-  "workflowSnackbarStarted": "गिग शुरू हुआ",
   "workflowSnackbarFinishRequested": "काम पूरा चिह्नित किया गया। {name} का इंतज़ार है।",
   "@workflowSnackbarFinishRequested": {
     "placeholders": {
@@ -2201,7 +1895,6 @@
       }
     }
   },
-  "workflowSnackbarUpdated": "गिग अपडेट हुआ",
   "workflowPayConfirmTitle": "{amount} का भुगतान करें?",
   "@workflowPayConfirmTitle": {
     "placeholders": {
@@ -2336,18 +2029,7 @@
   "escrowChipRefunded": "रिफंड हो गया",
   "escrowChipFailed": "भुगतान विफल",
   "noDescriptionProvided": "कोई विवरण नहीं दिया गया।",
-  "unableToLoadQuote": "क्वोट लोड नहीं हो सका",
-  "quotesReceivedCount": "{count, plural, =1{1 क्वोट मिला} other{{count} क्वोट मिले}}",
-  "@quotesReceivedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "शॉर्टलिस्ट करें और चैट करें",
-  "declineQuoteConfirmTitle": "यह क्वोट अस्वीकारें?",
-  "declineQuoteConfirmBody": "इससे यह क्वोट बंद हो जाएगा।",
   "hireConfirmSafetyNote": "भुगतान केवल नकद में, काम पूरा होने के बाद करें। कभी भी एडवांस न दें।",
   "quoteRatingLabel": "{rating} ★",
   "@quoteRatingLabel": {
@@ -2390,7 +2072,6 @@
       }
     }
   },
-  "workflowEnterCodeLocked": "बहुत बार गलत कोशिश हुई। यह गिग पूर्ण करने के लिए सपोर्ट से संपर्क करें।",
   "workflowActionReportNotPaid": "भुगतान न मिलने की रिपोर्ट करें",
   "workflowNotPaidConfirmTitle": "भुगतान न मिलने की रिपोर्ट करें?",
   "workflowNotPaidConfirmBody": "इसका उपयोग तभी करें जब काम पूरा हो गया हो लेकिन {name} ने भुगतान न किया हो। सपोर्ट समीक्षा करेगा।",
@@ -2538,7 +2219,7 @@
   "storefrontPortfolio": "पोर्टफोलियो",
   "storefrontBookCta": "इस प्रोवाइडर को बुक करें",
   "categoryBrowseTitle": "प्रोवाइडर ब्राउज़ करें",
-  "categoryBrowseSubtitle": "अपने जश्न के लिए भरोसेमंद प्रोवाइडर ढूँढें।",
+  "categoryBrowseSubtitle": "आपकी हर ज़रूरत के लिए भरोसेमंद ब्यूटी प्रो खोजें।",
   "clientAccountTitle": "अकाउंट",
   "clientAccountSubtitle": "आपकी बुकिंग और सहेजे गए प्रोवाइडर",
   "clientAccountMyCart": "मेरी कार्ट",
@@ -2555,25 +2236,6 @@
   "workflowPriceEventAcceptedTitle": "कीमत अपडेट हुई",
   "workflowPriceEventDeclinedTitle": "कीमत बदलाव अस्वीकार किया गया",
   "workflowPriceEventCancelledTitle": "कीमत बदलाव रद्द किया गया",
-  "workflowPriceEventProposedBody": "{name} ने इस गिग के लिए {price} प्रस्तावित किया।",
-  "@workflowPriceEventProposedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceEventProposedBodyPlain": "{name} ने इस गिग के लिए नई कीमत प्रस्तावित की।",
-  "@workflowPriceEventProposedBodyPlain": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceEventAcceptedBody": "तय कीमत अब {price} है।",
   "@workflowPriceEventAcceptedBody": {
     "placeholders": {
@@ -2607,14 +2269,6 @@
   "@workflowPaySheetTitleAmount": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPaySheetSubtitle": "आपने {name} को कैसे भुगतान किया? इससे गिग पूरा हो जाता है।",
-  "@workflowPaySheetSubtitle": {
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }

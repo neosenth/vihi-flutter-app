@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-/// The launch service categories for the celebrations marketplace. The [id] is
-/// the canonical category id shared with the backend (service category, AI
-/// classifier CANONICAL_CATEGORIES) — keep in sync with vihi-ai-service.
+/// The top-level at-home beauty service categories. The [id] is the canonical
+/// category slug shared with the backend booking-service taxonomy
+/// (service_categories.slug: hair / salon / spa / makeup — see migration
+/// 000008_beauty_taxonomy) and the AI classifier — keep in sync. Order matches
+/// the seeded sort_order shown on Home.
 enum ServiceCategory {
-  makeup('makeup', Iconsax.brush_2_copy),
-  decor('decor', Iconsax.lamp_charge_copy);
+  hair('hair', Iconsax.scissor_copy),
+  salon('salon', Iconsax.magic_star_copy),
+  spa('spa', Iconsax.health_copy),
+  makeup('makeup', Iconsax.brush_2_copy);
 
   const ServiceCategory(this.id, this.icon);
 

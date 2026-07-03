@@ -101,7 +101,6 @@
   "logoutConfirmMessage": "আপনি কি নিশ্চিত যে আপনি লগ আউট করতে চান?",
   "feedForYou": "আপনার জন্য",
   "feedFollowing": "ফলো করছেন",
-  "quote": "কোট",
   "errorGeneric": "কিছু ভুল হয়েছে অনুগ্রহ করে again চেষ্টা করুন৷",
   "errorNetwork": "সংযোগ ত্রুটি। অনুগ্রহ করে আপনার ইন্টারনেট পরীক্ষা করুন।",
   "offlineBannerMessage": "আপনি অফলাইনে আছেন। কিছু ফিচার সীমিত হতে পারে।",
@@ -120,7 +119,6 @@
   "gender": "লিঙ্গ",
   "bioAbout": "বায়ো / সম্পর্কে",
   "phoneNo": "ফোন নং",
-  "quoteHistory": "কোট ইতিহাস",
   "profilePosts": "পোস্ট",
   "profileFollowers": "ফলোয়ার",
   "profileRatings": "রেটিং",
@@ -170,9 +168,6 @@
   "decline": "প্রত্যাখ্যান করুন",
   "connectionRequest": "সংযোগ অনুরোধ",
   "viewProfile": "দেখুন Profile",
-  "hired": "নিয়োগপ্রাপ্ত",
-  "confirmHiring": "নিয়োগ নিশ্চিত করুন",
-  "confirmHiringTitle": "আপনি নিয়োগ করতে যাচ্ছেন",
   "addPost": "পোস্ট যোগ করুন",
   "newPost": "নতুন পোস্ট",
   "selectMedia": "মিডিয়া নির্বাচন করুন",
@@ -195,37 +190,9 @@
   "developerSettingsSectionTitle": "ডেভেলপার",
   "restartOnboardingFlow": "অনবোর্ডিং ফ্লো আবার শুরু করুন",
   "continueToChat": "চ্যাট এ চালিয়ে যান",
-  "youAreHired": "আপনি নিয়োগ পেয়েছেন!",
-  "hiredExclamation": "নিয়োগপ্রাপ্ত!",
-  "youHaveBeenHiredBy": "আপনি {name} দ্বারা নিয়োগ পেয়েছেন!\nকাজ শুরু করার সময়।",
-  "@youHaveBeenHiredBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "hiringOfConfirmed": "{name}-এর নিয়োগ নিশ্চিত করা হয়েছে!\nসাহায্য আসছে।",
-  "@hiringOfConfirmed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "yesHire": "হ্যাঁ, নিয়োগ করুন",
-  "confirmHiringQuestion": "নিয়োগ নিশ্চিত করবেন?",
-  "areYouSureWantToHire": "আপনি কি নিশ্চিত যে আপনি\n{name}-কে নিয়োগ করতে চান?",
-  "@areYouSureWantToHire": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsDisabled": "বিজ্ঞপ্তি নিষ্ক্রিয়",
   "notificationsDisabledMessage": "বিজ্ঞপ্তি অক্ষম করা হয়. সেটিংস খুলুন, ViHi এর জন্য বিজ্ঞপ্তিগুলিকে অনুমতি দিন, তারপরে আপডেটগুলি পেতে এখানে ফিরে আসুন৷",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, কোট, and activity updates.",
+  "notificationsDisabledInlineMessage": "message, বুকিং এবং কার্যকলাপ আপডেটের জন্য এগুলি চালু করুন।",
   "locationDisabled": "অবস্থান নিষ্ক্রিয়",
   "locationDisabledMessage": "অবস্থান অ্যাক্সেস নিষ্ক্রিয় করা হয়েছে. সেটিংস খুলুন, ViHi এর জন্য অবস্থানের অনুমতি দিন, তারপর এই বৈশিষ্ট্যটি ব্যবহার করতে এখানে ফিরে আসুন।",
   "reportUser": "ব্যবহারকারী রিপোর্ট করুন",
@@ -341,7 +308,6 @@
   "appUpdateAvailableVersionCode": "Avaiযোগ্য সংস্করণ code: {code}",
   "appUpdateStalenessDays": "AvaiLable {days} দিনের জন্য",
   "alertsFilterAll": "সব",
-  "alertsFilterQuotes": "কোট",
   "alertsFilterLikes": "পছন্দ",
   "alertsFilterComments": "মন্তব্য",
   "alertsFilterFollowers": "অনুসারী",
@@ -354,14 +320,12 @@
   "alertTitleVideoReady": "ভিডিও প্রস্তুত",
   "alertTitleMilestone": "মাইলফলক",
   "alertTitleAlert": "সতর্কতা",
-  "alertTitleQuoteAlert": "কোট সতর্কতা",
   "alertSubtitleNewFollowerNoActor": "আপনার নতুন অনুসারী আছে।",
   "alertSubtitleNewFollowerActor": "{actor} আপনাকে অনুসরণ করা শুরু করেছে।",
   "alertSubtitleDefaultNoActor": "আপনার নতুন আপডেট আছে।",
   "alertSubtitleDefaultActor": "{actor} একটি আপডেট পাঠিয়েছে।",
   "alertQuoteBestMatch": "সেরা মিল",
   "alertQuoteHighlyRated": "উচ্চ রেটেড",
-  "alertQuoteSubtitle": "{actor} একটি কোট পাঠিয়েছে।",
   "alertQuoteAccepted": "গৃহীত",
   "alertQuoteCompleted": "সম্পন্ন",
   "alertActionAccept": "গ্রহণ করুন",
@@ -373,7 +337,6 @@
   "alertActionDefault": "অ্যাকশন",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "ফলো ব্যাক",
-  "viewQuoteTitle": "দেখুন কোট",
   "viewQuoteQuotedPrice": "কোট করা মূল্য",
   "viewQuoteWithdrawn": "প্রত্যাহৃত",
   "@alertSubtitleNewFollowerActor": {
@@ -384,13 +347,6 @@
     }
   },
   "@alertSubtitleDefaultActor": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      }
-    }
-  },
-  "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
         "type": "String"
@@ -411,43 +367,22 @@
   },
   "alreadyReportedComment": "আপনি ইতিমধ্যে এই মন্তব্যটি রিপোর্ট করেছেন।",
   "alreadySeenVideo": "আমি ইতিমধ্যে এই ভিডিওটি দেখেছি",
-  "quoteAcceptedMessage": "কোট শর্টলিস্ট হয়েছে। চ্যাটে বিবরণ নিশ্চিত করুন।",
   "quoteAmountLabel": "পরিমাণ (INR)",
-  "quoteCountLabel": "{count, plural, =1{1 কোট} other{{count} কোট}}",
   "quoteDetailsChatWithClient": "ক্লায়েন্টের সাথে চ্যাট",
-  "quoteDetailsRejectedMessage": "এই কোট প্রত্যাখ্যান করা হয়েছে। অন্যান্য গিগ অন্বেষণ করুন এবং আবেদন করতে থাকুন।",
   "quoteDetailsSubmittedAt": "জমা: {time}",
-  "quoteDetailsYourAmount": "আপনার কোটের পরিমাণ",
   "quoteHistoryAll": "সব",
-  "quoteHistoryHired": "নিয়োগপ্রাপ্ত",
   "quoteHistoryPending": "অপেক্ষমাণ",
   "quoteHistoryRejected": "প্রত্যাখ্যাত",
   "quotePitchLabel": "পিচ (ঐচ্ছিক)",
-  "quotePlaceError": "Faiকে কোট স্থান দেওয়া হয়েছে",
-  "quotePlacedSuccess": "কোট সফলভাবে স্থাপন করা হয়েছে৷",
-  "quoteQueuedOffline": "অনলাইন হলে কোট স্থাপন করা হবে",
-  "quoteRejectedMessage": "কোট প্রত্যাখ্যান করা হয়েছে",
-  "quoteSourceUnavailable": "উৎস ভিডিও unavailable. এই গিগ আর কোট গ্রহণ করতে পারবে না।",
   "quoterLabel": "প্রো",
-  "quotesCancelQuote": "বাতিল করুন কোট",
-  "quotesCancelConfirmMessage": "আপনি কি এই কোট বাতিল করার বিষয়ে নিশ্চিত? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না৷",
-  "quotesCancelConfirmTitle": "এই কোট বাতিল করবেন?",
-  "quotesCancelError": "Fai কে বাতিল করতে পরিচালিত কোট",
-  "quotesCancelSuccess": "কোট সফলভাবে বাতিল হয়েছে৷",
   "quotesCancelling": "বাতিল করা হচ্ছে...",
   "quotesConfirmCancel": "বাতিল নিশ্চিত করুন",
   "quotesFilterAll": "সব",
-  "quotesFilterHired": "নিয়োগপ্রাপ্ত",
   "quotesFilterPending": "অপেক্ষমাণ",
   "quotesFilterRejected": "প্রত্যাখ্যাত",
-  "quotesKeepQuote": "কোট রাখুন",
   "quotesLeft": "{left}/{total} বাকি",
-  "quotesLeftToday": "কোট আজ বাকি আছে: {count}",
-  "quotesNoQuotes": "এখনো নেই কোট",
   "quotesQuotaUnavailable": "কোটা unavailable",
-  "quotesSectionTitle": "কোট",
   "quotesStatusAccepted": "গৃহীত",
-  "quotesStatusHired": "নিয়োগপ্রাপ্ত",
   "quotesStatusPending": "অপেক্ষমাণ",
   "quotesStatusRejected": "প্রত্যাখ্যাত",
   "quotesStatusUnknown": "অজানা",
@@ -467,7 +402,6 @@
   "contactSupportReportProblemSubtitle": "এখানে একটি সমস্যা বা একটি প্রযুক্তিগত সম্মতি জমা দিনaint",
   "contactSupportSectionCustomerSupport": "কাস্টমার সাপোর্ট",
   "copyLinkLabel": "লিংক কপি করুন",
-  "couldNotLoadQuotes": "কোট লোড করা যায়নি",
   "creatorLabel": "নির্মাতা",
   "customerReviews": "গ্রাহক রিভিউ",
   "deleteCommentAction": "মন্তব্য মুছুন",
@@ -481,36 +415,28 @@
   "editingCommentLabel": "মন্তব্য সম্পাদনা করছেন",
   "enterValidAmount": "সঠিক পরিমাণ লিখুন",
   "facebookLabel": "ফেসবুক",
-  "failedToAcceptQuote": "Faiকে কোট গ্রহণ করতে পরিচালিত",
-  "failedToHire": "Fai ভাড়া করতে নেতৃত্বে",
-  "failedToRejectQuote": "কোট আপডেট করা যায়নি",
   "helpSupportContactSupportButton": "সাপোর্টে যোগাযোগ",
-  "helpSupportFaqA1": "Feed ট্যাবে যান এবং + বোতামে আলতো চাপুন, অথবা গিগ বিভাগটি খুলুন এবং \"পোস্ট a গিগ\" এ আলতো চাপুন। details পূরণ করুন এবং প্রকাশ করুন।",
+  "helpSupportFaqA1": "হোম ট্যাব থেকে পরিষেবা ব্রাউজ করুন, পছন্দের প্রো বেছে নিন, সময় স্লট নির্বাচন করুন এবং নিরাপদে পেমেন্ট করুন — আপনার বুকিং সাথে সাথে নিশ্চিত হয়ে যায়।",
   "helpSupportFaqA2": "আমরা কার্ড পেমেন্ট, UPI ও ডিজিটাল ওয়ালেট গ্রহণ করি। সেটিংস থেকে পেমেন্ট পদ্ধতি যোগ বা পরিবর্তন করতে পারবেন।",
   "helpSupportFaqA3": "আপনার profile সম্পূর্ণ করুন এবং একটি ফোন নম্বর যোগ করুন। আমরা আপনার পরিচয় যাচাই করার জন্য একটি যাচাইকরণ code বা লিঙ্ক পাঠাতে পারি।",
-  "helpSupportFaqA4": "হ্যাঁ। গিগ বা কোট details খুলুন এবং কাজ শুরু করার আগে \"বাতিল\" ব্যবহার করুন। রিফান্ড আমাদের বাতিলকরণ নীতি অনুসরণ করে।",
-  "helpSupportFaqQ1": "কিভাবে পোস্ট a গিগ?",
+  "helpSupportFaqA4": "হ্যাঁ। বুকিংটি খুলুন এবং নির্ধারিত সময়ের আগে \"বাতিল\" ব্যবহার করুন। রিফান্ড আমাদের বাতিলকরণ নীতি অনুযায়ী হবে।",
+  "helpSupportFaqQ1": "আমি কীভাবে একটি পরিষেবা বুক করব?",
   "helpSupportFaqQ2": "কোন পেমেন্ট পদ্ধতি ব্যবহার করা যায়?",
   "helpSupportFaqQ3": "আমার অ্যাকাউন্ট কীভাবে যাচাই করব?",
-  "helpSupportFaqQ4": "নিয়োগকৃত সেবা কি বাতিল করা যায়?",
+  "helpSupportFaqQ4": "আমি কি একটি বুকিং বাতিল করতে পারি?",
   "helpSupportSectionContactUs": "যোগাযোগ",
   "helpSupportSectionFaq": "সচরাচর জিজ্ঞাসা",
   "hideReplies": "উত্তর লুকান",
-  "hiredSuccessMessage": "ভাড়া করা! আপনি কথোপকথনে চ্যাট করতে পারেন৷",
   "interestedInPost": "এতে আগ্রহী পোস্ট",
-  "quoteAlreadyPlacedNotice": "আপনি ইতিমধ্যে এই গিগে একটি কোট দিয়েছেন।",
   "lessLabel": "কম",
   "linkCopiedMessage": "লিংক ক্লিপবোর্ডে কপি হয়েছে",
   "moreLabel": "আরও",
   "moreShareLabel": "আরও",
-  "myQuotesTitle": "আমার কোট",
-  "noQuotesLeftToday": "আজ আপনার কাছে কোনো কোট অবশিষ্ট নেই। আগামীকাল again চেষ্টা করুন৷",
   "noCommentsMessage": "এখনও কোনো মন্তব্য নেই।",
   "notInterestedInCreator": "@{username} এ আগ্রহী নই",
   "notInterestedInPost": "এই পোস্ট এ আগ্রহী নন",
   "notInterestedInVideo": "এই ভিডিওতে আগ্রহী নই",
   "notInterestedTitle": "আগ্রহী নই",
-  "notificationsQuoteStatusUpdates": "কোট স্থিতি আপডেট",
   "notificationsComments": "মন্তব্য",
   "notificationsDirectMessages": "সরাসরি Messages",
   "notificationsMentions": "উল্লেখ",
@@ -531,7 +457,7 @@
   "reportLabel": "রিপোর্ট",
   "reportProblemDescriptionHint": "আপনার সমস্যা এখানে লিখুন",
   "reportProblemDescriptionLabel": "বিবরণ",
-  "reportProblemIssueTitleHint": "যেমন গিগ ভিডিও আপলোড করতে অক্ষম৷",
+  "reportProblemIssueTitleHint": "যেমন: বুকিং নিশ্চিত করা যাচ্ছে না",
   "reportProblemIssueTitleLabel": "সমস্যার শিরোনাম",
   "reportProblemSubmitButton": "জমা দিন",
   "reportProblemSupportingText": "সহায়ক লেখা",
@@ -563,19 +489,11 @@
   "searchHint": "অনুসন্ধান করুন",
   "selectedDate": "নির্বাচিত তারিখ",
   "smsLabel": "SMS",
-  "submitQuoteAction": "জমা দিন কোট",
   "threadsLabel": "থ্রেড",
   "userLabel": "ব্যবহারকারী",
   "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
   "whatsappLabel": "হোয়াটসঅ্যাপ",
   "writeCommentHint": "আপনার মতামত?",
-  "@quotesLeftToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@quotesTimeMinsAgo": {
     "placeholders": {
       "minutes": {
@@ -603,13 +521,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "@quoteCountLabel": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -658,7 +569,7 @@
   "useGallery": "গ্যালারি ব্যবহার করুন",
   "photosTab": "ফটো",
   "albumsTab": "অ্যালবাম",
-  "permissionNotificationPrimerMessage": "ViHi আপনাকে messages, কোট, এবং আপনার কাছে গুরুত্বপূর্ণ কার্যকলাপ সম্পর্কে আপডেট রাখতে বিজ্ঞপ্তি ব্যবহার করে।",
+  "permissionNotificationPrimerMessage": "ViHi আপনাকে message, বুকিং এবং আপনার জন্য গুরুত্বপূর্ণ কার্যকলাপ সম্পর্কে আপডেট রাখতে notification ব্যবহার করে।",
   "permissionNotificationPrimerFooter": "গোপনীয়তা আগে: সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।",
   "permissionMicrophonePrimerMessage": "ViHi আপনার মাইক্রোফোন ব্যবহার করে যখন আপনি শব্দ সহ ভয়েসওভার বা ভিডিও রেকর্ড করেন।",
   "permissionMicrophonePrimerFooter": "গোপনীয়তা আগে: আপনি রেকর্ড করতে বেছে নিলে তবেই অডিও ধারণ করা হয়।",
@@ -689,10 +600,6 @@
   "createPostDialogTitle": "আপনি কি করতে চান\nপোস্ট?",
   "createPostNormalOptionTitle": "ভিডিও শেয়ার করুন",
   "createPostNormalOptionSubtitle": "আপডেট, কাজের নমুনা, টিপস বা সাধারণ ভিডিও পোস্ট করুন।",
-  "alertQuoteSubtitleFallback": "কেউ একটি কোট পাঠিয়েছে৷",
-  "alertQuoteOutcomeAccepted": "আপনার কোট গৃহীত হয়েছে।",
-  "alertQuoteOutcomeRejected": "আপনার কোট প্রত্যাখ্যান করা হয়েছে।",
-  "alertQuoteQuotaRefunded": "আপনার কোট কোটা ফেরত দেওয়া হয়েছে।",
   "alertSectionToday": "আজ",
   "alertSectionYesterday": "গতকাল",
   "alertSectionLast7Days": "গত ৭ দিন",
@@ -714,7 +621,6 @@
   "alertTailMentionedYouInComments": "মন্তব্যে আপনাকে উল্লেখ করেছেন",
   "alertTailRepliedToYourComment": "আপনার মন্তব্যের জবাব দিয়েছেন।",
   "alertTailRepliedToYourCommentGrouped": "আপনার মন্তব্যের জবাব দিয়েছেন",
-  "alertTailSentAQuote": "একটি কোট পাঠিয়েছে।",
   "alertTailSharedYourVideo": "আপনার ভিডিও শেয়ার করেছেন",
   "alertGenericLikedYourVideo": "আপনার ভিডিও পছন্দ করা হয়েছে",
   "alertGenericStartedFollowingYou": "আপনার নতুন অনুসারী আছে",
@@ -724,7 +630,6 @@
   "alertGenericMentionedYouInComments": "মন্তব্যে আপনাকে উল্লেখ করা হয়েছে",
   "alertGenericRepliedToYourComment": "আপনার মন্তব্যে নতুন জবাব এসেছে।",
   "alertGenericRepliedToYourCommentGrouped": "আপনার মন্তব্যে নতুন জবাব এসেছে",
-  "alertGenericSentAQuote": "কেউ একটি কোট পাঠিয়েছে৷",
   "alertGenericSharedYourVideo": "আপনার ভিডিও শেয়ার করা হয়েছে",
   "reportThanksButton": "হোম",
   "notificationsPushOnlyInfo": "এই সেটিংস শুধুমাত্র পুশ বিজ্ঞপ্তি প্রভাবিত. ইন-অ্যাপ সতর্কতা এবং চ্যাট ব্যানার এখনও প্রদর্শিত হবে৷",
@@ -755,7 +660,7 @@
   },
   "chatAlsoBlockMessage": "তারা ViHi এ again আপনার সাথে যোগাযোগ করতে পারবে না।",
   "chatReportAndBlock": "রিপোর্ট করুন এবং ব্লক করুন",
-  "chatBlockRestrictedByWorkflow": "আপনার মধ্যে একজন সক্রিয় ভাড়া করা গিগ থাকাকালীন আপনি এই ব্যবহারকারীকে অবরুদ্ধ করতে পারবেন না৷",
+  "chatBlockRestrictedByActiveBooking": "আপনাদের মধ্যে সক্রিয় বুকিং থাকা অবস্থায় আপনি এই ব্যবহারকারীকে block করতে পারবেন না।",
   "chatSafetyActionError": "এই কাজটি এখনই সম্পন্ন করা যাচ্ছে না।",
   "chatSafetyStatusError": "এই কথোপকথনের ব্লক স্ট্যাটাস যাচাই করা যায়নি।",
   "chatDeleteChat": "মুছুন চ্যাট",
@@ -819,7 +724,6 @@
   "discoverPeopleEmptyMessage": "এখনো কোনো লোক-প্রস্তাবনা নেই।",
   "discoverTopicsEmptyMessage": "এখনো কোনো বিষয়-প্রস্তাবনা নেই।",
   "locationPermissionNeededTitle": "কাছাকাছি কাজের জন্য লোকেশন চালু করুন",
-  "locationPermissionNeededMessage": "কাছাকাছি অন-সাইট গিগ এবং আরও ভালো স্থানীয় পরামর্শ আনলক করতে অবস্থান অ্যাক্সেস চালু করুন।",
   "locationServiceOffTitle": "লোকেশন সার্ভিস চালু করুন",
   "locationServiceOffMessage": "লোকেশন সার্ভিস এখন বন্ধ আছে, তাই কাছাকাছি কাজের বিভাগগুলো সীমিত হতে পারে।",
   "kmAwayLabel": "{count} কিমি দূরে",
@@ -856,8 +760,6 @@
   },
   "seeOriginal": "আসল দেখুন",
   "seeTranslated": "অনুবাদ দেখুন",
-  "inboxWorkflowQuoteAccepted": "কোট গৃহীত",
-  "inboxWorkflowHired": "হায়ার করা হয়েছে",
   "inboxWorkflowStartRequested": "শুরু করার অনুরোধ করা হয়েছে",
   "inboxWorkflowInProgress": "চলমান",
   "inboxWorkflowCompletionRequested": "সম্পূর্ণ করার অনুরোধ করা হয়েছে",
@@ -896,27 +798,18 @@
   "verificationTimedOut": "যাচাইকরণ সময়মতো শেষ হয়নি। অনুগ্রহ করে আপনার সংযোগ পরীক্ষা করুন এবং again চেষ্টা করুন৷",
   "verificationFailedTitle": "যাচাইকরণ failed",
   "identitySelfieVerificationTitle": "সেলফি যাচাই",
-  "identitySelfieVerificationSubtitle": "আপনি কোট স্থাপন করার আগে একটি দ্রুত ভিডিও পরীক্ষা করুন৷",
   "identityRetryAfterCooldown": "কুলডাউনের পরে again চেষ্টা করুন।",
   "identityVerifySelfie": "সেলফি যাচাই করুন",
   "identityAadhaarVerificationTitle": "Aadhaar যাচাইকরণ",
   "identityCompleteSelfieFirst": "প্রথমে সেলফি যাচাই সম্পূর্ণ করুন।",
-  "identityAadhaarRequiredNowSubtitle": "কোটিং নিরাপদে রাখার জন্য এখন প্রয়োজন।",
-  "identityAadhaarLaterSubtitle": "আপনার সম্পূর্ণ হওয়ার পরে নিরাপদ DigiLocker চেক করুন-গিগ মাইলফলক।",
   "identityVerifyAadhaar": "যাচাই করুন Aadhaar",
   "identityRequiredBadge": "প্রয়োজন",
   "identityOverviewVerifiedTitle": "যাচাই এবং প্রস্তুত",
-  "identityOverviewSelfieTitle": "কোট এর জন্য প্রস্তুত",
-  "identityOverviewRequiredTitle": "কোটিং শুরু করতে যাচাই করুন",
   "identityOverviewVerifiedMessage": "আপনার পরিচয় পরীক্ষা সম্পূর্ণ হয়েছে. আপনার profile যাচাইকৃত ব্যাজ দেখাতে পারে।",
-  "identityOverviewSelfieMessage": "আপনি এখন কোট রাখতে পারেন। আপনার সম্পূর্ণ-গিগ মাইলফলকের পরে Aadhaar যাচাইকরণ প্রয়োজন।",
-  "identityOverviewRequiredMessage": "আপনার প্রথম কোট রাখার আগে একটি দ্রুত সেলফি পরীক্ষা সম্পূর্ণ করুন৷",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar যাচাইকরণ চলছে",
   "identityOverviewAadhaarProcessingMessage": "আমরা আপনার Aadhaar যাচাইকরণের ফলাফল পরীক্ষা করছি৷",
   "identityOverviewAadhaarFailedTitle": "Aadhaar যাচাইকরণ failed",
-  "identityOverviewAadhaarFailedMessage": "কোটিং চালিয়ে যেতে Aadhaar যাচাইকরণ again চেষ্টা করুন।",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar যাচাইকরণ প্রয়োজন",
-  "identityOverviewAadhaarRequiredMessage": "কোটিং রাখতে Aadhaar যাচাইকরণ সম্পূর্ণ করুন।",
   "identityOverviewSelfieProcessingTitle": "সেলফি যাচাইকরণ চলছে",
   "identityOverviewSelfieProcessingMessage": "আমরা আপনার সেলফি যাচাইয়ের ফলাফল পরীক্ষা করছি।",
   "identityOverviewSelfieCooldownTitle": "সেলফি কুলডাউন করার চেষ্টা করুন",
@@ -935,35 +828,12 @@
   "identityAadhaarMilestoneVerified": "Aadhaar যাচাই করা হয়েছে",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar এখন প্রয়োজন",
   "identityAadhaarMilestoneNoServices": "এখনো কোনো পরিষেবা সম্পন্ন হয়নি",
-  "identityAadhaarMilestoneProgress": "{total} গিগ এর মধ্যে {completed} সম্পন্ন হয়েছে",
-  "@identityAadhaarMilestoneProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "identityAadhaarMilestoneVerifiedDescription": "আপনার Aadhaar চেক সম্পূর্ণ হয়েছে৷",
-  "identityAadhaarMilestoneRequiredDescription": "কোটিং চালিয়ে যেতে Aadhaar যাচাই করুন।",
-  "identityAadhaarMilestoneOneRemaining": "Aadhaar এর আগে আরও 1টি গিগ সম্পন্ন হয়েছে।",
-  "identityAadhaarMilestoneDescription": "{count} সম্পন্ন হওয়ার পর গিগ, কোটিং রাখতে Aadhaar যাচাইকরণ প্রয়োজন।",
-  "@identityAadhaarMilestoneDescription": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selfieHeroSubtitle": "একটি ছোট সেলফি ভিডিও নিশ্চিত করে যে ব্যক্তি কোটিং বাস্তব।",
   "selfieStageCheckingVideo": "ভিডিও চেক করা হচ্ছে",
   "selfieProcessingAsyncMessage": "আমরা আপনার সেলফি যাচাইকরণ প্রক্রিয়া করার সময় আপনি এই স্ক্রিনটি ছেড়ে যেতে পারেন।",
   "selfieStageUploadingSecurely": "নিরাপদে আপলোড করা হচ্ছে",
   "selfieStageRecordingChallenge": "রেকর্ডিং সেলফি",
   "selfieStageCheckingFace": "মুখ চেক করছে",
-  "selfieStageRequiredBeforeQuoting": "কোটিং এর আগে প্রয়োজন",
   "selfiePreparingTitle": "যাচাইকরণের প্রস্তুতি নিচ্ছে",
   "selfiePreparingMessage": "অনুমতি, অবস্থান, এবং নিরাপদ আপলোড লক্ষ্য পরীক্ষা করা হচ্ছে।",
   "selfieCheckingFaceMessage": "আমরা রেকর্ডিং প্রস্তুত করার সময় আপনার মুখ পরিষ্কারভাবে দৃশ্যমান রাখুন।",
@@ -984,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "সেলফি যাচাই করা হয়েছে",
-  "selfieVerifiedMessage": "আপনি এখন গিগ এ কোট করতে পারেন যার জন্য সেলফি যাচাইকরণ প্রয়োজন।",
+  "selfieVerifiedMessage": "আপনার selfie যাচাই হয়ে গেছে — প্রো হিসেবে লাইভ হওয়ার পথে আরেক ধাপ।",
   "selfieFailedMessage": "সেলফি চেক পাস হয়নি। অনুগ্রহ করে আরও ভালো আলোতে again রেকর্ড করুন৷",
   "selfieRecordVideo": "সেলফি ভিডিও রেকর্ড করুন",
   "selfieKeepFaceCentered": "আপনার মুখ কেন্দ্রীভূত রাখুন",
@@ -1036,7 +906,7 @@
   "selfiePreviewRetake": "again রেকর্ড করুন",
   "selfiePreviewYes": "হ্যাঁ",
   "selfiePreviewNo": "না",
-  "governmentIdHeroSubtitle": "সরকারী ID যাচাইকরণ আনলক চলতে থাকে কোটিং সম্পূর্ণ হওয়ার পরে গিগ।",
+  "governmentIdHeroSubtitle": "Aadhaar যাচাইকরণ আপনার পরিচয় নিশ্চিত করে, যাতে ক্লায়েন্টরা আত্মবিশ্বাসের সাথে আপনাকে বুক করতে পারেন।",
   "aadhaarStartingTitle": "যাচাইকরণ শুরু হচ্ছে",
   "aadhaarStartingMessage": "একটি নিরাপদ DigiLocker সেশন তৈরি করা হচ্ছে।",
   "aadhaarConfirmingTitle": "ডিজিওর সাথে নিশ্চিত করা হচ্ছে",
@@ -1065,9 +935,6 @@
   "profileGovernmentIdVerifiedMessage": "এই ব্যক্তির পরিচয় সরকার ID দ্বারা যাচাই করা হয়েছে।",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar যাচাইকরণ প্রয়োজন",
   "quoteSelfieVerificationRequiredTitle": "সেলফি যাচাইকরণ প্রয়োজন",
-  "quoteAadhaarVerificationRequiredMessage": "কোটিং again এর আগে DigiLocker থেকে Aadhaar যাচাইকরণ সম্পূর্ণ করুন।",
-  "quoteSelfieVerificationRequiredMessage": "এটি কোট রাখার আগে সম্পূর্ণ সেলফি যাচাই করুন।",
-  "quoteSelfieVerificationPanelMessage": "কোট রাখার আগে সম্পূর্ণ সেলফি যাচাই করুন।",
   "identityCouldNotLoadVerificationStatus": "যাচাইকরণের স্থিতি লোড করা যায়নি।",
   "verificationStatusUnavailable": "যাচাইকরণের স্থিতি এখনও available নয়৷",
   "verificationFileUnavailable": "যাচাইকরণ ফাইল unavailable.",
@@ -1103,7 +970,7 @@
   "profileReviewsTitle": "রিভিউ",
   "profileReviewsLoadError": "এই মুহূর্তে রিভিউ লোড করতে অক্ষম৷",
   "profileNoReviewsTitle": "এখনো নেই রিভিউ",
-  "profileNoReviewsSubtitle": "সম্পূর্ণ গিগ রিভিউ এখানে উপস্থিত হবে৷",
+  "profileNoReviewsSubtitle": "সম্পন্ন বুকিংয়ের রিভিউ এখানে দেখা যাবে।",
   "reviewFallbackMedia": "শেয়ার করা ছবি/ভিডিও feedback৷",
   "reviewFallbackRatingOnly": "একটি রেটিং রেখে গেছে।",
   "reviewDeleteTitle": "রিভিউ মুছবেন?",
@@ -1192,9 +1059,6 @@
     }
   },
   "couldNotLoadVideoForEditing": "সম্পাদনার জন্য ভিডিও লোড করা যায়নি",
-  "viewQuotesAction": "দেখুন কোট",
-  "viewQuoteAction": "দেখুন কোট",
-  "quoteActionsTooltip": "কোট কর্ম",
   "chooseCoverTitle": "কভার চয়ন করুন",
   "useDetectedArea": "সনাক্ত এলাকা ব্যবহার করুন",
   "adjustOnMap": "মানচিত্রে সামঞ্জস্য করুন",
@@ -1519,15 +1383,6 @@
     }
   },
   "approximateLocationWarning": "আপনার ফোন বর্তমানে আনুমানিক অবস্থান ভাগ করছে, তাই এই এলাকাটি স্বাভাবিকের থেকে আরও প্রশস্ত হতে পারে৷",
-  "bestQuoteAmount": "সেরা কোট: {amount}",
-  "@bestQuoteAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "uploadFailed": "আপলোড ব্যর্থ হয়েছে",
   "confirmContinueMessage": "আপনি কি চালিয়ে যেতে চান?",
   "notNow": "এখন না",
@@ -1612,13 +1467,13 @@
   "scheduleTiming": "সময় নির্ধারণ করুন",
   "chatBannerDetailsUnavailable": "বিবরণ অনুপলব্ধ",
   "view": "দেখুন",
-  "connectionRequestMessage": "আপনি এবং এই ব্যবহারকারী প্ল্যাটফর্মে কোনো সক্রিয় গিগ এর মাধ্যমে সংযুক্ত নন।",
+  "connectionRequestMessage": "আপনি এবং এই ব্যবহারকারী প্ল্যাটফর্মে কোনো সক্রিয় বুকিংয়ের মাধ্যমে সংযুক্ত নন।",
   "allow": "অনুমতি দিন",
   "scheduledArrival": "নির্ধারিত আগমন",
   "yesConfirm": "হ্যাঁ, নিশ্চিত করুন",
   "changeTime": "সময় পরিবর্তন করুন",
   "selectDateTime": "তারিখ এবং সময় নির্বাচন করুন",
-  "scheduleDialogSubtitle": "গিগ এর জন্য একটি উপযুক্ত সময় এবং তারিখ বেছে নিন",
+  "scheduleDialogSubtitle": "পরিষেবার জন্য উপযুক্ত সময় ও তারিখ বেছে নিন",
   "date": "তারিখ",
   "time": "সময়",
   "setScheduleAction": "সেট",
@@ -1736,25 +1591,7 @@
   "filterTool": "ফিল্টার",
   "addClipsTool": "ক্লিপ যোগ করুন",
   "close": "বন্ধ",
-  "quoteSentTitle": "আপনার কোট পাঠানো হয়েছে!",
-  "quoteSentMessage": "এই গিগ এর জন্য আপনার {amount}-এর কোট {recipientName} পাঠানো হয়েছে৷",
-  "@quoteSentMessage": {
-    "description": "Confirmation that a quote was sent.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      },
-      "recipientName": {
-        "type": "String",
-        "example": "Aarav"
-      }
-    }
-  },
   "seePost": "পোস্ট দেখুন",
-  "confirmYourQuote": "আপনার কোট নিশ্চিত করুন",
-  "quoteConfirmPrefix": "আপনি কি নিশ্চিত যে আপনি একটি কোট জমা দিতে চান৷",
-  "quoteConfirmSuffix": "এই গিগ জন্য?",
   "whatHappensNext": "এরপর কি হবে?",
   "reportReviewStep": "আমাদের দল রিভিউ আপনার প্রতিবেদন",
   "reportActionStep": "প্রয়োজনে ব্যবস্থা নেওয়া হয়",
@@ -1778,7 +1615,6 @@
   "noBlockedAccounts": "কোনো ব্লক করা অ্যাকাউন্ট নেই",
   "noBlockedAccountsMessage": "আপনার ব্লক করা অ্যাকাউন্টগুলি এখানে দেখানো হবে।",
   "viewDetails": "বিস্তারিত দেখুন",
-  "quotesPlacedEmptyMessage": "আপনি এখনও কোনো কোট রাখেননি৷ গিগ এক্সপ্লোর করুন এবং উদ্ধৃতি শুরু করুন!",
   "chatWithUser": "চ্যাট এর সাথে {userName}",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1816,12 +1652,7 @@
     }
   },
   "profileNotFound": "Profile পাওয়া যায়নি",
-  "quotesReceived": "কোট প্রাপ্ত",
-  "quotesPlaced": "কোট স্থাপন করা হয়েছে",
-  "noReceivedQuotesYet": "এখনও কোট প্রাপ্ত হয়নি৷",
-  "quotesFromProfessionalsMessage": "পেশাদারদের থেকে কোট যখন তারা আসবে তখন এখানে দেখাবে৷",
   "sortByNewest": "অনুসারে সাজান: নতুন",
-  "noActiveQuotesYet": "এখনও কোন সক্রিয় কোট",
   "couldNotOpenEditor": "সম্পাদক খুলতে পারেনি. আবার একটি ভিডিও চয়ন করুন.",
   "couldNotOpenPostDetails": "পোস্ট বিস্তারিত খোলা যায়নি। আবার চেষ্টা করুন.",
   "reportReviewSubtitle": "{reviewerName} এর রিভিউ সম্পর্কে কী ভুল মনে হচ্ছে তা আমাদের বলুন৷",
@@ -1908,10 +1739,8 @@
   "accountSetupUsernameError": "ব্যবহারকারীর নাম তৈরি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "firstUseChoiceTitle": "ViHi প্রতিদিনের সাহায্য সহজ করে",
   "firstUseChoiceSubtitle": "আপনার যে কাজটি করানো দরকার তার ছোট ভিডিও পোস্ট করুন, অথবা কাছাকাছি যে কাজ করতে পারেন তা দেখুন।",
-  "firstUseGetHelpTitle": "গিগ পোস্ট করুন",
   "firstUseGetHelpBody": "আপনার যে কাজটি করানো দরকার তা ছোট ভিডিওতে দেখান। কাছাকাছি প্রো অফার পাঠাতে পারবেন।",
   "firstUseFindWorkTitle": "কাছাকাছি কাজ খুঁজুন",
-  "firstUseFindWorkBody": "কাছাকাছি ভিডিও tasks দেখুন, কোট পাঠান, এবং কাজ পান।",
   "firstUseServiceAcRepair": "AC মেরামত",
   "firstUseServiceHomeCleaning": "ঘর পরিষ্কার",
   "firstUseServiceWaterPurifier": "ওয়াটার পিউরিফায়ার",
@@ -1921,13 +1750,9 @@
   "firstUseClientInfoBody": "পোস্ট করার আগে অবস্থান, জরুরি প্রয়োজন এবং বাজেটের মতো তথ্য যোগ করতে আমরা সাহায্য করব।",
   "firstUseClientCta": "আমাকে অ্যাপটি দেখান",
   "firstUseProIntroTitle": "কাছাকাছি যে কাজ করতে পারেন তা খুঁজুন",
-  "firstUseProIntroBody": "স্থানীয় ভিডিও অনুরোধ দেখুন, পরিষ্কার কোট পাঠান, এবং যাদের সাহায্য দরকার তাদের সঙ্গে চ্যাট করুন।",
-  "firstUseProTrustTitle": "দ্রুত কাজ পেতে আস্থা তৈরি করুন",
   "firstUseProTrustBody": "আপনার profile সম্পূর্ণ করুন এবং পরে কাজের ভিডিও যোগ করুন, যাতে মানুষ আপনাকে বেছে নিতে পারে।",
   "firstUseProCta": "অনুরোধ দেখুন",
   "acceptedChatSafetyTitle": "কাজ শুরু হওয়ার আগে",
-  "acceptedChatSafetyClientStep1Title": "আপনি যাকে নিয়েছেন তাকে যাচাই করুন",
-  "acceptedChatSafetyClientStep1Body": "কাজ শুরু হওয়ার আগে প্রো profile, কোট এবং চ্যাট বিবরণ রিভিউ করুন।",
   "acceptedChatSafetyClientStep2Title": "কাজ শেষ হলে পেমেন্ট করুন",
   "acceptedChatSafetyClientStep2Body": "কাজ সম্পূর্ণ হয়ে আপনি সন্তুষ্ট হওয়ার পরেই টাকা পাঠান।",
   "acceptedChatSafetyClientStep3Title": "সন্তুষ্ট হলে তবেই পেমেন্ট করুন",
@@ -1945,14 +1770,11 @@
   "createPostHelpShareVideoBody": "আপডেট, কাজের নমুনা, টিপস বা সাধারণ ভিডিওর জন্য এটি ব্যবহার করুন। মানুষ দেখতে, লাইক, কমেন্ট এবং শেয়ার করতে পারবে।",
   "createPostHelpShareVideoExamples": "একটি ছোট repair tip, কাজের sample, আগে-পরে ভিডিও, বা নিয়মিত update।",
   "createPostHelpRequestHelpTitle": "task পোস্ট করুন",
-  "createPostHelpRequestHelpBody": "যখন কোনো কাজ করানো দরকার, তখন এটি ব্যবহার করুন। কাছাকাছি প্রো অফার পাঠাতে পারেন, আপনার সঙ্গে চ্যাট করতে পারেন, এবং আপনি কাকে নিয়োগ করবেন তা বেছে নিতে পারেন।",
-  "createPostHelpRequestHelpExamples": "AC ঠান্ডা করছে না, ট্যাপ leak করছে, ঘর cleaning, furniture assembly, বা আপনার করাতে চাওয়া যেকোনো কাজ।",
   "createPostHelpExamplesLabel": "উদাহরণ",
   "firstUseFeedClientNudgeTitle": "task পোস্ট করতে প্রস্তুত?",
   "firstUseFeedClientNudgeBody": "ছোট ভিডিও task পোস্ট করতে প্লাসে ট্যাপ করুন। কাছাকাছি প্রো অফার পাঠাতে পারেন।",
   "firstUseFeedClientNudgeCta": "task পোস্ট করুন",
   "firstUseFeedProNudgeTitle": "feed থেকে কাজ খুঁজুন",
-  "firstUseFeedProNudgeBody": "অনুরোধ দেখুন, কাজটি মানানসই হলে কোট ট্যাপ করুন, এবং পাঠানো কোট My কোট থেকে ট্র্যাক করুন।",
   "firstUseCoachStepOf": "{total}-এর মধ্যে ধাপ {current}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -1970,23 +1792,15 @@
   "firstUseCoachClientInboxTitle": "উত্তরের জন্য নজর রাখুন",
   "firstUseCoachClientInboxBody": "messages এবং গৃহীত কাজের চ্যাট এখানে দেখা যাবে।",
   "firstUseCoachClientQuotesTitle": "অফার তুলনা করুন",
-  "firstUseCoachClientQuotesBody": "আপনার অনুরোধে পাঠানো অফার রিভিউ করতে কোট খুলুন।",
-  "firstUseCoachProQuoteTitle": "কোট পাঠান",
-  "firstUseCoachProQuoteBody": "অনুরোধটি আপনার দক্ষতার সঙ্গে মিলে গেলে, আপনার দাম ও message পাঠাতে কোট-এ ট্যাপ করুন।",
   "firstUseCoachProLanguageTitle": "ভাষার সহায়তা ব্যবহার করুন",
   "firstUseCoachProLanguageBody": "অনুরোধটি পরিষ্কারভাবে বুঝতে captions বা আসল দেখুন ব্যবহার করুন।",
   "firstUseCoachProInboxTitle": "পোস্টারের সঙ্গে চ্যাট করুন",
-  "firstUseCoachProInboxBody": "কেউ উত্তর দিলে বা আপনার কোট গ্রহণ করলে, কথোপকথন এখানে দেখা যাবে।",
-  "firstUseCoachProQuotesTitle": "আপনার কোট ট্র্যাক করুন",
-  "firstUseCoachProQuotesBody": "পাঠানো কোট, গৃহীত কাজ এবং follow-up দেখতে My কোট খুলুন।",
   "firstUseMediaPickerNudgeTitle": "পরিষ্কার ভিডিও দিয়ে শুরু করুন",
   "firstUseMediaPickerNudgeBody": "সমস্যাটি রেকর্ড করুন বা কী কাজ করতে হবে তা দেখায় এমন একটি ছোট ভিডিও বেছে নিন।",
   "firstUsePostDetailsNudgeTitle": "পোস্ট করার আগে রিভিউ করুন",
   "firstUsePostDetailsNudgeBody": "শিরোনাম, বিবরণ, অবস্থান, জরুরি প্রয়োজন এবং বাজেট পরীক্ষা করুন। লাইভ হওয়ার আগে যেকোনো কিছু সম্পাদনা করতে পারবেন।",
   "firstUseInboxNudgeTitle": "কাজের চ্যাট এখানে রাখুন",
   "firstUseInboxNudgeBody": "প্রশ্ন, প্রস্তাব এবং গৃহীত কাজ ইনবক্সে থাকে, যাতে দুই পক্ষই কথোপকথন ট্র্যাক করতে পারে।",
-  "firstUseQuotesNudgeTitle": "প্রস্তাব ও কোট ট্র্যাক করুন",
-  "firstUseQuotesNudgeBody": "আপনার অনুরোধে পাওয়া প্রস্তাব তুলনা করতে প্রাপ্ত অংশ ব্যবহার করুন। আপনি যে কোট পাঠিয়েছেন সেগুলো পরিচালনা করতে পাঠানো অংশ ব্যবহার করুন।",
   "firstUseProfileTrustNudgeTitle": "দ্রুত আস্থা গড়ুন",
   "firstUseProfileTrustNudgeBody": "ফটো, profile বিবরণ এবং কাজের ভিডিও যোগ করুন, যাতে মানুষ আপনাকে আত্মবিশ্বাসের সঙ্গে বেছে নেয়।",
   "firstUseProfileTrustNudgeCta": "profile সম্পাদনা করুন",
@@ -2003,50 +1817,11 @@
     }
   },
   "workflowActionLeaveReview": "রিভিউ লিখুন",
-  "workflowActionDeclineQuote": "কোট প্রত্যাখ্যান করুন",
   "workflowActionContinue": "চালিয়ে যান",
-  "workflowHeadlineQuoteAccepted": "কোট গৃহীত",
-  "workflowHeadlineHireConfirmed": "হায়ার নিশ্চিত হয়েছে",
   "workflowHeadlineStartRequested": "শুরুর অনুরোধ",
   "workflowHeadlineInProgress": "কাজ চলছে",
   "workflowHeadlineWorkFinished": "কাজ শেষ",
-  "workflowHeadlineCompleted": "গিগ সম্পূর্ণ",
-  "workflowHeadlineCancelled": "গিগ বাতিল",
   "workflowHeadlineCancellationRequested": "বাতিলের অনুরোধ",
-  "workflowHeadlineSuperseded": "অন্য প্রোকে হায়ার করা হয়েছে",
-  "workflowHeadlineUpdate": "গিগ আপডেট",
-  "workflowBodyAwaitingHireClient": "আপনি {name}-এর কোট শর্টলিস্ট করেছেন। চ্যাটে বিবরণ নিশ্চিত করুন, তারপর হায়ার করুন বা প্রত্যাখ্যান করুন।",
-  "@workflowBodyAwaitingHireClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingHirePro": "{name} আপনার কোট গ্রহণ করেছেন। তাঁর হায়ার করার অপেক্ষায়।",
-  "@workflowBodyAwaitingHirePro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartPro": "{name} আপনাকে হায়ার করেছেন। প্রস্তুত হলে কাজ শুরু করুন।",
-  "@workflowBodyAwaitingStartPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartClient": "{name} হায়ার হয়েছেন। তাঁর কাজ শুরুর অপেক্ষায়।",
-  "@workflowBodyAwaitingStartClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowBodyStartApprovalClient": "{name} শুরু করতে প্রস্তুত। প্রস্তুত হলে শুরুর অনুমোদন দিন।",
   "@workflowBodyStartApprovalClient": {
     "placeholders": {
@@ -2079,80 +1854,9 @@
       }
     }
   },
-  "workflowBodyFinishedClient": "{name} জানিয়েছেন কাজ শেষ। দেখে নিন, তারপর পেমেন্ট করে গিগ সম্পূর্ণ করুন।",
-  "@workflowBodyFinishedClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedClientWithPrice": "{name} জানিয়েছেন কাজ শেষ। দেখে নিন, তারপর {price} পেমেন্ট করে গিগ সম্পূর্ণ করুন।",
-  "@workflowBodyFinishedClientWithPrice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedPro": "{name}-এর কাজ দেখে গিগ সম্পূর্ণ করার অপেক্ষায়।",
-  "@workflowBodyFinishedPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyCompletedReview": "গিগ সম্পূর্ণ হয়েছে। প্রস্তুত হলে রিভিউ লিখুন।",
-  "workflowBodyCompleted": "গিগ সম্পূর্ণ হয়েছে।",
-  "workflowBodyCancelled": "এই গিগ বাতিল করা হয়েছে।",
   "workflowBodyCancellationRequestedSelf": "বাতিলের অনুরোধ পাঠানো হয়েছে। সাপোর্টের পর্যালোচনার অপেক্ষায়।",
-  "workflowBodyCancellationRequestedPeer": "{name} এই গিগ বাতিলের অনুরোধ করেছেন। সাপোর্টের পর্যালোচনার অপেক্ষায়।",
-  "@workflowBodyCancellationRequestedPeer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodySuperseded": "{name} এই গিগের জন্য অন্য প্রোকে হায়ার করেছেন।",
-  "@workflowBodySuperseded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFallback": "সর্বশেষ আপডেটের জন্য গিগ খুলুন।",
-  "workflowPriceQuote": "কোট মূল্য: {price}",
-  "@workflowPriceQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceFinal": "চূড়ান্ত মূল্য: {price}",
   "@workflowPriceFinal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceYourQuote": "আপনার কোট: {price}",
-  "@workflowPriceYourQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceThisQuote": "এই কোট: {price}",
-  "@workflowPriceThisQuote": {
     "placeholders": {
       "price": {
         "type": "String"
@@ -2168,17 +1872,7 @@
     }
   },
   "workflowPeerFallbackName": "তিনি",
-  "workflowSnackbarHired": "{name}-কে হায়ার করা হয়েছে",
-  "@workflowSnackbarHired": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowSnackbarQuoteDeclined": "কোট প্রত্যাখ্যাত",
   "workflowSnackbarStartRequested": "শুরুর অনুরোধ পাঠানো হয়েছে",
-  "workflowSnackbarStarted": "গিগ শুরু হয়েছে",
   "workflowSnackbarFinishRequested": "কাজ শেষ চিহ্নিত হয়েছে। {name}-এর অপেক্ষায়।",
   "@workflowSnackbarFinishRequested": {
     "placeholders": {
@@ -2187,7 +1881,6 @@
       }
     }
   },
-  "workflowSnackbarUpdated": "গিগ আপডেট হয়েছে",
   "workflowPayConfirmTitle": "{amount} পেমেন্ট করবেন?",
   "@workflowPayConfirmTitle": {
     "placeholders": {
@@ -2322,18 +2015,7 @@
   "escrowChipRefunded": "ফেরত দেওয়া হয়েছে",
   "escrowChipFailed": "পেমেন্ট ব্যর্থ",
   "noDescriptionProvided": "কোনো বিবরণ দেওয়া হয়নি।",
-  "unableToLoadQuote": "কোট লোড করা যায়নি",
-  "quotesReceivedCount": "{count, plural, =1{1টি কোট পাওয়া গেছে} other{{count}টি কোট পাওয়া গেছে}}",
-  "@quotesReceivedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "শর্টলিস্ট করুন ও চ্যাট করুন",
-  "declineQuoteConfirmTitle": "এই কোট প্রত্যাখ্যান করবেন?",
-  "declineQuoteConfirmBody": "এতে এই কোট বন্ধ হয়ে যাবে।",
   "hireConfirmSafetyNote": "শুধু নগদে, কাজ শেষ হওয়ার পরে পেমেন্ট করুন। কখনও অগ্রিম দেবেন না।",
   "quoteRatingLabel": "{rating} ★",
   "@quoteRatingLabel": {
@@ -2376,7 +2058,6 @@
       }
     }
   },
-  "workflowEnterCodeLocked": "অনেকবার ভুল চেষ্টা হয়েছে। এই গিগ সম্পূর্ণ করতে সাপোর্টের সাথে যোগাযোগ করুন।",
   "workflowActionReportNotPaid": "পেমেন্ট না পাওয়ার রিপোর্ট করুন",
   "workflowNotPaidConfirmTitle": "পেমেন্ট না পাওয়ার রিপোর্ট করবেন?",
   "workflowNotPaidConfirmBody": "কাজ শেষ হয়েও {name} পেমেন্ট না করলেই এটি ব্যবহার করুন। সাপোর্ট পর্যালোচনা করবে।",
@@ -2538,7 +2219,7 @@
   "storefrontPortfolio": "পোর্টফোলিও",
   "storefrontBookCta": "এই প্রোভাইডারকে বুক করুন",
   "categoryBrowseTitle": "প্রোভাইডার ব্রাউজ করুন",
-  "categoryBrowseSubtitle": "আপনার উদযাপনের জন্য বিশ্বস্ত প্রোভাইডার খুঁজুন।",
+  "categoryBrowseSubtitle": "আপনার যেকোনো প্রয়োজনের জন্য বিশ্বস্ত বিউটি প্রো খুঁজুন।",
   "clientAccountTitle": "অ্যাকাউন্ট",
   "clientAccountSubtitle": "আপনার বুকিং ও সংরক্ষিত প্রোভাইডার",
   "clientAccountMyCart": "আমার কার্ট",
@@ -2555,25 +2236,6 @@
   "workflowPriceEventAcceptedTitle": "দাম আপডেট হয়েছে",
   "workflowPriceEventDeclinedTitle": "দাম পরিবর্তন প্রত্যাখ্যাত",
   "workflowPriceEventCancelledTitle": "দাম পরিবর্তন বাতিল",
-  "workflowPriceEventProposedBody": "{name} এই গিগের জন্য {price} প্রস্তাব করেছেন।",
-  "@workflowPriceEventProposedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceEventProposedBodyPlain": "{name} এই গিগের জন্য একটি নতুন দাম প্রস্তাব করেছেন।",
-  "@workflowPriceEventProposedBodyPlain": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceEventAcceptedBody": "সম্মত দাম এখন {price}।",
   "@workflowPriceEventAcceptedBody": {
     "placeholders": {
@@ -2607,14 +2269,6 @@
   "@workflowPaySheetTitleAmount": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPaySheetSubtitle": "আপনি {name}-কে কীভাবে পরিশোধ করেছেন? এটি গিগটি সম্পূর্ণ করবে।",
-  "@workflowPaySheetSubtitle": {
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }

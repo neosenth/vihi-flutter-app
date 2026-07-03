@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -317,7 +318,10 @@ class _AvailableCities extends ConsumerWidget {
           child: VihiSectionHead(title: 'Available now'),
         ),
         SizedBox(
-          height: 172,
+          // 172 at the default text scale; the text block (LIVE chip + city +
+          // 2-line tagline) grows with the user's font size, the imagery
+          // padding does not.
+          height: 102 + MediaQuery.textScalerOf(context).scale(70),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -389,6 +393,8 @@ class _AvailableCityCard extends StatelessWidget {
                   const Spacer(),
                   Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -659,6 +665,61 @@ class _FeaturedHero extends StatelessWidget {
   }
 }
 
+/// Grid delegate for the 2-up category tiles. The design wants ~3:2 cards, but
+/// the tile's fixed content (34px icon chip + serif name + tagline) sets a hard
+/// floor — on narrow screens or large text scales a plain childAspectRatio
+/// undershoots it and the tile overflows by a few pixels. Grow instead.
+SliverGridDelegate _categoryGridDelegate(BuildContext context, double maxWidth) {
+  const spacing = 12.0;
+  final tileWidth = (maxWidth - spacing) / 2;
+  final scheme = context.appFontScheme;
+  // Measure the two text lines with their real styles + the user's text scale
+  // (estimating line heights undershoots with the serif/fallback fonts).
+  // Text widgets merge their style onto DefaultTextStyle (which carries the
+  // theme's line-height multiplier) — measure the merged style, not the raw one.
+  final baseStyle = DefaultTextStyle.of(context).style;
+  double lineHeight(TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: 'Ag', style: baseStyle.merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    // Ceil: the render pipeline snaps line boxes up to physical pixels, so a
+    // fractional measurement can undershoot the painted height by ~1px/line.
+    final h = painter.height.ceilToDouble();
+    painter.dispose();
+    return h;
+  }
+
+  // 13px padding × 2 + icon chip + breathing gap + name line + tagline line.
+  final minContent = 26 +
+      34 +
+      8 +
+      lineHeight(
+        TextStyle(
+          fontFamily: scheme.headingFontFamily,
+          fontFamilyFallback: scheme.fontFamilyFallback,
+          fontWeight: FontWeight.w600,
+          fontSize: 19,
+        ),
+      ) +
+      lineHeight(
+        TextStyle(
+          fontFamily: scheme.bodyFontFamily,
+          fontFamilyFallback: scheme.fontFamilyFallback,
+          fontWeight: FontWeight.w500,
+          fontSize: 11.5,
+        ),
+      );
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    mainAxisSpacing: spacing,
+    crossAxisSpacing: spacing,
+    // +2 safety for sub-pixel rounding of the tile itself.
+    mainAxisExtent: math.max(tileWidth / 1.5, minContent + 2),
+  );
+}
+
 class _CategoriesSkeleton extends StatelessWidget {
   const _CategoriesSkeleton();
 
@@ -666,16 +727,13 @@ class _CategoriesSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.5,
-        children: List.generate(
-          4,
-          (_) => Container(
+      child: LayoutBuilder(
+        builder: (context, constraints) => GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: _categoryGridDelegate(context, constraints.maxWidth),
+          itemCount: 4,
+          itemBuilder: (_, _) => Container(
             decoration: BoxDecoration(
               color: context.colors.surface2,
               borderRadius: BorderRadius.circular(20),
@@ -697,20 +755,17 @@ class _CategoryGrid extends StatelessWidget {
     if (categories.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.5,
-        children: [
-          for (final c in categories)
-            _CategoryTile(
-              category: c,
-              onTap: () => context.push(AppRoutes.categoryWith(c.id)),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: _categoryGridDelegate(context, constraints.maxWidth),
+          itemCount: categories.length,
+          itemBuilder: (context, i) => _CategoryTile(
+            category: categories[i],
+            onTap: () => context.push(AppRoutes.categoryWith(categories[i].id)),
+          ),
+        ),
       ),
     );
   }
@@ -752,34 +807,40 @@ class _CategoryTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    category.name,
-                    style: TextStyle(
-                      fontFamily: scheme.headingFontFamily,
-                      fontFamilyFallback: scheme.fontFamilyFallback,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 19,
-                      color: Colors.white,
-                    ),
-                  ),
-                  if (category.tagline.isNotEmpty)
+              // Flexible so an unexpectedly short tile truncates the text
+              // instead of painting overflow stripes.
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      category.tagline,
+                      category.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: scheme.bodyFontFamily,
+                        fontFamily: scheme.headingFontFamily,
                         fontFamilyFallback: scheme.fontFamilyFallback,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xD1FFFFFF),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 19,
+                        color: Colors.white,
                       ),
                     ),
-                ],
+                    if (category.tagline.isNotEmpty)
+                      Text(
+                        category.tagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: scheme.bodyFontFamily,
+                          fontFamilyFallback: scheme.fontFamilyFallback,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xD1FFFFFF),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

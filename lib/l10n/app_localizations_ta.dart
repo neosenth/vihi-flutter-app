@@ -353,9 +353,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get feedFollowing => 'பின்தொடர்கிறீர்கள்';
 
   @override
-  String get quote => 'குவோட்';
-
-  @override
   String get errorGeneric => 'ஏதோ தவறாகிவிட்டது. again ஐ முயற்சிக்கவும்.';
 
   @override
@@ -409,9 +406,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get phoneNo => 'தொலைபேசி எண்.';
-
-  @override
-  String get quoteHistory => 'குவோட் வரலாறு';
 
   @override
   String get profilePosts => 'போஸ்ட்';
@@ -541,12 +535,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get inboxFilterUnread => 'படிக்காதவை';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'குவோட் ஏற்றுக்கொள்ளப்பட்டது';
-
-  @override
-  String get inboxWorkflowHired => 'ஹையர் செய்யப்பட்டது';
-
-  @override
   String get inboxWorkflowStartRequested => 'தொடங்க கோரப்பட்டது';
 
   @override
@@ -588,15 +576,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get viewProfile => 'பார்க்க Profile';
-
-  @override
-  String get hired => 'பணிக்கு அமர்த்தப்பட்டார்';
-
-  @override
-  String get confirmHiring => 'பணிக்கு அமர்த்தப்படுவதை உறுதி செய்';
-
-  @override
-  String get confirmHiringTitle => 'நீங்கள் பணிக்கு அமர்த்தப் போகிறீர்கள்';
 
   @override
   String get addPost => 'போஸ்ட் சேர்';
@@ -667,34 +646,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get continueToChat => 'சாட் க்கு தொடரவும்';
 
   @override
-  String get youAreHired => 'நீங்கள் பணிக்கு அமர்த்தப்பட்டீர்கள்!';
-
-  @override
-  String get hiredExclamation => 'பணிக்கு அமர்த்தப்பட்டார்!';
-
-  @override
-  String youHaveBeenHiredBy(String name) {
-    return 'நீங்கள் $name என்பவரால் பணிக்கு அமர்த்தப்பட்டீர்கள்!\nவேலையை முடிக்க இதுவே நேரம்.';
-  }
-
-  @override
-  String hiringOfConfirmed(String name) {
-    return '$name-இன் பணி நியமனம் உறுதி செய்யப்பட்டது!\nஉதவி வரவிருக்கிறது.';
-  }
-
-  @override
-  String get yesHire => 'ஆம், பணிக்கு அமர்த்து';
-
-  @override
-  String get confirmHiringQuestion =>
-      'பணிக்கு அமர்த்தப்படுவதை உறுதி செய்கிறீர்களா?';
-
-  @override
-  String areYouSureWantToHire(String name) {
-    return '$name-ஐ பணிக்கு அமர்த்த விரும்புகிறீர்களா?';
-  }
-
-  @override
   String get notificationsDisabled => 'அறிவிப்புகள் முடக்கப்பட்டன';
 
   @override
@@ -703,7 +654,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationsDisabledInlineMessage =>
-      'Turn them on for messages, குவோட், and activity updates.';
+      'message, முன்பதிவு மற்றும் செயல்பாட்டு புதுப்பிப்புகளுக்கு இவற்றை இயக்கவும்.';
 
   @override
   String get locationDisabled => 'இருப்பிடம் முடக்கப்பட்டது';
@@ -1164,9 +1115,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quoteHistoryAll => 'அனைத்தும்';
 
   @override
-  String get quoteHistoryHired => 'நியமிக்கப்பட்டது';
-
-  @override
   String get quoteHistoryPending => 'நிலுவையில்';
 
   @override
@@ -1191,9 +1139,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationsSocialSection => 'சமூக';
-
-  @override
-  String get notificationsQuoteStatusUpdates => 'குவோட் நிலை புதுப்பிப்புகள்';
 
   @override
   String get notificationsLikes => 'விருப்பங்கள்';
@@ -1258,11 +1203,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get helpSupportContactSupportButton => 'சப்போர்ட்டை தொடர்பு கொள்ளவும்';
 
   @override
-  String get helpSupportFaqQ1 => 'கிக் எப்படி போஸ்ட் செய்வது?';
+  String get helpSupportFaqQ1 => 'நான் எப்படி ஒரு சேவையை முன்பதிவு செய்வது?';
 
   @override
   String get helpSupportFaqA1 =>
-      'Feed தாவலுக்குச் சென்று + பொத்தானைத் தட்டவும், அல்லது கிக் பிரிவைத் திறந்து \"போஸ்ட் a கிக்\" என்பதைத் தட்டவும். விவரங்களை நிரப்பி வெளியிடவும்.';
+      'முகப்பு தாவலில் இருந்து சேவைகளை உலாவவும், பிடித்த ப்ரோவைத் தேர்ந்தெடுத்து, நேர ஸ்லாட்டைத் தேர்வு செய்து பாதுகாப்பாக பணம் செலுத்தவும் — உங்கள் முன்பதிவு உடனே உறுதி செய்யப்படும்.';
 
   @override
   String get helpSupportFaqQ2 => 'எந்த கட்டண முறைகள் ஆதரிக்கப்படுகின்றன?';
@@ -1279,19 +1224,18 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் profile ஐ முடித்து, ஃபோன் எண்ணைச் சேர்க்கவும். உங்கள் அடையாளத்தைச் சரிபார்க்க நாங்கள் சரிபார்ப்பு code அல்லது இணைப்பை அனுப்பலாம்.';
 
   @override
-  String get helpSupportFaqQ4 =>
-      'நான் ஹையர் செய்த சேவையை ரத்து செய்ய முடியுமா?';
+  String get helpSupportFaqQ4 => 'நான் ஒரு முன்பதிவை ரத்து செய்யலாமா?';
 
   @override
   String get helpSupportFaqA4 =>
-      'ஆம். பணி தொடங்கும் முன் கிக் அல்லது குவோட் details ஐத் திறந்து, \"ரத்துசெய்\" என்பதைப் பயன்படுத்தவும். பணத்தைத் திரும்பப்பெறுதல் எங்கள் ரத்துசெய்தல் கொள்கையைப் பின்பற்றுகிறது.';
+      'ஆம். முன்பதிவைத் திறந்து, திட்டமிட்ட நேரத்திற்கு முன் \"ரத்து\" ஐப் பயன்படுத்தவும். திருப்பிச் செலுத்துதல் எங்கள் ரத்து கொள்கைப்படி இருக்கும்.';
 
   @override
   String get reportProblemIssueTitleLabel => 'சிக்கலின் தலைப்பு';
 
   @override
   String get reportProblemIssueTitleHint =>
-      'எ.கா. கிக் வீடியோவைப் பதிவேற்ற முடியவில்லை';
+      'எ.கா: முன்பதிவை உறுதி செய்ய முடியவில்லை';
 
   @override
   String get reportProblemDescriptionLabel => 'விளக்கம்';
@@ -1339,13 +1283,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get selectedDate => 'தேர்ந்தெடுக்கப்பட்ட தேதி';
 
   @override
-  String get myQuotesTitle => 'எனது குவோட்';
-
-  @override
   String get quotesFilterAll => 'அனைத்தும்';
-
-  @override
-  String get quotesFilterHired => 'பணியமர்த்தப்பட்டார்';
 
   @override
   String get quotesFilterPending => 'நிலுவையில் உள்ளது';
@@ -1354,35 +1292,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quotesFilterRejected => 'நிராகரிக்கப்பட்டது';
 
   @override
-  String get quotesNoQuotes => 'இதுவரை குவோட் இல்லை.';
-
-  @override
-  String get quotesCancelConfirmTitle => 'இதை ரத்துசெய்யவா குவோட்?';
-
-  @override
-  String get quotesCancelConfirmMessage =>
-      'இதை குவோட் ரத்துசெய்ய விரும்புகிறீர்களா? இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.';
-
-  @override
-  String get quotesKeepQuote => 'குவோட் வைத்திரு';
-
-  @override
   String get quotesConfirmCancel => 'ரத்து செய்வதை உறுதிப்படுத்தவும்';
-
-  @override
-  String get quotesCancelSuccess => 'குவோட் வெற்றிகரமாக ரத்து செய்யப்பட்டது';
-
-  @override
-  String get quotesCancelError => 'Fai ரத்து செய்ய வழிவகுத்தது குவோட்';
 
   @override
   String get quotesViewDetails => 'Details ஐக் காண்க';
 
   @override
   String get quotesCancelling => 'ரத்து செய்யப்படுகிறது...';
-
-  @override
-  String get quotesCancelQuote => 'ரத்துசெய் குவோட்';
 
   @override
   String get quotesStatusPending => 'நிலுவையில் உள்ளது';
@@ -1397,13 +1313,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quotesStatusWithdrawn => 'திரும்பப் பெறப்பட்டது';
 
   @override
-  String get quotesStatusHired => 'பணியமர்த்தப்பட்டார்';
-
-  @override
   String get quotesStatusUnknown => 'தெரியவில்லை';
-
-  @override
-  String get quoteDetailsYourAmount => 'உங்கள் குவோட் தொகை';
 
   @override
   String quoteDetailsSubmittedAt(String time) {
@@ -1411,37 +1321,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get quoteDetailsRejectedMessage =>
-      'இந்த குவோட் நிராகரிக்கப்பட்டது. மற்ற கிக் ஐ ஆராய்ந்து, தொடர்ந்து விண்ணப்பிக்கவும்.';
-
-  @override
   String get quoteDetailsChatWithClient => 'கிளையண்டுடன் சாட்';
-
-  @override
-  String get quotesSectionTitle => 'குவோட்';
-
-  @override
-  String get couldNotLoadQuotes => 'குவோட் ஐ ஏற்ற முடியவில்லை';
-
-  @override
-  String get quoteAcceptedMessage =>
-      'குவோட் ஷார்ட்லிஸ்ட் ஆனது. சாட்டில் விவரங்களை உறுதிசெய்யுங்கள்.';
-
-  @override
-  String get quoteRejectedMessage => 'குவோட் நிராகரிக்கப்பட்டது';
-
-  @override
-  String get failedToAcceptQuote => 'Faiஏற்கப்பட்டது குவோட்';
-
-  @override
-  String get failedToRejectQuote => 'குவோட் புதுப்பிக்க முடியவில்லை';
-
-  @override
-  String get hiredSuccessMessage =>
-      'பணியமர்த்தப்பட்டார்! உரையாடலில் நீங்கள் சாட் முடியும்.';
-
-  @override
-  String get failedToHire => 'Fai பணியமர்த்தப்பட்டது';
 
   @override
   String get quoterLabel => 'புரோ';
@@ -1450,46 +1330,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chatAction => 'சாட்';
 
   @override
-  String get quoteAlreadyPlacedNotice =>
-      'நீங்கள் ஏற்கனவே இந்த கிக்கில் ஒரு குவோட் வழங்கியுள்ளீர்கள்.';
-
-  @override
-  String quotesLeftToday(int count) {
-    return 'குவோட் இன்று வெளியேறியது: $count';
-  }
-
-  @override
-  String get noQuotesLeftToday =>
-      'இன்று உங்களிடம் குவோட் எதுவும் இல்லை. நாளை again முயற்சிக்கவும்.';
-
-  @override
   String get quoteAmountLabel => 'தொகை (INR)';
 
   @override
   String get quotePitchLabel => 'பிட்ச் (விருப்பமானது)';
 
   @override
-  String get submitQuoteAction => 'குவோட் சமர்ப்பி';
-
-  @override
   String get enterValidAmount => 'சரியான தொகையை உள்ளிடவும்';
 
   @override
   String get pitchTooLong => 'பிட்ச் மிகவும் நீளமாக உள்ளது';
-
-  @override
-  String get quoteQueuedOffline =>
-      'ஆன்லைனில் இருக்கும்போது குவோட் வைக்கப்படும்';
-
-  @override
-  String get quotePlacedSuccess => 'குவோட் வெற்றிகரமாக வைக்கப்பட்டது';
-
-  @override
-  String get quoteSourceUnavailable =>
-      'மூல வீடியோ unavailable. இந்த கிக் இனி குவோட் ஐ ஏற்க முடியாது.';
-
-  @override
-  String get quotePlaceError => 'Faiஇடத்திற்கு குவோட் வழிவகுத்தது';
 
   @override
   String get quotesQuotaUnavailable => 'ஒதுக்கீடு unavailable';
@@ -1515,17 +1365,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String quotesLeft(int left, int total) {
     return '$left/$total மீதமுள்ளது';
-  }
-
-  @override
-  String quoteCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count குவோட்',
-      one: '1 குவோட்',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1722,9 +1561,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get alertsFilterAll => 'அனைத்தும்';
 
   @override
-  String get alertsFilterQuotes => 'குவோட்';
-
-  @override
   String get alertsFilterLikes => 'விருப்பங்கள்';
 
   @override
@@ -1761,9 +1597,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get alertTitleAlert => 'எச்சரிக்கை';
 
   @override
-  String get alertTitleQuoteAlert => 'குவோட் எச்சரிக்கை';
-
-  @override
   String get alertSubtitleNewFollowerNoActor =>
       'உங்களுக்கு புதிய பின்தொடர்பவர் உள்ளார்.';
 
@@ -1785,25 +1618,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get alertQuoteHighlyRated => 'உயர் மதிப்பீடு';
-
-  @override
-  String alertQuoteSubtitle(String actor) {
-    return '$actor ஒரு குவோட் ஐ அனுப்பினார்.';
-  }
-
-  @override
-  String get alertQuoteSubtitleFallback =>
-      'யாரோ ஒருவர் குவோட் ஐ அனுப்பியுள்ளார்.';
-
-  @override
-  String get alertQuoteOutcomeAccepted => 'உங்கள் குவோட் ஏற்றுக்கொள்ளப்பட்டது.';
-
-  @override
-  String get alertQuoteOutcomeRejected => 'உங்கள் குவோட் நிராகரிக்கப்பட்டது.';
-
-  @override
-  String get alertQuoteQuotaRefunded =>
-      'உங்கள் குவோட் ஒதுக்கீடு திருப்பியளிக்கப்பட்டது.';
 
   @override
   String get alertSectionToday => 'இன்று';
@@ -1853,9 +1667,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் கருத்துக்கு பதிலளித்தார்';
 
   @override
-  String get alertTailSentAQuote => 'குவோட் அனுப்பப்பட்டது.';
-
-  @override
   String get alertTailSharedYourVideo => 'உங்கள் வீடியோவைப் பகிர்ந்தார்';
 
   @override
@@ -1890,9 +1701,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'பின்தொடரவும்';
-
-  @override
-  String get viewQuoteTitle => 'பார்க்க குவோட்';
 
   @override
   String get viewQuoteQuotedPrice => 'குவோட் செய்யப்பட்ட விலை';
@@ -1983,10 +1791,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'அருகிலுள்ள பணிகளுக்கு இருப்பிடத்தை இயக்கவும்';
 
   @override
-  String get locationPermissionNeededMessage =>
-      'அருகிலுள்ள ஆன்-சைட் கிக் மற்றும் சிறந்த உள்ளூர் பரிந்துரைகளைத் திறக்க, இருப்பிட அணுகலை இயக்கவும்.';
-
-  @override
   String get locationServiceOffTitle => 'இருப்பிட சேவைகளை இயக்கவும்';
 
   @override
@@ -2030,7 +1834,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'ViHi, messages, குவோட் மற்றும் உங்களுக்கு முக்கியமான செயல்பாடுகளைப் பற்றிய அறிவிப்புகளைப் பயன்படுத்துகிறது.';
+      'message, முன்பதிவுகள் மற்றும் உங்களுக்கு முக்கியமான செயல்பாடுகள் குறித்து உங்களை புதுப்பித்த நிலையில் வைக்க ViHi notification ஐப் பயன்படுத்துகிறது.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -2147,9 +1951,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் கருத்துக்கு புதிய பதில் வந்துள்ளது';
 
   @override
-  String get alertGenericSentAQuote => 'யாரோ ஒருவர் குவோட் ஐ அனுப்பியுள்ளார்.';
-
-  @override
   String get alertGenericSharedYourVideo => 'உங்கள் வீடியோ பகிரப்பட்டது';
 
   @override
@@ -2181,8 +1982,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chatReportAndBlock => 'புகாரளித்து தடுக்கவும்';
 
   @override
-  String get chatBlockRestrictedByWorkflow =>
-      'உங்களுக்கிடையில் கிக் பணியமர்த்தப்பட்டவர் செயலில் இருக்கும்போது இந்தப் பயனரை உங்களால் தடுக்க முடியாது.';
+  String get chatBlockRestrictedByActiveBooking =>
+      'உங்களுக்கிடையே செயலில் உள்ள முன்பதிவு இருக்கும்போது இந்தப் பயனரை block செய்ய முடியாது.';
 
   @override
   String get seeOriginal => 'அசல் பார்க்கவும்';
@@ -2249,10 +2050,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get identitySelfieVerificationTitle => 'செல்ஃபி சரிபார்ப்பு';
 
   @override
-  String get identitySelfieVerificationSubtitle =>
-      'குவோட் ஐ வைப்பதற்கு முன் விரைவான வீடியோ சோதனை.';
-
-  @override
   String get identityRetryAfterCooldown =>
       'கூல்டவுனுக்குப் பிறகு again ஐ முயற்சிக்கவும்.';
 
@@ -2267,14 +2064,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'முதலில் செல்ஃபி சரிபார்ப்பை முடிக்கவும்.';
 
   @override
-  String get identityAadhaarRequiredNowSubtitle =>
-      'குவோட்டிங் ஐ பாதுகாப்பாக வைத்திருக்க இப்போது தேவை.';
-
-  @override
-  String get identityAadhaarLaterSubtitle =>
-      'உங்கள் நிறைவு-கிக் மைல்கல்லுக்குப் பிறகு பாதுகாப்பான DigiLocker சரிபார்க்கவும்.';
-
-  @override
   String get identityVerifyAadhaar => 'சரிபார்க்கவும் Aadhaar';
 
   @override
@@ -2284,23 +2073,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get identityOverviewVerifiedTitle => 'சரிபார்க்கப்பட்டு தயாராக உள்ளது';
 
   @override
-  String get identityOverviewSelfieTitle => 'quoteக்கு தயார்';
-
-  @override
-  String get identityOverviewRequiredTitle =>
-      'குவோட்டிங் ஐ தொடங்க சரிபார்க்கவும்';
-
-  @override
   String get identityOverviewVerifiedMessage =>
       'உங்கள் அடையாளச் சரிபார்ப்பு முடிந்தது. உங்கள் profile சரிபார்க்கப்பட்ட பேட்ஜைக் காட்ட முடியும்.';
-
-  @override
-  String get identityOverviewSelfieMessage =>
-      'நீங்கள் இப்போது குவோட் ஐ வைக்கலாம். கிக் மைல்கல் முடிந்த பிறகு Aadhaar சரிபார்ப்பு தேவை.';
-
-  @override
-  String get identityOverviewRequiredMessage =>
-      'உங்கள் முதல் குவோட் ஐ வைப்பதற்கு முன் விரைவான செல்ஃபி சரிபார்ப்பை முடிக்கவும்.';
 
   @override
   String get identityOverviewAadhaarProcessingTitle =>
@@ -2314,15 +2088,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get identityOverviewAadhaarFailedTitle => 'Aadhaar சரிபார்ப்பு failed';
 
   @override
-  String get identityOverviewAadhaarFailedMessage =>
-      'குவோட்டிங் தொடர, Aadhaar சரிபார்ப்பை again முயற்சிக்கவும்.';
-
-  @override
   String get identityOverviewAadhaarRequiredTitle => 'Aadhaar சரிபார்ப்பு தேவை';
-
-  @override
-  String get identityOverviewAadhaarRequiredMessage =>
-      'குவோட்டிங் ஐ வைத்திருக்க Aadhaar சரிபார்ப்பை முடிக்கவும்.';
 
   @override
   String get identityOverviewSelfieProcessingTitle =>
@@ -2392,30 +2158,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'இன்னும் எந்த சேவையும் முடிக்கப்படவில்லை';
 
   @override
-  String identityAadhaarMilestoneProgress(int completed, int total) {
-    return '$completed / $total கிக் முடிந்தது';
-  }
-
-  @override
   String get identityAadhaarMilestoneVerifiedDescription =>
       'உங்கள் Aadhaar சரிபார்ப்பு முடிந்தது.';
-
-  @override
-  String get identityAadhaarMilestoneRequiredDescription =>
-      'தொடர Aadhaar ஐச் சரிபார்க்கவும் குவோட்டிங்.';
-
-  @override
-  String get identityAadhaarMilestoneOneRemaining =>
-      'Aadhaar க்கு முன் கிக் இன்னும் 1 நிறைவு செய்யப்பட வேண்டும்.';
-
-  @override
-  String identityAadhaarMilestoneDescription(int count) {
-    return '$count முடிந்ததும் கிக், குவோட்டிங் ஐ வைத்திருக்க Aadhaar சரிபார்ப்பு தேவை.';
-  }
-
-  @override
-  String get selfieHeroSubtitle =>
-      'ஒரு சிறிய செல்ஃபி வீடியோ குவோட்டிங் நபர் உண்மையானவர் என்பதை உறுதிப்படுத்துகிறது.';
 
   @override
   String get selfieStageCheckingVideo => 'வீடியோவைச் சரிபார்க்கிறது';
@@ -2432,9 +2176,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get selfieStageCheckingFace => 'முகத்தை சரிபார்க்கிறது';
-
-  @override
-  String get selfieStageRequiredBeforeQuoting => 'quotingக்கு முன் தேவை';
 
   @override
   String get selfiePreparingTitle => 'சரிபார்ப்பைத் தயாரிக்கிறது';
@@ -2462,7 +2203,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get selfieVerifiedMessage =>
-      'செல்ஃபி சரிபார்ப்பு தேவைப்படும் கிக் இல் இப்போது குவோட் செய்யலாம்.';
+      'உங்கள் selfie சரிபார்க்கப்பட்டது — ப்ரோவாக லைவ் ஆவதற்கு இன்னும் ஒரு படி அருகில்.';
 
   @override
   String get selfieFailedMessage =>
@@ -2644,7 +2385,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get governmentIdHeroSubtitle =>
-      'அரசு ID சரிபார்ப்புத் திறப்பு கிக் முடிந்த பிறகும் குவோட்டிங் தொடர்ந்தது.';
+      'Aadhaar சரிபார்ப்பு உங்கள் அடையாளத்தை உறுதிப்படுத்துகிறது, எனவே வாடிக்கையாளர்கள் நம்பிக்கையுடன் உங்களை முன்பதிவு செய்யலாம்.';
 
   @override
   String get aadhaarStartingTitle => 'சரிபார்ப்பைத் தொடங்குகிறது';
@@ -2747,18 +2488,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get quoteSelfieVerificationRequiredTitle => 'செல்ஃபி சரிபார்ப்பு தேவை';
 
   @override
-  String get quoteAadhaarVerificationRequiredMessage =>
-      'குவோட்டிங் again க்கு முன் DigiLocker இலிருந்து Aadhaar சரிபார்ப்பை முடிக்கவும்.';
-
-  @override
-  String get quoteSelfieVerificationRequiredMessage =>
-      'இந்த குவோட் ஐ வைப்பதற்கு முன் செல்ஃபி சரிபார்ப்பை முடிக்கவும்.';
-
-  @override
-  String get quoteSelfieVerificationPanelMessage =>
-      'குவோட் ஐ வைப்பதற்கு முன் செல்ஃபி சரிபார்ப்பை முடிக்கவும்.';
-
-  @override
   String get identityCouldNotLoadVerificationStatus =>
       'சரிபார்ப்பு நிலையை ஏற்ற முடியவில்லை.';
 
@@ -2853,7 +2582,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileNoReviewsSubtitle =>
-      'முடிக்கப்பட்ட கிக் ரிவ்யூ இங்கே தோன்றும்.';
+      'முடிந்த முன்பதிவுகளின் மதிப்புரைகள் இங்கே தோன்றும்.';
 
   @override
   String get reviewFallbackMedia => 'பகிரப்பட்ட புகைப்படம்/வீடியோ feedback.';
@@ -3035,15 +2764,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get couldNotLoadVideoForEditing =>
       'எடிட்டிங் செய்ய வீடியோவை ஏற்ற முடியவில்லை';
-
-  @override
-  String get viewQuotesAction => 'பார்க்க குவோட்';
-
-  @override
-  String get viewQuoteAction => 'பார்க்க குவோட்';
-
-  @override
-  String get quoteActionsTooltip => 'குவோட் செயல்கள்';
 
   @override
   String get chooseCoverTitle => 'கவர் தேர்வு செய்யவும்';
@@ -3670,11 +3390,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் ஃபோன் தற்போது தோராயமான இருப்பிடத்தைப் பகிர்கிறது, எனவே இந்தப் பகுதி வழக்கத்தை விட அகலமாக இருக்கலாம்.';
 
   @override
-  String bestQuoteAmount(String amount) {
-    return 'சிறந்த குவோட்: $amount';
-  }
-
-  @override
   String get uploadFailed => 'பதிவேற்றம் தோல்வியடைந்தது';
 
   @override
@@ -3818,7 +3533,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get connectionRequestMessage =>
-      'பிளாட்ஃபார்மில் எந்த செயலில் உள்ள கிக் மூலமாகவும் நீங்களும் இந்தப் பயனரும் இணைக்கப்படவில்லை.';
+      'நீங்களும் இந்தப் பயனரும் தளத்தில் எந்த செயலில் உள்ள முன்பதிவின் மூலமும் இணைக்கப்படவில்லை.';
 
   @override
   String get allow => 'அனுமதி';
@@ -3837,7 +3552,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get scheduleDialogSubtitle =>
-      'கிக்கு பொருத்தமான நேரத்தையும் தேதியையும் தேர்வு செய்யவும்';
+      'சேவைக்கு ஏற்ற நேரத்தையும் தேதியையும் தேர்ந்தெடுக்கவும்';
 
   @override
   String get date => 'தேதி';
@@ -3934,25 +3649,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get close => 'மூடு';
 
   @override
-  String get quoteSentTitle => 'உங்கள் குவோட் அனுப்பப்பட்டது!';
-
-  @override
-  String quoteSentMessage(String amount, String recipientName) {
-    return 'இந்த கிக் க்காக உங்கள் குவோட் $amount $recipientName க்கு அனுப்பப்பட்டது.';
-  }
-
-  @override
   String get seePost => 'போஸ்ட் ஐப் பார்க்கவும்';
-
-  @override
-  String get confirmYourQuote => 'உங்கள் குவோட் ஐ உறுதிப்படுத்தவும்';
-
-  @override
-  String get quoteConfirmPrefix =>
-      'நீங்கள் நிச்சயமாக ஒரு குவோட் ஐச் சமர்ப்பிக்க விரும்புகிறீர்களா';
-
-  @override
-  String get quoteConfirmSuffix => 'இதற்கு கிக்?';
 
   @override
   String get whatHappensNext => 'அடுத்து என்ன நடக்கும்?';
@@ -4002,10 +3699,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get viewDetails => 'விவரங்களைக் காண்க';
 
   @override
-  String get quotesPlacedEmptyMessage =>
-      'நீங்கள் இதுவரை எந்த குவோட் ஐயும் வைக்கவில்லை. கிக் ஐ ஆராய்ந்து மேற்கோள் காட்டத் தொடங்குங்கள்!';
-
-  @override
   String chatWithUser(String userName) {
     return '$userName உடன் சாட்';
   }
@@ -4031,23 +3724,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileNotFound => 'Profile கிடைக்கவில்லை';
 
   @override
-  String get quotesReceived => 'குவோட் பெறப்பட்டது';
-
-  @override
-  String get quotesPlaced => 'குவோட் வைக்கப்பட்டது';
-
-  @override
-  String get noReceivedQuotesYet => 'இதுவரை குவோட் எதுவும் பெறப்படவில்லை';
-
-  @override
-  String get quotesFromProfessionalsMessage =>
-      'நிபுணர்களின் குவோட் அவர்கள் வரும்போது இங்கே காண்பிக்கப்படும்.';
-
-  @override
   String get sortByNewest => 'வரிசைப்படுத்து: புதியது';
-
-  @override
-  String get noActiveQuotesYet => 'இதுவரை செயலில் குவோட் இல்லை';
 
   @override
   String get couldNotOpenEditor =>
@@ -4272,18 +3949,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'செய்ய வேண்டிய வேலையின் சிறிய வீடியோவை போஸ்ட் செய்யுங்கள், அல்லது அருகிலுள்ள செய்யக்கூடிய வேலையைப் பாருங்கள்.';
 
   @override
-  String get firstUseGetHelpTitle => 'கிக்கை போஸ்ட் செய்யுங்கள்';
-
-  @override
   String get firstUseGetHelpBody =>
       'செய்ய வேண்டிய வேலையை சிறிய வீடியோவில் காட்டுங்கள். அருகிலுள்ள புரோ சலுகைகளை அனுப்பலாம்.';
 
   @override
   String get firstUseFindWorkTitle => 'அருகிலுள்ள வேலை தேடுங்கள்';
-
-  @override
-  String get firstUseFindWorkBody =>
-      'அருகிலுள்ள வீடியோ tasks பார்க்கவும், குவோட் அனுப்பவும், வேலை பெறவும்.';
 
   @override
   String get firstUseServiceAcRepair => 'AC பழுது பார்க்குதல்';
@@ -4316,14 +3986,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get firstUseProIntroTitle => 'அருகில் செய்யக்கூடிய வேலையைத் தேடுங்கள்';
 
   @override
-  String get firstUseProIntroBody =>
-      'உள்ளூர் வீடியோ கோரிக்கைகளைப் பாருங்கள், தெளிவான குவோட் அனுப்புங்கள், உதவி தேவைப்படுபவர்களுடன் சாட் செய்யுங்கள்.';
-
-  @override
-  String get firstUseProTrustTitle =>
-      'விரைவாக வேலை பெற நம்பிக்கை உருவாக்குங்கள்';
-
-  @override
   String get firstUseProTrustBody =>
       'உங்கள் profile ஐ முடித்து, பின்னர் வேலை வீடியோக்களைச் சேர்க்கவும், மக்கள் உங்களைத் தேர்வு செய்ய இது உதவும்.';
 
@@ -4332,14 +3994,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyTitle => 'வேலை தொடங்குவதற்கு முன்';
-
-  @override
-  String get acceptedChatSafetyClientStep1Title =>
-      'நீங்கள் வேலைக்கு எடுத்தவரைச் சரிபார்க்கவும்';
-
-  @override
-  String get acceptedChatSafetyClientStep1Body =>
-      'வேலை தொடங்குவதற்கு முன் புரோ profile, குவோட் மற்றும் சாட் விவரங்களை ரிவ்யூ செய்யுங்கள்.';
 
   @override
   String get acceptedChatSafetyClientStep2Title =>
@@ -4404,14 +4058,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get createPostHelpRequestHelpTitle => 'task-ஐ போஸ்ட் செய்யுங்கள்';
 
   @override
-  String get createPostHelpRequestHelpBody =>
-      'உங்களுக்கு வேலை செய்து முடிக்க வேண்டிய போது இதைப் பயன்படுத்துங்கள். அருகிலுள்ள புரோ சலுகைகளை அனுப்பலாம், உங்களுடன் சாட் செய்யலாம், யாரை வேலைக்கு எடுக்க வேண்டும் என்பதை நீங்கள் தேர்வு செய்யலாம்.';
-
-  @override
-  String get createPostHelpRequestHelpExamples =>
-      'AC குளிரவில்லை, குழாய் leak ஆகிறது, அறை cleaning, furniture assembly, அல்லது நீங்கள் செய்யவைக்க விரும்பும் எந்த வேலையும்.';
-
-  @override
   String get createPostHelpExamplesLabel => 'உதாரணங்கள்';
 
   @override
@@ -4426,10 +4072,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get firstUseFeedProNudgeTitle => 'feed இலிருந்து வேலை தேடுங்கள்';
-
-  @override
-  String get firstUseFeedProNudgeBody =>
-      'கோரிக்கைகளைப் பாருங்கள், வேலை பொருந்தினால் குவோட் ஐத் தட்டுங்கள், அனுப்பிய குவோட் ஐ My குவோட் இலிருந்து கண்காணியுங்கள்.';
 
   @override
   String firstUseCoachStepOf(int current, int total) {
@@ -4457,17 +4099,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get firstUseCoachClientQuotesTitle => 'ஆஃபர்களை ஒப்பிடுங்கள்';
 
   @override
-  String get firstUseCoachClientQuotesBody =>
-      'உங்கள் கோரிக்கைகளுக்கு மக்கள் அனுப்பும் ஆஃபர்களை ரிவ்யூ செய்ய குவோட் திறக்கவும்.';
-
-  @override
-  String get firstUseCoachProQuoteTitle => 'குவோட் அனுப்புங்கள்';
-
-  @override
-  String get firstUseCoachProQuoteBody =>
-      'கோரிக்கை உங்கள் திறன்களுக்கு பொருந்தினால், உங்கள் விலையும் message-ஐயும் அனுப்ப குவோட் தட்டுங்கள்.';
-
-  @override
   String get firstUseCoachProLanguageTitle => 'மொழி உதவியைப் பயன்படுத்துங்கள்';
 
   @override
@@ -4476,17 +4107,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get firstUseCoachProInboxTitle => 'போஸ்டருடன் சாட் செய்யுங்கள்';
-
-  @override
-  String get firstUseCoachProInboxBody =>
-      'யாராவது பதிலளித்தாலோ உங்கள் குவோட்-ஐ ஏற்றுக்கொண்டாலோ, உரையாடல் இங்கே தோன்றும்.';
-
-  @override
-  String get firstUseCoachProQuotesTitle => 'உங்கள் குவோட்-ஐ கண்காணிக்கவும்';
-
-  @override
-  String get firstUseCoachProQuotesBody =>
-      'அனுப்பிய குவோட், ஏற்றுக்கொள்ளப்பட்ட வேலை, follow-up ஆகியவற்றைப் பார்க்க My குவோட் திறக்கவும்.';
 
   @override
   String get firstUseMediaPickerNudgeTitle =>
@@ -4510,14 +4130,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get firstUseInboxNudgeBody =>
       'கேள்விகள், சலுகைகள் மற்றும் ஏற்றுக்கொள்ளப்பட்ட வேலைகள் இன்பாக்ஸில் இருக்கும், இரு தரப்பும் உரையாடலை கண்காணிக்கலாம்.';
-
-  @override
-  String get firstUseQuotesNudgeTitle =>
-      'சலுகைகள் மற்றும் குவோட் ஐ கண்காணியுங்கள்';
-
-  @override
-  String get firstUseQuotesNudgeBody =>
-      'உங்கள் கோரிக்கைகளில் வந்த சலுகைகளை ஒப்பிட பெறப்பட்ட பகுதியைப் பயன்படுத்துங்கள். நீங்கள் அனுப்பிய குவோட் ஐ நிர்வகிக்க அனுப்பிய பகுதியைப் பயன்படுத்துங்கள்.';
 
   @override
   String get firstUseProfileTrustNudgeTitle =>
@@ -4551,16 +4163,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get workflowActionLeaveReview => 'ரிவ்யூ எழுது';
 
   @override
-  String get workflowActionDeclineQuote => 'குவோட் நிராகரி';
-
-  @override
   String get workflowActionContinue => 'தொடரவும்';
-
-  @override
-  String get workflowHeadlineQuoteAccepted => 'குவோட் ஏற்கப்பட்டது';
-
-  @override
-  String get workflowHeadlineHireConfirmed => 'ஹையர் உறுதியானது';
 
   @override
   String get workflowHeadlineStartRequested => 'தொடக்கக் கோரிக்கை';
@@ -4572,39 +4175,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get workflowHeadlineWorkFinished => 'வேலை முடிந்தது';
 
   @override
-  String get workflowHeadlineCompleted => 'கிக் முடிந்தது';
-
-  @override
-  String get workflowHeadlineCancelled => 'கிக் ரத்தானது';
-
-  @override
   String get workflowHeadlineCancellationRequested => 'ரத்து கோரிக்கை';
-
-  @override
-  String get workflowHeadlineSuperseded => 'வேறு புரோ ஹையர் ஆனார்';
-
-  @override
-  String get workflowHeadlineUpdate => 'கிக் புதுப்பிப்பு';
-
-  @override
-  String workflowBodyAwaitingHireClient(String name) {
-    return 'நீங்கள் $name இன் குவோட்டை ஷார்ட்லிஸ்ட் செய்தீர்கள். சாட்டில் விவரங்களை உறுதிசெய்து, பிறகு ஹையர் செய்யுங்கள் அல்லது நிராகரியுங்கள்.';
-  }
-
-  @override
-  String workflowBodyAwaitingHirePro(String name) {
-    return '$name உங்கள் குவோட்டை ஏற்றார். அவர் ஹையர் செய்யக் காத்திருக்கிறோம்.';
-  }
-
-  @override
-  String workflowBodyAwaitingStartPro(String name) {
-    return '$name உங்களை ஹையர் செய்தார். தயாரானதும் வேலையைத் தொடங்குங்கள்.';
-  }
-
-  @override
-  String workflowBodyAwaitingStartClient(String name) {
-    return '$name ஹையர் ஆனார். அவர் வேலையைத் தொடங்கக் காத்திருக்கிறோம்.';
-  }
 
   @override
   String workflowBodyStartApprovalClient(String name) {
@@ -4627,66 +4198,12 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String workflowBodyFinishedClient(String name) {
-    return 'வேலை முடிந்ததாக $name கூறுகிறார். சரிபாருங்கள், பிறகு பணம் செலுத்தி கிக்கை முடியுங்கள்.';
-  }
-
-  @override
-  String workflowBodyFinishedClientWithPrice(String name, String price) {
-    return 'வேலை முடிந்ததாக $name கூறுகிறார். சரிபாருங்கள், பிறகு $price செலுத்தி கிக்கை முடியுங்கள்.';
-  }
-
-  @override
-  String workflowBodyFinishedPro(String name) {
-    return '$name வேலையைச் சரிபார்த்து கிக்கை முடிக்கக் காத்திருக்கிறோம்.';
-  }
-
-  @override
-  String get workflowBodyCompletedReview =>
-      'கிக் முடிந்தது. தயாரானதும் ரிவ்யூ எழுதுங்கள்.';
-
-  @override
-  String get workflowBodyCompleted => 'கிக் முடிந்தது.';
-
-  @override
-  String get workflowBodyCancelled => 'இந்த கிக் ரத்து செய்யப்பட்டது.';
-
-  @override
   String get workflowBodyCancellationRequestedSelf =>
       'ரத்து கோரிக்கை அனுப்பப்பட்டது. சப்போர்ட் மதிப்பாய்வுக்காக காத்திருக்கிறோம்.';
 
   @override
-  String workflowBodyCancellationRequestedPeer(String name) {
-    return '$name இந்த கிக்கை ரத்து செய்யக் கோரினார். சப்போர்ட் மதிப்பாய்வுக்காக காத்திருக்கிறோம்.';
-  }
-
-  @override
-  String workflowBodySuperseded(String name) {
-    return '$name இந்த கிக்கிற்கு வேறு புரோவை ஹையர் செய்தார்.';
-  }
-
-  @override
-  String get workflowBodyFallback =>
-      'சமீபத்திய புதுப்பிப்புக்காக கிக்கைத் திறக்கவும்.';
-
-  @override
-  String workflowPriceQuote(String price) {
-    return 'குவோட் விலை: $price';
-  }
-
-  @override
   String workflowPriceFinal(String price) {
     return 'இறுதி விலை: $price';
-  }
-
-  @override
-  String workflowPriceYourQuote(String price) {
-    return 'உங்கள் குவோட்: $price';
-  }
-
-  @override
-  String workflowPriceThisQuote(String price) {
-    return 'இந்த குவோட்: $price';
   }
 
   @override
@@ -4698,27 +4215,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get workflowPeerFallbackName => 'அவர்';
 
   @override
-  String workflowSnackbarHired(String name) {
-    return '$name ஹையர் செய்யப்பட்டார்';
-  }
-
-  @override
-  String get workflowSnackbarQuoteDeclined => 'குவோட் நிராகரிக்கப்பட்டது';
-
-  @override
   String get workflowSnackbarStartRequested =>
       'தொடக்கக் கோரிக்கை அனுப்பப்பட்டது';
-
-  @override
-  String get workflowSnackbarStarted => 'கிக் தொடங்கியது';
 
   @override
   String workflowSnackbarFinishRequested(String name) {
     return 'வேலை முடிந்ததாகக் குறிக்கப்பட்டது. $nameக்காக காத்திருக்கிறோம்.';
   }
-
-  @override
-  String get workflowSnackbarUpdated => 'கிக் புதுப்பிக்கப்பட்டது';
 
   @override
   String workflowPayConfirmTitle(String amount) {
@@ -4861,6 +4364,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get categoryMakeup => 'மேக்கப்';
 
   @override
+  String get categoryHair => 'Hair';
+
+  @override
+  String get categorySalon => 'Salon';
+
+  @override
+  String get categorySpa => 'Spa';
+
+  @override
   String get categoryDecor => 'டெகர்';
 
   @override
@@ -4901,6 +4413,262 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் இப்போது லைவ்! கிளையண்டுகள் இப்போது உங்களைக் கண்டுபிடித்து புக் செய்யலாம்.';
 
   @override
+  String get becomeProviderSubmitCta => 'Submit application';
+
+  @override
+  String get becomeProviderSubmitted =>
+      'Application submitted! We\'ll review it and let you know.';
+
+  @override
+  String get becomeProviderVerifyTitle => 'Verify your identity';
+
+  @override
+  String get becomeProviderVerifySubtitle =>
+      'Complete both checks to submit your application. We use these to keep ViHi safe for clients.';
+
+  @override
+  String get becomeProviderVerifySelfieStep => 'Selfie check';
+
+  @override
+  String get becomeProviderVerifyAadhaarStep => 'Aadhaar verification';
+
+  @override
+  String get becomeProviderGateDetails =>
+      'Add your services and a headline to continue.';
+
+  @override
+  String get becomeProviderGateSelfie =>
+      'Complete the selfie check to continue.';
+
+  @override
+  String get becomeProviderGateAadhaar =>
+      'Complete Aadhaar verification to submit.';
+
+  @override
+  String get becomeProCardStartTitle => 'Become a pro';
+
+  @override
+  String get becomeProCardStartSubtitle =>
+      'Offer your services and start earning on ViHi.';
+
+  @override
+  String get becomeProCardResumeTitle => 'Finish your application';
+
+  @override
+  String get becomeProCardResumeSubtitle =>
+      'Pick up where you left off and submit for review.';
+
+  @override
+  String get becomeProCardPendingTitle => 'Application under review';
+
+  @override
+  String get becomeProCardPendingSubtitle =>
+      'We\'re reviewing your details. You\'ll be notified once it\'s approved.';
+
+  @override
+  String get becomeProCardRejectedTitle => 'Application needs changes';
+
+  @override
+  String get becomeProCardRejectedSubtitle =>
+      'Update your details and resubmit your application.';
+
+  @override
+  String get becomeProCardRejectedCta => 'Edit & resubmit';
+
+  @override
+  String get becomeProCardBlockedTitle => 'Application closed';
+
+  @override
+  String get becomeProCardBlockedSubtitle =>
+      'Your provider application can\'t be resubmitted. Contact support if you think this is a mistake.';
+
+  @override
+  String get becomeProCardSuspendedTitle => 'Pro account suspended';
+
+  @override
+  String get becomeProCardSuspendedSubtitle =>
+      'Your provider profile is temporarily unavailable.';
+
+  @override
+  String get becomeProCardSwitchTitle => 'Switch to pro mode';
+
+  @override
+  String get becomeProCardSwitchSubtitle =>
+      'Manage your jobs, storefront and availability.';
+
+  @override
+  String get becomeProCardReasonLabel => 'Reason';
+
+  @override
+  String get providerWelcomeEyebrow => 'YOU\'RE APPROVED';
+
+  @override
+  String get providerWelcomeTitle => 'Welcome to ViHi Pro';
+
+  @override
+  String get providerWelcomeBody =>
+      'Your provider profile is live. Set your availability, add packages, and start receiving bookings.';
+
+  @override
+  String get providerWelcomeStepAvailability => 'Set your working hours';
+
+  @override
+  String get providerWelcomeStepPackages => 'Add your service packages';
+
+  @override
+  String get providerWelcomeStepStorefront => 'Polish your storefront';
+
+  @override
+  String get providerWelcomeCta => 'Go to dashboard';
+
+  @override
+  String get providerJourneyHeadline => 'Become a ViHi Pro';
+
+  @override
+  String get providerJourneySubtitle =>
+      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.';
+
+  @override
+  String providerJourneyProgress(int done, int total) {
+    return '$done of $total steps done';
+  }
+
+  @override
+  String get providerJourneyStepServices => 'Your services';
+
+  @override
+  String get providerJourneyStepServicesDesc => 'What you offer';
+
+  @override
+  String get providerJourneyStepProfile => 'Your profile';
+
+  @override
+  String get providerJourneyStepProfileDesc => 'Headline & work area';
+
+  @override
+  String get providerJourneyStepSelfie => 'Selfie check';
+
+  @override
+  String get providerJourneyStepSelfieDesc => 'A quick liveness video';
+
+  @override
+  String get providerJourneyStepAadhaar => 'Aadhaar verification';
+
+  @override
+  String get providerJourneyStepAadhaarDesc => 'Verify your ID securely';
+
+  @override
+  String get providerJourneyStepReview => 'Review & submit';
+
+  @override
+  String get providerJourneyStepReviewDesc => 'Check everything and apply';
+
+  @override
+  String get providerJourneyStepLockedSelfie => 'Finish the selfie check first';
+
+  @override
+  String get providerJourneyCtaStart => 'Get started';
+
+  @override
+  String get providerJourneyCtaContinue => 'Continue';
+
+  @override
+  String get providerJourneyCtaRetry => 'Try again';
+
+  @override
+  String get providerJourneyStepVerifying =>
+      'Verifying… this can take a moment';
+
+  @override
+  String get providerJourneyStepNeedsRetry => 'Needs another try';
+
+  @override
+  String get providerJourneyVerifyingTitle => 'Verifying your details';
+
+  @override
+  String get providerJourneyVerifyingNote =>
+      'This usually takes a few moments. You can leave — your progress updates here automatically.';
+
+  @override
+  String get providerJourneyWhyVerify =>
+      'Why we verify: it keeps ViHi safe for clients and builds trust in your profile.';
+
+  @override
+  String get providerJourneyStartOver => 'Start over';
+
+  @override
+  String get providerJourneyStartOverTitle => 'Start over?';
+
+  @override
+  String get providerJourneyStartOverBody =>
+      'This clears your saved details and takes you back to the beginning. Your identity verification is kept.';
+
+  @override
+  String get providerJourneyResetError =>
+      'Couldn\'t reset right now. Please try again.';
+
+  @override
+  String get providerStepContinue => 'Continue';
+
+  @override
+  String get providerStepSaveError =>
+      'Couldn\'t save your progress. Please try again.';
+
+  @override
+  String get providerStepServicesTitle => 'What do you offer?';
+
+  @override
+  String get providerStepServicesHelp =>
+      'Pick the services you provide. You can add more later.';
+
+  @override
+  String get providerStepHeadlineTitle => 'Introduce yourself';
+
+  @override
+  String get providerStepHeadlineHelp =>
+      'A short line clients see first — make it count.';
+
+  @override
+  String get providerStepAreaTitle => 'Where do you work?';
+
+  @override
+  String get providerStepAreaHelp =>
+      'Set your base and how far you\'ll travel.';
+
+  @override
+  String providerStepAreaWithin(int km) {
+    return 'Clients within $km km will see you';
+  }
+
+  @override
+  String get providerReviewTitle => 'Review your application';
+
+  @override
+  String get providerReviewHelp =>
+      'Check everything looks right, then submit for review.';
+
+  @override
+  String get providerReviewServices => 'Services';
+
+  @override
+  String get providerReviewHeadline => 'Headline';
+
+  @override
+  String get providerReviewArea => 'Work area';
+
+  @override
+  String get providerReviewIdentity => 'Identity verification';
+
+  @override
+  String get providerReviewSelfieDone => 'Selfie verified';
+
+  @override
+  String get providerReviewAadhaarDone => 'Aadhaar verified';
+
+  @override
+  String get providerReviewEdit => 'Edit';
+
+  @override
   String get modeSwitchSectionTitle => 'இவராக வேலை செய்கிறீர்கள்';
 
   @override
@@ -4914,9 +4682,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get modeProvider => 'வழங்குநர்';
 
   @override
-  String get modeSwitchToClient => 'கிளையண்ட் காட்சி';
-
-  @override
   String get providerStatusLive => 'லைவ்';
 
   @override
@@ -4926,52 +4691,388 @@ class AppLocalizationsTa extends AppLocalizations {
   String get providerStatusPendingReview => 'பரிசீலனையில் உள்ளது';
 
   @override
-  String get providerDashboardTitle => 'டாஷ்போர்டு';
+  String get proTodayWelcomeBack => 'Welcome back';
 
   @override
-  String providerDashboardGreeting(String name) {
-    return 'வணக்கம் $name 👋';
+  String get proTodayAvailableTitle => 'You\'re available';
+
+  @override
+  String get proTodayAvailableSub => 'Accepting new bookings near you';
+
+  @override
+  String get proTodayOfflineTitle => 'You\'re offline';
+
+  @override
+  String get proTodayOfflineSub => 'Clients can\'t book you right now';
+
+  @override
+  String get proTodayAvailabilityFailed =>
+      'Could not update your availability — try again.';
+
+  @override
+  String get proTodayEarningsToday => 'Today\'s earnings';
+
+  @override
+  String get proTodayJobsDone => 'jobs done';
+
+  @override
+  String get proTodayUpcomingLabel => 'upcoming';
+
+  @override
+  String get proTodayThisWeek => 'this week';
+
+  @override
+  String get proTodayRating => 'rating';
+
+  @override
+  String get proTodayRatingNew => 'New';
+
+  @override
+  String get proTodayCompleted => 'completed';
+
+  @override
+  String get proTodayNewBookings => 'New bookings';
+
+  @override
+  String proTodayPendingCount(int count) {
+    return '$count pending';
   }
 
   @override
-  String get providerDashboardGreetingPlain => 'மீண்டும் வரவேற்கிறோம் 👋';
+  String get proTodayUpNext => 'Up next';
 
   @override
-  String get providerDashboardCompletedBookings => 'முடிந்த புக்கிங்குகள்';
+  String get proTodayUpNextEmpty =>
+      'Nothing scheduled yet. Post a Take from Studio to win your next booking.';
 
   @override
-  String get providerDashboardCategories => 'சேவை வகைகள்';
+  String get proTodayChat => 'Chat';
 
   @override
-  String get providerDashboardYourWork => 'உங்கள் வேலை';
+  String get proTodayNavigate => 'Navigate';
 
   @override
-  String get providerDashboardBrowseRequests => 'திறந்த கோரிக்கைகள்';
+  String get proJobsClientFallback => 'Client';
 
   @override
-  String get providerDashboardBrowseRequestsHint =>
-      'குவோட் அனுப்ப புதிய நிகழ்வுகளைக் கண்டறியுங்கள்';
+  String get proJobCancelCta => 'Can\'t make it — cancel this job';
 
   @override
-  String get providerDashboardMyJobs => 'எனது வேலைகள்';
+  String get proJobCancelConfirmTitle => 'Cancel this job?';
 
   @override
-  String get providerDashboardMyJobsHint =>
-      'செயலில் உள்ள மற்றும் முடிந்த புக்கிங்குகள்';
+  String get proJobCancelConfirmBody =>
+      'The client will be notified and their payment fully refunded. Frequent cancellations hurt your visibility.';
 
   @override
-  String get providerDashboardEditProfile => 'எனது profile-ஐ திருத்து';
+  String get proJobCancelKeep => 'Keep the job';
 
   @override
-  String get providerDashboardEditProfileHint =>
-      'தலைப்பு, புகைப்படம் மற்றும் விவரங்கள்';
+  String get proJobCancelConfirmCta => 'Cancel job';
 
   @override
-  String get providerDashboardMyStorefront => 'எனது ஸ்டோர்ஃபிரண்ட்';
+  String get proJobCancelFailed => 'Could not cancel — try again.';
 
   @override
-  String get providerDashboardMyStorefrontHint =>
-      'உங்கள் பொது பக்கத்தை முன்னோட்டமிட்டு பகிரவும்';
+  String get proJobCancelDone =>
+      'Job cancelled — the client has been refunded.';
+
+  @override
+  String get proStudioTitle => 'Studio';
+
+  @override
+  String get proStudioSubtitle => 'Your Takes win you bookings — post often.';
+
+  @override
+  String get proStudioUpload => 'Upload a Take';
+
+  @override
+  String get proStudioUploadSub => 'Show off a recent before / after';
+
+  @override
+  String get proStudioYourTakes => 'Your Takes';
+
+  @override
+  String proStudioPostedCount(int count) {
+    return '$count posted';
+  }
+
+  @override
+  String get proStudioNoTakes =>
+      'No Takes yet — post your first video and it becomes your portfolio here.';
+
+  @override
+  String get proStudioLoadMore => 'Show more';
+
+  @override
+  String get proStudioServices => 'Services & pricing';
+
+  @override
+  String proStudioFromPrice(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get proStudioAddService => 'Add a service';
+
+  @override
+  String get proStudioNoServices =>
+      'No services yet — add your first service so clients can book you.';
+
+  @override
+  String get proStudioServicesError =>
+      'Could not load your services — pull to refresh.';
+
+  @override
+  String get proStudioServiceUpdateFailed =>
+      'Could not update the service — try again.';
+
+  @override
+  String proEditServiceTitle(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get proEditServiceSave => 'Save changes';
+
+  @override
+  String get proEditServiceDelete => 'Remove service';
+
+  @override
+  String proEditServiceDeleteConfirmTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get proEditServiceDeleteConfirmBody =>
+      'Clients will no longer see or book this service.';
+
+  @override
+  String proAddServiceStep(int step) {
+    return 'Step $step of 2';
+  }
+
+  @override
+  String get proAddServiceTitle => 'Add a service';
+
+  @override
+  String proAddServiceTypical(String price, int minutes) {
+    return 'typical $price · $minutes min';
+  }
+
+  @override
+  String get proAddServiceYourPrice => 'Your price';
+
+  @override
+  String proAddServiceAvg(String price) {
+    return 'avg $price';
+  }
+
+  @override
+  String proAddServicePriceCap(String min, String max) {
+    return 'Price must be between $min and $max';
+  }
+
+  @override
+  String get proAddServiceDuration => 'Duration';
+
+  @override
+  String proAddServiceMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get proAddServiceIncluded => 'What\'s included';
+
+  @override
+  String get proAddServiceDescription => 'Description (optional)';
+
+  @override
+  String get proAddServiceDescriptionHint =>
+      'Tell clients what makes your service special…';
+
+  @override
+  String proAddServiceCta(String name, String price) {
+    return 'Add $name · $price';
+  }
+
+  @override
+  String get proAddServiceFailed => 'Could not add the service — try again.';
+
+  @override
+  String get proAddServiceLoadFailedTitle => 'Could not load the catalog';
+
+  @override
+  String get proAddServiceLoadFailedMessage =>
+      'Check your connection and try again.';
+
+  @override
+  String get proAddServiceAllAddedTitle => 'You offer everything';
+
+  @override
+  String get proAddServiceAllAddedMessage =>
+      'You already offer every service in our catalog.';
+
+  @override
+  String get proEarningsTitle => 'Earnings';
+
+  @override
+  String get proEarningsThisWeek => 'This week';
+
+  @override
+  String proEarningsJobsThisWeek(int count) {
+    return '$count jobs completed';
+  }
+
+  @override
+  String get proEarningsThisMonth => 'this month';
+
+  @override
+  String get proEarningsJobsDone => 'jobs done';
+
+  @override
+  String get proEarningsAvgPerJob => 'avg / job';
+
+  @override
+  String get proEarningsTransactions => 'Transactions';
+
+  @override
+  String get proEarningsEmpty =>
+      'Complete your first booking and your earnings will appear here.';
+
+  @override
+  String get proEarningsErrorTitle => 'Could not load earnings';
+
+  @override
+  String get proEarningsErrorMessage => 'Pull to refresh and try again.';
+
+  @override
+  String get proProfileTitle => 'Profile';
+
+  @override
+  String get proProfileViewPublic => 'View public profile';
+
+  @override
+  String proProfileJobsCount(int count) {
+    return '$count jobs';
+  }
+
+  @override
+  String get proProfileVerifiedTitle => 'Verified pro';
+
+  @override
+  String get proProfileVerifiedSub => 'Identity checked with selfie + Aadhaar';
+
+  @override
+  String get proProfileEditPublicProfile => 'Edit public profile';
+
+  @override
+  String get proProfileWorkingHours => 'Working hours';
+
+  @override
+  String get proProfileServiceArea => 'Service area';
+
+  @override
+  String get proProfileNotifications => 'Notifications';
+
+  @override
+  String get proProfileHelp => 'Help & support';
+
+  @override
+  String get proProfileSwitchToClient => 'Switch to client';
+
+  @override
+  String get proProfileFooter => 'ViHi Pro';
+
+  @override
+  String get proWorkingHoursSubtitle =>
+      'When clients can book you — slots are offered only inside these hours.';
+
+  @override
+  String get proWorkingHoursDayOff => 'Day off';
+
+  @override
+  String get proWorkingHoursTip =>
+      'Clients can only book slots inside your working hours — keep them current.';
+
+  @override
+  String get proWorkingHoursSaveFailed =>
+      'Could not save your hours — try again.';
+
+  @override
+  String get proWorkingHoursErrorTitle => 'Could not load working hours';
+
+  @override
+  String get proWorkingHoursErrorMessage => 'Pull back and try again.';
+
+  @override
+  String get proServiceAreaSubtitle =>
+      'Where you\'ll travel for jobs — clients within your radius can find and book you.';
+
+  @override
+  String get proServiceAreaPickerTitle => 'Your base location';
+
+  @override
+  String get proServiceAreaPickerCta => 'Use this as my base';
+
+  @override
+  String get proServiceAreaBaseSet => 'Base location set';
+
+  @override
+  String get proServiceAreaBaseUnset => 'Set your base location';
+
+  @override
+  String get proServiceAreaBaseHint => 'Tap to drop a pin where you\'re based.';
+
+  @override
+  String proServiceAreaRadius(int km) {
+    return 'Travel radius · $km km';
+  }
+
+  @override
+  String get proServiceAreaRadiusHint =>
+      'Clients within this distance of your base will see you in search and can book you.';
+
+  @override
+  String get proServiceAreaSave => 'Save service area';
+
+  @override
+  String get proServiceAreaSaveFailed =>
+      'Could not save your service area — try again.';
+
+  @override
+  String get proPublicProfilePhotoName => 'Photo & name';
+
+  @override
+  String get proPublicProfileHeadline => 'Headline';
+
+  @override
+  String get proPublicProfileAbout => 'About';
+
+  @override
+  String get proPublicProfileAboutHint =>
+      'Tell clients about your experience, training and signature looks…';
+
+  @override
+  String get proPublicProfileSpecialties => 'Specialties';
+
+  @override
+  String get proPublicProfileSave => 'Save profile';
+
+  @override
+  String get proPublicProfileSaveFailed =>
+      'Could not save your profile — try again.';
+
+  @override
+  String get proUnavailableChip => 'Currently unavailable';
+
+  @override
+  String get proUnavailableBanner =>
+      'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.';
+
+  @override
+  String get proUnavailableSnack =>
+      'This pro isn\'t taking new bookings right now.';
 
   @override
   String get storefrontLoadError =>
@@ -5003,7 +5104,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get categoryBrowseSubtitle =>
-      'உங்கள் கொண்டாட்டத்திற்கு நம்பகமான வழங்குநர்களைக் கண்டறியுங்கள்.';
+      'உங்கள் எந்தத் தேவைக்கும் நம்பகமான அழகு நிபுணர்களைக் கண்டறியுங்கள்.';
 
   @override
   String get clientAccountTitle => 'கணக்கு';
@@ -5042,27 +5143,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get noDescriptionProvided => 'விளக்கம் எதுவும் இல்லை.';
 
   @override
-  String get unableToLoadQuote => 'குவோட்டை ஏற்ற முடியவில்லை';
-
-  @override
-  String quotesReceivedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count குவோட் வந்தன',
-      one: '1 குவோட் வந்தது',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get quoteActionShortlist => 'ஷார்ட்லிஸ்ட் செய்து சாட் செய்யுங்கள்';
-
-  @override
-  String get declineQuoteConfirmTitle => 'இந்த குவோட்டை நிராகரிக்கவா?';
-
-  @override
-  String get declineQuoteConfirmBody => 'இதனால் இந்த குவோட் மூடப்படும்.';
 
   @override
   String get hireConfirmSafetyNote =>
@@ -5095,10 +5176,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String workflowEnterCodeError(String name) {
     return 'இந்த கோடு சரியல்ல. $nameஇடம் சரிபார்த்து மீண்டும் முயலுங்கள்.';
   }
-
-  @override
-  String get workflowEnterCodeLocked =>
-      'பல தவறான முயற்சிகள். இந்த கிக்கை முடிக்க சப்போர்ட்டைத் தொடர்புகொள்ளுங்கள்.';
 
   @override
   String get workflowActionReportNotPaid => 'பணம் கிடைக்கவில்லை எனப் புகாரளி';
@@ -5195,16 +5272,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'விலை மாற்றம் ரத்துசெய்யப்பட்டது';
 
   @override
-  String workflowPriceEventProposedBody(String name, String price) {
-    return '$name இந்த கிக்கிற்கு $price முன்மொழிந்தார்.';
-  }
-
-  @override
-  String workflowPriceEventProposedBodyPlain(String name) {
-    return '$name இந்த கிக்கிற்கு புதிய விலையை முன்மொழிந்தார்.';
-  }
-
-  @override
   String workflowPriceEventAcceptedBody(String price) {
     return 'ஒப்புக்கொண்ட விலை இப்போது $price.';
   }
@@ -5241,11 +5308,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String workflowPaySheetTitleAmount(String amount) {
     return '$amount செலுத்து';
-  }
-
-  @override
-  String workflowPaySheetSubtitle(String name) {
-    return '$nameக்கு எப்படிப் பணம் செலுத்தினீர்கள்? இது கிக்கை முடிக்கிறது.';
   }
 
   @override

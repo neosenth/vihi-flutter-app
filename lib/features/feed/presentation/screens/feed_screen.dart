@@ -9,8 +9,7 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
-import '../../../../core/router/shell_path_holder.dart';
+import '../../../../core/router/app_router.dart' show takesTabVisibleProvider;
 import '../../../../core/services/system_ui_styles.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -243,10 +242,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final feedState = ref.watch(feedFeedNotifierProvider(mode));
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
-    final path = ref.watch(currentRoutePathProvider);
-    final branchIndex = ShellPathHolder.currentBranchIndex.value;
-    // FeedScreen lives on the Takes tab (branch 1, /takes).
-    final isFeedTabVisible = branchIndex == 1 && path == AppRoutes.takes;
+    // FeedScreen lives on the Takes tab; the shared provider is the single
+    // source of tab visibility for both Takes players (authed + guest).
+    final isFeedTabVisible = ref.watch(takesTabVisibleProvider);
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -400,16 +398,13 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
-              // Same bottom comment bar as the shared-video / profile players.
-              // (For now it sits under the slim Takes nav pill — acceptable.)
-              bottomCommentBarBuilder: (content, openComments) =>
-                  ContentCommentBar(
-                    content: content,
-                    username: content.username.isNotEmpty
-                        ? content.username
-                        : 'user',
-                    onTap: openComments,
-                  ),
+              // Blank strip with the comment bar's footprint: the shell's
+              // floating tab pill sits over this area on the Takes tab, so a
+              // tappable comment pill would be obstructed. Comments stay
+              // reachable via the action rail; pushed players (profile /
+              // shared) keep the real ContentCommentBar.
+              bottomCommentBarBuilder: (_, _) =>
+                  const ContentCommentBarSpacer(),
             ),
             // Top Protection Gradient (Dynamic UI protection)
             Positioned(

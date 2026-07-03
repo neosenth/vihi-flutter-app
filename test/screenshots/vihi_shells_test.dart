@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/shared/widgets/vihi_primitives.dart';
 
 import '_harness.dart';
@@ -22,15 +23,16 @@ void main() {
 /// provider-backed Today/dashboard tab, so it renders standalone.
 Widget _proShellPreview() {
   const items = [
-    VihiTabItem(icon: Icons.today_outlined, activeIcon: Icons.today, label: 'Today'),
-    VihiTabItem(icon: Icons.work_outline_rounded, activeIcon: Icons.work_rounded, label: 'Jobs'),
-    VihiTabItem(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'Studio'),
+    VihiTabItem(icon: Iconsax.home_2_copy, activeIcon: Iconsax.home_2, label: 'Today'),
     VihiTabItem(
-      icon: Icons.account_balance_wallet_outlined,
-      activeIcon: Icons.account_balance_wallet_rounded,
-      label: 'Earnings',
+      icon: Iconsax.calendar_copy,
+      activeIcon: Iconsax.calendar,
+      label: 'Jobs',
+      badgeCount: 2,
     ),
-    VihiTabItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'Profile'),
+    VihiTabItem(icon: Iconsax.element_3_copy, activeIcon: Iconsax.element_3, label: 'Studio'),
+    VihiTabItem(icon: Iconsax.chart_2_copy, activeIcon: Iconsax.chart_2, label: 'Earnings'),
+    VihiTabItem(icon: Iconsax.user_copy, activeIcon: Iconsax.user, label: 'Profile'),
   ];
   return Scaffold(
     appBar: AppBar(title: const Text('Studio'), automaticallyImplyLeading: false),

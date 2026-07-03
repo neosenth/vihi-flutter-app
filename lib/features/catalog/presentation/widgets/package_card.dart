@@ -17,12 +17,17 @@ class PackageCard extends StatelessWidget {
     required this.providerId,
     required this.providerName,
     required this.providerAvatarUrl,
+    this.unavailable = false,
   });
 
   final userv1.ServicePackage package;
   final String providerId;
   final String providerName;
   final String providerAvatarUrl;
+
+  /// Soft-pause pass-through: dims the add-to-cart control when the pro isn't
+  /// taking new bookings.
+  final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +86,7 @@ class PackageCard extends StatelessWidget {
                 providerName: providerName,
                 providerAvatarUrl: providerAvatarUrl,
                 package: p,
+                unavailable: unavailable,
               ),
             ],
           ),

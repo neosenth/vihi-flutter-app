@@ -101,7 +101,6 @@
   "logoutConfirmMessage": "നിങ്ങൾക്ക് ലോഗ് ഔട്ട് ചെയ്യണമെന്ന് ഉറപ്പാണോ?",
   "feedForYou": "നിങ്ങൾക്കായി",
   "feedFollowing": "ഫോളോ ചെയ്യുന്നു",
-  "quote": "ക്വോട്ട്",
   "errorGeneric": "എന്തോ കുഴപ്പം സംഭവിച്ചു. ദയവായി again ശ്രമിക്കുക.",
   "errorNetwork": "കണക്ഷൻ പിശക്. നിങ്ങളുടെ ഇൻ്റർനെറ്റ് പരിശോധിക്കുക.",
   "offlineBannerMessage": "നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. ചില ഫീച്ചറുകൾ പരിമിതമായിരിക്കാം.",
@@ -120,7 +119,6 @@
   "gender": "ലിംഗം",
   "bioAbout": "ബയോ / വിവരം",
   "phoneNo": "ഫോൺ നമ്പർ.",
-  "quoteHistory": "ക്വോട്ട് ചരിത്രം",
   "profilePosts": "പോസ്റ്റ്",
   "profileFollowers": "ഫോളോവേഴ്സ്",
   "profileRatings": "റേറ്റിംഗ്",
@@ -170,9 +168,6 @@
   "decline": "നിരസിക്കുക",
   "connectionRequest": "കണക്ഷൻ അഭ്യർത്ഥന",
   "viewProfile": "കാണുക Profile",
-  "hired": "ജോലിക്ക് എടുത്തു",
-  "confirmHiring": "ജോലിക്ക് എടുക്കുന്നത് സ്ഥിരീകരിക്കുക",
-  "confirmHiringTitle": "നിങ്ങൾ ഒരാളെ ജോലിക്ക് എടുക്കാൻ പോകുന്നു",
   "addPost": "പോസ്റ്റ് ചേർക്കുക",
   "newPost": "പുതിയ പോസ്റ്റ്",
   "selectMedia": "മീഡിയ തിരഞ്ഞെടുക്കുക",
@@ -195,37 +190,9 @@
   "developerSettingsSectionTitle": "ഡെവലപ്പർ",
   "restartOnboardingFlow": "ഓൺബോർഡിംഗ് ഫ്ലോ വീണ്ടും തുടങ്ങുക",
   "continueToChat": "ചാറ്റ് ലേക്ക് തുടരുക",
-  "youAreHired": "നിങ്ങളെ ജോലിക്ക് എടുത്തിരിക്കുന്നു!",
-  "hiredExclamation": "ജോലിക്ക് എടുത്തു!",
-  "youHaveBeenHiredBy": "{name} നിങ്ങളെ ജോലിക്ക് എടുത്തിരിക്കുന്നു!\nജോലി തുടങ്ങാൻ സമയമായി.",
-  "@youHaveBeenHiredBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "hiringOfConfirmed": "{name}-നെ ജോലിക്ക് എടുക്കുന്നത് സ്ഥിരീകരിച്ചു!\nസഹായം ഉടൻ എത്തും.",
-  "@hiringOfConfirmed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "yesHire": "അതെ, ജോലിക്ക് എടുക്കുക",
-  "confirmHiringQuestion": "ജോലിക്ക് എടുക്കുന്നത് സ്ഥിരീകരിക്കുകയാണോ?",
-  "areYouSureWantToHire": "{name}-നെ ജോലിക്ക് എടുക്കണമെന്ന്\nനിങ്ങൾക്ക് ഉറപ്പാണോ?",
-  "@areYouSureWantToHire": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsDisabled": "അറിയിപ്പുകൾ പ്രവർത്തനരഹിതമാണ്",
   "notificationsDisabledMessage": "അറിയിപ്പുകൾ പ്രവർത്തനരഹിതമാക്കി. ക്രമീകരണങ്ങൾ തുറക്കുക, ViHi എന്നതിനായുള്ള അറിയിപ്പുകൾ അനുവദിക്കുക, തുടർന്ന് അപ്‌ഡേറ്റുകൾ ലഭിക്കുന്നതിന് ഇവിടെ മടങ്ങുക.",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, ക്വോട്ട്, and activity updates.",
+  "notificationsDisabledInlineMessage": "message, ബുക്കിംഗ്, പ്രവർത്തന അപ്ഡേറ്റുകൾക്കായി ഇവ ഓണാക്കുക.",
   "locationDisabled": "ലൊക്കേഷൻ പ്രവർത്തനരഹിതമാണ്",
   "locationDisabledMessage": "ലൊക്കേഷൻ ആക്സസ് അപ്രാപ്തമാക്കി. ക്രമീകരണങ്ങൾ തുറക്കുക, ViHi എന്നതിനായി ലൊക്കേഷൻ അനുവദിക്കുക, തുടർന്ന് ഈ ഫീച്ചർ ഉപയോഗിക്കുന്നതിന് ഇങ്ങോട്ട് മടങ്ങുക.",
   "reportUser": "ഉപയോക്താവിനെ റിപ്പോർട്ട് ചെയ്യുക",
@@ -341,14 +308,12 @@
   "writeAMessageHint": "ഒരു message എഴുതുക…",
   "linkCopied": "ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി",
   "quoteHistoryAll": "എല്ലാം",
-  "quoteHistoryHired": "ജോലിയില്‍ എടുത്തു",
   "quoteHistoryPending": "പെന്‍ഡിംഗ്",
   "quoteHistoryRejected": "നിരസിച്ചു",
   "notificationsTitle": "അറിയിപ്പുകൾ",
   "notificationsPauseAllTitle": "എല്ലാം നിർത്തുക",
   "notificationsPauseAllSubtitle": "എല്ലാ അറിയിപ്പുകളും താൽക്കാലികമായി നിർത്തുക",
   "notificationsSystemAlerts": "സിസ്റ്റം അലർട്ടുകൾ",
-  "notificationsQuoteStatusUpdates": "ക്വോട്ട് സ്റ്റാറ്റസ് അപ്‌ഡേറ്റുകൾ",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "നേരിട്ടുള്ള Messages",
   "notificationsComments": "അഭിപ്രായങ്ങൾ",
@@ -364,16 +329,16 @@
   "helpSupportSectionContactUs": "ഞങ്ങളുമായി ബന്ധപ്പെടുക",
   "helpSupportSectionFaq": "പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ",
   "helpSupportContactSupportButton": "സപ്പോർട്ടുമായി ബന്ധപ്പെടുക",
-  "helpSupportFaqQ1": "ഗിഗ് എങ്ങനെ പോസ്റ്റ് ചെയ്യാം?",
-  "helpSupportFaqA1": "Feed ടാബിലേക്ക് പോയി + ബട്ടൺ ടാപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ ഗിഗ് വിഭാഗം തുറന്ന് \"പോസ്റ്റ് a ഗിഗ്\" ടാപ്പ് ചെയ്യുക. വിവരങ്ങൾ പൂരിപ്പിച്ച് പ്രസിദ്ധീകരിക്കുക.",
+  "helpSupportFaqQ1": "ഞാൻ എങ്ങനെ ഒരു സേവനം ബുക്ക് ചെയ്യും?",
+  "helpSupportFaqA1": "ഹോം ടാബിൽ നിന്ന് സേവനങ്ങൾ ബ്രൗസ് ചെയ്യുക, ഇഷ്ടമുള്ള പ്രൊ തിരഞ്ഞെടുക്കുക, സമയ സ്ലോട്ട് തിരഞ്ഞെടുത്ത് സുരക്ഷിതമായി പണമടയ്ക്കുക — നിങ്ങളുടെ ബുക്കിംഗ് ഉടൻ സ്ഥിരീകരിക്കപ്പെടും.",
   "helpSupportFaqQ2": "ഏത് പേയ്‌മെന്റ് മാർഗങ്ങൾ പിന്തുണയ്ക്കുന്നു?",
   "helpSupportFaqA2": "ഞങ്ങൾ കാർഡ്, UPI, ഡിജിറ്റൽ വാലറ്റ് മാർഗങ്ങളിലൂടെ പേയ്‌മെന്റ് സ്വീകരിക്കുന്നു. സെറ്റിംഗ്സിൽ നിന്ന് പേയ്‌മെന്റ് മാർഗങ്ങൾ ചേർക്കാനോ മാറ്റാനോ കഴിയും.",
   "helpSupportFaqQ3": "എന്റെ അക്കൗണ്ട് എങ്ങനെ വെരിഫൈ ചെയ്യാം?",
   "helpSupportFaqA3": "നിങ്ങളുടെ profile പൂർത്തിയാക്കി ഒരു ഫോൺ നമ്പർ ചേർക്കുക. നിങ്ങളുടെ ഐഡൻ്റിറ്റി സ്ഥിരീകരിക്കുന്നതിന് ഞങ്ങൾ ഒരു സ്ഥിരീകരണം code അല്ലെങ്കിൽ ലിങ്ക് അയച്ചേക്കാം.",
-  "helpSupportFaqQ4": "ഞാൻ ഹയർ ചെയ്ത സേവനം റദ്ദാക്കാനാകുമോ?",
-  "helpSupportFaqA4": "അതെ. ജോലി ആരംഭിക്കുന്നതിന് മുമ്പ് ഗിഗ് അല്ലെങ്കിൽ ക്വോട്ട് details തുറന്ന് \"റദ്ദാക്കുക\" ഉപയോഗിക്കുക. റീഫണ്ടുകൾ ഞങ്ങളുടെ റദ്ദാക്കൽ നയം പിന്തുടരുന്നു.",
+  "helpSupportFaqQ4": "എനിക്ക് ഒരു ബുക്കിംഗ് റദ്ദാക്കാമോ?",
+  "helpSupportFaqA4": "അതെ. ബുക്കിംഗ് തുറന്ന് നിശ്ചയിച്ച സമയത്തിന് മുമ്പ് \"റദ്ദാക്കുക\" ഉപയോഗിക്കുക. റീഫണ്ട് ഞങ്ങളുടെ റദ്ദാക്കൽ നയപ്രകാരമായിരിക്കും.",
   "reportProblemIssueTitleLabel": "ഇഷ്യു ടൈറ്റിൽ",
-  "reportProblemIssueTitleHint": "ഉദാ. ഗിഗ് വീഡിയോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയുന്നില്ല",
+  "reportProblemIssueTitleHint": "ഉദാ: ബുക്കിംഗ് സ്ഥിരീകരിക്കാൻ കഴിയുന്നില്ല",
   "reportProblemDescriptionLabel": "വിവരണം",
   "reportProblemDescriptionHint": "നിങ്ങളുടെ പ്രശ്നം ഇവിടെ എഴുതുക",
   "reportProblemSupportingText": "സഹായക ടെക്സ്റ്റ്",
@@ -398,60 +363,25 @@
   "reportProblemUploadButtonSubtitle": "പരമാവധി 3 ഫയലുകൾ (ഓരോന്നും 100MB വരെ)",
   "reportProblemSubmitButton": "സബ്മിറ്റ്",
   "selectedDate": "തിരഞ്ഞെടുത്ത തീയതി",
-  "myQuotesTitle": "എൻ്റെ ക്വോട്ട്",
   "quotesFilterAll": "എല്ലാം",
-  "quotesFilterHired": "ജോലിക്ക് എടുത്തു",
   "quotesFilterPending": "ബാക്കി ഉണ്ട്",
   "quotesFilterRejected": "നിരസിച്ചു",
-  "quotesNoQuotes": "ഇതുവരെ ക്വോട്ട് ഇല്ല.",
-  "quotesCancelConfirmTitle": "ഇത് ക്വോട്ട് റദ്ദാക്കണോ?",
-  "quotesCancelConfirmMessage": "ഇത് ക്വോട്ട് റദ്ദാക്കണമെന്ന് തീർച്ചയാണോ? ഈ പ്രവർത്തനം പഴയപടിയാക്കാനാകില്ല.",
-  "quotesKeepQuote": "ക്വോട്ട് സൂക്ഷിക്കുക",
   "quotesConfirmCancel": "റദ്ദാക്കുന്നത് സ്ഥിരീകരിക്കുക",
-  "quotesCancelSuccess": "ക്വോട്ട് വിജയകരമായി റദ്ദാക്കി",
-  "quotesCancelError": "Fai റദ്ദാക്കാൻ ഇടയാക്കി ക്വോട്ട്",
   "quotesViewDetails": "Details കാണുക",
   "quotesCancelling": "റദ്ദാക്കുന്നു...",
-  "quotesCancelQuote": "ക്വോട്ട് റദ്ദാക്കുക",
   "quotesStatusPending": "ബാക്കി ഉണ്ട്",
   "quotesStatusAccepted": "സ്വീകരിച്ചു",
   "quotesStatusRejected": "നിരസിച്ചു",
   "quotesStatusWithdrawn": "പിൻവലിച്ചു",
-  "quotesStatusHired": "നിയമിക്കപ്പെട്ടു",
   "quotesStatusUnknown": "അജ്ഞാതം",
-  "quoteDetailsYourAmount": "നിങ്ങളുടെ ക്വോട്ട് തുക",
   "quoteDetailsSubmittedAt": "{time} മുമ്പ് സമർപ്പിച്ചു",
-  "quoteDetailsRejectedMessage": "ഈ ക്വോട്ട് നിരസിച്ചു. മറ്റ് ഗിഗ് പര്യവേക്ഷണം ചെയ്‌ത് അപേക്ഷിക്കുന്നത് തുടരുക.",
   "quoteDetailsChatWithClient": "ക്ലയൻ്റിനൊപ്പം ചാറ്റ്",
-  "quotesSectionTitle": "ക്വോട്ട്",
-  "couldNotLoadQuotes": "ക്വോട്ട് ലോഡ് ചെയ്യാനായില്ല",
-  "quoteAcceptedMessage": "ക്വോട്ട് ഷോർട്ട്‌ലിസ്റ്റ് ചെയ്തു. ചാറ്റിൽ വിശദാംശങ്ങൾ ഉറപ്പിക്കുക.",
-  "quoteRejectedMessage": "ക്വോട്ട് നിരസിച്ചു",
-  "failedToAcceptQuote": "Fai സ്വീകരിക്കാൻ പ്രേരിപ്പിച്ചത് ക്വോട്ട്",
-  "failedToRejectQuote": "ക്വോട്ട് അപ്ഡേറ്റ് ചെയ്യാനായില്ല",
-  "hiredSuccessMessage": "നിയമിച്ചു! സംഭാഷണത്തിൽ നിങ്ങൾക്ക് ചാറ്റ് കഴിയും.",
-  "failedToHire": "Fai വാടകയ്‌ക്കെടുക്കാൻ ഇടയാക്കി",
   "quoterLabel": "പ്രോ",
   "chatAction": "ചാറ്റ്",
-  "quoteAlreadyPlacedNotice": "നിങ്ങൾ ഈ ഗിഗിന് ഇതിനകം ഒരു ക്വോട്ട് നൽകിയിട്ടുണ്ട്.",
-  "quotesLeftToday": "ക്വോട്ട് ഇന്ന് അവശേഷിക്കുന്നു: {count}",
-  "@quotesLeftToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noQuotesLeftToday": "നിങ്ങൾക്ക് ഇന്ന് ക്വോട്ട് ഇല്ല. നാളെ again ശ്രമിക്കുക.",
   "quoteAmountLabel": "തുക (INR)",
   "quotePitchLabel": "പിച്ച് (ഓപ്ഷണൽ)",
-  "submitQuoteAction": "ക്വോട്ട് സമർപ്പിക്കുക",
   "enterValidAmount": "സാധുവായ ഒരു തുക നൽകുക",
   "pitchTooLong": "പിച്ച് വളരെ വലുതാണ്",
-  "quoteQueuedOffline": "ഓൺലൈനിൽ ആയിരിക്കുമ്പോൾ ക്വോട്ട് സ്ഥാപിക്കും",
-  "quotePlacedSuccess": "ക്വോട്ട് വിജയകരമായി സ്ഥാപിച്ചു",
-  "quoteSourceUnavailable": "ഉറവിട വീഡിയോ unavailable ആണ്. ഈ ഗിഗ് ന് ഇനി ക്വോട്ട് അംഗീകരിക്കാൻ കഴിയില്ല.",
-  "quotePlaceError": "Faiസ്ഥലത്തേക്ക് ക്വോട്ട് നയിച്ചു",
   "quotesQuotaUnavailable": "ക്വാട്ട unavailable",
   "quotesTimeJustNow": "ഇപ്പോൾ",
   "quotesTimeMinsAgo": "{minutes} മിനിറ്റ് മുമ്പ്",
@@ -485,14 +415,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "quoteCountLabel": "{count, plural, =1{1 ക്വോട്ട്} other{{count} ക്വോട്ട്}}",
-  "@quoteCountLabel": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -573,7 +495,6 @@
   },
   "editingCommentLabel": "കമന്റ് എഡിറ്റ് ചെയ്യുന്നു",
   "alertsFilterAll": "എല്ലാം",
-  "alertsFilterQuotes": "ക്വോട്ട്",
   "alertsFilterLikes": "ലൈക്കുകൾ",
   "alertsFilterComments": "കമന്റുകൾ",
   "alertsFilterFollowers": "ഫോളോവേഴ്സ്",
@@ -586,14 +507,12 @@
   "alertTitleVideoReady": "വീഡിയോ തയ്യാറാണ്",
   "alertTitleMilestone": "നാഴികക്കല്ല്",
   "alertTitleAlert": "അലെർട്",
-  "alertTitleQuoteAlert": "ക്വോട്ട് മുന്നറിയിപ്പ്",
   "alertSubtitleNewFollowerNoActor": "നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്.",
   "alertSubtitleNewFollowerActor": "{actor} നിങ്ങളെ പിന്തുടരാൻ തുടങ്ങി.",
   "alertSubtitleDefaultNoActor": "നിങ്ങൾക്ക് പുതിയ അപ്‌ഡേറ്റ് ഉണ്ട്.",
   "alertSubtitleDefaultActor": "{actor} ഒരു അപ്‌ഡേറ്റ് അയച്ചു.",
   "alertQuoteBestMatch": "ഏറ്റവും അനുയോജ്യമായത്",
   "alertQuoteHighlyRated": "ഉയർന്ന റേറ്റിംഗ്",
-  "alertQuoteSubtitle": "{actor} ഒരു ക്വോട്ട് അയച്ചു.",
   "alertQuoteAccepted": "സ്വീകരിച്ചു",
   "alertQuoteCompleted": "പൂർത്തിയായി",
   "alertActionAccept": "സ്വീകരിക്കുക",
@@ -605,7 +524,6 @@
   "alertActionDefault": "പ്രവർത്തനം",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "തിരികെ പിന്തുടരുക",
-  "viewQuoteTitle": "കാണുക ക്വോട്ട്",
   "viewQuoteQuotedPrice": "ക്വോട്ട് ചെയ്ത വില",
   "viewQuoteWithdrawn": "പിൻവലിച്ചു",
   "@alertSubtitleNewFollowerActor": {
@@ -616,13 +534,6 @@
     }
   },
   "@alertSubtitleDefaultActor": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      }
-    }
-  },
-  "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
         "type": "String"
@@ -658,7 +569,7 @@
   "useGallery": "ഗാലറി ഉപയോഗിക്കുക",
   "photosTab": "ഫോട്ടോകൾ",
   "albumsTab": "ആൽബങ്ങൾ",
-  "permissionNotificationPrimerMessage": "ViHi, messages, ക്വോട്ട് എന്നിവയെക്കുറിച്ചും നിങ്ങൾക്ക് പ്രാധാന്യമുള്ള പ്രവർത്തനങ്ങളെക്കുറിച്ചും നിങ്ങളെ അപ്‌ഡേറ്റ് ചെയ്യാൻ അറിയിപ്പുകൾ ഉപയോഗിക്കുന്നു.",
+  "permissionNotificationPrimerMessage": "message, ബുക്കിംഗ്, നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട പ്രവർത്തനങ്ങൾ എന്നിവയെക്കുറിച്ച് അപ്ഡേറ്റ് ചെയ്യാൻ ViHi notification ഉപയോഗിക്കുന്നു.",
   "permissionNotificationPrimerFooter": "സ്വകാര്യത ആദ്യം: ഇത് നിങ്ങൾക്ക് ഏത് സമയത്തും സെറ്റിംഗ്സിൽ മാറ്റാം.",
   "permissionMicrophonePrimerMessage": "നിങ്ങൾ വോയ്‌സ്ഓവറുകളോ വീഡിയോകളോ ശബ്ദത്തോടെ റെക്കോർഡ് ചെയ്യുമ്പോൾ ViHi നിങ്ങളുടെ മൈക്രോഫോൺ ഉപയോഗിക്കുന്നു.",
   "permissionMicrophonePrimerFooter": "സ്വകാര്യത ആദ്യം: നിങ്ങൾ റെക്കോർഡ് ചെയ്യാൻ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ശബ്ദം പകർത്തൂ.",
@@ -689,10 +600,6 @@
   "createPostDialogTitle": "നിങ്ങൾ എന്താണ് ആഗ്രഹിക്കുന്നത്\nപോസ്റ്റ്?",
   "createPostNormalOptionTitle": "വീഡിയോ പങ്കിടുക",
   "createPostNormalOptionSubtitle": "അപ്‌ഡേറ്റ്, ജോലി സാമ്പിൾ, ടിപ്പ്, അല്ലെങ്കിൽ സാധാരണ വീഡിയോ പോസ്റ്റ് ചെയ്യുക.",
-  "alertQuoteSubtitleFallback": "ആരോ ഒരു ക്വോട്ട് അയച്ചു.",
-  "alertQuoteOutcomeAccepted": "നിങ്ങളുടെ ക്വോട്ട് അംഗീകരിച്ചു.",
-  "alertQuoteOutcomeRejected": "നിങ്ങളുടെ ക്വോട്ട് നിരസിച്ചു.",
-  "alertQuoteQuotaRefunded": "നിങ്ങളുടെ ക്വോട്ട് ക്വാട്ട റീഫണ്ട് ചെയ്തു.",
   "alertSectionToday": "ഇന്ന്",
   "alertSectionYesterday": "ഇന്നലെ",
   "alertSectionLast7Days": "കഴിഞ്ഞ 7 ദിവസം",
@@ -714,7 +621,6 @@
   "alertTailMentionedYouInComments": "കമന്റുകളിൽ നിങ്ങളെ പരാമർശിച്ചു",
   "alertTailRepliedToYourComment": "നിങ്ങളുടെ കമന്റിന് മറുപടി നൽകി.",
   "alertTailRepliedToYourCommentGrouped": "നിങ്ങളുടെ കമന്റിന് മറുപടി നൽകി",
-  "alertTailSentAQuote": "ഒരു ക്വോട്ട് അയച്ചു.",
   "alertTailSharedYourVideo": "നിങ്ങളുടെ വീഡിയോ ഷെയർ ചെയ്തു",
   "alertGenericLikedYourVideo": "നിങ്ങളുടെ വീഡിയോ ലൈക്ക് ചെയ്യപ്പെട്ടു",
   "alertGenericStartedFollowingYou": "നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്",
@@ -724,7 +630,6 @@
   "alertGenericMentionedYouInComments": "കമന്റുകളിൽ നിങ്ങളെ പരാമർശിച്ചു",
   "alertGenericRepliedToYourComment": "നിങ്ങളുടെ കമന്റിന് പുതിയ മറുപടി ലഭിച്ചു.",
   "alertGenericRepliedToYourCommentGrouped": "നിങ്ങളുടെ കമന്റിന് പുതിയ മറുപടി ലഭിച്ചു",
-  "alertGenericSentAQuote": "ആരോ ഒരു ക്വോട്ട് അയച്ചു.",
   "alertGenericSharedYourVideo": "നിങ്ങളുടെ വീഡിയോ ഷെയർ ചെയ്യപ്പെട്ടു",
   "reportThanksButton": "ഹോം",
   "notificationsPushOnlyInfo": "ഈ ക്രമീകരണങ്ങൾ പുഷ് അറിയിപ്പുകളെ മാത്രം ബാധിക്കുന്നു. ഇൻ-ആപ്പ് അലേർട്ടുകളും ചാറ്റ് ബാനറുകളും തുടർന്നും ദൃശ്യമാകും.",
@@ -755,7 +660,7 @@
   },
   "chatAlsoBlockMessage": "ViHi എന്നതിൽ again എന്നതിൽ അവർക്ക് നിങ്ങളെ ബന്ധപ്പെടാൻ കഴിയില്ല.",
   "chatReportAndBlock": "റിപ്പോർട്ട് ചെയ്ത് ബ്ലോക്ക് ചെയ്യുക",
-  "chatBlockRestrictedByWorkflow": "നിങ്ങൾക്കിടയിൽ ഗിഗ് സജീവമായി വാടകയ്‌ക്കെടുക്കുമ്പോൾ നിങ്ങൾക്ക് ഈ ഉപയോക്താവിനെ തടയാനാകില്ല.",
+  "chatBlockRestrictedByActiveBooking": "നിങ്ങൾക്കിടയിൽ സജീവ ബുക്കിംഗ് ഉള്ളപ്പോൾ ഈ ഉപയോക്താവിനെ block ചെയ്യാൻ കഴിയില്ല.",
   "chatSafetyActionError": "ഈ നടപടി ഇപ്പോൾ പൂർത്തിയാക്കാനായില്ല.",
   "chatSafetyStatusError": "ഈ സംഭാഷണത്തിനുള്ള ബ്ലോക്ക് നില പരിശോധിക്കാനായില്ല.",
   "chatDeleteChat": "ചാറ്റ് ഇല്ലാതാക്കുക",
@@ -819,7 +724,6 @@
   "discoverPeopleEmptyMessage": "ഇനിയും ആളുകളുടെ നിർദേശങ്ങളില്ല.",
   "discoverTopicsEmptyMessage": "ഇനിയും വിഷയ നിർദേശങ്ങളില്ല.",
   "locationPermissionNeededTitle": "സമീപത്തെ ജോലികൾക്കായി ലൊക്കേഷൻ ഓണാക്കുക",
-  "locationPermissionNeededMessage": "സമീപത്തുള്ള ഓൺ-സൈറ്റ് ഗിഗ് അൺലോക്കുചെയ്യുന്നതിനും മികച്ച പ്രാദേശിക നിർദ്ദേശങ്ങൾക്കും ലൊക്കേഷൻ ആക്‌സസ് ഓണാക്കുക.",
   "locationServiceOffTitle": "ലൊക്കേഷൻ സേവനങ്ങൾ ഓണാക്കുക",
   "locationServiceOffMessage": "ലൊക്കേഷൻ സേവനങ്ങൾ ഇപ്പോൾ ഓഫ് ആയതിനാൽ സമീപത്തെ ജോലി വിഭാഗങ്ങൾ പരിമിതമായിരിക്കാം.",
   "kmAwayLabel": "{count} കിലോമീറ്റർ അകലെ",
@@ -856,8 +760,6 @@
   },
   "seeOriginal": "ഒറിജിനൽ കാണുക",
   "seeTranslated": "വിവർത്തനം കാണുക",
-  "inboxWorkflowQuoteAccepted": "ക്വോട്ട് അംഗീകരിച്ചു",
-  "inboxWorkflowHired": "ഹയർ ചെയ്തു",
   "inboxWorkflowStartRequested": "ആരംഭിക്കാൻ അഭ്യർത്ഥിച്ചു",
   "inboxWorkflowInProgress": "നടന്നുകൊണ്ടിരിക്കുന്നു",
   "inboxWorkflowCompletionRequested": "പൂർത്തിയാക്കാൻ അഭ്യർത്ഥിച്ചു",
@@ -896,27 +798,18 @@
   "verificationTimedOut": "കൃത്യസമയത്ത് പരിശോധന പൂർത്തിയായില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് again ശ്രമിക്കുക.",
   "verificationFailedTitle": "സ്ഥിരീകരണം failed",
   "identitySelfieVerificationTitle": "സെൽഫി പരിശോധന",
-  "identitySelfieVerificationSubtitle": "നിങ്ങൾ ക്വോട്ട് സ്ഥാപിക്കുന്നതിന് മുമ്പ് ഒരു ദ്രുത വീഡിയോ പരിശോധന.",
   "identityRetryAfterCooldown": "കൂൾഡൗണിന് ശേഷം again ശ്രമിക്കുക.",
   "identityVerifySelfie": "സെൽഫി സ്ഥിരീകരിക്കുക",
   "identityAadhaarVerificationTitle": "Aadhaar സ്ഥിരീകരണം",
   "identityCompleteSelfieFirst": "ആദ്യം സെൽഫി വെരിഫിക്കേഷൻ പൂർത്തിയാക്കുക.",
-  "identityAadhaarRequiredNowSubtitle": "ക്വോട്ടിംഗ് സുരക്ഷിതമായി സൂക്ഷിക്കാൻ ഇപ്പോൾ ആവശ്യമാണ്.",
-  "identityAadhaarLaterSubtitle": "നിങ്ങളുടെ പൂർത്തിയാക്കിയ ശേഷം സുരക്ഷിത DigiLocker പരിശോധിക്കുക-ഗിഗ് നാഴികക്കല്ല്.",
   "identityVerifyAadhaar": "Aadhaar പരിശോധിക്കുക",
   "identityRequiredBadge": "ആവശ്യമാണ്",
   "identityOverviewVerifiedTitle": "പരിശോധിച്ചുറപ്പിച്ച് തയ്യാറാണ്",
-  "identityOverviewSelfieTitle": "ക്വോട്ട്-ന് തയ്യാറാണ്",
-  "identityOverviewRequiredTitle": "ക്വോട്ടിംഗ് ആരംഭിക്കാൻ സ്ഥിരീകരിക്കുക",
   "identityOverviewVerifiedMessage": "നിങ്ങളുടെ ഐഡൻ്റിറ്റി പരിശോധനകൾ പൂർത്തിയായി. നിങ്ങളുടെ profile-ന് പരിശോധിച്ച ബാഡ്‌ജ് കാണിക്കാനാകും.",
-  "identityOverviewSelfieMessage": "നിങ്ങൾക്ക് ഇപ്പോൾ ക്വോട്ട് സ്ഥാപിക്കാം. നിങ്ങൾ പൂർത്തിയാക്കിയതിന് ശേഷം Aadhaar പരിശോധന ആവശ്യമാണ്-ഗിഗ് നാഴികക്കല്ല്.",
-  "identityOverviewRequiredMessage": "നിങ്ങളുടെ ആദ്യത്തെ ക്വോട്ട് സ്ഥാപിക്കുന്നതിന് മുമ്പ് ഒരു ദ്രുത സെൽഫി പരിശോധന പൂർത്തിയാക്കുക.",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar പരിശോധന പുരോഗമിക്കുന്നു",
   "identityOverviewAadhaarProcessingMessage": "ഞങ്ങൾ നിങ്ങളുടെ Aadhaar പരിശോധനാ ഫലം പരിശോധിക്കുന്നു.",
   "identityOverviewAadhaarFailedTitle": "Aadhaar പരിശോധന failed",
-  "identityOverviewAadhaarFailedMessage": "ക്വോട്ടിംഗ് തുടരാൻ Aadhaar സ്ഥിരീകരണം again ശ്രമിക്കുക.",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar പരിശോധന ആവശ്യമാണ്",
-  "identityOverviewAadhaarRequiredMessage": "ക്വോട്ടിംഗ് നിലനിർത്താൻ Aadhaar സ്ഥിരീകരണം പൂർത്തിയാക്കുക.",
   "identityOverviewSelfieProcessingTitle": "സെൽഫി പരിശോധന പുരോഗമിക്കുന്നു",
   "identityOverviewSelfieProcessingMessage": "നിങ്ങളുടെ സെൽഫി പരിശോധനാ ഫലം ഞങ്ങൾ പരിശോധിക്കുന്നു.",
   "identityOverviewSelfieCooldownTitle": "സെൽഫി വീണ്ടും ശ്രമിക്കൂ കൂൾഡൗൺ",
@@ -935,35 +828,12 @@
   "identityAadhaarMilestoneVerified": "Aadhaar പരിശോധിച്ചുറപ്പിച്ചു",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar ഇപ്പോൾ ആവശ്യമാണ്",
   "identityAadhaarMilestoneNoServices": "ഇതുവരെ ഒരു സേവനവും പൂർത്തിയായിട്ടില്ല",
-  "identityAadhaarMilestoneProgress": "{completed} of {total} ഗിഗ് പൂർത്തിയായി",
-  "@identityAadhaarMilestoneProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "identityAadhaarMilestoneVerifiedDescription": "നിങ്ങളുടെ Aadhaar പരിശോധന പൂർത്തിയായി.",
-  "identityAadhaarMilestoneRequiredDescription": "ക്വോട്ടിംഗ് തുടരാൻ Aadhaar പരിശോധിക്കുക.",
-  "identityAadhaarMilestoneOneRemaining": "Aadhaar-ന് മുമ്പ് 1 കൂടി പൂർത്തിയാക്കി ഗിഗ് ആവശ്യമാണ്.",
-  "identityAadhaarMilestoneDescription": "{count} പൂർത്തിയാക്കിയ ശേഷം ഗിഗ്, ക്വോട്ടിംഗ് നിലനിർത്താൻ Aadhaar പരിശോധന ആവശ്യമാണ്.",
-  "@identityAadhaarMilestoneDescription": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selfieHeroSubtitle": "ഒരു ചെറിയ സെൽഫി വീഡിയോ ക്വോട്ടിംഗ് എന്ന വ്യക്തി യഥാർത്ഥമാണെന്ന് സ്ഥിരീകരിക്കുന്നു.",
   "selfieStageCheckingVideo": "വീഡിയോ പരിശോധിക്കുന്നു",
   "selfieProcessingAsyncMessage": "നിങ്ങളുടെ സെൽഫി പരിശോധന ഞങ്ങൾ പ്രോസസ്സ് ചെയ്യുമ്പോൾ നിങ്ങൾക്ക് ഈ സ്‌ക്രീൻ വിടാം.",
   "selfieStageUploadingSecurely": "സുരക്ഷിതമായി അപ്‌ലോഡ് ചെയ്യുന്നു",
   "selfieStageRecordingChallenge": "റെക്കോർഡിംഗ് സെൽഫി",
   "selfieStageCheckingFace": "മുഖം പരിശോധിക്കുന്നു",
-  "selfieStageRequiredBeforeQuoting": "ക്വോട്ടിംഗ്-ന് മുമ്പ് ആവശ്യമാണ്",
   "selfiePreparingTitle": "സ്ഥിരീകരണം തയ്യാറാക്കുന്നു",
   "selfiePreparingMessage": "അനുമതികൾ, സ്ഥാനം, സുരക്ഷിത അപ്‌ലോഡ് ലക്ഷ്യങ്ങൾ എന്നിവ പരിശോധിക്കുന്നു.",
   "selfieCheckingFaceMessage": "ഞങ്ങൾ റെക്കോർഡിംഗ് തയ്യാറാക്കുമ്പോൾ നിങ്ങളുടെ മുഖം വ്യക്തമായി ദൃശ്യമാക്കുക.",
@@ -984,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "സെൽഫി പരിശോധിച്ചു",
-  "selfieVerifiedMessage": "നിങ്ങൾക്ക് ഇപ്പോൾ ക്വോട്ട് ഗിഗ്-ൽ സെൽഫി സ്ഥിരീകരണം ആവശ്യമാണ്.",
+  "selfieVerifiedMessage": "നിങ്ങളുടെ selfie പരിശോധിച്ചു — പ്രൊ ആയി ലൈവാകാൻ ഒരു ചുവട് കൂടി അടുത്തു.",
   "selfieFailedMessage": "സെൽഫി പരിശോധന വിജയിച്ചില്ല. മെച്ചപ്പെട്ട വെളിച്ചത്തിൽ again റെക്കോർഡ് ചെയ്യുക.",
   "selfieRecordVideo": "സെൽഫി വീഡിയോ റെക്കോർഡ് ചെയ്യുക",
   "selfieKeepFaceCentered": "നിങ്ങളുടെ മുഖം കേന്ദ്രീകരിച്ച് വയ്ക്കുക",
@@ -1036,7 +906,7 @@
   "selfiePreviewRetake": "റെക്കോർഡ് again",
   "selfiePreviewYes": "അതെ",
   "selfiePreviewNo": "ഇല്ല",
-  "governmentIdHeroSubtitle": "ഗവൺമെൻ്റ് ID സ്ഥിരീകരണ അൺലോക്കുകൾ ഗിഗ് പൂർത്തിയാക്കിയതിന് ശേഷം ക്വോട്ടിംഗ് തുടർന്നു.",
+  "governmentIdHeroSubtitle": "Aadhaar പരിശോധന നിങ്ങളുടെ ഐഡന്റിറ്റി സ്ഥിരീകരിക്കുന്നു, അതിനാൽ ക്ലയന്റുകൾക്ക് വിശ്വാസത്തോടെ നിങ്ങളെ ബുക്ക് ചെയ്യാം.",
   "aadhaarStartingTitle": "സ്ഥിരീകരണം ആരംഭിക്കുന്നു",
   "aadhaarStartingMessage": "ഒരു സുരക്ഷിത DigiLocker സെഷൻ സൃഷ്ടിക്കുന്നു.",
   "aadhaarConfirmingTitle": "ഡിജിയോ ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുന്നു",
@@ -1065,9 +935,6 @@
   "profileGovernmentIdVerifiedMessage": "ഈ വ്യക്തിയുടെ ഐഡൻ്റിറ്റി സർക്കാർ ID പരിശോധിച്ചു.",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar പരിശോധന ആവശ്യമാണ്",
   "quoteSelfieVerificationRequiredTitle": "സെൽഫി പരിശോധന ആവശ്യമാണ്",
-  "quoteAadhaarVerificationRequiredMessage": "ക്വോട്ടിംഗ് again-ന് മുമ്പ് DigiLocker എന്നതിൽ നിന്ന് Aadhaar സ്ഥിരീകരണം പൂർത്തിയാക്കുക.",
-  "quoteSelfieVerificationRequiredMessage": "ഈ ക്വോട്ട് സ്ഥാപിക്കുന്നതിന് മുമ്പ് സെൽഫി പരിശോധന പൂർത്തിയാക്കുക.",
-  "quoteSelfieVerificationPanelMessage": "ക്വോട്ട് സ്ഥാപിക്കുന്നതിന് മുമ്പ് സെൽഫി പരിശോധന പൂർത്തിയാക്കുക.",
   "identityCouldNotLoadVerificationStatus": "സ്ഥിരീകരണ നില ലോഡ് ചെയ്യാനായില്ല.",
   "verificationStatusUnavailable": "സ്ഥിരീകരണ നില ഇതുവരെ available ആയിട്ടില്ല.",
   "verificationFileUnavailable": "സ്ഥിരീകരണ ഫയൽ unavailable ആണ്.",
@@ -1103,7 +970,7 @@
   "profileReviewsTitle": "റിവ്യൂ",
   "profileReviewsLoadError": "ഇപ്പോൾ റിവ്യൂ ലോഡ് ചെയ്യാൻ കഴിയുന്നില്ല.",
   "profileNoReviewsTitle": "ഇതുവരെ റിവ്യൂ ഇല്ല",
-  "profileNoReviewsSubtitle": "പൂർത്തിയാക്കിയ ഗിഗ് റിവ്യൂ ഇവിടെ ദൃശ്യമാകും.",
+  "profileNoReviewsSubtitle": "പൂർത്തിയായ ബുക്കിംഗുകളുടെ റിവ്യൂകൾ ഇവിടെ കാണാം.",
   "reviewFallbackMedia": "പങ്കിട്ട ഫോട്ടോ/വീഡിയോ feedback.",
   "reviewFallbackRatingOnly": "ഒരു റേറ്റിംഗ് വിട്ടു.",
   "reviewDeleteTitle": "റിവ്യൂ ഇല്ലാതാക്കണോ?",
@@ -1192,9 +1059,6 @@
     }
   },
   "couldNotLoadVideoForEditing": "എഡിറ്റിംഗിനായി വീഡിയോ ലോഡ് ചെയ്യാനായില്ല",
-  "viewQuotesAction": "കാണുക ക്വോട്ട്",
-  "viewQuoteAction": "കാണുക ക്വോട്ട്",
-  "quoteActionsTooltip": "ക്വോട്ട് പ്രവർത്തനങ്ങൾ",
   "chooseCoverTitle": "കവർ തിരഞ്ഞെടുക്കുക",
   "useDetectedArea": "കണ്ടെത്തിയ പ്രദേശം ഉപയോഗിക്കുക",
   "adjustOnMap": "മാപ്പിൽ ക്രമീകരിക്കുക",
@@ -1519,15 +1383,6 @@
     }
   },
   "approximateLocationWarning": "നിങ്ങളുടെ ഫോൺ നിലവിൽ ഏകദേശ ലൊക്കേഷൻ പങ്കിടുന്നു, അതിനാൽ ഈ പ്രദേശം സാധാരണയേക്കാൾ വിശാലമായിരിക്കും.",
-  "bestQuoteAmount": "മികച്ച ക്വോട്ട്: {amount}",
-  "@bestQuoteAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "uploadFailed": "അപ്‌ലോഡ് പരാജയപ്പെട്ടു",
   "confirmContinueMessage": "നിങ്ങൾക്ക് തുടരണോ?",
   "notNow": "ഇപ്പോൾ വേണ്ട",
@@ -1612,13 +1467,13 @@
   "scheduleTiming": "സമയക്രമം ക്രമീകരിക്കുക",
   "chatBannerDetailsUnavailable": "വിശദാംശങ്ങൾ ലഭ്യമല്ല",
   "view": "കാണുക",
-  "connectionRequestMessage": "പ്ലാറ്റ്‌ഫോമിലെ ഏതെങ്കിലും സജീവ ഗിഗ് വഴി നിങ്ങളും ഈ ഉപയോക്താവും കണക്റ്റുചെയ്‌തിട്ടില്ല.",
+  "connectionRequestMessage": "നിങ്ങളും ഈ ഉപയോക്താവും പ്ലാറ്റ്ഫോമിലെ സജീവ ബുക്കിംഗിലൂടെ ബന്ധപ്പെട്ടിട്ടില്ല.",
   "allow": "അനുവദിക്കുക",
   "scheduledArrival": "ഷെഡ്യൂൾ ചെയ്ത വരവ്",
   "yesConfirm": "അതെ, സ്ഥിരീകരിക്കുക",
   "changeTime": "സമയം മാറ്റുക",
   "selectDateTime": "തീയതിയും സമയവും തിരഞ്ഞെടുക്കുക",
-  "scheduleDialogSubtitle": "ഗിഗ്-ന് അനുയോജ്യമായ സമയവും തീയതിയും തിരഞ്ഞെടുക്കുക",
+  "scheduleDialogSubtitle": "സേവനത്തിന് അനുയോജ്യമായ സമയവും തീയതിയും തിരഞ്ഞെടുക്കുക",
   "date": "തീയതി",
   "time": "സമയം",
   "setScheduleAction": "സജ്ജമാക്കുക",
@@ -1736,25 +1591,7 @@
   "filterTool": "ഫിൽട്ടർ ചെയ്യുക",
   "addClipsTool": "ക്ലിപ്പുകൾ ചേർക്കുക",
   "close": "അടയ്ക്കുക",
-  "quoteSentTitle": "നിങ്ങളുടെ ക്വോട്ട് അയച്ചു!",
-  "quoteSentMessage": "ഈ ഗിഗ്-നായി നിങ്ങളുടെ {amount}-ൻ്റെ ക്വോട്ട് {recipientName}-ലേക്ക് അയച്ചു.",
-  "@quoteSentMessage": {
-    "description": "Confirmation that a quote was sent.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      },
-      "recipientName": {
-        "type": "String",
-        "example": "Aarav"
-      }
-    }
-  },
   "seePost": "പോസ്റ്റ് കാണുക",
-  "confirmYourQuote": "നിങ്ങളുടെ ക്വോട്ട് സ്ഥിരീകരിക്കുക",
-  "quoteConfirmPrefix": "ഒരു ക്വോട്ട്-ൻ്റെ ഒരു സമർപ്പിക്കണമെന്ന് നിങ്ങൾക്ക് തീർച്ചയാണോ",
-  "quoteConfirmSuffix": "ഇതിനായി ഗിഗ്?",
   "whatHappensNext": "അടുത്തതായി എന്ത് സംഭവിക്കും?",
   "reportReviewStep": "ഞങ്ങളുടെ ടീം റിവ്യൂ നിങ്ങളുടെ റിപ്പോർട്ട്",
   "reportActionStep": "ആവശ്യമെങ്കിൽ നടപടിയെടുക്കും",
@@ -1778,7 +1615,6 @@
   "noBlockedAccounts": "ബ്ലോക്ക് ചെയ്ത അക്കൗണ്ടുകളൊന്നുമില്ല",
   "noBlockedAccountsMessage": "നിങ്ങൾ തടയുന്ന അക്കൗണ്ടുകൾ ഇവിടെ കാണിക്കും.",
   "viewDetails": "വിശദാംശങ്ങൾ കാണുക",
-  "quotesPlacedEmptyMessage": "നിങ്ങൾ ഇതുവരെ ക്വോട്ട് ഒന്നും സ്ഥാപിച്ചിട്ടില്ല. ഗിഗ് പര്യവേക്ഷണം ചെയ്‌ത് ഉദ്ധരിച്ച് ആരംഭിക്കുക!",
   "chatWithUser": "{userName} ഉള്ള ചാറ്റ്",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1816,12 +1652,7 @@
     }
   },
   "profileNotFound": "Profile കണ്ടെത്തിയില്ല",
-  "quotesReceived": "ക്വോട്ട് ലഭിച്ചു",
-  "quotesPlaced": "ക്വോട്ട് സ്ഥാപിച്ചു",
-  "noReceivedQuotesYet": "ഇതുവരെ ക്വോട്ട് ഒന്നും ലഭിച്ചിട്ടില്ല",
-  "quotesFromProfessionalsMessage": "പ്രൊഫഷണലുകളിൽ നിന്നുള്ള ക്വോട്ട് അവർ വരുമ്പോൾ ഇവിടെ കാണിക്കും.",
   "sortByNewest": "ഇപ്രകാരം അടുക്കുക: ഏറ്റവും പുതിയത്",
-  "noActiveQuotesYet": "ഇതുവരെ സജീവമായ ക്വോട്ട് ഒന്നുമില്ല",
   "couldNotOpenEditor": "എഡിറ്റർ തുറക്കാൻ കഴിഞ്ഞില്ല. ദയവായി ഒരു വീഡിയോ വീണ്ടും തിരഞ്ഞെടുക്കുക.",
   "couldNotOpenPostDetails": "പോസ്റ്റ് വിശദാംശങ്ങൾ തുറക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
   "reportReviewSubtitle": "{reviewerName}-ൻ്റെ റിവ്യൂ-നെ കുറിച്ച് എന്താണ് തെറ്റ് എന്ന് ഞങ്ങളോട് പറയുക.",
@@ -1908,10 +1739,8 @@
   "accountSetupUsernameError": "ഉപയോക്തൃനാമം സൃഷ്ടിക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
   "firstUseChoiceTitle": "ViHi ദിവസേനയുള്ള സഹായം എളുപ്പമാക്കുന്നു",
   "firstUseChoiceSubtitle": "നിങ്ങൾക്ക് ചെയ്യിക്കേണ്ട ജോലിയുടെ ചെറിയ വീഡിയോ പോസ്റ്റ് ചെയ്യുക, അല്ലെങ്കിൽ സമീപത്ത് ചെയ്യാനാകുന്ന ജോലി കാണുക.",
-  "firstUseGetHelpTitle": "ഗിഗ് പോസ്റ്റ് ചെയ്യുക",
   "firstUseGetHelpBody": "നിങ്ങൾക്ക് ചെയ്യിക്കേണ്ട ജോലി ഒരു ചെറിയ വീഡിയോയിൽ കാണിക്കുക. സമീപത്തുള്ള പ്രോ ഓഫറുകൾ അയയ്ക്കാം.",
   "firstUseFindWorkTitle": "സമീപത്ത് ജോലി കണ്ടെത്തൂ",
-  "firstUseFindWorkBody": "സമീപത്തുള്ള വീഡിയോ tasks കാണുക, ക്വോട്ട് അയയ്ക്കുക, ജോലി നേടുക.",
   "firstUseServiceAcRepair": "AC റിപ്പയർ",
   "firstUseServiceHomeCleaning": "വീടിന്റെ ശുചീകരണം",
   "firstUseServiceWaterPurifier": "വാട്ടർ പ്യൂരിഫയർ",
@@ -1921,13 +1750,9 @@
   "firstUseClientInfoBody": "പോസ്റ്റ് ചെയ്യുന്നതിന് മുമ്പ് സ്ഥലം, അടിയന്തരത, ബജറ്റ് തുടങ്ങിയ വിശദാംശങ്ങൾ ചേർക്കാൻ ഞങ്ങൾ നിങ്ങളെ സഹായിക്കും.",
   "firstUseClientCta": "ആപ്പ് കാണിക്കൂ",
   "firstUseProIntroTitle": "സമീപത്ത് ചെയ്യാനാകുന്ന ജോലി കണ്ടെത്തൂ",
-  "firstUseProIntroBody": "പ്രാദേശിക വീഡിയോ അഭ്യർത്ഥനകൾ കാണുക, വ്യക്തമായ ക്വോട്ട് അയയ്ക്കുക, സഹായം വേണ്ട ആളുകളുമായി ചാറ്റ് ചെയ്യുക.",
-  "firstUseProTrustTitle": "വേഗത്തിൽ ജോലി ലഭിക്കാൻ വിശ്വാസം വളർത്തൂ",
   "firstUseProTrustBody": "നിങ്ങളുടെ profile പൂർത്തിയാക്കി പിന്നീട് ജോലി വീഡിയോകൾ ചേർക്കുക, ആളുകൾക്ക് നിങ്ങളെ തിരഞ്ഞെടുക്കാൻ സഹായിക്കാൻ.",
   "firstUseProCta": "അഭ്യർത്ഥനകൾ കാണുക",
   "acceptedChatSafetyTitle": "ജോലി തുടങ്ങുന്നതിനുമുമ്പ്",
-  "acceptedChatSafetyClientStep1Title": "നിങ്ങൾ നിയമിച്ച ആളെ പരിശോധിക്കുക",
-  "acceptedChatSafetyClientStep1Body": "ജോലി തുടങ്ങുന്നതിന് മുമ്പ് പ്രോ profile, ക്വോട്ട്, ചാറ്റ് വിശദാംശങ്ങൾ റിവ്യൂ ചെയ്യുക.",
   "acceptedChatSafetyClientStep2Title": "ജോലി കഴിഞ്ഞ ശേഷം പണം നൽകുക",
   "acceptedChatSafetyClientStep2Body": "ജോലി പൂർത്തിയായി നിങ്ങൾ തൃപ്തരായാൽ മാത്രമേ പണം അയയ്ക്കൂ.",
   "acceptedChatSafetyClientStep3Title": "തൃപ്തിയായാൽ മാത്രം പണമടയ്ക്കുക",
@@ -1945,14 +1770,11 @@
   "createPostHelpShareVideoBody": "അപ്‌ഡേറ്റുകൾ, ജോലി സാമ്പിളുകൾ, ടിപ്പുകൾ, അല്ലെങ്കിൽ സാധാരണ വീഡിയോകൾക്കായി ഇത് ഉപയോഗിക്കുക. ആളുകൾക്ക് കാണാനും ലൈക്ക് ചെയ്യാനും കമന്റ് ചെയ്യാനും പങ്കിടാനും കഴിയും.",
   "createPostHelpShareVideoExamples": "ഒരു ചെറിയ repair tip, ജോലി sample, മുമ്പും ശേഷവും കാണിക്കുന്ന വീഡിയോ, അല്ലെങ്കിൽ സാധാരണ update.",
   "createPostHelpRequestHelpTitle": "task പോസ്റ്റ് ചെയ്യുക",
-  "createPostHelpRequestHelpBody": "നിങ്ങൾക്ക് ജോലി ചെയ്യിക്കണമെങ്കിൽ ഇത് ഉപയോഗിക്കുക. സമീപത്തുള്ള പ്രോ ഓഫറുകൾ അയയ്ക്കാനും നിങ്ങളുമായി ചാറ്റ് ചെയ്യാനും, ആരെ നിയമിക്കണമെന്ന് നിങ്ങൾക്ക് തിരഞ്ഞെടുക്കാനും കഴിയും.",
-  "createPostHelpRequestHelpExamples": "AC തണുപ്പിക്കുന്നില്ല, ടാപ്പ് leak ചെയ്യുന്നു, മുറി cleaning, furniture assembly, അല്ലെങ്കിൽ നിങ്ങൾ ചെയ്യിപ്പിക്കാൻ ആഗ്രഹിക്കുന്ന ഏത് ജോലിയും.",
   "createPostHelpExamplesLabel": "ഉദാഹരണങ്ങൾ",
   "firstUseFeedClientNudgeTitle": "task പോസ്റ്റ് ചെയ്യാൻ തയ്യാറാണോ?",
   "firstUseFeedClientNudgeBody": "ചെറിയ വീഡിയോ task പോസ്റ്റ് ചെയ്യാൻ പ്ലസ് ടാപ്പ് ചെയ്യുക. സമീപത്തുള്ള പ്രോ ഓഫറുകൾ അയയ്ക്കാം.",
   "firstUseFeedClientNudgeCta": "task പോസ്റ്റ് ചെയ്യുക",
   "firstUseFeedProNudgeTitle": "feed ൽ നിന്ന് ജോലി കണ്ടെത്തൂ",
-  "firstUseFeedProNudgeBody": "അഭ്യർത്ഥനകൾ കാണുക, ജോലി അനുയോജ്യമെങ്കിൽ ക്വോട്ട് ടാപ്പ് ചെയ്യുക, അയച്ച ക്വോട്ട് My ക്വോട്ട്-ൽ നിന്ന് ട്രാക്ക് ചെയ്യുക.",
   "firstUseCoachStepOf": "{total}-ൽ ഘട്ടം {current}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -1970,23 +1792,15 @@
   "firstUseCoachClientInboxTitle": "മറുപടികൾ ശ്രദ്ധിക്കുക",
   "firstUseCoachClientInboxBody": "messages ഉം അംഗീകരിച്ച ജോലികളുടെ ചാറ്റ് ഉം ഇവിടെ കാണാം.",
   "firstUseCoachClientQuotesTitle": "ഓഫറുകൾ താരതമ്യം ചെയ്യുക",
-  "firstUseCoachClientQuotesBody": "നിങ്ങളുടെ അഭ്യർത്ഥനകൾക്ക് ആളുകൾ അയക്കുന്ന ഓഫറുകൾ റിവ്യൂ ചെയ്യാൻ ക്വോട്ട് തുറക്കുക.",
-  "firstUseCoachProQuoteTitle": "ക്വോട്ട് അയയ്ക്കുക",
-  "firstUseCoachProQuoteBody": "അഭ്യർത്ഥന നിങ്ങളുടെ കഴിവുകൾക്ക് യോജിക്കുന്നുവെങ്കിൽ, വിലയും message ഉം അയയ്ക്കാൻ ക്വോട്ട് ടാപ്പ് ചെയ്യുക.",
   "firstUseCoachProLanguageTitle": "ഭാഷാ സഹായം ഉപയോഗിക്കുക",
   "firstUseCoachProLanguageBody": "അഭ്യർത്ഥന വ്യക്തമായി മനസ്സിലാക്കാൻ captions അല്ലെങ്കിൽ ഒറിജിനൽ കാണുക ഉപയോഗിക്കുക.",
   "firstUseCoachProInboxTitle": "പോസ്റ്ററുമായി ചാറ്റ് ചെയ്യുക",
-  "firstUseCoachProInboxBody": "ആർക്കെങ്കിലും മറുപടി നൽകുകയോ നിങ്ങളുടെ ക്വോട്ട് അംഗീകരിക്കുകയോ ചെയ്താൽ, സംഭാഷണം ഇവിടെ കാണാം.",
-  "firstUseCoachProQuotesTitle": "നിങ്ങളുടെ ക്വോട്ട് ട്രാക്ക് ചെയ്യുക",
-  "firstUseCoachProQuotesBody": "അയച്ച ക്വോട്ട്, അംഗീകരിച്ച ജോലി, follow-up എന്നിവ കാണാൻ My ക്വോട്ട് തുറക്കുക.",
   "firstUseMediaPickerNudgeTitle": "വ്യക്തമായ വീഡിയോയോടെ തുടങ്ങൂ",
   "firstUseMediaPickerNudgeBody": "പ്രശ്നം റെക്കോർഡ് ചെയ്യുക അല്ലെങ്കിൽ ചെയ്യേണ്ടത് കാണിക്കുന്ന ഒരു ചെറിയ വീഡിയോ തിരഞ്ഞെടുക്കുക.",
   "firstUsePostDetailsNudgeTitle": "പോസ്റ്റ് ചെയ്യുന്നതിന് മുമ്പ് റിവ്യൂ ചെയ്യുക",
   "firstUsePostDetailsNudgeBody": "ശീർഷകം, വിവരണം, സ്ഥലം, അടിയന്തരത, ബജറ്റ് എന്നിവ പരിശോധിക്കുക. ലൈവ് ആകുന്നതിന് മുമ്പ് എന്തും തിരുത്താം.",
   "firstUseInboxNudgeTitle": "ജോലി ചാറ്റുകൾ ഇവിടെ സൂക്ഷിക്കുക",
   "firstUseInboxNudgeBody": "ചോദ്യങ്ങൾ, ഓഫറുകൾ, സ്വീകരിച്ച ജോലികൾ ഇൻബോക്സിൽ തുടരും, രണ്ടു വശത്തിനും സംഭാഷണം ട്രാക്ക് ചെയ്യാൻ.",
-  "firstUseQuotesNudgeTitle": "ഓഫറുകളും ക്വോട്ട് ഉം ട്രാക്ക് ചെയ്യുക",
-  "firstUseQuotesNudgeBody": "നിങ്ങളുടെ അഭ്യർത്ഥനകളിലെ ഓഫറുകൾ താരതമ്യം ചെയ്യാൻ ലഭിച്ച വിഭാഗം ഉപയോഗിക്കുക. നിങ്ങൾ അയച്ച ക്വോട്ട് നിയന്ത്രിക്കാൻ അയച്ച വിഭാഗം ഉപയോഗിക്കുക.",
   "firstUseProfileTrustNudgeTitle": "വേഗത്തിൽ വിശ്വാസം വളർത്തൂ",
   "firstUseProfileTrustNudgeBody": "ഫോട്ടോ, profile വിശദാംശങ്ങൾ, ജോലി വീഡിയോകൾ എന്നിവ ചേർക്കുക, ആളുകൾക്ക് നിങ്ങളെ ആത്മവിശ്വാസത്തോടെ തിരഞ്ഞെടുക്കാൻ.",
   "firstUseProfileTrustNudgeCta": "profile തിരുത്തുക",
@@ -2003,50 +1817,11 @@
     }
   },
   "workflowActionLeaveReview": "റിവ്യൂ എഴുതുക",
-  "workflowActionDeclineQuote": "ക്വോട്ട് നിരസിക്കുക",
   "workflowActionContinue": "തുടരുക",
-  "workflowHeadlineQuoteAccepted": "ക്വോട്ട് സ്വീകരിച്ചു",
-  "workflowHeadlineHireConfirmed": "ഹയർ ഉറപ്പിച്ചു",
   "workflowHeadlineStartRequested": "തുടക്കം അഭ്യർത്ഥിച്ചു",
   "workflowHeadlineInProgress": "ജോലി നടക്കുന്നു",
   "workflowHeadlineWorkFinished": "ജോലി കഴിഞ്ഞു",
-  "workflowHeadlineCompleted": "ഗിഗ് പൂർത്തിയായി",
-  "workflowHeadlineCancelled": "ഗിഗ് റദ്ദാക്കി",
   "workflowHeadlineCancellationRequested": "റദ്ദാക്കൽ അഭ്യർത്ഥന",
-  "workflowHeadlineSuperseded": "മറ്റൊരു പ്രോയെ ഹയർ ചെയ്തു",
-  "workflowHeadlineUpdate": "ഗിഗ് അപ്ഡേറ്റ്",
-  "workflowBodyAwaitingHireClient": "നിങ്ങൾ {name}ന്റെ ക്വോട്ട് ഷോർട്ട്‌ലിസ്റ്റ് ചെയ്തു. ചാറ്റിൽ വിശദാംശങ്ങൾ ഉറപ്പിക്കുക, പിന്നീട് ഹയർ ചെയ്യുക അല്ലെങ്കിൽ നിരസിക്കുക.",
-  "@workflowBodyAwaitingHireClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingHirePro": "{name} നിങ്ങളുടെ ക്വോട്ട് സ്വീകരിച്ചു. അവർ ഹയർ ചെയ്യുന്നതിനായി കാത്തിരിക്കുന്നു.",
-  "@workflowBodyAwaitingHirePro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartPro": "{name} നിങ്ങളെ ഹയർ ചെയ്തു. തയ്യാറാകുമ്പോൾ ജോലി തുടങ്ങുക.",
-  "@workflowBodyAwaitingStartPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartClient": "{name} ഹയർ ആയി. അവർ ജോലി തുടങ്ങുന്നതിനായി കാത്തിരിക്കുന്നു.",
-  "@workflowBodyAwaitingStartClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowBodyStartApprovalClient": "{name} തുടങ്ങാൻ തയ്യാർ. തയ്യാറാകുമ്പോൾ തുടക്കം അംഗീകരിക്കുക.",
   "@workflowBodyStartApprovalClient": {
     "placeholders": {
@@ -2079,80 +1854,9 @@
       }
     }
   },
-  "workflowBodyFinishedClient": "ജോലി കഴിഞ്ഞെന്ന് {name} പറയുന്നു. പരിശോധിക്കുക, തുടർന്ന് പണമടച്ച് ഗിഗ് പൂർത്തിയാക്കുക.",
-  "@workflowBodyFinishedClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedClientWithPrice": "ജോലി കഴിഞ്ഞെന്ന് {name} പറയുന്നു. പരിശോധിക്കുക, തുടർന്ന് {price} അടച്ച് ഗിഗ് പൂർത്തിയാക്കുക.",
-  "@workflowBodyFinishedClientWithPrice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedPro": "{name} ജോലി പരിശോധിച്ച് ഗിഗ് പൂർത്തിയാക്കുന്നതിനായി കാത്തിരിക്കുന്നു.",
-  "@workflowBodyFinishedPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyCompletedReview": "ഗിഗ് പൂർത്തിയായി. തയ്യാറാകുമ്പോൾ റിവ്യൂ എഴുതുക.",
-  "workflowBodyCompleted": "ഗിഗ് പൂർത്തിയായി.",
-  "workflowBodyCancelled": "ഈ ഗിഗ് റദ്ദാക്കി.",
   "workflowBodyCancellationRequestedSelf": "റദ്ദാക്കൽ അഭ്യർത്ഥന അയച്ചു. സപ്പോർട്ടിന്റെ അവലോകനത്തിനായി കാത്തിരിക്കുന്നു.",
-  "workflowBodyCancellationRequestedPeer": "{name} ഈ ഗിഗ് റദ്ദാക്കാൻ അഭ്യർത്ഥിച്ചു. സപ്പോർട്ടിന്റെ അവലോകനത്തിനായി കാത്തിരിക്കുന്നു.",
-  "@workflowBodyCancellationRequestedPeer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodySuperseded": "{name} ഈ ഗിഗിനായി മറ്റൊരു പ്രോയെ ഹയർ ചെയ്തു.",
-  "@workflowBodySuperseded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFallback": "ഏറ്റവും പുതിയ അപ്ഡേറ്റിനായി ഗിഗ് തുറക്കുക.",
-  "workflowPriceQuote": "ക്വോട്ട് വില: {price}",
-  "@workflowPriceQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceFinal": "അന്തിമ വില: {price}",
   "@workflowPriceFinal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceYourQuote": "നിങ്ങളുടെ ക്വോട്ട്: {price}",
-  "@workflowPriceYourQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceThisQuote": "ഈ ക്വോട്ട്: {price}",
-  "@workflowPriceThisQuote": {
     "placeholders": {
       "price": {
         "type": "String"
@@ -2168,17 +1872,7 @@
     }
   },
   "workflowPeerFallbackName": "അവർ",
-  "workflowSnackbarHired": "{name}നെ ഹയർ ചെയ്തു",
-  "@workflowSnackbarHired": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowSnackbarQuoteDeclined": "ക്വോട്ട് നിരസിച്ചു",
   "workflowSnackbarStartRequested": "തുടക്ക അഭ്യർത്ഥന അയച്ചു",
-  "workflowSnackbarStarted": "ഗിഗ് തുടങ്ങി",
   "workflowSnackbarFinishRequested": "ജോലി കഴിഞ്ഞതായി അടയാളപ്പെടുത്തി. {name}നായി കാത്തിരിക്കുന്നു.",
   "@workflowSnackbarFinishRequested": {
     "placeholders": {
@@ -2187,7 +1881,6 @@
       }
     }
   },
-  "workflowSnackbarUpdated": "ഗിഗ് അപ്ഡേറ്റ് ആയി",
   "workflowPayConfirmTitle": "{amount} അടയ്ക്കണോ?",
   "@workflowPayConfirmTitle": {
     "placeholders": {
@@ -2322,18 +2015,7 @@
   "escrowChipRefunded": "റീഫണ്ട് ചെയ്തു",
   "escrowChipFailed": "പേയ്‌മെന്റ് പരാജയപ്പെട്ടു",
   "noDescriptionProvided": "വിവരണം നൽകിയിട്ടില്ല.",
-  "unableToLoadQuote": "ക്വോട്ട് ലോഡ് ചെയ്യാനായില്ല",
-  "quotesReceivedCount": "{count, plural, =1{1 ക്വോട്ട് ലഭിച്ചു} other{{count} ക്വോട്ട് ലഭിച്ചു}}",
-  "@quotesReceivedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "ഷോർട്ട്‌ലിസ്റ്റ് ചെയ്ത് ചാറ്റ് ചെയ്യുക",
-  "declineQuoteConfirmTitle": "ഈ ക്വോട്ട് നിരസിക്കണോ?",
-  "declineQuoteConfirmBody": "ഇതോടെ ഈ ക്വോട്ട് അവസാനിക്കും.",
   "hireConfirmSafetyNote": "ജോലി കഴിഞ്ഞ ശേഷം പണമായി മാത്രം നൽകുക. ഒരിക്കലും അഡ്വാൻസ് നൽകരുത്.",
   "quoteRatingLabel": "{rating} ★",
   "@quoteRatingLabel": {
@@ -2376,7 +2058,6 @@
       }
     }
   },
-  "workflowEnterCodeLocked": "നിരവധി തെറ്റായ ശ്രമങ്ങൾ. ഈ ഗിഗ് പൂർത്തിയാക്കാൻ സപ്പോർട്ടിനെ ബന്ധപ്പെടുക.",
   "workflowActionReportNotPaid": "പണം ലഭിച്ചില്ലെന്ന് റിപ്പോർട്ട് ചെയ്യുക",
   "workflowNotPaidConfirmTitle": "പണം ലഭിച്ചില്ലെന്ന് റിപ്പോർട്ട് ചെയ്യണോ?",
   "workflowNotPaidConfirmBody": "ജോലി കഴിഞ്ഞിട്ടും {name} പണം നൽകിയില്ലെങ്കിൽ മാത്രം ഇത് ഉപയോഗിക്കുക. സപ്പോർട്ട് പരിശോധിക്കും.",
@@ -2538,7 +2219,7 @@
   "storefrontPortfolio": "പോർട്ട്ഫോളിയോ",
   "storefrontBookCta": "ഈ പ്രൊവൈഡറെ ബുക്ക് ചെയ്യുക",
   "categoryBrowseTitle": "പ്രൊവൈഡർമാരെ ബ്രൗസ് ചെയ്യുക",
-  "categoryBrowseSubtitle": "നിങ്ങളുടെ ആഘോഷത്തിനായി വിശ്വസ്തരായ പ്രൊവൈഡർമാരെ കണ്ടെത്തുക.",
+  "categoryBrowseSubtitle": "നിങ്ങളുടെ ഏത് ആവശ്യത്തിനും വിശ്വസനീയമായ ബ്യൂട്ടി പ്രൊകളെ കണ്ടെത്തുക.",
   "clientAccountTitle": "അക്കൗണ്ട്",
   "clientAccountSubtitle": "നിങ്ങളുടെ ബുക്കിംഗുകളും സേവ് ചെയ്ത പ്രൊവൈഡർമാരും",
   "clientAccountMyCart": "എന്റെ കാർട്ട്",
@@ -2555,25 +2236,6 @@
   "workflowPriceEventAcceptedTitle": "വില അപ്ഡേറ്റ് ചെയ്തു",
   "workflowPriceEventDeclinedTitle": "വില മാറ്റം നിരസിച്ചു",
   "workflowPriceEventCancelledTitle": "വില മാറ്റം റദ്ദാക്കി",
-  "workflowPriceEventProposedBody": "{name} ഈ ഗിഗിന് {price} നിർദ്ദേശിച്ചു.",
-  "@workflowPriceEventProposedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceEventProposedBodyPlain": "{name} ഈ ഗിഗിന് ഒരു പുതിയ വില നിർദ്ദേശിച്ചു.",
-  "@workflowPriceEventProposedBodyPlain": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceEventAcceptedBody": "സമ്മതിച്ച വില ഇപ്പോൾ {price} ആണ്.",
   "@workflowPriceEventAcceptedBody": {
     "placeholders": {
@@ -2607,14 +2269,6 @@
   "@workflowPaySheetTitleAmount": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPaySheetSubtitle": "നിങ്ങൾ {name}-ന് എങ്ങനെയാണ് പണം നൽകിയത്? ഇത് ഗിഗ് പൂർത്തിയാക്കുന്നു.",
-  "@workflowPaySheetSubtitle": {
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }

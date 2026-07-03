@@ -100,7 +100,7 @@ class _GovernmentIdVerificationScreenState
   Future<void> _closeToIdentityVerification() async {
     await ref.read(identityVerificationProvider.notifier).refresh();
     if (!mounted) return;
-    context.go(AppRoutes.identityVerification);
+    context.canPop() ? context.pop() : context.go(AppRoutes.account);
   }
 
   Widget _buildHero() {
@@ -191,7 +191,7 @@ class _GovernmentIdVerificationScreenState
         title: l10n.aadhaarVerifiedTitle,
         message: l10n.aadhaarVerifiedMessage,
         primaryLabel: l10n.done,
-        onPrimary: () => context.go(AppRoutes.identityVerification),
+        onPrimary: () => context.canPop() ? context.pop() : context.go(AppRoutes.account),
       ),
       _GovernmentIdStage.failed => _ResultCard(
         icon: Icons.error_outline,
@@ -201,7 +201,7 @@ class _GovernmentIdVerificationScreenState
         primaryLabel: l10n.tryAgain,
         onPrimary: _beginVerification,
         secondaryLabel: l10n.back,
-        onSecondary: () => context.go(AppRoutes.identityVerification),
+        onSecondary: () => context.canPop() ? context.pop() : context.go(AppRoutes.account),
       ),
     };
   }
@@ -474,7 +474,7 @@ class _GovernmentIdVerificationScreenState
           await ref.read(identityVerificationProvider.notifier).refresh();
           if (!mounted) return;
           if (closeOnTerminal) {
-            context.go(AppRoutes.identityVerification);
+            context.canPop() ? context.pop() : context.go(AppRoutes.account);
             return;
           }
           setState(() => _stage = _GovernmentIdStage.success);
@@ -485,7 +485,7 @@ class _GovernmentIdVerificationScreenState
           await ref.read(identityVerificationProvider.notifier).refresh();
           if (!mounted) return;
           if (closeOnTerminal) {
-            context.go(AppRoutes.identityVerification);
+            context.canPop() ? context.pop() : context.go(AppRoutes.account);
             return;
           }
           setState(() {
@@ -507,7 +507,7 @@ class _GovernmentIdVerificationScreenState
     await ref.read(identityVerificationProvider.notifier).refresh();
     if (!mounted) return;
     if (closeWhenStillProcessing) {
-      context.go(AppRoutes.identityVerification);
+      context.canPop() ? context.pop() : context.go(AppRoutes.account);
       return;
     }
     setState(() {

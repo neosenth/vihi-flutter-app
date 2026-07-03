@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/theme/vihi_colors.dart';
@@ -77,6 +78,8 @@ class _Content extends StatelessWidget {
         .take(3)
         .join(' · ');
     final bio = profile.bioLong.isNotEmpty ? profile.bioLong : profile.headline;
+    // Soft-pause: paused pros stay browsable but can't take new bookings.
+    final paused = !profile.acceptingBookings;
 
     return Stack(
       children: [
@@ -175,6 +178,11 @@ class _Content extends StatelessWidget {
                       ),
                     const SizedBox(height: 16),
                     _StatRow(summary: summary),
+                    if (paused)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: _UnavailableBanner(),
+                      ),
                     if (bio.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 16),
@@ -213,6 +221,7 @@ class _Content extends StatelessWidget {
                       providerId: pro.id,
                       providerName: name,
                       providerAvatarUrl: pro.avatarUrl,
+                      unavailable: paused,
                     ),
                   ],
                 ),
@@ -328,6 +337,7 @@ class _TabBody extends StatelessWidget {
     required this.providerId,
     required this.providerName,
     required this.providerAvatarUrl,
+    required this.unavailable,
   });
 
   final int tab;
@@ -335,6 +345,7 @@ class _TabBody extends StatelessWidget {
   final String providerId;
   final String providerName;
   final String providerAvatarUrl;
+  final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -345,6 +356,7 @@ class _TabBody extends StatelessWidget {
           providerId: providerId,
           providerName: providerName,
           providerAvatarUrl: providerAvatarUrl,
+          unavailable: unavailable,
         );
       case 2:
         return ProTakesGrid(
@@ -359,6 +371,7 @@ class _TabBody extends StatelessWidget {
           providerId: providerId,
           providerName: providerName,
           providerAvatarUrl: providerAvatarUrl,
+          unavailable: unavailable,
         );
     }
   }
@@ -372,12 +385,14 @@ class _Featured extends StatelessWidget {
     required this.providerId,
     required this.providerName,
     required this.providerAvatarUrl,
+    required this.unavailable,
   });
 
   final bookingv1.GetProStorefrontResponse res;
   final String providerId;
   final String providerName;
   final String providerAvatarUrl;
+  final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -401,6 +416,7 @@ class _Featured extends StatelessWidget {
                 providerId: providerId,
                 providerName: providerName,
                 providerAvatarUrl: providerAvatarUrl,
+                unavailable: unavailable,
               ),
             ),
           ),
@@ -445,12 +461,14 @@ class _FeaturedPackageCard extends StatelessWidget {
     required this.providerId,
     required this.providerName,
     required this.providerAvatarUrl,
+    required this.unavailable,
   });
 
   final userv1.ServicePackage package;
   final String providerId;
   final String providerName;
   final String providerAvatarUrl;
+  final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -516,6 +534,7 @@ class _FeaturedPackageCard extends StatelessWidget {
                 providerName: providerName,
                 providerAvatarUrl: providerAvatarUrl,
                 package: package,
+                unavailable: unavailable,
               ),
             ],
           ),
@@ -531,12 +550,14 @@ class _Services extends StatelessWidget {
     required this.providerId,
     required this.providerName,
     required this.providerAvatarUrl,
+    required this.unavailable,
   });
 
   final List<userv1.ServicePackage> packages;
   final String providerId;
   final String providerName;
   final String providerAvatarUrl;
+  final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -560,6 +581,7 @@ class _Services extends StatelessWidget {
               providerId: providerId,
               providerName: providerName,
               providerAvatarUrl: providerAvatarUrl,
+              unavailable: unavailable,
             ),
           ),
       ],
@@ -640,6 +662,42 @@ class _Reviews extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Soft-pause banner: the pro is visible but not taking new bookings.
+class _UnavailableBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.appFontScheme;
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: colors.warning, width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.pause_circle_outline_rounded,
+              size: 20, color: colors.warning),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              context.l10n.proUnavailableBanner,
+              style: TextStyle(
+                fontFamily: scheme.bodyFontFamily,
+                fontFamilyFallback: scheme.fontFamilyFallback,
+                fontSize: 13,
+                height: 1.4,
+                color: colors.text,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

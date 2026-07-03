@@ -8,7 +8,6 @@ enum MessageType {
   file,
   schedule,
   connectionRequest,
-  workflowEvent,
 }
 
 class ChatMessage {
@@ -22,10 +21,6 @@ class ChatMessage {
   final bool readByMe;
   final List<String> readByUserIds;
   final List<String> deliveredByUserIds;
-  final String? workflowInstanceId;
-  final String? workflowEventId;
-  final int? workflowVersion;
-  final String? workflowEventType;
   final int? conversationSeq;
 
   ChatMessage({
@@ -39,10 +34,6 @@ class ChatMessage {
     this.readByMe = false,
     this.readByUserIds = const [],
     this.deliveredByUserIds = const [],
-    this.workflowInstanceId,
-    this.workflowEventId,
-    this.workflowVersion,
-    this.workflowEventType,
     this.conversationSeq,
   });
 
@@ -68,10 +59,6 @@ class ChatMessage {
           (map['deliveredByUserIds'] as List<dynamic>? ?? const [])
               .map((value) => value.toString())
               .toList(growable: false),
-      workflowInstanceId: map['workflowInstanceId'] as String?,
-      workflowEventId: map['workflowEventId'] as String?,
-      workflowVersion: map['workflowVersion'] as int?,
-      workflowEventType: map['workflowEventType'] as String?,
       conversationSeq: map['conversationSeq'] as int?,
     );
   }
@@ -91,14 +78,6 @@ class ChatMessage {
     bool clearReadByUserIds = false,
     List<String>? deliveredByUserIds,
     bool clearDeliveredByUserIds = false,
-    String? workflowInstanceId,
-    bool clearWorkflowInstanceId = false,
-    String? workflowEventId,
-    bool clearWorkflowEventId = false,
-    int? workflowVersion,
-    bool clearWorkflowVersion = false,
-    String? workflowEventType,
-    bool clearWorkflowEventType = false,
     int? conversationSeq,
     bool clearConversationSeq = false,
   }) {
@@ -119,18 +98,6 @@ class ChatMessage {
       deliveredByUserIds: clearDeliveredByUserIds
           ? const []
           : List<String>.from(deliveredByUserIds ?? this.deliveredByUserIds),
-      workflowInstanceId: clearWorkflowInstanceId
-          ? null
-          : (workflowInstanceId ?? this.workflowInstanceId),
-      workflowEventId: clearWorkflowEventId
-          ? null
-          : (workflowEventId ?? this.workflowEventId),
-      workflowVersion: clearWorkflowVersion
-          ? null
-          : (workflowVersion ?? this.workflowVersion),
-      workflowEventType: clearWorkflowEventType
-          ? null
-          : (workflowEventType ?? this.workflowEventType),
       conversationSeq: clearConversationSeq
           ? null
           : (conversationSeq ?? this.conversationSeq),
@@ -163,8 +130,6 @@ class ChatMessage {
         return MessageType.schedule;
       case 'connection_request':
         return MessageType.connectionRequest;
-      case 'workflow_event':
-        return MessageType.workflowEvent;
       default:
         return MessageType.text;
     }

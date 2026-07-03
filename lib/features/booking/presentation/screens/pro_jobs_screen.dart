@@ -31,6 +31,16 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
     final scheme = context.appFontScheme;
     final colors = context.colors;
     final async = ref.watch(myJobsProvider(_filter));
+    // "New" carries the pending count (design: `New · n`) — these are paid,
+    // confirmed bookings awaiting the pro's attention, not offers.
+    final newCount = ref
+            .watch(
+              myJobsProvider(bookingv1.JobListFilter.JOB_LIST_FILTER_REQUESTS),
+            )
+            .asData
+            ?.value
+            .length ??
+        0;
 
     return Scaffold(
       body: SafeArea(
@@ -55,7 +65,10 @@ class _ProJobsScreenState extends ConsumerState<ProJobsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
               child: Row(
                 children: [
-                  _chip('Requests', bookingv1.JobListFilter.JOB_LIST_FILTER_REQUESTS),
+                  _chip(
+                    newCount > 0 ? 'New · $newCount' : 'New',
+                    bookingv1.JobListFilter.JOB_LIST_FILTER_REQUESTS,
+                  ),
                   const SizedBox(width: 8),
                   _chip('Scheduled', bookingv1.JobListFilter.JOB_LIST_FILTER_SCHEDULED),
                   const SizedBox(width: 8),
@@ -123,6 +136,10 @@ class _JobCard extends StatelessWidget {
 
   final bookingv1.Booking booking;
 
+  bool get _isDone =>
+      booking.status == bookingv1.BookingStatus.BOOKING_STATUS_COMPLETED ||
+      booking.status == bookingv1.BookingStatus.BOOKING_STATUS_RELEASED;
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
@@ -183,7 +200,11 @@ class _JobCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  vihiFmtMinor(booking.totalMinor.toInt()),
+                  // The pro's pay for this job (their own service price), not
+                  // the client's total (which includes fees/addons/discounts).
+                  _isDone
+                      ? '+${vihiFmtMinor(booking.servicePriceMinor.toInt())}'
+                      : vihiFmtMinor(booking.servicePriceMinor.toInt()),
                   style: TextStyle(
                     fontFamily: scheme.headingFontFamily,
                     fontFamilyFallback: scheme.fontFamilyFallback,

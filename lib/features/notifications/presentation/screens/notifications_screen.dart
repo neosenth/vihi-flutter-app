@@ -482,7 +482,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     }
 
     if (_opensIdentityVerification(item)) {
-      context.push(AppRoutes.identityVerification);
+      context.push(AppRoutes.becomeProvider);
       return;
     }
 

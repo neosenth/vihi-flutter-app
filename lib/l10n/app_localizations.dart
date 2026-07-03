@@ -756,12 +756,6 @@ abstract class AppLocalizations {
   /// **'Following'**
   String get feedFollowing;
 
-  /// No description provided for @quote.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote'**
-  String get quote;
-
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:
@@ -869,12 +863,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone no.'**
   String get phoneNo;
-
-  /// No description provided for @quoteHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote History'**
-  String get quoteHistory;
 
   /// No description provided for @profilePosts.
   ///
@@ -1116,18 +1104,6 @@ abstract class AppLocalizations {
   /// **'Unread'**
   String get inboxFilterUnread;
 
-  /// No description provided for @inboxWorkflowQuoteAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote accepted'**
-  String get inboxWorkflowQuoteAccepted;
-
-  /// No description provided for @inboxWorkflowHired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired'**
-  String get inboxWorkflowHired;
-
   /// No description provided for @inboxWorkflowStartRequested.
   ///
   /// In en, this message translates to:
@@ -1211,24 +1187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View Profile'**
   String get viewProfile;
-
-  /// No description provided for @hired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired'**
-  String get hired;
-
-  /// No description provided for @confirmHiring.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Hiring'**
-  String get confirmHiring;
-
-  /// No description provided for @confirmHiringTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re about to hire'**
-  String get confirmHiringTitle;
 
   /// No description provided for @addPost.
   ///
@@ -1362,48 +1320,6 @@ abstract class AppLocalizations {
   /// **'Continue to chat'**
   String get continueToChat;
 
-  /// No description provided for @youAreHired.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re hired!'**
-  String get youAreHired;
-
-  /// No description provided for @hiredExclamation.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired!'**
-  String get hiredExclamation;
-
-  /// No description provided for @youHaveBeenHiredBy.
-  ///
-  /// In en, this message translates to:
-  /// **'You have been hired by {name}!\nTime to get to work.'**
-  String youHaveBeenHiredBy(String name);
-
-  /// No description provided for @hiringOfConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Hiring of {name} is confirmed!\nHelp is on the way.'**
-  String hiringOfConfirmed(String name);
-
-  /// No description provided for @yesHire.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, hire'**
-  String get yesHire;
-
-  /// No description provided for @confirmHiringQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm Hiring?'**
-  String get confirmHiringQuestion;
-
-  /// No description provided for @areYouSureWantToHire.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to hire\n{name}?'**
-  String areYouSureWantToHire(String name);
-
   /// No description provided for @notificationsDisabled.
   ///
   /// In en, this message translates to:
@@ -1419,7 +1335,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsDisabledInlineMessage.
   ///
   /// In en, this message translates to:
-  /// **'Turn them on for messages, quotes, and activity updates.'**
+  /// **'Turn them on for messages, bookings, and activity updates.'**
   String get notificationsDisabledInlineMessage;
 
   /// No description provided for @locationDisabled.
@@ -2220,12 +2136,6 @@ abstract class AppLocalizations {
   /// **'All'**
   String get quoteHistoryAll;
 
-  /// No description provided for @quoteHistoryHired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired'**
-  String get quoteHistoryHired;
-
   /// No description provided for @quoteHistoryPending.
   ///
   /// In en, this message translates to:
@@ -2273,12 +2183,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Social'**
   String get notificationsSocialSection;
-
-  /// No description provided for @notificationsQuoteStatusUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote Status Updates'**
-  String get notificationsQuoteStatusUpdates;
 
   /// No description provided for @notificationsLikes.
   ///
@@ -2403,13 +2307,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportFaqQ1.
   ///
   /// In en, this message translates to:
-  /// **'How to post a gig?'**
+  /// **'How do I book a service?'**
   String get helpSupportFaqQ1;
 
   /// No description provided for @helpSupportFaqA1.
   ///
   /// In en, this message translates to:
-  /// **'Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.'**
+  /// **'Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely — your booking is confirmed instantly.'**
   String get helpSupportFaqA1;
 
   /// No description provided for @helpSupportFaqQ2.
@@ -2439,13 +2343,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportFaqQ4.
   ///
   /// In en, this message translates to:
-  /// **'Can I cancel a hired service?'**
+  /// **'Can I cancel a booking?'**
   String get helpSupportFaqQ4;
 
   /// No description provided for @helpSupportFaqA4.
   ///
   /// In en, this message translates to:
-  /// **'Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.'**
+  /// **'Yes. Open the booking and use \"Cancel\" before the scheduled time. Refunds follow our cancellation policy.'**
   String get helpSupportFaqA4;
 
   /// No description provided for @reportProblemIssueTitleLabel.
@@ -2457,7 +2361,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportProblemIssueTitleHint.
   ///
   /// In en, this message translates to:
-  /// **'eg. Unable to upload gig video'**
+  /// **'eg. Unable to confirm a booking'**
   String get reportProblemIssueTitleHint;
 
   /// No description provided for @reportProblemDescriptionLabel.
@@ -2538,23 +2442,11 @@ abstract class AppLocalizations {
   /// **'Selected Date'**
   String get selectedDate;
 
-  /// No description provided for @myQuotesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'My Quotes'**
-  String get myQuotesTitle;
-
   /// No description provided for @quotesFilterAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get quotesFilterAll;
-
-  /// No description provided for @quotesFilterHired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired'**
-  String get quotesFilterHired;
 
   /// No description provided for @quotesFilterPending.
   ///
@@ -2568,47 +2460,11 @@ abstract class AppLocalizations {
   /// **'Declined'**
   String get quotesFilterRejected;
 
-  /// No description provided for @quotesNoQuotes.
-  ///
-  /// In en, this message translates to:
-  /// **'No quotes yet.'**
-  String get quotesNoQuotes;
-
-  /// No description provided for @quotesCancelConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel this Quote?'**
-  String get quotesCancelConfirmTitle;
-
-  /// No description provided for @quotesCancelConfirmMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to cancel this quote? This action cannot be undone.'**
-  String get quotesCancelConfirmMessage;
-
-  /// No description provided for @quotesKeepQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep Quote'**
-  String get quotesKeepQuote;
-
   /// No description provided for @quotesConfirmCancel.
   ///
   /// In en, this message translates to:
   /// **'Confirm Cancel'**
   String get quotesConfirmCancel;
-
-  /// No description provided for @quotesCancelSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote cancelled successfully'**
-  String get quotesCancelSuccess;
-
-  /// No description provided for @quotesCancelError.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to cancel quote'**
-  String get quotesCancelError;
 
   /// No description provided for @quotesViewDetails.
   ///
@@ -2621,12 +2477,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelling...'**
   String get quotesCancelling;
-
-  /// No description provided for @quotesCancelQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel Quote'**
-  String get quotesCancelQuote;
 
   /// No description provided for @quotesStatusPending.
   ///
@@ -2652,23 +2502,11 @@ abstract class AppLocalizations {
   /// **'Withdrawn'**
   String get quotesStatusWithdrawn;
 
-  /// No description provided for @quotesStatusHired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired'**
-  String get quotesStatusHired;
-
   /// No description provided for @quotesStatusUnknown.
   ///
   /// In en, this message translates to:
   /// **'Unknown'**
   String get quotesStatusUnknown;
-
-  /// No description provided for @quoteDetailsYourAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote amount'**
-  String get quoteDetailsYourAmount;
 
   /// No description provided for @quoteDetailsSubmittedAt.
   ///
@@ -2676,65 +2514,11 @@ abstract class AppLocalizations {
   /// **'Submitted {time}'**
   String quoteDetailsSubmittedAt(String time);
 
-  /// No description provided for @quoteDetailsRejectedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This quote was declined. Explore other gigs and keep applying.'**
-  String get quoteDetailsRejectedMessage;
-
   /// No description provided for @quoteDetailsChatWithClient.
   ///
   /// In en, this message translates to:
   /// **'Chat with client'**
   String get quoteDetailsChatWithClient;
-
-  /// No description provided for @quotesSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes'**
-  String get quotesSectionTitle;
-
-  /// No description provided for @couldNotLoadQuotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load quotes'**
-  String get couldNotLoadQuotes;
-
-  /// No description provided for @quoteAcceptedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote shortlisted. Chat to confirm details.'**
-  String get quoteAcceptedMessage;
-
-  /// No description provided for @quoteRejectedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote declined'**
-  String get quoteRejectedMessage;
-
-  /// No description provided for @failedToAcceptQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to accept quote'**
-  String get failedToAcceptQuote;
-
-  /// No description provided for @failedToRejectQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not decline quote'**
-  String get failedToRejectQuote;
-
-  /// No description provided for @hiredSuccessMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired! You can chat in the conversation.'**
-  String get hiredSuccessMessage;
-
-  /// No description provided for @failedToHire.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to hire'**
-  String get failedToHire;
 
   /// No description provided for @quoterLabel.
   ///
@@ -2748,24 +2532,6 @@ abstract class AppLocalizations {
   /// **'Chat'**
   String get chatAction;
 
-  /// No description provided for @quoteAlreadyPlacedNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ve already placed a quote on this gig.'**
-  String get quoteAlreadyPlacedNotice;
-
-  /// No description provided for @quotesLeftToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes left today: {count}'**
-  String quotesLeftToday(int count);
-
-  /// No description provided for @noQuotesLeftToday.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no quotes left today. Try again tomorrow.'**
-  String get noQuotesLeftToday;
-
   /// No description provided for @quoteAmountLabel.
   ///
   /// In en, this message translates to:
@@ -2778,12 +2544,6 @@ abstract class AppLocalizations {
   /// **'Pitch (optional)'**
   String get quotePitchLabel;
 
-  /// No description provided for @submitQuoteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit quote'**
-  String get submitQuoteAction;
-
   /// No description provided for @enterValidAmount.
   ///
   /// In en, this message translates to:
@@ -2795,30 +2555,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pitch is too long'**
   String get pitchTooLong;
-
-  /// No description provided for @quoteQueuedOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote will be placed when online'**
-  String get quoteQueuedOffline;
-
-  /// No description provided for @quotePlacedSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote placed successfully'**
-  String get quotePlacedSuccess;
-
-  /// No description provided for @quoteSourceUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Source video is unavailable. This gig can no longer accept quotes.'**
-  String get quoteSourceUnavailable;
-
-  /// No description provided for @quotePlaceError.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to place quote'**
-  String get quotePlaceError;
 
   /// No description provided for @quotesQuotaUnavailable.
   ///
@@ -2855,12 +2591,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{left}/{total} Left'**
   String quotesLeft(int left, int total);
-
-  /// No description provided for @quoteCountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
-  String quoteCountLabel(int count);
 
   /// No description provided for @remoteLabel.
   ///
@@ -3204,12 +2934,6 @@ abstract class AppLocalizations {
   /// **'All'**
   String get alertsFilterAll;
 
-  /// No description provided for @alertsFilterQuotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes'**
-  String get alertsFilterQuotes;
-
   /// No description provided for @alertsFilterLikes.
   ///
   /// In en, this message translates to:
@@ -3282,12 +3006,6 @@ abstract class AppLocalizations {
   /// **'Alert'**
   String get alertTitleAlert;
 
-  /// No description provided for @alertTitleQuoteAlert.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote alert'**
-  String get alertTitleQuoteAlert;
-
   /// No description provided for @alertSubtitleNewFollowerNoActor.
   ///
   /// In en, this message translates to:
@@ -3323,36 +3041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Highly Rated'**
   String get alertQuoteHighlyRated;
-
-  /// No description provided for @alertQuoteSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{actor} sent a quote.'**
-  String alertQuoteSubtitle(String actor);
-
-  /// No description provided for @alertQuoteSubtitleFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone sent a quote.'**
-  String get alertQuoteSubtitleFallback;
-
-  /// No description provided for @alertQuoteOutcomeAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote was accepted.'**
-  String get alertQuoteOutcomeAccepted;
-
-  /// No description provided for @alertQuoteOutcomeRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote was declined.'**
-  String get alertQuoteOutcomeRejected;
-
-  /// No description provided for @alertQuoteQuotaRefunded.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote quota has been refunded.'**
-  String get alertQuoteQuotaRefunded;
 
   /// No description provided for @alertSectionToday.
   ///
@@ -3438,12 +3126,6 @@ abstract class AppLocalizations {
   /// **'replied to your comment'**
   String get alertTailRepliedToYourCommentGrouped;
 
-  /// No description provided for @alertTailSentAQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'sent a quote.'**
-  String get alertTailSentAQuote;
-
   /// No description provided for @alertTailSharedYourVideo.
   ///
   /// In en, this message translates to:
@@ -3515,12 +3197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow back'**
   String get alertActionFollowBack;
-
-  /// No description provided for @viewQuoteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'View Quote'**
-  String get viewQuoteTitle;
 
   /// No description provided for @viewQuoteQuotedPrice.
   ///
@@ -3684,12 +3360,6 @@ abstract class AppLocalizations {
   /// **'Enable location for nearby jobs'**
   String get locationPermissionNeededTitle;
 
-  /// No description provided for @locationPermissionNeededMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on location access to unlock nearby on-site gigs and better local suggestions.'**
-  String get locationPermissionNeededMessage;
-
   /// No description provided for @locationServiceOffTitle.
   ///
   /// In en, this message translates to:
@@ -3759,7 +3429,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationPrimerMessage.
   ///
   /// In en, this message translates to:
-  /// **'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.'**
+  /// **'ViHi uses notifications to keep you updated about messages, bookings, and activity that matters to you.'**
   String get permissionNotificationPrimerMessage;
 
   /// No description provided for @permissionNotificationPrimerFooter.
@@ -3948,12 +3618,6 @@ abstract class AppLocalizations {
   /// **'You have a new reply to your comment'**
   String get alertGenericRepliedToYourCommentGrouped;
 
-  /// No description provided for @alertGenericSentAQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone sent a quote.'**
-  String get alertGenericSentAQuote;
-
   /// No description provided for @alertGenericSharedYourVideo.
   ///
   /// In en, this message translates to:
@@ -4002,11 +3666,11 @@ abstract class AppLocalizations {
   /// **'Report and block'**
   String get chatReportAndBlock;
 
-  /// No description provided for @chatBlockRestrictedByWorkflow.
+  /// No description provided for @chatBlockRestrictedByActiveBooking.
   ///
   /// In en, this message translates to:
-  /// **'You can’t block this user while there is an active hired gig between you.'**
-  String get chatBlockRestrictedByWorkflow;
+  /// **'You can’t block this user while there is an active booking between you.'**
+  String get chatBlockRestrictedByActiveBooking;
 
   /// No description provided for @seeOriginal.
   ///
@@ -4134,12 +3798,6 @@ abstract class AppLocalizations {
   /// **'Selfie verification'**
   String get identitySelfieVerificationTitle;
 
-  /// No description provided for @identitySelfieVerificationSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A quick video check before you place quotes.'**
-  String get identitySelfieVerificationSubtitle;
-
   /// No description provided for @identityRetryAfterCooldown.
   ///
   /// In en, this message translates to:
@@ -4164,18 +3822,6 @@ abstract class AppLocalizations {
   /// **'Complete selfie verification first.'**
   String get identityCompleteSelfieFirst;
 
-  /// No description provided for @identityAadhaarRequiredNowSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Required now to keep quoting safely.'**
-  String get identityAadhaarRequiredNowSubtitle;
-
-  /// No description provided for @identityAadhaarLaterSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Secure DigiLocker check after your completed-gig milestone.'**
-  String get identityAadhaarLaterSubtitle;
-
   /// No description provided for @identityVerifyAadhaar.
   ///
   /// In en, this message translates to:
@@ -4194,35 +3840,11 @@ abstract class AppLocalizations {
   /// **'Verified and ready'**
   String get identityOverviewVerifiedTitle;
 
-  /// No description provided for @identityOverviewSelfieTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to quote'**
-  String get identityOverviewSelfieTitle;
-
-  /// No description provided for @identityOverviewRequiredTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify to start quoting'**
-  String get identityOverviewRequiredTitle;
-
   /// No description provided for @identityOverviewVerifiedMessage.
   ///
   /// In en, this message translates to:
   /// **'Your identity checks are complete. Your profile can show the verified badge.'**
   String get identityOverviewVerifiedMessage;
-
-  /// No description provided for @identityOverviewSelfieMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.'**
-  String get identityOverviewSelfieMessage;
-
-  /// No description provided for @identityOverviewRequiredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete a quick selfie check before placing your first quote.'**
-  String get identityOverviewRequiredMessage;
 
   /// No description provided for @identityOverviewAadhaarProcessingTitle.
   ///
@@ -4242,23 +3864,11 @@ abstract class AppLocalizations {
   /// **'Aadhaar verification failed'**
   String get identityOverviewAadhaarFailedTitle;
 
-  /// No description provided for @identityOverviewAadhaarFailedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Try Aadhaar verification again to continue quoting.'**
-  String get identityOverviewAadhaarFailedMessage;
-
   /// No description provided for @identityOverviewAadhaarRequiredTitle.
   ///
   /// In en, this message translates to:
   /// **'Aadhaar verification required'**
   String get identityOverviewAadhaarRequiredTitle;
-
-  /// No description provided for @identityOverviewAadhaarRequiredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete Aadhaar verification to keep quoting.'**
-  String get identityOverviewAadhaarRequiredMessage;
 
   /// No description provided for @identityOverviewSelfieProcessingTitle.
   ///
@@ -4368,41 +3978,11 @@ abstract class AppLocalizations {
   /// **'No services completed yet'**
   String get identityAadhaarMilestoneNoServices;
 
-  /// No description provided for @identityAadhaarMilestoneProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{completed} of {total} gigs completed'**
-  String identityAadhaarMilestoneProgress(int completed, int total);
-
   /// No description provided for @identityAadhaarMilestoneVerifiedDescription.
   ///
   /// In en, this message translates to:
   /// **'Your Aadhaar check is complete.'**
   String get identityAadhaarMilestoneVerifiedDescription;
-
-  /// No description provided for @identityAadhaarMilestoneRequiredDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify Aadhaar to continue quoting.'**
-  String get identityAadhaarMilestoneRequiredDescription;
-
-  /// No description provided for @identityAadhaarMilestoneOneRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'1 more completed gig before Aadhaar is required.'**
-  String get identityAadhaarMilestoneOneRemaining;
-
-  /// No description provided for @identityAadhaarMilestoneDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'After {count} completed gigs, Aadhaar verification is required to keep quoting.'**
-  String identityAadhaarMilestoneDescription(int count);
-
-  /// No description provided for @selfieHeroSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A short selfie video confirms the person quoting is real.'**
-  String get selfieHeroSubtitle;
 
   /// No description provided for @selfieStageCheckingVideo.
   ///
@@ -4433,12 +4013,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking face'**
   String get selfieStageCheckingFace;
-
-  /// No description provided for @selfieStageRequiredBeforeQuoting.
-  ///
-  /// In en, this message translates to:
-  /// **'Required before quoting'**
-  String get selfieStageRequiredBeforeQuoting;
 
   /// No description provided for @selfiePreparingTitle.
   ///
@@ -4479,7 +4053,7 @@ abstract class AppLocalizations {
   /// No description provided for @selfieVerifiedMessage.
   ///
   /// In en, this message translates to:
-  /// **'You can now quote on gigs that require selfie verification.'**
+  /// **'Your selfie is verified — one step closer to going live as a pro.'**
   String get selfieVerifiedMessage;
 
   /// No description provided for @selfieFailedMessage.
@@ -4791,7 +4365,7 @@ abstract class AppLocalizations {
   /// No description provided for @governmentIdHeroSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Government ID verification unlocks continued quoting after completed gigs.'**
+  /// **'Aadhaar verification confirms your identity so clients can book you with confidence.'**
   String get governmentIdHeroSubtitle;
 
   /// No description provided for @aadhaarStartingTitle.
@@ -4961,24 +4535,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selfie verification required'**
   String get quoteSelfieVerificationRequiredTitle;
-
-  /// No description provided for @quoteAadhaarVerificationRequiredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete Aadhaar verification from DigiLocker before quoting again.'**
-  String get quoteAadhaarVerificationRequiredMessage;
-
-  /// No description provided for @quoteSelfieVerificationRequiredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete selfie verification before placing this quote.'**
-  String get quoteSelfieVerificationRequiredMessage;
-
-  /// No description provided for @quoteSelfieVerificationPanelMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete selfie verification before placing quotes.'**
-  String get quoteSelfieVerificationPanelMessage;
 
   /// No description provided for @identityCouldNotLoadVerificationStatus.
   ///
@@ -5151,7 +4707,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileNoReviewsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Completed gig reviews will appear here.'**
+  /// **'Reviews from completed bookings will appear here.'**
   String get profileNoReviewsSubtitle;
 
   /// No description provided for @reviewFallbackMedia.
@@ -5483,24 +5039,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load video for editing'**
   String get couldNotLoadVideoForEditing;
-
-  /// No description provided for @viewQuotesAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View Quotes'**
-  String get viewQuotesAction;
-
-  /// No description provided for @viewQuoteAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View Quote'**
-  String get viewQuoteAction;
-
-  /// No description provided for @quoteActionsTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote actions'**
-  String get quoteActionsTooltip;
 
   /// No description provided for @chooseCoverTitle.
   ///
@@ -6540,12 +6078,6 @@ abstract class AppLocalizations {
   /// **'Your phone is currently sharing approximate location, so this area can be wider than usual.'**
   String get approximateLocationWarning;
 
-  /// No description provided for @bestQuoteAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Best quote: {amount}'**
-  String bestQuoteAmount(String amount);
-
   /// No description provided for @uploadFailed.
   ///
   /// In en, this message translates to:
@@ -6807,7 +6339,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectionRequestMessage.
   ///
   /// In en, this message translates to:
-  /// **'You and this user are not connected through any active gig on the platform.'**
+  /// **'You and this user are not connected through any active booking on the platform.'**
   String get connectionRequestMessage;
 
   /// No description provided for @allow.
@@ -6843,7 +6375,7 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleDialogSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose a suitable time and date for the gig'**
+  /// **'Choose a suitable time and date for the service'**
   String get scheduleDialogSubtitle;
 
   /// No description provided for @date.
@@ -7020,41 +6552,11 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
-  /// No description provided for @quoteSentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote is sent!'**
-  String get quoteSentTitle;
-
-  /// Confirmation that a quote was sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote of {amount} has been sent to {recipientName} for this gig.'**
-  String quoteSentMessage(String amount, String recipientName);
-
   /// No description provided for @seePost.
   ///
   /// In en, this message translates to:
   /// **'See post'**
   String get seePost;
-
-  /// No description provided for @confirmYourQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your quote'**
-  String get confirmYourQuote;
-
-  /// No description provided for @quoteConfirmPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to submit a quote of'**
-  String get quoteConfirmPrefix;
-
-  /// No description provided for @quoteConfirmSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'for this gig?'**
-  String get quoteConfirmSuffix;
 
   /// No description provided for @whatHappensNext.
   ///
@@ -7140,12 +6642,6 @@ abstract class AppLocalizations {
   /// **'View details'**
   String get viewDetails;
 
-  /// No description provided for @quotesPlacedEmptyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You haven\'t placed any quotes yet. Explore gigs and start quoting!'**
-  String get quotesPlacedEmptyMessage;
-
   /// Button label to chat with a named user.
   ///
   /// In en, this message translates to:
@@ -7182,41 +6678,11 @@ abstract class AppLocalizations {
   /// **'Profile not found'**
   String get profileNotFound;
 
-  /// No description provided for @quotesReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes received'**
-  String get quotesReceived;
-
-  /// No description provided for @quotesPlaced.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes placed'**
-  String get quotesPlaced;
-
-  /// No description provided for @noReceivedQuotesYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No received quotes yet'**
-  String get noReceivedQuotesYet;
-
-  /// No description provided for @quotesFromProfessionalsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotes from professionals will show up here when they come in.'**
-  String get quotesFromProfessionalsMessage;
-
   /// No description provided for @sortByNewest.
   ///
   /// In en, this message translates to:
   /// **'Sort by: Newest'**
   String get sortByNewest;
-
-  /// No description provided for @noActiveQuotesYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No active quotes yet'**
-  String get noActiveQuotesYet;
 
   /// No description provided for @couldNotOpenEditor.
   ///
@@ -7626,12 +7092,6 @@ abstract class AppLocalizations {
   /// **'Post a short video of the work you need done, or browse nearby work you can do.'**
   String get firstUseChoiceSubtitle;
 
-  /// No description provided for @firstUseGetHelpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Post a gig'**
-  String get firstUseGetHelpTitle;
-
   /// No description provided for @firstUseGetHelpBody.
   ///
   /// In en, this message translates to:
@@ -7643,12 +7103,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find work nearby'**
   String get firstUseFindWorkTitle;
-
-  /// No description provided for @firstUseFindWorkBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse nearby video tasks, send a quote, and get hired.'**
-  String get firstUseFindWorkBody;
 
   /// No description provided for @firstUseServiceAcRepair.
   ///
@@ -7704,18 +7158,6 @@ abstract class AppLocalizations {
   /// **'Find nearby work you can do'**
   String get firstUseProIntroTitle;
 
-  /// No description provided for @firstUseProIntroBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch local video requests, send a clear quote, and chat with people who need help.'**
-  String get firstUseProIntroBody;
-
-  /// No description provided for @firstUseProTrustTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Build trust to get hired faster'**
-  String get firstUseProTrustTitle;
-
   /// No description provided for @firstUseProTrustBody.
   ///
   /// In en, this message translates to:
@@ -7733,18 +7175,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before the work starts'**
   String get acceptedChatSafetyTitle;
-
-  /// No description provided for @acceptedChatSafetyClientStep1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Check who you hired'**
-  String get acceptedChatSafetyClientStep1Title;
-
-  /// No description provided for @acceptedChatSafetyClientStep1Body.
-  ///
-  /// In en, this message translates to:
-  /// **'Review the pro profile, quote, and chat details before work starts.'**
-  String get acceptedChatSafetyClientStep1Body;
 
   /// No description provided for @acceptedChatSafetyClientStep2Title.
   ///
@@ -7848,18 +7278,6 @@ abstract class AppLocalizations {
   /// **'Post your event request'**
   String get createPostHelpRequestHelpTitle;
 
-  /// No description provided for @createPostHelpRequestHelpBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Use this when you\'re planning an event. Nearby pros can send quotes, chat with you, and you can choose who to book.'**
-  String get createPostHelpRequestHelpBody;
-
-  /// No description provided for @createPostHelpRequestHelpExamples.
-  ///
-  /// In en, this message translates to:
-  /// **'Bridal makeup for a wedding, stage décor for a birthday, mehndi setup, or any celebration you\'re planning.'**
-  String get createPostHelpRequestHelpExamples;
-
   /// No description provided for @createPostHelpExamplesLabel.
   ///
   /// In en, this message translates to:
@@ -7889,12 +7307,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find work from the feed'**
   String get firstUseFeedProNudgeTitle;
-
-  /// No description provided for @firstUseFeedProNudgeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch requests, tap Quote when the work fits, and track sent quotes from My Quotes.'**
-  String get firstUseFeedProNudgeBody;
 
   /// No description provided for @firstUseCoachStepOf.
   ///
@@ -7938,24 +7350,6 @@ abstract class AppLocalizations {
   /// **'Compare offers'**
   String get firstUseCoachClientQuotesTitle;
 
-  /// No description provided for @firstUseCoachClientQuotesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Quotes to review offers people send for your requests.'**
-  String get firstUseCoachClientQuotesBody;
-
-  /// No description provided for @firstUseCoachProQuoteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send a quote'**
-  String get firstUseCoachProQuoteTitle;
-
-  /// No description provided for @firstUseCoachProQuoteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'If the request fits your skills, tap Quote to send your price and message.'**
-  String get firstUseCoachProQuoteBody;
-
   /// No description provided for @firstUseCoachProLanguageTitle.
   ///
   /// In en, this message translates to:
@@ -7973,24 +7367,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Chat with posters'**
   String get firstUseCoachProInboxTitle;
-
-  /// No description provided for @firstUseCoachProInboxBody.
-  ///
-  /// In en, this message translates to:
-  /// **'When someone replies or accepts your quote, the conversation appears here.'**
-  String get firstUseCoachProInboxBody;
-
-  /// No description provided for @firstUseCoachProQuotesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track your quotes'**
-  String get firstUseCoachProQuotesTitle;
-
-  /// No description provided for @firstUseCoachProQuotesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Open My Quotes to see sent quotes, accepted work, and follow-ups.'**
-  String get firstUseCoachProQuotesBody;
 
   /// No description provided for @firstUseMediaPickerNudgeTitle.
   ///
@@ -8027,18 +7403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Questions, offers, and accepted jobs stay in Inbox so both sides can track the conversation.'**
   String get firstUseInboxNudgeBody;
-
-  /// No description provided for @firstUseQuotesNudgeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track offers and quotes'**
-  String get firstUseQuotesNudgeTitle;
-
-  /// No description provided for @firstUseQuotesNudgeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.'**
-  String get firstUseQuotesNudgeBody;
 
   /// No description provided for @firstUseProfileTrustNudgeTitle.
   ///
@@ -8094,29 +7458,11 @@ abstract class AppLocalizations {
   /// **'Leave review'**
   String get workflowActionLeaveReview;
 
-  /// No description provided for @workflowActionDeclineQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline quote'**
-  String get workflowActionDeclineQuote;
-
   /// No description provided for @workflowActionContinue.
   ///
   /// In en, this message translates to:
   /// **'Continue'**
   String get workflowActionContinue;
-
-  /// No description provided for @workflowHeadlineQuoteAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote accepted'**
-  String get workflowHeadlineQuoteAccepted;
-
-  /// No description provided for @workflowHeadlineHireConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Hire confirmed'**
-  String get workflowHeadlineHireConfirmed;
 
   /// No description provided for @workflowHeadlineStartRequested.
   ///
@@ -8136,59 +7482,11 @@ abstract class AppLocalizations {
   /// **'Work finished'**
   String get workflowHeadlineWorkFinished;
 
-  /// No description provided for @workflowHeadlineCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig completed'**
-  String get workflowHeadlineCompleted;
-
-  /// No description provided for @workflowHeadlineCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig cancelled'**
-  String get workflowHeadlineCancelled;
-
   /// No description provided for @workflowHeadlineCancellationRequested.
   ///
   /// In en, this message translates to:
   /// **'Cancellation requested'**
   String get workflowHeadlineCancellationRequested;
-
-  /// No description provided for @workflowHeadlineSuperseded.
-  ///
-  /// In en, this message translates to:
-  /// **'Another pro hired'**
-  String get workflowHeadlineSuperseded;
-
-  /// No description provided for @workflowHeadlineUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig update'**
-  String get workflowHeadlineUpdate;
-
-  /// No description provided for @workflowBodyAwaitingHireClient.
-  ///
-  /// In en, this message translates to:
-  /// **'You shortlisted {name}\'s quote. Chat to confirm details, then hire them or decline.'**
-  String workflowBodyAwaitingHireClient(String name);
-
-  /// No description provided for @workflowBodyAwaitingHirePro.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} accepted your quote. Waiting for them to hire you.'**
-  String workflowBodyAwaitingHirePro(String name);
-
-  /// No description provided for @workflowBodyAwaitingStartPro.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} hired you. Start the work when you\'re ready.'**
-  String workflowBodyAwaitingStartPro(String name);
-
-  /// No description provided for @workflowBodyAwaitingStartClient.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is hired. Waiting for them to start the work.'**
-  String workflowBodyAwaitingStartClient(String name);
 
   /// No description provided for @workflowBodyStartApprovalClient.
   ///
@@ -8214,89 +7512,17 @@ abstract class AppLocalizations {
   /// **'{name} started the work. They\'ll let you know when it\'s finished.'**
   String workflowBodyInProgressClient(String name);
 
-  /// No description provided for @workflowBodyFinishedClient.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} says the work is finished. Check it, then pay to complete the gig.'**
-  String workflowBodyFinishedClient(String name);
-
-  /// No description provided for @workflowBodyFinishedClientWithPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} says the work is finished. Check it, then pay {price} to complete the gig.'**
-  String workflowBodyFinishedClientWithPrice(String name, String price);
-
-  /// No description provided for @workflowBodyFinishedPro.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for {name} to check the work and finish the gig.'**
-  String workflowBodyFinishedPro(String name);
-
-  /// No description provided for @workflowBodyCompletedReview.
-  ///
-  /// In en, this message translates to:
-  /// **'The gig is complete. Leave a review when you\'re ready.'**
-  String get workflowBodyCompletedReview;
-
-  /// No description provided for @workflowBodyCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'The gig is complete.'**
-  String get workflowBodyCompleted;
-
-  /// No description provided for @workflowBodyCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'This gig was cancelled.'**
-  String get workflowBodyCancelled;
-
   /// No description provided for @workflowBodyCancellationRequestedSelf.
   ///
   /// In en, this message translates to:
   /// **'Cancellation requested. Waiting for support to review it.'**
   String get workflowBodyCancellationRequestedSelf;
 
-  /// No description provided for @workflowBodyCancellationRequestedPeer.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} requested to cancel this gig. Waiting for support to review it.'**
-  String workflowBodyCancellationRequestedPeer(String name);
-
-  /// No description provided for @workflowBodySuperseded.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} hired another pro for this gig.'**
-  String workflowBodySuperseded(String name);
-
-  /// No description provided for @workflowBodyFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the gig for the latest update.'**
-  String get workflowBodyFallback;
-
-  /// No description provided for @workflowPriceQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote price: {price}'**
-  String workflowPriceQuote(String price);
-
   /// No description provided for @workflowPriceFinal.
   ///
   /// In en, this message translates to:
   /// **'Final price: {price}'**
   String workflowPriceFinal(String price);
-
-  /// No description provided for @workflowPriceYourQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your quote: {price}'**
-  String workflowPriceYourQuote(String price);
-
-  /// No description provided for @workflowPriceThisQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'This quote: {price}'**
-  String workflowPriceThisQuote(String price);
 
   /// No description provided for @workflowPriceGeneric.
   ///
@@ -8310,41 +7536,17 @@ abstract class AppLocalizations {
   /// **'They'**
   String get workflowPeerFallbackName;
 
-  /// No description provided for @workflowSnackbarHired.
-  ///
-  /// In en, this message translates to:
-  /// **'Hired {name}'**
-  String workflowSnackbarHired(String name);
-
-  /// No description provided for @workflowSnackbarQuoteDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'Quote declined'**
-  String get workflowSnackbarQuoteDeclined;
-
   /// No description provided for @workflowSnackbarStartRequested.
   ///
   /// In en, this message translates to:
   /// **'Start request sent'**
   String get workflowSnackbarStartRequested;
 
-  /// No description provided for @workflowSnackbarStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig started'**
-  String get workflowSnackbarStarted;
-
   /// No description provided for @workflowSnackbarFinishRequested.
   ///
   /// In en, this message translates to:
   /// **'Marked as finished. Waiting for {name}.'**
   String workflowSnackbarFinishRequested(String name);
-
-  /// No description provided for @workflowSnackbarUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Gig updated'**
-  String get workflowSnackbarUpdated;
 
   /// No description provided for @workflowPayConfirmTitle.
   ///
@@ -8568,6 +7770,24 @@ abstract class AppLocalizations {
   /// **'Makeup'**
   String get categoryMakeup;
 
+  /// No description provided for @categoryHair.
+  ///
+  /// In en, this message translates to:
+  /// **'Hair'**
+  String get categoryHair;
+
+  /// No description provided for @categorySalon.
+  ///
+  /// In en, this message translates to:
+  /// **'Salon'**
+  String get categorySalon;
+
+  /// No description provided for @categorySpa.
+  ///
+  /// In en, this message translates to:
+  /// **'Spa'**
+  String get categorySpa;
+
   /// No description provided for @categoryDecor.
   ///
   /// In en, this message translates to:
@@ -8634,6 +7854,462 @@ abstract class AppLocalizations {
   /// **'You\'re live! Clients can now find and book you.'**
   String get becomeProviderSuccess;
 
+  /// No description provided for @becomeProviderSubmitCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit application'**
+  String get becomeProviderSubmitCta;
+
+  /// No description provided for @becomeProviderSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Application submitted! We\'ll review it and let you know.'**
+  String get becomeProviderSubmitted;
+
+  /// No description provided for @becomeProviderVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity'**
+  String get becomeProviderVerifyTitle;
+
+  /// No description provided for @becomeProviderVerifySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete both checks to submit your application. We use these to keep ViHi safe for clients.'**
+  String get becomeProviderVerifySubtitle;
+
+  /// No description provided for @becomeProviderVerifySelfieStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Selfie check'**
+  String get becomeProviderVerifySelfieStep;
+
+  /// No description provided for @becomeProviderVerifyAadhaarStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar verification'**
+  String get becomeProviderVerifyAadhaarStep;
+
+  /// No description provided for @becomeProviderGateDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your services and a headline to continue.'**
+  String get becomeProviderGateDetails;
+
+  /// No description provided for @becomeProviderGateSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the selfie check to continue.'**
+  String get becomeProviderGateSelfie;
+
+  /// No description provided for @becomeProviderGateAadhaar.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Aadhaar verification to submit.'**
+  String get becomeProviderGateAadhaar;
+
+  /// No description provided for @becomeProCardStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a pro'**
+  String get becomeProCardStartTitle;
+
+  /// No description provided for @becomeProCardStartSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer your services and start earning on ViHi.'**
+  String get becomeProCardStartSubtitle;
+
+  /// No description provided for @becomeProCardResumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your application'**
+  String get becomeProCardResumeTitle;
+
+  /// No description provided for @becomeProCardResumeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off and submit for review.'**
+  String get becomeProCardResumeSubtitle;
+
+  /// No description provided for @becomeProCardPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application under review'**
+  String get becomeProCardPendingTitle;
+
+  /// No description provided for @becomeProCardPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re reviewing your details. You\'ll be notified once it\'s approved.'**
+  String get becomeProCardPendingSubtitle;
+
+  /// No description provided for @becomeProCardRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application needs changes'**
+  String get becomeProCardRejectedTitle;
+
+  /// No description provided for @becomeProCardRejectedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your details and resubmit your application.'**
+  String get becomeProCardRejectedSubtitle;
+
+  /// No description provided for @becomeProCardRejectedCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit & resubmit'**
+  String get becomeProCardRejectedCta;
+
+  /// No description provided for @becomeProCardBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application closed'**
+  String get becomeProCardBlockedTitle;
+
+  /// No description provided for @becomeProCardBlockedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider application can\'t be resubmitted. Contact support if you think this is a mistake.'**
+  String get becomeProCardBlockedSubtitle;
+
+  /// No description provided for @becomeProCardSuspendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro account suspended'**
+  String get becomeProCardSuspendedTitle;
+
+  /// No description provided for @becomeProCardSuspendedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider profile is temporarily unavailable.'**
+  String get becomeProCardSuspendedSubtitle;
+
+  /// No description provided for @becomeProCardSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to pro mode'**
+  String get becomeProCardSwitchTitle;
+
+  /// No description provided for @becomeProCardSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your jobs, storefront and availability.'**
+  String get becomeProCardSwitchSubtitle;
+
+  /// No description provided for @becomeProCardReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get becomeProCardReasonLabel;
+
+  /// No description provided for @providerWelcomeEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU\'RE APPROVED'**
+  String get providerWelcomeEyebrow;
+
+  /// No description provided for @providerWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to ViHi Pro'**
+  String get providerWelcomeTitle;
+
+  /// No description provided for @providerWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider profile is live. Set your availability, add packages, and start receiving bookings.'**
+  String get providerWelcomeBody;
+
+  /// No description provided for @providerWelcomeStepAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your working hours'**
+  String get providerWelcomeStepAvailability;
+
+  /// No description provided for @providerWelcomeStepPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your service packages'**
+  String get providerWelcomeStepPackages;
+
+  /// No description provided for @providerWelcomeStepStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish your storefront'**
+  String get providerWelcomeStepStorefront;
+
+  /// No description provided for @providerWelcomeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to dashboard'**
+  String get providerWelcomeCta;
+
+  /// No description provided for @providerJourneyHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a ViHi Pro'**
+  String get providerJourneyHeadline;
+
+  /// No description provided for @providerJourneySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.'**
+  String get providerJourneySubtitle;
+
+  /// No description provided for @providerJourneyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps done'**
+  String providerJourneyProgress(int done, int total);
+
+  /// No description provided for @providerJourneyStepServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Your services'**
+  String get providerJourneyStepServices;
+
+  /// No description provided for @providerJourneyStepServicesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What you offer'**
+  String get providerJourneyStepServicesDesc;
+
+  /// No description provided for @providerJourneyStepProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get providerJourneyStepProfile;
+
+  /// No description provided for @providerJourneyStepProfileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Headline & work area'**
+  String get providerJourneyStepProfileDesc;
+
+  /// No description provided for @providerJourneyStepSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Selfie check'**
+  String get providerJourneyStepSelfie;
+
+  /// No description provided for @providerJourneyStepSelfieDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick liveness video'**
+  String get providerJourneyStepSelfieDesc;
+
+  /// No description provided for @providerJourneyStepAadhaar.
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar verification'**
+  String get providerJourneyStepAadhaar;
+
+  /// No description provided for @providerJourneyStepAadhaarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your ID securely'**
+  String get providerJourneyStepAadhaarDesc;
+
+  /// No description provided for @providerJourneyStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & submit'**
+  String get providerJourneyStepReview;
+
+  /// No description provided for @providerJourneyStepReviewDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check everything and apply'**
+  String get providerJourneyStepReviewDesc;
+
+  /// No description provided for @providerJourneyStepLockedSelfie.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the selfie check first'**
+  String get providerJourneyStepLockedSelfie;
+
+  /// No description provided for @providerJourneyCtaStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get providerJourneyCtaStart;
+
+  /// No description provided for @providerJourneyCtaContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get providerJourneyCtaContinue;
+
+  /// No description provided for @providerJourneyCtaRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get providerJourneyCtaRetry;
+
+  /// No description provided for @providerJourneyStepVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying… this can take a moment'**
+  String get providerJourneyStepVerifying;
+
+  /// No description provided for @providerJourneyStepNeedsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs another try'**
+  String get providerJourneyStepNeedsRetry;
+
+  /// No description provided for @providerJourneyVerifyingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying your details'**
+  String get providerJourneyVerifyingTitle;
+
+  /// No description provided for @providerJourneyVerifyingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a few moments. You can leave — your progress updates here automatically.'**
+  String get providerJourneyVerifyingNote;
+
+  /// No description provided for @providerJourneyWhyVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we verify: it keeps ViHi safe for clients and builds trust in your profile.'**
+  String get providerJourneyWhyVerify;
+
+  /// No description provided for @providerJourneyStartOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get providerJourneyStartOver;
+
+  /// No description provided for @providerJourneyStartOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over?'**
+  String get providerJourneyStartOverTitle;
+
+  /// No description provided for @providerJourneyStartOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears your saved details and takes you back to the beginning. Your identity verification is kept.'**
+  String get providerJourneyStartOverBody;
+
+  /// No description provided for @providerJourneyResetError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reset right now. Please try again.'**
+  String get providerJourneyResetError;
+
+  /// No description provided for @providerStepContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get providerStepContinue;
+
+  /// No description provided for @providerStepSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your progress. Please try again.'**
+  String get providerStepSaveError;
+
+  /// No description provided for @providerStepServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you offer?'**
+  String get providerStepServicesTitle;
+
+  /// No description provided for @providerStepServicesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the services you provide. You can add more later.'**
+  String get providerStepServicesHelp;
+
+  /// No description provided for @providerStepHeadlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduce yourself'**
+  String get providerStepHeadlineTitle;
+
+  /// No description provided for @providerStepHeadlineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A short line clients see first — make it count.'**
+  String get providerStepHeadlineHelp;
+
+  /// No description provided for @providerStepAreaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you work?'**
+  String get providerStepAreaTitle;
+
+  /// No description provided for @providerStepAreaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your base and how far you\'ll travel.'**
+  String get providerStepAreaHelp;
+
+  /// No description provided for @providerStepAreaWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients within {km} km will see you'**
+  String providerStepAreaWithin(int km);
+
+  /// No description provided for @providerReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your application'**
+  String get providerReviewTitle;
+
+  /// No description provided for @providerReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check everything looks right, then submit for review.'**
+  String get providerReviewHelp;
+
+  /// No description provided for @providerReviewServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get providerReviewServices;
+
+  /// No description provided for @providerReviewHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Headline'**
+  String get providerReviewHeadline;
+
+  /// No description provided for @providerReviewArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Work area'**
+  String get providerReviewArea;
+
+  /// No description provided for @providerReviewIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verification'**
+  String get providerReviewIdentity;
+
+  /// No description provided for @providerReviewSelfieDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Selfie verified'**
+  String get providerReviewSelfieDone;
+
+  /// No description provided for @providerReviewAadhaarDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Aadhaar verified'**
+  String get providerReviewAadhaarDone;
+
+  /// No description provided for @providerReviewEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get providerReviewEdit;
+
   /// No description provided for @modeSwitchSectionTitle.
   ///
   /// In en, this message translates to:
@@ -8658,12 +8334,6 @@ abstract class AppLocalizations {
   /// **'Provider'**
   String get modeProvider;
 
-  /// No description provided for @modeSwitchToClient.
-  ///
-  /// In en, this message translates to:
-  /// **'Client view'**
-  String get modeSwitchToClient;
-
   /// No description provided for @providerStatusLive.
   ///
   /// In en, this message translates to:
@@ -8682,89 +8352,671 @@ abstract class AppLocalizations {
   /// **'Under review'**
   String get providerStatusPendingReview;
 
-  /// No description provided for @providerDashboardTitle.
+  /// No description provided for @proTodayWelcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
-  String get providerDashboardTitle;
+  /// **'Welcome back'**
+  String get proTodayWelcomeBack;
 
-  /// No description provided for @providerDashboardGreeting.
+  /// No description provided for @proTodayAvailableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hi {name} 👋'**
-  String providerDashboardGreeting(String name);
+  /// **'You\'re available'**
+  String get proTodayAvailableTitle;
 
-  /// No description provided for @providerDashboardGreetingPlain.
+  /// No description provided for @proTodayAvailableSub.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back 👋'**
-  String get providerDashboardGreetingPlain;
+  /// **'Accepting new bookings near you'**
+  String get proTodayAvailableSub;
 
-  /// No description provided for @providerDashboardCompletedBookings.
+  /// No description provided for @proTodayOfflineTitle.
   ///
   /// In en, this message translates to:
-  /// **'Completed bookings'**
-  String get providerDashboardCompletedBookings;
+  /// **'You\'re offline'**
+  String get proTodayOfflineTitle;
 
-  /// No description provided for @providerDashboardCategories.
+  /// No description provided for @proTodayOfflineSub.
   ///
   /// In en, this message translates to:
-  /// **'Service categories'**
-  String get providerDashboardCategories;
+  /// **'Clients can\'t book you right now'**
+  String get proTodayOfflineSub;
 
-  /// No description provided for @providerDashboardYourWork.
+  /// No description provided for @proTodayAvailabilityFailed.
   ///
   /// In en, this message translates to:
-  /// **'Your work'**
-  String get providerDashboardYourWork;
+  /// **'Could not update your availability — try again.'**
+  String get proTodayAvailabilityFailed;
 
-  /// No description provided for @providerDashboardBrowseRequests.
+  /// No description provided for @proTodayEarningsToday.
   ///
   /// In en, this message translates to:
-  /// **'Open requests'**
-  String get providerDashboardBrowseRequests;
+  /// **'Today\'s earnings'**
+  String get proTodayEarningsToday;
 
-  /// No description provided for @providerDashboardBrowseRequestsHint.
+  /// No description provided for @proTodayJobsDone.
   ///
   /// In en, this message translates to:
-  /// **'Find new events to quote on'**
-  String get providerDashboardBrowseRequestsHint;
+  /// **'jobs done'**
+  String get proTodayJobsDone;
 
-  /// No description provided for @providerDashboardMyJobs.
+  /// No description provided for @proTodayUpcomingLabel.
   ///
   /// In en, this message translates to:
-  /// **'My jobs'**
-  String get providerDashboardMyJobs;
+  /// **'upcoming'**
+  String get proTodayUpcomingLabel;
 
-  /// No description provided for @providerDashboardMyJobsHint.
+  /// No description provided for @proTodayThisWeek.
   ///
   /// In en, this message translates to:
-  /// **'Active and completed bookings'**
-  String get providerDashboardMyJobsHint;
+  /// **'this week'**
+  String get proTodayThisWeek;
 
-  /// No description provided for @providerDashboardEditProfile.
+  /// No description provided for @proTodayRating.
   ///
   /// In en, this message translates to:
-  /// **'Edit my profile'**
-  String get providerDashboardEditProfile;
+  /// **'rating'**
+  String get proTodayRating;
 
-  /// No description provided for @providerDashboardEditProfileHint.
+  /// No description provided for @proTodayRatingNew.
   ///
   /// In en, this message translates to:
-  /// **'Headline, photo and details'**
-  String get providerDashboardEditProfileHint;
+  /// **'New'**
+  String get proTodayRatingNew;
 
-  /// No description provided for @providerDashboardMyStorefront.
+  /// No description provided for @proTodayCompleted.
   ///
   /// In en, this message translates to:
-  /// **'My storefront'**
-  String get providerDashboardMyStorefront;
+  /// **'completed'**
+  String get proTodayCompleted;
 
-  /// No description provided for @providerDashboardMyStorefrontHint.
+  /// No description provided for @proTodayNewBookings.
   ///
   /// In en, this message translates to:
-  /// **'Preview and share your public page'**
-  String get providerDashboardMyStorefrontHint;
+  /// **'New bookings'**
+  String get proTodayNewBookings;
+
+  /// No description provided for @proTodayPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String proTodayPendingCount(int count);
+
+  /// No description provided for @proTodayUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get proTodayUpNext;
+
+  /// No description provided for @proTodayUpNextEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled yet. Post a Take from Studio to win your next booking.'**
+  String get proTodayUpNextEmpty;
+
+  /// No description provided for @proTodayChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get proTodayChat;
+
+  /// No description provided for @proTodayNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigate'**
+  String get proTodayNavigate;
+
+  /// No description provided for @proJobsClientFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get proJobsClientFallback;
+
+  /// No description provided for @proJobCancelCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t make it — cancel this job'**
+  String get proJobCancelCta;
+
+  /// No description provided for @proJobCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this job?'**
+  String get proJobCancelConfirmTitle;
+
+  /// No description provided for @proJobCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The client will be notified and their payment fully refunded. Frequent cancellations hurt your visibility.'**
+  String get proJobCancelConfirmBody;
+
+  /// No description provided for @proJobCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the job'**
+  String get proJobCancelKeep;
+
+  /// No description provided for @proJobCancelConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel job'**
+  String get proJobCancelConfirmCta;
+
+  /// No description provided for @proJobCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not cancel — try again.'**
+  String get proJobCancelFailed;
+
+  /// No description provided for @proJobCancelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Job cancelled — the client has been refunded.'**
+  String get proJobCancelDone;
+
+  /// No description provided for @proStudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get proStudioTitle;
+
+  /// No description provided for @proStudioSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Takes win you bookings — post often.'**
+  String get proStudioSubtitle;
+
+  /// No description provided for @proStudioUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a Take'**
+  String get proStudioUpload;
+
+  /// No description provided for @proStudioUploadSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show off a recent before / after'**
+  String get proStudioUploadSub;
+
+  /// No description provided for @proStudioYourTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Takes'**
+  String get proStudioYourTakes;
+
+  /// No description provided for @proStudioPostedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} posted'**
+  String proStudioPostedCount(int count);
+
+  /// No description provided for @proStudioNoTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No Takes yet — post your first video and it becomes your portfolio here.'**
+  String get proStudioNoTakes;
+
+  /// No description provided for @proStudioLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get proStudioLoadMore;
+
+  /// No description provided for @proStudioServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services & pricing'**
+  String get proStudioServices;
+
+  /// No description provided for @proStudioFromPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'from {price}'**
+  String proStudioFromPrice(String price);
+
+  /// No description provided for @proStudioAddService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a service'**
+  String get proStudioAddService;
+
+  /// No description provided for @proStudioNoServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services yet — add your first service so clients can book you.'**
+  String get proStudioNoServices;
+
+  /// No description provided for @proStudioServicesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your services — pull to refresh.'**
+  String get proStudioServicesError;
+
+  /// No description provided for @proStudioServiceUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the service — try again.'**
+  String get proStudioServiceUpdateFailed;
+
+  /// No description provided for @proEditServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String proEditServiceTitle(String name);
+
+  /// No description provided for @proEditServiceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get proEditServiceSave;
+
+  /// No description provided for @proEditServiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove service'**
+  String get proEditServiceDelete;
+
+  /// No description provided for @proEditServiceDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String proEditServiceDeleteConfirmTitle(String name);
+
+  /// No description provided for @proEditServiceDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients will no longer see or book this service.'**
+  String get proEditServiceDeleteConfirmBody;
+
+  /// No description provided for @proAddServiceStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 2'**
+  String proAddServiceStep(int step);
+
+  /// No description provided for @proAddServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a service'**
+  String get proAddServiceTitle;
+
+  /// No description provided for @proAddServiceTypical.
+  ///
+  /// In en, this message translates to:
+  /// **'typical {price} · {minutes} min'**
+  String proAddServiceTypical(String price, int minutes);
+
+  /// No description provided for @proAddServiceYourPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your price'**
+  String get proAddServiceYourPrice;
+
+  /// No description provided for @proAddServiceAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'avg {price}'**
+  String proAddServiceAvg(String price);
+
+  /// No description provided for @proAddServicePriceCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Price must be between {min} and {max}'**
+  String proAddServicePriceCap(String min, String max);
+
+  /// No description provided for @proAddServiceDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get proAddServiceDuration;
+
+  /// No description provided for @proAddServiceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String proAddServiceMinutes(int minutes);
+
+  /// No description provided for @proAddServiceIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s included'**
+  String get proAddServiceIncluded;
+
+  /// No description provided for @proAddServiceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get proAddServiceDescription;
+
+  /// No description provided for @proAddServiceDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell clients what makes your service special…'**
+  String get proAddServiceDescriptionHint;
+
+  /// No description provided for @proAddServiceCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} · {price}'**
+  String proAddServiceCta(String name, String price);
+
+  /// No description provided for @proAddServiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the service — try again.'**
+  String get proAddServiceFailed;
+
+  /// No description provided for @proAddServiceLoadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the catalog'**
+  String get proAddServiceLoadFailedTitle;
+
+  /// No description provided for @proAddServiceLoadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get proAddServiceLoadFailedMessage;
+
+  /// No description provided for @proAddServiceAllAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You offer everything'**
+  String get proAddServiceAllAddedTitle;
+
+  /// No description provided for @proAddServiceAllAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You already offer every service in our catalog.'**
+  String get proAddServiceAllAddedMessage;
+
+  /// No description provided for @proEarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get proEarningsTitle;
+
+  /// No description provided for @proEarningsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get proEarningsThisWeek;
+
+  /// No description provided for @proEarningsJobsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} jobs completed'**
+  String proEarningsJobsThisWeek(int count);
+
+  /// No description provided for @proEarningsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'this month'**
+  String get proEarningsThisMonth;
+
+  /// No description provided for @proEarningsJobsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'jobs done'**
+  String get proEarningsJobsDone;
+
+  /// No description provided for @proEarningsAvgPerJob.
+  ///
+  /// In en, this message translates to:
+  /// **'avg / job'**
+  String get proEarningsAvgPerJob;
+
+  /// No description provided for @proEarningsTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get proEarningsTransactions;
+
+  /// No description provided for @proEarningsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your first booking and your earnings will appear here.'**
+  String get proEarningsEmpty;
+
+  /// No description provided for @proEarningsErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load earnings'**
+  String get proEarningsErrorTitle;
+
+  /// No description provided for @proEarningsErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to refresh and try again.'**
+  String get proEarningsErrorMessage;
+
+  /// No description provided for @proProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get proProfileTitle;
+
+  /// No description provided for @proProfileViewPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'View public profile'**
+  String get proProfileViewPublic;
+
+  /// No description provided for @proProfileJobsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} jobs'**
+  String proProfileJobsCount(int count);
+
+  /// No description provided for @proProfileVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified pro'**
+  String get proProfileVerifiedTitle;
+
+  /// No description provided for @proProfileVerifiedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity checked with selfie + Aadhaar'**
+  String get proProfileVerifiedSub;
+
+  /// No description provided for @proProfileEditPublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit public profile'**
+  String get proProfileEditPublicProfile;
+
+  /// No description provided for @proProfileWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours'**
+  String get proProfileWorkingHours;
+
+  /// No description provided for @proProfileServiceArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Service area'**
+  String get proProfileServiceArea;
+
+  /// No description provided for @proProfileNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get proProfileNotifications;
+
+  /// No description provided for @proProfileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get proProfileHelp;
+
+  /// No description provided for @proProfileSwitchToClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to client'**
+  String get proProfileSwitchToClient;
+
+  /// No description provided for @proProfileFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'ViHi Pro'**
+  String get proProfileFooter;
+
+  /// No description provided for @proWorkingHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When clients can book you — slots are offered only inside these hours.'**
+  String get proWorkingHoursSubtitle;
+
+  /// No description provided for @proWorkingHoursDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get proWorkingHoursDayOff;
+
+  /// No description provided for @proWorkingHoursTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients can only book slots inside your working hours — keep them current.'**
+  String get proWorkingHoursTip;
+
+  /// No description provided for @proWorkingHoursSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your hours — try again.'**
+  String get proWorkingHoursSaveFailed;
+
+  /// No description provided for @proWorkingHoursErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load working hours'**
+  String get proWorkingHoursErrorTitle;
+
+  /// No description provided for @proWorkingHoursErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull back and try again.'**
+  String get proWorkingHoursErrorMessage;
+
+  /// No description provided for @proServiceAreaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you\'ll travel for jobs — clients within your radius can find and book you.'**
+  String get proServiceAreaSubtitle;
+
+  /// No description provided for @proServiceAreaPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your base location'**
+  String get proServiceAreaPickerTitle;
+
+  /// No description provided for @proServiceAreaPickerCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this as my base'**
+  String get proServiceAreaPickerCta;
+
+  /// No description provided for @proServiceAreaBaseSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Base location set'**
+  String get proServiceAreaBaseSet;
+
+  /// No description provided for @proServiceAreaBaseUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your base location'**
+  String get proServiceAreaBaseUnset;
+
+  /// No description provided for @proServiceAreaBaseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to drop a pin where you\'re based.'**
+  String get proServiceAreaBaseHint;
+
+  /// No description provided for @proServiceAreaRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel radius · {km} km'**
+  String proServiceAreaRadius(int km);
+
+  /// No description provided for @proServiceAreaRadiusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients within this distance of your base will see you in search and can book you.'**
+  String get proServiceAreaRadiusHint;
+
+  /// No description provided for @proServiceAreaSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save service area'**
+  String get proServiceAreaSave;
+
+  /// No description provided for @proServiceAreaSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your service area — try again.'**
+  String get proServiceAreaSaveFailed;
+
+  /// No description provided for @proPublicProfilePhotoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo & name'**
+  String get proPublicProfilePhotoName;
+
+  /// No description provided for @proPublicProfileHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Headline'**
+  String get proPublicProfileHeadline;
+
+  /// No description provided for @proPublicProfileAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get proPublicProfileAbout;
+
+  /// No description provided for @proPublicProfileAboutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell clients about your experience, training and signature looks…'**
+  String get proPublicProfileAboutHint;
+
+  /// No description provided for @proPublicProfileSpecialties.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialties'**
+  String get proPublicProfileSpecialties;
+
+  /// No description provided for @proPublicProfileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get proPublicProfileSave;
+
+  /// No description provided for @proPublicProfileSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile — try again.'**
+  String get proPublicProfileSaveFailed;
+
+  /// No description provided for @proUnavailableChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently unavailable'**
+  String get proUnavailableChip;
+
+  /// No description provided for @proUnavailableBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.'**
+  String get proUnavailableBanner;
+
+  /// No description provided for @proUnavailableSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'This pro isn\'t taking new bookings right now.'**
+  String get proUnavailableSnack;
 
   /// No description provided for @storefrontLoadError.
   ///
@@ -8805,7 +9057,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryBrowseSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Find trusted providers for your celebration.'**
+  /// **'Find trusted beauty pros for whatever you need.'**
   String get categoryBrowseSubtitle;
 
   /// No description provided for @clientAccountTitle.
@@ -8874,35 +9126,11 @@ abstract class AppLocalizations {
   /// **'No description provided.'**
   String get noDescriptionProvided;
 
-  /// No description provided for @unableToLoadQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to load quote'**
-  String get unableToLoadQuote;
-
-  /// No description provided for @quotesReceivedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 quote received} other{{count} quotes received}}'**
-  String quotesReceivedCount(int count);
-
   /// No description provided for @quoteActionShortlist.
   ///
   /// In en, this message translates to:
   /// **'Shortlist & chat'**
   String get quoteActionShortlist;
-
-  /// No description provided for @declineQuoteConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline this quote?'**
-  String get declineQuoteConfirmTitle;
-
-  /// No description provided for @declineQuoteConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This closes this quote.'**
-  String get declineQuoteConfirmBody;
 
   /// No description provided for @hireConfirmSafetyNote.
   ///
@@ -8945,12 +9173,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That code is not correct. Check with {name} and try again.'**
   String workflowEnterCodeError(String name);
-
-  /// No description provided for @workflowEnterCodeLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many wrong attempts. Contact support to complete this gig.'**
-  String get workflowEnterCodeLocked;
 
   /// No description provided for @workflowActionReportNotPaid.
   ///
@@ -9096,18 +9318,6 @@ abstract class AppLocalizations {
   /// **'Price change cancelled'**
   String get workflowPriceEventCancelledTitle;
 
-  /// No description provided for @workflowPriceEventProposedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} proposed {price} for this gig.'**
-  String workflowPriceEventProposedBody(String name, String price);
-
-  /// No description provided for @workflowPriceEventProposedBodyPlain.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} proposed a new price for this gig.'**
-  String workflowPriceEventProposedBodyPlain(String name);
-
   /// No description provided for @workflowPriceEventAcceptedBody.
   ///
   /// In en, this message translates to:
@@ -9161,12 +9371,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay {amount}'**
   String workflowPaySheetTitleAmount(String amount);
-
-  /// No description provided for @workflowPaySheetSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How did you pay {name}? This completes the gig.'**
-  String workflowPaySheetSubtitle(String name);
 
   /// No description provided for @workflowPayOnline.
   ///

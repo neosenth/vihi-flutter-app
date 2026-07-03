@@ -7,13 +7,14 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/router/app_routes.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/services/guest_funnel_service.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../../../core/theme/vihi_colors.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../auth/presentation/widgets/guest_sign_in_panel.dart';
 import '../../../video_player/domain/feed_content_mappers.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../../domain/feed_content.dart';
@@ -58,10 +59,21 @@ final guestTakesFeedProvider = FutureProvider.autoDispose<List<FeedContent>>((
 /// tapped "Watch pros at work" card), playback anchors on that Take. A login
 /// popup appears when the guest taps an interaction or reaches the preview limit.
 class GuestTakesPlayerScreen extends ConsumerStatefulWidget {
-  const GuestTakesPlayerScreen({super.key, this.initialContentId});
+  const GuestTakesPlayerScreen({
+    super.key,
+    this.initialContentId,
+    this.embeddedInTakesTab = false,
+  });
 
   /// When set, anchor playback on this Take (from the Home watch-pros rail).
   final String? initialContentId;
+
+  /// True for the instance mounted as the shell's Takes tab (branch 1). The
+  /// IndexedStack keeps that instance alive when another tab is selected, so
+  /// it must thread tab visibility into the player — otherwise the video keeps
+  /// playing (audibly) behind Home/Bookings/Account. The pushed instance
+  /// (/guest-takes/:contentId) relies on its own route's visibility instead.
+  final bool embeddedInTakesTab;
 
   @override
   ConsumerState<GuestTakesPlayerScreen> createState() =>
@@ -96,6 +108,12 @@ class _GuestTakesPlayerScreenState
   /// timer, or any tapped interaction.
   void _maybeShowEndPrompt() {
     if (_endPromptShown) return;
+    // The mount-at-end timer can fire while the Takes tab is hidden (the
+    // IndexedStack keeps this screen mounted) — never pop the login wall over
+    // another tab. Interactions/swipes re-trigger it once the tab is visible.
+    if (widget.embeddedInTakesTab && !ref.read(takesTabVisibleProvider)) {
+      return;
+    }
     _endPromptShown = true;
     _showLoginSheet();
   }
@@ -146,6 +164,8 @@ class _GuestTakesPlayerScreenState
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(guestTakesFeedProvider);
+    final tabVisible =
+        !widget.embeddedInTakesTab || ref.watch(takesTabVisibleProvider);
     return Scaffold(
       backgroundColor: Colors.black,
       body: async.when(
@@ -179,11 +199,21 @@ class _GuestTakesPlayerScreenState
           return FullScreenVideoPlayer(
             videos: AsyncValue.data(videos),
             poolOwnerId: 'guest_takes',
+            // Tab instance: suspend/resume with the Takes tab so switching to
+            // Home/Bookings/Account pauses playback (the reported bug). The
+            // pushed instance keeps the default (its route going non-current
+            // already suspends it).
+            isPoolOwnerVisible:
+                widget.embeddedInTakesTab ? tabVisible : null,
             initialIndex: initialIndex,
             isGuest: true,
             onGuestInteraction: _showLoginSheet,
             onReachedEnd: _maybeShowEndPrompt,
             topBar: const _GuestTakesTopBar(),
+            // Blank strip with the authed player's comment-bar footprint so
+            // the video, captions and floating tab pill sit at identical
+            // heights in guest and authenticated Takes.
+            bottomCommentBarBuilder: (_, _) => const ContentCommentBarSpacer(),
           );
         },
       ),

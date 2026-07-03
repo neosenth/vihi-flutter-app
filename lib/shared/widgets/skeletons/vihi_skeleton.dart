@@ -466,8 +466,8 @@ class VihiSkeletonConversationRow extends StatelessWidget {
   }
 }
 
-class VihiSkeletonQuoteCard extends StatelessWidget {
-  const VihiSkeletonQuoteCard({super.key, this.tone = VihiSkeletonTone.light});
+class VihiSkeletonReviewCard extends StatelessWidget {
+  const VihiSkeletonReviewCard({super.key, this.tone = VihiSkeletonTone.light});
 
   final VihiSkeletonTone tone;
 

@@ -715,10 +715,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         normalized.contains('permission denied');
   }
 
-  bool _isBlockRestrictedByWorkflowError(String? message) {
+  bool _isBlockRestrictedByActiveBookingError(String? message) {
     final normalized = message?.toLowerCase().trim() ?? '';
-    return normalized.contains('active hired booking') ||
-        normalized.contains('active booking') ||
+    return normalized.contains('active booking') ||
         normalized.contains('failed_precondition');
   }
 
@@ -802,7 +801,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   String _blockWorkflowRestrictionMessage(AppLocalizations l10n) {
-    return l10n.chatBlockRestrictedByWorkflow;
+    return l10n.chatBlockRestrictedByActiveBooking;
   }
 
   Future<void> _showChatSafetyActions() async {
@@ -856,7 +855,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     AppSnackbar.show(
       context,
-      message: _isBlockRestrictedByWorkflowError(result.error)
+      message: _isBlockRestrictedByActiveBookingError(result.error)
           ? _blockWorkflowRestrictionMessage(context.l10n)
           : (result.error ?? context.l10n.errorGeneric),
     );
@@ -904,7 +903,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (reportSucceeded) {
           return ChatReportSubmitOutcome.success(
             postCloseMessage: blockResult != null && !blockSucceeded
-                ? (_isBlockRestrictedByWorkflowError(blockError)
+                ? (_isBlockRestrictedByActiveBookingError(blockError)
                       ? _blockWorkflowRestrictionMessage(l10n)
                       : (blockError ?? l10n.errorGeneric))
                 : null,
@@ -1235,7 +1234,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final now = DateTime.now();
     _prunePendingMessageEntranceAnimations(now);
     for (final message in messages) {
-      if (_isSystemMessage(message.type)) continue;
       _pendingEntranceMessageKeys[_messageEntranceKey(message)] = now;
     }
   }
@@ -1279,25 +1277,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return 'local:${_messageAnimationKey(msg)}';
   }
 
-  int? _lastNonSystemMessageIndex(List<ChatMessage> messages) {
-    for (int index = messages.length - 1; index >= 0; index--) {
-      if (!_isSystemMessage(messages[index].type)) return index;
-    }
-    return null;
-  }
+  int? _lastMessageIndex(List<ChatMessage> messages) =>
+      messages.isEmpty ? null : messages.length - 1;
 
   bool _shouldShowMessageMeta({
     required ChatMessage message,
     required int messageIndex,
-    required int? lastNonSystemMessageIndex,
+    required int? lastMessageIndex,
   }) {
-    if (_isSystemMessage(message.type)) return false;
-    if (messageIndex == lastNonSystemMessageIndex) return true;
+    if (messageIndex == lastMessageIndex) return true;
     return _revealedMetaMessageKey == _messageMetaKey(message);
   }
 
   void _toggleMessageMeta(ChatMessage message) {
-    if (_isSystemMessage(message.type)) return;
     final key = _messageMetaKey(message);
     setState(() {
       _revealedMetaMessageKey = _revealedMetaMessageKey == key ? null : key;
@@ -1448,7 +1440,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Resolve peer identity — FutureProvider emits AsyncLoading then AsyncData.
     final resolverKey = ChatPeerResolverKey.fromArgs(widget.args);
     final peerAsync = ref.watch(chatPeerResolverProvider(resolverKey));
-    // Update instance vars so methods (_showHireDialog etc.) can access them.
+    // Update instance vars so helper methods can access them.
     _peerDisplayName =
         peerAsync.whenOrNull(data: (p) => p.displayName) ??
         widget.args.hintDisplayName ??
@@ -1709,8 +1701,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                     _ensureInitialListPosition();
                                   }
                                   final unreadIdx = _firstUnreadIndex();
-                                  final lastNonSystemMessageIndex =
-                                      _lastNonSystemMessageIndex(_msg);
+                                  final lastMessageIndex =
+                                      _lastMessageIndex(_msg);
 
                                   return NotificationListener<
                                     UserScrollNotification
@@ -1829,25 +1821,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                         }
 
                                         final msg = _msg[messageIndex];
-                                        final bool isSystemMessage =
-                                            _isSystemMessage(msg.type);
                                         final bool showMeta =
                                             _shouldShowMessageMeta(
                                               message: msg,
                                               messageIndex: messageIndex,
-                                              lastNonSystemMessageIndex:
-                                                  lastNonSystemMessageIndex,
+                                              lastMessageIndex:
+                                                  lastMessageIndex,
                                             );
                                         final bool canToggleMeta =
-                                            !isSystemMessage &&
-                                            messageIndex !=
-                                                lastNonSystemMessageIndex;
+                                            messageIndex != lastMessageIndex;
                                         final messageBubble =
                                             _buildMessageBubble(msg);
-                                        final constrainedBubble =
-                                            isSystemMessage
-                                            ? messageBubble
-                                            : Align(
+                                        final constrainedBubble = Align(
                                                 alignment: msg.isMe
                                                     ? Alignment.centerRight
                                                     : Alignment.centerLeft,
@@ -1899,24 +1884,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             bottom: showMeta ? 18 : 10,
                                           ),
                                           child: Column(
-                                            crossAxisAlignment: isSystemMessage
-                                                ? CrossAxisAlignment.center
-                                                : msg.isMe
+                                            crossAxisAlignment: msg.isMe
                                                 ? CrossAxisAlignment.end
                                                 : CrossAxisAlignment.start,
                                             children: [
                                               Row(
-                                                mainAxisAlignment:
-                                                    isSystemMessage
-                                                    ? MainAxisAlignment.center
-                                                    : msg.isMe
+                                                mainAxisAlignment: msg.isMe
                                                     ? MainAxisAlignment.end
                                                     : MainAxisAlignment.start,
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  if (!msg.isMe &&
-                                                      !isSystemMessage) ...[
+                                                  if (!msg.isMe) ...[
                                                     VihiAvatar(
                                                       radius: 16,
                                                       url: _peerAvatarUrl,
@@ -1944,11 +1923,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                   ),
                                                 ],
                                               ),
-                                              if (!isSystemMessage)
-                                                _buildMessageMeta(
-                                                  msg,
-                                                  visible: showMeta,
-                                                ),
+                                              _buildMessageMeta(
+                                                msg,
+                                                visible: showMeta,
+                                              ),
                                             ],
                                           ),
                                         );
@@ -2211,10 +2189,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  bool _isSystemMessage(MessageType type) {
-    return type == MessageType.workflowEvent;
-  }
-
   /// Returns a presence subtitle widget, or null when presence is unknown
   /// (so the caller can omit the row entirely via whereType[Widget]).
   Widget? _buildPresenceSubtitle(BuildContext context, PresenceState presence) {
@@ -2370,8 +2344,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ).showSnackBar(SnackBar(content: Text(context.l10n.confirmed))),
           onChangeTime: () {},
         );
-      case MessageType.workflowEvent:
-        return const SizedBox.shrink();
       default:
         return const SizedBox.shrink();
     }

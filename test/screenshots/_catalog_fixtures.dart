@@ -59,6 +59,7 @@ userv1.PublicUser _pro(String id, String first, String last, String headline) {
       status: userv1.ProviderStatus.PROVIDER_STATUS_LIVE,
       headline: headline,
       verified: true,
+      acceptingBookings: true,
       bioLong:
           'A decade of at-home salon care. Calm hands, spotless kit, on time always.',
     ),

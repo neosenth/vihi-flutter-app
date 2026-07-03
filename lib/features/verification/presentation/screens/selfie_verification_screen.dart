@@ -264,7 +264,7 @@ class _SelfieVerificationScreenState
           ),
           onPressed: _isBusy
               ? null
-              : () => context.go(AppRoutes.identityVerification),
+              : () => context.canPop() ? context.pop() : context.go(AppRoutes.account),
         ),
         title: Text(l10n.identitySelfieVerificationTitle),
         centerTitle: true,
@@ -573,11 +573,11 @@ class _SelfieVerificationScreenState
       ),
       _SelfieStage.processing => VihiButton(
         text: l10n.done,
-        onPressed: () => context.go(AppRoutes.identityVerification),
+        onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.account),
       ),
       _SelfieStage.success => VihiButton(
         text: l10n.done,
-        onPressed: () => context.go(AppRoutes.identityVerification),
+        onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.account),
       ),
       _SelfieStage.failed => VihiButton(
         text: l10n.tryAgain,
@@ -1361,6 +1361,36 @@ class _SelfieVerificationScreenState
       _stage = _SelfieStage.processing;
       _error = null;
     });
+    // Selfie validation finishes asynchronously server-side. Poll the summary
+    // and show the real verified/failed result instead of leaving the user on a
+    // perpetual "processing" screen. (The journey hub also polls, so leaving
+    // early via "Done" still surfaces the outcome there.)
+    unawaited(_waitForSelfieDecision());
+  }
+
+  /// Polls the verification summary (~48s) while the selfie is processing and
+  /// transitions to success/failed. Bails out if the stage changes (user tapped
+  /// "Done"/"Try again") or the widget unmounts.
+  Future<void> _waitForSelfieDecision() async {
+    for (var i = 0; i < 24; i++) {
+      if (i > 0) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
+      if (!mounted || _stage != _SelfieStage.processing) return;
+      await ref.read(identityVerificationProvider.notifier).refresh();
+      if (!mounted || _stage != _SelfieStage.processing) return;
+      final v = ref.read(identityVerificationProvider);
+      if (v.selfieVerified) {
+        setState(() => _stage = _SelfieStage.success);
+        return;
+      }
+      if (v.selfieFailed) {
+        setState(() => _stage = _SelfieStage.failed);
+        return;
+      }
+    }
+    // Still processing after the poll window — leave on the processing screen;
+    // the journey hub continues polling and reflects the result.
   }
 
   verificationv1.VerificationArtifactUpload? _uploadFor(
@@ -1624,7 +1654,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFF4F5F6),
+              color: colors.bg,
               boxShadow: [
                 BoxShadow(
                   color: colors.primary.withValues(alpha: 0.08),
@@ -1639,7 +1669,7 @@ class _CircularNativeCameraPreview extends StatelessWidget {
               width: size - 10,
               height: size - 10,
               child: ColoredBox(
-                color: const Color(0xFFF4F5F6),
+                color: colors.bg,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -1690,7 +1720,7 @@ class _SelfiePreviewPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Colors.white,
+      color: context.colors.bg,
       child: Image.asset(
         _selfiePlaceholderAsset,
         fit: BoxFit.cover,

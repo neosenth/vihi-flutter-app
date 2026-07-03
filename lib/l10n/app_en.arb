@@ -121,7 +121,6 @@
   "logoutConfirmMessage": "Are you sure you want to logout?",
   "feedForYou": "For You",
   "feedFollowing": "Following",
-  "quote": "Quote",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Connection error. Please check your internet.",
   "offlineBannerMessage": "You're offline. Some features may be limited.",
@@ -140,7 +139,6 @@
   "gender": "Gender",
   "bioAbout": "Bio / About",
   "phoneNo": "Phone no.",
-  "quoteHistory": "Quote History",
   "profilePosts": "Posts",
   "profileFollowers": "Followers",
   "profileRatings": "Ratings",
@@ -181,8 +179,6 @@
   "searchInbox": "Search inbox...",
   "inboxFilterAll": "All",
   "inboxFilterUnread": "Unread",
-  "inboxWorkflowQuoteAccepted": "Quote accepted",
-  "inboxWorkflowHired": "Hired",
   "inboxWorkflowStartRequested": "Start requested",
   "inboxWorkflowInProgress": "In progress",
   "inboxWorkflowCompletionRequested": "Completion requested",
@@ -197,9 +193,6 @@
   "decline": "Decline",
   "connectionRequest": "Connection Request",
   "viewProfile": "View Profile",
-  "hired": "Hired",
-  "confirmHiring": "Confirm Hiring",
-  "confirmHiringTitle": "You're about to hire",
   "addPost": "Add Post",
   "newPost": "New Post",
   "selectMedia": "Select Media",
@@ -222,37 +215,9 @@
   "developerSettingsSectionTitle": "Developer",
   "restartOnboardingFlow": "Restart onboarding flow",
   "continueToChat": "Continue to chat",
-  "youAreHired": "You're hired!",
-  "hiredExclamation": "Hired!",
-  "youHaveBeenHiredBy": "You have been hired by {name}!\nTime to get to work.",
-  "@youHaveBeenHiredBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "hiringOfConfirmed": "Hiring of {name} is confirmed!\nHelp is on the way.",
-  "@hiringOfConfirmed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "yesHire": "Yes, hire",
-  "confirmHiringQuestion": "Confirm Hiring?",
-  "areYouSureWantToHire": "Are you sure you want to hire\n{name}?",
-  "@areYouSureWantToHire": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsDisabled": "Notifications Disabled",
   "notificationsDisabledMessage": "Notifications are disabled. Open Settings, allow Notifications for ViHi, then return here to receive updates.",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, quotes, and activity updates.",
+  "notificationsDisabledInlineMessage": "Turn them on for messages, bookings, and activity updates.",
   "locationDisabled": "Location Disabled",
   "locationDisabledMessage": "Location access is disabled. Open Settings, allow Location for ViHi, then return here to use this feature.",
   "reportUser": "Report User",
@@ -456,7 +421,6 @@
   "writeAMessageHint": "Write a message…",
   "linkCopied": "Link copied to clipboard",
   "quoteHistoryAll": "All",
-  "quoteHistoryHired": "Hired",
   "quoteHistoryPending": "Pending",
   "quoteHistoryRejected": "Declined",
   "notificationsTitle": "Notifications",
@@ -465,7 +429,6 @@
   "notificationsPushOnlyInfo": "These settings affect push notifications only. In-app alerts and chat banners will still appear.",
   "notificationsSystemAlerts": "System Alerts",
   "notificationsSocialSection": "Social",
-  "notificationsQuoteStatusUpdates": "Quote Status Updates",
   "notificationsLikes": "Likes",
   "notificationsFollows": "Follows",
   "notificationsMessagesSection": "Messages",
@@ -486,16 +449,16 @@
   "helpSupportSectionContactUs": "Contact Us",
   "helpSupportSectionFaq": "Frequently Asked Questions",
   "helpSupportContactSupportButton": "Contact Support",
-  "helpSupportFaqQ1": "How to post a gig?",
-  "helpSupportFaqA1": "Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.",
+  "helpSupportFaqQ1": "How do I book a service?",
+  "helpSupportFaqA1": "Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely — your booking is confirmed instantly.",
   "helpSupportFaqQ2": "What payment methods are supported?",
   "helpSupportFaqA2": "We support card payments, UPI, and wallet. You can add or change payment methods in Settings.",
   "helpSupportFaqQ3": "How do I verify my account?",
   "helpSupportFaqA3": "Complete your profile and add a phone number. We may send a verification code or link to verify your identity.",
-  "helpSupportFaqQ4": "Can I cancel a hired service?",
-  "helpSupportFaqA4": "Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.",
+  "helpSupportFaqQ4": "Can I cancel a booking?",
+  "helpSupportFaqA4": "Yes. Open the booking and use \"Cancel\" before the scheduled time. Refunds follow our cancellation policy.",
   "reportProblemIssueTitleLabel": "Issue Title",
-  "reportProblemIssueTitleHint": "eg. Unable to upload gig video",
+  "reportProblemIssueTitleHint": "eg. Unable to confirm a booking",
   "reportProblemDescriptionLabel": "Description",
   "reportProblemDescriptionHint": "Describe your problem here",
   "reportProblemSupportingText": "Supporting text",
@@ -521,28 +484,17 @@
   "reportProblemSubmitButton": "Submit",
   "customerReviews": "Customer reviews",
   "selectedDate": "Selected Date",
-  "myQuotesTitle": "My Quotes",
   "quotesFilterAll": "All",
-  "quotesFilterHired": "Hired",
   "quotesFilterPending": "Pending",
   "quotesFilterRejected": "Declined",
-  "quotesNoQuotes": "No quotes yet.",
-  "quotesCancelConfirmTitle": "Cancel this Quote?",
-  "quotesCancelConfirmMessage": "Are you sure you want to cancel this quote? This action cannot be undone.",
-  "quotesKeepQuote": "Keep Quote",
   "quotesConfirmCancel": "Confirm Cancel",
-  "quotesCancelSuccess": "Quote cancelled successfully",
-  "quotesCancelError": "Failed to cancel quote",
   "quotesViewDetails": "View Details",
   "quotesCancelling": "Cancelling...",
-  "quotesCancelQuote": "Cancel Quote",
   "quotesStatusPending": "Pending",
   "quotesStatusAccepted": "Accepted",
   "quotesStatusRejected": "Declined",
   "quotesStatusWithdrawn": "Withdrawn",
-  "quotesStatusHired": "Hired",
   "quotesStatusUnknown": "Unknown",
-  "quoteDetailsYourAmount": "Your quote amount",
   "quoteDetailsSubmittedAt": "Submitted {time}",
   "@quoteDetailsSubmittedAt": {
     "placeholders": {
@@ -551,37 +503,13 @@
       }
     }
   },
-  "quoteDetailsRejectedMessage": "This quote was declined. Explore other gigs and keep applying.",
   "quoteDetailsChatWithClient": "Chat with client",
-  "quotesSectionTitle": "Quotes",
-  "couldNotLoadQuotes": "Could not load quotes",
-  "quoteAcceptedMessage": "Quote shortlisted. Chat to confirm details.",
-  "quoteRejectedMessage": "Quote declined",
-  "failedToAcceptQuote": "Failed to accept quote",
-  "failedToRejectQuote": "Could not decline quote",
-  "hiredSuccessMessage": "Hired! You can chat in the conversation.",
-  "failedToHire": "Failed to hire",
   "quoterLabel": "Pro",
   "chatAction": "Chat",
-  "quoteAlreadyPlacedNotice": "You've already placed a quote on this gig.",
-  "quotesLeftToday": "Quotes left today: {count}",
-  "@quotesLeftToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noQuotesLeftToday": "You have no quotes left today. Try again tomorrow.",
   "quoteAmountLabel": "Amount (INR)",
   "quotePitchLabel": "Pitch (optional)",
-  "submitQuoteAction": "Submit quote",
   "enterValidAmount": "Enter a valid amount",
   "pitchTooLong": "Pitch is too long",
-  "quoteQueuedOffline": "Quote will be placed when online",
-  "quotePlacedSuccess": "Quote placed successfully",
-  "quoteSourceUnavailable": "Source video is unavailable. This gig can no longer accept quotes.",
-  "quotePlaceError": "Failed to place quote",
   "quotesQuotaUnavailable": "Quota unavailable",
   "quotesTimeJustNow": "Just now",
   "quotesTimeMinsAgo": "{minutes} mins ago",
@@ -615,14 +543,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
-  "@quoteCountLabel": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -719,7 +639,6 @@
   },
   "editingCommentLabel": "Editing comment",
   "alertsFilterAll": "All",
-  "alertsFilterQuotes": "Quotes",
   "alertsFilterLikes": "Likes",
   "alertsFilterComments": "Comments",
   "alertsFilterFollowers": "Followers",
@@ -732,7 +651,6 @@
   "alertTitleVideoReady": "Video Ready",
   "alertTitleMilestone": "Milestone",
   "alertTitleAlert": "Alert",
-  "alertTitleQuoteAlert": "Quote alert",
   "alertSubtitleNewFollowerNoActor": "You have a new follower.",
   "alertSubtitleNewFollowerActor": "{actor} started following you.",
   "@alertSubtitleNewFollowerActor": {
@@ -753,18 +671,6 @@
   },
   "alertQuoteBestMatch": "Best match",
   "alertQuoteHighlyRated": "Highly Rated",
-  "alertQuoteSubtitle": "{actor} sent a quote.",
-  "@alertQuoteSubtitle": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      }
-    }
-  },
-  "alertQuoteSubtitleFallback": "Someone sent a quote.",
-  "alertQuoteOutcomeAccepted": "Your quote was accepted.",
-  "alertQuoteOutcomeRejected": "Your quote was declined.",
-  "alertQuoteQuotaRefunded": "Your quote quota has been refunded.",
   "alertSectionToday": "Today",
   "alertSectionYesterday": "Yesterday",
   "alertSectionLast7Days": "Last 7 Days",
@@ -786,7 +692,6 @@
   "alertTailMentionedYouInComments": "mentioned you in comments",
   "alertTailRepliedToYourComment": "replied to your comment.",
   "alertTailRepliedToYourCommentGrouped": "replied to your comment",
-  "alertTailSentAQuote": "sent a quote.",
   "alertTailSharedYourVideo": "shared your video",
   "alertQuoteAccepted": "Accepted",
   "alertQuoteCompleted": "Completed",
@@ -799,7 +704,6 @@
   "alertActionDefault": "Action",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "Follow back",
-  "viewQuoteTitle": "View Quote",
   "viewQuoteQuotedPrice": "Quoted Price",
   "viewQuoteWithdrawn": "Withdrawn",
   "chatUnknownUser": "Unknown",
@@ -834,7 +738,6 @@
   "discoverPeopleEmptyMessage": "No people suggestions yet.",
   "discoverTopicsEmptyMessage": "No topic suggestions yet.",
   "locationPermissionNeededTitle": "Enable location for nearby jobs",
-  "locationPermissionNeededMessage": "Turn on location access to unlock nearby on-site gigs and better local suggestions.",
   "locationServiceOffTitle": "Turn on location services",
   "locationServiceOffMessage": "Location services are off right now, so nearby job sections may be limited.",
   "kmAwayLabel": "{count} km away",
@@ -874,7 +777,7 @@
   "useGallery": "Use Gallery",
   "photosTab": "Photos",
   "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.",
+  "permissionNotificationPrimerMessage": "ViHi uses notifications to keep you updated about messages, bookings, and activity that matters to you.",
   "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
   "permissionMicrophonePrimerMessage": "ViHi uses your microphone when you record voiceovers or videos with sound.",
   "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
@@ -913,7 +816,6 @@
   "alertGenericMentionedYouInComments": "You were mentioned in comments",
   "alertGenericRepliedToYourComment": "You have a new reply to your comment.",
   "alertGenericRepliedToYourCommentGrouped": "You have a new reply to your comment",
-  "alertGenericSentAQuote": "Someone sent a quote.",
   "alertGenericSharedYourVideo": "Your video was shared",
   "chatBlockTitle": "Block {username}?",
   "@chatBlockTitle": {
@@ -936,7 +838,7 @@
   },
   "chatAlsoBlockMessage": "They won't be able to contact you again on ViHi.",
   "chatReportAndBlock": "Report and block",
-  "chatBlockRestrictedByWorkflow": "You can’t block this user while there is an active hired gig between you.",
+  "chatBlockRestrictedByActiveBooking": "You can’t block this user while there is an active booking between you.",
   "seeOriginal": "See original",
   "seeTranslated": "See translated",
   "identityVerificationTitle": "Identity verification",
@@ -958,27 +860,18 @@
   "verificationTimedOut": "Verification did not finish in time. Please check your connection and try again.",
   "verificationFailedTitle": "Verification failed",
   "identitySelfieVerificationTitle": "Selfie verification",
-  "identitySelfieVerificationSubtitle": "A quick video check before you place quotes.",
   "identityRetryAfterCooldown": "Try again after the cooldown.",
   "identityVerifySelfie": "Verify selfie",
   "identityAadhaarVerificationTitle": "Aadhaar verification",
   "identityCompleteSelfieFirst": "Complete selfie verification first.",
-  "identityAadhaarRequiredNowSubtitle": "Required now to keep quoting safely.",
-  "identityAadhaarLaterSubtitle": "Secure DigiLocker check after your completed-gig milestone.",
   "identityVerifyAadhaar": "Verify Aadhaar",
   "identityRequiredBadge": "Required",
   "identityOverviewVerifiedTitle": "Verified and ready",
-  "identityOverviewSelfieTitle": "Ready to quote",
-  "identityOverviewRequiredTitle": "Verify to start quoting",
   "identityOverviewVerifiedMessage": "Your identity checks are complete. Your profile can show the verified badge.",
-  "identityOverviewSelfieMessage": "You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.",
-  "identityOverviewRequiredMessage": "Complete a quick selfie check before placing your first quote.",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar verification in progress",
   "identityOverviewAadhaarProcessingMessage": "We are checking your Aadhaar verification result.",
   "identityOverviewAadhaarFailedTitle": "Aadhaar verification failed",
-  "identityOverviewAadhaarFailedMessage": "Try Aadhaar verification again to continue quoting.",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar verification required",
-  "identityOverviewAadhaarRequiredMessage": "Complete Aadhaar verification to keep quoting.",
   "identityOverviewSelfieProcessingTitle": "Selfie verification in progress",
   "identityOverviewSelfieProcessingMessage": "We are checking your selfie verification result.",
   "identityOverviewSelfieCooldownTitle": "Selfie retry cooldown",
@@ -997,35 +890,12 @@
   "identityAadhaarMilestoneVerified": "Aadhaar verified",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar needed now",
   "identityAadhaarMilestoneNoServices": "No services completed yet",
-  "identityAadhaarMilestoneProgress": "{completed} of {total} gigs completed",
-  "@identityAadhaarMilestoneProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "identityAadhaarMilestoneVerifiedDescription": "Your Aadhaar check is complete.",
-  "identityAadhaarMilestoneRequiredDescription": "Verify Aadhaar to continue quoting.",
-  "identityAadhaarMilestoneOneRemaining": "1 more completed gig before Aadhaar is required.",
-  "identityAadhaarMilestoneDescription": "After {count} completed gigs, Aadhaar verification is required to keep quoting.",
-  "@identityAadhaarMilestoneDescription": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selfieHeroSubtitle": "A short selfie video confirms the person quoting is real.",
   "selfieStageCheckingVideo": "Checking video",
   "selfieProcessingAsyncMessage": "You can leave this screen while we process your selfie verification.",
   "selfieStageUploadingSecurely": "Uploading securely",
   "selfieStageRecordingChallenge": "Recording selfie",
   "selfieStageCheckingFace": "Checking face",
-  "selfieStageRequiredBeforeQuoting": "Required before quoting",
   "selfiePreparingTitle": "Preparing verification",
   "selfiePreparingMessage": "Checking permissions, location, and secure upload targets.",
   "selfieCheckingFaceMessage": "Keep your face clearly visible while we prepare recording.",
@@ -1046,7 +916,7 @@
     }
   },
   "selfieVerifiedTitle": "Selfie verified",
-  "selfieVerifiedMessage": "You can now quote on gigs that require selfie verification.",
+  "selfieVerifiedMessage": "Your selfie is verified — one step closer to going live as a pro.",
   "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
   "selfieRecordVideo": "Record selfie video",
   "selfieKeepFaceCentered": "Keep your face centered",
@@ -1098,7 +968,7 @@
   "selfiePreviewRetake": "Record again",
   "selfiePreviewYes": "Yes",
   "selfiePreviewNo": "No",
-  "governmentIdHeroSubtitle": "Government ID verification unlocks continued quoting after completed gigs.",
+  "governmentIdHeroSubtitle": "Aadhaar verification confirms your identity so clients can book you with confidence.",
   "aadhaarStartingTitle": "Starting verification",
   "aadhaarStartingMessage": "Creating a secure DigiLocker session.",
   "aadhaarConfirmingTitle": "Confirming with Digio",
@@ -1127,9 +997,6 @@
   "profileGovernmentIdVerifiedMessage": "This person's identity is verified by government ID.",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar verification required",
   "quoteSelfieVerificationRequiredTitle": "Selfie verification required",
-  "quoteAadhaarVerificationRequiredMessage": "Complete Aadhaar verification from DigiLocker before quoting again.",
-  "quoteSelfieVerificationRequiredMessage": "Complete selfie verification before placing this quote.",
-  "quoteSelfieVerificationPanelMessage": "Complete selfie verification before placing quotes.",
   "identityCouldNotLoadVerificationStatus": "Could not load verification status.",
   "verificationStatusUnavailable": "Verification status is not available yet.",
   "verificationFileUnavailable": "Verification file is unavailable.",
@@ -1165,7 +1032,7 @@
   "profileReviewsTitle": "Reviews",
   "profileReviewsLoadError": "Unable to load reviews right now.",
   "profileNoReviewsTitle": "No reviews yet",
-  "profileNoReviewsSubtitle": "Completed gig reviews will appear here.",
+  "profileNoReviewsSubtitle": "Reviews from completed bookings will appear here.",
   "reviewFallbackMedia": "Shared photo/video feedback.",
   "reviewFallbackRatingOnly": "Left a rating.",
   "reviewDeleteTitle": "Delete review?",
@@ -1254,9 +1121,6 @@
     }
   },
   "couldNotLoadVideoForEditing": "Could not load video for editing",
-  "viewQuotesAction": "View Quotes",
-  "viewQuoteAction": "View Quote",
-  "quoteActionsTooltip": "Quote actions",
   "chooseCoverTitle": "Choose cover",
   "useDetectedArea": "Use detected area",
   "adjustOnMap": "Adjust on map",
@@ -1659,15 +1523,6 @@
     }
   },
   "approximateLocationWarning": "Your phone is currently sharing approximate location, so this area can be wider than usual.",
-  "bestQuoteAmount": "Best quote: {amount}",
-  "@bestQuoteAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "uploadFailed": "Upload failed",
   "confirmContinueMessage": "Do you want to continue?",
   "notNow": "Not now",
@@ -1731,13 +1586,13 @@
   "scheduleTiming": "Schedule timing",
   "chatBannerDetailsUnavailable": "Details unavailable",
   "view": "View",
-  "connectionRequestMessage": "You and this user are not connected through any active gig on the platform.",
+  "connectionRequestMessage": "You and this user are not connected through any active booking on the platform.",
   "allow": "Allow",
   "scheduledArrival": "Scheduled arrival",
   "yesConfirm": "Yes, confirm",
   "changeTime": "Change time",
   "selectDateTime": "Select date and time",
-  "scheduleDialogSubtitle": "Choose a suitable time and date for the gig",
+  "scheduleDialogSubtitle": "Choose a suitable time and date for the service",
   "date": "Date",
   "time": "Time",
   "setScheduleAction": "Set",
@@ -1767,25 +1622,7 @@
   "filterTool": "Filter",
   "addClipsTool": "Add clips",
   "close": "Close",
-  "quoteSentTitle": "Your quote is sent!",
-  "quoteSentMessage": "Your quote of {amount} has been sent to {recipientName} for this gig.",
-  "@quoteSentMessage": {
-    "description": "Confirmation that a quote was sent.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      },
-      "recipientName": {
-        "type": "String",
-        "example": "Aarav"
-      }
-    }
-  },
   "seePost": "See post",
-  "confirmYourQuote": "Confirm your quote",
-  "quoteConfirmPrefix": "Are you sure you want to submit a quote of",
-  "quoteConfirmSuffix": "for this gig?",
   "whatHappensNext": "What happens next?",
   "reportReviewStep": "Our team reviews your report",
   "reportActionStep": "Action is taken if needed",
@@ -1809,7 +1646,6 @@
   "noBlockedAccounts": "No blocked accounts",
   "noBlockedAccountsMessage": "Accounts you block will show up here.",
   "viewDetails": "View details",
-  "quotesPlacedEmptyMessage": "You haven't placed any quotes yet. Explore gigs and start quoting!",
   "chatWithUser": "Chat with {userName}",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1847,12 +1683,7 @@
     }
   },
   "profileNotFound": "Profile not found",
-  "quotesReceived": "Quotes received",
-  "quotesPlaced": "Quotes placed",
-  "noReceivedQuotesYet": "No received quotes yet",
-  "quotesFromProfessionalsMessage": "Quotes from professionals will show up here when they come in.",
   "sortByNewest": "Sort by: Newest",
-  "noActiveQuotesYet": "No active quotes yet",
   "couldNotOpenEditor": "Could not open editor. Please choose a video again.",
   "couldNotOpenPostDetails": "Could not open post details. Please try again.",
   "reportReviewSubtitle": "Tell us what feels wrong about {reviewerName}'s review.",
@@ -1939,10 +1770,8 @@
   "accountSetupUsernameError": "Could not create a username. Please try again.",
   "firstUseChoiceTitle": "ViHi makes everyday help easy",
   "firstUseChoiceSubtitle": "Post a short video of the work you need done, or browse nearby work you can do.",
-  "firstUseGetHelpTitle": "Post a gig",
   "firstUseGetHelpBody": "Show the work you need done with a short video. Nearby pros can send offers.",
   "firstUseFindWorkTitle": "Find work nearby",
-  "firstUseFindWorkBody": "Browse nearby video tasks, send a quote, and get hired.",
   "firstUseServiceAcRepair": "AC repair",
   "firstUseServiceHomeCleaning": "Home cleaning",
   "firstUseServiceWaterPurifier": "Water purifier",
@@ -1952,13 +1781,9 @@
   "firstUseClientInfoBody": "We will help you add details like location, urgency, and budget before you post.",
   "firstUseClientCta": "Show me around",
   "firstUseProIntroTitle": "Find nearby work you can do",
-  "firstUseProIntroBody": "Watch local video requests, send a clear quote, and chat with people who need help.",
-  "firstUseProTrustTitle": "Build trust to get hired faster",
   "firstUseProTrustBody": "Complete your profile and add work videos later to help people choose you.",
   "firstUseProCta": "Browse requests",
   "acceptedChatSafetyTitle": "Before the work starts",
-  "acceptedChatSafetyClientStep1Title": "Check who you hired",
-  "acceptedChatSafetyClientStep1Body": "Review the pro profile, quote, and chat details before work starts.",
   "acceptedChatSafetyClientStep2Title": "Pay after the work is done",
   "acceptedChatSafetyClientStep2Body": "Only transfer money once the job is completed and you are satisfied.",
   "acceptedChatSafetyClientStep3Title": "Pay only when satisfied",
@@ -1976,14 +1801,11 @@
   "createPostHelpShareVideoBody": "Use this for updates, work samples, tips, or regular videos. People can watch, like, comment, and share.",
   "createPostHelpShareVideoExamples": "A quick repair tip, a work sample, a before-and-after, or a regular update.",
   "createPostHelpRequestHelpTitle": "Post your event request",
-  "createPostHelpRequestHelpBody": "Use this when you're planning an event. Nearby pros can send quotes, chat with you, and you can choose who to book.",
-  "createPostHelpRequestHelpExamples": "Bridal makeup for a wedding, stage décor for a birthday, mehndi setup, or any celebration you're planning.",
   "createPostHelpExamplesLabel": "Examples",
   "firstUseFeedClientNudgeTitle": "Ready to post a task?",
   "firstUseFeedClientNudgeBody": "Tap plus to post a short video task. Nearby pros can send offers.",
   "firstUseFeedClientNudgeCta": "Post a task",
   "firstUseFeedProNudgeTitle": "Find work from the feed",
-  "firstUseFeedProNudgeBody": "Watch requests, tap Quote when the work fits, and track sent quotes from My Quotes.",
   "firstUseCoachStepOf": "Step {current} of {total}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -2001,23 +1823,15 @@
   "firstUseCoachClientInboxTitle": "Watch for replies",
   "firstUseCoachClientInboxBody": "Messages and accepted work chats appear here.",
   "firstUseCoachClientQuotesTitle": "Compare offers",
-  "firstUseCoachClientQuotesBody": "Open Quotes to review offers people send for your requests.",
-  "firstUseCoachProQuoteTitle": "Send a quote",
-  "firstUseCoachProQuoteBody": "If the request fits your skills, tap Quote to send your price and message.",
   "firstUseCoachProLanguageTitle": "Use language help",
   "firstUseCoachProLanguageBody": "Use captions or See original when you want to understand the request clearly.",
   "firstUseCoachProInboxTitle": "Chat with posters",
-  "firstUseCoachProInboxBody": "When someone replies or accepts your quote, the conversation appears here.",
-  "firstUseCoachProQuotesTitle": "Track your quotes",
-  "firstUseCoachProQuotesBody": "Open My Quotes to see sent quotes, accepted work, and follow-ups.",
   "firstUseMediaPickerNudgeTitle": "Start with a clear video",
   "firstUseMediaPickerNudgeBody": "Record the issue or choose a short video that shows what needs to be done.",
   "firstUsePostDetailsNudgeTitle": "Review before posting",
   "firstUsePostDetailsNudgeBody": "Check the title, description, location, urgency, and budget. You can edit anything before it goes live.",
   "firstUseInboxNudgeTitle": "Keep work chats here",
   "firstUseInboxNudgeBody": "Questions, offers, and accepted jobs stay in Inbox so both sides can track the conversation.",
-  "firstUseQuotesNudgeTitle": "Track offers and quotes",
-  "firstUseQuotesNudgeBody": "Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.",
   "firstUseProfileTrustNudgeTitle": "Build trust faster",
   "firstUseProfileTrustNudgeBody": "Add a photo, profile details, and work videos so people feel confident choosing you.",
   "firstUseProfileTrustNudgeCta": "Edit profile",
@@ -2034,50 +1848,11 @@
     }
   },
   "workflowActionLeaveReview": "Leave review",
-  "workflowActionDeclineQuote": "Decline quote",
   "workflowActionContinue": "Continue",
-  "workflowHeadlineQuoteAccepted": "Quote accepted",
-  "workflowHeadlineHireConfirmed": "Hire confirmed",
   "workflowHeadlineStartRequested": "Start requested",
   "workflowHeadlineInProgress": "Work in progress",
   "workflowHeadlineWorkFinished": "Work finished",
-  "workflowHeadlineCompleted": "Gig completed",
-  "workflowHeadlineCancelled": "Gig cancelled",
   "workflowHeadlineCancellationRequested": "Cancellation requested",
-  "workflowHeadlineSuperseded": "Another pro hired",
-  "workflowHeadlineUpdate": "Gig update",
-  "workflowBodyAwaitingHireClient": "You shortlisted {name}'s quote. Chat to confirm details, then hire them or decline.",
-  "@workflowBodyAwaitingHireClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingHirePro": "{name} accepted your quote. Waiting for them to hire you.",
-  "@workflowBodyAwaitingHirePro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartPro": "{name} hired you. Start the work when you're ready.",
-  "@workflowBodyAwaitingStartPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartClient": "{name} is hired. Waiting for them to start the work.",
-  "@workflowBodyAwaitingStartClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowBodyStartApprovalClient": "{name} is ready to start. Approve start when you're ready.",
   "@workflowBodyStartApprovalClient": {
     "placeholders": {
@@ -2110,80 +1885,9 @@
       }
     }
   },
-  "workflowBodyFinishedClient": "{name} says the work is finished. Check it, then pay to complete the gig.",
-  "@workflowBodyFinishedClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedClientWithPrice": "{name} says the work is finished. Check it, then pay {price} to complete the gig.",
-  "@workflowBodyFinishedClientWithPrice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedPro": "Waiting for {name} to check the work and finish the gig.",
-  "@workflowBodyFinishedPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyCompletedReview": "The gig is complete. Leave a review when you're ready.",
-  "workflowBodyCompleted": "The gig is complete.",
-  "workflowBodyCancelled": "This gig was cancelled.",
   "workflowBodyCancellationRequestedSelf": "Cancellation requested. Waiting for support to review it.",
-  "workflowBodyCancellationRequestedPeer": "{name} requested to cancel this gig. Waiting for support to review it.",
-  "@workflowBodyCancellationRequestedPeer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodySuperseded": "{name} hired another pro for this gig.",
-  "@workflowBodySuperseded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFallback": "Open the gig for the latest update.",
-  "workflowPriceQuote": "Quote price: {price}",
-  "@workflowPriceQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceFinal": "Final price: {price}",
   "@workflowPriceFinal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceYourQuote": "Your quote: {price}",
-  "@workflowPriceYourQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceThisQuote": "This quote: {price}",
-  "@workflowPriceThisQuote": {
     "placeholders": {
       "price": {
         "type": "String"
@@ -2199,17 +1903,7 @@
     }
   },
   "workflowPeerFallbackName": "They",
-  "workflowSnackbarHired": "Hired {name}",
-  "@workflowSnackbarHired": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowSnackbarQuoteDeclined": "Quote declined",
   "workflowSnackbarStartRequested": "Start request sent",
-  "workflowSnackbarStarted": "Gig started",
   "workflowSnackbarFinishRequested": "Marked as finished. Waiting for {name}.",
   "@workflowSnackbarFinishRequested": {
     "placeholders": {
@@ -2218,7 +1912,6 @@
       }
     }
   },
-  "workflowSnackbarUpdated": "Gig updated",
   "workflowPayConfirmTitle": "Pay {amount}?",
   "@workflowPayConfirmTitle": {
     "placeholders": {
@@ -2353,6 +2046,9 @@
   "escrowChipRefunded": "Refunded",
   "escrowChipFailed": "Payment failed",
   "categoryMakeup": "Makeup",
+  "categoryHair": "Hair",
+  "categorySalon": "Salon",
+  "categorySpa": "Spa",
   "categoryDecor": "Décor",
   "becomeProviderTitle": "Become a provider",
   "becomeProviderSubtitle": "Set up your provider profile to start receiving event bookings. You can edit everything later.",
@@ -2371,35 +2067,324 @@
   "becomeProviderCta": "Go live",
   "becomeProviderError": "Couldn't set up your provider profile. Please try again.",
   "becomeProviderSuccess": "You're live! Clients can now find and book you.",
+  "becomeProviderSubmitCta": "Submit application",
+  "becomeProviderSubmitted": "Application submitted! We'll review it and let you know.",
+  "becomeProviderVerifyTitle": "Verify your identity",
+  "becomeProviderVerifySubtitle": "Complete both checks to submit your application. We use these to keep ViHi safe for clients.",
+  "becomeProviderVerifySelfieStep": "Selfie check",
+  "becomeProviderVerifyAadhaarStep": "Aadhaar verification",
+  "becomeProviderGateDetails": "Add your services and a headline to continue.",
+  "becomeProviderGateSelfie": "Complete the selfie check to continue.",
+  "becomeProviderGateAadhaar": "Complete Aadhaar verification to submit.",
+  "becomeProCardStartTitle": "Become a pro",
+  "becomeProCardStartSubtitle": "Offer your services and start earning on ViHi.",
+  "becomeProCardResumeTitle": "Finish your application",
+  "becomeProCardResumeSubtitle": "Pick up where you left off and submit for review.",
+  "becomeProCardPendingTitle": "Application under review",
+  "becomeProCardPendingSubtitle": "We're reviewing your details. You'll be notified once it's approved.",
+  "becomeProCardRejectedTitle": "Application needs changes",
+  "becomeProCardRejectedSubtitle": "Update your details and resubmit your application.",
+  "becomeProCardRejectedCta": "Edit & resubmit",
+  "becomeProCardBlockedTitle": "Application closed",
+  "becomeProCardBlockedSubtitle": "Your provider application can't be resubmitted. Contact support if you think this is a mistake.",
+  "becomeProCardSuspendedTitle": "Pro account suspended",
+  "becomeProCardSuspendedSubtitle": "Your provider profile is temporarily unavailable.",
+  "becomeProCardSwitchTitle": "Switch to pro mode",
+  "becomeProCardSwitchSubtitle": "Manage your jobs, storefront and availability.",
+  "becomeProCardReasonLabel": "Reason",
+  "providerWelcomeEyebrow": "YOU'RE APPROVED",
+  "providerWelcomeTitle": "Welcome to ViHi Pro",
+  "providerWelcomeBody": "Your provider profile is live. Set your availability, add packages, and start receiving bookings.",
+  "providerWelcomeStepAvailability": "Set your working hours",
+  "providerWelcomeStepPackages": "Add your service packages",
+  "providerWelcomeStepStorefront": "Polish your storefront",
+  "providerWelcomeCta": "Go to dashboard",
+  "providerJourneyHeadline": "Become a ViHi Pro",
+  "providerJourneySubtitle": "Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.",
+  "providerJourneyProgress": "{done} of {total} steps done",
+  "@providerJourneyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "providerJourneyStepServices": "Your services",
+  "providerJourneyStepServicesDesc": "What you offer",
+  "providerJourneyStepProfile": "Your profile",
+  "providerJourneyStepProfileDesc": "Headline & work area",
+  "providerJourneyStepSelfie": "Selfie check",
+  "providerJourneyStepSelfieDesc": "A quick liveness video",
+  "providerJourneyStepAadhaar": "Aadhaar verification",
+  "providerJourneyStepAadhaarDesc": "Verify your ID securely",
+  "providerJourneyStepReview": "Review & submit",
+  "providerJourneyStepReviewDesc": "Check everything and apply",
+  "providerJourneyStepLockedSelfie": "Finish the selfie check first",
+  "providerJourneyCtaStart": "Get started",
+  "providerJourneyCtaContinue": "Continue",
+  "providerJourneyCtaRetry": "Try again",
+  "providerJourneyStepVerifying": "Verifying… this can take a moment",
+  "providerJourneyStepNeedsRetry": "Needs another try",
+  "providerJourneyVerifyingTitle": "Verifying your details",
+  "providerJourneyVerifyingNote": "This usually takes a few moments. You can leave — your progress updates here automatically.",
+  "providerJourneyWhyVerify": "Why we verify: it keeps ViHi safe for clients and builds trust in your profile.",
+  "providerJourneyStartOver": "Start over",
+  "providerJourneyStartOverTitle": "Start over?",
+  "providerJourneyStartOverBody": "This clears your saved details and takes you back to the beginning. Your identity verification is kept.",
+  "providerJourneyResetError": "Couldn't reset right now. Please try again.",
+  "providerStepContinue": "Continue",
+  "providerStepSaveError": "Couldn't save your progress. Please try again.",
+  "providerStepServicesTitle": "What do you offer?",
+  "providerStepServicesHelp": "Pick the services you provide. You can add more later.",
+  "providerStepHeadlineTitle": "Introduce yourself",
+  "providerStepHeadlineHelp": "A short line clients see first — make it count.",
+  "providerStepAreaTitle": "Where do you work?",
+  "providerStepAreaHelp": "Set your base and how far you'll travel.",
+  "providerStepAreaWithin": "Clients within {km} km will see you",
+  "@providerStepAreaWithin": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "providerReviewTitle": "Review your application",
+  "providerReviewHelp": "Check everything looks right, then submit for review.",
+  "providerReviewServices": "Services",
+  "providerReviewHeadline": "Headline",
+  "providerReviewArea": "Work area",
+  "providerReviewIdentity": "Identity verification",
+  "providerReviewSelfieDone": "Selfie verified",
+  "providerReviewAadhaarDone": "Aadhaar verified",
+  "providerReviewEdit": "Edit",
   "modeSwitchSectionTitle": "Working as",
   "modeSwitchSubtitle": "Switch between booking services and providing them.",
   "modeClient": "Client",
   "modeProvider": "Provider",
-  "modeSwitchToClient": "Client view",
   "providerStatusLive": "Live",
   "providerStatusOnboarding": "Setting up",
   "providerStatusPendingReview": "Under review",
-  "providerDashboardTitle": "Dashboard",
-  "providerDashboardGreeting": "Hi {name} 👋",
-  "@providerDashboardGreeting": {
+  "proTodayWelcomeBack": "Welcome back",
+  "proTodayAvailableTitle": "You're available",
+  "proTodayAvailableSub": "Accepting new bookings near you",
+  "proTodayOfflineTitle": "You're offline",
+  "proTodayOfflineSub": "Clients can't book you right now",
+  "proTodayAvailabilityFailed": "Could not update your availability — try again.",
+  "proTodayEarningsToday": "Today's earnings",
+  "proTodayJobsDone": "jobs done",
+  "proTodayUpcomingLabel": "upcoming",
+  "proTodayThisWeek": "this week",
+  "proTodayRating": "rating",
+  "proTodayRatingNew": "New",
+  "proTodayCompleted": "completed",
+  "proTodayNewBookings": "New bookings",
+  "proTodayPendingCount": "{count} pending",
+  "@proTodayPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proTodayUpNext": "Up next",
+  "proTodayUpNextEmpty": "Nothing scheduled yet. Post a Take from Studio to win your next booking.",
+  "proTodayChat": "Chat",
+  "proTodayNavigate": "Navigate",
+  "proJobsClientFallback": "Client",
+  "proJobCancelCta": "Can't make it — cancel this job",
+  "proJobCancelConfirmTitle": "Cancel this job?",
+  "proJobCancelConfirmBody": "The client will be notified and their payment fully refunded. Frequent cancellations hurt your visibility.",
+  "proJobCancelKeep": "Keep the job",
+  "proJobCancelConfirmCta": "Cancel job",
+  "proJobCancelFailed": "Could not cancel — try again.",
+  "proJobCancelDone": "Job cancelled — the client has been refunded.",
+  "proStudioTitle": "Studio",
+  "proStudioSubtitle": "Your Takes win you bookings — post often.",
+  "proStudioUpload": "Upload a Take",
+  "proStudioUploadSub": "Show off a recent before / after",
+  "proStudioYourTakes": "Your Takes",
+  "proStudioPostedCount": "{count} posted",
+  "@proStudioPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proStudioNoTakes": "No Takes yet — post your first video and it becomes your portfolio here.",
+  "proStudioLoadMore": "Show more",
+  "proStudioServices": "Services & pricing",
+  "proStudioFromPrice": "from {price}",
+  "@proStudioFromPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proStudioAddService": "Add a service",
+  "proStudioNoServices": "No services yet — add your first service so clients can book you.",
+  "proStudioServicesError": "Could not load your services — pull to refresh.",
+  "proStudioServiceUpdateFailed": "Could not update the service — try again.",
+  "proEditServiceTitle": "Edit {name}",
+  "@proEditServiceTitle": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "providerDashboardGreetingPlain": "Welcome back 👋",
-  "providerDashboardCompletedBookings": "Completed bookings",
-  "providerDashboardCategories": "Service categories",
-  "providerDashboardYourWork": "Your work",
-  "providerDashboardBrowseRequests": "Open requests",
-  "providerDashboardBrowseRequestsHint": "Find new events to quote on",
-  "providerDashboardMyJobs": "My jobs",
-  "providerDashboardMyJobsHint": "Active and completed bookings",
-  "providerDashboardEditProfile": "Edit my profile",
-  "providerDashboardEditProfileHint": "Headline, photo and details",
-  "providerDashboardMyStorefront": "My storefront",
-  "providerDashboardMyStorefrontHint": "Preview and share your public page",
+  "proEditServiceSave": "Save changes",
+  "proEditServiceDelete": "Remove service",
+  "proEditServiceDeleteConfirmTitle": "Remove {name}?",
+  "@proEditServiceDeleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "proEditServiceDeleteConfirmBody": "Clients will no longer see or book this service.",
+  "proAddServiceStep": "Step {step} of 2",
+  "@proAddServiceStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "proAddServiceTitle": "Add a service",
+  "proAddServiceTypical": "typical {price} · {minutes} min",
+  "@proAddServiceTypical": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "proAddServiceYourPrice": "Your price",
+  "proAddServiceAvg": "avg {price}",
+  "@proAddServiceAvg": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proAddServicePriceCap": "Price must be between {min} and {max}",
+  "@proAddServicePriceCap": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "proAddServiceDuration": "Duration",
+  "proAddServiceMinutes": "{minutes} min",
+  "@proAddServiceMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "proAddServiceIncluded": "What's included",
+  "proAddServiceDescription": "Description (optional)",
+  "proAddServiceDescriptionHint": "Tell clients what makes your service special…",
+  "proAddServiceCta": "Add {name} · {price}",
+  "@proAddServiceCta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proAddServiceFailed": "Could not add the service — try again.",
+  "proAddServiceLoadFailedTitle": "Could not load the catalog",
+  "proAddServiceLoadFailedMessage": "Check your connection and try again.",
+  "proAddServiceAllAddedTitle": "You offer everything",
+  "proAddServiceAllAddedMessage": "You already offer every service in our catalog.",
+  "proEarningsTitle": "Earnings",
+  "proEarningsThisWeek": "This week",
+  "proEarningsJobsThisWeek": "{count} jobs completed",
+  "@proEarningsJobsThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proEarningsThisMonth": "this month",
+  "proEarningsJobsDone": "jobs done",
+  "proEarningsAvgPerJob": "avg / job",
+  "proEarningsTransactions": "Transactions",
+  "proEarningsEmpty": "Complete your first booking and your earnings will appear here.",
+  "proEarningsErrorTitle": "Could not load earnings",
+  "proEarningsErrorMessage": "Pull to refresh and try again.",
+  "proProfileTitle": "Profile",
+  "proProfileViewPublic": "View public profile",
+  "proProfileJobsCount": "{count} jobs",
+  "@proProfileJobsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proProfileVerifiedTitle": "Verified pro",
+  "proProfileVerifiedSub": "Identity checked with selfie + Aadhaar",
+  "proProfileEditPublicProfile": "Edit public profile",
+  "proProfileWorkingHours": "Working hours",
+  "proProfileServiceArea": "Service area",
+  "proProfileNotifications": "Notifications",
+  "proProfileHelp": "Help & support",
+  "proProfileSwitchToClient": "Switch to client",
+  "proProfileFooter": "ViHi Pro",
+  "proWorkingHoursSubtitle": "When clients can book you — slots are offered only inside these hours.",
+  "proWorkingHoursDayOff": "Day off",
+  "proWorkingHoursTip": "Clients can only book slots inside your working hours — keep them current.",
+  "proWorkingHoursSaveFailed": "Could not save your hours — try again.",
+  "proWorkingHoursErrorTitle": "Could not load working hours",
+  "proWorkingHoursErrorMessage": "Pull back and try again.",
+  "proServiceAreaSubtitle": "Where you'll travel for jobs — clients within your radius can find and book you.",
+  "proServiceAreaPickerTitle": "Your base location",
+  "proServiceAreaPickerCta": "Use this as my base",
+  "proServiceAreaBaseSet": "Base location set",
+  "proServiceAreaBaseUnset": "Set your base location",
+  "proServiceAreaBaseHint": "Tap to drop a pin where you're based.",
+  "proServiceAreaRadius": "Travel radius · {km} km",
+  "@proServiceAreaRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "proServiceAreaRadiusHint": "Clients within this distance of your base will see you in search and can book you.",
+  "proServiceAreaSave": "Save service area",
+  "proServiceAreaSaveFailed": "Could not save your service area — try again.",
+  "proPublicProfilePhotoName": "Photo & name",
+  "proPublicProfileHeadline": "Headline",
+  "proPublicProfileAbout": "About",
+  "proPublicProfileAboutHint": "Tell clients about your experience, training and signature looks…",
+  "proPublicProfileSpecialties": "Specialties",
+  "proPublicProfileSave": "Save profile",
+  "proPublicProfileSaveFailed": "Could not save your profile — try again.",
+  "proUnavailableChip": "Currently unavailable",
+  "proUnavailableBanner": "This pro isn't taking new bookings right now — check back soon or browse similar pros.",
+  "proUnavailableSnack": "This pro isn't taking new bookings right now.",
   "storefrontLoadError": "Couldn't load this storefront. Please try again.",
   "storefrontNotProvider": "This user isn't offering services yet.",
   "storefrontReviewCount": "{count, plural, =1{1 review} other{{count} reviews}}",
@@ -2413,7 +2398,7 @@
   "storefrontPortfolio": "Portfolio",
   "storefrontBookCta": "Book this provider",
   "categoryBrowseTitle": "Browse providers",
-  "categoryBrowseSubtitle": "Find trusted providers for your celebration.",
+  "categoryBrowseSubtitle": "Find trusted beauty pros for whatever you need.",
   "clientAccountTitle": "Account",
   "clientAccountSubtitle": "Your bookings and saved providers",
   "clientAccountMyCart": "My cart",
@@ -2425,18 +2410,7 @@
   "savedProvidersError": "Couldn't load saved providers. Please try again.",
   "savedProvidersEmpty": "You haven't saved any providers yet. Tap the heart on a storefront to save it here.",
   "noDescriptionProvided": "No description provided.",
-  "unableToLoadQuote": "Unable to load quote",
-  "quotesReceivedCount": "{count, plural, =1{1 quote received} other{{count} quotes received}}",
-  "@quotesReceivedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "Shortlist & chat",
-  "declineQuoteConfirmTitle": "Decline this quote?",
-  "declineQuoteConfirmBody": "This closes this quote.",
   "hireConfirmSafetyNote": "Pay only in cash, after the work is done. Never pay an advance.",
   "quoteRatingLabel": "{rating} ★",
   "@quoteRatingLabel": {
@@ -2479,7 +2453,6 @@
       }
     }
   },
-  "workflowEnterCodeLocked": "Too many wrong attempts. Contact support to complete this gig.",
   "workflowActionReportNotPaid": "Report not paid",
   "workflowNotPaidConfirmTitle": "Report payment not received?",
   "workflowNotPaidConfirmBody": "Use this only if the work is done but {name} has not paid. Support will review.",
@@ -2560,25 +2533,6 @@
   "workflowPriceEventAcceptedTitle": "Price updated",
   "workflowPriceEventDeclinedTitle": "Price change declined",
   "workflowPriceEventCancelledTitle": "Price change cancelled",
-  "workflowPriceEventProposedBody": "{name} proposed {price} for this gig.",
-  "@workflowPriceEventProposedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceEventProposedBodyPlain": "{name} proposed a new price for this gig.",
-  "@workflowPriceEventProposedBodyPlain": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceEventAcceptedBody": "The agreed price is now {price}.",
   "@workflowPriceEventAcceptedBody": {
     "placeholders": {
@@ -2612,14 +2566,6 @@
   "@workflowPaySheetTitleAmount": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPaySheetSubtitle": "How did you pay {name}? This completes the gig.",
-  "@workflowPaySheetSubtitle": {
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }

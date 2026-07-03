@@ -1,4 +1,5 @@
 import 'package:connectrpc/connect.dart';
+import 'package:flutter/material.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
@@ -101,6 +102,48 @@ void main() {
         homeBannersProvider.overrideWith((ref) => sampleHomeBanners),
       ],
       child: const VihiHomeScreen(),
+    );
+  });
+
+  // Regression guard: the category tiles overflowed by ~5px on narrow phones
+  // (childAspectRatio undershot their fixed content). Widget tests fail on any
+  // RenderFlex overflow, so rendering Home on a small screen — and again with
+  // a large accessibility text scale — keeps every home card honest.
+  testWidgets('vihi home (narrow phone)', (tester) async {
+    await captureScreen(
+      tester,
+      name: 'vihi_20b_home_narrow',
+      size: const Size(320, 693),
+      overrides: [
+        notificationsUnreadCountProvider.overrideWith((ref) => 3),
+        serviceCategoriesProvider.overrideWith((ref) => sampleCategories),
+        topProsProvider.overrideWith((ref) => sampleTopPros),
+        homeTakesProvider.overrideWith((ref) => sampleTakes),
+        homeBannersProvider.overrideWith((ref) => sampleHomeBanners),
+      ],
+      child: const VihiHomeScreen(),
+    );
+  });
+
+  testWidgets('vihi home (narrow phone, large text)', (tester) async {
+    await captureScreen(
+      tester,
+      name: 'vihi_20c_home_narrow_large_text',
+      size: const Size(320, 693),
+      overrides: [
+        notificationsUnreadCountProvider.overrideWith((ref) => 3),
+        serviceCategoriesProvider.overrideWith((ref) => sampleCategories),
+        topProsProvider.overrideWith((ref) => sampleTopPros),
+        homeTakesProvider.overrideWith((ref) => sampleTakes),
+        homeBannersProvider.overrideWith((ref) => sampleHomeBanners),
+      ],
+      child: Builder(
+        builder: (context) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: 1.4,
+          maxScaleFactor: 1.4,
+          child: const VihiHomeScreen(),
+        ),
+      ),
     );
   });
 

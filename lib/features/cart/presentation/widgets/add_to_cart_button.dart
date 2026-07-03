@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
@@ -66,6 +67,7 @@ class AddToCartButton extends ConsumerWidget {
     required this.providerName,
     required this.providerAvatarUrl,
     required this.package,
+    this.unavailable = false,
   });
 
   final String providerId;
@@ -73,14 +75,27 @@ class AddToCartButton extends ConsumerWidget {
   final String providerAvatarUrl;
   final userv1.ServicePackage package;
 
-  Future<void> _addUnit(BuildContext context, WidgetRef ref) => openAddToCartFlow(
-    context,
-    ref,
-    providerId: providerId,
-    providerName: providerName,
-    providerAvatarUrl: providerAvatarUrl,
-    package: package,
-  );
+  /// Soft-pause: the pro isn't taking new bookings right now (they stay
+  /// visible in discovery). The `+` dims and explains instead of opening the
+  /// slot picker — the server would reject the booking anyway.
+  final bool unavailable;
+
+  Future<void> _addUnit(BuildContext context, WidgetRef ref) {
+    if (unavailable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.proUnavailableSnack)),
+      );
+      return Future.value();
+    }
+    return openAddToCartFlow(
+      context,
+      ref,
+      providerId: providerId,
+      providerName: providerName,
+      providerAvatarUrl: providerAvatarUrl,
+      package: package,
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,6 +105,12 @@ class AddToCartButton extends ConsumerWidget {
       package.id,
     );
     if (count == 0) {
+      if (unavailable) {
+        return Opacity(
+          opacity: 0.45,
+          child: _AddIcon(onTap: () => _addUnit(context, ref)),
+        );
+      }
       return _AddIcon(onTap: () => _addUnit(context, ref));
     }
     return _Stepper(

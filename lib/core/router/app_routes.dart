@@ -73,11 +73,17 @@ class AppRoutes {
   static const String jobDetailPath = '/job/:bookingId';
   static String jobDetailWith(String bookingId) => '/job/$bookingId';
 
+  // Pro-mode tools (namespaced under /pro-tools to dodge the /pro/:providerId
+  // storefront param route).
+  static const String proAddService = '/pro-tools/add-service';
+  static const String proWorkingHours = '/pro-tools/working-hours';
+  static const String proEditPublicProfile = '/pro-tools/edit-public-profile';
+  static const String proServiceArea = '/pro-tools/service-area';
+
   // Profile & settings
   static const String settings = '/settings';
   static const String deleteAccount = '/settings/deleteAccount';
   static const String accountDeletionPending = '/accountDeletionPending';
-  static const String identityVerification = '/settings/identityVerification';
   static const String selfieVerification =
       '/settings/identityVerification/selfie';
   static const String governmentIdVerification =
@@ -90,6 +96,9 @@ class AppRoutes {
   static String viewProfileWithUser(String userId) => '/viewProfile/$userId';
   static const String editProfile = '/editProfile';
   static const String becomeProvider = '/become-provider';
+  static const String becomeProviderDetails = '/become-provider/details';
+  static const String becomeProviderReview = '/become-provider/review';
+  static const String providerWelcome = '/provider-welcome';
   static const String providerStorefrontPath = '/provider/:userId';
   static String providerStorefrontWith(String userId) => '/provider/$userId';
   static const String categoryBrowse = '/browse';
@@ -123,7 +132,6 @@ class AppRoutes {
   }
 
   static const String inbox = '/inbox';
-  static const String confirmHiring = '/chat/confirm-hiring';
   static const String chatMediaPreview = '/chat/media-preview';
   static const String chatLocationPicker = '/chat/location-picker';
 

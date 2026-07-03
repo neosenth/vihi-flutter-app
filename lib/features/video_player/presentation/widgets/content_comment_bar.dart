@@ -23,11 +23,16 @@ class ContentCommentBar extends StatelessWidget {
   /// Optional date string (e.g. "01-11"). Omitted when null.
   final String? dateText;
 
+  /// Shared footprint, also used by [ContentCommentBarSpacer] so a player that
+  /// reserves this strip without commenting stays pixel-aligned with this bar.
+  static const double pillHeight = 44;
+  static const EdgeInsets barPadding = EdgeInsets.fromLTRB(16, 4, 16, 8);
+
   @override
   Widget build(BuildContext context) {
     return Container(
       color: Colors.black,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: barPadding,
       child: VihiPressable(
         onTap: () {
           HapticFeedback.lightImpact();
@@ -38,7 +43,7 @@ class ContentCommentBar extends StatelessWidget {
         color: const Color(0xFF2C2C2E),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SizedBox(
-          height: 44,
+          height: pillHeight,
           child: Row(
             children: [
               Expanded(
@@ -65,5 +70,25 @@ class ContentCommentBar extends StatelessWidget {
 
   Widget _emojiChip(String emoji) {
     return Text(emoji, style: const TextStyle(fontSize: 20));
+  }
+}
+
+/// A blank black strip with exactly the [ContentCommentBar] footprint. Players
+/// that can't offer commenting (the guest preview) pass this as their bottom
+/// bar so the video stack, captions and floating tab pill sit at the same
+/// height as in the authenticated player.
+class ContentCommentBarSpacer extends StatelessWidget {
+  const ContentCommentBarSpacer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black,
+      padding: ContentCommentBar.barPadding,
+      child: const SizedBox(
+        height: ContentCommentBar.pillHeight,
+        width: double.infinity,
+      ),
+    );
   }
 }

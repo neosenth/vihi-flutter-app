@@ -346,9 +346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedFollowing => 'Following';
 
   @override
-  String get quote => 'Quote';
-
-  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
@@ -402,9 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneNo => 'Phone no.';
-
-  @override
-  String get quoteHistory => 'Quote History';
 
   @override
   String get profilePosts => 'Posts';
@@ -531,12 +525,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxFilterUnread => 'Unread';
 
   @override
-  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
-
-  @override
-  String get inboxWorkflowHired => 'Hired';
-
-  @override
   String get inboxWorkflowStartRequested => 'Start requested';
 
   @override
@@ -578,15 +566,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewProfile => 'View Profile';
-
-  @override
-  String get hired => 'Hired';
-
-  @override
-  String get confirmHiring => 'Confirm Hiring';
-
-  @override
-  String get confirmHiringTitle => 'You\'re about to hire';
 
   @override
   String get addPost => 'Add Post';
@@ -656,33 +635,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueToChat => 'Continue to chat';
 
   @override
-  String get youAreHired => 'You\'re hired!';
-
-  @override
-  String get hiredExclamation => 'Hired!';
-
-  @override
-  String youHaveBeenHiredBy(String name) {
-    return 'You have been hired by $name!\nTime to get to work.';
-  }
-
-  @override
-  String hiringOfConfirmed(String name) {
-    return 'Hiring of $name is confirmed!\nHelp is on the way.';
-  }
-
-  @override
-  String get yesHire => 'Yes, hire';
-
-  @override
-  String get confirmHiringQuestion => 'Confirm Hiring?';
-
-  @override
-  String areYouSureWantToHire(String name) {
-    return 'Are you sure you want to hire\n$name?';
-  }
-
-  @override
   String get notificationsDisabled => 'Notifications Disabled';
 
   @override
@@ -691,7 +643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsDisabledInlineMessage =>
-      'Turn them on for messages, quotes, and activity updates.';
+      'Turn them on for messages, bookings, and activity updates.';
 
   @override
   String get locationDisabled => 'Location Disabled';
@@ -1149,9 +1101,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quoteHistoryAll => 'All';
 
   @override
-  String get quoteHistoryHired => 'Hired';
-
-  @override
   String get quoteHistoryPending => 'Pending';
 
   @override
@@ -1176,9 +1125,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSocialSection => 'Social';
-
-  @override
-  String get notificationsQuoteStatusUpdates => 'Quote Status Updates';
 
   @override
   String get notificationsLikes => 'Likes';
@@ -1243,11 +1189,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportContactSupportButton => 'Contact Support';
 
   @override
-  String get helpSupportFaqQ1 => 'How to post a gig?';
+  String get helpSupportFaqQ1 => 'How do I book a service?';
 
   @override
   String get helpSupportFaqA1 =>
-      'Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.';
+      'Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely — your booking is confirmed instantly.';
 
   @override
   String get helpSupportFaqQ2 => 'What payment methods are supported?';
@@ -1264,17 +1210,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Complete your profile and add a phone number. We may send a verification code or link to verify your identity.';
 
   @override
-  String get helpSupportFaqQ4 => 'Can I cancel a hired service?';
+  String get helpSupportFaqQ4 => 'Can I cancel a booking?';
 
   @override
   String get helpSupportFaqA4 =>
-      'Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.';
+      'Yes. Open the booking and use \"Cancel\" before the scheduled time. Refunds follow our cancellation policy.';
 
   @override
   String get reportProblemIssueTitleLabel => 'Issue Title';
 
   @override
-  String get reportProblemIssueTitleHint => 'eg. Unable to upload gig video';
+  String get reportProblemIssueTitleHint => 'eg. Unable to confirm a booking';
 
   @override
   String get reportProblemDescriptionLabel => 'Description';
@@ -1319,13 +1265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectedDate => 'Selected Date';
 
   @override
-  String get myQuotesTitle => 'My Quotes';
-
-  @override
   String get quotesFilterAll => 'All';
-
-  @override
-  String get quotesFilterHired => 'Hired';
 
   @override
   String get quotesFilterPending => 'Pending';
@@ -1334,35 +1274,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotesFilterRejected => 'Declined';
 
   @override
-  String get quotesNoQuotes => 'No quotes yet.';
-
-  @override
-  String get quotesCancelConfirmTitle => 'Cancel this Quote?';
-
-  @override
-  String get quotesCancelConfirmMessage =>
-      'Are you sure you want to cancel this quote? This action cannot be undone.';
-
-  @override
-  String get quotesKeepQuote => 'Keep Quote';
-
-  @override
   String get quotesConfirmCancel => 'Confirm Cancel';
-
-  @override
-  String get quotesCancelSuccess => 'Quote cancelled successfully';
-
-  @override
-  String get quotesCancelError => 'Failed to cancel quote';
 
   @override
   String get quotesViewDetails => 'View Details';
 
   @override
   String get quotesCancelling => 'Cancelling...';
-
-  @override
-  String get quotesCancelQuote => 'Cancel Quote';
 
   @override
   String get quotesStatusPending => 'Pending';
@@ -1377,13 +1295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotesStatusWithdrawn => 'Withdrawn';
 
   @override
-  String get quotesStatusHired => 'Hired';
-
-  @override
   String get quotesStatusUnknown => 'Unknown';
-
-  @override
-  String get quoteDetailsYourAmount => 'Your quote amount';
 
   @override
   String quoteDetailsSubmittedAt(String time) {
@@ -1391,36 +1303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quoteDetailsRejectedMessage =>
-      'This quote was declined. Explore other gigs and keep applying.';
-
-  @override
   String get quoteDetailsChatWithClient => 'Chat with client';
-
-  @override
-  String get quotesSectionTitle => 'Quotes';
-
-  @override
-  String get couldNotLoadQuotes => 'Could not load quotes';
-
-  @override
-  String get quoteAcceptedMessage =>
-      'Quote shortlisted. Chat to confirm details.';
-
-  @override
-  String get quoteRejectedMessage => 'Quote declined';
-
-  @override
-  String get failedToAcceptQuote => 'Failed to accept quote';
-
-  @override
-  String get failedToRejectQuote => 'Could not decline quote';
-
-  @override
-  String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
-
-  @override
-  String get failedToHire => 'Failed to hire';
 
   @override
   String get quoterLabel => 'Pro';
@@ -1429,45 +1312,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAction => 'Chat';
 
   @override
-  String get quoteAlreadyPlacedNotice =>
-      'You\'ve already placed a quote on this gig.';
-
-  @override
-  String quotesLeftToday(int count) {
-    return 'Quotes left today: $count';
-  }
-
-  @override
-  String get noQuotesLeftToday =>
-      'You have no quotes left today. Try again tomorrow.';
-
-  @override
   String get quoteAmountLabel => 'Amount (INR)';
 
   @override
   String get quotePitchLabel => 'Pitch (optional)';
 
   @override
-  String get submitQuoteAction => 'Submit quote';
-
-  @override
   String get enterValidAmount => 'Enter a valid amount';
 
   @override
   String get pitchTooLong => 'Pitch is too long';
-
-  @override
-  String get quoteQueuedOffline => 'Quote will be placed when online';
-
-  @override
-  String get quotePlacedSuccess => 'Quote placed successfully';
-
-  @override
-  String get quoteSourceUnavailable =>
-      'Source video is unavailable. This gig can no longer accept quotes.';
-
-  @override
-  String get quotePlaceError => 'Failed to place quote';
 
   @override
   String get quotesQuotaUnavailable => 'Quota unavailable';
@@ -1493,17 +1347,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String quotesLeft(int left, int total) {
     return '$left/$total Left';
-  }
-
-  @override
-  String quoteCountLabel(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count quotes',
-      one: '1 quote',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -1697,9 +1540,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertsFilterAll => 'All';
 
   @override
-  String get alertsFilterQuotes => 'Quotes';
-
-  @override
   String get alertsFilterLikes => 'Likes';
 
   @override
@@ -1736,9 +1576,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTitleAlert => 'Alert';
 
   @override
-  String get alertTitleQuoteAlert => 'Quote alert';
-
-  @override
   String get alertSubtitleNewFollowerNoActor => 'You have a new follower.';
 
   @override
@@ -1759,23 +1596,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertQuoteHighlyRated => 'Highly Rated';
-
-  @override
-  String alertQuoteSubtitle(String actor) {
-    return '$actor sent a quote.';
-  }
-
-  @override
-  String get alertQuoteSubtitleFallback => 'Someone sent a quote.';
-
-  @override
-  String get alertQuoteOutcomeAccepted => 'Your quote was accepted.';
-
-  @override
-  String get alertQuoteOutcomeRejected => 'Your quote was declined.';
-
-  @override
-  String get alertQuoteQuotaRefunded => 'Your quote quota has been refunded.';
 
   @override
   String get alertSectionToday => 'Today';
@@ -1822,9 +1642,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTailRepliedToYourCommentGrouped => 'replied to your comment';
 
   @override
-  String get alertTailSentAQuote => 'sent a quote.';
-
-  @override
   String get alertTailSharedYourVideo => 'shared your video';
 
   @override
@@ -1859,9 +1676,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'Follow back';
-
-  @override
-  String get viewQuoteTitle => 'View Quote';
 
   @override
   String get viewQuoteQuotedPrice => 'Quoted Price';
@@ -1948,10 +1762,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPermissionNeededTitle => 'Enable location for nearby jobs';
 
   @override
-  String get locationPermissionNeededMessage =>
-      'Turn on location access to unlock nearby on-site gigs and better local suggestions.';
-
-  @override
   String get locationServiceOffTitle => 'Turn on location services';
 
   @override
@@ -1995,7 +1805,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'ViHi uses notifications to keep you updated about messages, quotes, and activity that matters to you.';
+      'ViHi uses notifications to keep you updated about messages, bookings, and activity that matters to you.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -2110,9 +1920,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You have a new reply to your comment';
 
   @override
-  String get alertGenericSentAQuote => 'Someone sent a quote.';
-
-  @override
   String get alertGenericSharedYourVideo => 'Your video was shared';
 
   @override
@@ -2144,8 +1951,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReportAndBlock => 'Report and block';
 
   @override
-  String get chatBlockRestrictedByWorkflow =>
-      'You can’t block this user while there is an active hired gig between you.';
+  String get chatBlockRestrictedByActiveBooking =>
+      'You can’t block this user while there is an active booking between you.';
 
   @override
   String get seeOriginal => 'See original';
@@ -2212,10 +2019,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identitySelfieVerificationTitle => 'Selfie verification';
 
   @override
-  String get identitySelfieVerificationSubtitle =>
-      'A quick video check before you place quotes.';
-
-  @override
   String get identityRetryAfterCooldown => 'Try again after the cooldown.';
 
   @override
@@ -2229,14 +2032,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Complete selfie verification first.';
 
   @override
-  String get identityAadhaarRequiredNowSubtitle =>
-      'Required now to keep quoting safely.';
-
-  @override
-  String get identityAadhaarLaterSubtitle =>
-      'Secure DigiLocker check after your completed-gig milestone.';
-
-  @override
   String get identityVerifyAadhaar => 'Verify Aadhaar';
 
   @override
@@ -2246,22 +2041,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identityOverviewVerifiedTitle => 'Verified and ready';
 
   @override
-  String get identityOverviewSelfieTitle => 'Ready to quote';
-
-  @override
-  String get identityOverviewRequiredTitle => 'Verify to start quoting';
-
-  @override
   String get identityOverviewVerifiedMessage =>
       'Your identity checks are complete. Your profile can show the verified badge.';
-
-  @override
-  String get identityOverviewSelfieMessage =>
-      'You can place quotes now. Aadhaar verification is needed after your completed-gig milestone.';
-
-  @override
-  String get identityOverviewRequiredMessage =>
-      'Complete a quick selfie check before placing your first quote.';
 
   @override
   String get identityOverviewAadhaarProcessingTitle =>
@@ -2276,16 +2057,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Aadhaar verification failed';
 
   @override
-  String get identityOverviewAadhaarFailedMessage =>
-      'Try Aadhaar verification again to continue quoting.';
-
-  @override
   String get identityOverviewAadhaarRequiredTitle =>
       'Aadhaar verification required';
-
-  @override
-  String get identityOverviewAadhaarRequiredMessage =>
-      'Complete Aadhaar verification to keep quoting.';
 
   @override
   String get identityOverviewSelfieProcessingTitle =>
@@ -2353,30 +2126,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identityAadhaarMilestoneNoServices => 'No services completed yet';
 
   @override
-  String identityAadhaarMilestoneProgress(int completed, int total) {
-    return '$completed of $total gigs completed';
-  }
-
-  @override
   String get identityAadhaarMilestoneVerifiedDescription =>
       'Your Aadhaar check is complete.';
-
-  @override
-  String get identityAadhaarMilestoneRequiredDescription =>
-      'Verify Aadhaar to continue quoting.';
-
-  @override
-  String get identityAadhaarMilestoneOneRemaining =>
-      '1 more completed gig before Aadhaar is required.';
-
-  @override
-  String identityAadhaarMilestoneDescription(int count) {
-    return 'After $count completed gigs, Aadhaar verification is required to keep quoting.';
-  }
-
-  @override
-  String get selfieHeroSubtitle =>
-      'A short selfie video confirms the person quoting is real.';
 
   @override
   String get selfieStageCheckingVideo => 'Checking video';
@@ -2393,9 +2144,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selfieStageCheckingFace => 'Checking face';
-
-  @override
-  String get selfieStageRequiredBeforeQuoting => 'Required before quoting';
 
   @override
   String get selfiePreparingTitle => 'Preparing verification';
@@ -2423,7 +2171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selfieVerifiedMessage =>
-      'You can now quote on gigs that require selfie verification.';
+      'Your selfie is verified — one step closer to going live as a pro.';
 
   @override
   String get selfieFailedMessage =>
@@ -2602,7 +2350,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get governmentIdHeroSubtitle =>
-      'Government ID verification unlocks continued quoting after completed gigs.';
+      'Aadhaar verification confirms your identity so clients can book you with confidence.';
 
   @override
   String get aadhaarStartingTitle => 'Starting verification';
@@ -2704,18 +2452,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Selfie verification required';
 
   @override
-  String get quoteAadhaarVerificationRequiredMessage =>
-      'Complete Aadhaar verification from DigiLocker before quoting again.';
-
-  @override
-  String get quoteSelfieVerificationRequiredMessage =>
-      'Complete selfie verification before placing this quote.';
-
-  @override
-  String get quoteSelfieVerificationPanelMessage =>
-      'Complete selfie verification before placing quotes.';
-
-  @override
   String get identityCouldNotLoadVerificationStatus =>
       'Could not load verification status.';
 
@@ -2810,7 +2546,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNoReviewsSubtitle =>
-      'Completed gig reviews will appear here.';
+      'Reviews from completed bookings will appear here.';
 
   @override
   String get reviewFallbackMedia => 'Shared photo/video feedback.';
@@ -2990,15 +2726,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotLoadVideoForEditing => 'Could not load video for editing';
-
-  @override
-  String get viewQuotesAction => 'View Quotes';
-
-  @override
-  String get viewQuoteAction => 'View Quote';
-
-  @override
-  String get quoteActionsTooltip => 'Quote actions';
 
   @override
   String get chooseCoverTitle => 'Choose cover';
@@ -3612,11 +3339,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your phone is currently sharing approximate location, so this area can be wider than usual.';
 
   @override
-  String bestQuoteAmount(String amount) {
-    return 'Best quote: $amount';
-  }
-
-  @override
   String get uploadFailed => 'Upload failed';
 
   @override
@@ -3757,7 +3479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionRequestMessage =>
-      'You and this user are not connected through any active gig on the platform.';
+      'You and this user are not connected through any active booking on the platform.';
 
   @override
   String get allow => 'Allow';
@@ -3776,7 +3498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleDialogSubtitle =>
-      'Choose a suitable time and date for the gig';
+      'Choose a suitable time and date for the service';
 
   @override
   String get date => 'Date';
@@ -3869,24 +3591,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get quoteSentTitle => 'Your quote is sent!';
-
-  @override
-  String quoteSentMessage(String amount, String recipientName) {
-    return 'Your quote of $amount has been sent to $recipientName for this gig.';
-  }
-
-  @override
   String get seePost => 'See post';
-
-  @override
-  String get confirmYourQuote => 'Confirm your quote';
-
-  @override
-  String get quoteConfirmPrefix => 'Are you sure you want to submit a quote of';
-
-  @override
-  String get quoteConfirmSuffix => 'for this gig?';
 
   @override
   String get whatHappensNext => 'What happens next?';
@@ -3935,10 +3640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewDetails => 'View details';
 
   @override
-  String get quotesPlacedEmptyMessage =>
-      'You haven\'t placed any quotes yet. Explore gigs and start quoting!';
-
-  @override
   String chatWithUser(String userName) {
     return 'Chat with $userName';
   }
@@ -3964,23 +3665,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNotFound => 'Profile not found';
 
   @override
-  String get quotesReceived => 'Quotes received';
-
-  @override
-  String get quotesPlaced => 'Quotes placed';
-
-  @override
-  String get noReceivedQuotesYet => 'No received quotes yet';
-
-  @override
-  String get quotesFromProfessionalsMessage =>
-      'Quotes from professionals will show up here when they come in.';
-
-  @override
   String get sortByNewest => 'Sort by: Newest';
-
-  @override
-  String get noActiveQuotesYet => 'No active quotes yet';
 
   @override
   String get couldNotOpenEditor =>
@@ -4201,18 +3886,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Post a short video of the work you need done, or browse nearby work you can do.';
 
   @override
-  String get firstUseGetHelpTitle => 'Post a gig';
-
-  @override
   String get firstUseGetHelpBody =>
       'Show the work you need done with a short video. Nearby pros can send offers.';
 
   @override
   String get firstUseFindWorkTitle => 'Find work nearby';
-
-  @override
-  String get firstUseFindWorkBody =>
-      'Browse nearby video tasks, send a quote, and get hired.';
 
   @override
   String get firstUseServiceAcRepair => 'AC repair';
@@ -4245,13 +3923,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstUseProIntroTitle => 'Find nearby work you can do';
 
   @override
-  String get firstUseProIntroBody =>
-      'Watch local video requests, send a clear quote, and chat with people who need help.';
-
-  @override
-  String get firstUseProTrustTitle => 'Build trust to get hired faster';
-
-  @override
   String get firstUseProTrustBody =>
       'Complete your profile and add work videos later to help people choose you.';
 
@@ -4260,13 +3931,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acceptedChatSafetyTitle => 'Before the work starts';
-
-  @override
-  String get acceptedChatSafetyClientStep1Title => 'Check who you hired';
-
-  @override
-  String get acceptedChatSafetyClientStep1Body =>
-      'Review the pro profile, quote, and chat details before work starts.';
 
   @override
   String get acceptedChatSafetyClientStep2Title => 'Pay after the work is done';
@@ -4327,14 +3991,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPostHelpRequestHelpTitle => 'Post your event request';
 
   @override
-  String get createPostHelpRequestHelpBody =>
-      'Use this when you\'re planning an event. Nearby pros can send quotes, chat with you, and you can choose who to book.';
-
-  @override
-  String get createPostHelpRequestHelpExamples =>
-      'Bridal makeup for a wedding, stage décor for a birthday, mehndi setup, or any celebration you\'re planning.';
-
-  @override
   String get createPostHelpExamplesLabel => 'Examples';
 
   @override
@@ -4349,10 +4005,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstUseFeedProNudgeTitle => 'Find work from the feed';
-
-  @override
-  String get firstUseFeedProNudgeBody =>
-      'Watch requests, tap Quote when the work fits, and track sent quotes from My Quotes.';
 
   @override
   String firstUseCoachStepOf(int current, int total) {
@@ -4380,17 +4032,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstUseCoachClientQuotesTitle => 'Compare offers';
 
   @override
-  String get firstUseCoachClientQuotesBody =>
-      'Open Quotes to review offers people send for your requests.';
-
-  @override
-  String get firstUseCoachProQuoteTitle => 'Send a quote';
-
-  @override
-  String get firstUseCoachProQuoteBody =>
-      'If the request fits your skills, tap Quote to send your price and message.';
-
-  @override
   String get firstUseCoachProLanguageTitle => 'Use language help';
 
   @override
@@ -4399,17 +4040,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstUseCoachProInboxTitle => 'Chat with posters';
-
-  @override
-  String get firstUseCoachProInboxBody =>
-      'When someone replies or accepts your quote, the conversation appears here.';
-
-  @override
-  String get firstUseCoachProQuotesTitle => 'Track your quotes';
-
-  @override
-  String get firstUseCoachProQuotesBody =>
-      'Open My Quotes to see sent quotes, accepted work, and follow-ups.';
 
   @override
   String get firstUseMediaPickerNudgeTitle => 'Start with a clear video';
@@ -4431,13 +4061,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get firstUseInboxNudgeBody =>
       'Questions, offers, and accepted jobs stay in Inbox so both sides can track the conversation.';
-
-  @override
-  String get firstUseQuotesNudgeTitle => 'Track offers and quotes';
-
-  @override
-  String get firstUseQuotesNudgeBody =>
-      'Use Received to compare offers on your requests. Use Sent to manage quotes you have sent.';
 
   @override
   String get firstUseProfileTrustNudgeTitle => 'Build trust faster';
@@ -4470,16 +4093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowActionLeaveReview => 'Leave review';
 
   @override
-  String get workflowActionDeclineQuote => 'Decline quote';
-
-  @override
   String get workflowActionContinue => 'Continue';
-
-  @override
-  String get workflowHeadlineQuoteAccepted => 'Quote accepted';
-
-  @override
-  String get workflowHeadlineHireConfirmed => 'Hire confirmed';
 
   @override
   String get workflowHeadlineStartRequested => 'Start requested';
@@ -4491,39 +4105,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowHeadlineWorkFinished => 'Work finished';
 
   @override
-  String get workflowHeadlineCompleted => 'Gig completed';
-
-  @override
-  String get workflowHeadlineCancelled => 'Gig cancelled';
-
-  @override
   String get workflowHeadlineCancellationRequested => 'Cancellation requested';
-
-  @override
-  String get workflowHeadlineSuperseded => 'Another pro hired';
-
-  @override
-  String get workflowHeadlineUpdate => 'Gig update';
-
-  @override
-  String workflowBodyAwaitingHireClient(String name) {
-    return 'You shortlisted $name\'s quote. Chat to confirm details, then hire them or decline.';
-  }
-
-  @override
-  String workflowBodyAwaitingHirePro(String name) {
-    return '$name accepted your quote. Waiting for them to hire you.';
-  }
-
-  @override
-  String workflowBodyAwaitingStartPro(String name) {
-    return '$name hired you. Start the work when you\'re ready.';
-  }
-
-  @override
-  String workflowBodyAwaitingStartClient(String name) {
-    return '$name is hired. Waiting for them to start the work.';
-  }
 
   @override
   String workflowBodyStartApprovalClient(String name) {
@@ -4546,65 +4128,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String workflowBodyFinishedClient(String name) {
-    return '$name says the work is finished. Check it, then pay to complete the gig.';
-  }
-
-  @override
-  String workflowBodyFinishedClientWithPrice(String name, String price) {
-    return '$name says the work is finished. Check it, then pay $price to complete the gig.';
-  }
-
-  @override
-  String workflowBodyFinishedPro(String name) {
-    return 'Waiting for $name to check the work and finish the gig.';
-  }
-
-  @override
-  String get workflowBodyCompletedReview =>
-      'The gig is complete. Leave a review when you\'re ready.';
-
-  @override
-  String get workflowBodyCompleted => 'The gig is complete.';
-
-  @override
-  String get workflowBodyCancelled => 'This gig was cancelled.';
-
-  @override
   String get workflowBodyCancellationRequestedSelf =>
       'Cancellation requested. Waiting for support to review it.';
 
   @override
-  String workflowBodyCancellationRequestedPeer(String name) {
-    return '$name requested to cancel this gig. Waiting for support to review it.';
-  }
-
-  @override
-  String workflowBodySuperseded(String name) {
-    return '$name hired another pro for this gig.';
-  }
-
-  @override
-  String get workflowBodyFallback => 'Open the gig for the latest update.';
-
-  @override
-  String workflowPriceQuote(String price) {
-    return 'Quote price: $price';
-  }
-
-  @override
   String workflowPriceFinal(String price) {
     return 'Final price: $price';
-  }
-
-  @override
-  String workflowPriceYourQuote(String price) {
-    return 'Your quote: $price';
-  }
-
-  @override
-  String workflowPriceThisQuote(String price) {
-    return 'This quote: $price';
   }
 
   @override
@@ -4616,26 +4145,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowPeerFallbackName => 'They';
 
   @override
-  String workflowSnackbarHired(String name) {
-    return 'Hired $name';
-  }
-
-  @override
-  String get workflowSnackbarQuoteDeclined => 'Quote declined';
-
-  @override
   String get workflowSnackbarStartRequested => 'Start request sent';
-
-  @override
-  String get workflowSnackbarStarted => 'Gig started';
 
   @override
   String workflowSnackbarFinishRequested(String name) {
     return 'Marked as finished. Waiting for $name.';
   }
-
-  @override
-  String get workflowSnackbarUpdated => 'Gig updated';
 
   @override
   String workflowPayConfirmTitle(String amount) {
@@ -4777,6 +4292,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryMakeup => 'Makeup';
 
   @override
+  String get categoryHair => 'Hair';
+
+  @override
+  String get categorySalon => 'Salon';
+
+  @override
+  String get categorySpa => 'Spa';
+
+  @override
   String get categoryDecor => 'Décor';
 
   @override
@@ -4817,6 +4341,262 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re live! Clients can now find and book you.';
 
   @override
+  String get becomeProviderSubmitCta => 'Submit application';
+
+  @override
+  String get becomeProviderSubmitted =>
+      'Application submitted! We\'ll review it and let you know.';
+
+  @override
+  String get becomeProviderVerifyTitle => 'Verify your identity';
+
+  @override
+  String get becomeProviderVerifySubtitle =>
+      'Complete both checks to submit your application. We use these to keep ViHi safe for clients.';
+
+  @override
+  String get becomeProviderVerifySelfieStep => 'Selfie check';
+
+  @override
+  String get becomeProviderVerifyAadhaarStep => 'Aadhaar verification';
+
+  @override
+  String get becomeProviderGateDetails =>
+      'Add your services and a headline to continue.';
+
+  @override
+  String get becomeProviderGateSelfie =>
+      'Complete the selfie check to continue.';
+
+  @override
+  String get becomeProviderGateAadhaar =>
+      'Complete Aadhaar verification to submit.';
+
+  @override
+  String get becomeProCardStartTitle => 'Become a pro';
+
+  @override
+  String get becomeProCardStartSubtitle =>
+      'Offer your services and start earning on ViHi.';
+
+  @override
+  String get becomeProCardResumeTitle => 'Finish your application';
+
+  @override
+  String get becomeProCardResumeSubtitle =>
+      'Pick up where you left off and submit for review.';
+
+  @override
+  String get becomeProCardPendingTitle => 'Application under review';
+
+  @override
+  String get becomeProCardPendingSubtitle =>
+      'We\'re reviewing your details. You\'ll be notified once it\'s approved.';
+
+  @override
+  String get becomeProCardRejectedTitle => 'Application needs changes';
+
+  @override
+  String get becomeProCardRejectedSubtitle =>
+      'Update your details and resubmit your application.';
+
+  @override
+  String get becomeProCardRejectedCta => 'Edit & resubmit';
+
+  @override
+  String get becomeProCardBlockedTitle => 'Application closed';
+
+  @override
+  String get becomeProCardBlockedSubtitle =>
+      'Your provider application can\'t be resubmitted. Contact support if you think this is a mistake.';
+
+  @override
+  String get becomeProCardSuspendedTitle => 'Pro account suspended';
+
+  @override
+  String get becomeProCardSuspendedSubtitle =>
+      'Your provider profile is temporarily unavailable.';
+
+  @override
+  String get becomeProCardSwitchTitle => 'Switch to pro mode';
+
+  @override
+  String get becomeProCardSwitchSubtitle =>
+      'Manage your jobs, storefront and availability.';
+
+  @override
+  String get becomeProCardReasonLabel => 'Reason';
+
+  @override
+  String get providerWelcomeEyebrow => 'YOU\'RE APPROVED';
+
+  @override
+  String get providerWelcomeTitle => 'Welcome to ViHi Pro';
+
+  @override
+  String get providerWelcomeBody =>
+      'Your provider profile is live. Set your availability, add packages, and start receiving bookings.';
+
+  @override
+  String get providerWelcomeStepAvailability => 'Set your working hours';
+
+  @override
+  String get providerWelcomeStepPackages => 'Add your service packages';
+
+  @override
+  String get providerWelcomeStepStorefront => 'Polish your storefront';
+
+  @override
+  String get providerWelcomeCta => 'Go to dashboard';
+
+  @override
+  String get providerJourneyHeadline => 'Become a ViHi Pro';
+
+  @override
+  String get providerJourneySubtitle =>
+      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.';
+
+  @override
+  String providerJourneyProgress(int done, int total) {
+    return '$done of $total steps done';
+  }
+
+  @override
+  String get providerJourneyStepServices => 'Your services';
+
+  @override
+  String get providerJourneyStepServicesDesc => 'What you offer';
+
+  @override
+  String get providerJourneyStepProfile => 'Your profile';
+
+  @override
+  String get providerJourneyStepProfileDesc => 'Headline & work area';
+
+  @override
+  String get providerJourneyStepSelfie => 'Selfie check';
+
+  @override
+  String get providerJourneyStepSelfieDesc => 'A quick liveness video';
+
+  @override
+  String get providerJourneyStepAadhaar => 'Aadhaar verification';
+
+  @override
+  String get providerJourneyStepAadhaarDesc => 'Verify your ID securely';
+
+  @override
+  String get providerJourneyStepReview => 'Review & submit';
+
+  @override
+  String get providerJourneyStepReviewDesc => 'Check everything and apply';
+
+  @override
+  String get providerJourneyStepLockedSelfie => 'Finish the selfie check first';
+
+  @override
+  String get providerJourneyCtaStart => 'Get started';
+
+  @override
+  String get providerJourneyCtaContinue => 'Continue';
+
+  @override
+  String get providerJourneyCtaRetry => 'Try again';
+
+  @override
+  String get providerJourneyStepVerifying =>
+      'Verifying… this can take a moment';
+
+  @override
+  String get providerJourneyStepNeedsRetry => 'Needs another try';
+
+  @override
+  String get providerJourneyVerifyingTitle => 'Verifying your details';
+
+  @override
+  String get providerJourneyVerifyingNote =>
+      'This usually takes a few moments. You can leave — your progress updates here automatically.';
+
+  @override
+  String get providerJourneyWhyVerify =>
+      'Why we verify: it keeps ViHi safe for clients and builds trust in your profile.';
+
+  @override
+  String get providerJourneyStartOver => 'Start over';
+
+  @override
+  String get providerJourneyStartOverTitle => 'Start over?';
+
+  @override
+  String get providerJourneyStartOverBody =>
+      'This clears your saved details and takes you back to the beginning. Your identity verification is kept.';
+
+  @override
+  String get providerJourneyResetError =>
+      'Couldn\'t reset right now. Please try again.';
+
+  @override
+  String get providerStepContinue => 'Continue';
+
+  @override
+  String get providerStepSaveError =>
+      'Couldn\'t save your progress. Please try again.';
+
+  @override
+  String get providerStepServicesTitle => 'What do you offer?';
+
+  @override
+  String get providerStepServicesHelp =>
+      'Pick the services you provide. You can add more later.';
+
+  @override
+  String get providerStepHeadlineTitle => 'Introduce yourself';
+
+  @override
+  String get providerStepHeadlineHelp =>
+      'A short line clients see first — make it count.';
+
+  @override
+  String get providerStepAreaTitle => 'Where do you work?';
+
+  @override
+  String get providerStepAreaHelp =>
+      'Set your base and how far you\'ll travel.';
+
+  @override
+  String providerStepAreaWithin(int km) {
+    return 'Clients within $km km will see you';
+  }
+
+  @override
+  String get providerReviewTitle => 'Review your application';
+
+  @override
+  String get providerReviewHelp =>
+      'Check everything looks right, then submit for review.';
+
+  @override
+  String get providerReviewServices => 'Services';
+
+  @override
+  String get providerReviewHeadline => 'Headline';
+
+  @override
+  String get providerReviewArea => 'Work area';
+
+  @override
+  String get providerReviewIdentity => 'Identity verification';
+
+  @override
+  String get providerReviewSelfieDone => 'Selfie verified';
+
+  @override
+  String get providerReviewAadhaarDone => 'Aadhaar verified';
+
+  @override
+  String get providerReviewEdit => 'Edit';
+
+  @override
   String get modeSwitchSectionTitle => 'Working as';
 
   @override
@@ -4830,9 +4610,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modeProvider => 'Provider';
 
   @override
-  String get modeSwitchToClient => 'Client view';
-
-  @override
   String get providerStatusLive => 'Live';
 
   @override
@@ -4842,50 +4619,388 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerStatusPendingReview => 'Under review';
 
   @override
-  String get providerDashboardTitle => 'Dashboard';
+  String get proTodayWelcomeBack => 'Welcome back';
 
   @override
-  String providerDashboardGreeting(String name) {
-    return 'Hi $name 👋';
+  String get proTodayAvailableTitle => 'You\'re available';
+
+  @override
+  String get proTodayAvailableSub => 'Accepting new bookings near you';
+
+  @override
+  String get proTodayOfflineTitle => 'You\'re offline';
+
+  @override
+  String get proTodayOfflineSub => 'Clients can\'t book you right now';
+
+  @override
+  String get proTodayAvailabilityFailed =>
+      'Could not update your availability — try again.';
+
+  @override
+  String get proTodayEarningsToday => 'Today\'s earnings';
+
+  @override
+  String get proTodayJobsDone => 'jobs done';
+
+  @override
+  String get proTodayUpcomingLabel => 'upcoming';
+
+  @override
+  String get proTodayThisWeek => 'this week';
+
+  @override
+  String get proTodayRating => 'rating';
+
+  @override
+  String get proTodayRatingNew => 'New';
+
+  @override
+  String get proTodayCompleted => 'completed';
+
+  @override
+  String get proTodayNewBookings => 'New bookings';
+
+  @override
+  String proTodayPendingCount(int count) {
+    return '$count pending';
   }
 
   @override
-  String get providerDashboardGreetingPlain => 'Welcome back 👋';
+  String get proTodayUpNext => 'Up next';
 
   @override
-  String get providerDashboardCompletedBookings => 'Completed bookings';
+  String get proTodayUpNextEmpty =>
+      'Nothing scheduled yet. Post a Take from Studio to win your next booking.';
 
   @override
-  String get providerDashboardCategories => 'Service categories';
+  String get proTodayChat => 'Chat';
 
   @override
-  String get providerDashboardYourWork => 'Your work';
+  String get proTodayNavigate => 'Navigate';
 
   @override
-  String get providerDashboardBrowseRequests => 'Open requests';
+  String get proJobsClientFallback => 'Client';
 
   @override
-  String get providerDashboardBrowseRequestsHint =>
-      'Find new events to quote on';
+  String get proJobCancelCta => 'Can\'t make it — cancel this job';
 
   @override
-  String get providerDashboardMyJobs => 'My jobs';
+  String get proJobCancelConfirmTitle => 'Cancel this job?';
 
   @override
-  String get providerDashboardMyJobsHint => 'Active and completed bookings';
+  String get proJobCancelConfirmBody =>
+      'The client will be notified and their payment fully refunded. Frequent cancellations hurt your visibility.';
 
   @override
-  String get providerDashboardEditProfile => 'Edit my profile';
+  String get proJobCancelKeep => 'Keep the job';
 
   @override
-  String get providerDashboardEditProfileHint => 'Headline, photo and details';
+  String get proJobCancelConfirmCta => 'Cancel job';
 
   @override
-  String get providerDashboardMyStorefront => 'My storefront';
+  String get proJobCancelFailed => 'Could not cancel — try again.';
 
   @override
-  String get providerDashboardMyStorefrontHint =>
-      'Preview and share your public page';
+  String get proJobCancelDone =>
+      'Job cancelled — the client has been refunded.';
+
+  @override
+  String get proStudioTitle => 'Studio';
+
+  @override
+  String get proStudioSubtitle => 'Your Takes win you bookings — post often.';
+
+  @override
+  String get proStudioUpload => 'Upload a Take';
+
+  @override
+  String get proStudioUploadSub => 'Show off a recent before / after';
+
+  @override
+  String get proStudioYourTakes => 'Your Takes';
+
+  @override
+  String proStudioPostedCount(int count) {
+    return '$count posted';
+  }
+
+  @override
+  String get proStudioNoTakes =>
+      'No Takes yet — post your first video and it becomes your portfolio here.';
+
+  @override
+  String get proStudioLoadMore => 'Show more';
+
+  @override
+  String get proStudioServices => 'Services & pricing';
+
+  @override
+  String proStudioFromPrice(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get proStudioAddService => 'Add a service';
+
+  @override
+  String get proStudioNoServices =>
+      'No services yet — add your first service so clients can book you.';
+
+  @override
+  String get proStudioServicesError =>
+      'Could not load your services — pull to refresh.';
+
+  @override
+  String get proStudioServiceUpdateFailed =>
+      'Could not update the service — try again.';
+
+  @override
+  String proEditServiceTitle(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get proEditServiceSave => 'Save changes';
+
+  @override
+  String get proEditServiceDelete => 'Remove service';
+
+  @override
+  String proEditServiceDeleteConfirmTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get proEditServiceDeleteConfirmBody =>
+      'Clients will no longer see or book this service.';
+
+  @override
+  String proAddServiceStep(int step) {
+    return 'Step $step of 2';
+  }
+
+  @override
+  String get proAddServiceTitle => 'Add a service';
+
+  @override
+  String proAddServiceTypical(String price, int minutes) {
+    return 'typical $price · $minutes min';
+  }
+
+  @override
+  String get proAddServiceYourPrice => 'Your price';
+
+  @override
+  String proAddServiceAvg(String price) {
+    return 'avg $price';
+  }
+
+  @override
+  String proAddServicePriceCap(String min, String max) {
+    return 'Price must be between $min and $max';
+  }
+
+  @override
+  String get proAddServiceDuration => 'Duration';
+
+  @override
+  String proAddServiceMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get proAddServiceIncluded => 'What\'s included';
+
+  @override
+  String get proAddServiceDescription => 'Description (optional)';
+
+  @override
+  String get proAddServiceDescriptionHint =>
+      'Tell clients what makes your service special…';
+
+  @override
+  String proAddServiceCta(String name, String price) {
+    return 'Add $name · $price';
+  }
+
+  @override
+  String get proAddServiceFailed => 'Could not add the service — try again.';
+
+  @override
+  String get proAddServiceLoadFailedTitle => 'Could not load the catalog';
+
+  @override
+  String get proAddServiceLoadFailedMessage =>
+      'Check your connection and try again.';
+
+  @override
+  String get proAddServiceAllAddedTitle => 'You offer everything';
+
+  @override
+  String get proAddServiceAllAddedMessage =>
+      'You already offer every service in our catalog.';
+
+  @override
+  String get proEarningsTitle => 'Earnings';
+
+  @override
+  String get proEarningsThisWeek => 'This week';
+
+  @override
+  String proEarningsJobsThisWeek(int count) {
+    return '$count jobs completed';
+  }
+
+  @override
+  String get proEarningsThisMonth => 'this month';
+
+  @override
+  String get proEarningsJobsDone => 'jobs done';
+
+  @override
+  String get proEarningsAvgPerJob => 'avg / job';
+
+  @override
+  String get proEarningsTransactions => 'Transactions';
+
+  @override
+  String get proEarningsEmpty =>
+      'Complete your first booking and your earnings will appear here.';
+
+  @override
+  String get proEarningsErrorTitle => 'Could not load earnings';
+
+  @override
+  String get proEarningsErrorMessage => 'Pull to refresh and try again.';
+
+  @override
+  String get proProfileTitle => 'Profile';
+
+  @override
+  String get proProfileViewPublic => 'View public profile';
+
+  @override
+  String proProfileJobsCount(int count) {
+    return '$count jobs';
+  }
+
+  @override
+  String get proProfileVerifiedTitle => 'Verified pro';
+
+  @override
+  String get proProfileVerifiedSub => 'Identity checked with selfie + Aadhaar';
+
+  @override
+  String get proProfileEditPublicProfile => 'Edit public profile';
+
+  @override
+  String get proProfileWorkingHours => 'Working hours';
+
+  @override
+  String get proProfileServiceArea => 'Service area';
+
+  @override
+  String get proProfileNotifications => 'Notifications';
+
+  @override
+  String get proProfileHelp => 'Help & support';
+
+  @override
+  String get proProfileSwitchToClient => 'Switch to client';
+
+  @override
+  String get proProfileFooter => 'ViHi Pro';
+
+  @override
+  String get proWorkingHoursSubtitle =>
+      'When clients can book you — slots are offered only inside these hours.';
+
+  @override
+  String get proWorkingHoursDayOff => 'Day off';
+
+  @override
+  String get proWorkingHoursTip =>
+      'Clients can only book slots inside your working hours — keep them current.';
+
+  @override
+  String get proWorkingHoursSaveFailed =>
+      'Could not save your hours — try again.';
+
+  @override
+  String get proWorkingHoursErrorTitle => 'Could not load working hours';
+
+  @override
+  String get proWorkingHoursErrorMessage => 'Pull back and try again.';
+
+  @override
+  String get proServiceAreaSubtitle =>
+      'Where you\'ll travel for jobs — clients within your radius can find and book you.';
+
+  @override
+  String get proServiceAreaPickerTitle => 'Your base location';
+
+  @override
+  String get proServiceAreaPickerCta => 'Use this as my base';
+
+  @override
+  String get proServiceAreaBaseSet => 'Base location set';
+
+  @override
+  String get proServiceAreaBaseUnset => 'Set your base location';
+
+  @override
+  String get proServiceAreaBaseHint => 'Tap to drop a pin where you\'re based.';
+
+  @override
+  String proServiceAreaRadius(int km) {
+    return 'Travel radius · $km km';
+  }
+
+  @override
+  String get proServiceAreaRadiusHint =>
+      'Clients within this distance of your base will see you in search and can book you.';
+
+  @override
+  String get proServiceAreaSave => 'Save service area';
+
+  @override
+  String get proServiceAreaSaveFailed =>
+      'Could not save your service area — try again.';
+
+  @override
+  String get proPublicProfilePhotoName => 'Photo & name';
+
+  @override
+  String get proPublicProfileHeadline => 'Headline';
+
+  @override
+  String get proPublicProfileAbout => 'About';
+
+  @override
+  String get proPublicProfileAboutHint =>
+      'Tell clients about your experience, training and signature looks…';
+
+  @override
+  String get proPublicProfileSpecialties => 'Specialties';
+
+  @override
+  String get proPublicProfileSave => 'Save profile';
+
+  @override
+  String get proPublicProfileSaveFailed =>
+      'Could not save your profile — try again.';
+
+  @override
+  String get proUnavailableChip => 'Currently unavailable';
+
+  @override
+  String get proUnavailableBanner =>
+      'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.';
+
+  @override
+  String get proUnavailableSnack =>
+      'This pro isn\'t taking new bookings right now.';
 
   @override
   String get storefrontLoadError =>
@@ -4916,7 +5031,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryBrowseSubtitle =>
-      'Find trusted providers for your celebration.';
+      'Find trusted beauty pros for whatever you need.';
 
   @override
   String get clientAccountTitle => 'Account';
@@ -4954,27 +5069,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDescriptionProvided => 'No description provided.';
 
   @override
-  String get unableToLoadQuote => 'Unable to load quote';
-
-  @override
-  String quotesReceivedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count quotes received',
-      one: '1 quote received',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get quoteActionShortlist => 'Shortlist & chat';
-
-  @override
-  String get declineQuoteConfirmTitle => 'Decline this quote?';
-
-  @override
-  String get declineQuoteConfirmBody => 'This closes this quote.';
 
   @override
   String get hireConfirmSafetyNote =>
@@ -5007,10 +5102,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String workflowEnterCodeError(String name) {
     return 'That code is not correct. Check with $name and try again.';
   }
-
-  @override
-  String get workflowEnterCodeLocked =>
-      'Too many wrong attempts. Contact support to complete this gig.';
 
   @override
   String get workflowActionReportNotPaid => 'Report not paid';
@@ -5102,16 +5193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workflowPriceEventCancelledTitle => 'Price change cancelled';
 
   @override
-  String workflowPriceEventProposedBody(String name, String price) {
-    return '$name proposed $price for this gig.';
-  }
-
-  @override
-  String workflowPriceEventProposedBodyPlain(String name) {
-    return '$name proposed a new price for this gig.';
-  }
-
-  @override
   String workflowPriceEventAcceptedBody(String price) {
     return 'The agreed price is now $price.';
   }
@@ -5148,11 +5229,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String workflowPaySheetTitleAmount(String amount) {
     return 'Pay $amount';
-  }
-
-  @override
-  String workflowPaySheetSubtitle(String name) {
-    return 'How did you pay $name? This completes the gig.';
   }
 
   @override

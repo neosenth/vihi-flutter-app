@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
@@ -276,6 +277,9 @@ class _ProCard extends StatelessWidget {
     final scheme = context.appFontScheme;
     final name = publicUserName(offer.provider);
     final price = vihiFmtMinor(offer.package.priceMinor.toInt());
+    // Soft-pause: paused pros stay listed (sorted last by the server) with an
+    // explicit chip instead of silently disappearing.
+    final paused = !offer.provider.providerProfile.acceptingBookings;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -316,6 +320,31 @@ class _ProCard extends StatelessWidget {
                       color: colors.text,
                     ),
                   ),
+                  if (paused)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.warning.withValues(alpha: 0.14),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusFull),
+                        ),
+                        child: Text(
+                          context.l10n.proUnavailableChip,
+                          style: TextStyle(
+                            fontFamily: scheme.bodyFontFamily,
+                            fontFamilyFallback: scheme.fontFamilyFallback,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10.5,
+                            color: colors.warning,
+                          ),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                   Row(
                     children: [

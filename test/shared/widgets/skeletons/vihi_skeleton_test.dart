@@ -15,7 +15,7 @@ void main() {
               children: [
                 VihiSkeletonAvatar(),
                 VihiSkeletonLine(widthFactor: 0.6),
-                VihiSkeletonQuoteCard(),
+                VihiSkeletonReviewCard(),
               ],
             ),
           ),
@@ -26,7 +26,7 @@ void main() {
     expect(find.byType(VihiSkeletonGroup), findsOneWidget);
     expect(find.byType(VihiSkeletonAvatar), findsOneWidget);
     expect(find.byType(VihiSkeletonLine), findsWidgets);
-    expect(find.byType(VihiSkeletonQuoteCard), findsOneWidget);
+    expect(find.byType(VihiSkeletonReviewCard), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);

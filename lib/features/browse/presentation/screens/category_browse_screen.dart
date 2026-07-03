@@ -29,8 +29,10 @@ class CategoryBrowseScreen extends StatelessWidget {
   String _label(BuildContext context, ServiceCategory category) {
     final l10n = context.l10n;
     return switch (category) {
+      ServiceCategory.hair => l10n.categoryHair,
+      ServiceCategory.salon => l10n.categorySalon,
+      ServiceCategory.spa => l10n.categorySpa,
       ServiceCategory.makeup => l10n.categoryMakeup,
-      ServiceCategory.decor => l10n.categoryDecor,
     };
   }
 

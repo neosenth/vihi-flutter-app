@@ -1,5 +1,5 @@
 // Pivot-audit screenshots (extras): settings hub, identity verification,
-// quotes hub, notifications, chat inbox, and discover. Data-bound screens are
+// notifications, chat inbox, and discover. Data-bound screens are
 // rendered by overriding their state notifiers with mock data. The
 // connectivity_plus platform channels are stubbed so providers that build the
 // api client / network-recovery service don't throw in the test environment.
@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
-import 'package:vihi_api/verification/v1/verification.pb.dart' as verv1;
 
 import 'package:vihi/core/services/permission_service.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_permission_provider.dart';
@@ -19,8 +18,6 @@ import 'package:vihi/features/profile/presentation/screens/settings_screen.dart'
 import 'package:vihi/features/search/domain/entities/discover_home_data.dart';
 import 'package:vihi/features/search/presentation/providers/discover_home_provider.dart';
 import 'package:vihi/features/search/presentation/screens/discover_screen.dart';
-import 'package:vihi/features/verification/presentation/providers/identity_verification_provider.dart';
-import 'package:vihi/features/verification/presentation/screens/identity_verification_screen.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 
 import '_harness.dart';
@@ -58,23 +55,6 @@ void _stubConnectivity() {
   );
 }
 
-/// Verification overview with selfie verified + Aadhaar pending.
-class _StubVerificationNotifier extends IdentityVerificationNotifier {
-  @override
-  IdentityVerificationState build() => IdentityVerificationState(
-    isLoading: false,
-    summary: verv1.UserVerificationSummary(
-      userId: 'me',
-      selfieStatus: verv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED,
-      governmentIdStatus:
-          verv1.VerificationStatus.VERIFICATION_STATUS_NOT_STARTED,
-      governmentIdRequired: true,
-      governmentIdRequiredAfterServices: 5,
-      completedServicesAsProCount: 3,
-    ),
-  );
-}
-
 void main() {
   setUpAll(() async {
     await prepareTestEnv();
@@ -88,21 +68,6 @@ void main() {
       name: '14_settings',
       overrides: [_authOverride('me')],
       child: const SettingsScreen(),
-    );
-  });
-
-  // 12 — identity verification overview (selfie verified, Aadhaar pending).
-  testWidgets('12 verification', (tester) async {
-    await captureScreen(
-      tester,
-      name: '12_verification',
-      overrides: [
-        _authOverride('me'),
-        identityVerificationProvider.overrideWith(
-          _StubVerificationNotifier.new,
-        ),
-      ],
-      child: const IdentityVerificationScreen(),
     );
   });
 

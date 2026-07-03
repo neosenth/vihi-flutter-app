@@ -18,6 +18,27 @@ enum AppMode {
       value == 'provider' ? AppMode.provider : AppMode.client;
 }
 
+/// The current user's provider facet (any lifecycle state), or null if they
+/// have never started become-a-pro. Carries status + status_reason + the
+/// rejection/resubmit signals the Account "Become a pro" card renders.
+final currentProviderProfileProvider = Provider<userv1.ProviderProfile?>((ref) {
+  final user = ref.watch(currentUserProfileProvider).asData?.value;
+  return (user != null && user.hasProviderProfile())
+      ? user.providerProfile
+      : null;
+});
+
+/// The current user's provider lifecycle status, normalised to NONE when they
+/// have no facet (or an unspecified one). Drives the status-aware become-pro CTA.
+final providerStatusProvider = Provider<userv1.ProviderStatus>((ref) {
+  final profile = ref.watch(currentProviderProfileProvider);
+  if (profile == null) return userv1.ProviderStatus.PROVIDER_STATUS_NONE;
+  final status = profile.status;
+  return status == userv1.ProviderStatus.PROVIDER_STATUS_UNSPECIFIED
+      ? userv1.ProviderStatus.PROVIDER_STATUS_NONE
+      : status;
+});
+
 /// Whether the current user may use provider mode at all: they must hold a LIVE
 /// provider facet. Suspended/onboarding/none providers stay client-only.
 final isLiveProviderProvider = Provider<bool>((ref) {
@@ -67,5 +88,34 @@ class AppModeNotifier extends AsyncNotifier<AppMode> {
         .read(appDatabaseProvider)
         .preferencesDao
         .setString(_modeKey, mode.storageValue);
+  }
+}
+
+/// Whether the one-time "You're a pro" welcome has been shown. Gates the
+/// celebratory [ProviderWelcomeScreen] so it appears only on the *first* switch
+/// into provider mode after approval; later switches go straight to the
+/// dashboard. Persisted alongside the selected mode in Drift prefs.
+final proWelcomeSeenProvider =
+    AsyncNotifierProvider<ProWelcomeSeenNotifier, bool>(
+      ProWelcomeSeenNotifier.new,
+    );
+
+class ProWelcomeSeenNotifier extends AsyncNotifier<bool> {
+  static const _key = 'pro_welcome.v1.seen';
+
+  @override
+  Future<bool> build() async {
+    final entry = await ref
+        .read(appDatabaseProvider)
+        .preferencesDao
+        .getEntry(_key);
+    return entry?.boolValue == 1;
+  }
+
+  /// Marks the welcome as shown (idempotent).
+  Future<void> markSeen() async {
+    if (state.asData?.value == true) return;
+    state = const AsyncData(true);
+    await ref.read(appDatabaseProvider).preferencesDao.setBool(_key, true);
   }
 }

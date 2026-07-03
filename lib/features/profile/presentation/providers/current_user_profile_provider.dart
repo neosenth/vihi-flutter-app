@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
@@ -9,9 +10,26 @@ import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../data/profile_cache_codecs.dart';
 import '../../data/repositories/profile_repository.dart';
 
+/// Forces the next [currentUserProfileProvider] read to hit the network: busts
+/// its cache entry (the 20-minute TTL would otherwise short-circuit and hide a
+/// just-made change) and then invalidates the provider. Use after a mutation
+/// whose effect must surface immediately — e.g. a saved become-a-pro draft or a
+/// verification completion — instead of a plain `ref.invalidate`.
+Future<void> refreshCurrentUserProfile(WidgetRef ref) async {
+  final userId = ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+  if (userId.isNotEmpty) {
+    await ref.read(sqliteApiCacheServiceProvider).invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: userId,
+        );
+  }
+  ref.invalidate(currentUserProfileProvider);
+}
+
 /// Current user profile from GetMe. Used by profile tab and edit profile screen.
-/// Invalidate after updateUser, uploadAvatar, or updateUsername so UI refetches.
-/// When not authenticated, returns null without calling API.
+/// Invalidate after updateUser, uploadAvatar, or updateUsername so UI refetches
+/// (use [refreshCurrentUserProfile] to also bust the cache for an immediate
+/// network refresh). When not authenticated, returns null without calling API.
 final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
   ref,
 ) async* {
@@ -91,7 +109,14 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
       cached.value.lastName != user.lastName ||
       cached.value.bio != user.bio ||
       cached.value.followerCount != user.followerCount ||
-      cached.value.followingCount != user.followingCount) {
+      cached.value.followingCount != user.followingCount ||
+      // The provider facet (status, categories, headline, service area) drives
+      // the become-a-pro journey; without this, a saved draft never surfaces.
+      cached.value.isProvider != user.isProvider ||
+      !listEquals(
+        cached.value.providerProfile.writeToBuffer(),
+        user.providerProfile.writeToBuffer(),
+      )) {
     yield user;
   }
 });

@@ -266,7 +266,7 @@ class _ForYouSearchRepository extends SearchRepository {
               ContentSearchResult(
                 id: 'content-1',
                 userId: 'user-2',
-                contentType: 'gig_post',
+                contentType: 'video_post',
                 distanceKm: 2.5,
               ),
             ),

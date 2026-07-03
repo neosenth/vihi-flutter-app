@@ -55,6 +55,8 @@ class _ProServiceScreenState extends ConsumerState<ProServiceScreen> {
       }
     }
     if (pkg == null) return;
+    // Soft-paused pros can't take new bookings — drop the post-login resume.
+    if (!res.provider.providerProfile.acceptingBookings) return;
     _autoAddFired = true;
     final picked = pkg;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -206,6 +208,8 @@ class _Body extends StatelessWidget {
                             providerId: pro.id,
                             providerName: name,
                             providerAvatarUrl: pro.avatarUrl,
+                            unavailable:
+                                !pro.providerProfile.acceptingBookings,
                           ),
                         ),
                     const SizedBox(height: 22),

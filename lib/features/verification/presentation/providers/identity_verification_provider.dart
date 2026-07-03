@@ -26,6 +26,27 @@ class IdentityVerificationState {
       summary?.governmentIdStatus ==
       verificationv1.VerificationStatus.VERIFICATION_STATUS_VERIFIED;
 
+  /// A verification is still being processed server-side (async) when PENDING /
+  /// PROCESSING / MANUAL_REVIEW — the UI should show "verifying…" and poll.
+  static bool _isProcessing(verificationv1.VerificationStatus? s) =>
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_PENDING ||
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_PROCESSING ||
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_MANUAL_REVIEW;
+
+  /// A verification reached a terminal failure the user can retry from.
+  static bool _isFailed(verificationv1.VerificationStatus? s) =>
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_FAILED ||
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_EXPIRED ||
+      s == verificationv1.VerificationStatus.VERIFICATION_STATUS_REVOKED;
+
+  bool get selfieProcessing => _isProcessing(summary?.selfieStatus);
+  bool get selfieFailed => _isFailed(summary?.selfieStatus);
+  bool get governmentIdProcessing => _isProcessing(summary?.governmentIdStatus);
+  bool get governmentIdFailed => _isFailed(summary?.governmentIdStatus);
+
+  /// True while any check is mid-processing — drives the hub's polling.
+  bool get anyProcessing => selfieProcessing || governmentIdProcessing;
+
   IdentityVerificationState copyWith({
     verificationv1.UserVerificationSummary? summary,
     bool? isLoading,

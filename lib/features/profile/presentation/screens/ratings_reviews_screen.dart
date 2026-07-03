@@ -553,9 +553,9 @@ class _ReviewListSkeleton extends StatelessWidget {
     return const VihiSkeletonGroup(
       child: Column(
         children: [
-          VihiSkeletonQuoteCard(),
-          VihiSkeletonQuoteCard(),
-          VihiSkeletonQuoteCard(),
+          VihiSkeletonReviewCard(),
+          VihiSkeletonReviewCard(),
+          VihiSkeletonReviewCard(),
         ],
       ),
     );
@@ -567,7 +567,7 @@ class _ReviewListTailSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const VihiSkeletonGroup(child: VihiSkeletonQuoteCard());
+    return const VihiSkeletonGroup(child: VihiSkeletonReviewCard());
   }
 }
 

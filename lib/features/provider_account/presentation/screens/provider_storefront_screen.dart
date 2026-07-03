@@ -177,8 +177,10 @@ class _StorefrontBody extends ConsumerWidget {
                     _Pill(
                       icon: category.icon,
                       label: switch (category) {
+                        ServiceCategory.hair => l10n.categoryHair,
+                        ServiceCategory.salon => l10n.categorySalon,
+                        ServiceCategory.spa => l10n.categorySpa,
                         ServiceCategory.makeup => l10n.categoryMakeup,
-                        ServiceCategory.decor => l10n.categoryDecor,
                       },
                     ),
                   if (profile.serviceArea.city.trim().isNotEmpty)

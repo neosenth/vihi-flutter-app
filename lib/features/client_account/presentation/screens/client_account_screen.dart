@@ -11,7 +11,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme_mode_provider.dart';
 import '../../../../core/theme/vihi_colors.dart';
 import '../../../../core/util/user_display_name.dart';
-import '../../../../shared/providers/app_mode_provider.dart';
+import '../../../provider_account/presentation/widgets/become_pro_card.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../auth/presentation/widgets/guest_sign_in_panel.dart';
 import '../../../cart/application/cart_controller.dart';
@@ -84,7 +84,6 @@ class ClientAccountScreen extends ConsumerWidget {
       );
     }
     final user = ref.watch(currentUserProfileProvider).asData?.value;
-    final isLiveProvider = ref.watch(isLiveProviderProvider);
     final currentThemeMode = ref.watch(currentThemeModeProvider);
     final currentLocale = ref.watch(currentLocaleProvider);
     final currentLanguage = getLanguageByCode(
@@ -124,7 +123,9 @@ class ClientAccountScreen extends ConsumerWidget {
           children: [
             _IdentityHeader(name: name, avatarUrl: user?.avatarUrl ?? ''),
             const SizedBox(height: 20),
-            // Profile & identity — Edit Profile sits next to identity rows.
+            // Profile — Edit profile. Identity verification is no longer a
+            // standalone row; it lives inside the become-a-pro flow, the only
+            // place it's required.
             _AccountCard(
               children: [
                 _AccountRow(
@@ -132,34 +133,13 @@ class ClientAccountScreen extends ConsumerWidget {
                   label: l10n.clientAccountEditProfile,
                   onTap: () => context.push(AppRoutes.editProfile),
                 ),
-                const _RowDivider(),
-                _AccountRow(
-                  icon: Icons.verified_user_outlined,
-                  label: l10n.identityVerificationTitle,
-                  onTap: () => context.push(AppRoutes.identityVerification),
-                ),
               ],
             ),
             const SizedBox(height: 16),
-            // Provider / role.
-            _AccountCard(
-              children: [
-                if (isLiveProvider)
-                  _AccountRow(
-                    icon: Iconsax.shop_copy,
-                    label: l10n.clientAccountMyStorefront,
-                    onTap: () => context.push(
-                      AppRoutes.providerStorefrontWith(user?.id ?? ''),
-                    ),
-                  )
-                else
-                  _AccountRow(
-                    icon: Iconsax.briefcase_copy,
-                    label: l10n.becomeProviderTitle,
-                    onTap: () => context.push(AppRoutes.becomeProvider),
-                  ),
-              ],
-            ),
+            // Provider / role — a status-aware become-a-pro card (start, resume,
+            // under-review, rejected+resubmit, blocked, suspended, or the gold
+            // "switch to pro mode" once approved).
+            const BecomeProCard(),
             const SizedBox(height: 16),
             // Activity / shopping.
             _AccountCard(

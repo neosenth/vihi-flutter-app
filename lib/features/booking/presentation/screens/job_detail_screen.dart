@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:vihi_api/booking/v1/booking.pb.dart' as bookingv1;
 
 import '../../../../core/constants/app_spacing.dart';
@@ -55,6 +56,43 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     _refresh();
   }
 
+  /// Pro-side "can't make it" — a confirmed booking the pro can no longer do.
+  /// Cancelling refunds the client's held escrow; gated behind a confirm sheet
+  /// because it is destructive for both sides.
+  Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l10n.proJobCancelConfirmTitle),
+        content: Text(l10n.proJobCancelConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(l10n.proJobCancelKeep),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(l10n.proJobCancelConfirmCta),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy = true);
+    final r = await ref
+        .read(bookingRepositoryProvider)
+        .cancelBooking(bookingId: widget.bookingId, reason: 'pro_cancelled');
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!r.isSuccess) {
+      _toast(r.error ?? l10n.proJobCancelFailed);
+      return;
+    }
+    _toast(l10n.proJobCancelDone);
+    _refresh();
+  }
+
   Future<void> _complete() async {
     final code = await showVihiSheet<String>(
       context: context,
@@ -93,6 +131,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           busy: _busy,
           onStart: _start,
           onComplete: _complete,
+          onCancel: _cancel,
         ),
       ),
     );
@@ -105,12 +144,14 @@ class _Body extends StatelessWidget {
     required this.busy,
     required this.onStart,
     required this.onComplete,
+    required this.onCancel,
   });
 
   final bookingv1.Booking booking;
   final bool busy;
   final void Function(bool enroute) onStart;
   final VoidCallback onComplete;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +230,9 @@ class _Body extends StatelessWidget {
                 ),
               _Line(
                 icon: Icons.payments_outlined,
-                text: 'Pays ${vihiFmtMinor(booking.totalMinor.toInt())} on completion',
+                // The pro's own pay for this job (their service price).
+                text:
+                    'Pays ${vihiFmtMinor(booking.servicePriceMinor.toInt())} on completion',
               ),
             ],
           ),
@@ -197,7 +240,8 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 16),
         _PrimaryAction(status: status, busy: busy, onStart: onStart, onComplete: onComplete),
         const SizedBox(height: 10),
-        // Optional only — fulfilment never requires chat.
+        // Optional only — fulfilment never requires chat. Call appears only
+        // while the server exposes the client's phone (active jobs).
         Row(
           children: [
             Expanded(
@@ -211,6 +255,20 @@ class _Body extends StatelessWidget {
                     : null,
               ),
             ),
+            if (booking.clientPhone.isNotEmpty) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: VihiPillButton(
+                  label: 'Call',
+                  variant: VihiPillButtonVariant.ghost,
+                  full: true,
+                  icon: Icons.call_outlined,
+                  onPressed: () => launchUrl(
+                    Uri(scheme: 'tel', path: booking.clientPhone),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(width: 10),
             Expanded(
               child: VihiPillButton(
@@ -218,11 +276,37 @@ class _Body extends StatelessWidget {
                 variant: VihiPillButtonVariant.outline,
                 full: true,
                 icon: Icons.navigation_outlined,
-                onPressed: () {},
+                onPressed:
+                    (booking.addressLat != 0 || booking.addressLng != 0)
+                        ? () => launchUrl(
+                              Uri.parse(
+                                'https://www.google.com/maps/dir/?api=1&destination=${booking.addressLat},${booking.addressLng}',
+                              ),
+                              mode: LaunchMode.externalApplication,
+                            )
+                        : null,
               ),
             ),
           ],
         ),
+        if (status == bookingv1.BookingStatus.BOOKING_STATUS_CONFIRMED) ...[
+          const SizedBox(height: 18),
+          Center(
+            child: TextButton(
+              onPressed: busy ? null : onCancel,
+              child: Text(
+                AppLocalizations.of(context)!.proJobCancelCta,
+                style: TextStyle(
+                  fontFamily: scheme.bodyFontFamily,
+                  fontFamilyFallback: scheme.fontFamilyFallback,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.5,
+                  color: colors.error,
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

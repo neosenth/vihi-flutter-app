@@ -20,7 +20,7 @@ void main() {
     expect(looksLikeContactExchange('Paytm number dena'), isTrue);
   });
 
-  test('ignores normal gig conversation', () {
+  test('ignores normal work conversation', () {
     expect(looksLikeContactExchange('I can come tomorrow at 10'), isFalse);
     expect(looksLikeContactExchange('price 500 final'), isFalse);
     expect(looksLikeContactExchange(''), isFalse);

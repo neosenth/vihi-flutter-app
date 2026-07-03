@@ -231,6 +231,59 @@ class BookingRepository {
     }
   }
 
+  /// The signed-in pro's earnings aggregate (Earnings tab): period totals,
+  /// 7-day series and per-job transactions. Stats-only — payout money-truth
+  /// stays in payment.v1.
+  Future<BookingResult<bookingv1.GetMyEarningsResponse>> getMyEarnings({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final res = await _client.getMyEarnings(
+        bookingv1.GetMyEarningsRequest(
+          transactionsPagination: common.PaginationRequest(
+            page: page,
+            pageSize: pageSize,
+          ),
+        ),
+      );
+      return BookingResult.success(res);
+    } on ConnectException catch (e) {
+      return BookingResult.failure(e.message);
+    } catch (e) {
+      return BookingResult.failure(e.toString());
+    }
+  }
+
+  /// The signed-in pro's weekly working hours (7 entries, weekday 0 = Sunday).
+  Future<BookingResult<bookingv1.WorkingHours>> getMyWorkingHours() async {
+    try {
+      final res = await _client.getMyWorkingHours(
+        bookingv1.GetMyWorkingHoursRequest(),
+      );
+      return BookingResult.success(res.workingHours);
+    } on ConnectException catch (e) {
+      return BookingResult.failure(e.message);
+    } catch (e) {
+      return BookingResult.failure(e.toString());
+    }
+  }
+
+  Future<BookingResult<bookingv1.WorkingHours>> setMyWorkingHours(
+    bookingv1.WorkingHours hours,
+  ) async {
+    try {
+      final res = await _client.setMyWorkingHours(
+        bookingv1.SetMyWorkingHoursRequest(workingHours: hours),
+      );
+      return BookingResult.success(res.workingHours);
+    } on ConnectException catch (e) {
+      return BookingResult.failure(e.message);
+    } catch (e) {
+      return BookingResult.failure(e.toString());
+    }
+  }
+
   Future<BookingResult<bookingv1.Rating>> submitRating({
     required String bookingId,
     required int score,

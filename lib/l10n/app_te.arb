@@ -101,7 +101,6 @@
   "logoutConfirmMessage": "మీరు ఖచ్చితంగా లాగ్ అవుట్ చేయాలనుకుంటున్నారా?",
   "feedForYou": "మీ కోసం",
   "feedFollowing": "ఫాలో అవుతున్నారు",
-  "quote": "క్వోట్",
   "errorGeneric": "ఏదో తప్పు జరిగింది. దయచేసి again ప్రయత్నించండి.",
   "errorNetwork": "కనెక్షన్ లోపం. దయచేసి మీ ఇంటర్నెట్‌ని తనిఖీ చేయండి.",
   "offlineBannerMessage": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. కొన్ని ఫీర్లు పరిమితంగా ఉండవచ్చు.",
@@ -120,7 +119,6 @@
   "gender": "లింగం",
   "bioAbout": "బయో / గురించి",
   "phoneNo": "ఫోన్ నం.",
-  "quoteHistory": "క్వోట్ చరిత్ర",
   "profilePosts": "పోస్ట్",
   "profileFollowers": "ఫాలోవర్లు",
   "profileRatings": "రేటింగ్",
@@ -170,9 +168,6 @@
   "decline": "తిరస్కరించు",
   "connectionRequest": "కనెక్షన్ అభ్యర్థన",
   "viewProfile": "Profileని వీక్షించండి",
-  "hired": "హైర్ చేయబడ్డారు",
-  "confirmHiring": "నియామకాన్ని ధృవీకరించండి",
-  "confirmHiringTitle": "మీరు హైర్ చేయబోతున్నారు",
   "addPost": "Postని జోడించండి",
   "newPost": "కొత్త పోస్ట్",
   "selectMedia": "మీడియాను ఎంచుకోండి",
@@ -195,37 +190,9 @@
   "developerSettingsSectionTitle": "డెవలపర్",
   "restartOnboardingFlow": "ఆన్‌బోర్డింగ్ ఫ్లోను మళ్లీ ప్రారంభించండి",
   "continueToChat": "chatకి కొనసాగండి",
-  "youAreHired": "మీరు హైర్ చేయబడ్డారు!",
-  "hiredExclamation": "హైర్ చేయబడ్డారు!",
-  "youHaveBeenHiredBy": "మీరు {name} ద్వారా హైర్ చేయబడ్డారు!\nపని ప్రారంభించడానికి ఇది సమయం.",
-  "@youHaveBeenHiredBy": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "hiringOfConfirmed": "{name} యొక్క నియామకం ధృవీకరించబడింది!\nసహాయం అందుతుంది.",
-  "@hiringOfConfirmed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "yesHire": "అవును, హైర్ చేయి",
-  "confirmHiringQuestion": "నియామకాన్ని ధృవీకరిస్తారా?",
-  "areYouSureWantToHire": "మీరు ఖచ్చితంగా {name} ని\nహైర్ చేయాలనుకుంటున్నారా?",
-  "@areYouSureWantToHire": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notificationsDisabled": "నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి",
   "notificationsDisabledMessage": "నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి. సెట్టింగ్‌లను తెరిచి, ViHi కోసం నోటిఫికేషన్‌లను అనుమతించండి, ఆపై నవీకరణలను స్వీకరించడానికి ఇక్కడకు తిరిగి వెళ్లండి.",
-  "notificationsDisabledInlineMessage": "Turn them on for messages, క్వోట్, and activity updates.",
+  "notificationsDisabledInlineMessage": "message, బుకింగ్ మరియు కార్యకలాప నవీకరణల కోసం వీటిని ఆన్ చేయండి.",
   "locationDisabled": "స్థానం నిలిపివేయబడింది",
   "locationDisabledMessage": "స్థాన యాక్సెస్ నిలిపివేయబడింది. సెట్టింగ్‌లను తెరిచి, ViHi కోసం స్థానాన్ని అనుమతించండి, ఆపై ఈ లక్షణాన్ని ఉపయోగించడానికి ఇక్కడికి తిరిగి వెళ్లండి.",
   "reportUser": "యూజర్‌ని నివేదించండి",
@@ -341,14 +308,12 @@
   "writeAMessageHint": "message రాయండి…",
   "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
   "quoteHistoryAll": "అన్నీ",
-  "quoteHistoryHired": "ఉద్యోగంలో తీసుకున్నారు",
   "quoteHistoryPending": "పెండింగ్‌లో",
   "quoteHistoryRejected": "తిరస్కరించబడింది",
   "notificationsTitle": "నోటిఫికేషన్లు",
   "notificationsPauseAllTitle": "అన్నింటినీ నిలిపివేయి",
   "notificationsPauseAllSubtitle": "అన్ని నోటిఫికేషన్లను తాత్కాలికంగా నిలిపివేయి",
   "notificationsSystemAlerts": "సిస్టమ్ అలర్ట్లు",
-  "notificationsQuoteStatusUpdates": "క్వోట్ స్థితి నవీకరణలు",
   "notificationsMessagesSection": "Messages",
   "notificationsDirectMessages": "డైరెక్ట్ Messages",
   "notificationsComments": "వ్యాఖ్యలు",
@@ -364,16 +329,16 @@
   "helpSupportSectionContactUs": "మాతో సంప్రదించండి",
   "helpSupportSectionFaq": "తరచుగా అడిగే ప్రశ్నలు",
   "helpSupportContactSupportButton": "సపోర్ట్‌ను సంప్రదించండి",
-  "helpSupportFaqQ1": "గిగ్ ఎలా పోస్ట్ చేయాలి?",
-  "helpSupportFaqA1": "Feed ట్యాబ్‌కి వెళ్లి + బటన్‌ను నొక్కండి, లేదా గిగ్ విభాగాన్ని తెరిచి \"పోస్ట్ a గిగ్\"ని నొక్కండి. వివరాలు పూరించి ప్రచురించండి.",
+  "helpSupportFaqQ1": "నేను సేవను ఎలా బుక్ చేసుకోవాలి?",
+  "helpSupportFaqA1": "హోమ్ ట్యాబ్ నుండి సేవలను బ్రౌజ్ చేయండి, నచ్చిన ప్రోను ఎంచుకోండి, సమయ స్లాట్ ఎంచుకుని సురక్షితంగా చెల్లించండి — మీ బుకింగ్ వెంటనే నిర్ధారించబడుతుంది.",
   "helpSupportFaqQ2": "ఏ పేమెంట్ పద్ధతులు సపోర్ట్ చేస్తారు?",
   "helpSupportFaqA2": "మేము కార్డ్, UPI మరియు డిజిటల్ వాలెట్ ద్వారా చెల్లింపులను అంగీకరిస్తాము. సెట్టింగ్‌ల నుండి చెల్లింపు పద్ధతులను జోడించవచ్చు లేదా మార్చవచ్చు.",
   "helpSupportFaqQ3": "నా అకౌంట్ను ఎలా వెరిఫై చేయాలి?",
   "helpSupportFaqA3": "మీ profileని పూర్తి చేసి, ఫోన్ నంబర్‌ను జోడించండి. మేము మీ గుర్తింపును ధృవీకరించడానికి ధృవీకరణ code లేదా లింక్‌ని పంపవచ్చు.",
-  "helpSupportFaqQ4": "నేను హైర్ చేసిన సేవను రద్దు చేయవచ్చా?",
-  "helpSupportFaqA4": "అవును. పని ప్రారంభించే ముందు గిగ్ లేదా క్వోట్ details తెరిచి, \"రద్దు చేయి\"ని ఉపయోగించండి. రీఫండ్‌లు మా రద్దు విధానాన్ని అనుసరిస్తాయి.",
+  "helpSupportFaqQ4": "నేను బుకింగ్‌ను రద్దు చేయవచ్చా?",
+  "helpSupportFaqA4": "అవును. బుకింగ్ తెరిచి, నిర్ణీత సమయానికి ముందు \"రద్దు\" ఉపయోగించండి. రీఫండ్ మా రద్దు విధానం ప్రకారం ఉంటుంది.",
   "reportProblemIssueTitleLabel": "ఇష్యూ టైటిల్",
-  "reportProblemIssueTitleHint": "ఉదా. గిగ్ వీడియోను అప్‌లోడ్ చేయడం సాధ్యపడలేదు",
+  "reportProblemIssueTitleHint": "ఉదా: బుకింగ్ నిర్ధారించలేకపోతున్నాను",
   "reportProblemDescriptionLabel": "వివరణ",
   "reportProblemDescriptionHint": "మీ సమస్యను ఇక్కడ వివరించండి",
   "reportProblemSupportingText": "సపోర్టింగ్ టెక్స్ట్",
@@ -398,60 +363,25 @@
   "reportProblemUploadButtonSubtitle": "గరిష్టం 3 ఫైళ్లు (ప్రతి ఒక్కటి 100MB లోపు)",
   "reportProblemSubmitButton": "సబ్మిట్",
   "selectedDate": "ఎంచుకున్న తేదీ",
-  "myQuotesTitle": "నా క్వోట్",
   "quotesFilterAll": "అన్నీ",
-  "quotesFilterHired": "నియమించబడ్డారు",
   "quotesFilterPending": "పెండింగ్",
   "quotesFilterRejected": "తిరస్కరించబడింది",
-  "quotesNoQuotes": "ఇంకా క్వోట్ లేదు.",
-  "quotesCancelConfirmTitle": "దీన్ని క్వోట్ రద్దు చేయాలా?",
-  "quotesCancelConfirmMessage": "మీరు దీన్ని ఖచ్చితంగా రద్దు చేయాలనుకుంటున్నారా క్వోట్? ఈ చర్య రద్దు చేయబడదు.",
-  "quotesKeepQuote": "క్వోట్ ఉంచండి",
   "quotesConfirmCancel": "రద్దును ధృవీకరించండి",
-  "quotesCancelSuccess": "క్వోట్ విజయవంతంగా రద్దు చేయబడింది",
-  "quotesCancelError": "Faiరద్దు చేయడానికి దారితీసింది క్వోట్",
   "quotesViewDetails": "Details వీక్షించండి",
   "quotesCancelling": "రద్దు అవుతోంది...",
-  "quotesCancelQuote": "రద్దు చేయి క్వోట్",
   "quotesStatusPending": "పెండింగ్",
   "quotesStatusAccepted": "ఆమోదించబడింది",
   "quotesStatusRejected": "తిరస్కరించబడింది",
   "quotesStatusWithdrawn": "ఉపసంహరించబడింది",
-  "quotesStatusHired": "నియమించబడ్డారు",
-  "quotesSectionTitle": "క్వోట్",
-  "couldNotLoadQuotes": "క్వోట్ లోడ్ చేయడం సాధ్యపడలేదు",
-  "quoteAcceptedMessage": "క్వోట్ షార్ట్‌లిస్ట్ అయింది. చాట్‌లో వివరాలు ఖరారు చేయండి.",
-  "quoteRejectedMessage": "క్వోట్ తిరస్కరించబడింది",
-  "failedToAcceptQuote": "Fai ఆమోదించడానికి దారితీసింది క్వోట్",
-  "failedToRejectQuote": "క్వోట్ నవీకరించలేకపోయాం",
-  "hiredSuccessMessage": "నియామకం! మీరు సంభాషణలో చాట్ చేయవచ్చు.",
-  "failedToHire": "Fai అద్దెకు తీసుకున్నారు",
   "quoterLabel": "ప్రో",
   "chatAction": "చాట్",
   "quotesStatusUnknown": "తెలియదు",
-  "quoteDetailsYourAmount": "మీ క్వోట్ మొత్తం",
   "quoteDetailsSubmittedAt": "{time} క్రితం సమర్పించబడింది",
-  "quoteDetailsRejectedMessage": "ఈ క్వోట్ తిరస్కరించబడింది. ఇతర గిగ్‌లను అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
   "quoteDetailsChatWithClient": "క్లయింట్‌తో చాట్",
-  "quoteAlreadyPlacedNotice": "మీరు ఇప్పటికే ఈ గిగ్‌కు ఒక క్వోట్ ఇచ్చారు.",
-  "quotesLeftToday": "ఈరోజు క్వోట్ మిగిలి ఉంది: {count}",
-  "@quotesLeftToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noQuotesLeftToday": "ఈరోజు మీకు క్వోట్ ఏదీ లేదు. రేపు again ప్రయత్నించండి.",
   "quoteAmountLabel": "మొత్తం (INR)",
   "quotePitchLabel": "పిచ్ (ఐచ్ఛికం)",
-  "submitQuoteAction": "క్వోట్ సమర్పించండి",
   "enterValidAmount": "చెల్లుబాటు అయ్యే మొత్తాన్ని నమోదు చేయండి",
   "pitchTooLong": "పిచ్ చాలా పొడవుగా ఉంది",
-  "quoteQueuedOffline": "ఆన్‌లైన్‌లో ఉన్నప్పుడు క్వోట్ ఉంచబడుతుంది",
-  "quotePlacedSuccess": "క్వోట్ విజయవంతంగా ఉంచబడింది",
-  "quoteSourceUnavailable": "మూల వీడియో unavailable. ఈ గిగ్ ఇకపై quotesని ఆమోదించదు.",
-  "quotePlaceError": "Faiస్థానానికి క్వోట్ దారితీసింది",
   "quotesQuotaUnavailable": "కోటా unavailable",
   "quotesTimeJustNow": "ఇప్పుడే",
   "quotesTimeMinsAgo": "{minutes} నిమిషాల క్రితం",
@@ -485,14 +415,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "quoteCountLabel": "{count, plural, =1{1 క్వోట్} other{{count} క్వోట్}}",
-  "@quoteCountLabel": {
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }
@@ -573,7 +495,6 @@
   },
   "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు",
   "alertsFilterAll": "అన్నీ",
-  "alertsFilterQuotes": "క్వోట్",
   "alertsFilterLikes": "ఇష్టాలు",
   "alertsFilterComments": "వ్యాఖ్యలు",
   "alertsFilterFollowers": "అనుచరులు",
@@ -586,14 +507,12 @@
   "alertTitleVideoReady": "వీడియో సిద్ధం",
   "alertTitleMilestone": "మైలురాయి",
   "alertTitleAlert": "హెచ్చరిక",
-  "alertTitleQuoteAlert": "క్వోట్ హెచ్చరిక",
   "alertSubtitleNewFollowerNoActor": "మీకు కొత్త అనుచరుడు ఉన్నారు.",
   "alertSubtitleNewFollowerActor": "{actor} మిమ్మల్ని అనుసరించడం ప్రారంభించారు.",
   "alertSubtitleDefaultNoActor": "మీకు కొత్త అప్‌డేట్ ఉంది.",
   "alertSubtitleDefaultActor": "{actor} అప్‌డేట్ పంపారు.",
   "alertQuoteBestMatch": "ఉత్తమ సరిపోలిక",
   "alertQuoteHighlyRated": "అధిక రేటింగ్",
-  "alertQuoteSubtitle": "{actor} ఒక quoteని పంపారు.",
   "alertQuoteAccepted": "అంగీకరించబడింది",
   "alertQuoteCompleted": "పూర్తయింది",
   "alertActionAccept": "అంగీకరించు",
@@ -605,7 +524,6 @@
   "alertActionDefault": "చర్య",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "తిరిగి అనుసరించు",
-  "viewQuoteTitle": "Quoteని వీక్షించండి",
   "viewQuoteQuotedPrice": "క్వోట్ చేసిన ధర",
   "viewQuoteWithdrawn": "వెనక్కి తీసుకున్నారు",
   "@alertSubtitleNewFollowerActor": {
@@ -616,13 +534,6 @@
     }
   },
   "@alertSubtitleDefaultActor": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      }
-    }
-  },
-  "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
         "type": "String"
@@ -658,7 +569,7 @@
   "useGallery": "గ్యాలరీని ఉపయోగించు",
   "photosTab": "ఫోటోలు",
   "albumsTab": "ఆల్బమ్‌లు",
-  "permissionNotificationPrimerMessage": "ViHi మీకు ముఖ్యమైన messages, క్వోట్ మరియు కార్యాచరణ గురించి మీకు తెలియజేయడానికి నోటిఫికేషన్‌లను ఉపయోగిస్తుంది.",
+  "permissionNotificationPrimerMessage": "message, బుకింగ్‌లు మరియు మీకు ముఖ్యమైన కార్యకలాపాల గురించి మిమ్మల్ని అప్‌డేట్‌గా ఉంచడానికి ViHi notification ను ఉపయోగిస్తుంది.",
   "permissionNotificationPrimerFooter": "గోప్యత ముందుగా: దీన్ని మీరు ఎప్పుడైనా సెట్టింగ్‌లలో మార్చవచ్చు.",
   "permissionMicrophonePrimerMessage": "మీరు వాయిస్‌ఓవర్‌లు లేదా వీడియోలను ధ్వనితో రికార్డ్ చేసినప్పుడు ViHi మీ మైక్రోఫోన్‌ను ఉపయోగిస్తుంది.",
   "permissionMicrophonePrimerFooter": "గోప్యత ముందుగా: మీరు రికార్డ్ చేయాలని ఎంచుకున్నప్పుడే ఆడియో రికార్డ్ అవుతుంది.",
@@ -689,10 +600,6 @@
   "createPostDialogTitle": "మీరు ఏమి చేయాలనుకుంటున్నారు\nపోస్ట్?",
   "createPostNormalOptionTitle": "వీడియోను షేర్ చేయండి",
   "createPostNormalOptionSubtitle": "అప్‌డేట్, పని నమూనా, చిట్కా లేదా సాధారణ వీడియోను పోస్ట్ చేయండి.",
-  "alertQuoteSubtitleFallback": "ఒకరు quoteని పంపారు.",
-  "alertQuoteOutcomeAccepted": "మీ క్వోట్ ఆమోదించబడింది.",
-  "alertQuoteOutcomeRejected": "మీ క్వోట్ తిరస్కరించబడింది.",
-  "alertQuoteQuotaRefunded": "మీ క్వోట్ కోటా రీఫండ్ చేయబడింది.",
   "alertSectionToday": "ఈ రోజు",
   "alertSectionYesterday": "నిన్న",
   "alertSectionLast7Days": "గత 7 రోజులు",
@@ -714,7 +621,6 @@
   "alertTailMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
   "alertTailRepliedToYourComment": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు.",
   "alertTailRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు",
-  "alertTailSentAQuote": "quoteని పంపారు.",
   "alertTailSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
   "alertGenericLikedYourVideo": "మీ వీడియోను ఇష్టపడ్డారు",
   "alertGenericStartedFollowingYou": "మీకు కొత్త అనుచరుడు ఉన్నారు",
@@ -724,7 +630,6 @@
   "alertGenericMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
   "alertGenericRepliedToYourComment": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది.",
   "alertGenericRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది",
-  "alertGenericSentAQuote": "ఒకరు quoteని పంపారు.",
   "alertGenericSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
   "reportThanksButton": "హోమ్",
   "notificationsPushOnlyInfo": "ఈ సెట్టింగ్‌లు పుష్ నోటిఫికేషన్‌లను మాత్రమే ప్రభావితం చేస్తాయి. యాప్‌లో హెచ్చరికలు మరియు చాట్ బ్యానర్‌లు ఇప్పటికీ కనిపిస్తాయి.",
@@ -755,7 +660,7 @@
   },
   "chatAlsoBlockMessage": "వారు మిమ్మల్ని ViHiలో again సంప్రదించలేరు.",
   "chatReportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
-  "chatBlockRestrictedByWorkflow": "మీ మధ్య యాక్టివ్ హైర్డ్ గిగ్ ఉన్నప్పుడు మీరు ఈ వినియోగదారుని బ్లాక్ చేయలేరు.",
+  "chatBlockRestrictedByActiveBooking": "మీ మధ్య యాక్టివ్ బుకింగ్ ఉన్నప్పుడు మీరు ఈ వినియోగదారుని block చేయలేరు.",
   "chatSafetyActionError": "ఈ చర్యను ప్రస్తుతం పూర్తి చేయలేము.",
   "chatSafetyStatusError": "ఈ సంభాషణకు సంబంధించిన బ్లాక్ స్థితిని నిర్ధారించలేకపోయాము.",
   "chatDeleteChat": "chatని తొలగించండి",
@@ -819,7 +724,6 @@
   "discoverPeopleEmptyMessage": "ఇంకా వ్యక్తుల సూచనలు లేవు.",
   "discoverTopicsEmptyMessage": "ఇంకా అంశాల సూచనలు లేవు.",
   "locationPermissionNeededTitle": "సమీప ఉద్యోగాల కోసం స్థానాన్ని ఆన్ చేయండి",
-  "locationPermissionNeededMessage": "సమీపంలోని ఆన్-సైట్ గిగ్ మరియు మెరుగైన స్థానిక సూచనలను అన్‌లాక్ చేయడానికి స్థాన ప్రాప్యతను ఆన్ చేయండి.",
   "locationServiceOffTitle": "స్థాన సేవలను ఆన్ చేయండి",
   "locationServiceOffMessage": "స్థాన సేవలు ప్రస్తుతం ఆఫ్‌లో ఉన్నాయి, కాబట్టి సమీప ఉద్యోగ విభాగాలు పరిమితమవచ్చు.",
   "kmAwayLabel": "{count} కి.మీ దూరం",
@@ -856,8 +760,6 @@
   },
   "seeOriginal": "అసలు చూడండి",
   "seeTranslated": "అనువాదం చూడండి",
-  "inboxWorkflowQuoteAccepted": "క్వోట్ ఆమోదించబడింది",
-  "inboxWorkflowHired": "హైర్ చేయబడింది",
   "inboxWorkflowStartRequested": "ప్రారంభించమని అభ్యర్థించారు",
   "inboxWorkflowInProgress": "ప్రగతిలో ఉంది",
   "inboxWorkflowCompletionRequested": "పూర్తి చేయమని అభ్యర్థించారు",
@@ -896,27 +798,18 @@
   "verificationTimedOut": "వెరిఫికేషన్ సకాలంలో పూర్తి కాలేదు. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేసి, again ప్రయత్నించండి.",
   "verificationFailedTitle": "ధృవీకరణ failed",
   "identitySelfieVerificationTitle": "సెల్ఫీ ధృవీకరణ",
-  "identitySelfieVerificationSubtitle": "మీరు quotesని ఉంచడానికి ముందు త్వరిత వీడియో తనిఖీ.",
   "identityRetryAfterCooldown": "కూల్‌డౌన్ తర్వాత again ప్రయత్నించండి.",
   "identityVerifySelfie": "సెల్ఫీని ధృవీకరించండి",
   "identityAadhaarVerificationTitle": "Aadhaar ధృవీకరణ",
   "identityCompleteSelfieFirst": "ముందుగా సెల్ఫీ వెరిఫికేషన్‌ను పూర్తి చేయండి.",
-  "identityAadhaarRequiredNowSubtitle": "quotingని సురక్షితంగా ఉంచడానికి ఇప్పుడు అవసరం.",
-  "identityAadhaarLaterSubtitle": "మీరు పూర్తయిన తర్వాత సురక్షితంగా DigiLocker తనిఖీ చేయండి-గిగ్ మైలురాయి.",
   "identityVerifyAadhaar": "Aadhaarని ధృవీకరించండి",
   "identityRequiredBadge": "అవసరం",
   "identityOverviewVerifiedTitle": "ధృవీకరించబడింది మరియు సిద్ధంగా ఉంది",
-  "identityOverviewSelfieTitle": "quoteకి సిద్ధంగా ఉంది",
-  "identityOverviewRequiredTitle": "quotingని ప్రారంభించడానికి ధృవీకరించండి",
   "identityOverviewVerifiedMessage": "మీ గుర్తింపు తనిఖీలు పూర్తయ్యాయి. మీ profile ధృవీకరించబడిన బ్యాడ్జ్‌ని చూపగలదు.",
-  "identityOverviewSelfieMessage": "మీరు ఇప్పుడు quotesని ఉంచవచ్చు. మీరు పూర్తి చేసిన తర్వాత Aadhaar ధృవీకరణ అవసరం-గిగ్ మైలురాయి.",
-  "identityOverviewRequiredMessage": "మీ మొదటి quoteని ఉంచడానికి ముందు త్వరిత సెల్ఫీ తనిఖీని పూర్తి చేయండి.",
   "identityOverviewAadhaarProcessingTitle": "Aadhaar ధృవీకరణ ప్రోగ్రెస్‌లో ఉంది",
   "identityOverviewAadhaarProcessingMessage": "మేము మీ Aadhaar ధృవీకరణ ఫలితాన్ని తనిఖీ చేస్తున్నాము.",
   "identityOverviewAadhaarFailedTitle": "Aadhaar ధృవీకరణ failed",
-  "identityOverviewAadhaarFailedMessage": "క్వోటింగ్ కొనసాగించడానికి Aadhaar ధృవీకరణ again ప్రయత్నించండి.",
   "identityOverviewAadhaarRequiredTitle": "Aadhaar ధృవీకరణ అవసరం",
-  "identityOverviewAadhaarRequiredMessage": "quotingని ఉంచడానికి Aadhaar ధృవీకరణను పూర్తి చేయండి.",
   "identityOverviewSelfieProcessingTitle": "సెల్ఫీ వెరిఫికేషన్ ప్రోగ్రెస్‌లో ఉంది",
   "identityOverviewSelfieProcessingMessage": "మేము మీ సెల్ఫీ ధృవీకరణ ఫలితాన్ని తనిఖీ చేస్తున్నాము.",
   "identityOverviewSelfieCooldownTitle": "సెల్ఫీని మళ్లీ ట్రై చేయండి",
@@ -935,35 +828,12 @@
   "identityAadhaarMilestoneVerified": "Aadhaar ధృవీకరించబడింది",
   "identityAadhaarMilestoneRequiredNow": "Aadhaar ఇప్పుడు అవసరం",
   "identityAadhaarMilestoneNoServices": "ఇంకా ఏ సేవా పూర్తి కాలేదు",
-  "identityAadhaarMilestoneProgress": "{total} గిగ్‌లలో {completed} పూర్తయింది",
-  "@identityAadhaarMilestoneProgress": {
-    "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "identityAadhaarMilestoneVerifiedDescription": "మీ Aadhaar తనిఖీ పూర్తయింది.",
-  "identityAadhaarMilestoneRequiredDescription": "కొనసాగించడానికి Aadhaarని ధృవీకరించండి క్వోటింగ్.",
-  "identityAadhaarMilestoneOneRemaining": "Aadhaar కంటే ముందు మరో 1 పూర్తి గిగ్ అవసరం.",
-  "identityAadhaarMilestoneDescription": "{count} గిగ్ పూర్తయిన తర్వాత, quotingని ఉంచడానికి Aadhaar ధృవీకరణ అవసరం.",
-  "@identityAadhaarMilestoneDescription": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "selfieHeroSubtitle": "ఒక చిన్న సెల్ఫీ వీడియో క్వోటింగ్ వ్యక్తి నిజమని నిర్ధారిస్తుంది.",
   "selfieStageCheckingVideo": "వీడియోను తనిఖీ చేస్తోంది",
   "selfieProcessingAsyncMessage": "మేము మీ సెల్ఫీ ధృవీకరణను ప్రాసెస్ చేస్తున్నప్పుడు మీరు ఈ స్క్రీన్ నుండి నిష్క్రమించవచ్చు.",
   "selfieStageUploadingSecurely": "సురక్షితంగా అప్‌లోడ్ చేస్తోంది",
   "selfieStageRecordingChallenge": "సెల్ఫీ రికార్డింగ్",
   "selfieStageCheckingFace": "ముఖాన్ని తనిఖీ చేస్తోంది",
-  "selfieStageRequiredBeforeQuoting": "క్వోటింగ్ ముందు అవసరం",
   "selfiePreparingTitle": "ధృవీకరణను సిద్ధం చేస్తోంది",
   "selfiePreparingMessage": "అనుమతులు, స్థానం మరియు సురక్షిత అప్‌లోడ్ లక్ష్యాలను తనిఖీ చేస్తోంది.",
   "selfieCheckingFaceMessage": "మేము రికార్డింగ్‌ని సిద్ధం చేస్తున్నప్పుడు మీ ముఖం స్పష్టంగా కనిపించేలా ఉంచండి.",
@@ -984,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "సెల్ఫీ ధృవీకరించబడింది",
-  "selfieVerifiedMessage": "మీరు ఇప్పుడు quoteని గిగ్‌లలో చేయవచ్చు, దీనికి సెల్ఫీ ధృవీకరణ అవసరం.",
+  "selfieVerifiedMessage": "మీ selfie ధృవీకరించబడింది — ప్రోగా లైవ్ అవ్వడానికి మరో అడుగు దగ్గరగా.",
   "selfieFailedMessage": "సెల్ఫీ చెక్ పాస్ కాలేదు. దయచేసి మెరుగైన లైటింగ్‌లో againని రికార్డ్ చేయండి.",
   "selfieRecordVideo": "సెల్ఫీ వీడియో రికార్డ్ చేయండి",
   "selfieKeepFaceCentered": "మీ ముఖాన్ని మధ్యలో ఉంచండి",
@@ -1036,7 +906,7 @@
   "selfiePreviewRetake": "రికార్డ్ again",
   "selfiePreviewYes": "అవును",
   "selfiePreviewNo": "నం",
-  "governmentIdHeroSubtitle": "ప్రభుత్వ ID ధృవీకరణ అన్‌లాక్‌లు గిగ్ పూర్తయిన తర్వాత క్వోటింగ్ కొనసాగాయి.",
+  "governmentIdHeroSubtitle": "Aadhaar ధృవీకరణ మీ గుర్తింపును నిర్ధారిస్తుంది, తద్వారా క్లయింట్లు నమ్మకంగా మిమ్మల్ని బుక్ చేసుకోగలరు.",
   "aadhaarStartingTitle": "ధృవీకరణను ప్రారంభిస్తోంది",
   "aadhaarStartingMessage": "సురక్షితమైన DigiLocker సెషన్‌ను సృష్టిస్తోంది.",
   "aadhaarConfirmingTitle": "డిజియోతో ధృవీకరిస్తోంది",
@@ -1065,9 +935,6 @@
   "profileGovernmentIdVerifiedMessage": "ఈ వ్యక్తి యొక్క గుర్తింపు ప్రభుత్వం ID ద్వారా ధృవీకరించబడింది.",
   "quoteAadhaarVerificationRequiredTitle": "Aadhaar ధృవీకరణ అవసరం",
   "quoteSelfieVerificationRequiredTitle": "సెల్ఫీ వెరిఫికేషన్ అవసరం",
-  "quoteAadhaarVerificationRequiredMessage": "క్వోటింగ్ again కంటే ముందు DigiLocker నుండి Aadhaar ధృవీకరణను పూర్తి చేయండి.",
-  "quoteSelfieVerificationRequiredMessage": "ఈ quoteని ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.",
-  "quoteSelfieVerificationPanelMessage": "క్వోట్ ఉంచడానికి ముందు సెల్ఫీ ధృవీకరణను పూర్తి చేయండి.",
   "identityCouldNotLoadVerificationStatus": "ధృవీకరణ స్థితిని లోడ్ చేయడం సాధ్యపడలేదు.",
   "verificationStatusUnavailable": "ధృవీకరణ స్థితి ఇంకా available లేదు.",
   "verificationFileUnavailable": "ధృవీకరణ ఫైల్ unavailable.",
@@ -1103,7 +970,7 @@
   "profileReviewsTitle": "రివ్యూ",
   "profileReviewsLoadError": "ప్రస్తుతం reviewsని లోడ్ చేయడం సాధ్యపడలేదు.",
   "profileNoReviewsTitle": "ఇంకా రివ్యూ లేదు",
-  "profileNoReviewsSubtitle": "పూర్తయిన గిగ్ రివ్యూ ఇక్కడ కనిపిస్తుంది.",
+  "profileNoReviewsSubtitle": "పూర్తయిన బుకింగ్‌ల సమీక్షలు ఇక్కడ కనిపిస్తాయి.",
   "reviewFallbackMedia": "భాగస్వామ్యం చేయబడిన ఫోటో/వీడియో feedతిరిగి.",
   "reviewFallbackRatingOnly": "ఒక రేటింగ్ వదిలి.",
   "reviewDeleteTitle": "reviewని తొలగించాలా?",
@@ -1192,9 +1059,6 @@
     }
   },
   "couldNotLoadVideoForEditing": "ఎడిటింగ్ కోసం వీడియోను లోడ్ చేయడం సాధ్యపడలేదు",
-  "viewQuotesAction": "Quotesని వీక్షించండి",
-  "viewQuoteAction": "Quoteని వీక్షించండి",
-  "quoteActionsTooltip": "క్వోట్ చర్యలు",
   "chooseCoverTitle": "కవర్ ఎంచుకోండి",
   "useDetectedArea": "గుర్తించబడిన ప్రాంతాన్ని ఉపయోగించండి",
   "adjustOnMap": "మ్యాప్‌లో సర్దుబాటు చేయండి",
@@ -1519,15 +1383,6 @@
     }
   },
   "approximateLocationWarning": "మీ ఫోన్ ప్రస్తుతం సుమారు లొకేషన్‌ను షేర్ చేస్తోంది, కాబట్టి ఈ ప్రాంతం సాధారణం కంటే విస్తృతంగా ఉండవచ్చు.",
-  "bestQuoteAmount": "ఉత్తమ క్వోట్: {amount}",
-  "@bestQuoteAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      }
-    }
-  },
   "uploadFailed": "అప్‌లోడ్ విఫలమైంది",
   "confirmContinueMessage": "మీరు కొనసాగించాలనుకుంటున్నారా?",
   "notNow": "ఇప్పుడు కాదు",
@@ -1612,13 +1467,13 @@
   "scheduleTiming": "షెడ్యూల్ టైమింగ్",
   "chatBannerDetailsUnavailable": "వివరాలు అందుబాటులో లేవు",
   "view": "చూడండి",
-  "connectionRequestMessage": "మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లోని ఏ యాక్టివ్ గిగ్ ద్వారా కనెక్ట్ కాలేదు.",
+  "connectionRequestMessage": "మీరు మరియు ఈ వినియోగదారు ప్లాట్‌ఫారమ్‌లో ఏ యాక్టివ్ బుకింగ్ ద్వారా కనెక్ట్ కాలేదు.",
   "allow": "అనుమతించు",
   "scheduledArrival": "షెడ్యూల్డ్ రాక",
   "yesConfirm": "అవును, నిర్ధారించండి",
   "changeTime": "సమయాన్ని మార్చండి",
   "selectDateTime": "తేదీ మరియు సమయాన్ని ఎంచుకోండి",
-  "scheduleDialogSubtitle": "గిగ్ కోసం తగిన సమయం మరియు తేదీని ఎంచుకోండి",
+  "scheduleDialogSubtitle": "సేవ కోసం సరైన సమయం మరియు తేదీని ఎంచుకోండి",
   "date": "తేదీ",
   "time": "సమయం",
   "setScheduleAction": "సెట్",
@@ -1736,25 +1591,7 @@
   "filterTool": "ఫిల్టర్ చేయండి",
   "addClipsTool": "క్లిప్‌లను జోడించండి",
   "close": "మూసివేయి",
-  "quoteSentTitle": "మీ క్వోట్ పంపబడింది!",
-  "quoteSentMessage": "ఈ గిగ్ కోసం {amount} యొక్క మీ క్వోట్ {recipientName}కి పంపబడింది.",
-  "@quoteSentMessage": {
-    "description": "Confirmation that a quote was sent.",
-    "placeholders": {
-      "amount": {
-        "type": "String",
-        "example": "INR 500"
-      },
-      "recipientName": {
-        "type": "String",
-        "example": "Aarav"
-      }
-    }
-  },
   "seePost": "పోస్ట్ చూడండి",
-  "confirmYourQuote": "మీ quoteని నిర్ధారించండి",
-  "quoteConfirmPrefix": "మీరు ఖచ్చితంగా quoteని సమర్పించాలనుకుంటున్నారా",
-  "quoteConfirmSuffix": "దీని కోసం గిగ్?",
   "whatHappensNext": "తర్వాత ఏం జరుగుతుంది?",
   "reportReviewStep": "మా బృందం రివ్యూ మీ నివేదిక",
   "reportActionStep": "అవసరమైతే చర్యలు తీసుకుంటారు",
@@ -1778,7 +1615,6 @@
   "noBlockedAccounts": "బ్లాక్ చేయబడిన ఖాతాలు లేవు",
   "noBlockedAccountsMessage": "మీరు బ్లాక్ చేసిన ఖాతాలు ఇక్కడ చూపబడతాయి.",
   "viewDetails": "వివరాలను వీక్షించండి",
-  "quotesPlacedEmptyMessage": "మీరు ఇంకా ఏ quotesని ఉంచలేదు. గిగ్‌లను అన్వేషించండి మరియు కోట్ చేయడం ప్రారంభించండి!",
   "chatWithUser": "{userName}తో చాట్",
   "@chatWithUser": {
     "description": "Button label to chat with a named user.",
@@ -1816,12 +1652,7 @@
     }
   },
   "profileNotFound": "Profile కనుగొనబడలేదు",
-  "quotesReceived": "క్వోట్ అందుకుంది",
-  "quotesPlaced": "క్వోట్ ఉంచబడింది",
-  "noReceivedQuotesYet": "ఇంకా క్వోట్ ఏదీ స్వీకరించబడలేదు",
-  "quotesFromProfessionalsMessage": "నిపుణులు వచ్చినప్పుడు క్వోట్ ఇక్కడ చూపబడుతుంది.",
   "sortByNewest": "దీని ద్వారా క్రమబద్ధీకరించు: సరికొత్త",
-  "noActiveQuotesYet": "ఇంకా సక్రియ క్వోట్ లేదు",
   "couldNotOpenEditor": "ఎడిటర్‌ని తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ వీడియోని ఎంచుకోండి.",
   "couldNotOpenPostDetails": "పోస్ట్ వివరాలను తెరవడం సాధ్యపడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "reportReviewSubtitle": "{reviewerName} యొక్క రివ్యూ గురించి ఏమి తప్పుగా అనిపిస్తుందో మాకు చెప్పండి.",
@@ -1908,10 +1739,8 @@
   "accountSetupUsernameError": "యూజర్‌నేమ్ సృష్టించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "firstUseChoiceTitle": "ViHi రోజువారీ సహాయాన్ని సులభం చేస్తుంది",
   "firstUseChoiceSubtitle": "మీకు చేయించుకోవాల్సిన పనికి చిన్న వీడియోను పోస్ట్ చేయండి, లేదా దగ్గర్లో మీరు చేయగల పనిని చూడండి.",
-  "firstUseGetHelpTitle": "గిగ్ పోస్ట్ చేయండి",
   "firstUseGetHelpBody": "మీకు చేయించుకోవాల్సిన పనిని చిన్న వీడియోలో చూపించండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు.",
   "firstUseFindWorkTitle": "దగ్గర్లో పని కనుగొనండి",
-  "firstUseFindWorkBody": "దగ్గర్లోని వీడియో tasks చూడండి, క్వోట్ పంపండి, పని పొందండి.",
   "firstUseServiceAcRepair": "AC రిపేర్",
   "firstUseServiceHomeCleaning": "ఇంటి శుభ్రత",
   "firstUseServiceWaterPurifier": "వాటర్ ప్యూరిఫైయర్",
@@ -1921,13 +1750,9 @@
   "firstUseClientInfoBody": "పోస్ట్ చేసే ముందు స్థానం, అత్యవసరం మరియు బడ్జెట్ వంటి వివరాలు జోడించడంలో మేము సహాయం చేస్తాము.",
   "firstUseClientCta": "యాప్‌ను చూపించండి",
   "firstUseProIntroTitle": "దగ్గర్లో మీరు చేయగల పని కనుగొనండి",
-  "firstUseProIntroBody": "స్థానిక వీడియో అభ్యర్థనలు చూడండి, స్పష్టమైన క్వోట్ పంపండి, సహాయం కావాల్సిన వారితో చాట్ చేయండి.",
-  "firstUseProTrustTitle": "వేగంగా పని పొందేందుకు నమ్మకం పెంచండి",
   "firstUseProTrustBody": "మీ profile ను పూర్తిచేసి, తర్వాత పని వీడియోలను జోడించండి, ప్రజలు మిమ్మల్ని ఎంచుకోవడానికి ఇది సహాయం చేస్తుంది.",
   "firstUseProCta": "అభ్యర్థనలు చూడండి",
   "acceptedChatSafetyTitle": "పని ప్రారంభం కావడానికి ముందు",
-  "acceptedChatSafetyClientStep1Title": "మీరు నియమించిన వారిని తనిఖీ చేయండి",
-  "acceptedChatSafetyClientStep1Body": "పని ప్రారంభించే ముందు ప్రో profile, క్వోట్ మరియు చాట్ వివరాలను రివ్యూ చేయండి.",
   "acceptedChatSafetyClientStep2Title": "పని పూర్తయ్యాక చెల్లించండి",
   "acceptedChatSafetyClientStep2Body": "పని పూర్తై మీరు సంతృప్తి చెందిన తర్వాత మాత్రమే డబ్బు పంపండి.",
   "acceptedChatSafetyClientStep3Title": "సంతృప్తి చెందితేనే చెల్లించండి",
@@ -1945,14 +1770,11 @@
   "createPostHelpShareVideoBody": "అప్‌డేట్‌లు, పని నమూనాలు, చిట్కాలు లేదా సాధారణ వీడియోల కోసం దీన్ని ఉపయోగించండి. ప్రజలు చూడగలరు, లైక్ చేయగలరు, కామెంట్ చేయగలరు మరియు షేర్ చేయగలరు.",
   "createPostHelpShareVideoExamples": "చిన్న repair tip, పని sample, ముందు-తర్వాత వీడియో, లేదా సాధారణ update.",
   "createPostHelpRequestHelpTitle": "task పోస్ట్ చేయండి",
-  "createPostHelpRequestHelpBody": "మీకు పని చేయించుకోవాలనిపించినప్పుడు దీన్ని ఉపయోగించండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు, మీతో చాట్ చేయగలరు, ఎవరిని నియమించాలో మీరు ఎంచుకోగలరు.",
-  "createPostHelpRequestHelpExamples": "AC చల్లబడటం లేదు, ట్యాప్ leak అవుతోంది, గది cleaning, furniture assembly, లేదా మీరు చేయించుకోవాలనుకునే ఏ పని అయినా.",
   "createPostHelpExamplesLabel": "ఉదాహరణలు",
   "firstUseFeedClientNudgeTitle": "task పోస్ట్ చేయడానికి సిద్ధంగా ఉన్నారా?",
   "firstUseFeedClientNudgeBody": "చిన్న వీడియో task పోస్ట్ చేయడానికి ప్లస్‌ను ట్యాప్ చేయండి. దగ్గర్లోని ప్రో ఆఫర్లు పంపగలరు.",
   "firstUseFeedClientNudgeCta": "task పోస్ట్ చేయండి",
   "firstUseFeedProNudgeTitle": "feed నుండి పని కనుగొనండి",
-  "firstUseFeedProNudgeBody": "అభ్యర్థనలు చూడండి, పని సరిపోతే Quoteపై ట్యాప్ చేయండి, పంపిన Quotesను My క్వోట్ నుండి ట్రాక్ చేయండి.",
   "firstUseCoachStepOf": "{total}లో దశ {current}",
   "@firstUseCoachStepOf": {
     "placeholders": {
@@ -1970,23 +1792,15 @@
   "firstUseCoachClientInboxTitle": "సమాధానాలను గమనించండి",
   "firstUseCoachClientInboxBody": "messages మరియు అంగీకరించిన పనుల చాట్ ఇక్కడ కనిపిస్తాయి.",
   "firstUseCoachClientQuotesTitle": "ఆఫర్‌లను పోల్చండి",
-  "firstUseCoachClientQuotesBody": "మీ అభ్యర్థనలకు ప్రజలు పంపే ఆఫర్‌లను రివ్యూ చేయడానికి క్వోట్ తెరవండి.",
-  "firstUseCoachProQuoteTitle": "క్వోట్ పంపండి",
-  "firstUseCoachProQuoteBody": "అభ్యర్థన మీ నైపుణ్యాలకు సరిపోతే, మీ ధర మరియు message పంపడానికి క్వోట్ ట్యాప్ చేయండి.",
   "firstUseCoachProLanguageTitle": "భాషా సహాయం ఉపయోగించండి",
   "firstUseCoachProLanguageBody": "అభ్యర్థనను స్పష్టంగా అర్థం చేసుకోవడానికి captions లేదా అసలు చూడండి ఉపయోగించండి.",
   "firstUseCoachProInboxTitle": "పోస్టర్‌తో చాట్ చేయండి",
-  "firstUseCoachProInboxBody": "ఎవరైనా సమాధానం ఇస్తే లేదా మీ క్వోట్ అంగీకరిస్తే, సంభాషణ ఇక్కడ కనిపిస్తుంది.",
-  "firstUseCoachProQuotesTitle": "మీ క్వోట్ ట్రాక్ చేయండి",
-  "firstUseCoachProQuotesBody": "పంపిన క్వోట్, అంగీకరించిన పని మరియు follow-up చూడటానికి My క్వోట్ తెరవండి.",
   "firstUseMediaPickerNudgeTitle": "స్పష్టమైన వీడియోతో ప్రారంభించండి",
   "firstUseMediaPickerNudgeBody": "సమస్యను రికార్డ్ చేయండి లేదా చేయాల్సినదాన్ని చూపించే చిన్న వీడియోను ఎంచుకోండి.",
   "firstUsePostDetailsNudgeTitle": "పోస్ట్ చేసే ముందు రివ్యూ చేయండి",
   "firstUsePostDetailsNudgeBody": "శీర్షిక, వివరణ, స్థానం, అత్యవసరం మరియు బడ్జెట్‌ను తనిఖీ చేయండి. లైవ్ అయ్యే ముందు ఏదైనా సవరించవచ్చు.",
   "firstUseInboxNudgeTitle": "పని చాట్‌లను ఇక్కడ ఉంచండి",
   "firstUseInboxNudgeBody": "ప్రశ్నలు, ఆఫర్లు మరియు అంగీకరించిన పనులు ఇన్‌బాక్స్‌లో ఉంటాయి, రెండు వైపులా సంభాషణను ట్రాక్ చేయడానికి.",
-  "firstUseQuotesNudgeTitle": "ఆఫర్లు మరియు Quotesను ట్రాక్ చేయండి",
-  "firstUseQuotesNudgeBody": "మీ అభ్యర్థనలపై వచ్చిన ఆఫర్లను పోల్చేందుకు స్వీకరించిన విభాగాన్ని ఉపయోగించండి. మీరు పంపిన Quotesను నిర్వహించేందుకు పంపిన విభాగాన్ని ఉపయోగించండి.",
   "firstUseProfileTrustNudgeTitle": "వేగంగా నమ్మకం పెంచండి",
   "firstUseProfileTrustNudgeBody": "ఫోటో, profile వివరాలు మరియు పని వీడియోలను జోడించండి, ప్రజలు మిమ్మల్ని నమ్మకంగా ఎంచుకునేందుకు.",
   "firstUseProfileTrustNudgeCta": "profile సవరించండి",
@@ -2003,50 +1817,11 @@
     }
   },
   "workflowActionLeaveReview": "రివ్యూ రాయండి",
-  "workflowActionDeclineQuote": "క్వోట్ తిరస్కరించండి",
   "workflowActionContinue": "కొనసాగించండి",
-  "workflowHeadlineQuoteAccepted": "క్వోట్ ఆమోదించబడింది",
-  "workflowHeadlineHireConfirmed": "హైర్ ఖరారైంది",
   "workflowHeadlineStartRequested": "ప్రారంభ అభ్యర్థన",
   "workflowHeadlineInProgress": "పని జరుగుతోంది",
   "workflowHeadlineWorkFinished": "పని పూర్తయింది",
-  "workflowHeadlineCompleted": "గిగ్ పూర్తయింది",
-  "workflowHeadlineCancelled": "గిగ్ రద్దయింది",
   "workflowHeadlineCancellationRequested": "రద్దు అభ్యర్థన",
-  "workflowHeadlineSuperseded": "మరో ప్రోను హైర్ చేశారు",
-  "workflowHeadlineUpdate": "గిగ్ అప్డేట్",
-  "workflowBodyAwaitingHireClient": "మీరు {name} క్వోట్‌ను షార్ట్‌లిస్ట్ చేశారు. చాట్‌లో వివరాలు ఖరారు చేసి, ఆపై హైర్ చేయండి లేదా తిరస్కరించండి.",
-  "@workflowBodyAwaitingHireClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingHirePro": "{name} మీ క్వోట్‌ను ఆమోదించారు. వారు హైర్ చేసే వరకు వేచి ఉన్నాం.",
-  "@workflowBodyAwaitingHirePro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartPro": "{name} మిమ్మల్ని హైర్ చేశారు. సిద్ధమైనప్పుడు పని ప్రారంభించండి.",
-  "@workflowBodyAwaitingStartPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyAwaitingStartClient": "{name} హైర్ అయ్యారు. వారు పని ప్రారంభించే వరకు వేచి ఉన్నాం.",
-  "@workflowBodyAwaitingStartClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowBodyStartApprovalClient": "{name} ప్రారంభించడానికి సిద్ధం. సిద్ధమైనప్పుడు ప్రారంభాన్ని ఆమోదించండి.",
   "@workflowBodyStartApprovalClient": {
     "placeholders": {
@@ -2079,80 +1854,9 @@
       }
     }
   },
-  "workflowBodyFinishedClient": "పని పూర్తయిందని {name} చెబుతున్నారు. తనిఖీ చేసి, ఆపై చెల్లించి గిగ్‌ను పూర్తి చేయండి.",
-  "@workflowBodyFinishedClient": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedClientWithPrice": "పని పూర్తయిందని {name} చెబుతున్నారు. తనిఖీ చేసి, ఆపై {price} చెల్లించి గిగ్‌ను పూర్తి చేయండి.",
-  "@workflowBodyFinishedClientWithPrice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFinishedPro": "{name} పనిని తనిఖీ చేసి గిగ్‌ను పూర్తి చేసే వరకు వేచి ఉన్నాం.",
-  "@workflowBodyFinishedPro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyCompletedReview": "గిగ్ పూర్తయింది. సిద్ధమైనప్పుడు రివ్యూ రాయండి.",
-  "workflowBodyCompleted": "గిగ్ పూర్తయింది.",
-  "workflowBodyCancelled": "ఈ గిగ్ రద్దు చేయబడింది.",
   "workflowBodyCancellationRequestedSelf": "రద్దు అభ్యర్థన పంపబడింది. సపోర్ట్ సమీక్ష కోసం వేచి ఉన్నాం.",
-  "workflowBodyCancellationRequestedPeer": "{name} ఈ గిగ్‌ను రద్దు చేయమని అభ్యర్థించారు. సపోర్ట్ సమీక్ష కోసం వేచి ఉన్నాం.",
-  "@workflowBodyCancellationRequestedPeer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodySuperseded": "{name} ఈ గిగ్ కోసం మరో ప్రోను హైర్ చేశారు.",
-  "@workflowBodySuperseded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowBodyFallback": "తాజా అప్డేట్ కోసం గిగ్ తెరవండి.",
-  "workflowPriceQuote": "క్వోట్ ధర: {price}",
-  "@workflowPriceQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceFinal": "తుది ధర: {price}",
   "@workflowPriceFinal": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceYourQuote": "మీ క్వోట్: {price}",
-  "@workflowPriceYourQuote": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceThisQuote": "ఈ క్వోట్: {price}",
-  "@workflowPriceThisQuote": {
     "placeholders": {
       "price": {
         "type": "String"
@@ -2168,17 +1872,7 @@
     }
   },
   "workflowPeerFallbackName": "వారు",
-  "workflowSnackbarHired": "{name}ను హైర్ చేశారు",
-  "@workflowSnackbarHired": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowSnackbarQuoteDeclined": "క్వోట్ తిరస్కరించబడింది",
   "workflowSnackbarStartRequested": "ప్రారంభ అభ్యర్థన పంపబడింది",
-  "workflowSnackbarStarted": "గిగ్ ప్రారంభమైంది",
   "workflowSnackbarFinishRequested": "పని పూర్తయినట్లు గుర్తించబడింది. {name} కోసం వేచి ఉన్నాం.",
   "@workflowSnackbarFinishRequested": {
     "placeholders": {
@@ -2187,7 +1881,6 @@
       }
     }
   },
-  "workflowSnackbarUpdated": "గిగ్ అప్డేట్ అయింది",
   "workflowPayConfirmTitle": "{amount} చెల్లించాలా?",
   "@workflowPayConfirmTitle": {
     "placeholders": {
@@ -2322,18 +2015,7 @@
   "escrowChipRefunded": "రీఫండ్ చేయబడింది",
   "escrowChipFailed": "చెల్లింపు విఫలమైంది",
   "noDescriptionProvided": "వివరణ ఇవ్వలేదు.",
-  "unableToLoadQuote": "క్వోట్ లోడ్ కాలేదు",
-  "quotesReceivedCount": "{count, plural, =1{1 క్వోట్ వచ్చింది} other{{count} క్వోట్‌లు వచ్చాయి}}",
-  "@quotesReceivedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "quoteActionShortlist": "షార్ట్‌లిస్ట్ చేసి చాట్ చేయండి",
-  "declineQuoteConfirmTitle": "ఈ క్వోట్‌ను తిరస్కరించాలా?",
-  "declineQuoteConfirmBody": "దీంతో ఈ క్వోట్ మూసివేయబడుతుంది.",
   "hireConfirmSafetyNote": "పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి. ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి.",
   "quoteRatingLabel": "{rating} ★",
   "@quoteRatingLabel": {
@@ -2376,7 +2058,6 @@
       }
     }
   },
-  "workflowEnterCodeLocked": "చాలాసార్లు తప్పుగా ప్రయత్నించారు. ఈ గిగ్ పూర్తి చేయడానికి సపోర్ట్‌ను సంప్రదించండి.",
   "workflowActionReportNotPaid": "చెల్లింపు అందలేదని నివేదించండి",
   "workflowNotPaidConfirmTitle": "చెల్లింపు అందలేదని నివేదించాలా?",
   "workflowNotPaidConfirmBody": "పని పూర్తయినా {name} చెల్లించకపోతేనే దీన్ని వాడండి. సపోర్ట్ సమీక్షిస్తుంది.",
@@ -2538,7 +2219,7 @@
   "storefrontPortfolio": "పోర్ట్‌ఫోలియో",
   "storefrontBookCta": "ఈ ప్రొవైడర్‌ను బుక్ చేయండి",
   "categoryBrowseTitle": "ప్రొవైడర్‌లను బ్రౌజ్ చేయండి",
-  "categoryBrowseSubtitle": "మీ వేడుక కోసం నమ్మకమైన ప్రొవైడర్‌లను కనుగొనండి.",
+  "categoryBrowseSubtitle": "మీ ప్రతి అవసరానికి నమ్మదగిన బ్యూటీ ప్రోలను కనుగొనండి.",
   "clientAccountTitle": "ఖాతా",
   "clientAccountSubtitle": "మీ బుకింగ్‌లు మరియు సేవ్ చేసిన ప్రొవైడర్‌లు",
   "clientAccountMyCart": "నా కార్ట్",
@@ -2555,25 +2236,6 @@
   "workflowPriceEventAcceptedTitle": "ధర నవీకరించబడింది",
   "workflowPriceEventDeclinedTitle": "ధర మార్పు తిరస్కరించబడింది",
   "workflowPriceEventCancelledTitle": "ధర మార్పు రద్దు చేయబడింది",
-  "workflowPriceEventProposedBody": "{name} ఈ గిగ్‌కు {price} ప్రతిపాదించారు.",
-  "@workflowPriceEventProposedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPriceEventProposedBodyPlain": "{name} ఈ గిగ్‌కు కొత్త ధరను ప్రతిపాదించారు.",
-  "@workflowPriceEventProposedBodyPlain": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "workflowPriceEventAcceptedBody": "అంగీకరించిన ధర ఇప్పుడు {price}.",
   "@workflowPriceEventAcceptedBody": {
     "placeholders": {
@@ -2607,14 +2269,6 @@
   "@workflowPaySheetTitleAmount": {
     "placeholders": {
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "workflowPaySheetSubtitle": "మీరు {name}కు ఎలా చెల్లించారు? ఇది గిగ్‌ను పూర్తి చేస్తుంది.",
-  "@workflowPaySheetSubtitle": {
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }

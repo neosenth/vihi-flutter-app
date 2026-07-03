@@ -345,7 +345,7 @@ void main() {
 
     expect(find.text('Notifications Disabled'), findsOneWidget);
     expect(
-      find.text('Turn them on for messages, quotes, and activity updates.'),
+      find.text('Turn them on for messages, bookings, and activity updates.'),
       findsOneWidget,
     );
     expect(find.text('Enable'), findsNothing);
