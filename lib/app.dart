@@ -36,6 +36,7 @@ import 'features/chat/presentation/providers/in_app_chat_notification_provider.d
 import 'features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'features/notifications/presentation/providers/notification_permission_provider.dart';
+import 'features/profile/presentation/providers/current_user_profile_provider.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
 import 'shared/providers/auth_state_provider.dart';
@@ -487,6 +488,17 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         NotificationService().setNavigationHandler(
           (NotificationOpenIntent intent) => _handleNotificationOpen(r, intent),
         );
+        // A push landing while the app is open (never tapped) may still carry
+        // a server-side profile change (provider decision, verification
+        // result) — revalidate the profile immediately so status-driven UI
+        // (Become-a-Pro card, pro-mode gate) updates without a restart.
+        NotificationService().setForegroundDataMessageHandler((data) {
+          if (AppShutdownCoordinator.instance.isShuttingDown) return;
+          final type = (data['type'] ?? '').trim().toLowerCase();
+          if (profileAffectingPushTypes.contains(type)) {
+            ref.invalidate(currentUserProfileProvider);
+          }
+        });
       });
     }
 

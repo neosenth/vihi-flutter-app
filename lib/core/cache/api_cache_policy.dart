@@ -14,6 +14,8 @@ class ApiCachePolicies {
   static const currentUserProfile = ApiCachePolicy(
     namespace: 'profile.current_user',
     ttl: Duration(minutes: 20),
+    // v2: payload switched from a lossy field-map to a full proto round-trip.
+    version: 2,
   );
 
   static const viewerProfile = ApiCachePolicy(

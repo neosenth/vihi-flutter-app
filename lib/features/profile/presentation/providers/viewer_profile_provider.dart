@@ -58,9 +58,9 @@ final viewerProfileProvider = StreamProvider.family<ViewerProfileData?, String>(
       decode: decodeViewerProfileFromCache,
     );
     if (!isSessionCurrent()) return;
+    // Stale-while-revalidate: paint cached immediately, always revalidate.
     if (cached != null) {
       yield cached.value;
-      if (cached.isFresh) return;
     }
 
     final result = await repo.getUserProfile(userId);

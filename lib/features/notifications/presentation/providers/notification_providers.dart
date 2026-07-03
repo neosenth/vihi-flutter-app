@@ -10,6 +10,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_hydration_repository.dart';
 import '../../data/repositories/notification_repository.dart';
@@ -623,6 +624,13 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       case notification.NotificationStreamEvent_Payload.thread:
         final thread = event.thread;
         if (thread.id.trim().isEmpty) return;
+        // Provider decisions and verification results arrive as
+        // identity-verification threads; the profile's provider facet just
+        // changed server-side, so revalidate it (stale-while-revalidate —
+        // cached stays on screen while GetMe refetches).
+        if (_isIdentityVerificationThread(thread)) {
+          revalidateCurrentUserProfile(ref);
+        }
         if (!_matchesFilter(thread, state.filter)) {
           final remaining = state.alerts
               .where((n) => n.id != thread.id.trim())

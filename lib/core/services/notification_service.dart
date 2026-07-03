@@ -61,6 +61,11 @@ class NotificationService {
   /// Called when user taps a notification (background/terminated/local).
   void Function(NotificationOpenIntent)? _onNotificationOpen;
 
+  /// Called for every FCM message received while the app is in the foreground,
+  /// with the raw data payload. Lets the app react to pushes the user never
+  /// taps (e.g. revalidate the profile when a provider decision arrives).
+  void Function(Map<String, String> data)? _onForegroundDataMessage;
+
   bool _initialized = false;
   bool _messageOpenedListenerRegistered = false;
   int _foregroundNotificationSequence = 0;
@@ -78,6 +83,14 @@ class NotificationService {
       _pendingToken = null;
       callback(token);
     }
+  }
+
+  /// Register handler for foreground data messages (push arrives while the app
+  /// is open, without a tap). Call from app when state is ready.
+  void setForegroundDataMessageHandler(
+    void Function(Map<String, String> data) onData,
+  ) {
+    _onForegroundDataMessage = onData;
   }
 
   /// Register handler for notification taps. Call from app when routing/state
@@ -213,6 +226,14 @@ class NotificationService {
       if (kDebugMode) {
         debugPrint(
           'Foreground notification received: ${message.messageId ?? 'unknown'}',
+        );
+      }
+
+      if (message.data.isNotEmpty) {
+        _onForegroundDataMessage?.call(
+          message.data.map(
+            (key, value) => MapEntry(key, value?.toString() ?? ''),
+          ),
         );
       }
 

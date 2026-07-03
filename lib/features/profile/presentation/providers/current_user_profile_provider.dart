@@ -15,6 +15,28 @@ import '../../data/repositories/profile_repository.dart';
 /// just-made change) and then invalidates the provider. Use after a mutation
 /// whose effect must surface immediately — e.g. a saved become-a-pro draft or a
 /// verification completion — instead of a plain `ref.invalidate`.
+/// Push/notification `type` values that indicate the current user's profile
+/// (specifically its provider/verification facet) changed server-side. Any of
+/// these arriving should trigger [revalidateCurrentUserProfile] so
+/// status-driven UI (Become-a-Pro card, pro-mode gate) updates without a
+/// manual refresh.
+const Set<String> profileAffectingPushTypes = {
+  'provider_approved',
+  'provider_rejected',
+  'selfie_verification',
+  'government_id_verification',
+};
+
+/// Re-runs [currentUserProfileProvider]'s stale-while-revalidate read: the
+/// cached profile stays on screen (invalidation keeps the previous AsyncData,
+/// flagged isRefreshing — unlike a watched-dependency rebuild it never drops
+/// to a data-less AsyncLoading, so the pro-mode clamp can't bounce), then
+/// GetMe fetches and yields only if something changed. Cheap and safe to call
+/// on resume/push signals; does NOT bust the cache.
+void revalidateCurrentUserProfile(Ref ref) {
+  ref.invalidate(currentUserProfileProvider);
+}
+
 Future<void> refreshCurrentUserProfile(WidgetRef ref) async {
   final userId = ref.read(authStateProvider).value?.user?.id.trim() ?? '';
   if (userId.isNotEmpty) {
@@ -78,9 +100,11 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
     decode: decodeUserFromCache,
   );
   if (!isSessionCurrent()) return;
+  // Stale-while-revalidate: paint the cached profile immediately (fresh or
+  // stale), then ALWAYS revalidate against GetMe. Server-side changes (admin
+  // approval, verification results) must never hide behind the cache TTL.
   if (cached != null) {
     yield cached.value;
-    if (cached.isFresh) return;
   }
 
   final result = await repo.getMe();

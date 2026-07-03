@@ -1,44 +1,25 @@
-import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
+import '../../../core/cache/proto_cache_codec.dart';
 import '../domain/entities/viewer_profile_data.dart';
 
+/// Full-fidelity proto round-trip. The previous field-by-field codec silently
+/// dropped everything it didn't enumerate — most damagingly `isProvider` +
+/// `providerProfile`, so every cached paint showed provider status NONE
+/// ("Become a pro") even for a LIVE provider. Serializing the whole message
+/// can't drift when the proto grows.
 Map<String, dynamic> encodeUserForCache(User user) {
-  return {
-    'id': user.id,
-    'username': user.username,
-    'firstName': user.firstName,
-    'lastName': user.lastName,
-    'bio': user.bio,
-    'avatarUrl': user.avatarUrl,
-    'followerCount': user.followerCount.toInt(),
-    'followingCount': user.followingCount.toInt(),
-    'country': user.country,
-    'dateOfBirth': user.dateOfBirth,
-    'gender': user.gender.value,
-    'canChangeUsername': user.canChangeUsername,
-    'nextUsernameChangeAt': user.nextUsernameChangeAt.toInt(),
-  };
+  return {'proto': encodeProtoMessageForCache(user)};
 }
 
 User decodeUserFromCache(Map<String, dynamic> json) {
-  return User(
-    id: (json['id'] as String?) ?? '',
-    username: (json['username'] as String?) ?? '',
-    firstName: (json['firstName'] as String?) ?? '',
-    lastName: (json['lastName'] as String?) ?? '',
-    bio: (json['bio'] as String?) ?? '',
-    avatarUrl: (json['avatarUrl'] as String?) ?? '',
-    followerCount: Int64((json['followerCount'] as num?)?.toInt() ?? 0),
-    followingCount: Int64((json['followingCount'] as num?)?.toInt() ?? 0),
-    country: (json['country'] as String?) ?? '',
-    dateOfBirth: (json['dateOfBirth'] as String?) ?? '',
-    gender: Gender.valueOf((json['gender'] as num?)?.toInt() ?? 0),
-    canChangeUsername: (json['canChangeUsername'] as bool?) ?? false,
-    nextUsernameChangeAt: Int64(
-      (json['nextUsernameChangeAt'] as num?)?.toInt() ?? 0,
-    ),
-  );
+  final user = decodeProtoMessageFromCache(json['proto'] as String?, User.new);
+  if (user == null || user.id.trim().isEmpty) {
+    // Legacy JSON-shaped entry (or corrupt payload): throwing makes the cache
+    // read a miss, so the provider falls through to a network fetch.
+    throw const FormatException('legacy or corrupt cached user payload');
+  }
+  return user;
 }
 
 Map<String, dynamic> encodeViewerProfileForCache(ViewerProfileData data) {

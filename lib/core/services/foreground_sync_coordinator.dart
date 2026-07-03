@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/providers/auth_state_provider.dart';
+import '../../features/profile/presentation/providers/current_user_profile_provider.dart';
 import '../../features/chat/presentation/providers/chat_session_notifier.dart';
 import '../../features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import '../../features/notifications/presentation/providers/notification_realtime_provider.dart';
@@ -36,6 +37,17 @@ final notificationsForegroundSyncActionProvider =
             .syncAfterForegroundGap();
       };
     });
+
+final profileForegroundSyncActionProvider = Provider<ForegroundSyncAction>((
+  ref,
+) {
+  return () async {
+    // Re-runs currentUserProfileProvider's stale-while-revalidate read so
+    // server-side profile changes (provider approval, verification results)
+    // surface on resume/push-open without waiting out the cache TTL.
+    revalidateCurrentUserProfile(ref);
+  };
+});
 
 final inboxForegroundSyncActionProvider = Provider<ForegroundSyncAction>((ref) {
   return () async {
@@ -143,6 +155,11 @@ class ForegroundSyncCoordinator {
 
   Future<void> _runSyncBundle({Map<String, String>? pushData}) async {
     await _runSyncStep(
+      'profile',
+      () => _ref.read(profileForegroundSyncActionProvider).call(),
+    );
+    if (_disposed) return;
+    await _runSyncStep(
       'notifications',
       () => _ref.read(notificationsForegroundSyncActionProvider).call(),
     );
@@ -234,7 +251,7 @@ ChatRouteArgs? _chatArgsForSync({
   }
   final type = (pushData['type'] ?? pushData['notification_type'] ?? '')
       .toLowerCase();
-  if (type != 'chat' && type != 'message' && type != 'smart_message') {
+  if (type != 'chat' && type != 'message') {
     return null;
   }
   final conversationId = sanitizeRouteId(
