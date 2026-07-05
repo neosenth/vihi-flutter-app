@@ -698,7 +698,7 @@ void main() {
             id: 'identity-system-1',
             kind: notification.NotificationKind.NOTIFICATION_KIND_SYSTEM,
             thumbnailUrl:
-                'https://media.dev.vihi.neosenth.com/system/thumb.jpg',
+                'https://media.vihi.now/system/thumb.jpg',
             target: _target(
               routeType: notification
                   .AlertRouteTargetType
@@ -746,7 +746,7 @@ void main() {
         _activityThread(
           id: 'content-thumb-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
-          thumbnailUrl: 'https://media.dev.vihi.neosenth.com/videos/thumb.jpg',
+          thumbnailUrl: 'https://media.vihi.now/videos/thumb.jpg',
           target: _target(
             routeType:
                 notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,

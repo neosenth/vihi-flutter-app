@@ -27,7 +27,7 @@ class _FakeInteractionRepository extends InteractionRepository {
 }
 
 class _FakeShareLinkRepository extends ShareLinkRepository {
-  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.neosenth.com');
+  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.now');
 
   CreateShortLinkResult? contentShortLink;
   CreateShortLinkResult? profileShortLink;
@@ -64,11 +64,11 @@ void main() {
     interactionRepository.nextResult = const ShareResult(
       success: true,
       shareCount: 9,
-      shareUrl: 'https://vihi.neosenth.com/v/content-1',
+      shareUrl: 'https://vihi.now/v/content-1',
     );
     shareLinkRepository.contentShortLink = const CreateShortLinkResult(
       shortCode: 'abc123',
-      shortUrl: 'https://vihi.neosenth.com/s/abc123',
+      shortUrl: 'https://vihi.now/s/abc123',
     );
 
     final resolver = ShareLinkResolver(
@@ -81,7 +81,7 @@ void main() {
 
     final resolved = await resolver.resolve();
 
-    expect(resolved, 'https://vihi.neosenth.com/s/abc123');
+    expect(resolved, 'https://vihi.now/s/abc123');
     expect(
       container.read(contentInteractionOverridesProvider)['content-1']?.shareCount,
       9,
@@ -91,7 +91,7 @@ void main() {
   test('content shares fall back to canonical share url when short link fails', () async {
     interactionRepository.nextResult = const ShareResult(
       success: true,
-      shareUrl: 'https://vihi.neosenth.com/v/content-2?from=share',
+      shareUrl: 'https://vihi.now/v/content-2?from=share',
     );
 
     final resolver = ShareLinkResolver(
@@ -104,7 +104,7 @@ void main() {
 
     final resolved = await resolver.resolve();
 
-    expect(resolved, 'https://vihi.neosenth.com/v/content-2?from=share');
+    expect(resolved, 'https://vihi.now/v/content-2?from=share');
   });
 
   test('profile shares fall back to username route when short link is unavailable', () async {
@@ -121,6 +121,6 @@ void main() {
 
     final resolved = await resolver.resolve();
 
-    expect(resolved, 'https://dev.vihi.neosenth.com/u/rahul.singh');
+    expect(resolved, 'https://vihi.now/u/rahul.singh');
   });
 }

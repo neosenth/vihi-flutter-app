@@ -88,7 +88,7 @@ void main() {
     // is recorded non-fatal instead of as a Flutter fatal error.
     expect(
       telemetry.isTransientNetworkErrorForTest(
-        const SocketException('Failed host lookup: media.vihi.neosenth.com'),
+        const SocketException('Failed host lookup: media.vihi.now'),
       ),
       isTrue,
     );

@@ -128,7 +128,7 @@ class _ReadyPlaybackVideoRepository extends VideoRepository {
         video: videov1.Video(
           id: 'video-ready-1',
           contentId: contentId,
-          thumbnailUrl: 'https://media.vihi.neosenth.com/thumb-init.jpg',
+          thumbnailUrl: 'https://media.vihi.now/thumb-init.jpg',
         ),
       ),
     );
@@ -152,8 +152,8 @@ class _ReadyPlaybackVideoRepository extends VideoRepository {
   ) async {
     return VideoResult.success(
       videov1.GetPlaybackURLsResponse(
-        hlsUrl: 'https://media.vihi.neosenth.com/hls/$videoId/master.m3u8',
-        thumbnailUrl: 'https://media.vihi.neosenth.com/hls/$videoId/thumb.jpg',
+        hlsUrl: 'https://media.vihi.now/hls/$videoId/master.m3u8',
+        thumbnailUrl: 'https://media.vihi.now/hls/$videoId/thumb.jpg',
       ),
     );
   }

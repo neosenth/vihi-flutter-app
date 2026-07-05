@@ -141,7 +141,7 @@ void main() {
     MediaTokenAccessor.currentToken = 'media-token-123';
 
     final headers = captionTrackRequestHeaders(
-      Uri.parse('https://media.dev.vihi.neosenth.com/videos/v/captions/en.vtt'),
+      Uri.parse('https://media.vihi.now/videos/v/captions/en.vtt'),
     );
 
     expect(headers, {'Cookie': 'vihi_media_token=media-token-123'});

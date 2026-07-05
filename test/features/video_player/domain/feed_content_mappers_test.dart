@@ -49,7 +49,7 @@ void main() {
       contentId: 'content-inline',
       heroMediaAssetId: 'video-inline',
       creatorId: 'creator-inline',
-      hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+      hlsUrl: 'https://media.vihi.now/video/master.m3u8',
     );
 
     final video = feedProtoToDomain(proto);

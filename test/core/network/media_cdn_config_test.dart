@@ -11,6 +11,6 @@ void main() {
   });
 
   test('allowed host check accepts known media host', () {
-    expect(isAllowedMediaCdnHost('media.vihi.neosenth.com'), isTrue);
+    expect(isAllowedMediaCdnHost('media.vihi.now'), isTrue);
   });
 }

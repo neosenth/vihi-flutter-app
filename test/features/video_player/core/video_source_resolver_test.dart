@@ -6,7 +6,7 @@ void main() {
   test('falls back to local file when production HLS proxy is unavailable', () {
     final video = FeedContent(
       id: 'v1',
-      hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+      hlsUrl: 'https://media.vihi.now/video/master.m3u8',
       localFilePath: '/tmp/video.mp4',
     );
 
@@ -19,7 +19,7 @@ void main() {
     () {
       final video = FeedContent(
         id: 'v1-dev',
-        hlsUrl: 'https://media.dev.vihi.neosenth.com/video/master.m3u8',
+        hlsUrl: 'https://media.vihi.now/video/master.m3u8',
         localFilePath: '/tmp/video.mp4',
       );
 
@@ -33,7 +33,7 @@ void main() {
     () {
       final video = FeedContent(
         id: 'v1-remote-only',
-        hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+        hlsUrl: 'https://media.vihi.now/video/master.m3u8',
       );
 
       final source = resolveVideoPlaybackSource(video);

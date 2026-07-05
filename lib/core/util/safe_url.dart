@@ -7,8 +7,7 @@ class SafeUrl {
 
   /// Allowed host suffixes (host must equal or end with one of these, e.g. "neosenth.com" allows api.vihi.neosenth.com).
   static const List<String> _allowedHostSuffixes = [
-    'neosenth.com',
-    // ViHi brand domain — share/preview links + assets on vihi.now / dev.vihi.now.
+    // ViHi brand domain — API/media/share links live on vihi.now subdomains.
     'vihi.now',
     // Legacy profile photos can be served from lh*.googleusercontent.com.
     'googleusercontent.com',

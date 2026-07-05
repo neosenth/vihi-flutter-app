@@ -24,27 +24,29 @@ class AppConfig {
     required this.appName,
     required this.enableLogging,
     this.enableApiRequestLogging = false,
-    this.shareLinkBaseUrl = 'https://vihi.neosenth.com',
+    this.shareLinkBaseUrl = 'https://vihi.now',
   });
 
   /// Development configuration
+  // Dev environment was retired 2026-07-05; development builds default to the
+  // prod endpoints unless overridden via .env / --dart-define.
   static const AppConfig development = AppConfig(
     environment: Environment.development,
-    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.vihi.now',
     appName: 'ViHi',
     enableLogging: true,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://dev.vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://vihi.now',
   );
 
   /// Production configuration
   static const AppConfig production = AppConfig(
     environment: Environment.production,
-    apiBaseUrl: 'https://api.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.vihi.now',
     appName: 'ViHi',
     enableLogging: false,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://vihi.now',
   );
 
   bool get isDevelopment => environment == Environment.development;
@@ -118,10 +120,9 @@ final appConfigProvider = Provider<AppConfig>((ref) {
   if (kReleaseMode && apiBaseUrl.startsWith('http://')) {
     throw StateError('Release API_BASE_URL must use HTTPS');
   }
-  if (kReleaseMode &&
-      Uri.tryParse(apiBaseUrl)?.host != 'api.vihi.neosenth.com') {
+  if (kReleaseMode && Uri.tryParse(apiBaseUrl)?.host != 'api.vihi.now') {
     throw StateError(
-      'Release API_BASE_URL must point to api.vihi.neosenth.com',
+      'Release API_BASE_URL must point to api.vihi.now',
     );
   }
 
@@ -135,12 +136,9 @@ final appConfigProvider = Provider<AppConfig>((ref) {
   if (kReleaseMode && shareLinkBaseUrl.startsWith('http://')) {
     throw StateError('Release SHARE_LINK_BASE_URL must use HTTPS');
   }
-  // Accept both the legacy host and the vihi.now brand domain (additive rollout).
-  const allowedShareHosts = {'vihi.neosenth.com', 'vihi.now'};
-  if (kReleaseMode &&
-      !allowedShareHosts.contains(Uri.tryParse(shareLinkBaseUrl)?.host)) {
+  if (kReleaseMode && Uri.tryParse(shareLinkBaseUrl)?.host != 'vihi.now') {
     throw StateError(
-      'Release SHARE_LINK_BASE_URL must point to vihi.neosenth.com or vihi.now',
+      'Release SHARE_LINK_BASE_URL must point to vihi.now',
     );
   }
 

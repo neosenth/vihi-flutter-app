@@ -7,20 +7,20 @@ void main() {
       expect(AppConfig.development.environment, Environment.development);
       expect(
         AppConfig.development.apiBaseUrl,
-        'https://api.dev.vihi.neosenth.com',
+        'https://api.vihi.now',
       );
       expect(
         AppConfig.development.shareLinkBaseUrl,
-        'https://dev.vihi.neosenth.com',
+        'https://vihi.now',
       );
     });
 
     test('production defaults point to prod endpoints', () {
       expect(AppConfig.production.environment, Environment.production);
-      expect(AppConfig.production.apiBaseUrl, 'https://api.vihi.neosenth.com');
+      expect(AppConfig.production.apiBaseUrl, 'https://api.vihi.now');
       expect(
         AppConfig.production.shareLinkBaseUrl,
-        'https://vihi.neosenth.com',
+        'https://vihi.now',
       );
     });
   });

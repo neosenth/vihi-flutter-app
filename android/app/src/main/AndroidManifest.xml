@@ -51,98 +51,11 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- App Links: open https://vihi.neosenth.com/v/:videoId in app -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/s/" />
-            </intent-filter>
-            <!-- App Links (dev): open https://dev.vihi.neosenth.com/v/:videoId in app -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/s/" />
-            </intent-filter>
             <!-- Custom scheme deep link for store-fallback flow from share preview page -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/s/" />
-            </intent-filter>
-            <!-- Custom scheme deep link (dev) for store-fallback flow -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/s/" />
-            </intent-filter>
             <!-- Custom scheme deep link for shared profile preview page -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/viewProfile/" />
-            </intent-filter>
             <!-- Custom scheme deep link (dev) for shared profile preview page -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/viewProfile/" />
-            </intent-filter>
 
-            <!-- ===== vihi.now brand domain (additive; keep all neosenth filters above) ===== -->
+            <!-- ===== vihi.now brand domain ===== -->
             <!-- App Links: open https://vihi.now/(v|u|s)/* in app -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -161,25 +74,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="vihi.now" android:pathPrefix="/s/" />
-            </intent-filter>
-            <!-- App Links (dev): open https://dev.vihi.now/(v|u|s)/* in app -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.now" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.now" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="dev.vihi.now" android:pathPrefix="/s/" />
             </intent-filter>
             <!-- Custom scheme deep link (store-fallback) for vihi.now -->
             <intent-filter>
@@ -205,31 +99,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vihi" android:host="vihi.now" android:pathPrefix="/viewProfile/" />
-            </intent-filter>
-            <!-- Custom scheme deep link (store-fallback, dev) for dev.vihi.now -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.now" android:pathPrefix="/v/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.now" android:pathPrefix="/u/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.now" android:pathPrefix="/s/" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vihi" android:host="dev.vihi.now" android:pathPrefix="/viewProfile/" />
             </intent-filter>
         </activity>
         <service

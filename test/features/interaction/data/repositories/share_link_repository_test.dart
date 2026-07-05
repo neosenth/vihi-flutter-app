@@ -8,11 +8,11 @@ import 'package:vihi/features/interaction/data/repositories/share_link_repositor
 void main() {
   test('resolveShortLink returns canonical app path payload', () async {
     final repository = ShareLinkRepository(
-      baseUrl: 'https://vihi.neosenth.com',
+      baseUrl: 'https://vihi.now',
       client: MockClient((request) async {
         expect(
           request.url.toString(),
-          'https://vihi.neosenth.com/api/short-links/abc123/resolve',
+          'https://vihi.now/api/short-links/abc123/resolve',
         );
         return http.Response(
           jsonEncode({
@@ -21,7 +21,7 @@ void main() {
             'target_id': '394875f7-34ff-4aeb-bbdd-c6145c0ee808',
             'content_id': '394875f7-34ff-4aeb-bbdd-c6145c0ee808',
             'redirect_url':
-                'https://vihi.neosenth.com/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
+                'https://vihi.now/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
             'app_path': '/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
           }),
           200,
@@ -40,7 +40,7 @@ void main() {
 
   test('resolveShortLink returns null for not found', () async {
     final repository = ShareLinkRepository(
-      baseUrl: 'https://vihi.neosenth.com',
+      baseUrl: 'https://vihi.now',
       client: MockClient((request) async => http.Response('not found', 404)),
     );
 

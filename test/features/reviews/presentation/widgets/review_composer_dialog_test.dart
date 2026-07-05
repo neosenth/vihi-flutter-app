@@ -165,9 +165,9 @@ void main() {
         ReviewMediaAttachment(
           id: 'media-1',
           type: ReviewMediaType.image,
-          sourceUrl: 'https://media.dev.vihi.neosenth.com/review/images/a.jpg',
+          sourceUrl: 'https://media.vihi.now/review/images/a.jpg',
           thumbnailUrl:
-              'https://media.dev.vihi.neosenth.com/review/thumbnails/a.jpg',
+              'https://media.vihi.now/review/thumbnails/a.jpg',
           mimeType: 'image/jpeg',
           width: 0,
           height: 0,

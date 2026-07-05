@@ -78,7 +78,7 @@ class _FakeInteractionRepository extends InteractionRepository {
 }
 
 class _FakeShareLinkRepository extends ShareLinkRepository {
-  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.neosenth.com');
+  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.now');
 }
 
 class _FakeChatRepository extends ChatRepository {

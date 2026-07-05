@@ -26,7 +26,7 @@ class _RecordingResolver extends FeedPlaybackResolver {
   }
 
   static const String hlsUrl =
-      'https://media.vihi.neosenth.com/hls/video/master.m3u8';
+      'https://media.vihi.now/hls/video/master.m3u8';
 }
 
 class _DeferredResolver extends FeedPlaybackResolver {
@@ -111,13 +111,13 @@ void main() {
       isUnmeteredOverride: false,
     );
     await service.preloadResolvedUrls(const [
-      'https://media.vihi.neosenth.com/hls/a.m3u8',
+      'https://media.vihi.now/hls/a.m3u8',
     ], isUnmeteredOverride: false);
 
     expect(coordinator.calls, <String>[
-      'neighbor:https://media.vihi.neosenth.com/hls/video/master.m3u8:false',
-      'neighbor:https://media.vihi.neosenth.com/hls/video/master.m3u8:false',
-      'many:https://media.vihi.neosenth.com/hls/a.m3u8:false',
+      'neighbor:https://media.vihi.now/hls/video/master.m3u8:false',
+      'neighbor:https://media.vihi.now/hls/video/master.m3u8:false',
+      'many:https://media.vihi.now/hls/a.m3u8:false',
     ]);
   });
 

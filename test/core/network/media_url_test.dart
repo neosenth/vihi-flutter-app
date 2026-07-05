@@ -4,7 +4,7 @@ import 'package:vihi/core/network/media_url.dart';
 void main() {
   test('adds token query param for allowed CDN host', () {
     final url = addMediaTokenToCdnUrl(
-      'https://media.vihi.neosenth.com/path/master.m3u8',
+      'https://media.vihi.now/path/master.m3u8',
       'abc123',
     );
 
@@ -22,7 +22,7 @@ void main() {
 
   test('stable cache key strips token', () {
     final key = stableMediaCacheKey(
-      'https://media.vihi.neosenth.com/path/master.m3u8?token=abc123&quality=720',
+      'https://media.vihi.now/path/master.m3u8?token=abc123&quality=720',
     );
 
     expect(key, isNot(contains('token=')));

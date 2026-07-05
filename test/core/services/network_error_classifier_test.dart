@@ -11,7 +11,7 @@ void main() {
     test('true for SocketException / failed host lookup', () {
       expect(
         isTransientNetworkError(
-          const SocketException('Failed host lookup: media.vihi.neosenth.com'),
+          const SocketException('Failed host lookup: media.vihi.now'),
         ),
         isTrue,
       );

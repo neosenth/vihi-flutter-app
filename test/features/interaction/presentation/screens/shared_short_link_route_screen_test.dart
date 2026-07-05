@@ -7,7 +7,7 @@ import 'package:vihi/features/interaction/data/repositories/share_link_repositor
 import 'package:vihi/features/interaction/presentation/screens/shared_short_link_route_screen.dart';
 
 class _FakeShareLinkRepository extends ShareLinkRepository {
-  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.neosenth.com');
+  _FakeShareLinkRepository() : super(baseUrl: 'https://vihi.now');
 
   ResolveShortLinkResult? nextResolved;
 
@@ -26,7 +26,7 @@ void main() {
         shortCode: 'abc123',
         targetType: 'content',
         redirectUrl:
-            'https://vihi.neosenth.com/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
+            'https://vihi.now/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
         appPath: '/v/394875f7-34ff-4aeb-bbdd-c6145c0ee808',
         contentId: '394875f7-34ff-4aeb-bbdd-c6145c0ee808',
       );

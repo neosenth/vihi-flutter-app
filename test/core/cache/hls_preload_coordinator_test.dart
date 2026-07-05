@@ -57,16 +57,16 @@ void main() {
     );
 
     await coordinator.enqueueCurrentVideo(
-      'https://media.vihi.neosenth.com/master.m3u8',
+      'https://media.vihi.now/master.m3u8',
       unmetered: true,
     );
     await _waitUntil(() => requests.length == 4);
 
     expect(requests, <String>[
-      'https://media.vihi.neosenth.com/master.m3u8',
-      'https://media.vihi.neosenth.com/low.m3u8',
-      'https://media.vihi.neosenth.com/seg-1.ts',
-      'https://media.vihi.neosenth.com/seg-2.ts',
+      'https://media.vihi.now/master.m3u8',
+      'https://media.vihi.now/low.m3u8',
+      'https://media.vihi.now/seg-1.ts',
+      'https://media.vihi.now/seg-2.ts',
     ]);
     expect(coordinator.stats.resolveOk, 1);
     expect(coordinator.stats.masterManifestFetchOk, 1);
@@ -109,14 +109,14 @@ void main() {
       );
 
       await coordinator.enqueueNeighborVideo(
-        'https://media.vihi.neosenth.com/master.m3u8',
+        'https://media.vihi.now/master.m3u8',
         unmetered: false,
       );
       await _waitUntil(() => requests.length == 2);
 
       expect(requests, <String>[
-        'https://media.vihi.neosenth.com/master.m3u8',
-        'https://media.vihi.neosenth.com/low.m3u8',
+        'https://media.vihi.now/master.m3u8',
+        'https://media.vihi.now/low.m3u8',
       ]);
       expect(coordinator.stats.masterManifestFetchOk, 1);
       expect(coordinator.stats.variantManifestFetchOk, 1);
@@ -141,7 +141,7 @@ void main() {
       );
 
       await coordinator.enqueueCurrentVideo(
-        'https://media.vihi.neosenth.com/master.m3u8',
+        'https://media.vihi.now/master.m3u8',
         unmetered: false,
       );
       await _waitUntil(() => coordinator.stats.resolveFail == 1);
@@ -168,7 +168,7 @@ void main() {
         isUnmeteredNetworkOverride: () async => false,
       );
 
-      const url = 'https://media.vihi.neosenth.com/master.m3u8';
+      const url = 'https://media.vihi.now/master.m3u8';
 
       await coordinator.enqueueNeighborVideo(url, unmetered: false);
       await _waitUntil(() => requests.length == 1);

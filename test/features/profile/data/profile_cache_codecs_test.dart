@@ -47,7 +47,7 @@ void main() {
       username: 'rahul.singh',
       displayName: 'Rahul Singh',
       bio: 'Trusted local electrician',
-      avatarUrl: 'https://media.vihi.neosenth.com/avatar.jpg',
+      avatarUrl: 'https://media.vihi.now/avatar.jpg',
       postsCount: '24',
       followersCount: '2100',
       rating: '4.5',
