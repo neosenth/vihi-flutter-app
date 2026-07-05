@@ -5,7 +5,7 @@ import '../network/media_cdn_config.dart';
 class SafeUrl {
   SafeUrl._();
 
-  /// Allowed host suffixes (host must equal or end with one of these, e.g. "neosenth.com" allows api.vihi.neosenth.com).
+  /// Allowed host suffixes (host must equal or end with one of these, e.g. "vihi.now" allows api.vihi.now).
   static const List<String> _allowedHostSuffixes = [
     // ViHi brand domain — API/media/share links live on vihi.now subdomains.
     'vihi.now',

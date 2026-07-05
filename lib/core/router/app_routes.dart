@@ -154,11 +154,11 @@ class AppRoutes {
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
   static const String videoPreview = '/videoPreview';
 
-  /// Deep link: single content item by ID (e.g. from share link https://vihi.neosenth.com/v/:contentId).
+  /// Deep link: single content item by ID (e.g. from share link https://vihi.now/v/:contentId).
   static const String videoSharePath = '/v/:contentId';
   static String videoShareWith(String contentId) => '/v/$contentId';
 
-  /// Deep link: shared profile by username (e.g. https://vihi.neosenth.com/u/:username).
+  /// Deep link: shared profile by username (e.g. https://vihi.now/u/:username).
   static const String sharedProfilePath = '/u/:username';
   static String sharedProfileWith(String username) =>
       '/u/${Uri.encodeComponent(username)}';

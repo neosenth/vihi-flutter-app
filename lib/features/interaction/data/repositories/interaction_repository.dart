@@ -41,7 +41,7 @@ class ShareResult {
   final bool success;
   final int? shareCount;
 
-  /// Canonical share link (e.g. https://vihi.neosenth.com/v/{contentId}).
+  /// Canonical share link (e.g. https://vihi.now/v/{contentId}).
   final String? shareUrl;
 }
 
