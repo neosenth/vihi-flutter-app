@@ -62,7 +62,11 @@ void main() {
       expect(appDelegate, contains('GOOGLE_MAPS_IOS_API_KEY'));
       expect(appDelegate, contains('GOOGLE_MAPS_API_KEY'));
       expect(appDelegate, contains('GMSServices.provideAPIKey(apiKey)'));
-      expect(pubspec, contains('- .env'));
+      // .env must NOT ship in the app bundle (release-safety: it holds local
+      // config). iOS maps keys flow via Secrets.xcconfig → Info.plist
+      // ($(GOOGLE_MAPS_IOS_API_KEY) substitution); the AppDelegate .env
+      // reader is a dev-only fallback for when the asset exists locally.
+      expect(pubspec, isNot(contains('- .env')));
     });
 
     test('can use Android-specific or shared maps key config', () {
