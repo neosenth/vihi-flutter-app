@@ -32,7 +32,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
+import '../../../../shared/providers/app_mode_provider.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../provider_account/presentation/providers/pro_mode_providers.dart';
 import '../widgets/package_link_field.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
@@ -831,6 +833,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   void _returnToFeedAfterSubmit() {
     if (!mounted || _routeExitScheduled) return;
+    final isProMode = ref.read(effectiveAppModeProvider) == AppMode.provider;
+    // Captured before the exit is scheduled: the post-frame action runs after
+    // this screen is popped/disposed, when `ref` is no longer usable. The
+    // notifier itself is app-lifetime, so the captured reference stays valid.
+    final proShellIndex = ref.read(proShellIndexProvider.notifier);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     _scheduleRouteExit((router) {
       final navigator = router.routerDelegate.navigatorKey.currentState;
@@ -838,6 +845,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         navigator.popUntil((route) => route.isFirst);
       } else if (router.canPop()) {
         router.pop();
+      }
+      if (isProMode) {
+        // Pro mode: the shell is the tabbed ProShell (there is no client feed
+        // to return to). Land on the Studio tab, where the take-upload status
+        // card shows the background upload (uploading → processing → live).
+        proShellIndex.set(proShellStudioTabIndex);
+        return;
       }
       if (branchIndex != 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

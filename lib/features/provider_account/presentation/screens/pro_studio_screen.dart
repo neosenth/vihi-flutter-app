@@ -20,13 +20,19 @@ import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../../profile/presentation/widgets/profile_videos_grid.dart';
 import '../../data/repositories/provider_account_repository.dart';
 import '../providers/pro_mode_providers.dart';
+import '../widgets/take_upload_status_card.dart';
 
-/// Pro Studio tab — the pro's content + commerce workshop: upload a Take,
-/// their posted Takes as a portfolio grid, and full in-app "Services & pricing"
-/// authoring (per-service pause toggle, price edit, add-a-service from the
-/// standardized catalog).
+/// Pro Studio tab — the pro's content + commerce workshop: upload a Take (with
+/// a live uploading → processing → live status card for the background upload),
+/// their most recent Takes with a "See all" management screen, and full in-app
+/// "Services & pricing" authoring (per-service pause toggle, price edit,
+/// add-a-service from the standardized catalog).
 class ProStudioScreen extends ConsumerWidget {
   const ProStudioScreen({super.key});
+
+  /// Studio shows only the most recent Takes (2 rows); the full paginated
+  /// portfolio lives behind "See all".
+  static const int _recentTakesLimit = 6;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,12 +88,17 @@ class ProStudioScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               _UploadBanner(onTap: () => CreatePostDialog.show(context)),
+              const TakeUploadStatusCard(),
               const SizedBox(height: 24),
               _SectionHead(
                 title: l10n.proStudioYourTakes,
                 action: videosState.bestKnownTotalItems > 0
                     ? l10n.proStudioPostedCount(videosState.bestKnownTotalItems)
                     : null,
+                onSeeAll: videos.isNotEmpty
+                    ? () => context.push(AppRoutes.proTakes)
+                    : null,
+                seeAllLabel: l10n.proStudioSeeAll,
               ),
               const SizedBox(height: 10),
               if (videos.isEmpty)
@@ -102,7 +113,9 @@ class ProStudioScreen extends ConsumerWidget {
                     crossAxisSpacing: 9,
                     childAspectRatio: 9 / 16,
                   ),
-                  itemCount: videos.length,
+                  itemCount: videos.length > _recentTakesLimit
+                      ? _recentTakesLimit
+                      : videos.length,
                   itemBuilder: (context, i) {
                     final v = videos[i];
                     final thumb = v.thumbnailUrl;
@@ -119,17 +132,14 @@ class ProStudioScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                if (videosState.hasMore) ...[
+                if (videos.length > _recentTakesLimit ||
+                    videosState.hasMore) ...[
                   const SizedBox(height: 12),
                   Center(
                     child: TextButton(
-                      onPressed: videosState.isLoadingMore
-                          ? null
-                          : () => ref
-                              .read(userVideosListProvider(myId).notifier)
-                              .loadMore(),
+                      onPressed: () => context.push(AppRoutes.proTakes),
                       child: Text(
-                        l10n.proStudioLoadMore,
+                        l10n.proStudioSeeAll,
                         style: TextStyle(color: colors.gold),
                       ),
                     ),
@@ -251,15 +261,32 @@ class _UploadBanner extends StatelessWidget {
 }
 
 class _SectionHead extends StatelessWidget {
-  const _SectionHead({required this.title, this.action});
+  const _SectionHead({
+    required this.title,
+    this.action,
+    this.onSeeAll,
+    this.seeAllLabel,
+  });
 
   final String title;
   final String? action;
+
+  /// When set, the trailing side becomes a tappable "See all" affordance
+  /// (with [action] kept as a muted count beside it).
+  final VoidCallback? onSeeAll;
+  final String? seeAllLabel;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.appFontScheme;
     final colors = context.colors;
+    final trailingStyle = TextStyle(
+      fontFamily: scheme.bodyFontFamily,
+      fontFamilyFallback: scheme.fontFamilyFallback,
+      fontWeight: FontWeight.w600,
+      fontSize: 12.5,
+      color: colors.muted,
+    );
     return Row(
       children: [
         Expanded(
@@ -274,17 +301,36 @@ class _SectionHead extends StatelessWidget {
             ),
           ),
         ),
-        if (action != null)
-          Text(
-            action!,
-            style: TextStyle(
-              fontFamily: scheme.bodyFontFamily,
-              fontFamilyFallback: scheme.fontFamilyFallback,
-              fontWeight: FontWeight.w600,
-              fontSize: 12.5,
-              color: colors.muted,
+        if (onSeeAll != null && seeAllLabel != null)
+          GestureDetector(
+            onTap: onSeeAll,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              // A generous tap target without shifting the visual row.
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (action != null) ...[
+                    Text(action!, style: trailingStyle),
+                    Text(' · ', style: trailingStyle),
+                  ],
+                  Text(
+                    seeAllLabel!,
+                    style: trailingStyle.copyWith(color: colors.gold),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: colors.gold,
+                  ),
+                ],
+              ),
             ),
-          ),
+          )
+        else if (action != null)
+          Text(action!, style: trailingStyle),
       ],
     );
   }

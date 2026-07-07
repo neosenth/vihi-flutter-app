@@ -4759,6 +4759,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get proStudioLoadMore => 'Show more';
 
   @override
+  String get proStudioSeeAll => 'See all';
+
+  @override
+  String get proStudioUploadingTitle => 'Uploading your Take';
+
+  @override
+  String get proStudioProcessingTitle => 'Processing your Take';
+
+  @override
+  String get proStudioProcessingNote =>
+      'Almost there — it will appear in Your Takes once it\'s ready.';
+
+  @override
+  String get proStudioTakeLiveTitle => 'Your Take is live';
+
+  @override
+  String get proStudioTakeLiveNote =>
+      'It\'s now part of your portfolio and can win you bookings.';
+
+  @override
+  String get proStudioUploadFailedTitle => 'Upload didn\'t finish';
+
+  @override
+  String get proStudioPublishFailedTitle =>
+      'Uploaded — one tap left to publish';
+
+  @override
+  String get proStudioDismiss => 'Dismiss';
+
+  @override
   String get proStudioServices => 'Services & pricing';
 
   @override

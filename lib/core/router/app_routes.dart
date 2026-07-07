@@ -76,6 +76,7 @@ class AppRoutes {
   // Pro-mode tools (namespaced under /pro-tools to dodge the /pro/:providerId
   // storefront param route).
   static const String proAddService = '/pro-tools/add-service';
+  static const String proTakes = '/pro-tools/takes';
   static const String proWorkingHours = '/pro-tools/working-hours';
   static const String proEditPublicProfile = '/pro-tools/edit-public-profile';
   static const String proServiceArea = '/pro-tools/service-area';

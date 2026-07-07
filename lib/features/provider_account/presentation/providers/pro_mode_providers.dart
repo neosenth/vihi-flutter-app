@@ -21,6 +21,10 @@ final proShellIndexProvider = NotifierProvider<ProShellIndexNotifier, int>(
   ProShellIndexNotifier.new,
 );
 
+/// ProShell tab position of the Studio tab (must match ProShell's page order:
+/// Today / Jobs / Studio / Earnings / Profile).
+const int proShellStudioTabIndex = 2;
+
 /// New (confirmed, not-yet-started) jobs — the Jobs tab badge and Today's
 /// "New bookings" section. Zero while loading/errored so the badge never lies.
 final pendingRequestsCountProvider = Provider.autoDispose<int>((ref) {

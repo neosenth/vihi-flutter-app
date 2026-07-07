@@ -8562,6 +8562,60 @@ abstract class AppLocalizations {
   /// **'Show more'**
   String get proStudioLoadMore;
 
+  /// No description provided for @proStudioSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get proStudioSeeAll;
+
+  /// No description provided for @proStudioUploadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your Take'**
+  String get proStudioUploadingTitle;
+
+  /// No description provided for @proStudioProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing your Take'**
+  String get proStudioProcessingTitle;
+
+  /// No description provided for @proStudioProcessingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there — it will appear in Your Takes once it\'s ready.'**
+  String get proStudioProcessingNote;
+
+  /// No description provided for @proStudioTakeLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Take is live'**
+  String get proStudioTakeLiveTitle;
+
+  /// No description provided for @proStudioTakeLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s now part of your portfolio and can win you bookings.'**
+  String get proStudioTakeLiveNote;
+
+  /// No description provided for @proStudioUploadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload didn\'t finish'**
+  String get proStudioUploadFailedTitle;
+
+  /// No description provided for @proStudioPublishFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded — one tap left to publish'**
+  String get proStudioPublishFailedTitle;
+
+  /// No description provided for @proStudioDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get proStudioDismiss;
+
   /// No description provided for @proStudioServices.
   ///
   /// In en, this message translates to:

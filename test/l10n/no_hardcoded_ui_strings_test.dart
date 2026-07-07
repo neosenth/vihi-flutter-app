@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _allowedStringLiterals = <String>{'John', 'Doe', 'john_doe', '📍'};
+const _allowedStringLiterals = <String>{'John', 'Doe', 'john_doe', '📍', ' · '};
 
 final _visibleStringPatterns = <RegExp>[
   RegExp(

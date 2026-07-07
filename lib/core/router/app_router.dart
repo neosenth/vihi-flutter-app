@@ -54,6 +54,7 @@ import '../../features/verification/presentation/screens/government_id_verificat
 import '../../features/verification/presentation/screens/selfie_verification_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/provider_account/presentation/screens/add_service_flow_screen.dart';
+import '../../features/provider_account/presentation/screens/pro_takes_screen.dart';
 import '../../features/provider_account/presentation/screens/pro_public_profile_edit_screen.dart';
 import '../../features/provider_account/presentation/screens/pro_service_area_screen.dart';
 import '../../features/provider_account/presentation/screens/pro_working_hours_screen.dart';
@@ -1151,6 +1152,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const AddServiceFlowScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.proTakes,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProTakesScreen(),
         ),
       ),
       GoRoute(

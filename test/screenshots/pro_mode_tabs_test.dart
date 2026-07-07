@@ -9,6 +9,7 @@ import 'package:vihi/features/booking/presentation/providers/booking_providers.d
 import 'package:vihi/features/booking/presentation/screens/job_detail_screen.dart';
 import 'package:vihi/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:vihi/features/catalog/presentation/screens/pro_screen.dart';
+import 'package:vihi/features/create_post/presentation/providers/video_post_provider.dart';
 import 'package:vihi/features/profile/presentation/providers/current_user_profile_provider.dart';
 import 'package:vihi/features/profile/presentation/providers/user_videos_list_provider.dart';
 import 'package:vihi/features/provider_account/presentation/providers/pro_mode_providers.dart';
@@ -16,6 +17,7 @@ import 'package:vihi/features/provider_account/presentation/screens/add_service_
 import 'package:vihi/features/provider_account/presentation/screens/pro_earnings_screen.dart';
 import 'package:vihi/features/provider_account/presentation/screens/pro_profile_screen.dart';
 import 'package:vihi/features/provider_account/presentation/screens/pro_studio_screen.dart';
+import 'package:vihi/features/provider_account/presentation/screens/pro_takes_screen.dart';
 import 'package:vihi/features/provider_account/presentation/screens/pro_today_screen.dart';
 import 'package:vihi/features/provider_account/presentation/screens/pro_working_hours_screen.dart';
 import 'package:vihi/features/reviews/domain/entities/review_models.dart';
@@ -190,6 +192,44 @@ class _StubVideosNotifier extends UserVideosListNotifier {
               viewCount: Int64(1200 + i * 800),
             ),
         ],
+      );
+}
+
+/// A bigger portfolio (over the Studio 6-cell cap) for the See-all screen.
+class _ManyVideosNotifier extends UserVideosListNotifier {
+  _ManyVideosNotifier() : super('me');
+  @override
+  UserVideosListState build() => UserVideosListState(
+        isLoading: false,
+        totalItems: 14,
+        hasMore: true,
+        videos: [
+          for (var i = 0; i < 9; i++)
+            feedv1.FeedItem(
+              contentId: 'v$i',
+              creatorId: 'me',
+              viewCount: Int64(900 + i * 650),
+            ),
+        ],
+      );
+}
+
+/// Background Take upload mid-flight (Studio status card, determinate bar).
+class _UploadingPostNotifier extends VideoPostNotifier {
+  @override
+  VideoPostState build() => const VideoPostState(
+        isUploading: true,
+        uploadProgress: 0.62,
+        uploadStage: 'Uploading video',
+      );
+}
+
+/// Server-side processing phase (Studio status card, indeterminate bar).
+class _ProcessingPostNotifier extends VideoPostNotifier {
+  @override
+  VideoPostState build() => const VideoPostState(
+        isProcessing: true,
+        processingMessage: 'Files uploaded! Processing your video...',
       );
 }
 
@@ -397,6 +437,50 @@ void main() {
       child: const ProScreen(providerId: 'rina'),
       overrides: [
         proStorefrontProvider.overrideWith((ref, id) async => paused),
+      ],
+    );
+  });
+
+  testWidgets('pro studio — take uploading', (t) async {
+    await captureScreen(
+      t,
+      name: '59_pro_studio_uploading',
+      child: const ProStudioScreen(),
+      overrides: [
+        authStateProvider.overrideWith(_FakeAuthNotifier.new),
+        userVideosListProvider('me').overrideWith(_StubVideosNotifier.new),
+        videoPostProvider.overrideWith(_UploadingPostNotifier.new),
+        myServicePackagesProvider.overrideWith(
+          (ref) async => [_myPkg('p1', 'Hair Botox', 2499)],
+        ),
+      ],
+    );
+  });
+
+  testWidgets('pro studio — take processing', (t) async {
+    await captureScreen(
+      t,
+      name: '60_pro_studio_processing',
+      child: const ProStudioScreen(),
+      overrides: [
+        authStateProvider.overrideWith(_FakeAuthNotifier.new),
+        userVideosListProvider('me').overrideWith(_StubVideosNotifier.new),
+        videoPostProvider.overrideWith(_ProcessingPostNotifier.new),
+        myServicePackagesProvider.overrideWith(
+          (ref) async => [_myPkg('p1', 'Hair Botox', 2499)],
+        ),
+      ],
+    );
+  });
+
+  testWidgets('pro takes — see all management screen', (t) async {
+    await captureScreen(
+      t,
+      name: '61_pro_takes_see_all',
+      child: const ProTakesScreen(),
+      overrides: [
+        authStateProvider.overrideWith(_FakeAuthNotifier.new),
+        userVideosListProvider('me').overrideWith(_ManyVideosNotifier.new),
       ],
     );
   });
