@@ -103,3 +103,4 @@ Gemfile.lock
 
 # Environment files
 .env
+android/app/upload-keystore.jks.old

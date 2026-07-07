@@ -132,7 +132,6 @@ flutter:
     - assets/stickers/
     - assets/animations/
     - assets/stickers/stickers.json
-    - .env
     - shorebird.yaml
 
   fonts:
