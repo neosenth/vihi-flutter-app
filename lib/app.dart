@@ -267,7 +267,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         .read(appUpdatePolicySourceProvider)
         .currentConfig
         .backgroundCheckIntervalMinutes;
-    final raw = dotenv.env['APP_UPDATE_CHECK_INTERVAL_MINUTES']?.trim();
+    final raw = dotenv.isInitialized
+        ? dotenv.env['APP_UPDATE_CHECK_INTERVAL_MINUTES']?.trim()
+        : null;
     if (raw == null || raw.isEmpty) return policyMinutes;
     final parsed = int.tryParse(raw);
     if (parsed == null || parsed < 1) return policyMinutes;

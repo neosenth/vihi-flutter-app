@@ -55,7 +55,9 @@ class AppConfig {
 
 /// Parses LOG_API_REQUESTS from env: "1", "true", "yes" (case-insensitive) → true; default false.
 bool _parseLogApiRequestsFromEnv() {
-  final fromDotenv = dotenv.env['LOG_API_REQUESTS']?.trim().toLowerCase();
+  final fromDotenv = dotenv.isInitialized
+      ? dotenv.env['LOG_API_REQUESTS']?.trim().toLowerCase()
+      : null;
   if (fromDotenv == '1' || fromDotenv == 'true' || fromDotenv == 'yes') {
     return true;
   }
@@ -72,6 +74,11 @@ String _readConfigValue(String key, {bool includeDotenv = true}) {
     return fromDefine;
   }
   if (!includeDotenv) {
+    return '';
+  }
+  // .env is not bundled (release never ships it; local runs may not have it),
+  // so dotenv can be uninitialized — accessing .env would then throw.
+  if (!dotenv.isInitialized) {
     return '';
   }
   return dotenv.env[key]?.trim() ?? '';

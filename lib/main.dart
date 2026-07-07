@@ -97,7 +97,9 @@ Future<void> _hydrateMediaToken() async {
 }
 
 bool _enforceReleaseChecks() {
-  final fromEnv = dotenv.env['ENFORCE_RELEASE_CHECKS']?.trim().toLowerCase();
+  final fromEnv = dotenv.isInitialized
+      ? dotenv.env['ENFORCE_RELEASE_CHECKS']?.trim().toLowerCase()
+      : null;
   if (fromEnv == '1' || fromEnv == 'true' || fromEnv == 'yes') {
     return true;
   }

@@ -728,6 +728,7 @@ class GoogleMapsLocationService {
 String _configuredMapsApiKey(String? explicitApiKey) {
   if (explicitApiKey != null) return explicitApiKey.trim();
 
+  if (!dotenv.isInitialized) return '';
   for (final key in _mapsApiKeyEnvCandidates()) {
     final value = dotenv.env[key]?.trim() ?? '';
     if (value.isNotEmpty) return value;
