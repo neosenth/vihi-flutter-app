@@ -235,6 +235,9 @@ This is a dedicated review account: entering this phone number and OTP signs in 
 WHAT THE APP IS
 ViHi is a marketplace where clients book verified beauty professionals (makeup, facials, waxing, mehendi, hair, nails, etc.) for services performed in person at the client's home. Launch city: Bengaluru, India. Login is phone + OTP only.
 
+ABOUT THIS UPDATE (2.0.0)
+This is a major relaunch of the existing ViHi app as an at-home beauty-services marketplace. The product focus, catalog, and booking flow are new; account login, safety features (reporting, blocking, moderation), and identity verification carry forward. Existing accounts from the previous version have been retired as part of the relaunch — users sign in fresh with their phone number.
+
 PAYMENTS
 All paid transactions are for physical, in-person beauty services delivered at the client's home — not digital content or features. Payments are therefore processed through an external payment processor, per App Store Review Guideline 3.1.5(a) (goods and services used outside the app) and Google Play's Payments policy exemption for physical services. There are no digital goods, subscriptions, or in-app currency for sale.
 
@@ -252,24 +255,24 @@ Users who apply to become professionals complete identity verification (governme
 
 ## 7. USER-ACTION Checklist (in order)
 
-### Google Play
-1. [ ] Create the app in **Play Console** (`com.neosenth.vihi`, App, Free).
-2. [ ] Enroll in **Play App Signing** during first release setup.
-3. [ ] Build and upload the bundle: `flutter build appbundle --release` → upload `build/app/outputs/bundle/release/app-release.aab`.
-4. [ ] In Console → Setup → App signing, copy the **App Signing certificate SHA-256** → add it to `APPLINKS_ANDROID_SHA256_FINGERPRINTS` in the **prod SOPS secret** and restart **link-service** (deep links / assetlinks.json).
-5. [ ] Complete **Data safety** using Section 4 and the **content rating** questionnaire using Section 5.
-6. [ ] Upload store listing assets: screenshots from `store_assets/play/`, feature graphic (1024×500), and `icon_512`.
-7. [ ] Paste listing copy (Section 2) + review notes (Section 6), then submit for review.
+**This is an UPDATE to the live app** (Play: `com.neosenth.vihi` · Apple: `id6769729269`, live iOS version 1.1.5). Both store records, Play App Signing, and APNs already exist. The old app version talks to the removed `*.vihi.neosenth.com` endpoints, so the live app is non-functional for existing users until this update ships — its built-in native store fallback (Play in-app update / iTunes lookup) will surface the update; release at **100% rollout** rather than staged.
 
-### Apple App Store
-1. [ ] Create the app record in **App Store Connect** (bundle `com.neosenth.vihi`, team `QAP7HD67T9`).
-2. [ ] Note the numeric **Apple App ID** → set the `APPLE_APP_STORE_URL` secret (`https://apps.apple.com/app/id<APP_ID>`).
-3. [ ] Upload the **APNs production auth key** (.p8) to Firebase project settings → Cloud Messaging (iOS push).
-4. [ ] Build and upload: `flutter build ipa --release`, then upload via Xcode Organizer / Transporter.
-5. [ ] Fill **App Privacy** labels using Section 3.
-6. [ ] Upload screenshots from `store_assets/appstore/`.
-7. [ ] Paste listing copy (Section 1) + review notes (Section 6), set age rating per Section 5, and submit.
+### Google Play (update release)
+1. [ ] Verify the live release's **versionCode is below 27** (Play Console → Production). If not, bump `version:` in pubspec.yaml (e.g. `2.0.0+<live+1>`) and rebuild.
+2. [ ] Upload `build/app/outputs/bundle/release/app-release.aab` as a new Production release, 100% rollout. Release notes: "ViHi 2.0 — a complete relaunch. Book verified beauty professionals at home in Bengaluru: hair, makeup, spa, salon. Watch pros at work on Takes and book the look."
+3. [ ] Sanity-check Console → Setup → App signing: the **App Signing certificate SHA-256** should be `68:99:E8:7F:…:01:56` (already served in assetlinks.json). If Console shows a different value, tell the agent to swap it in `APPLINKS_ANDROID_SHA256_FINGERPRINTS` (prod SOPS secret + link-service restart).
+4. [ ] **Update Data safety** using Section 4 and re-run the **content rating** questionnaire using Section 5 (the pivot changed both — precise location + government-ID verification are new).
+5. [ ] Replace store listing assets: screenshots from `store_assets/play/`, feature graphic (1024×500), `icon_512`; paste the new listing copy (Section 2) + review notes (Section 6). Submit.
+
+### Apple App Store (update release)
+1. [ ] In Xcode → Settings → Components, install the iOS platform (the local `flutter build ipa` failed on the missing component), then build + upload: `flutter build ipa --release` → Xcode Organizer / Transporter.
+2. [ ] Create the **2.0.0** version in App Store Connect on the existing app record; version 2.0.0 > live 1.1.5, so no version conflicts.
+3. [ ] Confirm the **APNs production auth key** in Firebase is still valid (existing app already pushes; nothing to change unless keys were rotated).
+4. [ ] **Update App Privacy** labels using Section 3 (new: precise location, government ID / biometric verification for providers).
+5. [ ] Replace screenshots from `store_assets/appstore/`; paste the new listing copy (Section 1) + review notes (Section 6); re-answer age rating per Section 5. Submit.
+6. [x] `APPLE_APP_STORE_URL` secret — already set to `https://apps.apple.com/in/app/vihi/id6769729269`.
 
 ### Both / Infrastructure
-1. [ ] **Restrict Google Maps API keys** in Google Cloud Console — Android key: restrict to package `com.neosenth.vihi` + release SHA-256 (App Signing cert); iOS key: restrict to bundle `com.neosenth.vihi`.
+1. [ ] **Restrict Google Maps API keys** in Google Cloud Console — Android key: restrict to package `com.neosenth.vihi` + the App Signing cert SHA-256 (68:99…) *and* the upload cert (BD:BB…); iOS key: restrict to bundle `com.neosenth.vihi`.
 2. [ ] **Renew the `smtp.neosenth.com` certificate** before launch (email OTP / notification lane).
+3. [ ] After both updates are live, spot-check a share link (`https://vihi.now/u/...`) opens the installed app on Android (App Links verification against the restored Play-signing fingerprint) and iOS (AASA).
