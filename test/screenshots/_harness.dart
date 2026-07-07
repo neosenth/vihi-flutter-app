@@ -98,6 +98,9 @@ Future<void> captureScreen(
   Size size = kPhoneLogical,
   Duration settle = const Duration(milliseconds: 700),
   ThemeData? theme,
+  // Runs after the screen settles and before the frame is rasterized —
+  // for staging gestures (e.g. scrolling content clear of floating bars).
+  Future<void> Function(WidgetTester tester)? beforeCapture,
 }) async {
   final GlobalKey key = GlobalKey();
   tester.view.devicePixelRatio = kDpr;
@@ -130,6 +133,11 @@ Future<void> captureScreen(
   );
   await tester.pump(const Duration(milliseconds: 50));
   await tester.pump(settle);
+
+  if (beforeCapture != null) {
+    await beforeCapture(tester);
+    await tester.pump(settle);
+  }
 
   // toImage()/toByteData() perform real GPU + codec work that the fake-async
   // test clock cannot drive, so they MUST run inside runAsync().
