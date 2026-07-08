@@ -80,7 +80,7 @@ flutter run
 ### 6. Configure Git Authentication (for private packages)
 Create a `.netrc` file for the private `vihi_api` package:
 ```bash
-echo "machine git.xsenth.com login <username> password <token>" > ~/.netrc
+echo "machine github.com login <username> password <github-pat>" > ~/.netrc
 chmod 600 ~/.netrc
 ```
 
