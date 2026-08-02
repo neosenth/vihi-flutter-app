@@ -13,7 +13,7 @@
   "catalogComboBadge": "କମ୍ବୋ",
   "catalogItemsError": "ପ୍ୟାକେଜ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ସିଧାସଳଖ ପ୍ରଦାନକାରୀ ଦେଖନ୍ତୁ।",
   "catalogMenuHeading": "ଏକ ପ୍ୟାକେଜ୍ ବାଛନ୍ତୁ",
-  "catalogNoItems": "ଏଠାରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମାନକ ପ୍ୟାକେଜ୍ ନାହିଁ — ସିଧାସଳଖ ପ୍ରଦାନକାରୀ ଦେଖନ୍ତୁ।",
+  "catalogNoItems": "ଏଠାରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମାନକ ପ୍ୟାକେଜ୍ ନାହିଁ - ସିଧାସଳଖ ପ୍ରଦାନକାରୀ ଦେଖନ୍ତୁ।",
   "providerStatusPendingReview": "ସମୀକ୍ଷାଧୀନ",
   "appearance": "ରୂପ",
   "appearanceSubtitle": "ଆପଣଙ୍କ ପସନ୍ଦର ଥିମ୍ ବାଛନ୍ତୁ",
@@ -430,7 +430,7 @@
   "helpSupportSectionFaq": "ସାଧାରଣ ପ୍ରଶ୍ନ",
   "helpSupportContactSupportButton": "ସମର୍ଥନ ସହିତ ଯୋଗାଯୋଗ",
   "helpSupportFaqQ1": "ମୁଁ କିପରି ଏକ ସେବା ବୁକ୍ କରିବି?",
-  "helpSupportFaqA1": "ହୋମ୍ ଟ୍ୟାବରୁ ସେବାଗୁଡ଼ିକ ବ୍ରାଉଜ୍ କରନ୍ତୁ, ପସନ୍ଦର ପ୍ରୋ ବାଛନ୍ତୁ, ସମୟ ସ୍ଲଟ୍ ବାଛି ସୁରକ୍ଷିତ ଭାବରେ ଦେୟ ଦିଅନ୍ତୁ — ଆପଣଙ୍କ ବୁକିଂ ତୁରନ୍ତ ନିଶ୍ଚିତ ହୁଏ।",
+  "helpSupportFaqA1": "ହୋମ୍ ଟ୍ୟାବରୁ ସେବାଗୁଡ଼ିକ ବ୍ରାଉଜ୍ କରନ୍ତୁ, ପସନ୍ଦର ପ୍ରୋ ବାଛନ୍ତୁ, ସମୟ ସ୍ଲଟ୍ ବାଛି ସୁରକ୍ଷିତ ଭାବରେ ଦେୟ ଦିଅନ୍ତୁ - ଆପଣଙ୍କ ବୁକିଂ ତୁରନ୍ତ ନିଶ୍ଚିତ ହୁଏ।",
   "helpSupportFaqQ2": "କେଉଁ ପେମେଣ୍ଟ ପ୍ରଣାଳୀ ସମର୍ଥିତ?",
   "helpSupportFaqA2": "ଆମେ କାର୍ଡ୍ ପେମେଣ୍ଟ, UPI ଏବଂ ୱାଲେଟ୍ ସମର୍ଥନ କରୁଛୁ। ସେଟିଂସ୍‌ରେ ପେମେଣ୍ଟ ପ୍ରଣାଳୀ ଯୋଡ଼ିବା କିମ୍ବା ବଦଳାଇପାରିବେ।",
   "helpSupportFaqQ3": "ମୁଁ ମୋ ଆକାଉଣ୍ଟ କିପରି ଯାଞ୍ଚ କରିବି?",
@@ -896,7 +896,7 @@
     }
   },
   "selfieVerifiedTitle": "ସେଲଫି ଯାଞ୍ଚ ହୋଇଛି |",
-  "selfieVerifiedMessage": "ଆପଣଙ୍କ selfie ଯାଞ୍ଚ ହୋଇଛି — ପ୍ରୋ ଭାବରେ ଲାଇଭ୍ ହେବା ଦିଗରେ ଆଉ ଏକ ପାଦ।",
+  "selfieVerifiedMessage": "ଆପଣଙ୍କ selfie ଯାଞ୍ଚ ହୋଇଛି - ପ୍ରୋ ଭାବରେ ଲାଇଭ୍ ହେବା ଦିଗରେ ଆଉ ଏକ ପାଦ।",
   "selfieFailedMessage": "ସେଲଫି ଚେକ୍ ପାସ୍ ହୋଇନାହିଁ | ଉତ୍ତମ ଆଲୋକରେ ଦୟାକରି again ରେକର୍ଡ କରନ୍ତୁ |",
   "selfieRecordVideo": "ସେଲଫି ଭିଡିଓ ରେକର୍ଡ କରନ୍ତୁ |",
   "selfieKeepFaceCentered": "ଆପଣଙ୍କ ଚେହେରାକୁ କେନ୍ଦ୍ର କରି ରଖନ୍ତୁ |",
@@ -1929,7 +1929,7 @@
     }
   },
   "mockCheckoutTitle": "ସୁରକ୍ଷିତ ଚେକଆଉଟ୍",
-  "mockCheckoutTestModeBanner": "ଟେଷ୍ଟ ମୋଡ୍ — କୌଣସି ପ୍ରକୃତ ପଇସା ଯିବ ନାହିଁ",
+  "mockCheckoutTestModeBanner": "ଟେଷ୍ଟ ମୋଡ୍ - କୌଣସି ପ୍ରକୃତ ପଇସା ଯିବ ନାହିଁ",
   "mockCheckoutAmountCaption": "ଦେୟ ରାଶି",
   "mockCheckoutPayCta": "{amount} ଦିଅନ୍ତୁ",
   "@mockCheckoutPayCta": {
@@ -1940,8 +1940,8 @@
     }
   },
   "mockCheckoutCancel": "ଦେୟ ବାତିଲ୍ କରନ୍ତୁ",
-  "escrowCheckoutCancelled": "ଦେୟ ବାତିଲ୍ ହେଲା — ଆପଣଙ୍କ ବୁକିଂ ଏ ପର୍ଯ୍ୟନ୍ତ ନିଶ୍ଚିତ ହୋଇନାହିଁ।",
-  "escrowAdvancePaid": "ଆଗତୁରା ଦିଆଗଲା — {name} ବର୍ତ୍ତମାନ କାମ ଆରମ୍ଭ କରିପାରିବେ।",
+  "escrowCheckoutCancelled": "ଦେୟ ବାତିଲ୍ ହେଲା - ଆପଣଙ୍କ ବୁକିଂ ଏ ପର୍ଯ୍ୟନ୍ତ ନିଶ୍ଚିତ ହୋଇନାହିଁ।",
+  "escrowAdvancePaid": "ଆଗତୁରା ଦିଆଗଲା - {name} ବର୍ତ୍ତମାନ କାମ ଆରମ୍ଭ କରିପାରିବେ।",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1959,7 +1959,7 @@
     }
   },
   "workflowActionRaiseDispute": "ଏକ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
-  "workflowSnackbarDisputeRaised": "ରିପୋର୍ଟ ହେଲା — ଆମ ଦଳ ଏହାକୁ ସମୀକ୍ଷା କରିବ।",
+  "workflowSnackbarDisputeRaised": "ରିପୋର୍ଟ ହେଲା - ଆମ ଦଳ ଏହାକୁ ସମୀକ୍ଷା କରିବ।",
   "workflowDisputeTitle": "ଏକ ସମସ୍ୟା ରିପୋର୍ଟ କରନ୍ତୁ",
   "workflowDisputeHint": "{name}ଙ୍କ ସହିତ କଣ ଭୁଲ ହେଲା ଆମକୁ କୁହନ୍ତୁ। ଆମେ ଏହାକୁ ଦେଖିବା ସମୟରେ ଆପଣଙ୍କ ଦେୟ ଏସ୍କ୍ରୋରେ ସୁରକ୍ଷିତ ରହିବ।",
   "@workflowDisputeHint": {
@@ -2133,7 +2133,7 @@
   "workflowSnackbarPriceAccepted": "ମୂଲ୍ୟ ଅପଡେଟ୍ ହେଲା",
   "workflowSnackbarPriceDeclined": "ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ରଖାଗଲା",
   "workflowProofLabel": "କାମର ଫଟୋ",
-  "chatOffPlatformWarning": "ଆପଣଙ୍କ ସୁରକ୍ଷା ପାଇଁ ଚାଟ୍ ଓ ପଇସା ViHiରେ ହିଁ ରଖନ୍ତୁ। କାମ ସରିବା ପରେ କେବଳ ନଗଦରେ ପଇସା ଦିଅନ୍ତୁ — କେବେବି ଆଗତୁରା ଦିଅନ୍ତୁ ନାହିଁ।",
+  "chatOffPlatformWarning": "ଆପଣଙ୍କ ସୁରକ୍ଷା ପାଇଁ ଚାଟ୍ ଓ ପଇସା ViHiରେ ହିଁ ରଖନ୍ତୁ। କାମ ସରିବା ପରେ କେବଳ ନଗଦରେ ପଇସା ଦିଅନ୍ତୁ - କେବେବି ଆଗତୁରା ଦିଅନ୍ତୁ ନାହିଁ।",
   "reportReviewReasonExtortion": "ରିଭ୍ୟୁକୁ ଧମକ କିମ୍ବା ଆଦାୟ ପାଇଁ ବ୍ୟବହାର କରାଗଲା",
   "workflowProofHint": "ସରିଥିବା କାମର 3 ପର୍ଯ୍ୟନ୍ତ ଫଟୋ ଯୋଡ଼ନ୍ତୁ (ଇଚ୍ଛାଧୀନ)। {name} ସମସ୍ୟା ଜଣାଇଲେ ଏଗୁଡ଼ିକ ସପୋର୍ଟକୁ ସାହାଯ୍ୟ କରେ।",
   "@workflowProofHint": {
@@ -2174,7 +2174,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "ଆପଣଙ୍କ ViHi ଯାଞ୍ଚ ଆଗକୁ ବହନ ହୁଏ — କୌଣସି ଅତିରିକ୍ତ କାଗଜପତ୍ର ନାହିଁ।",
+  "becomeProviderKycNote": "ଆପଣଙ୍କ ViHi ଯାଞ୍ଚ ଆଗକୁ ବହନ ହୁଏ - କୌଣସି ଅତିରିକ୍ତ କାଗଜପତ୍ର ନାହିଁ।",
   "becomeProviderCta": "ଲାଇଭ୍ ଯାଆନ୍ତୁ",
   "becomeProviderError": "ଆପଣଙ୍କ ପ୍ରଦାନକାରୀ profile ସେଟ୍ କରାଯାଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
   "becomeProviderSuccess": "ଆପଣ ଲାଇଭ୍ ଅଛନ୍ତି! କ୍ଲାଏଣ୍ଟମାନେ ବର୍ତ୍ତମାନ ଆପଣଙ୍କୁ ଖୋଜି ବୁକ୍ କରିପାରିବେ।",
@@ -2246,7 +2246,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "ନୂଆ ମୂଲ୍ୟ ଗ୍ରହଣ କରାଗଲା।",
   "workflowPriceEventDeclinedBody": "ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ସେମିତି ରହିଲା।",
-  "workflowPriceEventCancelledBody": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ ହେଲା — ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ସେମିତି ରହିଲା।",
+  "workflowPriceEventCancelledBody": "ମୂଲ୍ୟ ପରିବର୍ତ୍ତନ ବାତିଲ୍ ହେଲା - ବର୍ତ୍ତମାନର ମୂଲ୍ୟ ସେମିତି ରହିଲା।",
   "workflowFinishCodeHint": "{name}ଙ୍କ ଚାଟ୍ ରେ ଦେଖାଯାଇଥିବା ସମ୍ପୂର୍ଣ୍ଣତା କୋଡ୍ ମାଗନ୍ତୁ, ତାପରେ ସମାପ୍ତ କରିବାକୁ ଏହାକୁ ଦିଅନ୍ତୁ।",
   "@workflowFinishCodeHint": {
     "placeholders": {

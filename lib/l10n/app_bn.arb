@@ -13,7 +13,7 @@
   "catalogComboBadge": "কম্বো",
   "catalogItemsError": "প্যাকেজ লোড করা যায়নি। সরাসরি প্রদানকারী দেখুন।",
   "catalogMenuHeading": "একটি প্যাকেজ বেছে নিন",
-  "catalogNoItems": "এখানে এখনও কোনো স্ট্যান্ডার্ড প্যাকেজ নেই — সরাসরি প্রদানকারী দেখুন।",
+  "catalogNoItems": "এখানে এখনও কোনো স্ট্যান্ডার্ড প্যাকেজ নেই - সরাসরি প্রদানকারী দেখুন।",
   "providerStatusPendingReview": "পর্যালোচনাধীন",
   "appearance": "চেহারা",
   "appearanceSubtitle": "আপনার পছন্দের থিম বেছে নিন",
@@ -416,7 +416,7 @@
   "enterValidAmount": "সঠিক পরিমাণ লিখুন",
   "facebookLabel": "ফেসবুক",
   "helpSupportContactSupportButton": "সাপোর্টে যোগাযোগ",
-  "helpSupportFaqA1": "হোম ট্যাব থেকে পরিষেবা ব্রাউজ করুন, পছন্দের প্রো বেছে নিন, সময় স্লট নির্বাচন করুন এবং নিরাপদে পেমেন্ট করুন — আপনার বুকিং সাথে সাথে নিশ্চিত হয়ে যায়।",
+  "helpSupportFaqA1": "হোম ট্যাব থেকে পরিষেবা ব্রাউজ করুন, পছন্দের প্রো বেছে নিন, সময় স্লট নির্বাচন করুন এবং নিরাপদে পেমেন্ট করুন - আপনার বুকিং সাথে সাথে নিশ্চিত হয়ে যায়।",
   "helpSupportFaqA2": "আমরা কার্ড পেমেন্ট, UPI ও ডিজিটাল ওয়ালেট গ্রহণ করি। সেটিংস থেকে পেমেন্ট পদ্ধতি যোগ বা পরিবর্তন করতে পারবেন।",
   "helpSupportFaqA3": "আপনার profile সম্পূর্ণ করুন এবং একটি ফোন নম্বর যোগ করুন। আমরা আপনার পরিচয় যাচাই করার জন্য একটি যাচাইকরণ code বা লিঙ্ক পাঠাতে পারি।",
   "helpSupportFaqA4": "হ্যাঁ। বুকিংটি খুলুন এবং নির্ধারিত সময়ের আগে \"বাতিল\" ব্যবহার করুন। রিফান্ড আমাদের বাতিলকরণ নীতি অনুযায়ী হবে।",
@@ -854,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "সেলফি যাচাই করা হয়েছে",
-  "selfieVerifiedMessage": "আপনার selfie যাচাই হয়ে গেছে — প্রো হিসেবে লাইভ হওয়ার পথে আরেক ধাপ।",
+  "selfieVerifiedMessage": "আপনার selfie যাচাই হয়ে গেছে - প্রো হিসেবে লাইভ হওয়ার পথে আরেক ধাপ।",
   "selfieFailedMessage": "সেলফি চেক পাস হয়নি। অনুগ্রহ করে আরও ভালো আলোতে again রেকর্ড করুন৷",
   "selfieRecordVideo": "সেলফি ভিডিও রেকর্ড করুন",
   "selfieKeepFaceCentered": "আপনার মুখ কেন্দ্রীভূত রাখুন",
@@ -1929,7 +1929,7 @@
     }
   },
   "mockCheckoutTitle": "নিরাপদ চেকআউট",
-  "mockCheckoutTestModeBanner": "টেস্ট মোড — কোনো প্রকৃত টাকা লেনদেন হয় না",
+  "mockCheckoutTestModeBanner": "টেস্ট মোড - কোনো প্রকৃত টাকা লেনদেন হয় না",
   "mockCheckoutAmountCaption": "পরিশোধযোগ্য পরিমাণ",
   "mockCheckoutPayCta": "{amount} পরিশোধ করুন",
   "@mockCheckoutPayCta": {
@@ -1940,8 +1940,8 @@
     }
   },
   "mockCheckoutCancel": "পেমেন্ট বাতিল করুন",
-  "escrowCheckoutCancelled": "পেমেন্ট বাতিল হয়েছে — আপনার বুকিং এখনও নিশ্চিত হয়নি।",
-  "escrowAdvancePaid": "অগ্রিম পরিশোধ হয়েছে — {name} এখন কাজ শুরু করতে পারেন।",
+  "escrowCheckoutCancelled": "পেমেন্ট বাতিল হয়েছে - আপনার বুকিং এখনও নিশ্চিত হয়নি।",
+  "escrowAdvancePaid": "অগ্রিম পরিশোধ হয়েছে - {name} এখন কাজ শুরু করতে পারেন।",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1959,7 +1959,7 @@
     }
   },
   "workflowActionRaiseDispute": "একটি সমস্যা জানান",
-  "workflowSnackbarDisputeRaised": "জানানো হয়েছে — আমাদের টিম এটি পর্যালোচনা করবে।",
+  "workflowSnackbarDisputeRaised": "জানানো হয়েছে - আমাদের টিম এটি পর্যালোচনা করবে।",
   "workflowDisputeTitle": "একটি সমস্যা জানান",
   "workflowDisputeHint": "{name}-এর সঙ্গে কী ভুল হয়েছে আমাদের জানান। আমরা বিষয়টি খতিয়ে দেখার সময় আপনার পেমেন্ট এসক্রোতে নিরাপদ থাকে।",
   "@workflowDisputeHint": {
@@ -2133,7 +2133,7 @@
   "workflowSnackbarPriceAccepted": "মূল্য আপডেট হয়েছে",
   "workflowSnackbarPriceDeclined": "বর্তমান মূল্য রাখা হয়েছে",
   "workflowProofLabel": "কাজের ছবি",
-  "chatOffPlatformWarning": "নিরাপত্তার জন্য চ্যাট ও পেমেন্ট ViHi-তেই রাখুন। শুধু নগদে, কাজ শেষ হওয়ার পরে পেমেন্ট করুন — কখনও অগ্রিম দেবেন না।",
+  "chatOffPlatformWarning": "নিরাপত্তার জন্য চ্যাট ও পেমেন্ট ViHi-তেই রাখুন। শুধু নগদে, কাজ শেষ হওয়ার পরে পেমেন্ট করুন - কখনও অগ্রিম দেবেন না।",
   "reportReviewReasonExtortion": "রিভিউ হুমকি বা আদায়ের জন্য ব্যবহার হয়েছে",
   "workflowProofHint": "শেষ হওয়া কাজের সর্বোচ্চ ৩টি ছবি যোগ করুন (ঐচ্ছিক)। {name} সমস্যা জানালে এগুলো সাপোর্টের কাজে লাগে।",
   "@workflowProofHint": {
@@ -2174,7 +2174,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "আপনার ViHi যাচাইকরণ এখানেও প্রযোজ্য — অতিরিক্ত কোনো কাগজপত্র লাগবে না।",
+  "becomeProviderKycNote": "আপনার ViHi যাচাইকরণ এখানেও প্রযোজ্য - অতিরিক্ত কোনো কাগজপত্র লাগবে না।",
   "becomeProviderCta": "লাইভ হন",
   "becomeProviderError": "আপনার প্রোভাইডার profile সেট আপ করা যায়নি। আবার চেষ্টা করুন।",
   "becomeProviderSuccess": "আপনি এখন লাইভ! ক্লায়েন্টরা এখন আপনাকে খুঁজে পেয়ে বুক করতে পারবেন।",
@@ -2246,7 +2246,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "নতুন দাম গ্রহণ করা হয়েছে।",
   "workflowPriceEventDeclinedBody": "বর্তমান দাম বহাল থাকবে।",
-  "workflowPriceEventCancelledBody": "দাম পরিবর্তন বাতিল করা হয়েছে — বর্তমান দাম বহাল থাকবে।",
+  "workflowPriceEventCancelledBody": "দাম পরিবর্তন বাতিল করা হয়েছে - বর্তমান দাম বহাল থাকবে।",
   "workflowFinishCodeHint": "{name}-এর চ্যাটে দেখানো সম্পূর্ণকরণ কোডটি চেয়ে নিন, তারপর শেষ করতে এটি লিখুন।",
   "@workflowFinishCodeHint": {
     "placeholders": {

@@ -1209,7 +1209,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get helpSupportFaqA1 =>
-      'ഹോം ടാബിൽ നിന്ന് സേവനങ്ങൾ ബ്രൗസ് ചെയ്യുക, ഇഷ്ടമുള്ള പ്രൊ തിരഞ്ഞെടുക്കുക, സമയ സ്ലോട്ട് തിരഞ്ഞെടുത്ത് സുരക്ഷിതമായി പണമടയ്ക്കുക — നിങ്ങളുടെ ബുക്കിംഗ് ഉടൻ സ്ഥിരീകരിക്കപ്പെടും.';
+      'ഹോം ടാബിൽ നിന്ന് സേവനങ്ങൾ ബ്രൗസ് ചെയ്യുക, ഇഷ്ടമുള്ള പ്രൊ തിരഞ്ഞെടുക്കുക, സമയ സ്ലോട്ട് തിരഞ്ഞെടുത്ത് സുരക്ഷിതമായി പണമടയ്ക്കുക - നിങ്ങളുടെ ബുക്കിംഗ് ഉടൻ സ്ഥിരീകരിക്കപ്പെടും.';
 
   @override
   String get helpSupportFaqQ2 => 'ഏത് പേയ്‌മെന്റ് മാർഗങ്ങൾ പിന്തുണയ്ക്കുന്നു?';
@@ -2204,7 +2204,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get selfieVerifiedMessage =>
-      'നിങ്ങളുടെ selfie പരിശോധിച്ചു — പ്രൊ ആയി ലൈവാകാൻ ഒരു ചുവട് കൂടി അടുത്തു.';
+      'നിങ്ങളുടെ selfie പരിശോധിച്ചു - പ്രൊ ആയി ലൈവാകാൻ ഒരു ചുവട് കൂടി അടുത്തു.';
 
   @override
   String get selfieFailedMessage =>
@@ -4260,7 +4260,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get mockCheckoutTestModeBanner =>
-      'ടെസ്റ്റ് മോഡ് — യഥാർത്ഥ പണം നീങ്ങില്ല';
+      'ടെസ്റ്റ് മോഡ് - യഥാർത്ഥ പണം നീങ്ങില്ല';
 
   @override
   String get mockCheckoutAmountCaption => 'അടയ്ക്കേണ്ട തുക';
@@ -4275,11 +4275,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get escrowCheckoutCancelled =>
-      'പേയ്‌മെന്റ് റദ്ദാക്കി — നിങ്ങളുടെ ബുക്കിംഗ് ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.';
+      'പേയ്‌മെന്റ് റദ്ദാക്കി - നിങ്ങളുടെ ബുക്കിംഗ് ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.';
 
   @override
   String escrowAdvancePaid(String name) {
-    return 'അഡ്വാൻസ് അടച്ചു — $name-ന് ഇപ്പോൾ ജോലി ആരംഭിക്കാം.';
+    return 'അഡ്വാൻസ് അടച്ചു - $name-ന് ഇപ്പോൾ ജോലി ആരംഭിക്കാം.';
   }
 
   @override
@@ -4295,7 +4295,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get workflowSnackbarDisputeRaised =>
-      'റിപ്പോർട്ട് ചെയ്തു — ഞങ്ങളുടെ ടീം ഇത് റിവ്യൂ ചെയ്യും.';
+      'റിപ്പോർട്ട് ചെയ്തു - ഞങ്ങളുടെ ടീം ഇത് റിവ്യൂ ചെയ്യും.';
 
   @override
   String get workflowDisputeTitle => 'ഒരു പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക';
@@ -4395,7 +4395,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get becomeProviderKycNote =>
-      'നിങ്ങളുടെ ViHi പരിശോധന അതേപടി തുടരും — അധിക രേഖകൾ വേണ്ട.';
+      'നിങ്ങളുടെ ViHi പരിശോധന അതേപടി തുടരും - അധിക രേഖകൾ വേണ്ട.';
 
   @override
   String get becomeProviderCta => 'ലൈവ് ആകൂ';
@@ -4522,7 +4522,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get providerJourneySubtitle =>
-      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.';
+      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes - pause anytime, we save your progress.';
 
   @override
   String providerJourneyProgress(int done, int total) {
@@ -4583,7 +4583,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get providerJourneyVerifyingNote =>
-      'This usually takes a few moments. You can leave — your progress updates here automatically.';
+      'This usually takes a few moments. You can leave - your progress updates here automatically.';
 
   @override
   String get providerJourneyWhyVerify =>
@@ -4622,7 +4622,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get providerStepHeadlineHelp =>
-      'A short line clients see first — make it count.';
+      'A short line clients see first - make it count.';
 
   @override
   String get providerStepAreaTitle => 'Where do you work?';
@@ -4703,7 +4703,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proTodayAvailabilityFailed =>
-      'Could not update your availability — try again.';
+      'Could not update your availability - try again.';
 
   @override
   String get proTodayEarningsToday => 'Today\'s earnings';
@@ -4751,7 +4751,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get proJobsClientFallback => 'Client';
 
   @override
-  String get proJobCancelCta => 'Can\'t make it — cancel this job';
+  String get proJobCancelCta => 'Can\'t make it - cancel this job';
 
   @override
   String get proJobCancelConfirmTitle => 'Cancel this job?';
@@ -4767,17 +4767,17 @@ class AppLocalizationsMl extends AppLocalizations {
   String get proJobCancelConfirmCta => 'Cancel job';
 
   @override
-  String get proJobCancelFailed => 'Could not cancel — try again.';
+  String get proJobCancelFailed => 'Could not cancel - try again.';
 
   @override
   String get proJobCancelDone =>
-      'Job cancelled — the client has been refunded.';
+      'Job cancelled - the client has been refunded.';
 
   @override
   String get proStudioTitle => 'Studio';
 
   @override
-  String get proStudioSubtitle => 'Your Takes win you bookings — post often.';
+  String get proStudioSubtitle => 'Your Takes win you bookings - post often.';
 
   @override
   String get proStudioUpload => 'Upload a Take';
@@ -4795,7 +4795,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proStudioNoTakes =>
-      'No Takes yet — post your first video and it becomes your portfolio here.';
+      'No Takes yet - post your first video and it becomes your portfolio here.';
 
   @override
   String get proStudioLoadMore => 'Show more';
@@ -4811,7 +4811,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proStudioProcessingNote =>
-      'Almost there — it will appear in Your Takes once it\'s ready.';
+      'Almost there - it will appear in Your Takes once it\'s ready.';
 
   @override
   String get proStudioTakeLiveTitle => 'Your Take is live';
@@ -4825,7 +4825,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proStudioPublishFailedTitle =>
-      'Uploaded — one tap left to publish';
+      'Uploaded - one tap left to publish';
 
   @override
   String get proStudioDismiss => 'Dismiss';
@@ -4843,15 +4843,15 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proStudioNoServices =>
-      'No services yet — add your first service so clients can book you.';
+      'No services yet - add your first service so clients can book you.';
 
   @override
   String get proStudioServicesError =>
-      'Could not load your services — pull to refresh.';
+      'Could not load your services - pull to refresh.';
 
   @override
   String get proStudioServiceUpdateFailed =>
-      'Could not update the service — try again.';
+      'Could not update the service - try again.';
 
   @override
   String proEditServiceTitle(String name) {
@@ -4923,7 +4923,7 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get proAddServiceFailed => 'Could not add the service — try again.';
+  String get proAddServiceFailed => 'Could not add the service - try again.';
 
   @override
   String get proAddServiceLoadFailedTitle => 'Could not load the catalog';
@@ -5012,18 +5012,18 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proWorkingHoursSubtitle =>
-      'When clients can book you — slots are offered only inside these hours.';
+      'When clients can book you - slots are offered only inside these hours.';
 
   @override
   String get proWorkingHoursDayOff => 'Day off';
 
   @override
   String get proWorkingHoursTip =>
-      'Clients can only book slots inside your working hours — keep them current.';
+      'Clients can only book slots inside your working hours - keep them current.';
 
   @override
   String get proWorkingHoursSaveFailed =>
-      'Could not save your hours — try again.';
+      'Could not save your hours - try again.';
 
   @override
   String get proWorkingHoursErrorTitle => 'Could not load working hours';
@@ -5033,7 +5033,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proServiceAreaSubtitle =>
-      'Where you\'ll travel for jobs — clients within your radius can find and book you.';
+      'Where you\'ll travel for jobs - clients within your radius can find and book you.';
 
   @override
   String get proServiceAreaPickerTitle => 'Your base location';
@@ -5064,7 +5064,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proServiceAreaSaveFailed =>
-      'Could not save your service area — try again.';
+      'Could not save your service area - try again.';
 
   @override
   String get proPublicProfilePhotoName => 'Photo & name';
@@ -5087,14 +5087,14 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get proPublicProfileSaveFailed =>
-      'Could not save your profile — try again.';
+      'Could not save your profile - try again.';
 
   @override
   String get proUnavailableChip => 'Currently unavailable';
 
   @override
   String get proUnavailableBanner =>
-      'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.';
+      'This pro isn\'t taking new bookings right now - check back soon or browse similar pros.';
 
   @override
   String get proUnavailableSnack =>
@@ -5307,7 +5307,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get workflowPriceEventCancelledBody =>
-      'വില മാറ്റം റദ്ദാക്കി — നിലവിലെ വില അതേപടി തുടരും.';
+      'വില മാറ്റം റദ്ദാക്കി - നിലവിലെ വില അതേപടി തുടരും.';
 
   @override
   String workflowFinishCodeHint(String name) {
@@ -5349,7 +5349,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get chatOffPlatformWarning =>
-      'സുരക്ഷയ്ക്കായി ചാറ്റും പേയ്മെന്റും ViHiയിൽ തന്നെ നിലനിർത്തുക. ജോലി കഴിഞ്ഞ ശേഷം പണമായി മാത്രം നൽകുക — ഒരിക്കലും അഡ്വാൻസ് നൽകരുത്.';
+      'സുരക്ഷയ്ക്കായി ചാറ്റും പേയ്മെന്റും ViHiയിൽ തന്നെ നിലനിർത്തുക. ജോലി കഴിഞ്ഞ ശേഷം പണമായി മാത്രം നൽകുക - ഒരിക്കലും അഡ്വാൻസ് നൽകരുത്.';
 
   @override
   String get reportReviewReasonExtortion =>
@@ -5406,7 +5406,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get catalogNoItems =>
-      'ഇവിടെ ഇതുവരെ സ്റ്റാൻഡേർഡ് പാക്കേജുകൾ ഇല്ല — ദാതാക്കളെ നേരിട്ട് കാണുക.';
+      'ഇവിടെ ഇതുവരെ സ്റ്റാൻഡേർഡ് പാക്കേജുകൾ ഇല്ല - ദാതാക്കളെ നേരിട്ട് കാണുക.';
 
   @override
   String get catalogItemsError =>

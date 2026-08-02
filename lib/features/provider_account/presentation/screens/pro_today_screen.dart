@@ -520,7 +520,7 @@ String _jobWhen(bookingv1.Booking b) => b.scheduledStart.toInt() > 0
     ? DateFormat('EEE d MMM · h:mm a').format(
         DateTime.fromMillisecondsSinceEpoch(b.scheduledStart.toInt()),
       )
-    : '—';
+    : '-';
 
 String _jobClientName(BuildContext context, bookingv1.Booking b) =>
     b.hasClient() && b.client.displayName.isNotEmpty
@@ -638,7 +638,7 @@ class _UpNextCard extends StatelessWidget {
     final timeChip = when.contains('·') ? when.split('·').last.trim() : when;
     final address = [booking.addressLabel, booking.addressLine]
         .where((s) => s.isNotEmpty)
-        .join(' — ');
+        .join(' - ');
     final hasGeo = booking.addressLat != 0 || booking.addressLng != 0;
     return Container(
       padding: const EdgeInsets.all(16),

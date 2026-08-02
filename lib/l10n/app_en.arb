@@ -450,7 +450,7 @@
   "helpSupportSectionFaq": "Frequently Asked Questions",
   "helpSupportContactSupportButton": "Contact Support",
   "helpSupportFaqQ1": "How do I book a service?",
-  "helpSupportFaqA1": "Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely — your booking is confirmed instantly.",
+  "helpSupportFaqA1": "Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely - your booking is confirmed instantly.",
   "helpSupportFaqQ2": "What payment methods are supported?",
   "helpSupportFaqA2": "We support card payments, UPI, and wallet. You can add or change payment methods in Settings.",
   "helpSupportFaqQ3": "How do I verify my account?",
@@ -916,7 +916,7 @@
     }
   },
   "selfieVerifiedTitle": "Selfie verified",
-  "selfieVerifiedMessage": "Your selfie is verified — one step closer to going live as a pro.",
+  "selfieVerifiedMessage": "Your selfie is verified - one step closer to going live as a pro.",
   "selfieFailedMessage": "The selfie check did not pass. Please record again in better lighting.",
   "selfieRecordVideo": "Record selfie video",
   "selfieKeepFaceCentered": "Keep your face centered",
@@ -1960,7 +1960,7 @@
     }
   },
   "mockCheckoutTitle": "Secure checkout",
-  "mockCheckoutTestModeBanner": "Test mode — no real money moves",
+  "mockCheckoutTestModeBanner": "Test mode - no real money moves",
   "mockCheckoutAmountCaption": "Amount to pay",
   "mockCheckoutPayCta": "Pay {amount}",
   "@mockCheckoutPayCta": {
@@ -1971,8 +1971,8 @@
     }
   },
   "mockCheckoutCancel": "Cancel payment",
-  "escrowCheckoutCancelled": "Payment cancelled — your booking isn't confirmed yet.",
-  "escrowAdvancePaid": "Advance paid — {name} can now start the work.",
+  "escrowCheckoutCancelled": "Payment cancelled - your booking isn't confirmed yet.",
+  "escrowAdvancePaid": "Advance paid - {name} can now start the work.",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1990,7 +1990,7 @@
     }
   },
   "workflowActionRaiseDispute": "Report a problem",
-  "workflowSnackbarDisputeRaised": "Reported — our team will review it.",
+  "workflowSnackbarDisputeRaised": "Reported - our team will review it.",
   "workflowDisputeTitle": "Report a problem",
   "workflowDisputeHint": "Tell us what went wrong with {name}. Your payment stays safe in escrow while we look into it.",
   "@workflowDisputeHint": {
@@ -2063,7 +2063,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "Your ViHi verification carries over — no extra paperwork.",
+  "becomeProviderKycNote": "Your ViHi verification carries over - no extra paperwork.",
   "becomeProviderCta": "Go live",
   "becomeProviderError": "Couldn't set up your provider profile. Please try again.",
   "becomeProviderSuccess": "You're live! Clients can now find and book you.",
@@ -2100,7 +2100,7 @@
   "providerWelcomeStepStorefront": "Polish your storefront",
   "providerWelcomeCta": "Go to dashboard",
   "providerJourneyHeadline": "Become a ViHi Pro",
-  "providerJourneySubtitle": "Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.",
+  "providerJourneySubtitle": "Set up your profile, verify your identity, and start taking bookings. About 5 minutes - pause anytime, we save your progress.",
   "providerJourneyProgress": "{done} of {total} steps done",
   "@providerJourneyProgress": {
     "placeholders": {
@@ -2129,7 +2129,7 @@
   "providerJourneyStepVerifying": "Verifying… this can take a moment",
   "providerJourneyStepNeedsRetry": "Needs another try",
   "providerJourneyVerifyingTitle": "Verifying your details",
-  "providerJourneyVerifyingNote": "This usually takes a few moments. You can leave — your progress updates here automatically.",
+  "providerJourneyVerifyingNote": "This usually takes a few moments. You can leave - your progress updates here automatically.",
   "providerJourneyWhyVerify": "Why we verify: it keeps ViHi safe for clients and builds trust in your profile.",
   "providerJourneyStartOver": "Start over",
   "providerJourneyStartOverTitle": "Start over?",
@@ -2140,7 +2140,7 @@
   "providerStepServicesTitle": "What do you offer?",
   "providerStepServicesHelp": "Pick the services you provide. You can add more later.",
   "providerStepHeadlineTitle": "Introduce yourself",
-  "providerStepHeadlineHelp": "A short line clients see first — make it count.",
+  "providerStepHeadlineHelp": "A short line clients see first - make it count.",
   "providerStepAreaTitle": "Where do you work?",
   "providerStepAreaHelp": "Set your base and how far you'll travel.",
   "providerStepAreaWithin": "Clients within {km} km will see you",
@@ -2172,7 +2172,7 @@
   "proTodayAvailableSub": "Accepting new bookings near you",
   "proTodayOfflineTitle": "You're offline",
   "proTodayOfflineSub": "Clients can't book you right now",
-  "proTodayAvailabilityFailed": "Could not update your availability — try again.",
+  "proTodayAvailabilityFailed": "Could not update your availability - try again.",
   "proTodayEarningsToday": "Today's earnings",
   "proTodayJobsDone": "jobs done",
   "proTodayUpcomingLabel": "upcoming",
@@ -2194,15 +2194,15 @@
   "proTodayChat": "Chat",
   "proTodayNavigate": "Navigate",
   "proJobsClientFallback": "Client",
-  "proJobCancelCta": "Can't make it — cancel this job",
+  "proJobCancelCta": "Can't make it - cancel this job",
   "proJobCancelConfirmTitle": "Cancel this job?",
   "proJobCancelConfirmBody": "The client will be notified and their payment fully refunded. Frequent cancellations hurt your visibility.",
   "proJobCancelKeep": "Keep the job",
   "proJobCancelConfirmCta": "Cancel job",
-  "proJobCancelFailed": "Could not cancel — try again.",
-  "proJobCancelDone": "Job cancelled — the client has been refunded.",
+  "proJobCancelFailed": "Could not cancel - try again.",
+  "proJobCancelDone": "Job cancelled - the client has been refunded.",
   "proStudioTitle": "Studio",
-  "proStudioSubtitle": "Your Takes win you bookings — post often.",
+  "proStudioSubtitle": "Your Takes win you bookings - post often.",
   "proStudioUpload": "Upload a Take",
   "proStudioUploadSub": "Show off a recent before / after",
   "proStudioYourTakes": "Your Takes",
@@ -2214,16 +2214,16 @@
       }
     }
   },
-  "proStudioNoTakes": "No Takes yet — post your first video and it becomes your portfolio here.",
+  "proStudioNoTakes": "No Takes yet - post your first video and it becomes your portfolio here.",
   "proStudioLoadMore": "Show more",
   "proStudioSeeAll": "See all",
   "proStudioUploadingTitle": "Uploading your Take",
   "proStudioProcessingTitle": "Processing your Take",
-  "proStudioProcessingNote": "Almost there — it will appear in Your Takes once it's ready.",
+  "proStudioProcessingNote": "Almost there - it will appear in Your Takes once it's ready.",
   "proStudioTakeLiveTitle": "Your Take is live",
   "proStudioTakeLiveNote": "It's now part of your portfolio and can win you bookings.",
   "proStudioUploadFailedTitle": "Upload didn't finish",
-  "proStudioPublishFailedTitle": "Uploaded — one tap left to publish",
+  "proStudioPublishFailedTitle": "Uploaded - one tap left to publish",
   "proStudioDismiss": "Dismiss",
   "proStudioServices": "Services & pricing",
   "proStudioFromPrice": "from {price}",
@@ -2235,9 +2235,9 @@
     }
   },
   "proStudioAddService": "Add a service",
-  "proStudioNoServices": "No services yet — add your first service so clients can book you.",
-  "proStudioServicesError": "Could not load your services — pull to refresh.",
-  "proStudioServiceUpdateFailed": "Could not update the service — try again.",
+  "proStudioNoServices": "No services yet - add your first service so clients can book you.",
+  "proStudioServicesError": "Could not load your services - pull to refresh.",
+  "proStudioServiceUpdateFailed": "Could not update the service - try again.",
   "proEditServiceTitle": "Edit {name}",
   "@proEditServiceTitle": {
     "placeholders": {
@@ -2320,7 +2320,7 @@
       }
     }
   },
-  "proAddServiceFailed": "Could not add the service — try again.",
+  "proAddServiceFailed": "Could not add the service - try again.",
   "proAddServiceLoadFailedTitle": "Could not load the catalog",
   "proAddServiceLoadFailedMessage": "Check your connection and try again.",
   "proAddServiceAllAddedTitle": "You offer everything",
@@ -2361,13 +2361,13 @@
   "proProfileHelp": "Help & support",
   "proProfileSwitchToClient": "Switch to client",
   "proProfileFooter": "ViHi Pro",
-  "proWorkingHoursSubtitle": "When clients can book you — slots are offered only inside these hours.",
+  "proWorkingHoursSubtitle": "When clients can book you - slots are offered only inside these hours.",
   "proWorkingHoursDayOff": "Day off",
-  "proWorkingHoursTip": "Clients can only book slots inside your working hours — keep them current.",
-  "proWorkingHoursSaveFailed": "Could not save your hours — try again.",
+  "proWorkingHoursTip": "Clients can only book slots inside your working hours - keep them current.",
+  "proWorkingHoursSaveFailed": "Could not save your hours - try again.",
   "proWorkingHoursErrorTitle": "Could not load working hours",
   "proWorkingHoursErrorMessage": "Pull back and try again.",
-  "proServiceAreaSubtitle": "Where you'll travel for jobs — clients within your radius can find and book you.",
+  "proServiceAreaSubtitle": "Where you'll travel for jobs - clients within your radius can find and book you.",
   "proServiceAreaPickerTitle": "Your base location",
   "proServiceAreaPickerCta": "Use this as my base",
   "proServiceAreaBaseSet": "Base location set",
@@ -2383,16 +2383,16 @@
   },
   "proServiceAreaRadiusHint": "Clients within this distance of your base will see you in search and can book you.",
   "proServiceAreaSave": "Save service area",
-  "proServiceAreaSaveFailed": "Could not save your service area — try again.",
+  "proServiceAreaSaveFailed": "Could not save your service area - try again.",
   "proPublicProfilePhotoName": "Photo & name",
   "proPublicProfileHeadline": "Headline",
   "proPublicProfileAbout": "About",
   "proPublicProfileAboutHint": "Tell clients about your experience, training and signature looks…",
   "proPublicProfileSpecialties": "Specialties",
   "proPublicProfileSave": "Save profile",
-  "proPublicProfileSaveFailed": "Could not save your profile — try again.",
+  "proPublicProfileSaveFailed": "Could not save your profile - try again.",
   "proUnavailableChip": "Currently unavailable",
-  "proUnavailableBanner": "This pro isn't taking new bookings right now — check back soon or browse similar pros.",
+  "proUnavailableBanner": "This pro isn't taking new bookings right now - check back soon or browse similar pros.",
   "proUnavailableSnack": "This pro isn't taking new bookings right now.",
   "storefrontLoadError": "Couldn't load this storefront. Please try again.",
   "storefrontNotProvider": "This user isn't offering services yet.",
@@ -2552,7 +2552,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "The new price was accepted.",
   "workflowPriceEventDeclinedBody": "The current price stays in place.",
-  "workflowPriceEventCancelledBody": "The price change was cancelled — the current price stays in place.",
+  "workflowPriceEventCancelledBody": "The price change was cancelled - the current price stays in place.",
   "workflowFinishCodeHint": "Ask {name} for the completion code shown in their chat, then enter it to finish.",
   "@workflowFinishCodeHint": {
     "placeholders": {
@@ -2584,7 +2584,7 @@
   "workflowPayCash": "Pay cash",
   "workflowPayCashHint": "Paid in person with cash",
   "workflowProofLabel": "Work photos",
-  "chatOffPlatformWarning": "For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.",
+  "chatOffPlatformWarning": "For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done - never pay an advance.",
   "reportReviewReasonExtortion": "Review used as a threat or for extortion",
   "workflowProofHint": "Add up to 3 photos of the finished work (optional). They help support if {name} reports a problem.",
   "@workflowProofHint": {
@@ -2608,6 +2608,6 @@
   "catalogMenuHeading": "Choose a package",
   "catalogBrowseProviders": "Browse all providers",
   "catalogComboBadge": "Combo",
-  "catalogNoItems": "No standard packages here yet — browse providers directly.",
+  "catalogNoItems": "No standard packages here yet - browse providers directly.",
   "catalogItemsError": "Couldn't load packages. Browse providers directly."
 }

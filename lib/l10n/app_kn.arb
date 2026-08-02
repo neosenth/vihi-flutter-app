@@ -13,7 +13,7 @@
   "catalogComboBadge": "ಕಾಂಬೋ",
   "catalogItemsError": "ಪ್ಯಾಕೇಜ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರನ್ನು ವೀಕ್ಷಿಸಿ.",
   "catalogMenuHeading": "ಒಂದು ಪ್ಯಾಕೇಜ್ ಆಯ್ಕೆಮಾಡಿ",
-  "catalogNoItems": "ಇಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಮಾಣಿತ ಪ್ಯಾಕೇಜ್‌ಗಳಿಲ್ಲ — ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರನ್ನು ವೀಕ್ಷಿಸಿ.",
+  "catalogNoItems": "ಇಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಮಾಣಿತ ಪ್ಯಾಕೇಜ್‌ಗಳಿಲ್ಲ - ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರನ್ನು ವೀಕ್ಷಿಸಿ.",
   "providerStatusPendingReview": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
   "appearance": "ಗೋಚರಿಕೆ",
   "appearanceSubtitle": "ನಿಮ್ಮ ಇಷ್ಟದ ಥೀಮ್ ಆಯ್ಕೆಮಾಡಿ",
@@ -330,7 +330,7 @@
   "helpSupportSectionFaq": "ಅವಕಾಶವಿರುವ ಪ್ರಶ್ನೆಗಳು",
   "helpSupportContactSupportButton": "ಸಪೋರ್ಟ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ",
   "helpSupportFaqQ1": "ನಾನು ಸೇವೆಯನ್ನು ಹೇಗೆ ಬುಕ್ ಮಾಡುವುದು?",
-  "helpSupportFaqA1": "ಹೋಮ್ ಟ್ಯಾಬ್‌ನಿಂದ ಸೇವೆಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ, ನಿಮಗಿಷ್ಟವಾದ ಪ್ರೊ ಆಯ್ಕೆಮಾಡಿ, ಸಮಯ ಸ್ಲಾಟ್ ಆರಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ — ನಿಮ್ಮ ಬುಕಿಂಗ್ ತಕ್ಷಣ ಖಚಿತವಾಗುತ್ತದೆ.",
+  "helpSupportFaqA1": "ಹೋಮ್ ಟ್ಯಾಬ್‌ನಿಂದ ಸೇವೆಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ, ನಿಮಗಿಷ್ಟವಾದ ಪ್ರೊ ಆಯ್ಕೆಮಾಡಿ, ಸಮಯ ಸ್ಲಾಟ್ ಆರಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ - ನಿಮ್ಮ ಬುಕಿಂಗ್ ತಕ್ಷಣ ಖಚಿತವಾಗುತ್ತದೆ.",
   "helpSupportFaqQ2": "ಯಾವ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಬೆಂಬಲಿಸಲಾಗುತ್ತದೆ?",
   "helpSupportFaqA2": "ನಾವು ಕಾರ್ಡ್ ಪಾವತಿಗಳು, UPI ಮತ್ತು ವಾಲೆಟ್ ಅನ್ನು ಬೆಂಬಲಿಸುತ್ತೇವೆ. ನೀವು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಸೇರಿಸಬಹುದು ಅಥವಾ ಬದಲಾಯಿಸಬಹುದು.",
   "helpSupportFaqQ3": "ನನ್ನ ಖಾತೆಯನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಿಕೊಳ್ಳಬೇಕು?",
@@ -854,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "ಸೆಲ್ಫಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
-  "selfieVerifiedMessage": "ನಿಮ್ಮ selfie ಪರಿಶೀಲನೆ ಆಗಿದೆ — ಪ್ರೊ ಆಗಿ ಲೈವ್ ಆಗಲು ಇನ್ನೊಂದು ಹೆಜ್ಜೆ ಹತ್ತಿರ.",
+  "selfieVerifiedMessage": "ನಿಮ್ಮ selfie ಪರಿಶೀಲನೆ ಆಗಿದೆ - ಪ್ರೊ ಆಗಿ ಲೈವ್ ಆಗಲು ಇನ್ನೊಂದು ಹೆಜ್ಜೆ ಹತ್ತಿರ.",
   "selfieFailedMessage": "ಸೆಲ್ಫಿ ಚೆಕ್ ಪಾಸ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ again ಅನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ.",
   "selfieRecordVideo": "ಸೆಲ್ಫಿ ವಿಡಿಯೋ ರೆಕಾರ್ಡ್ ಮಾಡಿ",
   "selfieKeepFaceCentered": "ನಿಮ್ಮ ಮುಖವನ್ನು ಮಧ್ಯದಲ್ಲಿ ಇರಿಸಿ",
@@ -1929,7 +1929,7 @@
     }
   },
   "mockCheckoutTitle": "ಸುರಕ್ಷಿತ ಚೆಕ್‌ಔಟ್",
-  "mockCheckoutTestModeBanner": "ಟೆಸ್ಟ್ ಮೋಡ್ — ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ",
+  "mockCheckoutTestModeBanner": "ಟೆಸ್ಟ್ ಮೋಡ್ - ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ",
   "mockCheckoutAmountCaption": "ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
   "mockCheckoutPayCta": "{amount} ಪಾವತಿಸಿ",
   "@mockCheckoutPayCta": {
@@ -1940,8 +1940,8 @@
     }
   },
   "mockCheckoutCancel": "ಪಾವತಿ ರದ್ದುಮಾಡಿ",
-  "escrowCheckoutCancelled": "ಪಾವತಿ ರದ್ದಾಗಿದೆ — ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ.",
-  "escrowAdvancePaid": "ಮುಂಗಡ ಪಾವತಿಸಲಾಗಿದೆ — {name} ಈಗ ಕೆಲಸ ಪ್ರಾರಂಭಿಸಬಹುದು.",
+  "escrowCheckoutCancelled": "ಪಾವತಿ ರದ್ದಾಗಿದೆ - ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ.",
+  "escrowAdvancePaid": "ಮುಂಗಡ ಪಾವತಿಸಲಾಗಿದೆ - {name} ಈಗ ಕೆಲಸ ಪ್ರಾರಂಭಿಸಬಹುದು.",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1959,7 +1959,7 @@
     }
   },
   "workflowActionRaiseDispute": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
-  "workflowSnackbarDisputeRaised": "ವರದಿ ಮಾಡಲಾಗಿದೆ — ನಮ್ಮ ತಂಡ ಇದನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತದೆ.",
+  "workflowSnackbarDisputeRaised": "ವರದಿ ಮಾಡಲಾಗಿದೆ - ನಮ್ಮ ತಂಡ ಇದನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತದೆ.",
   "workflowDisputeTitle": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
   "workflowDisputeHint": "{name} ಅವರೊಂದಿಗೆ ಏನು ತಪ್ಪಾಯಿತು ಎಂದು ನಮಗೆ ತಿಳಿಸಿ. ನಾವು ಪರಿಶೀಲಿಸುವವರೆಗೆ ನಿಮ್ಮ ಪಾವತಿ ಎಸ್ಕ್ರೋದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
   "@workflowDisputeHint": {
@@ -2133,7 +2133,7 @@
   "workflowSnackbarPriceAccepted": "ಬೆಲೆ ಅಪ್ಡೇಟ್ ಆಗಿದೆ",
   "workflowSnackbarPriceDeclined": "ಈಗಿನ ಬೆಲೆ ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ",
   "workflowProofLabel": "ಕೆಲಸದ ಫೋಟೋಗಳು",
-  "chatOffPlatformWarning": "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ ಚಾಟ್ ಮತ್ತು ಪಾವತಿ ViHiನಲ್ಲೇ ಇರಲಿ. ಕೆಲಸ ಮುಗಿದ ನಂತರ ನಗದಿನಲ್ಲಿ ಮಾತ್ರ ಪಾವತಿಸಿ — ಎಂದಿಗೂ ಮುಂಗಡ ನೀಡಬೇಡಿ.",
+  "chatOffPlatformWarning": "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ ಚಾಟ್ ಮತ್ತು ಪಾವತಿ ViHiನಲ್ಲೇ ಇರಲಿ. ಕೆಲಸ ಮುಗಿದ ನಂತರ ನಗದಿನಲ್ಲಿ ಮಾತ್ರ ಪಾವತಿಸಿ - ಎಂದಿಗೂ ಮುಂಗಡ ನೀಡಬೇಡಿ.",
   "reportReviewReasonExtortion": "ರಿವ್ಯೂ ಬೆದರಿಕೆ ಅಥವಾ ಸುಲಿಗೆಗಾಗಿ ಬಳಸಲಾಗಿದೆ",
   "workflowProofHint": "ಮುಗಿದ ಕೆಲಸದ 3ರವರೆಗೆ ಫೋಟೋ ಸೇರಿಸಿ (ಐಚ್ಛಿಕ). {name} ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿದರೆ ಇವು ಸಪೋರ್ಟ್‌ಗೆ ನೆರವಾಗುತ್ತವೆ.",
   "@workflowProofHint": {
@@ -2174,7 +2174,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ — ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.",
+  "becomeProviderKycNote": "ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ - ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.",
   "becomeProviderCta": "ಲೈವ್ ಆಗಿ",
   "becomeProviderError": "ನಿಮ್ಮ ಸೇವಾದಾತ profile ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "becomeProviderSuccess": "ನೀವು ಲೈವ್ ಆಗಿದ್ದೀರಿ! ಗ್ರಾಹಕರು ಈಗ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ ಬುಕ್ ಮಾಡಬಹುದು.",
@@ -2246,7 +2246,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "ಹೊಸ ಬೆಲೆಯನ್ನು ಸ್ವೀಕರಿಸಲಾಯಿತು.",
   "workflowPriceEventDeclinedBody": "ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.",
-  "workflowPriceEventCancelledBody": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ — ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.",
+  "workflowPriceEventCancelledBody": "ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ - ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.",
   "workflowFinishCodeHint": "{name} ಅವರ ಚಾಟ್‌ನಲ್ಲಿ ತೋರಿಸಲಾದ ಪೂರ್ಣಗೊಳಿಸುವ ಕೋಡ್‌ಗಾಗಿ ಕೇಳಿ, ನಂತರ ಮುಗಿಸಲು ಅದನ್ನು ನಮೂದಿಸಿ.",
   "@workflowFinishCodeHint": {
     "placeholders": {

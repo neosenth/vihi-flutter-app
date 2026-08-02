@@ -76,25 +76,6 @@ void showAudioPickerMenu(
                     }
                   },
                 ),
-
-                const SizedBox(height: 16),
-
-                // Option 3: Record Voice
-                _buildAudioOptionItem(
-                  context: context,
-                  title: context.l10n.recordVoice,
-                  subtitle: context.l10n.recordOwnNarration,
-                  icon: Iconsax.microphone_copy,
-                  color: Colors.red,
-                  onTap: () {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(context.l10n.voiceRecordingComingSoon),
-                      ),
-                    );
-                  },
-                ),
               ],
             ),
           ),

@@ -178,7 +178,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             : 'mock-return',
       );
       if (!confirmed.isSuccess) {
-        firstError ??= confirmed.error ?? 'Payment failed for ${line.item.title}';
+        firstError ??=
+            confirmed.error ?? 'Could not confirm ${line.item.title}';
         // Hold expired server-side between create and pay → let the user re-pick.
         if (confirmed.code == Code.failedPrecondition) {
           if (mounted) setState(() => line.status = _LineStatus.slotTaken);
@@ -199,7 +200,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
 
     if (paidCartLineIds.isEmpty) {
-      _toast(firstError ?? 'Payment could not be completed');
+      _toast(firstError ?? 'Could not confirm your booking');
       return;
     }
     _ticker?.cancel();
@@ -299,8 +300,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Paid securely into escrow — released to your pro only '
-                        'after the service is done.',
+                        'No payment is taken in the app. You pay each '
+                        'professional directly after the service.',
                         style: TextStyle(
                           fontFamily: scheme.bodyFontFamily,
                           fontFamilyFallback: scheme.fontFamilyFallback,
@@ -374,8 +375,8 @@ class _CountdownBanner extends StatelessWidget {
           Expanded(
             child: Text(
               expired
-                  ? 'Your held slots expired — start again from the cart.'
-                  : 'Your slots are held while you pay.',
+                  ? 'Your held slots expired - start again from the cart.'
+                  : 'Your slots are held while you confirm.',
               style: TextStyle(
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
@@ -568,11 +569,11 @@ class _StatusLine extends StatelessWidget {
       case _LineStatus.slotTaken:
         icon = Icons.event_busy_rounded;
         color = colors.warning;
-        label = 'Slot just taken — tap to pick another';
+        label = 'Slot just taken - tap to pick another';
       case _LineStatus.failed:
         icon = Icons.refresh_rounded;
         color = colors.error;
-        label = 'Couldn\'t hold — tap to retry';
+        label = 'Couldn\'t hold - tap to retry';
       case _LineStatus.outOfRange:
         icon = Icons.location_off_rounded;
         color = colors.error;
@@ -718,8 +719,8 @@ class _PayBar extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
                   needsAttention == 1
-                      ? '1 slot needs a new time — tap it to re-pick.'
-                      : '$needsAttention slots need a new time — tap each to re-pick.',
+                      ? '1 slot needs a new time - tap it to re-pick.'
+                      : '$needsAttention slots need a new time - tap each to re-pick.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: scheme.bodyFontFamily,
@@ -741,13 +742,13 @@ class _PayBar extends StatelessWidget {
             else
               VihiPillButton(
                 label: paying
-                    ? 'Processing…'
+                    ? 'Confirming…'
                     : holding
                         ? 'Holding slots…'
-                        : 'Pay ${vihiFmtMinor(heldTotal)}',
+                        : 'Confirm booking',
                 full: true,
                 size: VihiPillButtonSize.lg,
-                icon: Icons.lock_rounded,
+                icon: Icons.event_available_rounded,
                 onPressed:
                     (paying || holding || heldCount == 0) ? null : onPay,
               ),

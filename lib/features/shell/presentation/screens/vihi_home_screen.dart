@@ -276,7 +276,7 @@ class _ComingSoonHero extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            label.isEmpty ? "We're not here yet" : 'Coming soon to\n$label',
+            label.isEmpty ? "We're not here yet" : 'Not available in\n$label yet',
             style: TextStyle(
               fontFamily: scheme.headingFontFamily,
               fontFamilyFallback: scheme.fontFamilyFallback,
@@ -288,7 +288,7 @@ class _ComingSoonHero extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            "ViHi at-home beauty isn't live in your area yet — but we're "
+            "ViHi at-home beauty isn't live in your area yet - but we're "
             "expanding fast. Pick a city we serve below to start booking, or "
             "scroll on to see what we do.",
             style: TextStyle(color: colors.muted, fontSize: 14, height: 1.45),

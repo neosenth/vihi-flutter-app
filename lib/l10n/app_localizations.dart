@@ -2313,7 +2313,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportFaqA1.
   ///
   /// In en, this message translates to:
-  /// **'Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely — your booking is confirmed instantly.'**
+  /// **'Browse services from the Home tab, pick a pro you like, choose a time slot and pay securely - your booking is confirmed instantly.'**
   String get helpSupportFaqA1;
 
   /// No description provided for @helpSupportFaqQ2.
@@ -4053,7 +4053,7 @@ abstract class AppLocalizations {
   /// No description provided for @selfieVerifiedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your selfie is verified — one step closer to going live as a pro.'**
+  /// **'Your selfie is verified - one step closer to going live as a pro.'**
   String get selfieVerifiedMessage;
 
   /// No description provided for @selfieFailedMessage.
@@ -7611,7 +7611,7 @@ abstract class AppLocalizations {
   /// No description provided for @mockCheckoutTestModeBanner.
   ///
   /// In en, this message translates to:
-  /// **'Test mode — no real money moves'**
+  /// **'Test mode - no real money moves'**
   String get mockCheckoutTestModeBanner;
 
   /// No description provided for @mockCheckoutAmountCaption.
@@ -7635,13 +7635,13 @@ abstract class AppLocalizations {
   /// No description provided for @escrowCheckoutCancelled.
   ///
   /// In en, this message translates to:
-  /// **'Payment cancelled — your booking isn\'t confirmed yet.'**
+  /// **'Payment cancelled - your booking isn\'t confirmed yet.'**
   String get escrowCheckoutCancelled;
 
   /// No description provided for @escrowAdvancePaid.
   ///
   /// In en, this message translates to:
-  /// **'Advance paid — {name} can now start the work.'**
+  /// **'Advance paid - {name} can now start the work.'**
   String escrowAdvancePaid(String name);
 
   /// No description provided for @workflowActionPayAdvance.
@@ -7665,7 +7665,7 @@ abstract class AppLocalizations {
   /// No description provided for @workflowSnackbarDisputeRaised.
   ///
   /// In en, this message translates to:
-  /// **'Reported — our team will review it.'**
+  /// **'Reported - our team will review it.'**
   String get workflowSnackbarDisputeRaised;
 
   /// No description provided for @workflowDisputeTitle.
@@ -7833,7 +7833,7 @@ abstract class AppLocalizations {
   /// No description provided for @becomeProviderKycNote.
   ///
   /// In en, this message translates to:
-  /// **'Your ViHi verification carries over — no extra paperwork.'**
+  /// **'Your ViHi verification carries over - no extra paperwork.'**
   String get becomeProviderKycNote;
 
   /// No description provided for @becomeProviderCta.
@@ -8055,7 +8055,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerJourneySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.'**
+  /// **'Set up your profile, verify your identity, and start taking bookings. About 5 minutes - pause anytime, we save your progress.'**
   String get providerJourneySubtitle;
 
   /// No description provided for @providerJourneyProgress.
@@ -8169,7 +8169,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerJourneyVerifyingNote.
   ///
   /// In en, this message translates to:
-  /// **'This usually takes a few moments. You can leave — your progress updates here automatically.'**
+  /// **'This usually takes a few moments. You can leave - your progress updates here automatically.'**
   String get providerJourneyVerifyingNote;
 
   /// No description provided for @providerJourneyWhyVerify.
@@ -8235,7 +8235,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerStepHeadlineHelp.
   ///
   /// In en, this message translates to:
-  /// **'A short line clients see first — make it count.'**
+  /// **'A short line clients see first - make it count.'**
   String get providerStepHeadlineHelp;
 
   /// No description provided for @providerStepAreaTitle.
@@ -8385,7 +8385,7 @@ abstract class AppLocalizations {
   /// No description provided for @proTodayAvailabilityFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not update your availability — try again.'**
+  /// **'Could not update your availability - try again.'**
   String get proTodayAvailabilityFailed;
 
   /// No description provided for @proTodayEarningsToday.
@@ -8475,7 +8475,7 @@ abstract class AppLocalizations {
   /// No description provided for @proJobCancelCta.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t make it — cancel this job'**
+  /// **'Can\'t make it - cancel this job'**
   String get proJobCancelCta;
 
   /// No description provided for @proJobCancelConfirmTitle.
@@ -8505,13 +8505,13 @@ abstract class AppLocalizations {
   /// No description provided for @proJobCancelFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not cancel — try again.'**
+  /// **'Could not cancel - try again.'**
   String get proJobCancelFailed;
 
   /// No description provided for @proJobCancelDone.
   ///
   /// In en, this message translates to:
-  /// **'Job cancelled — the client has been refunded.'**
+  /// **'Job cancelled - the client has been refunded.'**
   String get proJobCancelDone;
 
   /// No description provided for @proStudioTitle.
@@ -8523,7 +8523,7 @@ abstract class AppLocalizations {
   /// No description provided for @proStudioSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Takes win you bookings — post often.'**
+  /// **'Your Takes win you bookings - post often.'**
   String get proStudioSubtitle;
 
   /// No description provided for @proStudioUpload.
@@ -8553,7 +8553,7 @@ abstract class AppLocalizations {
   /// No description provided for @proStudioNoTakes.
   ///
   /// In en, this message translates to:
-  /// **'No Takes yet — post your first video and it becomes your portfolio here.'**
+  /// **'No Takes yet - post your first video and it becomes your portfolio here.'**
   String get proStudioNoTakes;
 
   /// No description provided for @proStudioLoadMore.
@@ -8583,7 +8583,7 @@ abstract class AppLocalizations {
   /// No description provided for @proStudioProcessingNote.
   ///
   /// In en, this message translates to:
-  /// **'Almost there — it will appear in Your Takes once it\'s ready.'**
+  /// **'Almost there - it will appear in Your Takes once it\'s ready.'**
   String get proStudioProcessingNote;
 
   /// No description provided for @proStudioTakeLiveTitle.
@@ -8607,7 +8607,7 @@ abstract class AppLocalizations {
   /// No description provided for @proStudioPublishFailedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Uploaded — one tap left to publish'**
+  /// **'Uploaded - one tap left to publish'**
   String get proStudioPublishFailedTitle;
 
   /// No description provided for @proStudioDismiss.
@@ -8637,19 +8637,19 @@ abstract class AppLocalizations {
   /// No description provided for @proStudioNoServices.
   ///
   /// In en, this message translates to:
-  /// **'No services yet — add your first service so clients can book you.'**
+  /// **'No services yet - add your first service so clients can book you.'**
   String get proStudioNoServices;
 
   /// No description provided for @proStudioServicesError.
   ///
   /// In en, this message translates to:
-  /// **'Could not load your services — pull to refresh.'**
+  /// **'Could not load your services - pull to refresh.'**
   String get proStudioServicesError;
 
   /// No description provided for @proStudioServiceUpdateFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not update the service — try again.'**
+  /// **'Could not update the service - try again.'**
   String get proStudioServiceUpdateFailed;
 
   /// No description provided for @proEditServiceTitle.
@@ -8757,7 +8757,7 @@ abstract class AppLocalizations {
   /// No description provided for @proAddServiceFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not add the service — try again.'**
+  /// **'Could not add the service - try again.'**
   String get proAddServiceFailed;
 
   /// No description provided for @proAddServiceLoadFailedTitle.
@@ -8919,7 +8919,7 @@ abstract class AppLocalizations {
   /// No description provided for @proWorkingHoursSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'When clients can book you — slots are offered only inside these hours.'**
+  /// **'When clients can book you - slots are offered only inside these hours.'**
   String get proWorkingHoursSubtitle;
 
   /// No description provided for @proWorkingHoursDayOff.
@@ -8931,13 +8931,13 @@ abstract class AppLocalizations {
   /// No description provided for @proWorkingHoursTip.
   ///
   /// In en, this message translates to:
-  /// **'Clients can only book slots inside your working hours — keep them current.'**
+  /// **'Clients can only book slots inside your working hours - keep them current.'**
   String get proWorkingHoursTip;
 
   /// No description provided for @proWorkingHoursSaveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save your hours — try again.'**
+  /// **'Could not save your hours - try again.'**
   String get proWorkingHoursSaveFailed;
 
   /// No description provided for @proWorkingHoursErrorTitle.
@@ -8955,7 +8955,7 @@ abstract class AppLocalizations {
   /// No description provided for @proServiceAreaSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Where you\'ll travel for jobs — clients within your radius can find and book you.'**
+  /// **'Where you\'ll travel for jobs - clients within your radius can find and book you.'**
   String get proServiceAreaSubtitle;
 
   /// No description provided for @proServiceAreaPickerTitle.
@@ -9009,7 +9009,7 @@ abstract class AppLocalizations {
   /// No description provided for @proServiceAreaSaveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save your service area — try again.'**
+  /// **'Could not save your service area - try again.'**
   String get proServiceAreaSaveFailed;
 
   /// No description provided for @proPublicProfilePhotoName.
@@ -9051,7 +9051,7 @@ abstract class AppLocalizations {
   /// No description provided for @proPublicProfileSaveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save your profile — try again.'**
+  /// **'Could not save your profile - try again.'**
   String get proPublicProfileSaveFailed;
 
   /// No description provided for @proUnavailableChip.
@@ -9063,7 +9063,7 @@ abstract class AppLocalizations {
   /// No description provided for @proUnavailableBanner.
   ///
   /// In en, this message translates to:
-  /// **'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.'**
+  /// **'This pro isn\'t taking new bookings right now - check back soon or browse similar pros.'**
   String get proUnavailableBanner;
 
   /// No description provided for @proUnavailableSnack.
@@ -9393,7 +9393,7 @@ abstract class AppLocalizations {
   /// No description provided for @workflowPriceEventCancelledBody.
   ///
   /// In en, this message translates to:
-  /// **'The price change was cancelled — the current price stays in place.'**
+  /// **'The price change was cancelled - the current price stays in place.'**
   String get workflowPriceEventCancelledBody;
 
   /// No description provided for @workflowFinishCodeHint.
@@ -9459,7 +9459,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatOffPlatformWarning.
   ///
   /// In en, this message translates to:
-  /// **'For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done — never pay an advance.'**
+  /// **'For your safety, keep chat and payments in ViHi. Pay in cash only after the work is done - never pay an advance.'**
   String get chatOffPlatformWarning;
 
   /// No description provided for @reportReviewReasonExtortion.
@@ -9561,7 +9561,7 @@ abstract class AppLocalizations {
   /// No description provided for @catalogNoItems.
   ///
   /// In en, this message translates to:
-  /// **'No standard packages here yet — browse providers directly.'**
+  /// **'No standard packages here yet - browse providers directly.'**
   String get catalogNoItems;
 
   /// No description provided for @catalogItemsError.

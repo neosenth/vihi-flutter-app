@@ -152,7 +152,7 @@ class _JobCard extends StatelessWidget {
         ? DateFormat('EEE d MMM · h:mm a').format(
             DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
           )
-        : '—';
+        : '-';
     return GestureDetector(
       onTap: () => context.push(AppRoutes.jobDetailWith(booking.id)),
       child: Container(

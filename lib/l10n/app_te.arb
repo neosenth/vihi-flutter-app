@@ -13,7 +13,7 @@
   "catalogComboBadge": "కాంబో",
   "catalogItemsError": "ప్యాకేజీలను లోడ్ చేయలేకపోయాం. ప్రొవైడర్‌లను నేరుగా చూడండి.",
   "catalogMenuHeading": "ఒక ప్యాకేజీని ఎంచుకోండి",
-  "catalogNoItems": "ఇక్కడ ఇంకా ప్రామాణిక ప్యాకేజీలు లేవు — ప్రొవైడర్‌లను నేరుగా చూడండి.",
+  "catalogNoItems": "ఇక్కడ ఇంకా ప్రామాణిక ప్యాకేజీలు లేవు - ప్రొవైడర్‌లను నేరుగా చూడండి.",
   "providerStatusPendingReview": "సమీక్షలో ఉంది",
   "appearance": "రూపం",
   "appearanceSubtitle": "మీకు నచ్చిన థీమ్‌ను ఎంచుకోండి",
@@ -330,7 +330,7 @@
   "helpSupportSectionFaq": "తరచుగా అడిగే ప్రశ్నలు",
   "helpSupportContactSupportButton": "సపోర్ట్‌ను సంప్రదించండి",
   "helpSupportFaqQ1": "నేను సేవను ఎలా బుక్ చేసుకోవాలి?",
-  "helpSupportFaqA1": "హోమ్ ట్యాబ్ నుండి సేవలను బ్రౌజ్ చేయండి, నచ్చిన ప్రోను ఎంచుకోండి, సమయ స్లాట్ ఎంచుకుని సురక్షితంగా చెల్లించండి — మీ బుకింగ్ వెంటనే నిర్ధారించబడుతుంది.",
+  "helpSupportFaqA1": "హోమ్ ట్యాబ్ నుండి సేవలను బ్రౌజ్ చేయండి, నచ్చిన ప్రోను ఎంచుకోండి, సమయ స్లాట్ ఎంచుకుని సురక్షితంగా చెల్లించండి - మీ బుకింగ్ వెంటనే నిర్ధారించబడుతుంది.",
   "helpSupportFaqQ2": "ఏ పేమెంట్ పద్ధతులు సపోర్ట్ చేస్తారు?",
   "helpSupportFaqA2": "మేము కార్డ్, UPI మరియు డిజిటల్ వాలెట్ ద్వారా చెల్లింపులను అంగీకరిస్తాము. సెట్టింగ్‌ల నుండి చెల్లింపు పద్ధతులను జోడించవచ్చు లేదా మార్చవచ్చు.",
   "helpSupportFaqQ3": "నా అకౌంట్ను ఎలా వెరిఫై చేయాలి?",
@@ -854,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "సెల్ఫీ ధృవీకరించబడింది",
-  "selfieVerifiedMessage": "మీ selfie ధృవీకరించబడింది — ప్రోగా లైవ్ అవ్వడానికి మరో అడుగు దగ్గరగా.",
+  "selfieVerifiedMessage": "మీ selfie ధృవీకరించబడింది - ప్రోగా లైవ్ అవ్వడానికి మరో అడుగు దగ్గరగా.",
   "selfieFailedMessage": "సెల్ఫీ చెక్ పాస్ కాలేదు. దయచేసి మెరుగైన లైటింగ్‌లో againని రికార్డ్ చేయండి.",
   "selfieRecordVideo": "సెల్ఫీ వీడియో రికార్డ్ చేయండి",
   "selfieKeepFaceCentered": "మీ ముఖాన్ని మధ్యలో ఉంచండి",
@@ -1929,7 +1929,7 @@
     }
   },
   "mockCheckoutTitle": "సురక్షిత చెక్అవుట్",
-  "mockCheckoutTestModeBanner": "టెస్ట్ మోడ్ — నిజమైన డబ్బు బదిలీ కాదు",
+  "mockCheckoutTestModeBanner": "టెస్ట్ మోడ్ - నిజమైన డబ్బు బదిలీ కాదు",
   "mockCheckoutAmountCaption": "చెల్లించాల్సిన మొత్తం",
   "mockCheckoutPayCta": "{amount} చెల్లించండి",
   "@mockCheckoutPayCta": {
@@ -1940,8 +1940,8 @@
     }
   },
   "mockCheckoutCancel": "చెల్లింపును రద్దు చేయండి",
-  "escrowCheckoutCancelled": "చెల్లింపు రద్దు చేయబడింది — మీ బుకింగ్ ఇంకా నిర్ధారించబడలేదు.",
-  "escrowAdvancePaid": "అడ్వాన్స్ చెల్లించబడింది — {name} ఇప్పుడు పని ప్రారంభించవచ్చు.",
+  "escrowCheckoutCancelled": "చెల్లింపు రద్దు చేయబడింది - మీ బుకింగ్ ఇంకా నిర్ధారించబడలేదు.",
+  "escrowAdvancePaid": "అడ్వాన్స్ చెల్లించబడింది - {name} ఇప్పుడు పని ప్రారంభించవచ్చు.",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1959,7 +1959,7 @@
     }
   },
   "workflowActionRaiseDispute": "సమస్యను నివేదించండి",
-  "workflowSnackbarDisputeRaised": "నివేదించబడింది — మా బృందం దాన్ని సమీక్షిస్తుంది.",
+  "workflowSnackbarDisputeRaised": "నివేదించబడింది - మా బృందం దాన్ని సమీక్షిస్తుంది.",
   "workflowDisputeTitle": "సమస్యను నివేదించండి",
   "workflowDisputeHint": "{name}తో ఏం తప్పు జరిగిందో మాకు చెప్పండి. మేము పరిశీలిస్తున్నప్పుడు మీ చెల్లింపు ఎస్క్రోలో సురక్షితంగా ఉంటుంది.",
   "@workflowDisputeHint": {
@@ -2133,7 +2133,7 @@
   "workflowSnackbarPriceAccepted": "ధర అప్డేట్ అయింది",
   "workflowSnackbarPriceDeclined": "ప్రస్తుత ధర ఉంచబడింది",
   "workflowProofLabel": "పని ఫోటోలు",
-  "chatOffPlatformWarning": "మీ భద్రత కోసం చాట్ మరియు చెల్లింపులు ViHiలోనే ఉంచండి. పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి — ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి.",
+  "chatOffPlatformWarning": "మీ భద్రత కోసం చాట్ మరియు చెల్లింపులు ViHiలోనే ఉంచండి. పని పూర్తయ్యాక నగదుగా మాత్రమే చెల్లించండి - ఎప్పుడూ అడ్వాన్స్ ఇవ్వకండి.",
   "reportReviewReasonExtortion": "రివ్యూను బెదిరింపు లేదా వసూలు కోసం వాడారు",
   "workflowProofHint": "పూర్తయిన పని ఫోటోలు 3 వరకు జోడించండి (ఐచ్ఛికం). {name} సమస్య నివేదిస్తే ఇవి సపోర్ట్‌కు సహాయపడతాయి.",
   "@workflowProofHint": {
@@ -2174,7 +2174,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "మీ ViHi ధృవీకరణ ఇక్కడికీ వర్తిస్తుంది — అదనపు పేపర్‌వర్క్ అవసరం లేదు.",
+  "becomeProviderKycNote": "మీ ViHi ధృవీకరణ ఇక్కడికీ వర్తిస్తుంది - అదనపు పేపర్‌వర్క్ అవసరం లేదు.",
   "becomeProviderCta": "లైవ్‌కి వెళ్లండి",
   "becomeProviderError": "మీ ప్రొవైడర్ profile‌ను సెటప్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "becomeProviderSuccess": "మీరు లైవ్‌లో ఉన్నారు! క్లయింట్‌లు ఇప్పుడు మిమ్మల్ని కనుగొని బుక్ చేసుకోవచ్చు.",
@@ -2246,7 +2246,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "కొత్త ధర అంగీకరించబడింది.",
   "workflowPriceEventDeclinedBody": "ప్రస్తుత ధరే కొనసాగుతుంది.",
-  "workflowPriceEventCancelledBody": "ధర మార్పు రద్దు చేయబడింది — ప్రస్తుత ధరే కొనసాగుతుంది.",
+  "workflowPriceEventCancelledBody": "ధర మార్పు రద్దు చేయబడింది - ప్రస్తుత ధరే కొనసాగుతుంది.",
   "workflowFinishCodeHint": "{name} చాట్‌లో చూపిన పూర్తి కోడ్‌ను అడిగి, పూర్తి చేయడానికి దాన్ని నమోదు చేయండి.",
   "@workflowFinishCodeHint": {
     "placeholders": {

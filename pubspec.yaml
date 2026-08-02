@@ -1,7 +1,7 @@
 name: vihi
 description: "ViHi - Short Video Social App"
 publish_to: "none"
-version: 2.0.0+27
+version: 2.0.0+28
 
 environment:
   sdk: ^3.11.0

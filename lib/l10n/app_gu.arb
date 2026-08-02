@@ -13,7 +13,7 @@
   "catalogComboBadge": "કૉમ્બો",
   "catalogItemsError": "પૅકેજ લોડ થઈ શક્યા નહીં. સીધા પ્રદાતા જુઓ.",
   "catalogMenuHeading": "એક પૅકેજ પસંદ કરો",
-  "catalogNoItems": "અહીં હજી કોઈ માનક પૅકેજ નથી — સીધા પ્રદાતા જુઓ.",
+  "catalogNoItems": "અહીં હજી કોઈ માનક પૅકેજ નથી - સીધા પ્રદાતા જુઓ.",
   "providerStatusPendingReview": "સમીક્ષા હેઠળ",
   "appearance": "દેખાવ",
   "appearanceSubtitle": "તમારી પસંદગીની થીમ પસંદ કરો",
@@ -330,7 +330,7 @@
   "helpSupportSectionFaq": "વારંવાર પૂછાતા પ્રશ્નો",
   "helpSupportContactSupportButton": "સપોર્ટનો સંપર્ક કરો",
   "helpSupportFaqQ1": "હું સેવા કેવી રીતે બુક કરું?",
-  "helpSupportFaqA1": "હોમ ટૅબમાંથી સેવાઓ બ્રાઉઝ કરો, તમને ગમતા પ્રો પસંદ કરો, સમય સ્લોટ પસંદ કરો અને સુરક્ષિત ચુકવણી કરો — તમારું બુકિંગ તરત જ કન્ફર્મ થાય છે.",
+  "helpSupportFaqA1": "હોમ ટૅબમાંથી સેવાઓ બ્રાઉઝ કરો, તમને ગમતા પ્રો પસંદ કરો, સમય સ્લોટ પસંદ કરો અને સુરક્ષિત ચુકવણી કરો - તમારું બુકિંગ તરત જ કન્ફર્મ થાય છે.",
   "helpSupportFaqQ2": "કઈ ચૂકવણીના માર્ગો સમર્થિત છે?",
   "helpSupportFaqA2": "અમે કાર્ડ, UPI અને ડિજિટલ વૉલેટ દ્વારા ચૂકવણી લઈએ છીએ. સેટિંગ્સમાં જઈને ચૂકવણીની પદ્ધતિઓ ઉમેરી અથવા બદલી શકો છો.",
   "helpSupportFaqQ3": "હું મારું એકાઉન્ટ કેવી રીતે સત્યાપિત કરું?",
@@ -854,7 +854,7 @@
     }
   },
   "selfieVerifiedTitle": "સેલ્ફી ચકાસાયેલ",
-  "selfieVerifiedMessage": "તમારી selfie વેરિફાય થઈ ગઈ છે — પ્રો તરીકે લાઇવ થવા તરફ એક પગલું નજીક.",
+  "selfieVerifiedMessage": "તમારી selfie વેરિફાય થઈ ગઈ છે - પ્રો તરીકે લાઇવ થવા તરફ એક પગલું નજીક.",
   "selfieFailedMessage": "સેલ્ફી ચેક પાસ ન થયો. કૃપા કરીને વધુ સારી લાઇટિંગમાં again રેકોર્ડ કરો.",
   "selfieRecordVideo": "સેલ્ફી વિડિયો રેકોર્ડ કરો",
   "selfieKeepFaceCentered": "તમારા ચહેરાને કેન્દ્રમાં રાખો",
@@ -1929,7 +1929,7 @@
     }
   },
   "mockCheckoutTitle": "સુરક્ષિત ચેકઆઉટ",
-  "mockCheckoutTestModeBanner": "ટેસ્ટ મોડ — કોઈ વાસ્તવિક પૈસા ફરતા નથી",
+  "mockCheckoutTestModeBanner": "ટેસ્ટ મોડ - કોઈ વાસ્તવિક પૈસા ફરતા નથી",
   "mockCheckoutAmountCaption": "ચૂકવવાની રકમ",
   "mockCheckoutPayCta": "{amount} ચૂકવો",
   "@mockCheckoutPayCta": {
@@ -1940,8 +1940,8 @@
     }
   },
   "mockCheckoutCancel": "ચુકવણી રદ કરો",
-  "escrowCheckoutCancelled": "ચુકવણી રદ થઈ — તમારું બુકિંગ હજી પુષ્ટ થયું નથી.",
-  "escrowAdvancePaid": "એડવાન્સ ચૂકવાયો — {name} હવે કામ શરૂ કરી શકે છે.",
+  "escrowCheckoutCancelled": "ચુકવણી રદ થઈ - તમારું બુકિંગ હજી પુષ્ટ થયું નથી.",
+  "escrowAdvancePaid": "એડવાન્સ ચૂકવાયો - {name} હવે કામ શરૂ કરી શકે છે.",
   "@escrowAdvancePaid": {
     "placeholders": {
       "name": {
@@ -1959,7 +1959,7 @@
     }
   },
   "workflowActionRaiseDispute": "સમસ્યાની જાણ કરો",
-  "workflowSnackbarDisputeRaised": "જાણ કરી — અમારી ટીમ તેની સમીક્ષા કરશે.",
+  "workflowSnackbarDisputeRaised": "જાણ કરી - અમારી ટીમ તેની સમીક્ષા કરશે.",
   "workflowDisputeTitle": "સમસ્યાની જાણ કરો",
   "workflowDisputeHint": "{name} સાથે શું ખોટું થયું તે અમને જણાવો. અમે તપાસ કરીએ ત્યાં સુધી તમારી ચુકવણી એસ્ક્રોમાં સુરક્ષિત રહે છે.",
   "@workflowDisputeHint": {
@@ -2133,7 +2133,7 @@
   "workflowSnackbarPriceAccepted": "કિંમત અપડેટ થઈ",
   "workflowSnackbarPriceDeclined": "હાલની કિંમત રાખવામાં આવી",
   "workflowProofLabel": "કામના ફોટા",
-  "chatOffPlatformWarning": "તમારી સુરક્ષા માટે ચેટ અને ચુકવણી ViHiમાં જ રાખો. ચુકવણી માત્ર રોકડમાં, કામ પૂરું થયા પછી — ક્યારેય એડવાન્સ ન આપો.",
+  "chatOffPlatformWarning": "તમારી સુરક્ષા માટે ચેટ અને ચુકવણી ViHiમાં જ રાખો. ચુકવણી માત્ર રોકડમાં, કામ પૂરું થયા પછી - ક્યારેય એડવાન્સ ન આપો.",
   "reportReviewReasonExtortion": "રિવ્યુનો ઉપયોગ ધમકી કે વસૂલી માટે થયો",
   "workflowProofHint": "પૂરા થયેલા કામના 3 સુધી ફોટા ઉમેરો (વૈકલ્પિક). {name} સમસ્યા જણાવે તો આ સપોર્ટને મદદ કરે છે.",
   "@workflowProofHint": {
@@ -2174,7 +2174,7 @@
       }
     }
   },
-  "becomeProviderKycNote": "તમારું ViHi વેરિફિકેશન આગળ ચાલશે — કોઈ વધારાની કાગળકાર્યવાહી નહીં.",
+  "becomeProviderKycNote": "તમારું ViHi વેરિફિકેશન આગળ ચાલશે - કોઈ વધારાની કાગળકાર્યવાહી નહીં.",
   "becomeProviderCta": "લાઇવ થાઓ",
   "becomeProviderError": "તમારી પ્રોવાઇડર profile સેટ થઈ શકી નહીં. ફરી પ્રયાસ કરો.",
   "becomeProviderSuccess": "તમે લાઇવ છો! હવે ક્લાયન્ટ તમને શોધી અને બુક કરી શકશે.",
@@ -2246,7 +2246,7 @@
   },
   "workflowPriceEventAcceptedBodyPlain": "નવી કિંમત સ્વીકારાઈ.",
   "workflowPriceEventDeclinedBody": "વર્તમાન કિંમત યથાવત રહે છે.",
-  "workflowPriceEventCancelledBody": "કિંમત ફેરફાર રદ થયો — વર્તમાન કિંમત યથાવત રહે છે.",
+  "workflowPriceEventCancelledBody": "કિંમત ફેરફાર રદ થયો - વર્તમાન કિંમત યથાવત રહે છે.",
   "workflowFinishCodeHint": "{name}ની ચેટમાં દેખાતો કમ્પ્લીશન કોડ માગો, પછી પૂર્ણ કરવા તે દાખલ કરો.",
   "@workflowFinishCodeHint": {
     "placeholders": {

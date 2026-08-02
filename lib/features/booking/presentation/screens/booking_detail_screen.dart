@@ -166,7 +166,7 @@ class _Body extends StatelessWidget {
         ? DateFormat('EEE d MMM · h:mm a').format(
             DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
           )
-        : '—';
+        : '-';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
@@ -232,11 +232,12 @@ class _Body extends StatelessWidget {
               if (booking.addressLabel.isNotEmpty)
                 _Line(
                   icon: Icons.location_on_outlined,
-                  text: '${booking.addressLabel} — ${booking.addressLine}',
+                  text: '${booking.addressLabel} - ${booking.addressLine}',
                 ),
               _Line(
-                icon: Icons.lock_rounded,
-                text: 'Paid into escrow · ${vihiFmtMinor(booking.totalMinor.toInt())}',
+                icon: Icons.payments_outlined,
+                text:
+                    'Pay your pro directly · ${vihiFmtMinor(booking.totalMinor.toInt())}',
               ),
             ],
           ),
@@ -443,7 +444,7 @@ class _CompletionCode extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Share this with your pro once the service is done — it releases the escrow payment.',
+            'Share this with your pro once the service is done to mark your booking complete.',
             style: TextStyle(
               fontFamily: scheme.bodyFontFamily,
               fontFamilyFallback: scheme.fontFamilyFallback,

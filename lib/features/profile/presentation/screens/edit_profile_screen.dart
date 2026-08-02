@@ -410,7 +410,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   child: Row(
                     children: [
                       Text(
-                        user.username.isEmpty ? '—' : user.username,
+                        user.username.isEmpty ? '-' : user.username,
                         style: TextStyle(fontSize: 16),
                       ),
                       if (!user.canChangeUsername && nextChangeAt != null) ...[
@@ -507,7 +507,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: Text(
                       _dateOfBirth != null
                           ? DateFormat.yMMMd().format(_dateOfBirth!)
-                          : '—',
+                          : '-',
                       style: const TextStyle(fontSize: 16),
                     ),
                   ),

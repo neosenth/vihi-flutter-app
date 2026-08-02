@@ -140,7 +140,7 @@ DedupedDirectConversations dedupeDirectConversations({
       assert(() {
         debugPrint(
           '[dedupe] collapsed duplicate direct conversations for a peer '
-          '(${existing.id} + ${conversation.id}) — backend canonicalization '
+          '(${existing.id} + ${conversation.id}) - backend canonicalization '
           'should prevent this. Investigate before deleting the dedupe layer.',
         );
         return true;

@@ -160,7 +160,7 @@ class _BookingCard extends StatelessWidget {
         ? DateFormat('EEE d MMM · h:mm a').format(
             DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
           )
-        : '—';
+        : '-';
     return GestureDetector(
       onTap: () => context.push(AppRoutes.bookingDetailWith(booking.id)),
       child: Container(

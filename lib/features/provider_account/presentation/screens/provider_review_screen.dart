@@ -95,20 +95,20 @@ class _ProviderReviewScreenState extends ConsumerState<ProviderReviewScreen> {
                   const SizedBox(height: 20),
                   _ReviewCard(
                     label: l10n.providerReviewServices,
-                    value: categories.isEmpty ? '—' : categories.join(' · '),
+                    value: categories.isEmpty ? '-' : categories.join(' · '),
                     onEdit: () =>
                         context.push('${AppRoutes.becomeProviderDetails}?page=0'),
                   ),
                   _ReviewCard(
                     label: l10n.providerReviewHeadline,
-                    value: headline.isEmpty ? '—' : headline,
+                    value: headline.isEmpty ? '-' : headline,
                     onEdit: () =>
                         context.push('${AppRoutes.becomeProviderDetails}?page=1'),
                   ),
                   _ReviewCard(
                     label: l10n.providerReviewArea,
                     value: area == null
-                        ? '—'
+                        ? '-'
                         : '${area.city} · ${area.radiusKm} km',
                     onEdit: () =>
                         context.push('${AppRoutes.becomeProviderDetails}?page=2'),

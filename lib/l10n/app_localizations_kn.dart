@@ -1204,7 +1204,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get helpSupportFaqA1 =>
-      'ಹೋಮ್ ಟ್ಯಾಬ್‌ನಿಂದ ಸೇವೆಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ, ನಿಮಗಿಷ್ಟವಾದ ಪ್ರೊ ಆಯ್ಕೆಮಾಡಿ, ಸಮಯ ಸ್ಲಾಟ್ ಆರಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ — ನಿಮ್ಮ ಬುಕಿಂಗ್ ತಕ್ಷಣ ಖಚಿತವಾಗುತ್ತದೆ.';
+      'ಹೋಮ್ ಟ್ಯಾಬ್‌ನಿಂದ ಸೇವೆಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ, ನಿಮಗಿಷ್ಟವಾದ ಪ್ರೊ ಆಯ್ಕೆಮಾಡಿ, ಸಮಯ ಸ್ಲಾಟ್ ಆರಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ - ನಿಮ್ಮ ಬುಕಿಂಗ್ ತಕ್ಷಣ ಖಚಿತವಾಗುತ್ತದೆ.';
 
   @override
   String get helpSupportFaqQ2 => 'ಯಾವ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಬೆಂಬಲಿಸಲಾಗುತ್ತದೆ?';
@@ -2198,7 +2198,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get selfieVerifiedMessage =>
-      'ನಿಮ್ಮ selfie ಪರಿಶೀಲನೆ ಆಗಿದೆ — ಪ್ರೊ ಆಗಿ ಲೈವ್ ಆಗಲು ಇನ್ನೊಂದು ಹೆಜ್ಜೆ ಹತ್ತಿರ.';
+      'ನಿಮ್ಮ selfie ಪರಿಶೀಲನೆ ಆಗಿದೆ - ಪ್ರೊ ಆಗಿ ಲೈವ್ ಆಗಲು ಇನ್ನೊಂದು ಹೆಜ್ಜೆ ಹತ್ತಿರ.';
 
   @override
   String get selfieFailedMessage =>
@@ -4252,7 +4252,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get mockCheckoutTestModeBanner =>
-      'ಟೆಸ್ಟ್ ಮೋಡ್ — ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ';
+      'ಟೆಸ್ಟ್ ಮೋಡ್ - ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ';
 
   @override
   String get mockCheckoutAmountCaption => 'ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ';
@@ -4267,11 +4267,11 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get escrowCheckoutCancelled =>
-      'ಪಾವತಿ ರದ್ದಾಗಿದೆ — ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ.';
+      'ಪಾವತಿ ರದ್ದಾಗಿದೆ - ನಿಮ್ಮ ಬುಕ್ಕಿಂಗ್ ಇನ್ನೂ ದೃಢೀಕರಿಸಿಲ್ಲ.';
 
   @override
   String escrowAdvancePaid(String name) {
-    return 'ಮುಂಗಡ ಪಾವತಿಸಲಾಗಿದೆ — $name ಈಗ ಕೆಲಸ ಪ್ರಾರಂಭಿಸಬಹುದು.';
+    return 'ಮುಂಗಡ ಪಾವತಿಸಲಾಗಿದೆ - $name ಈಗ ಕೆಲಸ ಪ್ರಾರಂಭಿಸಬಹುದು.';
   }
 
   @override
@@ -4287,7 +4287,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get workflowSnackbarDisputeRaised =>
-      'ವರದಿ ಮಾಡಲಾಗಿದೆ — ನಮ್ಮ ತಂಡ ಇದನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತದೆ.';
+      'ವರದಿ ಮಾಡಲಾಗಿದೆ - ನಮ್ಮ ತಂಡ ಇದನ್ನು ರಿವ್ಯೂ ಮಾಡುತ್ತದೆ.';
 
   @override
   String get workflowDisputeTitle => 'ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ';
@@ -4386,7 +4386,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get becomeProviderKycNote =>
-      'ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ — ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.';
+      'ನಿಮ್ಮ ViHi ಪರಿಶೀಲನೆ ಮುಂದುವರಿಯುತ್ತದೆ - ಯಾವುದೇ ಹೆಚ್ಚುವರಿ ದಾಖಲೆಗಳಿಲ್ಲ.';
 
   @override
   String get becomeProviderCta => 'ಲೈವ್ ಆಗಿ';
@@ -4513,7 +4513,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get providerJourneySubtitle =>
-      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes — pause anytime, we save your progress.';
+      'Set up your profile, verify your identity, and start taking bookings. About 5 minutes - pause anytime, we save your progress.';
 
   @override
   String providerJourneyProgress(int done, int total) {
@@ -4574,7 +4574,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get providerJourneyVerifyingNote =>
-      'This usually takes a few moments. You can leave — your progress updates here automatically.';
+      'This usually takes a few moments. You can leave - your progress updates here automatically.';
 
   @override
   String get providerJourneyWhyVerify =>
@@ -4613,7 +4613,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get providerStepHeadlineHelp =>
-      'A short line clients see first — make it count.';
+      'A short line clients see first - make it count.';
 
   @override
   String get providerStepAreaTitle => 'Where do you work?';
@@ -4694,7 +4694,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proTodayAvailabilityFailed =>
-      'Could not update your availability — try again.';
+      'Could not update your availability - try again.';
 
   @override
   String get proTodayEarningsToday => 'Today\'s earnings';
@@ -4742,7 +4742,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get proJobsClientFallback => 'Client';
 
   @override
-  String get proJobCancelCta => 'Can\'t make it — cancel this job';
+  String get proJobCancelCta => 'Can\'t make it - cancel this job';
 
   @override
   String get proJobCancelConfirmTitle => 'Cancel this job?';
@@ -4758,17 +4758,17 @@ class AppLocalizationsKn extends AppLocalizations {
   String get proJobCancelConfirmCta => 'Cancel job';
 
   @override
-  String get proJobCancelFailed => 'Could not cancel — try again.';
+  String get proJobCancelFailed => 'Could not cancel - try again.';
 
   @override
   String get proJobCancelDone =>
-      'Job cancelled — the client has been refunded.';
+      'Job cancelled - the client has been refunded.';
 
   @override
   String get proStudioTitle => 'Studio';
 
   @override
-  String get proStudioSubtitle => 'Your Takes win you bookings — post often.';
+  String get proStudioSubtitle => 'Your Takes win you bookings - post often.';
 
   @override
   String get proStudioUpload => 'Upload a Take';
@@ -4786,7 +4786,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proStudioNoTakes =>
-      'No Takes yet — post your first video and it becomes your portfolio here.';
+      'No Takes yet - post your first video and it becomes your portfolio here.';
 
   @override
   String get proStudioLoadMore => 'Show more';
@@ -4802,7 +4802,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proStudioProcessingNote =>
-      'Almost there — it will appear in Your Takes once it\'s ready.';
+      'Almost there - it will appear in Your Takes once it\'s ready.';
 
   @override
   String get proStudioTakeLiveTitle => 'Your Take is live';
@@ -4816,7 +4816,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proStudioPublishFailedTitle =>
-      'Uploaded — one tap left to publish';
+      'Uploaded - one tap left to publish';
 
   @override
   String get proStudioDismiss => 'Dismiss';
@@ -4834,15 +4834,15 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proStudioNoServices =>
-      'No services yet — add your first service so clients can book you.';
+      'No services yet - add your first service so clients can book you.';
 
   @override
   String get proStudioServicesError =>
-      'Could not load your services — pull to refresh.';
+      'Could not load your services - pull to refresh.';
 
   @override
   String get proStudioServiceUpdateFailed =>
-      'Could not update the service — try again.';
+      'Could not update the service - try again.';
 
   @override
   String proEditServiceTitle(String name) {
@@ -4914,7 +4914,7 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get proAddServiceFailed => 'Could not add the service — try again.';
+  String get proAddServiceFailed => 'Could not add the service - try again.';
 
   @override
   String get proAddServiceLoadFailedTitle => 'Could not load the catalog';
@@ -5003,18 +5003,18 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proWorkingHoursSubtitle =>
-      'When clients can book you — slots are offered only inside these hours.';
+      'When clients can book you - slots are offered only inside these hours.';
 
   @override
   String get proWorkingHoursDayOff => 'Day off';
 
   @override
   String get proWorkingHoursTip =>
-      'Clients can only book slots inside your working hours — keep them current.';
+      'Clients can only book slots inside your working hours - keep them current.';
 
   @override
   String get proWorkingHoursSaveFailed =>
-      'Could not save your hours — try again.';
+      'Could not save your hours - try again.';
 
   @override
   String get proWorkingHoursErrorTitle => 'Could not load working hours';
@@ -5024,7 +5024,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proServiceAreaSubtitle =>
-      'Where you\'ll travel for jobs — clients within your radius can find and book you.';
+      'Where you\'ll travel for jobs - clients within your radius can find and book you.';
 
   @override
   String get proServiceAreaPickerTitle => 'Your base location';
@@ -5055,7 +5055,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proServiceAreaSaveFailed =>
-      'Could not save your service area — try again.';
+      'Could not save your service area - try again.';
 
   @override
   String get proPublicProfilePhotoName => 'Photo & name';
@@ -5078,14 +5078,14 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get proPublicProfileSaveFailed =>
-      'Could not save your profile — try again.';
+      'Could not save your profile - try again.';
 
   @override
   String get proUnavailableChip => 'Currently unavailable';
 
   @override
   String get proUnavailableBanner =>
-      'This pro isn\'t taking new bookings right now — check back soon or browse similar pros.';
+      'This pro isn\'t taking new bookings right now - check back soon or browse similar pros.';
 
   @override
   String get proUnavailableSnack =>
@@ -5300,7 +5300,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get workflowPriceEventCancelledBody =>
-      'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ — ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.';
+      'ಬೆಲೆ ಬದಲಾವಣೆ ರದ್ದಾಗಿದೆ - ಪ್ರಸ್ತುತ ಬೆಲೆ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.';
 
   @override
   String workflowFinishCodeHint(String name) {
@@ -5342,7 +5342,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get chatOffPlatformWarning =>
-      'ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ ಚಾಟ್ ಮತ್ತು ಪಾವತಿ ViHiನಲ್ಲೇ ಇರಲಿ. ಕೆಲಸ ಮುಗಿದ ನಂತರ ನಗದಿನಲ್ಲಿ ಮಾತ್ರ ಪಾವತಿಸಿ — ಎಂದಿಗೂ ಮುಂಗಡ ನೀಡಬೇಡಿ.';
+      'ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ ಚಾಟ್ ಮತ್ತು ಪಾವತಿ ViHiನಲ್ಲೇ ಇರಲಿ. ಕೆಲಸ ಮುಗಿದ ನಂತರ ನಗದಿನಲ್ಲಿ ಮಾತ್ರ ಪಾವತಿಸಿ - ಎಂದಿಗೂ ಮುಂಗಡ ನೀಡಬೇಡಿ.';
 
   @override
   String get reportReviewReasonExtortion =>
@@ -5399,7 +5399,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get catalogNoItems =>
-      'ಇಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಮಾಣಿತ ಪ್ಯಾಕೇಜ್‌ಗಳಿಲ್ಲ — ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರನ್ನು ವೀಕ್ಷಿಸಿ.';
+      'ಇಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಮಾಣಿತ ಪ್ಯಾಕೇಜ್‌ಗಳಿಲ್ಲ - ನೇರವಾಗಿ ಪೂರೈಕೆದಾರರನ್ನು ವೀಕ್ಷಿಸಿ.';
 
   @override
   String get catalogItemsError =>

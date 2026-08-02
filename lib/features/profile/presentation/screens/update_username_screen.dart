@@ -282,7 +282,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         const SizedBox(height: 24),
         TextFormField(
           readOnly: true,
-          initialValue: currentUsername.isEmpty ? '—' : currentUsername,
+          initialValue: currentUsername.isEmpty ? '-' : currentUsername,
           decoration: VihiInputDecorations.standard(
             context,
             labelText: context.l10n.currentUsernameLabel,

@@ -107,10 +107,10 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.isSuccess) {
-      _toast(r.error ?? 'That code didn’t match — ask the client to re-check.');
+      _toast(r.error ?? 'That code didn’t match - ask the client to re-check.');
       return;
     }
-    _toast('Service completed — payment released to you.');
+    _toast('Service completed - payment released to you.');
     _refresh();
   }
 
@@ -165,7 +165,7 @@ class _Body extends StatelessWidget {
         ? DateFormat('EEE d MMM · h:mm a').format(
             DateTime.fromMillisecondsSinceEpoch(booking.scheduledStart.toInt()),
           )
-        : '—';
+        : '-';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
@@ -226,7 +226,7 @@ class _Body extends StatelessWidget {
                   icon: Icons.location_on_outlined,
                   text: [booking.addressLabel, booking.addressLine]
                       .where((s) => s.isNotEmpty)
-                      .join(' — '),
+                      .join(' - '),
                 ),
               _Line(
                 icon: Icons.payments_outlined,
@@ -453,7 +453,7 @@ class _DoneBanner extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Completed — payment released to you.',
+              'Completed - payment released to you.',
               style: TextStyle(
                 fontFamily: scheme.bodyFontFamily,
                 fontFamilyFallback: scheme.fontFamilyFallback,
@@ -495,7 +495,7 @@ class _CompletionCodeSheetState extends State<_CompletionCodeSheet> {
       children: [
         Text(
           'Ask the client for their 4-digit completion code. Entering it marks the '
-          'service done and releases the escrow payment to you.',
+          'service done. Collect your payment from the client directly.',
           style: TextStyle(
             fontFamily: scheme.bodyFontFamily,
             fontFamilyFallback: scheme.fontFamilyFallback,

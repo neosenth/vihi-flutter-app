@@ -339,7 +339,7 @@ class VideoPlayerPool extends ChangeNotifier {
     if (kDebugMode) {
       debugPrint(
         '[VideoPlayerPool] current controller error '
-        '(${controller.value.errorDescription}) — self-healing',
+        '(${controller.value.errorDescription}) - self-healing',
       );
     }
     unawaited(recoverPlayback(ownerId: _ownerRegistry.activeOwnerId));

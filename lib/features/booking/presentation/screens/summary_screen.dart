@@ -10,12 +10,10 @@ import '../../../../shared/widgets/vihi_primitives.dart';
 import '../../data/repositories/booking_repository.dart';
 import '../../domain/booking_draft.dart';
 
-/// Escrow-backed payment methods. NO "cash / pay-after" — escrow always
-/// (locked decision #3).
-enum _PayMethod { upi, card, wallet }
-
-/// Booking flow step 2: order summary + escrow payment. On pay: CreateBooking →
-/// (mock hosted checkout) → ConfirmBookingPayment → Confirmation. No chat.
+/// Booking flow step 2: order summary + confirm. Payment is not collected in
+/// the app in this version — the client settles directly with the professional
+/// after the service. On confirm: CreateBooking → ConfirmBookingPayment (books
+/// the slot; no charge) → Confirmation. No chat.
 class SummaryScreen extends ConsumerStatefulWidget {
   const SummaryScreen({super.key, required this.draft});
 
@@ -26,7 +24,6 @@ class SummaryScreen extends ConsumerStatefulWidget {
 }
 
 class _SummaryScreenState extends ConsumerState<SummaryScreen> {
-  _PayMethod _pay = _PayMethod.upi;
   bool _busy = false;
 
   // Charged total = the amount CreateBooking actually escrows. The backend does
@@ -71,7 +68,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!confirmed.isSuccess || confirmed.data == null) {
-      _toast(confirmed.error ?? 'Payment could not be confirmed');
+      _toast(confirmed.error ?? 'Could not confirm your booking');
       return;
     }
     context.pushReplacement(AppRoutes.bookingConfirm, extra: confirmed.data!);
@@ -175,24 +172,11 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     if (d.addressLabel.isNotEmpty)
                       _IconLine(
                         icon: Icons.location_on_outlined,
-                        text: '${d.addressLabel} — ${d.addressLine}',
+                        text: '${d.addressLabel} - ${d.addressLine}',
                       ),
                   ],
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 22, 20, 14),
-                child: VihiSectionHead(title: 'Payment'),
-              ),
-              for (final m in _PayMethod.values)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                  child: _PayRow(
-                    method: m,
-                    selected: _pay == m,
-                    onTap: () => setState(() => _pay = m),
-                  ),
-                ),
               // bill
               _Card(
                 margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
@@ -217,7 +201,7 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Paid securely into escrow — released to your pro only after the service is done.',
+                        'No payment is taken in the app. You pay your professional directly after the service.',
                         style: TextStyle(
                           fontFamily: scheme.bodyFontFamily,
                           fontFamilyFallback: scheme.fontFamilyFallback,
@@ -247,10 +231,10 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen> {
                 ),
               ),
               child: VihiPillButton(
-                label: _busy ? 'Processing…' : 'Pay ${vihiFmtMinor(_grand)}',
+                label: _busy ? 'Confirming…' : 'Confirm booking',
                 full: true,
                 size: VihiPillButtonSize.lg,
-                icon: Icons.lock_rounded,
+                icon: Icons.event_available_rounded,
                 onPressed: _busy ? null : _pay_,
               ),
             ),
@@ -318,84 +302,6 @@ class _IconLine extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PayRow extends StatelessWidget {
-  const _PayRow({required this.method, required this.selected, required this.onTap});
-  final _PayMethod method;
-  final bool selected;
-  final VoidCallback onTap;
-
-  ({String title, String sub, IconData icon}) get _spec => switch (method) {
-    _PayMethod.upi => (title: 'UPI', sub: 'GPay · PhonePe', icon: Icons.account_balance_wallet_outlined),
-    _PayMethod.card => (title: 'Card', sub: '•••• 4291', icon: Icons.credit_card_rounded),
-    _PayMethod.wallet => (title: 'ViHi Wallet', sub: 'Balance ₹450', icon: Icons.wallet_rounded),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.appFontScheme;
-    final colors = context.colors;
-    final s = _spec;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(
-            color: selected ? colors.gold : colors.line,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(s.icon, size: 20, color: selected ? colors.gold : colors.muted),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    s.title,
-                    style: TextStyle(
-                      fontFamily: scheme.bodyFontFamily,
-                      fontFamilyFallback: scheme.fontFamilyFallback,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      color: colors.text,
-                    ),
-                  ),
-                  Text(
-                    s.sub,
-                    style: TextStyle(
-                      fontFamily: scheme.bodyFontFamily,
-                      fontFamilyFallback: scheme.fontFamilyFallback,
-                      fontSize: 12,
-                      color: colors.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? colors.gold : Colors.transparent,
-                border: selected ? null : Border.all(color: colors.lineStrong, width: 2),
-              ),
-              child: selected
-                  ? Icon(Icons.check_rounded, size: 13, color: colors.onGold)
-                  : null,
-            ),
-          ],
-        ),
       ),
     );
   }
