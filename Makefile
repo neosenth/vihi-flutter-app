@@ -13,7 +13,7 @@ DART_DEFINES  := --dart-define=APP_ENV=production --dart-define=ENFORCE_RELEASE_
 get: ## Fetch dependencies
 	flutter pub get
 
-VIHI_GEN_DART_URL := https://github.com/neosenth/vihi-gen-dart.git
+VIHI_GEN_DART_URL := git@github.com:neosenth/pivot-vihi-gen-dart.git
 
 update-sdk: ## Update vihi_api (vihi-gen-dart) to latest tag and refresh dependencies
 	@echo "Fetching latest vihi-gen-dart tag..."

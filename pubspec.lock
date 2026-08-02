@@ -2104,7 +2104,7 @@ packages:
       path: "."
       ref: "v0.0.214"
       resolved-ref: ef0725556a97f5da62fb800ccdb7bd9c06a971ad
-      url: "https://github.com/neosenth/vihi-gen-dart.git"
+      url: "git@github.com:neosenth/pivot-vihi-gen-dart.git"
     source: git
     version: "0.0.214"
   visibility_detector:
