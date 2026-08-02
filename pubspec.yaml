@@ -16,7 +16,7 @@ dependencies:
   connectrpc: ^1.0.0
   vihi_api:
     git:
-      url: git@github.com:neosenth/pivot-vihi-gen-dart.git
+      url: git@github.com:neosenth/vihi-gen-dart.git
       ref: v0.0.214
 
   # State Management (Riverpod 3, no code gen)
